@@ -48,6 +48,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
             height={baseOptions.height}
             width={baseOptions.width}
             visible={!isShowLoader}
+            shimmerStyle={globalStyles.borderRd6}
           >
             {!!images.length && (
               <View
@@ -144,6 +145,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
             visible={!isShowLoader}
             height={ACTUAL_HEIGHT * 0.02}
             width={ACTUAL_WIDTH * 0.4}
+            shimmerStyle={globalStyles.borderRd6}
           >
             <Text
               style={[
@@ -174,7 +176,10 @@ export const ProductPreviewSection: React.FC<Props> = ({
             visible={!isShowLoader}
             height={ACTUAL_HEIGHT * 0.02}
             width={ACTUAL_WIDTH * 0.27}
-            shimmerStyle={[globalStyles.alignSelfCenter]}
+            shimmerStyle={[
+              globalStyles.alignSelfCenter,
+              globalStyles.borderRd6,
+            ]}
           >
             <Text
               style={[
@@ -205,7 +210,7 @@ export const ProductPreviewSection: React.FC<Props> = ({
             visible={!isShowLoader}
             height={ACTUAL_HEIGHT * 0.02}
             width={ACTUAL_WIDTH * 0.4}
-            shimmerStyle={[]}
+            shimmerStyle={globalStyles.borderRd6}
           >
             <Text
               style={[

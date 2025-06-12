@@ -43,61 +43,58 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       {/* {selectedId === DateFilterOption.Select_Date && (
         <img src={SVGS.CalendarIcon} alt="" />
       )} */}
-      <View style={{flexDirection: 'column'}}>
-      {' '}
+      <View style={{ flexDirection: 'column' }}>
+        {' '}
         <Text
-            style={{
-              ...fonts.regular,
-              fontSize: 14,
-              color: theme.enableEdit ? theme.text.secondary
-              : theme.text.primary,
-              marginLeft: -4,
-            }}
-          >
-            {' '}
-            {title}{' '}
+          style={{
+            ...fonts.regular,
+            fontSize: 14,
+            color: theme.enableEdit ? theme.text.secondary : theme.text.primary,
+            marginLeft: -4,
+          }}
+        >
+          {' '}
+          {title}{' '}
         </Text>{' '}
-      <Text
-        style={{
-          color:
-            selectedId === DateFilterOption.Select_Date
-            ? theme.text.secondary
-            : theme.text.primary,
-          fontFamily: 'Fira Sans',
-          minWidth: 130,
-          fontSize:
-            selectedId === DateFilterOption.Select_Date
-              ? RFPercentage(1)
-              : 15,
+        <Text
+          style={{
+            color:
+              selectedId === DateFilterOption.Select_Date
+                ? theme.text.secondary
+                : theme.text.primary,
+            fontFamily: 'Fira Sans',
+            minWidth: 130,
+            fontSize:
+              selectedId === DateFilterOption.Select_Date
+                ? RFPercentage(1)
+                : 15,
 
-          marginRight:
-            selectedId === DateFilterOption.Select_Date ? '8%' : 0,
-        }}
-      >
-        {placeholder}
-      </Text>
+            marginRight: selectedId === DateFilterOption.Select_Date ? '8%' : 0,
+          }}
+        >
+          {placeholder}
+        </Text>
       </View>
-      
+
       {selectedId === DateFilterOption.Select_Date ? (
         <TouchableOpacity
           onPress={() => {
             getDateSelectedId(DateFilterOption.Select_Date);
           }}
         >
-           <Icon
-        type="antdesign"
-        name="calendar"
-        size={20}
-        color={theme?.enableEdit ? '#9295a5' : theme.secondary}
-      />
-          
+          <Icon
+            type="antdesign"
+            name="calendar"
+            size={20}
+            color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+          />
         </TouchableOpacity>
       ) : (
         <Icon
-        type="antdesign"
-        name="calendar"
-        size={20}
-        color={theme?.enableEdit ? '#9295a5' : theme.secondary} 
+          type="antdesign"
+          name="calendar"
+          size={20}
+          color={theme?.enableEdit ? '#9295a5' : theme.secondary}
         />
       )}
     </View>

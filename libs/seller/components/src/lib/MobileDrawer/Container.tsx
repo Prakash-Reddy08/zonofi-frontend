@@ -23,7 +23,6 @@ const mapStateToProps = (props) => {
   // //@ts-ignore
   // const workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
   // const workspaceTitle = workspaceData?.spaceName || '';
-
   // return {
   //   workspaces,
   //   workspaceId,

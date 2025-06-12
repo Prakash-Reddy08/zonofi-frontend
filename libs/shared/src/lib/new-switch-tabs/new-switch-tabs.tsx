@@ -8,6 +8,7 @@ interface Tabs {
   tabName: string;
   tabIcon?: any;
   tabInfo?: any;
+  disabled?: boolean;
 }
 export interface NewSwitchTabsProps {
   setSelectedTab: (id: number) => void;
@@ -63,10 +64,10 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
             selectedTab === index ? 'swicth-active-tab-button' : ''
           }`}
           onMouseEnter={() => {
-            changeHoverState && setSelectedTabHovered(index);
+            !tab?.disabled && changeHoverState && setSelectedTabHovered(index);
           }}
           onMouseLeave={() => {
-            changeHoverState && setSelectedTabHovered(null);
+            !tab?.disabled && changeHoverState && setSelectedTabHovered(null);
           }}
           style={{
             ...tabButtonStyle,
@@ -77,7 +78,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
             backgroundColor: selectedTabHovered === index ? '#EBF6FD' : '',
           }}
           onClick={() => {
-            setSelectedTab(index);
+            !tab?.disabled && setSelectedTab(index);
           }}
         >
           {tab?.tabIcon && !_.isEmpty(tab?.tabIcon) && (

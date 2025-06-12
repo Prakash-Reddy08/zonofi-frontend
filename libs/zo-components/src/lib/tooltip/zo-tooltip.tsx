@@ -5,7 +5,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 
 export interface ZoTooltipProps
   extends Omit<TooltipProps, 'title' | 'children'> {
-  title: string;
+  title: string | React.ReactNode;
 
   arrowDirection?: 'top' | 'bottom' | 'left' | 'right';
 
@@ -18,6 +18,7 @@ export interface ZoTooltipProps
   tooltipStyle?: React.CSSProperties;
 
   children?: ReactElement;
+  hideIcon?: boolean;
 }
 
 export const ZoTooltip: React.FC<ZoTooltipProps> = ({
@@ -28,6 +29,7 @@ export const ZoTooltip: React.FC<ZoTooltipProps> = ({
   buttonStyle,
   tooltipStyle,
   children,
+  hideIcon,
   ...tooltipProps
 }) => {
   const iconSrc = theme === 'dark' ? SHARED_SVGS.InfoNew : SHARED_SVGS.Info;
@@ -37,9 +39,11 @@ export const ZoTooltip: React.FC<ZoTooltipProps> = ({
         className={`font-regular zo-tooltip__${theme}`}
         title={
           <div className={`zo-tooltip__content zo-tooltip__content--${theme}`}>
-            <span className="infoicon">
-              <img src={iconSrc} alt="Info Icon" />
-            </span>
+            {!hideIcon && (
+              <span className="infoicon">
+                <img src={iconSrc} alt="Info Icon" />
+              </span>
+            )}
             <span>{title}</span>
           </div>
         }

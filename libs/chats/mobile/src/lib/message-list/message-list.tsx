@@ -189,7 +189,11 @@ export const MessageList: React.FC<MessageListProps> = ({
             onScroll={handleScroll}
             ListFooterComponent={
               loadMore ? (
-                <ActivityIndicator size="large" color={theme.text.highlight} />
+                <ActivityIndicator
+                  size="small"
+                  color={theme.text.highlight}
+                  style={{ marginVertical: 5 }}
+                />
               ) : null
             }
           />

@@ -93,6 +93,7 @@ export const ImageUploadSection: React.FC<ImageUploadSectionProps> = ({
                     bottom: 6,
                   },
                 ]}
+                hitSlop={globalStyles.hitSlopStyle}
               >
                 <Icon
                   name={'dots-three-vertical'}

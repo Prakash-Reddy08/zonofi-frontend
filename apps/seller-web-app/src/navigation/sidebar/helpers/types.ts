@@ -1,4 +1,4 @@
-import { SidebarIcons } from '@zonofi/shared';
+import { SidebarIcons, FIN_EVENTS } from '@zonofi/shared';
 
 type SidebarPath = string | ((val: string) => string);
 
@@ -25,11 +25,13 @@ export interface SecondarySidebarItem {
   path: SidebarPath;
   permissions: string[];
   section?: SecondarySidebarSections;
+  trackFinEvent?: FIN_EVENTS;
 }
 
 type SalesItemsKeys =
   | 'threads'
   | 'campaigns'
+  | 'ai-agent'
   | 'customers'
   | 'products'
   | 'orders'
@@ -51,19 +53,20 @@ type ReportKey =
   | 'orderItemsReport'
   | 'invoiceReport'
   | 'paymentReport'
-  | 'supplyTracker';
+  | 'supplyTracker'
+  | 'dynamicSegments';
 
 type SettingsMenuKey =
   | 'account'
   | 'myTeam'
   | 'whatsApp'
-  | 'bots'
   | 'import'
   | 'cfa'
   | 'divisions'
   | 'appsAndConsent'
   | 'notification'
   | 'bankDetails'
+  | 'fileManager'
   | 'gstPortal'
   | 'configSettings';
 

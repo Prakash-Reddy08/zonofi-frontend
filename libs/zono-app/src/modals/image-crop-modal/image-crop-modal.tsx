@@ -1,7 +1,7 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { isNumber } from 'lodash';
 import React from 'react';
 import { Image, StatusBar, StyleSheet, Vibration, View } from 'react-native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { isNumber } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import ImageCropPicker, {
   Image as CropImage,
@@ -14,8 +14,8 @@ import { UploadFile } from '../../types';
 import { Footer } from './footer';
 import { Header } from './header';
 import { IHeaderAction } from './type';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { v4 as uuidv4 } from 'uuid';
+import { isIos } from '@zonofi/common';
 interface Props {
   media: UploadFile[];
   currentMediaId?: string | null;
@@ -33,7 +33,6 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       [localImages]
     );
 
-    const { top: topInset, bottom: bottomInset } = useSafeAreaInsets();
     const [currentImageIndex, setCurrentImageIndex] = React.useState<number>(0);
     const onClose = () => {
       setCurrentImageIndex(0);
@@ -114,7 +113,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             style={[
               globalStyles.borderRd50,
               globalStyles.p4,
-              { backgroundColor: '#404040' },
+              { backgroundColor: colors['lightTheme'].blackOlive },
             ]}
           >
             <Icon
@@ -122,11 +121,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
               type={'antdesign'}
               size={20}
               color={colors['lightTheme'].white}
-              style={[
-                {
-                  transform: [{ rotate: '45deg' }],
-                },
-              ]}
+              style={globalStyles.rotate45deg}
             />
           </View>
         ),
@@ -138,7 +133,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
             style={[
               globalStyles.borderRd50,
               globalStyles.p8,
-              { backgroundColor: '#404040' },
+              { backgroundColor: colors['lightTheme'].blackOlive },
             ]}
           >
             <Icon
@@ -179,7 +174,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         enableContentPanningGesture={false}
         enablePanDownToClose={false}
-        bottomInset={bottomInset}
+        topInset={isIos() ? -25 : 0}
       >
         <StatusBar
           backgroundColor={colors['lightTheme'].black}
@@ -189,9 +184,7 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
           style={[
             globalStyles.flex1,
             globalStyles.flexColJcSpaceBetn,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           <Header actions={actions} />
@@ -211,11 +204,8 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
                     key={index}
                     src={item.path}
                     source={{ uri: item.path }}
-                    style={{
-                      height: '100%',
-                      width: '100%',
-                      resizeMode: 'contain',
-                    }}
+                    style={[globalStyles.height100, globalStyles.width100]}
+                    resizeMode="contain"
                   />
                 );
               }}

@@ -3,4 +3,5 @@
 
 export const environment = {
   production: false,
+  gtmContainerId: 'GTM-TJWGDL6N', // Development GTM container ID
 };

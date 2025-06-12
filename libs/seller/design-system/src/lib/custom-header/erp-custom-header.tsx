@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from 'react';
 // import { colors } from '../colors/colors';
 import {
-    colors,
-    CustomPopUp,
-    CustomSvg,
-    KeyboardItemMetaData,
-    Pagination,
-    ThemeContext,
-    NewSwitchTabs,
-    globalStyles,
-    SHARED_SVGS,
-    Tooltip,
-  } from '@zonofi/shared';
+  colors,
+  CustomPopUp,
+  CustomSvg,
+  KeyboardItemMetaData,
+  Pagination,
+  ThemeContext,
+  NewSwitchTabs,
+  globalStyles,
+  SHARED_SVGS,
+  Tooltip,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';

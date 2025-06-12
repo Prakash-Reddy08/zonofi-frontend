@@ -5,15 +5,12 @@ import { SearchCard } from '@zonofi/seller-design-system';
 import { ThemeContext } from '@zonofi/shared';
 
 interface Props {
- docNumber: string;
- date: string;
-};
+  docNumber: string;
+  date: string;
+}
 
-export const LedgerSearchCard: React.FC<Props> = ({
-    docNumber,
-    date
-}) => {
-    const {theme} = useContext(ThemeContext);
+export const LedgerSearchCard: React.FC<Props> = ({ docNumber, date }) => {
+  const { theme } = useContext(ThemeContext);
   return (
     <SearchCard
       left={
@@ -24,7 +21,7 @@ export const LedgerSearchCard: React.FC<Props> = ({
               color: theme.text.primary,
             }}
           >
-        {Parser(`Document Number: ${docNumber} | Date: ${date}`)}
+            {Parser(`Document Number: ${docNumber} | Date: ${date}`)}
           </Text>
         </View>
       }
@@ -32,4 +29,3 @@ export const LedgerSearchCard: React.FC<Props> = ({
     />
   );
 };
-

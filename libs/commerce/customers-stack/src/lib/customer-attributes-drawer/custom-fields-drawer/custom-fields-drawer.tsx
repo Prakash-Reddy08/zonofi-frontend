@@ -105,9 +105,8 @@ export const CustomFieldsDrawer: React.FC<CustomFieldsDrawerProps> = ({
             className="custom-fields-drawer-header-right-add-btn"
             onClick={onAddNewClick}
           >
-            <img
-              src={SHARED_SVGS.AddCircleBlueIcon}
-              alt=""
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               className="custom-fields-drawer-header-right-add-btn-icon"
             />
             <span className="custom-fields-drawer-header-right-add-btn-text primary-font-semibold">

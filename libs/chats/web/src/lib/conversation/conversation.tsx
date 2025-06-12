@@ -11,7 +11,7 @@ import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 import { CustomerOptedOut, MessageNotSent } from '../extra-chat-info';
-import { SHARED_PNGS, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { SHARED_PNGS, globalStyles } from '@zonofi/shared';
 
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
@@ -20,6 +20,7 @@ interface ConversationWebProps extends ConversationProps {
   onCustomerLocked: () => void;
   listRef?: React.MutableRefObject<HTMLDivElement | null>;
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
+  belowHeaderBanner?: JSX.Element;
 }
 
 export const Conversation: React.FC<ConversationWebProps> = ({
@@ -31,10 +32,9 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   isBackShow,
   listRef,
   listRefGroupMessages,
+  belowHeaderBanner,
 }) => {
   const location = useLocation();
-  const entityIsChannels = location.pathname.split('/')[2] === 'communication';
-  const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
   const footerRef = useRef<HTMLDivElement | null>(null);
 
@@ -55,7 +55,11 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         ...globalStyles.flexColumnAlCenter,
       }}
     >
-      <img src={SHARED_PNGS.ThreadsNoView} style={globalStyles.mB10} />
+      <img
+        src={SHARED_PNGS.ThreadsNoView}
+        style={globalStyles.mB10}
+        alt="no conversation selected"
+      />
       <div className="comms-font-size-medium" style={theme.fontConfig.semiBold}>
         {`No ${
           location?.pathname?.includes('thread') ? 'thread' : 'channel'
@@ -78,16 +82,18 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     <div
       className="conversation"
       style={{
-        backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
-        backgroundRepeat: 'repeat',
-        backgroundColor: '#FCF9F3',
+        // backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        // backgroundRepeat: 'repeat',
+        backgroundColor: '#ebe3d2',
       }}
     >
       <ChatHeader
         onOpenDetails={onOpenDetails}
         rightSection={headerRightSection}
         isBackShow={isBackShow}
+        belowHeaderBanner={belowHeaderBanner}
       />
+
       <MessageList
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}

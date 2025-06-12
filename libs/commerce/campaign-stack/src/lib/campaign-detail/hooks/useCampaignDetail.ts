@@ -12,6 +12,9 @@ import {
   usePublishCampaignMutation,
   clearAppliedFilter,
   updateCalendarInputItem,
+  updateShowChecklistCompletionModal,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
@@ -30,6 +33,8 @@ export const useCampaignDetail = ({
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DETAIL)
   );
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openCampaignDrawer, setOpenCampaignDrawer] = useState<boolean>(false);
@@ -39,7 +44,7 @@ export const useCampaignDetail = ({
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
   const [isScheduled, setIsScheduled] = useState(false);
   const [selectedTab, setSelectedTab] = useState('Analytics');
-  const [selectedStatusFilter, setSelectedStatusFilter] =  useState('');
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState('');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
@@ -90,7 +95,6 @@ export const useCampaignDetail = ({
     });
   };
 
-
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
       if (selectedVarient === 'customer') {
@@ -101,6 +105,9 @@ export const useCampaignDetail = ({
         setIsDetailsUpdated(false);
       }
       setSuccessModal(true);
+      isTourActive &&
+        currentTourStepIndex === 11 &&
+        dispatch(updateShowChecklistCompletionModal(4));
       getCampaignDetails();
     }
   }, [publishCampaignResponse, removalSuccess]);
@@ -169,7 +176,7 @@ export const useCampaignDetail = ({
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
-    selectedStatusFilter, 
-    setSelectedStatusFilter
+    selectedStatusFilter,
+    setSelectedStatusFilter,
   };
 };

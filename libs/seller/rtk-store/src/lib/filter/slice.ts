@@ -72,6 +72,10 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
+    [EpochScreenType.SEGMENT_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
     [EpochScreenType.SEND_CAMPAIGN]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -128,8 +132,11 @@ const initialState: FiltersState = {
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
     [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
+    [SiftScreenEnum.DYNAMIC_SEGMENT_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
+    [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
+    [SiftScreenEnum.SEGMENTS_DETAILS_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
         {
@@ -141,6 +148,8 @@ const initialState: FiltersState = {
         { id: 'Failed', value: 'Failed', selected: false, eitherOr: true },
       ],
     },
+    [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS]: undefined,
+    [SiftScreenEnum.DYNAMIC_SEGMENTS_REPORTS_DETAILS]: undefined,
   },
   threadsFilters: {
     transactionStatus: {
@@ -378,11 +387,8 @@ export const filtersSlice = createSlice({
         state.filters.calendarInputItem[action.payload.key] =
           action.payload.value;
       }
-      state.filters = {
-        ...state.filters,
-        calendarInputItem: {
-          [action.payload.key]: action.payload.value,
-        },
+      state.filters.calendarInputItem = {
+        [action.payload.key]: action.payload.value,
       };
     },
     updateAppliedFilters(state) {

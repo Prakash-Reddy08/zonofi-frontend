@@ -17,14 +17,14 @@ import { SettingInstructions } from '../setting-instructions/setting-instruction
 import './home.scss';
 
 export const Home: React.FC = () => {
-  const [currScreen, setCurrScreen] = useState<string>('settings');
+  const [currScreen, setCurrScreen] = useState<string>('companies');
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const erpSystemCode = params.get('screen') || 'settings';
+    const erpSystemCode = params.get('screen') || 'companies';
     setCurrScreen(erpSystemCode);
   }, [location]);
 
@@ -36,8 +36,6 @@ export const Home: React.FC = () => {
   const renderScreen = () => {
     if (erpSystemCode === 'CUSTOM') {
       switch (currScreen) {
-        case 'companies':
-          return <Companies />;
         case 'syncHistory':
           return <Synchistory />;
         case 'products':

@@ -85,16 +85,7 @@ export const OrderedProductsListItem: React.FC<
     }
   }, [promotionId, sellerWorkspaceId]);
 
-  const orderDetails = `${Strings.SKU_X.replace('X', '')} ${code} ${
-    orderNumber
-      ? `${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
-          'X',
-          orderNumber.toString()
-        )}`
-      : ''
-  }`;
-
-  const backgroundColors = ['#FEE2BE', '#C8FAF9', '#F9D5FE', '#FDF7BC'];
+  const backgroundColors = colors['lightTheme'].avatarRandomColors;
 
   return (
     <View

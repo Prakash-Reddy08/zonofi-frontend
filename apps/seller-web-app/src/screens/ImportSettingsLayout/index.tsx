@@ -1,13 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  NewSwitchTabs,
-  NewSwitchTabsProps,
-  SHARED_SVGS,
-  ThemeContext,
-} from '@zonofi/shared';
+import { NewSwitchTabs, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { BulkImports } from '../BulkImports';
 import { ERPDataSync } from '../ERPDataSync/erp-data-sync';
-import './index.scss';
 import { useLocation } from 'react-router-dom';
 import { AppsIntegration } from '../apps-integration/apps-integration';
 import {
@@ -17,9 +11,11 @@ import {
   useLazyGetAppsListQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  AvailableApps,
   availableIntegrationApps,
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
+import './index.scss';
 
 const defaultTabs = [
   {
@@ -37,20 +33,16 @@ export const ImportSettingsLayout: React.FC = () => {
   const tab = location?.state;
   const workspaceId = useAppSelector(getWorkspaceId);
   const { theme } = useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = useState(tab === 'erp' ? 0 : 2);
+  const [selectedTab, setSelectedTab] = useState(0);
   const [appsListAPI, appsListAPTResponse] = useLazyGetAppsListQuery();
   const [tabs, setTabs] = useState<any>(defaultTabs);
-  // useEffect(() => {
-  //   const value = location?.state;
-  //   if (value === 'erp') {
-  //     setSelectedTab(1);
-  //   } else {
-  //     setSelectedTab(0);
-  //   }
-  // }, []);
+  const [integrations, setIntegrations] = useState<AvailableApps[]>(
+    availableIntegrationApps
+  );
   const navigateToDataSyncTab = () => {
     setSelectedTab(0);
   };
+
   useEffect(() => {
     if (selectedTab === 2) {
       appsListAPI({
@@ -61,20 +53,12 @@ export const ImportSettingsLayout: React.FC = () => {
     }
   }, [selectedTab]);
 
-  //   useEffect(() => {
-  //     if (tabName) {
-  //       const tabIndex = tabs.findIndex((tab) => tab.tabName === tabName);
-  //       console.log(tabName, tabIndex, 'TabName');
-  //       if (tabIndex !== -1) {
-  //         setSelectedTab(tabIndex);
-  //       }
-  //     }
-  //   }, [tabName]);
   useEffect(() => {
     if (tab === 'erp') {
       setSelectedTab(0);
     }
   }, [tab]);
+
   useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
       if (appsListAPTResponse.data.length > 0) {
@@ -102,9 +86,30 @@ export const ImportSettingsLayout: React.FC = () => {
         setTabs(() => {
           return [...defaultTabs, ...newTabs];
         });
+
+        const hasCustomApp = appsListAPTResponse?.data?.some(
+          (app) => app.code === AppListCodes.CUSTOM
+        );
+        const integrations = availableIntegrationApps.map((integration) => {
+          const code =
+            integration.id === AppListCodes.ZOSYNC && hasCustomApp
+              ? AppListCodes.CUSTOM
+              : integration.id;
+          const apiData = appsListAPTResponse?.data?.find((app) => {
+            return app.code === code;
+          });
+          return {
+            ...integration,
+            version: apiData?.attributes?.version || '-',
+            isInstalled: apiData?.isSubscribed || false,
+            isVisible: Boolean(apiData),
+          };
+        });
+        setIntegrations(integrations);
       }
     }
   }, [appsListAPTResponse]);
+
   const refreshAppsList = () => {
     appsListAPI({
       params: {
@@ -112,9 +117,11 @@ export const ImportSettingsLayout: React.FC = () => {
       },
     });
   };
+
   const navigateToAppsTab = () => {
     setSelectedTab(2);
   };
+
   return (
     <div className="import-setting">
       <div
@@ -137,12 +144,13 @@ export const ImportSettingsLayout: React.FC = () => {
           refreshAppsList={refreshAppsList}
           appListData={appsListAPTResponse.data}
           tabs={tabs}
+          integrations={integrations}
           setSelectedTab={setSelectedTab}
         />
       ) : (
         <div className="integrated-app">
           <IntegrationDetail
-            availableIntegrations={availableIntegrationApps}
+            availableIntegrations={integrations}
             id={tabs[selectedTab]?.code}
             appId={tabs[selectedTab]?.id}
             key={tabs[selectedTab]?.id}

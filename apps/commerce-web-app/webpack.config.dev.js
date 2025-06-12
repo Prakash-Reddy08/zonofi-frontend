@@ -25,8 +25,6 @@ module.exports = composePlugins(
       'victory-native': 'victory',
     };
 
-    
-
     config.watchOptions = {
       aggregateTimeout: 300,
       poll: 1000,
@@ -43,9 +41,6 @@ module.exports = composePlugins(
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
 
-    config.experiments = { outputModule: true };
-    config.externalsType = 'import';
-    config.output.environment = { module: true, dynamicImport: true };
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,

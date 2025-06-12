@@ -1,1 +1,1 @@
-export * from './messages-reactions'
+export * from './messages-reactions';

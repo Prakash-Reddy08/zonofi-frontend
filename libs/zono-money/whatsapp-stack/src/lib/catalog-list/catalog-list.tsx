@@ -77,11 +77,13 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     if (item?.ptr && item?.pts) {
       margin = item.ptr / 100 - item.pts / 100;
     }
-    showStrikeThroughPrice =
-      !isNaN(disc) &&
-      discType !== 'buy_x_get_y_free' &&
-      item?.isAddedToCart &&
-      item?.addedQty >= item?.minOrderQty;
+    showStrikeThroughPrice = Boolean(
+      item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
+    );
+    // !isNaN(disc) &&
+    // discType !== 'buy_x_get_y_free' &&
+    // item?.isAddedToCart &&
+    // item?.addedQty >= item?.minOrderQty;
     let updatedImageURL = item?.productImage;
     if (updatedImageURL && updatedImageURL.startsWith('http')) {
       const urlObj = new URL(item?.productImage ?? '');
@@ -153,10 +155,12 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   <span className="catalog-list-item-info-price-container font-primary-semibold">
                     {showStrikeThroughPrice ? (
                       <div className="catalog-list-item-info-price-container">
-                        <span className="catalog-list-item-info-price-container-striked">
+                        <span className="catalog-list-item-info-price-container font-primary-semibold">
                           {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                         </span>
-                        {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                        <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
+                          {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                        </span>
                       </div>
                     ) : (
                       <span className="catalog-list-item-info-price-container font-primary-semibold">

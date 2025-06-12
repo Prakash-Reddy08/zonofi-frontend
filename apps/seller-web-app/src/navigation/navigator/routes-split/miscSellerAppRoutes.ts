@@ -1,15 +1,15 @@
-import {
-  ALL_ROUTES,
-  CFA_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-} from '@zonofi/shared';
-import {
-  HomeLayout,
-  PrincipalSelectionLayout,
-  ReportsLayout,
-  AppsSubscriptionLayout,
-  ChecklistComponentDemo,
-} from '../../../screens';
+import { ALL_ROUTES } from '@zonofi/shared';
+import { lazy } from 'react';
+
+const HomeLayout = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.HomeLayout }))
+);
+
+const PrincipalSelectionLayout = lazy(() =>
+  import('../../../screens').then((m) => ({
+    default: m.PrincipalSelectionLayout,
+  }))
+);
 
 const miscSellerAppRoutes = [
   {
@@ -33,9 +33,9 @@ const miscSellerAppRoutes = [
     permissions: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.CHECKLIST_ROUTE.path,
-    element: ChecklistComponentDemo,
-    permissions: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.permissions,
+    value: '/authenticate',
+    element: HomeLayout,
+    permissions: [],
   },
   // {
   //   value: CFA_ROUTES.REPORTS_PAGE.path,

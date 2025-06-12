@@ -116,7 +116,10 @@ export const OrdersScreen: React.FC<
           });
         },
         icon: isLoading ? (
-          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} size={'small'}/>
+          <ActivityIndicator
+            color={colors['lightTheme'].primaryTextBlack}
+            size={'small'}
+          />
         ) : (
           <Icon
             type="entypo"
@@ -219,7 +222,6 @@ export const OrdersScreen: React.FC<
         listFilterFields={[ListFilterKeys.ImportSource]}
       />
       <MoreOptionTootlip
-        top={50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);

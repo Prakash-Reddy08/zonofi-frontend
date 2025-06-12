@@ -38,6 +38,9 @@ import {
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
   DeleteMessageBotRequest,
+  GetDynamicSegmentsResponse,
+  GetDynamicSegmentsRequest,
+  RedingtonMediaRequest,
 } from './model';
 import {
   commsSlice,
@@ -693,6 +696,28 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getDynamicSegments: builder.query<
+      GetDynamicSegmentsResponse,
+      GetDynamicSegmentsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/segment`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    getMediaFromRedington: builder.query<
+      { url: string },
+      RedingtonMediaRequest
+    >({
+      query: ({ id, waConfigId, workspaceId }) => ({
+        url: `hub/orgs/api/whatsapp-config/get-media/${id}/${waConfigId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId: workspaceId },
+      }),
+    }),
   }),
 });
 
@@ -730,4 +755,6 @@ export const {
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
+  useLazyGetDynamicSegmentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
 } = communicationApi;

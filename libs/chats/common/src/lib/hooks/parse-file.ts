@@ -1,11 +1,11 @@
-import { getConfigValue, isWeb } from '@zonofi/common';
+import { useState } from 'react';
+import { getConfigValue, isIos, isWeb } from '@zonofi/common';
 import {
   getToken,
   useAppSelector,
   useParseFileMutation,
 } from '@zonofi/seller-rtk-store';
 import axios from 'axios';
-import { useState } from 'react';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const useParseFile = (sellerWorkspaceId: string) => {
@@ -74,17 +74,18 @@ export const useParseFile = (sellerWorkspaceId: string) => {
     onError?: () => void
   ) => {
     setIsLoading(true);
+    const ext = contentType.split('/')[1];
 
     try {
-      const ext = contentType.split('/')[1];
-      let filePath = fileSource;
+      let filePath: string = '';
       if (fileSource.startsWith('http')) {
         filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
-
         await ReactNativeBlobUtil.config({
           fileCache: true,
           path: filePath,
         }).fetch('GET', fileSource);
+      } else {
+        filePath = isIos() ? fileSource.replace('file://', '') : fileSource;
       }
 
       const apiUrl = `${getConfigValue(
@@ -103,7 +104,9 @@ export const useParseFile = (sellerWorkspaceId: string) => {
             name: 'file',
             filename: `temp.${ext}`,
             type: contentType,
-            data: ReactNativeBlobUtil.wrap(filePath),
+            data: isIos()
+              ? ReactNativeBlobUtil.wrap(decodeURIComponent(filePath))
+              : ReactNativeBlobUtil.wrap(filePath),
           },
         ]
       );

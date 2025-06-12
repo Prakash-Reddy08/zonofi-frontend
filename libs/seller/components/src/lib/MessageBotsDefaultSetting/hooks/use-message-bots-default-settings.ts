@@ -1,21 +1,44 @@
 import { arrayMove } from '@dnd-kit/sortable';
 import {
+  Channel,
   ComparisonOperators,
   DefaultBotOperatorEnum,
   DefaultBotSettingsOptionInfo,
   dispatch,
   ErrorVariants,
   getWorkspaceId,
+  RateUnit,
   showToast,
-  ToastType,
+  UpdateMessageBotSettingRequest,
   useAppSelector,
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
 } from '@zonofi/seller-rtk-store';
+import dayjs, { Dayjs } from 'dayjs';
+import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+// Updated types with Dayjs | string | null support
+interface ScheduleData {
+  startDate: Dayjs | string | null;
+  startTime: Dayjs | string | null;
+}
+
+interface RecurringData {
+  startDate: Dayjs | string | null;
+  startTime: Dayjs | string | null;
+  repeatEvery: number;
+  repeatType: RateUnit | '';
+  endDate: Dayjs | string | null;
+  weekDays?: string;
+  isTriggerOnDay?: boolean;
+  triggerOnDay?: string;
+  triggerOnWeekDay?: string;
+}
+
 interface useMessageBotsDefaultSettingsProps {}
+
 export const useMessageBotsDefaultSettings = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
@@ -29,8 +52,82 @@ export const useMessageBotsDefaultSettings = () => {
   >([]);
   const [enableSettings, setEnableSettings] = useState(false);
   const [logicalOperator, setLogicalOperator] =
-    useState<DefaultBotOperatorEnum | null>(null);
+    useState<DefaultBotOperatorEnum | null>(DefaultBotOperatorEnum.AND);
   const [botName, setBotName] = useState('');
+  const [enableScheduling, setEnableScheduling] = useState(false);
+  const [enableRecurrence, setEnableRecurrence] = useState(false);
+  const [enableAudience, setEnableAudience] = useState(false);
+  const [selectedDynamicSegments, setSelectedDynamicSegments] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [selectedCustomers, setSelectedCustomers] = useState<
+    { id: string; name: string; phoneNumber: string; distributorCode: string }[]
+  >([]);
+  const [openModal, setOpenModal] = useState<{
+    type: 'segments' | 'dynamicSegments' | 'customers' | '';
+    isOpen: boolean;
+  }>({
+    type: '',
+    isOpen: false,
+  });
+  const [selectedSegments, setSelectedSegments] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [audienceOperator, setAudienceOperator] =
+    useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
+  const [scheduleData, setScheduleData] = useState<ScheduleData>({
+    startDate: null,
+    startTime: null,
+  });
+  const [addedAudienceToastState, setAddedAudienceToastState] = useState({
+    displayToast: false,
+    toastMessage: '',
+  });
+  const [recurringData, setRecurringData] = useState<RecurringData>({
+    startDate: null,
+    startTime: null,
+    repeatEvery: 1,
+    repeatType: '',
+    endDate: null,
+    weekDays: '',
+    isTriggerOnDay: false,
+    triggerOnDay: '',
+    triggerOnWeekDay: '',
+  });
+
+  const formatDateTime = (
+    value: Dayjs | string | null,
+    format: string
+  ): string => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    return value.format(format);
+  };
+
+  const formatRecurringStartDateTime = (
+    date: Dayjs | string | null,
+    time: Dayjs | string | null
+  ): string => {
+    if (!date || !time) return '';
+
+    let dateStr = '';
+    let timeStr = '';
+
+    if (typeof date === 'string') {
+      dateStr = date;
+    } else {
+      dateStr = date.format('YYYY-MM-DD');
+    }
+
+    if (typeof time === 'string') {
+      timeStr = time;
+    } else {
+      timeStr = time.format('HH:mm:ss');
+    }
+
+    // Create ISO string with IST timezone (+05:30)
+    return `${dateStr}T${timeStr}+05:30`;
+  };
 
   const handleDragEnd = (event) => {
     const { active, over } = event;
@@ -44,9 +141,11 @@ export const useMessageBotsDefaultSettings = () => {
       setSettingsOptions(arrayMove(settingsOptions, oldIndex, newIndex));
     }
   };
+
   const handleEnableSettings = (val: boolean) => {
     setEnableSettings(val);
   };
+
   const handleLogicalOperatorChange = (vale: DefaultBotOperatorEnum) => {
     setLogicalOperator(vale);
   };
@@ -69,6 +168,7 @@ export const useMessageBotsDefaultSettings = () => {
       return prev.filter((item) => item.id !== id);
     });
   };
+
   const handleUpdateComparisonOperator = (
     id: string,
     condition: ComparisonOperators
@@ -85,6 +185,7 @@ export const useMessageBotsDefaultSettings = () => {
       });
     });
   };
+
   const handleUpdateValue = (id: string, value: string) => {
     setSettingsOptions((prev) => {
       return prev.map((item) => {
@@ -99,28 +200,151 @@ export const useMessageBotsDefaultSettings = () => {
     });
   };
 
+  const validateScheduleData = (): boolean => {
+    if (enableScheduling) {
+      return !!(scheduleData.startDate && scheduleData.startTime);
+    }
+    return true;
+  };
+
+  const validateRecurringData = (): boolean => {
+    if (enableRecurrence) {
+      return !!(
+        recurringData.startDate &&
+        recurringData.startTime &&
+        recurringData.repeatEvery > 0 &&
+        recurringData.repeatType &&
+        recurringData.endDate
+      );
+    }
+    return true;
+  };
+
+  console.log('scheduleData: ', scheduleData);
+  console.log('recurringData: ', recurringData);
+
   const onSaveChanges = () => {
+    const scheduleOptions: UpdateMessageBotSettingRequest['body']['scheduleOptions'] =
+      {
+        occurrence: enableRecurrence ? 'recurring' : 'one-off',
+      };
+
+    if (enableScheduling) {
+      scheduleOptions.date = formatDateTime(
+        scheduleData.startDate,
+        'YYYY-MM-DD'
+      );
+      scheduleOptions.time = formatDateTime(scheduleData.startTime, 'HH:mm');
+    } else if (enableRecurrence) {
+      // For recurrence, startDate should include time in IST format
+      scheduleOptions.startDate = formatRecurringStartDateTime(
+        recurringData.startDate,
+        recurringData.startTime
+      );
+      scheduleOptions.recurringType = 'cron';
+      scheduleOptions.repeatFrequency = recurringData.repeatEvery;
+      if (recurringData.repeatType) {
+        scheduleOptions.repeatType = recurringData.repeatType;
+      }
+      const endDate = formatDateTime(recurringData.endDate, 'YYYY-MM-DD');
+      scheduleOptions.endDate = endDate ? `${endDate}T00:00:00+05:30` : '';
+      if (recurringData.repeatType !== RateUnit.DAY) {
+        scheduleOptions.weekDays = recurringData.weekDays;
+        scheduleOptions.triggerOnDay = !recurringData.isTriggerOnDay
+          ? recurringData.triggerOnWeekDay
+          : recurringData.triggerOnDay;
+      }
+    }
+    const areAudienceSettingsEnabled =
+      selectedDynamicSegments.length > 0 ||
+      selectedSegments.length > 0 ||
+      selectedCustomers.length > 0;
+    const body: UpdateMessageBotSettingRequest['body'] = {
+      name: botName,
+      settings: {
+        whatsApp: {
+          ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp ??
+            {}),
+          isEnabled: enableSettings,
+          startCondition: {
+            ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings?.whatsApp
+              ?.startCondition ?? {}),
+            logicalOperator,
+            comparisons: settingsOptions,
+          },
+          ...(areAudienceSettingsEnabled
+            ? {
+                audience: {
+                  segments: enableAudience ? selectedDynamicSegments : [],
+                  channels: enableAudience ? selectedSegments : [],
+                  customers: enableAudience ? selectedCustomers : [],
+                  operator: audienceOperator,
+                },
+              }
+            : {}),
+        },
+      },
+      ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
+    };
+    if (!areAudienceSettingsEnabled) {
+      delete body.settings.whatsApp.audience;
+    }
     updateBotDetailsAPI({
       id: botId,
       params: {
         sellerWorkspaceId: workspaceId,
       },
-      body: {
-        name: botName,
-        settings: {
-          whatsApp: {
-            ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
-              ?.whatsApp ?? {}),
-            isEnabled: enableSettings,
-            startCondition: {
-              ...(fetchBotDetailsAPIResponse?.data?.data?.[0]?.settings
-                ?.whatsApp?.startCondition ?? {}),
-              logicalOperator,
-              comparisons: settingsOptions,
-            },
-          },
-        },
-      },
+      body,
+    });
+  };
+
+  const handleScheduleChange = (
+    field: keyof ScheduleData,
+    value: Dayjs | string | null
+  ) => {
+    setScheduleData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleRecurringChange = (
+    field: keyof RecurringData,
+    value: Dayjs | string | number | null | boolean
+  ) => {
+    setRecurringData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const toggleScheduling = () => {
+    if (!enableScheduling) {
+      setEnableRecurrence(false);
+    }
+    setEnableScheduling((prev) => !prev);
+  };
+
+  const toggleRecurrence = () => {
+    if (!enableRecurrence) {
+      setEnableScheduling(false);
+    }
+    setEnableRecurrence((prev) => !prev);
+  };
+
+  const handleRemoveSegment = (id: string) => {
+    setSelectedSegments((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+  const handleRemoveDynamicSegment = (id: string) => {
+    setSelectedDynamicSegments((prev) => {
+      return prev.filter((item) => item.id !== id);
+    });
+  };
+  const handleRemoveCustomer = (id: string) => {
+    setSelectedCustomers((prev) => {
+      return prev.filter((item) => item.id !== id);
     });
   };
   useEffect(() => {
@@ -128,9 +352,20 @@ export const useMessageBotsDefaultSettings = () => {
       sellerWorkspaceId: workspaceId,
       id: botId,
       includeAdditionalSettings: true,
+      includeScheduleOptions: true,
     });
   }, [botId]);
 
+  useEffect(() => {
+    if (!addedAudienceToastState.displayToast) return () => {};
+    const timeout = setTimeout(() => {
+      setAddedAudienceToastState({
+        toastMessage: '',
+        displayToast: false,
+      });
+    }, 2000);
+    return () => clearTimeout(timeout);
+  }, [addedAudienceToastState]);
   useEffect(() => {
     if (
       !fetchBotDetailsAPIResponse.isFetching &&
@@ -146,9 +381,73 @@ export const useMessageBotsDefaultSettings = () => {
       );
       setLogicalOperator(
         fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
-          ?.startCondition?.logicalOperator || null
+          ?.startCondition?.logicalOperator || DefaultBotOperatorEnum.AND
       );
       setBotName(fetchBotDetailsAPIResponse.data?.data?.[0]?.name);
+      if (fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions) {
+        const scheduleOptions =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions;
+        if (scheduleOptions.occurrence === 'one-off') {
+          setEnableScheduling(true);
+          setEnableRecurrence(false);
+          const istTime = moment
+            .utc(scheduleOptions.startDate)
+            .tz('Asia/Kolkata');
+          const formattedDate = istTime.format('YYYY-MM-DD');
+          setScheduleData({
+            startDate: formattedDate,
+            startTime: dayjs(istTime.toString()),
+          });
+        } else if (scheduleOptions.occurrence === 'recurring') {
+          const scheduleOptions =
+            fetchBotDetailsAPIResponse.data?.data?.[0]?.scheduleOptions;
+          setEnableScheduling(false);
+          setEnableRecurrence(true);
+          const istStartDate = moment
+            .utc(scheduleOptions.startDate)
+            .tz('Asia/Kolkata');
+          const formattedStartDate = moment(scheduleOptions.startDate).format(
+            'YYYY-MM-DD'
+          );
+          const formattedEndDate = moment(scheduleOptions.endDate).format(
+            'YYYY-MM-DD'
+          );
+          setRecurringData({
+            startDate: formattedStartDate,
+            startTime: dayjs(istStartDate.toString()),
+            repeatEvery: scheduleOptions.repeatFrequency,
+            repeatType: scheduleOptions.repeatType,
+            endDate: formattedEndDate,
+            isTriggerOnDay:
+              scheduleOptions.repeatType === RateUnit.MONTH &&
+              !scheduleOptions.weekDays,
+            triggerOnDay: scheduleOptions.triggerOnDay,
+            triggerOnWeekDay: scheduleOptions.triggerOnDay,
+            weekDays: scheduleOptions.weekDays,
+          });
+        }
+      }
+      if (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp?.audience
+      ) {
+        const audience =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.settings?.whatsApp
+            ?.audience;
+        const channels = audience?.channels || [];
+        const segments = audience?.segments || [];
+        const customers = audience?.customers || [];
+        if (!channels.length && !segments.length && !customers.length) {
+          setEnableAudience(false);
+        } else {
+          setEnableAudience(true);
+        }
+        setAudienceOperator(audience.operator);
+        setSelectedSegments(channels);
+        setSelectedDynamicSegments(segments);
+        setSelectedCustomers(customers);
+      } else {
+        setEnableAudience(false);
+      }
     }
   }, [fetchBotDetailsAPIResponse]);
 
@@ -173,6 +472,7 @@ export const useMessageBotsDefaultSettings = () => {
       );
     }
   }, [updateBotDetailsAPIResponse]);
+
   return {
     settingsOptions,
     handleDragEnd,
@@ -188,5 +488,32 @@ export const useMessageBotsDefaultSettings = () => {
     handleUpdateValue,
     onSaveChanges,
     updateBotDetailsAPIResponse,
+    enableScheduling,
+    toggleScheduling,
+    toggleRecurrence,
+    enableRecurrence,
+    scheduleData,
+    handleScheduleChange,
+    recurringData,
+    handleRecurringChange,
+    validateScheduleData,
+    validateRecurringData,
+    enableAudience,
+    setEnableAudience,
+    openModal,
+    setOpenModal,
+    selectedSegments,
+    setSelectedSegments,
+    handleRemoveSegment,
+    selectedDynamicSegments,
+    setSelectedDynamicSegments,
+    setAudienceOperator,
+    audienceOperator,
+    selectedCustomers,
+    setSelectedCustomers,
+    handleRemoveCustomer,
+    handleRemoveDynamicSegment,
+    addedAudienceToastState,
+    setAddedAudienceToastState,
   };
 };

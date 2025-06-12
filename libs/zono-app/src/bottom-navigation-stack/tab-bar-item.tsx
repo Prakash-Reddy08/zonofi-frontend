@@ -8,6 +8,7 @@ import {
   TrackEventType,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { isAndroid, isIos } from '@zonofi/common';
 
 interface TabBarItemProps {
   isFocused: boolean;
@@ -62,7 +63,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
 
   return (
     <TouchableEvent
-      activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityState={isFocused ? { selected: true } : {}}
       accessibilityLabel={options.tabBarAccessibilityLabel}
@@ -72,7 +72,14 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
       onLongPress={onLongPress}
       style={[globalStyles.flex1]}
     >
-      <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
+      <View
+        style={[
+          isAndroid() && globalStyles.pV10,
+          isIos() && globalStyles.pT10,
+          isIos() && globalStyles.pB20,
+          globalStyles.flexColumnAlCenter,
+        ]}
+      >
         <SVG
           fill={
             !isFocused

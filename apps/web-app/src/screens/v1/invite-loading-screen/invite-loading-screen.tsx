@@ -37,6 +37,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const target = searchParams.get('target');
   const esLinkId = searchParams.get('esLinkID');
   const firmName = searchParams.get('firmName');
+  const pvIds = searchParams.get('pvIds');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -137,7 +138,11 @@ export const InviteLoadingScreen: React.FC = () => {
             navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
           } else if (target) {
             if (target === 'catalog') {
-              navigate(`${WEBROUTES.CATALOGUE}`);
+              if (pvIds) {
+                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
+              } else {
+                navigate(`${WEBROUTES.CATALOGUE}`);
+              }
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {

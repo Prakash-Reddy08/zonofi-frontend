@@ -1,27 +1,42 @@
 import {
   FirebaseTourProgress,
   dispatch,
-  updateActiveChecklistItemIndex,
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Step } from 'react-joyride';
 import { updateTourProgress } from '../../firebase-controller';
+import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const TourTooltipData = (
   currentTourStepIndex: number,
   currentChecklistItemIndex: number,
-  tourDataFromFirebase: FirebaseTourProgress[]
+  tourDataFromFirebase: FirebaseTourProgress[],
+  navigate?: any
 ): Step[][] => {
-  console.log('tooltip data called');
+  console.log(
+    'tooltip data called, currentActiveItemIndex',
+    currentChecklistItemIndex
+  );
 
   return [
     [
       {
         target: '.customer-screen-list-view',
         spotlightPadding: 5,
+        disableOverlay: true,
+        offset: 0,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '-35%',
+              top: '33%',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -56,23 +71,40 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            primaryProps.onClick(e);
-            dispatch(
-              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            console.log(
+              'currentChecklistItemIndex from tourdata for customers: ',
+              currentChecklistItemIndex
             );
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            updateTourProgress(checklistItemId);
+
+            console.log('checklistItemId: ', checklistItemId);
+            currentChecklistItemIndex === 1 &&
+              checklistItemId &&
+              updateTourProgress(checklistItemId || '');
+            console.log(
+              'currentChecklistItemIndex from tourdata for customers after: ',
+              currentChecklistItemIndex
+            );
+            primaryProps.onClick(e);
           },
           goBack: false,
         },
       },
       {
-        target:
-          '.fixActionColumn.customer-data-table .generic-table.table tbody tr td:nth-child(2) div',
+        target: '.customer-details_sec',
         spotlightPadding: 5,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '-5px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -86,18 +118,27 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'right',
+        placement: 'right-start',
         spotlightClicks: true,
         data: {
           moduleStartTooltip: 2,
           tooltip: true,
           goBack: false,
+          arrowDirection: 'left-start',
         },
       },
       {
         target: '.tour-customer-details-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '19px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -117,10 +158,10 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 2,
           totalSteps: 3,
+          goBack: true,
           buttonName: 'Next',
           onClick: (
             e: any,
@@ -138,13 +179,22 @@ export const TourTooltipData = (
           ) => {
             backProps.onClick(e);
           },
-          goBack: true,
         },
       },
       {
         target: '.tour-customer-details-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -189,6 +239,16 @@ export const TourTooltipData = (
         target: '.tour-customer-edit-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -205,7 +265,6 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 2,
           totalSteps: 3,
@@ -234,6 +293,15 @@ export const TourTooltipData = (
         target: '.tour-customer-drawer-close-icon',
         spotlightPadding: 5,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '-5px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -247,14 +315,18 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'left-start',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false },
+        data: { tooltip: true, goBack: false, arrowDirection: 'right-start' },
       },
       {
         target: '.tour-add-customer-selector',
         spotlightPadding: 5,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
+        offset: 0,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -274,13 +346,20 @@ export const TourTooltipData = (
         data: {
           moduleStartTooltip: 3,
           tooltip: true,
+          step: 2,
+          totalSteps: 3,
           goBack: false,
+          showBorder: true,
         },
       },
       {
         target: '.tour-customer-dropdown-add-button',
         spotlightPadding: 5,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -298,13 +377,17 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 3,
           totalSteps: 3,
           buttonName: 'Skip',
           goBack: true,
-          onBackClick: (e, primaryProps, backProps, skipProps) => {
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
             dispatch(updateActiveTourTooltipIndex(6));
           },
           onSkipClick: (
@@ -317,7 +400,7 @@ export const TourTooltipData = (
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            checklistItemId && updateTourProgress(checklistItemId);
+            checklistItemId && updateTourProgress(checklistItemId || '');
             dispatch(updateShowChecklistCompletionModal(1));
           },
         },
@@ -326,14 +409,20 @@ export const TourTooltipData = (
         target: '.tour-customer-add-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Auto Fill Data
             </span>
+            <br />
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               You add customer details like name, contact number, route, or
               segment.
+              <br />
               <br />
               <span className="primary-font-regular">
                 If you're just exploring, use the Auto-Fill Data option to
@@ -344,11 +433,16 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           tooltip: true,
           tooltipButton: "I'll Fill it",
-          onTooltipClick: (e, primaryProps, backProps, skipProps) => {
+          showBorder: true,
+          onTooltipClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
             primaryProps.onClick(e);
           },
         },
@@ -356,12 +450,18 @@ export const TourTooltipData = (
       {
         target: '.customer-details-add-customer-button',
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: null,
         disableOverlay: true,
       },
       {
         target: '.modal-container-joyride',
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: null,
         disableOverlay: true,
       },
@@ -371,6 +471,17 @@ export const TourTooltipData = (
         target: '.product-screen-list-view',
         spotlightPadding: 5,
         disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '-35%',
+              top: '33%',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -404,14 +515,17 @@ export const TourTooltipData = (
             backProps: any,
             skipProps: any
           ) => {
-            primaryProps.onClick(e);
-            dispatch(
-              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
+            console.log(
+              'currentChecklistItemIndex from tourdata for products: ',
+              currentChecklistItemIndex
             );
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            checklistItemId && updateTourProgress(checklistItemId);
+            currentChecklistItemIndex === 4 &&
+              checklistItemId &&
+              updateTourProgress(checklistItemId || '');
+            primaryProps.onClick(e);
           },
           goBack: false,
         },
@@ -421,6 +535,15 @@ export const TourTooltipData = (
           '.fixActionColumn.product-data-table .generic-table.table tbody tr td:nth-child(1) div',
         spotlightPadding: 5,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '-5px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -434,22 +557,32 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'right',
+        placement: 'right-start',
         spotlightClicks: true,
         data: {
           moduleStartTooltip: 5,
           tooltip: true,
           goBack: false,
+          arrowDirection: 'left-start',
         },
       },
       {
         target: '.tour-product-details-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              product Details
+              Product Details
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
               You’ll be able to view and manage product specs like MOQ,Pack
@@ -465,16 +598,25 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 2,
           totalSteps: 3,
           buttonName: 'Next',
           goBack: true,
-          onBackClick: (e, primaryProps, backProps, skipProps) => {
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
             backProps.onClick(e);
           },
-          onClick: (e, primaryProps, closeProps, skipProps) => {
+          onClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            closeProps: any,
+            skipProps: any
+          ) => {
             primaryProps.onClick(e);
           },
         },
@@ -483,6 +625,16 @@ export const TourTooltipData = (
         target: '.tour-product-details-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -493,7 +645,6 @@ export const TourTooltipData = (
               to update fields like product Name, assigned team, segment.
             </span>{' '}
             <br />
-            <br />
             <span className="primary-font-regular tour-guide-popup-container-content-description-note">
               Note: Click on “Skip” to skip the step.
             </span>
@@ -501,12 +652,17 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 2,
           totalSteps: 3,
           buttonName: 'Skip',
-          onBackClick: (e, primaryProps, backProps, skipProps) => {
+          goBack: true,
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
             backProps.onClick(e);
           },
           onSkipClick: (
@@ -517,13 +673,22 @@ export const TourTooltipData = (
           ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
-          goBack: true,
         },
       },
       {
         target: '.tour-product-edit-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -540,17 +705,26 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 2,
           totalSteps: 3,
           buttonName: 'Skip',
           goBack: true,
-          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+          onSkipClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 2));
           },
-          onBackClick: (e, primaryProps, backProps, skipProps) => {
-            backProps.onClick(e);
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
+            dispatch(updateActiveTourTooltipIndex(1));
           },
         },
       },
@@ -558,6 +732,9 @@ export const TourTooltipData = (
         target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -571,38 +748,42 @@ export const TourTooltipData = (
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'bottom-end',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false },
+        data: { tooltip: true, goBack: false, arrowDirection: 'top-end' },
       },
       {
         target: '.tour-product-drawer-close-icon',
         spotlightPadding: 5,
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Edit Product
+              Close Edit Drawer
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a edit button to
-              <span className="primary-font-semibold">“edit product”.</span>
-              <br />
-              <br />
-              <span className="tour-guide-popup-container-content-description-note">
-                Note: Click on “Skip” to skip the step.
+              Tap on a close icon to
+              <span className="primary-font-semibold">
+                “close the edit product drawer”.
               </span>
             </span>
           </div>
         ),
-        placement: 'left-end',
+        placement: 'bottom-end',
         spotlightClicks: true,
-        data: { tooltip: true, goBack: false },
+        data: { tooltip: true, goBack: false, arrowDirection: 'top-end' },
       },
       {
         target: '.tour-add-product-selector',
         spotlightPadding: 7,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -622,17 +803,23 @@ export const TourTooltipData = (
         ),
         placement: 'bottom-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           moduleStartTooltip: 6,
           tooltip: true,
+          step: 3,
+          totalSteps: 3,
           goBack: false,
+          showBorder: true,
         },
       },
       {
         target: '.tour-product-dropdown-add-button',
         spotlightPadding: 5,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -654,21 +841,30 @@ export const TourTooltipData = (
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
           step: 3,
-          totalSteps: 4,
+          totalSteps: 3,
           goBack: true,
           buttonName: 'Skip',
-          onSkipClick: (e, primaryProps, backProps, skipProps) => {
+          onSkipClick: (
+            e: any,
+            primaryProps: any,
+            backProps: any,
+            skipProps: any
+          ) => {
             dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            checklistItemId && updateTourProgress(checklistItemId);
+            checklistItemId && updateTourProgress(checklistItemId || '');
             dispatch(updateShowChecklistCompletionModal(2));
           },
-          onBackClick: (e, primaryProps, backProps, skipProps) => {
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
             backProps.onClick(e);
           },
         },
@@ -677,29 +873,44 @@ export const TourTooltipData = (
         target: '.tour-product-add-drawer',
         spotlightPadding: 0,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Auto Fill Data
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              You add product details like name, contact number, route, or
-              segment.
+              Add product details like name, price, pack size, and more.
+              <br />
               <br />
               <span className="primary-font-regular">
-                If you're just exploring, use the Auto-Fill Data option to
-                quickly prefill values and test the experience.
+                If you're just exploring,{' '}
+                <span className="primary-font-semibold">
+                  use Auto-Fill Data
+                </span>{' '}
+                to populate these fields with sample info.
               </span>
             </span>
           </div>
         ),
         placement: 'left-start',
         spotlightClicks: true,
-        offset: 0,
         data: {
+          step: 3,
+          totalSteps: 3,
           tooltip: true,
+          arrowDirection: 'right-start',
+          showBorder: true,
           tooltipButton: "I'll Fill it",
-          onTooltipClick: (e, primaryProps, backProps, skipProps) => {
+          onTooltipClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
             primaryProps.onClick(e);
           },
         },
@@ -707,21 +918,85 @@ export const TourTooltipData = (
       {
         target: '.tour-product-add-button',
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: null,
         disableOverlay: true,
       },
       {
         target: '.modal-container-joyride',
         disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: null,
         disableOverlay: true,
       },
     ],
     [
       {
-        target: '.waba-setup-content-wrapper',
+        target: '.tour-waba-add-selector',
         spotlightPadding: 5,
         disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Add WABA Account
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click the "Add WABA" button create your WABA account.
+            </span>
+          </div>
+        ),
+        placement: 'left-end',
+        spotlightClicks: true,
+        data: {
+          moduleStartTooltip: 7,
+          tooltip: true,
+          goBack: false,
+          arrowDirection: 'right-end',
+        },
+      },
+      {
+        target: '.tour-waba-dropdown-add-button',
+        spotlightPadding: 5,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        disableBeacon: true,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Add WABA
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on "Add WABA" button from the dropdown to create your waba
+              account.
+            </span>
+          </div>
+        ),
+        placement: 'left-end',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          goBack: false,
+          arrowDirection: 'right-end',
+        },
+      },
+      {
+        target: '.tour-waba-setup-content-wrapper',
+        spotlightPadding: 5,
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
@@ -736,14 +1011,19 @@ export const TourTooltipData = (
         placement: 'left',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 7,
+          moduleStartTooltip: 8,
           tooltip: true,
           goBack: false,
+          showBorder: true,
         },
       },
       {
-        target: '.embedded-signup-card',
+        target: '.tour-waba-embedded-signup-card',
         spotlightPadding: 5,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         disableBeacon: true,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -763,28 +1043,55 @@ export const TourTooltipData = (
           goBack: false,
         },
       },
+      {
+        target: '.tour-waba-drawer',
+        disableBeacon: true,
+        floaterProps: {
+          hideArrow: true,
+        },
+        content: null,
+        disableOverlay: true,
+      },
     ],
     [
       {
         target: '.tour-campaign-screen',
         spotlightPadding: 5,
         disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          disableFlip: true,
+          styles: {
+            floaterOpening: {
+              left: '45%',
+              top: '35%',
+            },
+          },
+        },
         placement: 'left-start',
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Welcome to your Campaign Dashboard!
+              Maximize Revenue with Targeted Campaigns
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Track revenue, explore key metrics, and manage your campaigns with
-              ease. We’ve added few sample campaigns to get you started — tap
-              any to explore. 🚀
+              This dashboard gives you a real-time view of how your WhatsApp
+              campaigns are performing — from total revenue to source-wise
+              contribution. Use it to identify what’s working and double down on
+              high-impact strategies.
+              <br />
+              <br />
+              Tip: Smart campaigns drive repeat orders and brand recall
             </span>
           </div>
         ),
         spotlightClicks: false,
         data: {
-          moduleStartTooltip: 8,
+          moduleStartTooltip: 9,
+          step: 1,
+          totalSteps: 3,
           buttonName: 'Start',
           onClick: (
             e: any,
@@ -793,9 +1100,12 @@ export const TourTooltipData = (
             skipProps: any
           ) => {
             primaryProps.onClick(e);
-            dispatch(
-              updateActiveChecklistItemIndex(currentChecklistItemIndex + 1)
-            );
+            const checklistItemId = tourDataFromFirebase?.find(
+              (tour) => tour.order === currentChecklistItemIndex
+            )?.id;
+            currentChecklistItemIndex === 9 &&
+              checklistItemId &&
+              updateTourProgress(checklistItemId || '');
           },
           goBack: false,
         },
@@ -803,87 +1113,304 @@ export const TourTooltipData = (
       {
         target:
           '.fixActionColumn.tour-campaign-data-table .generic-table.table tbody tr td:nth-child(1) div',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              View campaign details
+              Explore Your Campaigns
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on a campaign name to
-              <span className="primary-font-semibold">
-                “view campaign details”.
-              </span>{' '}
+              Tap on this campaign to drill down into performance. Get
+              visibility into what was sent, who engaged, and how much revenue
+              was generated.
             </span>
           </div>
         ),
-        placement: 'right',
+        placement: 'right-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 2,
+          moduleStartTooltip: 10,
           tooltip: true,
           goBack: false,
+          arrowDirection: 'left-start',
+        },
+      },
+      {
+        target: '.campaign-detail-info',
+        placement: 'bottom-start',
+        offset: 0,
+        spotlightPadding: 0,
+        styles: {
+          spotlight: {
+            paddingTop: '62px',
+            paddingBottom: '62px',
+            transform: 'translateY(-62px)',
+          },
+        },
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '8%',
+            },
+          },
+        },
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Explore Campaign Insights
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              This page gives you a 360° view of your campaign —
+              <br />
+              <br />
+              <span className="primary-font-semibold">Analytics Tab</span>:
+              Funnel of Sent, Impressions, Engaged & Ordered.
+              <br />
+              <br />
+              <span className="primary-font-semibold">Customers Tab</span>: All
+              users targeted — filter by engagement.
+              <br />
+              <br />
+              <span className="primary-font-semibold">Products Tab</span>: Track
+              SKUs, orders, and order value.
+              <br />
+              <br />
+              <span className="primary-font-semibold">Actions TabActions</span>:
+              Tap Actions to edit, publish ,resend, or manage the campaign.
+              <br />
+              <br />
+              <span role="img" aria-label="chart">
+                📊
+              </span>{' '}
+              Use these insights to optimize future campaigns and boost
+              conversions.
+            </span>
+          </div>
+        ),
+        spotlightClicks: false,
+        disableBeacon: true,
+        data: {
+          buttonName: 'Next',
+          maxWidth: '376px',
+          step: 2,
+          totalSteps: 3,
+          onClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
+            primaryProps.onClick(e);
+          },
+          goBack: true,
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
+            navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
+            dispatch(updateActiveTourTooltipIndex(1));
+          },
         },
       },
       {
         target: ' .tour-campaign-customer-tab',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '2%',
+              left: '14%',
+            },
+          },
+        },
         spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              View Customers
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              See the list of all customers targeted in this campaign.
+              <br />
+              <br />
+              📌 Use engagement filters to identify hot leads, and tailor
+              follow-ups for those who viewed but didn’t order.
+            </span>
+          </div>
+        ),
+        placement: 'bottom-end',
+        spotlightClicks: true,
+        data: {
+          moduleStartTooltip: 2,
+          tooltip: true,
+          arrowDirection: 'top-start',
+          goBack: false,
+        },
+      },
+      {
+        target: '.tour-campaign-customer-list',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '45%',
+              left: '33%',
+            },
+          },
+        },
+        placement: 'top-start',
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
               Know Your Customers
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Tap on <span className="primary-font-semibold">"Customers"</span>{' '}
-              tab.
-              <span>
-                Here you’ll see a list of all customers reached in this
-                campaign. Use this to personalize future campaigns or filter by
-                engagement.
-                <br />
-                <br />
-                💡Tailor follow-ups for engaged but non-ordering users — they’re
-                your lowest-hanging fruit
-              </span>
+              Here you’ll see a list of all customers reached in this campaign.
+              Use this to personalize future campaigns or filter by engagement.
+              <br />
+              <br />
+              💡Tailor follow-ups for engaged but non-ordering users — they’re
+              your lowest-hanging fruit
             </span>
           </div>
         ),
-        placement: 'bottom',
-        spotlightClicks: true,
-        disableOverlay: true,
-        disableBeacon: false,
         data: {
-          moduleStartTooltip: 2,
-          tooltip: true,
-          goBack: false,
+          buttonName: 'Next',
+          step: 2,
+          totalSteps: 3,
+          onClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
+            primaryProps.onClick(e);
+          },
+          goBack: true,
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
+            navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
+            dispatch(updateActiveTourTooltipIndex(1));
+          },
         },
       },
       {
         target: ' .tour-campaign-product-tab ',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '2%',
+              left: '8%',
+            },
+          },
+        },
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
             <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Tap on <span className="primary-font-semibold">"Products"</span>{' '}
-              tab
+              View Campaign Products
             </span>
             <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Products (Need content here)
+              This tab shows every product included in the campaign.
+              <br />
+              <br />
+              📦 Track order quantities and values to know what’s performing
+              best.
             </span>
           </div>
         ),
         placement: 'bottom',
         spotlightClicks: true,
-        disableOverlay: true,
-        disableBeacon: false,
         data: {
           moduleStartTooltip: 2,
           tooltip: true,
           goBack: false,
+          arrowDirection: 'top-start',
+        },
+      },
+      {
+        target: '.tour-campaign-product-list',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '45%',
+              left: '33%',
+            },
+          },
+        },
+        placement: 'top-start',
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              What's Driving Orders - Products Tab{' '}
+              <span role="img" aria-label="rocket-icon">
+                🚀
+              </span>
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              View each SKU’s contribution — orders, quantity, and value. Learn
+              which products attracted attention and which didn’t.
+              <br />
+              <br />
+              <span role="img" aria-label="bulb-icon">
+                💡
+              </span>
+              Optimize your next campaign by focusing on high-performing or
+              understocked items
+            </span>
+          </div>
+        ),
+        data: {
+          buttonName: 'Next',
+          onClick: (
+            e: any,
+            primaryProps: { onClick: (arg0: any) => void },
+            backProps: any,
+            skipProps: any
+          ) => {
+            primaryProps.onClick(e);
+          },
+          goBack: true,
+          onBackClick: (
+            e: any,
+            primaryProps: any,
+            backProps: { onClick: (arg0: any) => void },
+            skipProps: any
+          ) => {
+            navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
+            dispatch(updateActiveTourTooltipIndex(1));
+          },
         },
       },
       {
         target: '.tour-campaign-edit-button',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
         spotlightPadding: 5,
         content: (
           <div className="tour-guide-popup-container-content">
@@ -899,8 +1426,75 @@ export const TourTooltipData = (
         placement: 'left-end',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 2,
           tooltip: true,
+          goBack: false,
+        },
+      },
+      {
+        target: '.tour-campaign-save-button',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        content: null,
+        disableOverlay: true,
+        spotlightClicks: true,
+      },
+      {
+        target: '.tour-campaign-action-button-selector',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Publish Campaign
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on{' '}
+              <span className="primary-font-semibold">"Actions" button</span> to
+              publish your campaign from the dropdown menu.
+            </span>
+          </div>
+        ),
+        placement: 'left-start',
+        spotlightClicks: true,
+        data: {
+          moduleStartTooltip: 11,
+          arrowDirection: 'right-start',
+          tooltip: true,
+          showBorder: true,
+          goBack: false,
+        },
+      },
+      {
+        target: '.tour-campaign-publish-button',
+        disableBeacon: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+        },
+        spotlightPadding: 5,
+        content: (
+          <div className="tour-guide-popup-container-content">
+            <span className="primary-font-semibold tour-guide-popup-container-content-title">
+              Publish Campaign
+            </span>
+            <span className="primary-font-regular tour-guide-popup-container-content-description">
+              Click on <span className="primary-font-semibold">Publish</span> to
+              publish your campaign now !
+            </span>
+          </div>
+        ),
+        placement: 'left-start',
+        spotlightClicks: true,
+        data: {
+          tooltip: true,
+          arrowDirection: 'right-start',
           goBack: false,
         },
       },

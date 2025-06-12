@@ -92,6 +92,7 @@ interface AllInclusiveTableProps {
   rowIndexToRowSpanCount?: Map<number, number>;
   rowToColIndexToRender?: Map<number, number[]>;
   cellStyles?: React.CSSProperties;
+  isTransparentTable?: boolean;
 }
 
 export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
@@ -121,6 +122,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   rowIndexToRowSpanCount,
   rowToColIndexToRender,
   cellStyles,
+  isTransparentTable = false,
 }) => {
   if (!containerRef) {
     containerRef = useRef<HTMLTableElement>(null);
@@ -148,7 +150,6 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
     index: number
   ) => {
     const styleObj = {
-      // backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
         isExpandable,
         rowDepth: row.depth,
@@ -190,7 +191,9 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
         modifiedIndices?.includes(index) && cellIndex === 0
           ? '4px solid #32A7E8'
           : '',
-      backgroundColor: row?.original?.isParent
+      backgroundColor: isTransparentTable
+        ? 'transparent'
+        : row?.original?.isParent
         ? '#cbdceb'
         : isSelected
         ? '#E1F9DC'

@@ -52,3 +52,5 @@ export * from './map-order-source-with-type';
 export * from './get-filename-from-url';
 export * from './get-iso-date-time';
 export * from './dispatch';
+export * from './force-reload';
+export * from './get-base64-filedata';

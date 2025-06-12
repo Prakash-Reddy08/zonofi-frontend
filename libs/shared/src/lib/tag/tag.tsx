@@ -28,7 +28,7 @@ export const Tag: React.FC<TagProps> = ({
   fontSize = 12,
   borderless = false,
   truncate,
-  isBold = false
+  isBold = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,14 +36,13 @@ export const Tag: React.FC<TagProps> = ({
   return (
     <View
       style={[
-
         styles.container,
         {
           paddingVertical: variant === 'small' ? (borderless ? 0 : 1) : 2,
           paddingHorizontal: variant === 'small' ? 4 : 8,
           borderWidth: borderless ? 0 : variant === 'small' ? 0.5 : 1,
-        }, tagStyles,
-
+        },
+        tagStyles,
       ]}
     >
       {iconLeft}
@@ -51,16 +50,18 @@ export const Tag: React.FC<TagProps> = ({
         style={[
           variant === 'small'
             ? theme.fontConfig.regular
-            : isBold ? theme.fontConfig.bold : theme.fontConfig.semiBold,
+            : isBold
+            ? theme.fontConfig.bold
+            : theme.fontConfig.semiBold,
           { color: text, fontSize: fontSize },
           letterSpacing && { letterSpacing: 1.2 },
           iconLeft && iconRight
             ? { marginHorizontal: 4 }
             : iconLeft
-              ? { marginLeft: 4 }
-              : iconRight
-                ? { marginRight: 4 }
-                : { marginHorizontal: 0 },
+            ? { marginLeft: 4 }
+            : iconRight
+            ? { marginRight: 4 }
+            : { marginHorizontal: 0 },
         ]}
       >
         {truncate ? titleTruncate(label, truncate) : label}

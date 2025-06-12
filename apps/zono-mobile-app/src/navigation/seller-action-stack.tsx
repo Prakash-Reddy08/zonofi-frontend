@@ -9,8 +9,6 @@ import {
   PaymentRequestScreen,
   PendingInvoicesScreen,
   PreviewScreen,
-  PriceListScreen,
-  PriceListSearchScreen,
   ReviewInvoice,
   SendCampaignListScreen,
   SendDispatchNoteScreen,
@@ -66,14 +64,6 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN}
           component={CollectPaymentScreen}
-        />
-        <Stack.Screen
-          name={ZONOAPPROUTES.PRICE_LIST_SCREEN}
-          component={PriceListScreen}
-        />
-        <Stack.Screen
-          name={ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN}
-          component={PriceListSearchScreen}
         />
         <Stack.Screen
           name={ZONOAPPROUTES.ADD_PRODUCT_SCREEN}

@@ -23,6 +23,7 @@ import {
   GetWahaGroupMembersRequest,
   CreateBulkWAHACustomersResponse,
   CreateBulkWAHACustomersRequest,
+  DeleteWabaAccountRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -38,6 +39,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           params: args,
         };
       },
+      providesTags: ['wabaUserData'],
     }),
     createLinkUserApi: builder.mutation<
       CreateLinkApiResponse,
@@ -174,6 +176,16 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
+
+    deleteWabaAccount: builder.mutation<any, DeleteWabaAccountRequest>({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/whatsapp-config',
+          method: 'DELETE',
+          params: arg.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -189,4 +201,5 @@ export const {
   useLazyGetWahaGroupsQuery,
   useGetWahaGroupMembersMutation,
   useCreateBulkWAHACustomersMutation,
+  useDeleteWabaAccountMutation,
 } = getConnectedUsersDataApi;

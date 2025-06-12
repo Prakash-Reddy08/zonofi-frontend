@@ -9,7 +9,7 @@ import {
   updateActionToastData,
   dispatch,
   MultiToastType,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import {
   Strings,
@@ -38,8 +38,7 @@ export const useProductsUpload = (props: ProductsUploadHookProps) => {
   const { onClose, campaignData } = props;
   const [uploadProduct, uploadProductResponse] =
     useCampaignCustomerUploadMutation();
-  const [mapProduct, mapProductResponse] =
-    useCampaignCustomerUploadMutation();
+  const [mapProduct, mapProductResponse] = useCampaignCustomerUploadMutation();
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [error, setError] = useState('');

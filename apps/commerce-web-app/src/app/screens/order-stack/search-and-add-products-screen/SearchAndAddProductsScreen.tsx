@@ -57,7 +57,9 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const cfaView =
-    selectedPrincipal.isCfa || useGetLoggedInUserType() === 'sales' || useGetLoggedInUserType() == 'principal';
+    selectedPrincipal.isCfa ||
+    useGetLoggedInUserType() === 'sales' ||
+    useGetLoggedInUserType() == 'principal';
 
   let [post, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();

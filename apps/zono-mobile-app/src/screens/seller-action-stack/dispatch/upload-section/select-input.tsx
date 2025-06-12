@@ -1,12 +1,12 @@
-import { colors, globalStyles, SVGS, Text } from '@zonofi/zono-app';
 import React from 'react';
+import { ColorValue, StyleSheet, View, ViewProps } from 'react-native';
 import {
-  ColorValue,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-  ViewProps,
-} from 'react-native';
+  colors,
+  globalStyles,
+  SVGS,
+  Text,
+  TouchableEvent,
+} from '@zonofi/zono-app';
 
 interface SelectInputWithIconProps extends ViewProps {
   icon?: React.ReactNode;
@@ -42,7 +42,7 @@ export const SelectInput: React.FC<SelectInputWithIconProps> = ({
   return (
     <View style={[globalStyles.gap8, globalStyles.flex1]}>
       {!!title && <Text style={[styles.title]}>{title}</Text>}
-      <TouchableOpacity onPress={onPress} style={globalStyles.gap4}>
+      <TouchableEvent onPress={onPress} style={globalStyles.gap4}>
         <View
           style={[
             styles.inputContainer,
@@ -101,7 +101,7 @@ export const SelectInput: React.FC<SelectInputWithIconProps> = ({
             <Text style={[styles.error]}>{error}</Text>
           </View>
         )}
-      </TouchableOpacity>
+      </TouchableEvent>
     </View>
   );
 };

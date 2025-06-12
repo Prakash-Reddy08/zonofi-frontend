@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { UploadToS3 } from '@zonofi/common';
+import { isIos, UploadToS3 } from '@zonofi/common';
 import {
   DocumentMimeTypes,
   ErrorVariants,
@@ -35,6 +35,7 @@ import {
   UploadMediaModal,
   ZONOAPPROUTES,
   colors,
+  getBase64FileData,
   getFileSize,
   globalStyles,
   parseDate,
@@ -105,10 +106,11 @@ export const UploadInvoiceScreen: React.FC<
   const onUploadDoc = async (response: DocumentPickerResponse[]) => {
     onCloseUploadInvoiceModal();
     try {
-      const fileData = await ReactNativeBlobUtil.fs.readFile(
-        response?.[0]?.uri,
-        Encoding.BASE_64
-      );
+      const fileData = await getBase64FileData({
+        uri: String(response?.[0]?.uri),
+        type: String(response?.[0]?.type),
+      });
+
       onUpdateUploadedFiles({
         type: String(response?.[0]?.type),
         path: String(response?.[0]?.uri),
@@ -120,7 +122,7 @@ export const UploadInvoiceScreen: React.FC<
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
-          message: 'Something went wrong!',
+          message: Strings.SOMETHING_WENT_WRONG,
           canDisplay: true,
           responseStatus: '',
         })
@@ -268,14 +270,14 @@ export const UploadInvoiceScreen: React.FC<
 
   const uploadFilesToS3 = async (invoiceId: string) => {
     let errorOccured = false;
-    let presignedUrls: string[] = [];
+    const presignedUrls: string[] = [];
     const uploadPromises = uploadedFiles.map(async (item, index) => {
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'invoice',
         entityId: invoiceId,
         mimeType: item?.type,
-        subType: 'invoice_copy',
+        subType: 'official',
         sequenceNo: (index + 1).toString(),
       })
         .unwrap()
@@ -319,7 +321,7 @@ export const UploadInvoiceScreen: React.FC<
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to upload file(s)',
+          message: Strings.FAILED_TO_UPLOAD,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
         })
@@ -399,7 +401,7 @@ export const UploadInvoiceScreen: React.FC<
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to create an invoice',
+          message: Strings.FAILED_TO_CREATE_INVOICE,
           responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
@@ -413,7 +415,7 @@ export const UploadInvoiceScreen: React.FC<
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Invoice created successfully!',
+          message: Strings.INVOICE_CREATED_SUCCESS,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
         })
@@ -458,30 +460,27 @@ export const UploadInvoiceScreen: React.FC<
   }, [route?.params]);
 
   React.useEffect(() => {
-    if (route.params?.file) {
-      const file = route.params?.file;
+    if (!route.params?.file) return;
 
-      const updatedUploadedFile = async () => {
-        try {
-          const fileData = await ReactNativeBlobUtil.fs.readFile(
-            file.uri,
-            Encoding.BASE_64
-          );
+    const file = route.params.file;
 
-          onUpdateUploadedFiles({
-            type: file?.type,
-            path: file?.uri,
-            name: file?.name || uuidv4(),
-            size: file?.size,
-            file: fileData,
-          });
-        } catch (err) {
-          console.log('Error:', err);
-        }
-      };
+    const updatedUploadedFile = async () => {
+      try {
+        const fileData = await getBase64FileData(file);
 
-      updatedUploadedFile();
-    }
+        onUpdateUploadedFiles({
+          type: file.type,
+          path: file.uri,
+          name: file.name || uuidv4(),
+          size: file.size,
+          file: fileData,
+        });
+      } catch (err) {
+        console.log('Error reading file:', err);
+      }
+    };
+
+    updatedUploadedFile();
   }, [route.params?.file]);
 
   const showLockedCustomerMsg = () => {
@@ -511,7 +510,7 @@ export const UploadInvoiceScreen: React.FC<
         onPress={onOpenUploadInvoiceModal}
         style={[
           globalStyles.alCentJcCenter,
-          globalStyles.pH26,
+          globalStyles.pH24,
           globalStyles.pV42,
           globalStyles.borderRd12,
           globalStyles.gap12,
@@ -541,6 +540,7 @@ export const UploadInvoiceScreen: React.FC<
           key={index}
           showViewText={false}
           onCrossPress={() => onRemoveUploadFile(index)}
+          notImageMediaStyle={{ paddingHorizontal: 50 }}
         />
       ))}
     </View>
@@ -580,11 +580,7 @@ export const UploadInvoiceScreen: React.FC<
 
   return (
     <ScreenWrapper
-      containerStyle={[
-        {
-          backgroundColor: colors['lightTheme'].background,
-        },
-      ]}
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         onGoBack={onGoBack}

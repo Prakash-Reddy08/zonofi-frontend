@@ -18,7 +18,6 @@ export const GstRegistration = ({
   errorMsg,
   handleNoGst,
 }: gstRegistration) => {
-  
   return (
     <div className="top-container" style={{ ...theme.fontConfig.regular }}>
       <div className="kyc-form">

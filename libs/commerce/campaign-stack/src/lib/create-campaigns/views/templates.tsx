@@ -39,6 +39,7 @@ interface TemplatesProps {
   showTemplateSelectWarning?: boolean;
   handleKeyEnter: (val: string) => void;
   isNoRecords?: boolean;
+  fromThreads?: boolean;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -57,6 +58,7 @@ export const Templates: React.FC<TemplatesProps> = ({
   setShowTemplateSelectWarning,
   handleKeyEnter,
   isNoRecords,
+  fromThreads = false,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -96,7 +98,7 @@ export const Templates: React.FC<TemplatesProps> = ({
         <img
           src={SHARED_SVGS.NoResults}
           alt="No Search Results"
-          style={{width: '60%'}}
+          style={{ width: '60%' }}
           className="campaign-template-empty-state-image"
         />
         <div
@@ -126,7 +128,9 @@ export const Templates: React.FC<TemplatesProps> = ({
     return template?.productView === 'LIST' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -173,7 +177,9 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : template?.productView === 'CUSTOM' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -269,7 +275,9 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        style={{
+          backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
+        }}
         // style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
@@ -412,7 +420,13 @@ export const Templates: React.FC<TemplatesProps> = ({
         noSearchResultsView()
       ) : (
         <div className="campaign-template-list-container">
-          <div className="campaign-template-list">
+          <div
+            className={
+              fromThreads
+                ? 'campaign-template-drawer-list'
+                : 'campaign-template-list'
+            }
+          >
             {templateData?.map((template: any) => renderTemplate(template))}
           </div>
         </div>

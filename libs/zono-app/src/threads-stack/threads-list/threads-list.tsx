@@ -1,3 +1,5 @@
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
+import { RefreshControl, View } from 'react-native';
 import {
   ChannelDetails,
   getBuyerOrSeller,
@@ -7,7 +9,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ThreadItem } from './thread-item';
@@ -17,7 +18,6 @@ import { ClosedThreadActionHeader } from './closed-thread-action-header';
 import { ChannelCustomType, sortThreads } from '@zonofi/chats-common';
 import { FlashList } from '@shopify/flash-list/src';
 import { ThreadsListLoader } from './threads-list-loader';
-import { RefreshControl, View } from 'react-native';
 import { ThreadsScreenTabs } from '../../types';
 import { RouteItem } from './route-item';
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
@@ -101,9 +101,9 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   screen,
   isArchive = false,
 }) => {
-  const {
-    params: { refetch = false },
-  } = useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
+  const { params } =
+    useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
+
   const {
     fetchThreadsList,
     isLoadingThreads,
@@ -114,6 +114,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   } = useGetThreadsList({
     screen,
   });
+
   const isBuyerAndSeller = useAppSelector(getBuyerOrSeller) === 'both';
   const workspaceId = useAppSelector(getWorkspaceId);
   const [refreshing, setRefreshing] = React.useState<boolean>(false);
@@ -149,7 +150,6 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
 
   useFocusEffect(
     useCallback(() => {
-      console.log({ refetch });
       if (type === currentTab && dataLength === 0) {
         fetchData({ refresh: false });
       }
@@ -157,10 +157,10 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   );
 
   useEffect(() => {
-    if (refreshing || refetch) {
+    if (refreshing || params?.refetch) {
       fetchData({ refresh: true });
     }
-  }, [refreshing, refetch]);
+  }, [refreshing, params?.refetch]);
 
   useEffect(() => {
     if (type === currentTab) fetchData({ refresh: false });

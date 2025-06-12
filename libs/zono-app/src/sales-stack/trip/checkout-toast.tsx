@@ -45,7 +45,7 @@ export const CheckoutToast = () => {
         globalStyles.pV8,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.gap36,
-        globalStyles.shadowGreylightEffect,
+        globalStyles.shadowEffect,
         globalStyles.borderRdBottom12,
         {
           top: topHeaderHeight + topInset,

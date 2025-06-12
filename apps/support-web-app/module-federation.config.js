@@ -1,5 +1,6 @@
 module.exports = {
   name: 'support-web-app',
+  library: { type: 'global', name: 'support-web-app' },
   exposes: {
     './Module': './src/remote-entry.ts',
   },

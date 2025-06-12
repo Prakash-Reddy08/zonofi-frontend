@@ -3,7 +3,7 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ChannelMmeberInfo } from '../../common';
+import { ChannelMemberInfo } from '../../common';
 import { useEffect, useState } from 'react';
 import { isEmpty } from 'lodash';
 
@@ -43,7 +43,7 @@ export const GroupHeaderComponent: React.FC = () => {
     companyTeamMembers?.length;
 
   return (
-    <ChannelMmeberInfo
+    <ChannelMemberInfo
       channelName={channelName}
       profilePic={profilePic || ''}
       membersCount={subHeaderText}
