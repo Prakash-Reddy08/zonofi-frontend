@@ -20,11 +20,11 @@ interface CustomerGroupItem {
   updatedDate: string;
 }
 
-interface Folder {
+export interface FolderItem {
   id: string;
   name: string;
   customerGroups: CustomerGroup[];
-  subFolders: Folder[];
+  subFolders: FolderItem[];
 }
 
 interface CustomerGroupMemberItem {
@@ -46,7 +46,7 @@ interface CustomerGroupMemberItem {
 }
 
 export interface GetAllGroupsResponse {
-  folders: Folder[];
+  folders: FolderItem[];
   rootCustomerGroups: CustomerGroup[];
 }
 

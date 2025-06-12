@@ -37,6 +37,7 @@ export const GroupsScreen: React.FC = () => {
         />
         <GroupsCustomerList
           selectedGroupId={selectedGroupId}
+          setCreateGroupDrawerState={setCreateGroupDrawerState}
           selectedCustomerGroupType={selectedCustomerGroupType}
         />
       </div>

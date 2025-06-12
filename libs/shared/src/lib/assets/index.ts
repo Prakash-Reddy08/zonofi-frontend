@@ -584,6 +584,8 @@ import PersonalContact from './pngs/personal-contact.png';
 import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
 import FolderIcon from './svgs/folder-icon.svg';
 import NoRoutes from './pngs/no-routes.png';
+import FolderMinimise from './svgs/folder-minimize.svg';
+import FolderMaximize from './svgs/folder-maximize.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -710,6 +712,8 @@ export const SHARED_SVGS = {
   DownloadHistory,
   ListView: ListView,
   offerIcon,
+  FolderMinimise,
+  FolderMaximize,
   TemplatePreviewBottom: TemplatePreviewBottom,
   ThreeDotIconComp: ThreeDotIconComp,
   SearchEnter: SearchEnter,

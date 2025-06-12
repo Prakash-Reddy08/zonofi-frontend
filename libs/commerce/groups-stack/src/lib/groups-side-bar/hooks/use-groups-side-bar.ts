@@ -13,6 +13,10 @@ import {
   useDeleteGroupMutation,
 } from '@zonofi/seller-rtk-store';
 interface GroupSidebarProps {}
+export interface StringBooleanObject {
+  [key: string]: boolean;
+}
+
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
@@ -22,6 +26,14 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const [moveGroup, moveGroupRes] = useMoveGroupMutation();
   const [renameGroup, renameGroupRes] = useUpdateGroupMutation();
   const [deleteGroup, deleteGroupRes] = useDeleteGroupMutation();
+
+  const [searchText, setSearchText] = useState('');
+  const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
+  const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
+    useState(false);
+    const [collapseOpenState, setCollapseOpenState] =
+    React.useState<StringBooleanObject>({}); 
+  
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -45,15 +57,19 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     });
   };
 
-  const onCreateFolder = (paylpad: {
+  const onCreateFolder = (payload: {
     name: string;
     parentId: string;
-    workspaceId: string;
     type: CustomerGroupType;
   }) => {
     createFolder({
       sellerWorkspaceId: workspaceId,
-      body: paylpad,
+      body: {
+        name: payload?.name,
+        parentId: payload?.parentId,
+        workspaceId,
+        type: payload?.type
+      },
     });
   };
 
@@ -142,5 +158,14 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     onRenameGroup,
     onMoveGroup,
     onDeleteGroup,
+    searchText, 
+    setSearchText,
+    createFolderModalOpen,
+    setCreateFolderModalOpen,
+    createSubFolderModalOpen,
+    setCreateSubFolderModalOpen,
+    collapseOpenState, 
+    setCollapseOpenState
+   
   };
 };
