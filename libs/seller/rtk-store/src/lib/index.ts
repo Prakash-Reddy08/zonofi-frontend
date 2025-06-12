@@ -60,3 +60,4 @@ export * from './segments';
 export * from './file-manager';
 export * from './agent';
 export * from './groups';
+export * from './user-view-preference';

@@ -82,7 +82,10 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
-    getBillingSummary: builder.query<GetBillingSummaryResponse, GetBillingSummaryRequest>({
+    getBillingSummary: builder.query<
+      GetBillingSummaryResponse,
+      GetBillingSummaryRequest
+    >({
       query(args) {
         return {
           url: `hub/rewards-vault/api/billing/summary/${args.params.sellerWorkspaceId}`,

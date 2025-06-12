@@ -39,7 +39,6 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   setSelected,
   setToastMsg,
   invoiceCount,
-
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [value, setValue] = useState(amount ? amount.toString() : '');
@@ -77,9 +76,6 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
       default: false,
     },
   ];
-
-
-
 
   useEffect(() => {
     const selectedUpiId =

@@ -17,7 +17,7 @@ import {
   GradientButton,
   ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isIos } from '@zonofi/common';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { dispatch, updateCurrentAddress } from '@zonofi/seller-rtk-store';
@@ -91,7 +91,10 @@ export const AddressLocationScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper containerStyle={{ backgroundColor: 'transparent' }}>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: 'transparent' }}
+      backgroundColor={colors['lightTheme'].white}
+    >
       <TopHeader
         headerText={Strings.ADD_CUSTOMER}
         onCrossPress={handleGoBack}
@@ -150,8 +153,8 @@ export const AddressLocationScreen: React.FC<
             <View
               style={[
                 globalStyles.flexRow,
-                globalStyles.pB45,
-                globalStyles.pT36,
+                isIos() ? globalStyles.pB40 : globalStyles.pB45,
+                isIos() ? globalStyles.pT32 : globalStyles.pT36,
               ]}
             >
               <Image
@@ -176,7 +179,7 @@ export const AddressLocationScreen: React.FC<
                 >
                   {locationState.address}
                   {'\n'}
-                  {`${Strings.LAT_LONG}: ${locationState.latitude.toFixed(
+                  {`${Strings.LAT_LONG} : ${locationState.latitude.toFixed(
                     7
                   )} & ${locationState.longitude.toFixed(7)}`}
                 </Text>

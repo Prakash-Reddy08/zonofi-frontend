@@ -1,5 +1,11 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Button, Modal, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  Modal,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
@@ -19,7 +25,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
   onClose,
   warningMessage,
   deleteHandler,
-  isLoading
+  isLoading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

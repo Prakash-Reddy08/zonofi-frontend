@@ -1,13 +1,14 @@
 import React from 'react';
+import { View } from 'react-native';
 import { Container } from './container';
 import {
   colors,
   globalStyles,
+  Strings,
   Switch,
   Text,
   UploadDispatchFrom,
 } from '@zonofi/zono-app';
-import { View } from 'react-native';
 import { TextInputWithIcon } from './text-input-with-icon';
 
 interface Props {
@@ -49,8 +50,8 @@ export const DispatchDeliveryEditSection: React.FC<Props> = ({
       </View>
       {isVisible && (
         <TextInputWithIcon
-          title="Enter terms of delivery for the customer"
-          placeholder="Enter here..."
+          title={Strings.ENTER_TERMS_OF_DELIVERY}
+          placeholder={Strings.ENTER_HERE}
           value={uploadForm['termsOfDelivery']}
           onChangeText={(text) => {
             onUpdateForm({
@@ -58,6 +59,7 @@ export const DispatchDeliveryEditSection: React.FC<Props> = ({
             });
           }}
           multiline
+          style={[globalStyles.height50]}
         />
       )}
     </Container>

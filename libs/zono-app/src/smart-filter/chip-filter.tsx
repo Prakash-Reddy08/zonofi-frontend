@@ -227,7 +227,7 @@ export const ChipFilter: React.FC<ChipFilterProps> = ({
           }
         }
       }
-      
+
       if (updatedData) {
         updateFilterItem(screen, filters, filterKey, updatedData);
         dispatch(updateMobileAppliedFiltersByScreen({ screen }));

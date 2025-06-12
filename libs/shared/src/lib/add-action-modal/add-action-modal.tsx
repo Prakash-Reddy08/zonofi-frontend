@@ -26,12 +26,12 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
       anchor="right"
       ModalProps={{
         keepMounted: true,
-        disablePortal: false, 
-        hideBackdrop: false,  
-        style: { zIndex: 13000 }, 
+        disablePortal: false,
+        hideBackdrop: false,
+        style: { zIndex: 13000 },
       }}
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 13001 }, 
+        sx: { width: '70%', overflowX: 'hidden', zIndex: 13001 },
       }}
     >
       <div

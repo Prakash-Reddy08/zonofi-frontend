@@ -10,8 +10,7 @@ async function compressAndRenameFiles() {
     compressCommand = `gzip  ./dist/apps/web-app/*.js`;
   } else if (appName === 'gandalf') {
     compressCommand = `gzip  ./dist/apps/gandalf-web-app/assets/*.js`;
-  }
-  else {
+  } else {
     compressCommand = `gzip  ./dist/apps/${appName}-web-app/*.js`;
   }
 

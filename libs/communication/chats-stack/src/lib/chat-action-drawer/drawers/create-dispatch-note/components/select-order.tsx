@@ -47,7 +47,8 @@ const SelecteOrder = (props: SelecteOrderProps) => {
   } = props;
   const { theme } = React.useContext(ThemeContext);
   const [selectedOption, setSelectedOption] = React.useState<string[]>(value);
-  const [selectedOrderIds, setSelectedOrderIds] = React.useState<string[]>(value);
+  const [selectedOrderIds, setSelectedOrderIds] =
+    React.useState<string[]>(value);
 
   const handleChange = (event: SelectChangeEvent<string[]>) => {
     const {

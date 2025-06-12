@@ -7,7 +7,9 @@ export const TeamMemberAcceptInviteScreen: React.FC = () => {
   const location = useLocation();
   return (
     <PatternedBackdrop showFooter={true}>
-      <TeamMemberInviteAcceptCard inviteDetails={location.state?.inviteDetails} />
+      <TeamMemberInviteAcceptCard
+        inviteDetails={location.state?.inviteDetails}
+      />
     </PatternedBackdrop>
   );
 };

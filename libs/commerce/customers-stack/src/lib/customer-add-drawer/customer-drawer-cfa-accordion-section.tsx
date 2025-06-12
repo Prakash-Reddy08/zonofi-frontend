@@ -39,7 +39,6 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
 
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
   const [searchKey, setSearchKey] = useState('');
- 
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   useEffect(() => {

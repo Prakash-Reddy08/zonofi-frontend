@@ -25,6 +25,7 @@ export const WorkspaceItem: React.FC<WorkspaceItemProps> = ({
       <View style={globalStyles.flexRowAlCenter}>
         <Avatar
           size={40}
+          id={workspace?.code}
           title={workspace?.spaceName}
           styles={[globalStyles.borderRd12]}
           labelStyles={[

@@ -1,2 +1,2 @@
-export * from './group-header-component'
-export * from './group-details-component'
+export * from './group-header-component';
+export * from './group-details-component';

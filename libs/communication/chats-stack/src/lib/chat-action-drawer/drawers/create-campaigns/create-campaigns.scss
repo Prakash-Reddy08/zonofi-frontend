@@ -524,18 +524,18 @@ main.create-campaign-container {
     }
     .edit-campaign-button {
       border-radius: 4px;
-      border: 1px solid  #32A7E8;
+      border: 1px solid #32a7e8;
       width: 117px;
       height: 40px;
       font-size: 14px;
-      color: #32A7E8;
+      color: #32a7e8;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       margin-right: 16px;
     }
-    
+
     .save-campaign-button {
       color: #fff;
       display: flex;
@@ -548,11 +548,10 @@ main.create-campaign-container {
       align-items: center;
       justify-content: center;
       border-radius: 4px;
-      background:  #32A7E8;
+      background: #32a7e8;
       cursor: pointer;
       margin-right: 16px;
     }
-
 
     .continue-button {
       height: 35px;
@@ -642,8 +641,8 @@ main.create-campaign-container {
 }
 
 .input_label_text_focused {
-  color: #0049B5;
-  background-color: #E6F0FF;
+  color: #0049b5;
+  background-color: #e6f0ff;
   padding-top: 4;
   padding-bottom: 4;
 }

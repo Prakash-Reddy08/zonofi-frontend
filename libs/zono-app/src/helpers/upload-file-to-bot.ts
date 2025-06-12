@@ -45,17 +45,19 @@ export const UploadFileToBotApi = async (
           name: 'file',
           filename: `temp.${ext}`,
           type: cntType,
-          data: ReactNativeBlobUtil.wrap(filePath),
+          data: isIos()
+            ? ReactNativeBlobUtil.wrap(decodeURIComponent(filePath))
+            : ReactNativeBlobUtil.wrap(filePath),
         },
       ]
     )
       .then((response) => response.json())
       .then((result) => {
-        console.log('result-=-=-=-=-=-=-<>>>', result);
+        console.log('result::-=-=-<>>>', result);
         onSuccess(result);
       })
       .catch((error) => {
-        console.log('error-=-=-=-=-=-=-<>>>', error);
+        console.log('error::-=-=-<>>>', error);
         onError?.(error);
       });
   } catch (error) {

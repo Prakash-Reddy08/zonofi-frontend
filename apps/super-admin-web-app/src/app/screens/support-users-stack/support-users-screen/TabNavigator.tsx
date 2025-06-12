@@ -19,7 +19,7 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   TabList,
   setSelectedTab,
   separator,
-  selectedTab
+  selectedTab,
 }) => {
   const tabs = TabList.length === 0 ? 1 : TabList.length;
   const TAB_SIZE = 100 / tabs + 1;

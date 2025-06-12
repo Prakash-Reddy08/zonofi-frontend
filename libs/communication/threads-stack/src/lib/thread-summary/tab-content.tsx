@@ -11,7 +11,10 @@ interface TabContentProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<SelectedTabEnum>>;
 }
 
-export const TabContent: React.FC<TabContentProps> = ({ selectedTab, setSelectedTab }) => {
+export const TabContent: React.FC<TabContentProps> = ({
+  selectedTab,
+  setSelectedTab,
+}) => {
   const goBack = () => setSelectedTab(SelectedTabEnum.DETAILS);
 
   switch (selectedTab) {
@@ -29,10 +32,3 @@ export const TabContent: React.FC<TabContentProps> = ({ selectedTab, setSelected
       return null;
   }
 };
-
-
-
-
-
-
-

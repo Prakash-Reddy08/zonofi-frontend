@@ -282,7 +282,6 @@ export const useOrderDetailsScreen = () => {
         }`
       );
     } else if (orderId) {
-
       navigate(
         `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
           showPrice ? '' : '&hp=true'

@@ -7,7 +7,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface CampaignCustomerLoaderInterface {
   containerStyle?: ViewStyle;
-  length?: number; 
+  length?: number;
 }
 
 export const CampaignCustomerLoader: React.FC<

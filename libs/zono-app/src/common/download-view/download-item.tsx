@@ -30,13 +30,10 @@ export const DownloadItem: React.FC<Props> = ({
   generateDownloadPayload,
   downloadFormat = 'csv',
 }) => {
-  const saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
-
   const downloadPayload = generateDownloadPayload(itemId, itemName);
 
   const { checkFileExists, downloadFile, isFileExists, isLoading } =
     useDownloadFile({
-      saveFilePath,
       downloadFormat,
       onClose,
     });
