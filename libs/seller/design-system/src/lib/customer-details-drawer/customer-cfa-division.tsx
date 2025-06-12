@@ -256,7 +256,7 @@ const DivisionComponent = (props: {
               }}
             >
               <span className="edit-icon">
-                <img src={SHARED_SVGS?.EditPencilIcon} alt="EditIcon" />
+                <SHARED_SVGS.EditIcon color="#8c8c8c" />
               </span>
               Edit
             </MenuItem>

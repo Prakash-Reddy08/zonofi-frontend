@@ -23,9 +23,8 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
   return (
     <div className="actions-menu">
       <Tooltip title={'Edit Field'}>
-        <img
-          src={SHARED_SVGS.EditPencilBlack}
-          alt=""
+        <SHARED_SVGS.EditIcon
+          color="black"
           className="actions-menu-edit"
           onClick={onEditClick}
         />

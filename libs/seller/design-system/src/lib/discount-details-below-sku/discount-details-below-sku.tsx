@@ -33,11 +33,15 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
   const [discountPopupOpen, setDiscountPopupOpen] = React.useState(
     showPopOver ?? false
   );
-  const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
-    null
-  );
+  const [anchorEl, setAnchorEl] = React.useState<
+    HTMLButtonElement | SVGSVGElement | null
+  >(null);
 
-  const handleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleOpen = (
+    event:
+      | React.MouseEvent<HTMLButtonElement>
+      | React.MouseEvent<SVGSVGElement, MouseEvent>
+  ) => {
     console.log('click is happening', anchorEl);
     setAnchorEl(event.currentTarget);
     setDiscountPopupOpen(true);
@@ -140,11 +144,8 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
             {discountValue}
           </span>
           <div ref={props?.discountRef}>
-            <CustomSvg
-              svg={SHARED_SVGS.EditIconComponent}
-              colors={{
-                fill: '#0067FF',
-              }}
+            <SHARED_SVGS.EditIcon
+              color={'#0067FF'}
               height={20}
               width={20}
               onClick={handleOpen}

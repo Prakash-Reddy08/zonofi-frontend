@@ -24,11 +24,8 @@ export const SchemeDrawerHeader: React.FC<SchemeDrawerHeaderProps> = ({
         {schemeDetails && getToolTip(schemeDetails)}
       </div>
       <div className="scheme-header-container-right">
-        <CustomSvg
-          svg={SHARED_SVGS.EditPencilBlackComp}
-          colors={{
-            fill: 'black',
-          }}
+        <SHARED_SVGS.EditIcon
+          color={'black'}
           className="edit-button-product"
           style={{
             height: 20,

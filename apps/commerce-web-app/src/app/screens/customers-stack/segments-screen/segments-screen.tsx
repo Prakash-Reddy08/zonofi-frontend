@@ -143,7 +143,7 @@ export const SegmentsScreen: React.FC = () => {
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditPencilBlack,
+              icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
               onClick: () => {
                 navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));

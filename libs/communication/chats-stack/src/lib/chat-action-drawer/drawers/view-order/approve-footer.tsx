@@ -313,14 +313,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             Discount: {discountValue()}
           </span>
           <span style={{ marginRight: '5px' }}>
-            <CustomSvg
-              svg={SHARED_SVGS.EditIconComponent}
-              colors={{
-                fill: '#0067FF',
-              }}
-              height={20}
-              width={20}
-            />
+            <SHARED_SVGS.EditIcon color={'#0067FF'} height={20} width={20} />
           </span>
         </span>
         <SHARED_SVGS.DeleteIcon

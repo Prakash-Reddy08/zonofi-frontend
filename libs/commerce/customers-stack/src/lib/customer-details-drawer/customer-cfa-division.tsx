@@ -546,11 +546,7 @@ const DivisionComponent = (props: {
               }}
             >
               <span className="edit-icon" style={{ display: 'flex' }}>
-                <img
-                  width={20}
-                  src={SHARED_SVGS?.EditPencilBlack}
-                  alt="EditIcon"
-                />
+                <SHARED_SVGS.EditIcon color="black" />
               </span>
               Edit
             </MenuItem>

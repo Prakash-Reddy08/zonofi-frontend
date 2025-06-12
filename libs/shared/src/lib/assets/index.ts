@@ -139,8 +139,7 @@ import CheckBoxDisable from './svgs/check-box-disable.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
 import { ReactComponent as CalendarRoundCorners } from './svgs/calendar.svg';
 import TrashIcon from './svgs/trash_can.svg';
-import EditIcon from './svgs/edit-icon.svg';
-import { ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
+import { ReactComponent as EditIcon } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
 import Calender from './svgs/calendar.svg';
 import LockIcon from './svgs/lock.svg';
@@ -259,11 +258,8 @@ import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
-import EditPencilIcon from './svgs/edit.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
 import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
-import EditPencilBlack from './svgs/edit-pencil-black.svg';
-import { ReactComponent as EditPencilBlackComp } from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
@@ -335,8 +331,6 @@ import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video
 import CampaignDefaultTemplateVideoDefault from './pngs/campaign-default-template-video-default.png';
 import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
 import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
-import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
-import { ReactComponent as EditPencilIconWhiteComp } from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import SearchIconNew from './svgs/search_Icon_New.svg';
@@ -743,11 +737,6 @@ export const SHARED_SVGS = {
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
   DownloadHistoryIcon,
-  EditPencilIcon: EditPencilIcon,
-  EditPencilIconWhite: EditPencilIconWhite,
-  EditPencilIconWhiteComp: EditPencilIconWhiteComp,
-  EditPencilBlack,
-  EditPencilBlackComp,
   ArrowLeftFC: ArrowLeftFC,
   DotmenuIcon,
   DotmenuActiveIcon,
@@ -811,7 +800,6 @@ export const SHARED_SVGS = {
   DownIconComponent: DownIconComponent,
   CalendarFaded: CalendarFaded,
   EditIcon: EditIcon,
-  EditIconComponent: EditIconComponent,
   AddIconComponent: AddIconComponent,
   TrashIcon: TrashIcon,
   CalendarIcon: CalendarIcon,
