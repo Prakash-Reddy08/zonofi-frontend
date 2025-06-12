@@ -33,7 +33,7 @@ export const useSegments = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
-  } = useUserViewPreferenceUtils(ScreenNameEnums.DYNAMIC_SEGMENTS);
+  } = useUserViewPreferenceUtils(ScreenNameEnums.DYNAMIC_SEGMENTS_LIST);
 
   const tabs = [
     { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
