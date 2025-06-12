@@ -315,12 +315,13 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE].map(
-          (path) => ({
-            path,
-            element: permissionWrapper([], CustomerBeatPlanRoute),
-          })
-        )
+        [
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], CustomerBeatPlanRoute),
+        }))
       )}
 
       {useRoutes(

@@ -1,8 +1,12 @@
 import React from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
+import { useLocation } from 'react-router-dom';
 
 export const BeatPlanRouteHeaders: React.FC = () => {
+  const location = useLocation();
+  const lastSegment = location.pathname.split('/').filter(Boolean).pop();
+
   return (
     <div className="beat-plan-route-headers-container">
       <div className="beat-plan-route-headers-container-left">
@@ -12,7 +16,7 @@ export const BeatPlanRouteHeaders: React.FC = () => {
           className="beat-plan-route-headers-container-left-image"
         />
         <span className="beat-plan-route-headers-container-left-text primary-font-regular">
-          Create Beat Plan By Route
+          Create Beat Plan By {lastSegment === 'route' ? 'Route' : 'Customers'}
         </span>
       </div>
       <div className="beat-plan-route-headers-container-right">
