@@ -8,6 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import { getFormattedAmount } from '@zonofi/common';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface TopUpModalDetailsProps {
   isOpen: boolean;
@@ -20,8 +21,6 @@ interface TopUpModalDetailsProps {
   totalAvaialbleCredits: number;
   perOrderPrice: string;
 }
-
-const orderamountOptions = ['2000', '4000', '6000', '8000', '10000', '15000'];
 
 export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   isOpen,
@@ -37,12 +36,18 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
 
+  const incrementAmountOptions = [5000, 10000, 15000, 20000];
+
   const getTotalAmount = () => {
     const order = selectedOrderAmount ? parseInt(selectedOrderAmount, 10) : 0;
     return order;
   };
 
   const totalAmount = getTotalAmount();
+
+  const errors = {
+    minAmount: '',
+  };
 
   const updateTotalAmount = (order: string | null, message: string | null) => {
     const total = (
@@ -118,36 +123,41 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </span>
           </div>
           <div className="amount_btn_sec order">
-            {orderamountOptions.map((val) => {
-              const isActive = selectedOrderAmount === val;
-              return (
-                <div
-                  key={`order-${val}`}
-                  className={`btn ${isActive ? 'active' : ''}`}
-                  onClick={() => handleOrderAmountClick(val)}
+            <ZoInputText
+              title=""
+              required={true}
+              placeholder="Enter Amount"
+              onBlur={() => {}}
+              error={!!errors.minAmount}
+              helperText={errors.minAmount}
+              startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+              showIcon
+              inputFieldProps={{
+                value: amount,
+                onChange: (e: { target: { value: string } }) => {
+                  Number(amount) <= 100
+                    ? (errors.minAmount = 'Minimum amount is 100')
+                    : (errors.minAmount = '');
+                  setAmount(e.target.value);
+                  handleOrderAmountClick(e.target.value);
+                },
+              }}
+              name={''}
+            />
+            <div className="increment_amount-container">
+              {incrementAmountOptions?.map((val) => (
+                <span
+                  className="increment_amount-container-options"
+                  key={val}
+                  onClick={() => {
+                    setAmount(String(amount + val));
+                    handleOrderAmountClick(String(amount + val));
+                  }}
                 >
-                  <span
-                    className={`price ${
-                      isActive
-                        ? 'active primary-font-semibold'
-                        : 'primary-font-regular'
-                    }`}
-                  >
-                    ₹{val}
-                  </span>
-                  <span className="icon">
-                    <img
-                      src={
-                        isActive
-                          ? SVGS.RadioCheckedIcon
-                          : SVGS.RadioCheckBoxIcon
-                      }
-                      alt="radio"
-                    />
-                  </span>
-                </div>
-              );
-            })}
+                  + ₹{val}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
