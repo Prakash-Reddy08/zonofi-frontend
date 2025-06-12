@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { tooltipClasses } from '@mui/material';
+import { tooltipClasses } from '@mui/material/Tooltip';
 import { Tooltip } from '../tool-tip/tool-tip';
 import { SHARED_SVGS } from '../assets';
 import { I18nNamespace } from '@zonofi/i18n';
