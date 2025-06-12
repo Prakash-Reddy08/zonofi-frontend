@@ -461,8 +461,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                       }}
                       style={{ marginRight: 5 }}
                     >
-                      <Image
-                        source={{ uri: SHARED_SVGS.DeleteIcon }}
+                      <SHARED_SVGS.DeleteIcon
                         style={{ height: 17, width: 17 }}
                       />
                     </TouchableOpacity>

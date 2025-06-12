@@ -190,13 +190,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                   : ''
               } tour-product-drawer-edit-icon`}
             >
-              <CustomSvg
-                svg={SHARED_SVGS.EditPencilBlackComp}
-                colors={{
-                  fill: [2, 5].includes(activeTourTooltipIndex)
-                    ? '#8c8c8c'
-                    : 'black',
-                }}
+              <SHARED_SVGS.EditIcon
+                color={
+                  [2, 5].includes(activeTourTooltipIndex) ? '#8c8c8c' : 'black'
+                }
                 onClick={() => {
                   if (isTourActive) {
                     if (![2, 5].includes(activeTourTooltipIndex)) {
