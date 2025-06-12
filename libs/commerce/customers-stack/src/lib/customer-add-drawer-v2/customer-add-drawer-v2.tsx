@@ -536,9 +536,12 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
               (tour) => tour.order === activeChecklistItemIndex
             )?.id;
             checklistItemId && updateTourProgress(checklistItemId);
-          })();
-        setIsCustomerDetailsDrawerOpen?.(false);
-        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+            setIsCustomerDetailsDrawerOpen?.(false);
+            dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+          }
+        } else {
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 2);
+        }
         onCloseAddCustomerDrawer(true);
         dispatch(
           showToast({
