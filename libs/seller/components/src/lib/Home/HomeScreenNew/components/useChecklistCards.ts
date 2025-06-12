@@ -1,7 +1,10 @@
 import {
+  dispatch,
   getTourDataFromFirbase,
+  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useState } from 'react';
 
 export const useChecklistCards = () => {
@@ -49,6 +52,12 @@ export const useChecklistCards = () => {
       return newStatus;
     });
   }, [tourDataFromFirebase]);
+
+  useEffect(() => {
+    getTourProgress();
+    console.log('making tour false in useChecklistCard for home-screen');
+    dispatch(updateIsTourActive(false));
+  }, []);
 
   return {
     completionStatus,
