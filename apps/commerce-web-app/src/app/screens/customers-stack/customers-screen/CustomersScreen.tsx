@@ -93,7 +93,10 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
@@ -121,9 +124,13 @@ interface TostMsg {
 
 const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
-  const userViewPreference = useAppSelector(
-    getUserViewPreferenceByScreenName(ScreenNameEnums.CUSTOMER_LIST)
-  );
+  const [selectedTab, setSelectedTab] = useState(0);
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.CUSTOMER_LIST);
   const location = useLocation();
 
   const parentPath = location.state && location.state.parentPath;
@@ -213,7 +220,6 @@ const Customers: React.FC = () => {
   const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
     useState<boolean>(false);
 
-  const [selectedTab, setSelectedTab] = useState(0);
   const [listData, setListData] = useState<any[]>([]);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
@@ -268,10 +274,7 @@ const Customers: React.FC = () => {
     msg: '',
     extraComponents: null,
   });
-  const [updateUserViewPreference, updateUserViewPreferenceResponse] =
-    useUpdateUserViewPreferenceMutation();
-  const [getUserViewPreference, getUserViewPreferenceResponse] =
-    useLazyGetUserViewPreferenceQuery();
+
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
   const {
@@ -286,18 +289,6 @@ const Customers: React.FC = () => {
       additionalColumns: additionalColumns || [],
     };
   }, [userViewPreference]);
-  const updatePreferences = (updates: Partial<UserPreferenceDetail>) => {
-    updateUserViewPreference({
-      sellerWorkspaceId: workspaceId,
-      preference: [
-        {
-          screenName: ScreenNameEnums.CUSTOMER_LIST,
-          ...userViewPreference,
-          ...updates,
-        },
-      ],
-    });
-  };
 
   const updateCustomColumns = (customColumns: ColumnKey) => {
     let newColumns = [...selectedAdditionalColumns];
@@ -325,10 +316,7 @@ const Customers: React.FC = () => {
   }, [selectedTab]);
 
   useEffect(() => {
-    getUserViewPreference({
-      sellerWorkspaceId: workspaceId,
-      screenName: ScreenNameEnums.CUSTOMER_LIST,
-    });
+    getPreferences();
   }, []);
 
   useEffect(() => {
@@ -397,6 +385,7 @@ const Customers: React.FC = () => {
   };
 
   const onSelectPage = (pageSize: number) => {
+    console.log('calledUpdatePreferences');
     updatePreferences({ pageSize, pageNo: 1 });
   };
 
