@@ -83,20 +83,6 @@ export const HomeLayout: React.FC = () => {
         !allStepsCompleted &&
         isAuthenticated
       ) {
-        const auth = getAuth(globalThis.sellerFirebaseApp);
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            console.log('User UID:', user.uid); // This is what request.auth.uid will be
-            console.log('User email:', user.email);
-          }
-        });
-
-        // Or get current user directly
-        const currentUser = auth.currentUser;
-        if (currentUser) {
-          console.log('Current user UID:', currentUser.uid);
-        }
         return true;
       }
     }
