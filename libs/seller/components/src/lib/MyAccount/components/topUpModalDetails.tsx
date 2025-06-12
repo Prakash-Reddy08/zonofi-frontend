@@ -21,6 +21,10 @@ interface TopUpModalDetailsProps {
   totalAvaialbleCredits: number;
 }
 
+type Error = {
+  minAmount: string;
+};
+
 export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   isOpen,
   onClose,
@@ -34,6 +38,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
 
+  const [error, setError] = useState<Error>({ minAmount: '' });
+
   const incrementAmountOptions = [5000, 10000, 15000, 20000];
 
   const getTotalAmount = () => {
@@ -43,10 +49,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 
   const totalAmount = getTotalAmount();
 
-  const errors = {
-    minAmount: '',
-  };
-
   const updateTotalAmount = (order: string | null, message: string | null) => {
     const total = (
       parseInt(order || '0', 10) + parseInt(message || '0', 10)
@@ -55,6 +57,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   };
 
   const topUpClick = ({ amount }: { amount: string }) => {
+    console.log('top up amount entered : ', amount);
     topUpReq({
       body: {
         workspaceId: workspaceData.id,
@@ -67,10 +70,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     });
   };
 
-  const handleOrderAmountClick = (value: string) => {
-    setSelectedOrderAmount(value);
-    updateTotalAmount(value, selectedOrderAmount);
-  };
+  // const handleOrderAmountClick = (value: string) => {
+  //   setSelectedOrderAmount(value);
+  //   updateTotalAmount(value, selectedOrderAmount);
+  // };
 
   useEffect(() => {
     if (topUpRes.isSuccess && topUpRes.data) {
@@ -125,19 +128,24 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               title=""
               required={true}
               placeholder="Enter Amount"
-              onBlur={() => {}}
-              error={!!errors.minAmount}
-              helperText={errors.minAmount}
+              onBlur={(val) => {
+                Number(val) <= 100
+                  ? setError({ minAmount: 'Minimum amount is 100' })
+                  : setError({ minAmount: '' });
+              }}
+              error={!!error.minAmount}
+              helperText={error.minAmount}
               startAdornment={<SVGS.RupeeComp width={20} height={20} />}
               showIcon
+              containerStyles={{
+                background: 'white',
+                borderRadius: '6px',
+              }}
               inputFieldProps={{
                 value: amount,
                 onChange: (e: { target: { value: string } }) => {
-                  Number(amount) <= 100
-                    ? (errors.minAmount = 'Minimum amount is 100')
-                    : (errors.minAmount = '');
                   setAmount(e.target.value);
-                  handleOrderAmountClick(e.target.value);
+                  setSelectedOrderAmount(e.target.value);
                 },
               }}
               name={''}
@@ -145,11 +153,13 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             <div className="increment_amount-container">
               {incrementAmountOptions?.map((val) => (
                 <span
-                  className="increment_amount-container-options"
+                  className="increment_amount-container-options primary-font-regular"
                   key={val}
                   onClick={() => {
-                    setAmount(String(amount + val));
-                    handleOrderAmountClick(String(amount + val));
+                    setAmount(String(Number(amount) + Number(val)));
+                    setSelectedOrderAmount(
+                      String(Number(amount) + Number(val))
+                    );
                   }}
                 >
                   + ₹{val}
