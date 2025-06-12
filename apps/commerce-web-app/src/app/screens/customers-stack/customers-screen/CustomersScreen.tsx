@@ -275,6 +275,8 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     if (selectedTab === 1) {
+      goToGroups();
+    } else if (selectedTab === 2) {
       goToSegments();
     }
   }, [selectedTab]);
@@ -769,8 +771,13 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSegments();
   };
 
+  const goToGroups = () => {
+    navigateFunctions.navigateToGroups();
+  };
+
   const tabs = [
     { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
+    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIcon },
     { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
   ];
 
@@ -1230,7 +1237,7 @@ const Customers: React.FC = () => {
                       setRemoveSegments={setRemoveSegments}
                       isOpenDrawer={isOpenDrawer}
                       onClickDownloadHistory={() => {
-                        setIsOpenDownloads(true)
+                        setIsOpenDownloads(true);
                       }}
                     />,
                   ]

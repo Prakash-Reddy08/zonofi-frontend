@@ -38,6 +38,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   SEGMENT_CREATE: '/admin/segment/create',
   SEGMENT_VIEW_DETAILS: '/admin/segments/:id',
   SEGMENT_EDIT: '/admin/segment/:id',
+  GROUPS: '/admin/groups',
   SYNC_CUSTOMERS: '/admin/customers/sync',
   // DIVISIONS_LIST: '/admin/divisions',
   PRICE_LIST: '/admin/priceList',

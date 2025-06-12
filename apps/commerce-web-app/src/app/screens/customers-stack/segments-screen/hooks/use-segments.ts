@@ -28,6 +28,7 @@ export const useSegments = () => {
   const [selectedTab, setSelectedTab] = useState(1);
   const tabs = [
     { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
+    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIcon },
     { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
   ];
   const loggedInUser = useGetLoggedInUserType();
@@ -177,10 +178,16 @@ export const useSegments = () => {
       segmentId: segmentId
     })
   }
+
+  const goToGroups = () => {
+    navigateFunctions.navigateToGroups();
+  }
  
   useEffect(() => {
     if (selectedTab === 0) {
       goToCustomers();
+    } else if (selectedTab === 1) {
+      goToGroups()
     }
   }, [selectedTab]);
 
