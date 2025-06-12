@@ -41,7 +41,7 @@ interface SearchSelectCustomeersDrawerProps {
   searchAddCustomers: () => void;
   isMappingLoading: boolean;
   onSearchSelectEnter: () => void;
-  handleSearchSelectCancelSearch: () => void
+  handleSearchSelectCancelSearch: () => void;
   isSearchAddCustomersLoading: boolean;
 }
 
@@ -64,7 +64,7 @@ export const SearchSelectCustomersDrawer: React.FC<
   isMappingLoading,
   onSearchSelectEnter,
   handleSearchSelectCancelSearch,
-  isSearchAddCustomersLoading
+  isSearchAddCustomersLoading,
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
@@ -75,11 +75,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             <div
               style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
             >
-              <GetString
-                text={item.companyName || 'NA'}
-                fontColor="#000"
-              
-              />
+              <GetString text={item.companyName || 'NA'} fontColor="#000" />
               <GetString
                 text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
                 fontColor="#8C8C8C"
@@ -199,7 +195,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               placeholderText: 'Search by Firm Name',
               handleKeyEnter: onSearchSelectEnter,
               showEnterIcon: true,
-              onCancelSearch:  handleSearchSelectCancelSearch,
+              onCancelSearch: handleSearchSelectCancelSearch,
             }}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
@@ -223,7 +219,11 @@ export const SearchSelectCustomersDrawer: React.FC<
         <AppliedSmartFilterView />
 
         <div
-          style={{ margin: '12px 16px', height: '90%', backgroundColor: '#FFF' }}
+          style={{
+            margin: '12px 16px',
+            height: '90%',
+            backgroundColor: '#FFF',
+          }}
         >
           {isSearchAddCustomersLoading ? (
             <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
@@ -250,7 +250,7 @@ export const SearchSelectCustomersDrawer: React.FC<
       <CustomerSearchFooter
         selectedIds={customersIds ?? []}
         setSelectedIds={(ids) => {
-          onChange('draftCustomerIds', ids)
+          onChange('draftCustomerIds', ids);
         }}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}

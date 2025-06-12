@@ -60,7 +60,7 @@ export const usePricelist = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const config = useAppSelector(getSettingsPreference);
-  
+
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
@@ -180,7 +180,7 @@ export const usePricelist = () => {
         const options =
           response?.records?.map((record: any) => ({
             id: record?.id,
-            fileName: record?.fileName
+            fileName: record?.fileName,
           })) || [];
         setDropdownOptions(options);
       })
@@ -200,7 +200,7 @@ export const usePricelist = () => {
   ) => {
     const selectedId = e.target.value;
     setSelectedId(selectedId);
-  
+
     setLoading(true);
     try {
       const response: any = await getUploadBatchDetails({
@@ -213,7 +213,7 @@ export const usePricelist = () => {
           sellerWorkspaceId,
         },
       });
-  
+
       const pricelists: PriceList[] =
         response?.data?.records?.flatMap((item: any) => {
           const priceListItems = item?.priceListItems
@@ -223,7 +223,7 @@ export const usePricelist = () => {
             item?.customers?.map((customer: any) => ({
               customerName: customer?.customerName || '-',
             })) || [];
-  
+
           return priceListItems.map((priceItem: any) => ({
             priceListName: item?.name || '-',
             code: item?.code || '-',
@@ -236,9 +236,9 @@ export const usePricelist = () => {
             customers,
           }));
         }) || [];
-  
+
       console.log(pricelists);
-  
+
       setpriceListRecords(pricelists);
       setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
     } catch (error) {
@@ -248,7 +248,7 @@ export const usePricelist = () => {
       setLoading(false);
     }
   };
-  
+
   return {
     erpSystemCode,
     isOnline,
@@ -264,6 +264,6 @@ export const usePricelist = () => {
     setCustomersListDrawer,
     getStatusTag,
     customersListDrawer,
-    config
+    config,
   };
 };

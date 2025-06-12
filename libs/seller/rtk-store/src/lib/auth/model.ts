@@ -507,10 +507,9 @@ export enum TrackEventType {
   SEND_DISPATCH_NOTES = 'send_disptach_note',
   SEND_ORDER_RECEIPT = 'send_order_receipt',
   SEND_PAYMENT_RECEIPT = 'send_payment-receipt',
-
 }
 
-export enum JTBDEventType{
+export enum JTBDEventType {
   CUSTOMER_LIST_VIEW = 'customer-list-view',
   CUSTOMER_VIEW_EDIT = 'customer-view-edit',
   CUSTOMER_ADD = 'customer-add',
@@ -536,7 +535,7 @@ export enum JTBDEventType{
   JTBD_CAMPAIGN_STARTED = 'jtbd-campaign-started',
   LOGIN_GET_OTP = 'login-get-otp',
   LOGIN_SUCCESS = 'login-success',
-  LOGIN_VERIFY_OTP = 'login-verify-otp'
+  LOGIN_VERIFY_OTP = 'login-verify-otp',
 }
 
 export interface TrackEventRequest {

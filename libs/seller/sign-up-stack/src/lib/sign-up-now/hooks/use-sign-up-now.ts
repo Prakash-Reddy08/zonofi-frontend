@@ -27,7 +27,7 @@ import {
   getUserData,
   getWorkspaceId,
   useLazyGetTeamInviteQuery,
-  TeamInvite
+  TeamInvite,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -65,7 +65,7 @@ export const useSignUpNow = ({
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
   const loggedInUserType = useGetLoggedInUserType();
-   const navigateToFunction = useNavigate();
+  const navigateToFunction = useNavigate();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
@@ -176,18 +176,6 @@ export const useSignUpNow = ({
     //   sellerWorkspaceId: workspaceId,
     // });
   }, [loginVal, otpToLogin]);
-  const resendOTPInput = () => {
-    !sellerDetails.isEmail
-      ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
-      : resendOtp({ authChannel: 'email', email: loginVal });
-    setOtpToLogin('');
-    setErrorMessage('');
-    setTimer(120);
-  };
-
-  useEffect(() => {
-    onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
-  }, [loginVal]);
 
   useEffect(() => {
     if (step === SignUpStepEnum.OTP) {
@@ -342,7 +330,6 @@ export const useSignUpNow = ({
     }, 400);
   };
 
-
   const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
     navigateWithAnimation('/team-member-accept-invite', {
       state: { inviteDetails: inviteDetails },
@@ -350,7 +337,6 @@ export const useSignUpNow = ({
   };
 
   const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
-
 
   const getInvites = () => {
     fetchTeamInvites()

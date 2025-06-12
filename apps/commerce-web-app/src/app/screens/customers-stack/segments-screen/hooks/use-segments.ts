@@ -11,7 +11,8 @@ import {
   getActionToastData,
   updateActionToastData,
   dispatch,
-  MultiToastType
+  MultiToastType,
+  ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -21,11 +22,19 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { convertUTCtoISTISOString } from '@zonofi/common';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 
 interface SegmentsHookProps {}
 
 export const useSegments = () => {
   const [selectedTab, setSelectedTab] = useState(1);
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.DYNAMIC_SEGMENTS_LIST);
+
   const tabs = [
     { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
     { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
@@ -34,8 +43,6 @@ export const useSegments = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
-  const [pageSize, setPageSize] = useState(20);
-  const [pageNo, setPageNo] = useState(1);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
   const [popup, setPopup] = useState<boolean>(false);
@@ -46,7 +53,7 @@ export const useSegments = () => {
 
   const [getAllSegments, getAllSegmentsResponse] = useLazyGetAllSegmentsQuery();
   const [deleteSegment, deleteSegmentResponse] = useDeleteSegmentMutation();
-  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
 
   const dateSelectionRange = useAppSelector(
@@ -59,10 +66,15 @@ export const useSegments = () => {
     onClick: () => {},
     varient: '',
   });
-
+  const { pageNo, pageSize } = useMemo(() => {
+    const { pageNo, pageSize } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+    };
+  }, [userViewPreference]);
   const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
+    updatePreferences({ pageSize, pageNo: 1 });
   };
 
   const fetchSegmentList = (searchText?: string) => {
@@ -85,10 +97,14 @@ export const useSegments = () => {
       fetchSegmentList(searchText);
     }
   };
-
   useEffect(() => {
-    fetchSegmentList();
-  }, [dateSelectionRange, pageNo, pageSize]);
+    getPreferences();
+  }, []);
+  useEffect(() => {
+    if (!getUserViewPreferenceResponse.isFetching) {
+      fetchSegmentList();
+    }
+  }, [getUserViewPreferenceResponse, dateSelectionRange, pageNo, pageSize]);
 
   const onClearSearch = () => {
     fetchSegmentList();
@@ -110,7 +126,6 @@ export const useSegments = () => {
     }
   }, [getAllSegmentsResponse]);
 
-
   useEffect(() => {
     if (deleteSegmentResponse?.isSuccess) {
       dispatch(
@@ -121,9 +136,9 @@ export const useSegments = () => {
           type: MultiToastType.SUCCESS,
         })
       );
-      fetchSegmentList()
+      fetchSegmentList();
     }
-  },[deleteSegmentResponse])
+  }, [deleteSegmentResponse]);
 
   const segementsData = {
     data: getAllSegmentsResponse?.data?.segments,
@@ -136,7 +151,9 @@ export const useSegments = () => {
       (x) => !_.isNull(x?.segmentLastRefreshedAt)
     )[0]?.segmentLastRefreshedAt;
     const currentDatewithTime = new Date();
-    const lastRefreshedDate = new Date(convertUTCtoISTISOString(LastRefreshedAt));
+    const lastRefreshedDate = new Date(
+      convertUTCtoISTISOString(LastRefreshedAt)
+    );
     const nextRefreshedAt = new Date(
       lastRefreshedDate.getTime() + 12 * 60 * 60 * 1000
     );
@@ -174,10 +191,10 @@ export const useSegments = () => {
   const onDeleteSegment = (segmentId: string) => {
     deleteSegment({
       sellerWorkspaceId: workspaceId,
-      segmentId: segmentId
-    })
-  }
- 
+      segmentId: segmentId,
+    });
+  };
+
   useEffect(() => {
     if (selectedTab === 0) {
       goToCustomers();
@@ -193,7 +210,6 @@ export const useSegments = () => {
     endRecord,
     pageSize,
     pageNo,
-    setPageNo,
     onSelectPage,
     handleKeyEnter,
     loggedInUser,
@@ -211,10 +227,12 @@ export const useSegments = () => {
     isSearchEntered: searchText?.length > 0,
     navigate,
     onDeleteSegment,
-    showSuccessModal, 
+    showSuccessModal,
     setShowSuccessModal,
     actionToastData,
-    warningModal, 
-    setWarningModal
+    warningModal,
+    setWarningModal,
+    updatePreferences,
+    getUserViewPreferenceResponse,
   };
 };

@@ -20,7 +20,7 @@ on:
       zono-digital-seller:
         type: boolean
         required: true
-        default: false 
+        default: false
       zono-digital-super-admin:
         type: boolean
         required: true

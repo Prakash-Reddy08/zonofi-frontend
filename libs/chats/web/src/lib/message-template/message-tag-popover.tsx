@@ -30,13 +30,20 @@ export const MessageTagPopover: React.FC<PopoverProps> = ({
           backgroundColor: anchorEl ? '#2B8EC5' : 'transparent',
           padding: 4,
           display: 'flex',
-        alignItems: 'center',
-        marginLeft: 4,
-        cursor: 'pointer',
-        // display: 'none'
-      }}
-    >
-        <img src={ anchorEl ? SHARED_SVGS.EditPencilIconWhite : SHARED_SVGS.EditPencilIcon} style={{ width: 10, height: 10 }} />
+          alignItems: 'center',
+          marginLeft: 4,
+          cursor: 'pointer',
+          // display: 'none'
+        }}
+      >
+        <img
+          src={
+            anchorEl
+              ? SHARED_SVGS.EditPencilIconWhite
+              : SHARED_SVGS.EditPencilIcon
+          }
+          style={{ width: 10, height: 10 }}
+        />
       </div>
     );
   };
@@ -81,8 +88,8 @@ export const MessageTagPopover: React.FC<PopoverProps> = ({
               : 'center',
         }}
         transformOrigin={{
-          vertical:'top',
-          horizontal:'left'
+          vertical: 'top',
+          horizontal: 'left',
         }}
         PaperProps={{
           sx: {

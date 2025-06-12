@@ -3,7 +3,7 @@ import { Box } from '@mui/material';
 
 export const BorderDotStyle: React.FC = () => {
   return (
-    <div >
+    <div>
       <Box
         sx={{
           display: 'flex',
@@ -17,7 +17,7 @@ export const BorderDotStyle: React.FC = () => {
         <Box
           sx={{
             width: 6,
-            height:6,
+            height: 6,
             backgroundColor: 'grey.400',
             transform: 'rotate(45deg)',
           }}
@@ -45,4 +45,3 @@ export const BorderDotStyle: React.FC = () => {
     </div>
   );
 };
-

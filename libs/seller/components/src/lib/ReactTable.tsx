@@ -25,7 +25,7 @@ const ReactTable = (props) => {
     >
       <thead>
         {headerGroups.map((headerGroup) => (
-          <tr {...headerGroup.getHeaderGroupProps()}  style={{...theadStyles}}>
+          <tr {...headerGroup.getHeaderGroupProps()} style={{ ...theadStyles }}>
             {headerGroup.headers.map((column) => (
               <th {...column.getHeaderProps()}>{column.render('Header')}</th>
             ))}

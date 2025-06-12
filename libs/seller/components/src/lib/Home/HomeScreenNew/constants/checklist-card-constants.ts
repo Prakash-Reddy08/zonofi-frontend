@@ -21,16 +21,16 @@ export const mainChecklistItems = [
     initialChecklistItemToBeActive: 4,
     checklistItems: [4, 5, 6],
   },
-  {
-    name: 'Setup WABA',
-    description:
-      'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
-    buttonName: 'Setup WABA',
-    imageKey: 'SetupWABA',
-    panel: 'panel3',
-    initialChecklistItemToBeActive: 7,
-    checklistItems: [7, 8],
-  },
+  // {
+  //   name: 'Setup WABA',
+  //   description:
+  //     'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
+  //   buttonName: 'Setup WABA',
+  //   imageKey: 'SetupWABA',
+  //   panel: 'panel3',
+  //   initialChecklistItemToBeActive: 7,
+  //   checklistItems: [7, 8],
+  // },
   {
     name: 'Launch Your Campaign',
     description:
@@ -38,8 +38,8 @@ export const mainChecklistItems = [
     buttonName: 'Launch',
     imageKey: 'PublishCampaign',
     panel: 'panel4',
-    initialChecklistItemToBeActive: 9,
-    checklistItems: [9, 10, 11],
+    initialChecklistItemToBeActive: 7,
+    checklistItems: [7, 8, 9],
   },
 ];
 
@@ -52,10 +52,10 @@ export const RedirectChecklistRoutes = {
     route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     action: false,
   },
-  'Setup WABA': {
-    route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
-    action: false,
-  },
+  // 'Setup WABA': {
+  //   route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+  //   action: false,
+  // },
   'Launch Your Campaign': {
     route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
     action: true,

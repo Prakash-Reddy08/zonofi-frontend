@@ -141,10 +141,10 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         ? numbersArray.map((val) => (
             <ShimmerView
               key={val}
-              height={ACTUAL_HEIGHT * 0.1}
-              width={ACTUAL_WIDTH * 0.8}
+              height={ACTUAL_HEIGHT * 0.06}
+              width={ACTUAL_WIDTH * 0.84}
               visible={false}
-              shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
+              shimmerStyle={[globalStyles.borderRd6]}
             />
           ))
         : inputs.map((inputProps) => {

@@ -42,7 +42,6 @@ export const CalendarComponent: React.FC<Props> = ({
               highlight
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected,
-
             ]}
           >
             <Image
@@ -63,7 +62,6 @@ export const CalendarComponent: React.FC<Props> = ({
           calendar?.setOpen(false);
         }}
       >
-
         {calendar ? (
           <DateRangeCalendar
             closeDialog={() => {

@@ -1,8 +1,12 @@
 import React from 'react';
-import { useProductsUpload } from '../hooks/useProductUpload'
+import { useProductsUpload } from '../hooks/useProductUpload';
 import { DrawerWrapperNew, DualButton, GetString } from '@zonofi/zo-components';
 import { CampaignHeader } from '../sections/header';
-import { CampaignActionType, CampaignProduct, CampaignDataProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  CampaignProduct,
+  CampaignDataProps,
+} from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
@@ -180,8 +184,7 @@ export const CampaignProductUploadDrawer: React.FC<
                           ...theme.fontConfig.regular,
                         }}
                       >
-                        2. Uploading Products should have product name and
-                        sku
+                        2. Uploading Products should have product name and sku
                       </div>
 
                       <div
@@ -190,8 +193,8 @@ export const CampaignProductUploadDrawer: React.FC<
                           ...theme.fontConfig.regular,
                         }}
                       >
-                        3. Once the file is uploaded and processed, the
-                        products will be automatically added to your selection.
+                        3. Once the file is uploaded and processed, the products
+                        will be automatically added to your selection.
                       </div>
                     </>
                   </div>

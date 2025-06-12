@@ -1545,7 +1545,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.light,
-  toggleTheme: () => { },
+  toggleTheme: () => {},
 });
 
 interface ProviderProps {
@@ -1570,8 +1570,8 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
         currentThemeString === CurrentTheme.dark
           ? appTheme.dark
           : currentThemeString === CurrentTheme.zonoDigital
-            ? appTheme.zonoDigital.light
-            : appTheme.light
+          ? appTheme.zonoDigital.light
+          : appTheme.light
       );
     }
   }, []);
@@ -1581,16 +1581,16 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
       env === Environment.ZONO_DIGITAL
         ? appTheme.zonoDigital.light
         : currentTheme === appTheme.dark
-          ? appTheme.light
-          : appTheme.dark;
+        ? appTheme.light
+        : appTheme.dark;
     setCurrentTheme(newTheme);
     localStorage.setItem(
       'currentTheme',
       env === Environment.ZONO_DIGITAL
         ? CurrentTheme.zonoDigital
         : currentTheme === appTheme.dark
-          ? CurrentTheme.light
-          : CurrentTheme.dark
+        ? CurrentTheme.light
+        : CurrentTheme.dark
     );
   };
 

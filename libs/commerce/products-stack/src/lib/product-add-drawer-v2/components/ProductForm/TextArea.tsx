@@ -17,7 +17,7 @@ export const TextArea: React.FC<TextAreaProps> = ({
   onChange,
   maxLength,
   required = false,
-  helperText
+  helperText,
 }) => {
   return (
     <div className="form-field">

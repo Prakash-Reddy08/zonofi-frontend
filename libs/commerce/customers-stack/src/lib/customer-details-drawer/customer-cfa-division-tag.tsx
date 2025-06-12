@@ -32,7 +32,7 @@ export function CustomerCfaDivisionTag(props: CustomerListStatusTagProps) {
         }}
       >
         <Icon type={iconTyp} name={iconName} size={14} color={color} />
-        <span className='hoverText' style={{display:'none'}}>
+        <span className="hoverText" style={{ display: 'none' }}>
           <Text style={{ fontSize: 10, opacity: 10, color }}>{text}</Text>
         </span>
       </View>

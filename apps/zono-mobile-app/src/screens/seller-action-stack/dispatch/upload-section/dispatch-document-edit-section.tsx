@@ -43,6 +43,7 @@ export const DispatchDocumentEditSection: React.FC<Props> = ({
             item={doc}
             onCrossPress={() => onRemove(key)}
             needViewComponent={false}
+            notImageMediaStyle={{ paddingHorizontal: 50 }}
           />
         ))}
       </Container>

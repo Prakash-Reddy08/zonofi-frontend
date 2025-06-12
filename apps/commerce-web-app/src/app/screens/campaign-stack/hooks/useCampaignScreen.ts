@@ -5,7 +5,11 @@ import {
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+  finService,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import {
   ListInputItemOptions,
@@ -473,6 +477,6 @@ export const useCampaingScreen = () => {
     publishNow,
     setPublishNow,
     searchKey,
-    setCampaignId
+    setCampaignId,
   };
 };

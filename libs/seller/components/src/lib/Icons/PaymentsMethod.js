@@ -1,4 +1,4 @@
-import React, {useContext} from 'react';
+import React, { useContext } from 'react';
 import { ThemeContext } from '@zonofi/shared';
 import Svg, { G, Path, Text, TSpan } from 'react-native-svg';
 

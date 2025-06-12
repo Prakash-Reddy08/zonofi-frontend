@@ -19,7 +19,7 @@ export const SearchCard: React.FC<SearchCardProps> = ({
   left,
   right,
   enableDivider,
-  isKeyboardActive
+  isKeyboardActive,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,11 +48,13 @@ export const SearchCard: React.FC<SearchCardProps> = ({
                 ? isHovered
                   ? theme.header.primary
                   : theme.table.card
-                :  isKeyboardActive ? '#E1F9DC' : isHovered
+                : isKeyboardActive
+                ? '#E1F9DC'
+                : isHovered
                 ? '#53799F0D'
                 : 'white',
               borderWidth: 1,
-              borderColor: isKeyboardActive ? "#689C4980" : 'transparent'
+              borderColor: isKeyboardActive ? '#689C4980' : 'transparent',
             },
           ]}
         >

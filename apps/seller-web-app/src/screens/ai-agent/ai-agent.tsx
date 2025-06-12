@@ -2,12 +2,13 @@ import { NewSwitchTabs } from '@zonofi/shared';
 import { Backdrop } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import './ai-agent.scss';
-import { MessageBots } from '../MessageBots/message-bots';
-import { AgentSettings } from '../agent-settings/agent-settings';
+import { MessageBots } from './message-bots/message-bots';
+import { AgentSettings } from './agent-settings/agent-settings';
+import { AgentTasks } from './agent-tasks/agent-tasks';
 
 const Tabs = [
   { tabName: 'Workflows', Component: <MessageBots /> },
-  { tabName: 'Tasks', disabled: true, Component: null },
+  { tabName: 'Tasks', Component: <AgentTasks /> },
   { tabName: 'Knowledge', disabled: true, Component: null },
   { tabName: 'Guidance', disabled: true, Component: null },
   { tabName: 'Audience', disabled: true, Component: null },

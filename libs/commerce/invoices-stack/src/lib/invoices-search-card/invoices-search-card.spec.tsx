@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import {InvoicesSearchCard} from './invoices-search-card';
+import { InvoicesSearchCard } from './invoices-search-card';
 
 describe('InvoicesSearchCard', () => {
   it('should render successfully', () => {

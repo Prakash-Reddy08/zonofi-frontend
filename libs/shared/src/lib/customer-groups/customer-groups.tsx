@@ -2,7 +2,7 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 export interface CustomerGroupsProps {
-  customerGroups: any
+  customerGroups: any;
 }
 
 export function CustomerGroups(props: CustomerGroupsProps) {
@@ -79,19 +79,17 @@ export function CustomerGroups(props: CustomerGroupsProps) {
   };
 
   return (
-   
-            <span
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 14,
-                fontWeight: 500,
-                color: theme.text.primary,
-                textAlign: 'center',
-              }}
-            >
-              {props?.customerGroups ? renderGroups(props?.customerGroups) : ''}
-            </span>
- 
+    <span
+      style={{
+        fontFamily: theme.fontConfig.regular.fontFamily,
+        fontSize: 14,
+        fontWeight: 500,
+        color: theme.text.primary,
+        textAlign: 'center',
+      }}
+    >
+      {props?.customerGroups ? renderGroups(props?.customerGroups) : ''}
+    </span>
   );
 }
 

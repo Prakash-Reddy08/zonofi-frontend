@@ -28,10 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
         },
       ]}
     >
-      <TouchableOpacity
-        onPress={onPress}
-        style={[globalStyles.mH10]}
-      >
+      <TouchableOpacity onPress={onPress} style={[globalStyles.mH10]}>
         <SVGS.BackIcon />
       </TouchableOpacity>
       <Text

@@ -324,7 +324,7 @@
   "GST": "GST",
   "GST_NO": "GST Number",
   "FIRM_NAME": "Firm Name",
-  "SOMETHING_WENT_WRONG": "Something went wrong",
+  "SOMETHING_WENT_WRONG": "Something went wrong. Please try again!",
   "SEC_ODR_MNGMT": "Secure Order Management",
   "EXC_SCHMES": "Exclusive Schemes for You",
   "TOP_WTH_INV": "Stay On Top with Invoices",
@@ -1130,5 +1130,15 @@
   "COMPANY_NAME": "Company Name",
   "USE_MY_CURRENT_LOCATION": "Use my current Location",
   "CUSTOMERS_SELECTED": "Customers Selected",
-  "CUSTOMER_SELECTED": "Customer Selected"
+  "CUSTOMER_SELECTED": "Customer Selected",
+  "FAILED_TO_CREATE_INVOICE": "Failed to create an invoice",
+  "INVOICE_CREATED_SUCCESS": "Invoice created successfully!",
+  "DISPATCH_CREATED_SUCCESS": "Dispatch Note Created Successfully",
+  "ENTER_TERMS_OF_DELIVERY": "Enter terms of delivery for the customer",
+  "ENTER_HERE": "Enter here...",
+  "ENTER_DELIVERY_DESTINATION": "Enter the delivery destination of the customer",
+  "UPDATE_CUSTOMER_MASTER": "Update the customer master",
+  "ENTER_CITY_NAME": "Enter City Name",
+  "ENTER_PINCODE": "Enter Pincode",
+  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address"
 }

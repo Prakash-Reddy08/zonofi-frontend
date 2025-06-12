@@ -121,21 +121,20 @@ export const CfaList: React.FC<CfaListProps> = ({
                   paddingRight: 12,
                 }}
                 onPress={() => {
-                  const updatedCfa:CfaUpdateRequest = {
+                  const updatedCfa: CfaUpdateRequest = {
                     id: data?.id,
-                    supplierName: data?.supplierName ,
-                    fulfillmentLocationCode:
-                      data?.fulfillmentLocationCode ,
-                    fulfillmentAddress: data?.fulfillmentAddress ,
-                    GSTNumber: data?.GSTNumber ,
-                    businessPan: data?.PAN ,
+                    supplierName: data?.supplierName,
+                    fulfillmentLocationCode: data?.fulfillmentLocationCode,
+                    fulfillmentAddress: data?.fulfillmentAddress,
+                    GSTNumber: data?.GSTNumber,
+                    businessPan: data?.PAN,
                     isDefault: data?.isDefault ? false : true,
-                    postalCode: data?.postalCode ,
-                    stateCode: data?.state ,
+                    postalCode: data?.postalCode,
+                    stateCode: data?.state,
                     country: 'IN',
-                    workspaceId: workspaceId ,
-                    cityName: data?.city ,
-                    phone: data?.phone ,
+                    workspaceId: workspaceId,
+                    cityName: data?.city,
+                    phone: data?.phone,
                   };
                   makeCFADefault({
                     workspaceId: workspaceId,

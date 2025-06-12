@@ -569,7 +569,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     removeProduct,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignProductsResponse?.isLoading,
-    isCampaignProductLoading:campaignProductsResponse?.isLoading,
+    isCampaignProductLoading: campaignProductsResponse?.isLoading,
     isSearchAndAddProductLoading: productsResponse?.isLoading,
     handleKeyEnter,
     onSearchSelectEnter,

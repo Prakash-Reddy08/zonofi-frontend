@@ -34,7 +34,7 @@ export const FallBackScreen: React.FC<FallBackScreenProps> = ({
               label={buttonName}
               onClick={onButtonClick}
               className="fallback-content-body-button font-primary-semibold"
-              style={{backgroundColor: "#141414"}}
+              style={{ backgroundColor: '#141414' }}
             />
           )}
         </div>

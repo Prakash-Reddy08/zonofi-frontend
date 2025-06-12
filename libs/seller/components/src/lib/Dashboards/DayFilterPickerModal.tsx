@@ -18,9 +18,7 @@ export const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
   const ref = useRef() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [id, setId] = useState<string>(
-    selectedId
-  );
+  const [id, setId] = useState<string>(selectedId);
 
   return (
     <ScrollView

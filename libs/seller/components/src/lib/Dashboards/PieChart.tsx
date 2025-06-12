@@ -1,12 +1,6 @@
 import { ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import {
-  Cell,
-  Label,
-  Pie,
-  PieChart as PieChartView,
-  Tooltip,
-} from 'recharts';
+import { Cell, Label, Pie, PieChart as PieChartView, Tooltip } from 'recharts';
 
 interface Props {
   data: {
