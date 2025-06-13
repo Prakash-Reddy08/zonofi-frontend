@@ -118,7 +118,7 @@ export const Companies: React.FC = () => {
           </ul>
           <div className="head_right">
             <ul>
-              {/* <li className="syncnow">
+              <li className="syncnow">
                 <ToolTip
                   title={
                     Syncing
@@ -133,8 +133,8 @@ export const Companies: React.FC = () => {
                     {Syncing ? 'Syncing...' : 'Import Data'}
                   </button>
                 </ToolTip>
-              </li> */}
-              {/* <li className="syncOrders">
+              </li>
+              <li className="syncOrders">
                 <ToolTip
                   title={
                     orderLoading
@@ -149,7 +149,7 @@ export const Companies: React.FC = () => {
                     {orderLoading ? 'Exporting...' : 'Export Orders'}
                   </button>
                 </ToolTip>
-              </li> */}
+              </li>
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
@@ -318,12 +318,17 @@ export const Companies: React.FC = () => {
                     </div>
                     <div
                       className={`status_sec ${
-                        company.status === 'Connected' && companyInfo
+                        company.status === 'Connected' &&
+                        company.name === previousSyncCompany
+                          ? 'connected'
+                          : company.status === 'Connected' && companyInfo
                           ? 'active'
                           : company.status === 'Disconnected' &&
-                            !company.id.startsWith('disconnected-')
+                            company.id.startsWith('disconnected-')
+                          ? 'disconnected'
+                          : company.status === 'Disconnected'
                           ? 'inactive'
-                          : ''
+                          : 'connected'
                       }`}
                     >
                       <span className="statusicon">.</span>
@@ -336,7 +341,9 @@ export const Companies: React.FC = () => {
                           : company.status === 'Disconnected' &&
                             company.id.startsWith('disconnected-')
                           ? 'Disconnected'
-                          : 'Inactive'}
+                          : company.status === 'Disconnected'
+                          ? 'Inactive'
+                          : 'Connected'}
                       </span>
                     </div>
                   </li>

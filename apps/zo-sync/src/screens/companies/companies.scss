@@ -290,8 +290,10 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            // .statusicon {
+            //   background: #da705b;
+            // }
           }
-
           .name {
             background: #eaf8f2;
           }
@@ -316,12 +318,49 @@
             width: 8px;
             height: 8px;
             display: inline-block;
-            background: #5f84c0;
+            background: #da705b;
             font-size: 0;
             border-radius: 50px;
           }
           .name {
             background: #f5f5f5;
+          }
+        }
+
+        .status_sec {
+          &.active {
+            background: #ffd28c;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #2abb7f;
+            }
+          }
+          &.inactive {
+            background: #6fa8dc;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #cfe2f3;
+            }
           }
         }
         .item_left_sec {
@@ -454,22 +493,6 @@
             margin-top: 4px;
             color: #666;
             font-weight: bold;
-          }
-        }
-        .status_sec {
-          &.inactive {
-            background: #d0e0e3;
-            padding: 2px 12px;
-            line-height: 30px;
-            font-size: 14px;
-            gap: 10px;
-            white-space: nowrap;
-            min-width: 100px;
-            justify-content: center;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-radius: 50px;
           }
         }
       }
