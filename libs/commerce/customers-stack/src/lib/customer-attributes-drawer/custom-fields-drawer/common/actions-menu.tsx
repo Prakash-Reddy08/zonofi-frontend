@@ -23,93 +23,21 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
   return (
     <div className="actions-menu">
       <Tooltip title={'Edit Field'}>
-        <img
-          src={SHARED_SVGS.EditPencilBlack}
-          alt=""
+        <SHARED_SVGS.EditIcon
+          color="black"
           className="actions-menu-edit"
           onClick={onEditClick}
         />
       </Tooltip>
       <Tooltip title={'Delete Field'}>
-        <img
-          src={SHARED_SVGS.DeleteIconRed}
-          alt=""
+        <SHARED_SVGS.DeleteIcon
+          color="#DD360C"
           className="actions-menu-delete"
           onClick={() => {
             deleteAttribute(id);
           }}
         />
       </Tooltip>
-      {/* <div className="actions-menu-delete">
-        <CustomPopUp
-          open={index === deletePopupIndex}
-          icon={
-            <Tooltip title={'Delete Field'}>
-              <img
-                src={SHARED_SVGS.DeleteIconRed}
-                alt=""
-                className="actions-menu-delete-icon"
-                onClick={onDeleteClick}
-              />
-            </Tooltip>
-          }
-          event={'click'}
-          content={
-            <div className="actions-menu-delete-popup">
-              <span className="actions-menu-delete-popup-text primary-font-semibold">
-                Are you sure you want to delete?
-              </span>
-              <div className="actions-menu-delete-popup-buttons">
-                <span
-                  className="cancel-button primary-font-semibold"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onCloseDeletePopup();
-                  }}
-                >
-                  Cancel
-                </span>
-                <span
-                  className="delete-button primary-font-semibold"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    deleteAttribute(id);
-                  }}
-                >
-                  Delete
-                </span>
-              </div>
-            </div>
-          }
-        />
-        {/* {index === deletePopupIndex && (
-          <div className="actions-menu-delete-popup">
-            <span className="actions-menu-delete-popup-text primary-font-semibold">
-              Are you sure you want to delete?
-            </span>
-            <div className="actions-menu-delete-popup-buttons">
-              <span
-                className="cancel-button primary-font-semibold"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCloseDeletePopup();
-                }}
-              >
-                Cancel
-              </span>
-              <span
-                className="delete-button primary-font-semibold"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  deleteAttribute(id);
-                }}
-              >
-                Delete
-              </span>
-            </div>
-          </div>
-        )}
-      </div> */}
     </div>
   );
 };

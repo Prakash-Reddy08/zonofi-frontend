@@ -194,7 +194,7 @@ export function ZoSelect(props: SingleSelectProps) {
     titleClassName,
     fontSize,
   } = props;
- 
+
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);

@@ -43,7 +43,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
-
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, []);
@@ -125,13 +124,13 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       }
     });
 
-    const customerCode =
-      appliedFilters?.stringInputItem ?
-      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode] : '';
+    const customerCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.customerCode]
+      : '';
 
-    const mobileNumber =
-      appliedFilters?.stringInputItem ?
-      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber] : '';
+    const mobileNumber = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber]
+      : '';
 
     if (statusArray?.length > 0) {
       const regexPattern = new RegExp('true');
@@ -147,21 +146,21 @@ export const useCustomersList = (props: CustomersListHookProps) => {
       pageSize: pageSize,
     };
 
-    const selectedCustomers: InputItem[] =
-      appliedFilters?.listInputItem ?
-      appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
-        (x) => x.selected
-      ) : [];
-    const selectedRoutes: InputItem[] =
-      appliedFilters?.listInputItem ?
-      appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
-        (x) => x.selected
-      ) : [];
-    const selectedDivisions: InputItem[] =
-      appliedFilters?.listInputItem ?
-      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-        (x) => x.selected
-      ) : [];
+    const selectedCustomers: InputItem[] = appliedFilters?.listInputItem
+      ? appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+          (x) => x.selected
+        )
+      : [];
+    const selectedRoutes: InputItem[] = appliedFilters?.listInputItem
+      ? appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+          (x) => x.selected
+        )
+      : [];
+    const selectedDivisions: InputItem[] = appliedFilters?.listInputItem
+      ? appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+          (x) => x.selected
+        )
+      : [];
 
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };

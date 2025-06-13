@@ -163,7 +163,7 @@ export function MultiSelect(props: MultiSelectProps) {
     >
       {title && (
         <span
-        className='primary-font-regular'
+          className="primary-font-regular"
           style={{
             fontSize: '14px',
             color: textColor,
@@ -346,7 +346,6 @@ export function MultiSelect(props: MultiSelectProps) {
                   {option.name}
                 </span>
               }
-            
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{

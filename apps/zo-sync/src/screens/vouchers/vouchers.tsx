@@ -83,7 +83,7 @@ export const Vouchers: React.FC = () => {
                     <img src={ZO_SVGS.Vector} alt="Online Icon" />
                   </span>
                   Online
-                  </a>
+                </a>
               </li>
             </ul>
           </div>

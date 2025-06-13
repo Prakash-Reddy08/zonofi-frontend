@@ -16,9 +16,16 @@ import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
 import { ToastMsgTemplateForm } from '../template-form';
 
-import { CustomSvg, getDocumentAsync, getFileInfo, getFileType, ResizeImages, SHARED_SVGS, ToastType } from '@zonofi/shared';
+import {
+  CustomSvg,
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  ResizeImages,
+  SHARED_SVGS,
+  ToastType,
+} from '@zonofi/shared';
 import { Spinner } from '../../loading-spinner/loading-spinner';
-
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -521,13 +528,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           style={{ cursor: 'pointer' }}
                           onClick={() => handleHeaderMediaUpload(onSuccess)}
                         />
-                        <CustomSvg
-                          svg={SHARED_SVGS.DeleteIconComponent}
+                        <SHARED_SVGS.DeleteIcon
                           width={16}
                           height={16}
-                          colors={{
-                            fill: '#DD360C',
-                          }}
+                          color={'#DD360C'}
                           style={{ cursor: 'pointer' }}
                           onClick={() => {
                             handleRemoveHeaderMedia();

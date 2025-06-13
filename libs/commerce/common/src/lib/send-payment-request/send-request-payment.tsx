@@ -25,16 +25,6 @@ interface SendPaymentRequestProps {
   selectedUPI: string;
   upiAccounts: BankSelectionUPIAccount[];
   bankAccounts: BankSelectionAccount[];
-  upiActions: {
-    text: string;
-    icon: string;
-    onClick: (id: any) => void;
-  }[];
-  bankActions: {
-    text: string;
-    icon: string;
-    onClick: (id: any) => void;
-  }[];
   onOpenDrawer: () => void;
   getAccountsLoading: boolean;
   multiSelection?: boolean;
@@ -54,8 +44,6 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
   setSelectedBank,
   selectedUPI,
   selectedBank,
-  upiActions,
-  bankActions,
   onOpenDrawer,
   getAccountsLoading,
   multiSelection = false,
@@ -194,8 +182,6 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             selectedUPI={selectedUPI}
             selectedBank={selectedBank}
             onOpenDrawer={onOpenDrawer}
-            upiActions={upiActions}
-            bankActions={bankActions}
             getAccountsLoading={getAccountsLoading}
           />
         </div>

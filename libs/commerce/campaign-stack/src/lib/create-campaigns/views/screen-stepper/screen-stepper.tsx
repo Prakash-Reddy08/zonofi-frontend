@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { ThemeContext,  globalStyles } from '@zonofi/shared'; 
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import './screen-stepper.scss';
 
 interface ScreenStepperProps {

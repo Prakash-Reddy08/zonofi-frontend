@@ -21,6 +21,7 @@ import i18n from 'i18next';
 import { TourController } from '@zonofi/seller-tour-stack';
 import { initReactI18next } from 'react-i18next';
 import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+import { PaymentNudge } from '../components/PaymentNudge';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -49,20 +50,6 @@ try {
 } catch (error) {
   console.error('Error initilizing messaging service : ', error);
 }
-
-const InnerApp: React.FC = () => {
-  return (
-    <>
-      <ThemeContextProvider>
-        <Router>
-          <Routes />
-          <TourController />
-        </Router>
-      </ThemeContextProvider>
-      <ToastComponent />
-    </>
-  );
-};
 
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
@@ -101,7 +88,14 @@ const App: React.FC = () => {
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
-            <InnerApp />
+            <ThemeContextProvider>
+              <Router>
+                {/* <PaymentNudge /> */}
+                <Routes />
+                <TourController />
+              </Router>
+            </ThemeContextProvider>
+            <ToastComponent />
             <ToastComponent />
           </PersistGate>
         </ReduxProvider>

@@ -49,7 +49,6 @@ export const CFA_COMMERCE_APP_ROUTES = {
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
 
-
   PAYMENTS_LIST: '/admin/payments',
   // CFA_LIST:'/admin/cfa','
   PAYMENTS_VIEW_DETAILS: '/admin/payments/details/:id',
@@ -78,7 +77,8 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   SEGMENT_VIEW_DETAILS: (id: string) => `/admin/segments/${id}`,
   SEGMENT_EDIT: (id: string) => `/admin/segment/${id}`,
   CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
-  SCHEME_VIEW_DETAILS: (id: number) => `/admin/catalog/schemes/create?schemeId=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) =>
+    `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,

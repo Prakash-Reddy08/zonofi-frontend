@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { usePushNotificationService } from '@zonofi/seller-utilities';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import {
   dispatch,
   getIsAuthenticated,
@@ -24,10 +25,10 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import { useHome } from './useHome';
 import {
   getTourProgress,
   initializeUserChecklist,
+  initializeUserWorkspace,
 } from '@zonofi/seller-tour-stack';
 
 declare global {
@@ -38,8 +39,6 @@ declare global {
 }
 
 export const HomeLayout: React.FC = () => {
-  const { userID } = useHome();
-
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -136,6 +135,7 @@ export const HomeLayout: React.FC = () => {
       const fetchData = async () => {
         try {
           await initializeUserChecklist(userId);
+          await initializeUserWorkspace(userId);
           setIsLoading(false);
           getTourProgress();
         } catch (error) {

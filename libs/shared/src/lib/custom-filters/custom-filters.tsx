@@ -247,166 +247,164 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
         }}
       >
         <div className="custom-filters-popup-container">
-          
-          <div className='custom-filters-top-container'>
-          <div className="custom-filters-popup-header-container">
-            <div
-              style={theme.fontConfig.bold}
-              className="custom-filters-popup-header-text"
-            >
-              FILTERS
-            </div>
-          </div>
-          <NewSwitchTabs
-            tabs={tabs?.tabItems}
-            selectedTab={tabs?.selectedTab}
-            setSelectedTab={tabs?.setSelectedTab}
-            tabButtonStyle={tabs?.tabButtonStyle}
-            tabButtonContainerStyles={{ paddingTop: 12 }}
-          />
-          <div className="hr-line" />
-          {filterType === 'option' ? (
-            <>
+          <div className="custom-filters-top-container">
+            <div className="custom-filters-popup-header-container">
               <div
-                ref={scrolldivRef}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden',
-                  paddingTop: 10,
-                }}
+                style={theme.fontConfig.bold}
+                className="custom-filters-popup-header-text"
               >
-                {optionsData?.map((option) => renderListItem(option))}
+                FILTERS
               </div>
-
-              {secondaryOptions && (
-                <>
-                  <div className="hr-line" />
-                  <div
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: 14,
-                      color: '#242b35',
-                      lineHeight: 16,
-                    }}
-                  >
-                    {secondaryHeader ?? ''}
-                  </div>
-                  {secondaryOptions?.map((option) => renderListItem(option))}
-                </>
-              )}
-            </>
-          ) : (
-            searchInputOptions?.map((item) => (
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
+            </div>
+            <NewSwitchTabs
+              tabs={tabs?.tabItems}
+              selectedTab={tabs?.selectedTab}
+              setSelectedTab={tabs?.setSelectedTab}
+              tabButtonStyle={tabs?.tabButtonStyle}
+              tabButtonContainerStyles={{ paddingTop: 12 }}
+            />
+            <div className="hr-line" />
+            {filterType === 'option' ? (
+              <>
                 <div
+                  ref={scrolldivRef}
                   style={{
-                    marginLeft: 15,
-                    marginRight: 15,
-                    marginTop: 7,
                     display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden',
+                    paddingTop: 10,
                   }}
                 >
+                  {optionsData?.map((option) => renderListItem(option))}
+                </div>
+
+                {secondaryOptions && (
+                  <>
+                    <div className="hr-line" />
+                    <div
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 14,
+                        color: '#242b35',
+                        lineHeight: 16,
+                      }}
+                    >
+                      {secondaryHeader ?? ''}
+                    </div>
+                    {secondaryOptions?.map((option) => renderListItem(option))}
+                  </>
+                )}
+              </>
+            ) : (
+              searchInputOptions?.map((item) => (
+                <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <div
                     style={{
-                      border: '1px solid #D9D9D9',
-                      width: '100%',
-                      borderRadius: 6,
-                      borderWidth: 1,
-                      padding: 5,
-                      flexDirection: 'row',
+                      marginLeft: 15,
+                      marginRight: 15,
+                      marginTop: 7,
                       display: 'flex',
-                      height: 30,
                     }}
                   >
-                    <img
-                      src={SHARED_SVGS.searchIcon}
-                      style={{ width: 26, height: 26 }}
-                    />
-                    <input
+                    <div
                       style={{
-                        width: '90%',
-                        border: 'none',
-                        color: theme.text.primary,
-                        ...theme.fontConfig.semiBold,
+                        border: '1px solid #D9D9D9',
+                        width: '100%',
+                        borderRadius: 6,
+                        borderWidth: 1,
+                        padding: 5,
+                        flexDirection: 'row',
+                        display: 'flex',
+                        height: 30,
                       }}
-                      value={item.textInput}
-                      onChange={(e) => {
-                        item?.setTextInput(e.target.value);
-                      }}
-                      placeholder={item.placeholderText}
-                      // placeholderTextColor={'#BFC0C2'}
-                    />
+                    >
+                      <img
+                        src={SHARED_SVGS.searchIcon}
+                        style={{ width: 26, height: 26 }}
+                      />
+                      <input
+                        style={{
+                          width: '90%',
+                          border: 'none',
+                          color: theme.text.primary,
+                          ...theme.fontConfig.semiBold,
+                        }}
+                        value={item.textInput}
+                        onChange={(e) => {
+                          item?.setTextInput(e.target.value);
+                        }}
+                        placeholder={item.placeholderText}
+                        // placeholderTextColor={'#BFC0C2'}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
-          )}
+              ))
+            )}
           </div>
 
-      
-        <div style={{display: 'flex', flexDirection: 'column'}}>
-        <div className="hr-line" />
-          <div
-            style={{
-              marginLeft: 15,
-              marginRight: 15,
-              display: 'flex',
-              alignItems: 'center',
-              height: 48,
-              justifyContent: 'space-between',
-            }}
-          >
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div className="hr-line" />
             <div
-              onClick={() => {
-                setIds([]);
-                setSelectedIds([]);
-                // ref?.current?.close();
+              style={{
+                marginLeft: 15,
+                marginRight: 15,
+                display: 'flex',
+                alignItems: 'center',
+                height: 48,
+                justifyContent: 'space-between',
               }}
             >
               <div
-                style={{
-                  fontSize: 14,
-                  ...theme.fontConfig.semiBold,
-                  color:
-                    ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                onClick={() => {
+                  setIds([]);
+                  setSelectedIds([]);
+                  // ref?.current?.close();
                 }}
               >
-                Clear Filter
+                <div
+                  style={{
+                    fontSize: 14,
+                    ...theme.fontConfig.semiBold,
+                    color:
+                      ids?.length > 0 ? '#DD360C' : theme.addToCart.backGround,
+                  }}
+                >
+                  Clear Filter
+                </div>
               </div>
+              <Button
+                variant="gradient"
+                gradientColors={
+                  ids?.length > 0
+                    ? Object.values(theme.gradientButton)
+                    : ['#999', '#999']
+                }
+                text={'Apply'}
+                disabled={ids?.length === 0}
+                style={{
+                  height: 32,
+                  width: 132,
+                  borderRadius: 4,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+                textStyle={{
+                  color: '#fff',
+                  fontSize: 14,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                }}
+                onPress={() => {
+                  ids?.includes('all')
+                    ? setSelectedIds([])
+                    : setSelectedIds(ids);
+                  setSearchText('');
+                  ref?.current?.close();
+                }}
+              />
             </div>
-            <Button
-              variant="gradient"
-              gradientColors={
-                ids?.length > 0
-                  ? Object.values(theme.gradientButton)
-                  : ['#999', '#999']
-              }
-              text={'Apply'}
-              disabled={ids?.length === 0}
-              style={{
-                height: 32,
-                width: 132,
-                borderRadius: 4,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              textStyle={{
-                color: '#fff',
-                fontSize: 14,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              }}
-              onPress={() => {
-                ids?.includes('all') ? setSelectedIds([]) : setSelectedIds(ids);
-                setSearchText('');
-                ref?.current?.close();
-              }}
-            />
           </div>
-        </div>
-
-         
         </div>
       </Popup>
     </div>

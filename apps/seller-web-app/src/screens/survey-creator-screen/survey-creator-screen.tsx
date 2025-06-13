@@ -6,8 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useSurveyCreatorScreen } from './use-survey-creator-screen';
 import { TailSpin } from 'react-loader-spinner';
-import "survey-core/survey-core.css";
-import "survey-creator-core/survey-creator-core.css";
+import 'survey-core/survey-core.css';
+import 'survey-creator-core/survey-creator-core.css';
 
 export const SurveyCreateScreen: React.FC = () => {
   const navigate = useNavigate();

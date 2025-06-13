@@ -5,4 +5,4 @@ export * from './campaign-product-modal';
 export * from './campaign-product-item';
 export * from './campaign-button-group';
 export * from './expanded-campaign-description';
-export * from './campaign-list'
+export * from './campaign-list';
