@@ -5,6 +5,7 @@ import {
   WabaLaunch,
   WabaPreRequirements,
   WabaSignup,
+  WabaLoader,
 } from '@zonofi/gandalf-components';
 import { useWabaSetupScreen } from '@zonofi/gandalf-utilities';
 import React from 'react';
@@ -56,6 +57,8 @@ export const WabaSetupScreen: React.FC = () => {
         );
       case 'success':
         return <WabaCreationSuccess goToHome={navigateToHome} />;
+      case 'loader':
+        return <WabaLoader />;
       default:
         return (
           <WabaPreRequirements

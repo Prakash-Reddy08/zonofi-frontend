@@ -185,6 +185,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
                 current_step: 'not_started',
               },
             });
+            navigate(WABA_SETUP_ROUTES.WABA_SETUP_SUCCESS.path);
             console.log('User cancelled login or did not fully authorize.');
           }
         },
