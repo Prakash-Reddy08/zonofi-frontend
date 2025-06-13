@@ -1,0 +1,647 @@
+import React, { useState, MouseEvent } from 'react';
+import {
+  Collapse,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Popover,
+  MenuList,
+  MenuItem,
+  TextField,
+  CircularProgress,
+  Typography,
+  Skeleton,
+} from '@mui/material';
+import {
+  MoreVert as MoreVertIcon,
+  Close as CloseIcon,
+  Check as CheckIcon,
+} from '@mui/icons-material';
+import { GetString, ZoInputText } from '@zonofi/zo-components';
+import './groups-side-bar.scss';
+import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
+import { Emoji } from 'emoji-picker-react';
+
+interface GroupsSidebarPanelProps {
+  foldersData: {
+    data: FolderItem[];
+    isLoading: boolean;
+    isError: boolean;
+  };
+  searchText: string;
+  setSelectedCustomerGroupType: React.Dispatch<
+    React.SetStateAction<CustomerGroupType>
+  >;
+  onCreateFolder: (payload: {
+    name: string;
+    parentId: string;
+    type: CustomerGroupType;
+  }) => void;
+  onRenameFolder: (payload: { folderId: string; name: string }) => void;
+  onMoveFolder: (payload: { parentId: string; folderId: string }) => void;
+  onDeleteFolder: (payload: { folderId: string }) => void;
+  onRenameGroup: (payload: {
+    groupId: string;
+    name: string;
+    type: CustomerGroupType;
+  }) => void;
+
+  onMoveGroup: (payload: { groupId: string; parentId: string }) => void;
+  onDeleteGroup: (payload: { groupId: string }) => void;
+  setCreateGroupDrawerState: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      type: CustomerGroupType;
+    }>
+  >;
+  selectedCustomerGroupType: CustomerGroupType;
+  setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedMember: React.Dispatch<
+    React.SetStateAction<{
+      id: string;
+      emojiId: string;
+      name: string;
+    }>
+  >;
+}
+
+type MenuTarget =
+  | {
+      kind: 'FOLDER';
+      id: string;
+      name: string;
+      rootType: CustomerGroupType;
+      isRoot: boolean;
+    }
+  | {
+      kind: 'GROUP';
+      id: string;
+      emojiId: string;
+      name: string;
+      type: CustomerGroupType;
+    };
+
+export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
+  foldersData,
+  onCreateFolder,
+  onRenameFolder,
+  onMoveFolder,
+  onDeleteFolder,
+  onRenameGroup,
+  onMoveGroup,
+  onDeleteGroup,
+  searchText,
+  setCreateGroupDrawerState,
+  setSelectedCustomerGroupType,
+  selectedCustomerGroupType,
+  setSelectedGroupId,
+  setSelectedMember,
+}) => {
+  const { data: folders, isLoading, isError } = foldersData;
+
+  // only first two are roots
+  const segRoot = folders[0];
+  const routeRoot = folders[1];
+  const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
+  if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
+  if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
+
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [menuTarget, setMenuTarget] = useState<MenuTarget | null>(null);
+
+  // inline-create state
+  const [createState, setCreateState] = useState<{
+    parentId: string;
+    type: CustomerGroupType;
+    placeholder: string;
+  } | null>(null);
+
+  const [renameState, setRenameState] = useState<{
+    folderId: string;
+    name: string;
+    type: CustomerGroupType;
+    placeholder: string;
+  } | null>(null);
+
+  const [newName, setNewName] = useState('');
+
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+
+  const openMenu = (e: MouseEvent<HTMLElement>, target: MenuTarget) => {
+    e.stopPropagation();
+    setAnchorEl(e.currentTarget);
+    setMenuTarget(target);
+  };
+  const closeMenu = () => {
+    setAnchorEl(null);
+    setMenuTarget(null);
+  };
+
+  if (isLoading) return <CircularProgress />;
+  if (isError)
+    return (
+      <Typography color="error">
+        <GetString text="Error loading folders" />
+      </Typography>
+    );
+
+  const renderFolderMenu = () => {
+    if (!menuTarget || menuTarget.kind !== 'FOLDER') return null;
+    const { id, name, rootType, isRoot } = menuTarget;
+
+    return (
+      <Popover
+        open
+        anchorEl={anchorEl}
+        onClose={closeMenu}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        classes={{ paper: 'groups-sidebar__menu' }}
+      >
+        <MenuList>
+          {isRoot ? (
+            <>
+              <MenuItem
+                onClick={() => {
+                  setCreateState({
+                    parentId: id,
+                    type: rootType,
+                    placeholder: 'Enter Folder Name',
+                  });
+                  closeMenu();
+                }}
+              >
+                <GetString text="Create New Folder" />
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setCreateGroupDrawerState({
+                    open: true,
+                    type: rootType,
+                  });
+                  setSelectedCustomerGroupType(rootType);
+                  closeMenu();
+                }}
+              >
+                <GetString
+                  text={
+                    rootType === 'SEGMENT' ? 'Create Segment' : 'Create Route'
+                  }
+                />
+              </MenuItem>
+            </>
+          ) : (
+            <>
+              <MenuItem
+                onClick={() => {
+                  setCreateGroupDrawerState({
+                    open: true,
+                    type: rootType,
+                  });
+                  setSelectedCustomerGroupType(rootType);
+                  closeMenu();
+                }}
+              >
+                <GetString
+                  text={`Create ${rootType === 'ROUTE' ? 'Route' : 'Segment'}`}
+                />
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setCreateState({
+                    parentId: id,
+                    type: rootType,
+                    placeholder: 'Enter Sub Folder Name',
+                  });
+                  closeMenu();
+                }}
+              >
+                <GetString text="Create Sub Folder" />
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  setNewName(name);
+                  setRenameState({
+                    folderId: id,
+                    name: name,
+                    type: rootType,
+                    placeholder: `Rename Folder`,
+                  });
+                  // if (nn?.trim()) {
+                  //   onRenameFolder({ folderId: id, name: nn.trim() });
+                  // }
+                  closeMenu();
+                }}
+              >
+                <GetString text="Rename Folder" />
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  const np = window.prompt('Target parent folder ID', '');
+                  if (np) onMoveFolder({ parentId: np, folderId: id });
+                  closeMenu();
+                }}
+              >
+                <GetString text="Move Folder" />
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  if (window.confirm('Delete this folder & its routes?')) {
+                    onDeleteFolder({ folderId: id });
+                  }
+                  closeMenu();
+                }}
+              >
+                <GetString text="Delete Folder" fontColor="#D32F2F" />
+              </MenuItem>
+            </>
+          )}
+        </MenuList>
+      </Popover>
+    );
+  };
+
+  const renderGroupMenu = () => {
+    if (!menuTarget || menuTarget.kind !== 'GROUP') return null;
+    const { id, name, type } = menuTarget;
+
+    return (
+      <Popover
+        open
+        anchorEl={anchorEl}
+        onClose={closeMenu}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        classes={{ paper: 'groups-sidebar__menu' }}
+      >
+        <MenuList>
+          <MenuItem
+            onClick={() => {
+              const nn = window.prompt('Rename route', name);
+              if (nn?.trim())
+                onRenameGroup({ groupId: id, name: nn.trim(), type });
+              closeMenu();
+            }}
+          >
+            <GetString text="Rename Route" />
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              const np = window.prompt('Target folder ID', '');
+              if (np) onMoveGroup({ groupId: id, parentId: np });
+              closeMenu();
+            }}
+          >
+            <GetString text="Move Route" />
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              if (window.confirm('Delete this route?'))
+                onDeleteGroup({ groupId: id });
+              closeMenu();
+            }}
+          >
+            <GetString text="Delete Route" fontColor="#D32F2F" />
+          </MenuItem>
+        </MenuList>
+      </Popover>
+    );
+  };
+
+  const renderFolder = (
+    folder: FolderItem,
+    level: number,
+    rootType?: CustomerGroupType
+  ) => {
+    const isExpanded = expanded.has(folder.id);
+
+    return (
+      <div key={folder.id} className={`groups-sidebar__folder level-${level}`}>
+        <ListItemButton onClick={() => toggle(folder.id)}>
+          <ListItemIcon
+            sx={{
+              minWidth: 'unset',
+            }}
+          >
+            {isExpanded ? (
+              <img src={SHARED_SVGS.FolderMaximize} />
+            ) : (
+              <img src={SHARED_SVGS.FolderMinimise} style={globalStyles.mR2} />
+            )}
+          </ListItemIcon>
+          <ListItemIcon
+            sx={{
+              minWidth: 'unset',
+              marginLeft: '12px',
+              marginRight: '12px',
+            }}
+          >
+            <img src={SHARED_SVGS.FolderIcon} />
+          </ListItemIcon>
+          <ListItemText
+            primary={
+              <GetString
+                text={
+                  rootType && level === 0
+                    ? rootType === 'SEGMENT'
+                      ? 'Segments'
+                      : 'Routes'
+                    : folder.name
+                }
+              />
+            }
+          />
+          <MoreVertIcon
+            className="groups-sidebar__kebab"
+            onClick={(e) => {
+              setSelectedGroupId(folder.id);
+              //@ts-ignore
+              openMenu(e, {
+                kind: 'FOLDER',
+                id: folder.id,
+                name: folder.name,
+                rootType: rootType,
+                isRoot: level === 0,
+              });
+            }}
+          />
+        </ListItemButton>
+        {createState?.parentId === folder.id && (
+          <ListItem className="groups-sidebar-panel__create-row">
+            <ZoInputText
+              name=""
+              value={newName}
+              title=""
+              containerStyles={{
+                height: '36px',
+                backgroundColor: '#fff',
+              }}
+              inputFieldProps={{
+                name: '',
+                value: newName,
+                onChange: (e) => setNewName(e.target.value),
+                style: {
+                  width: '100%',
+                },
+              }}
+              placeholder="Enter Folder Name"
+              required={true}
+              customZoInputContainerTitle={{
+                paddingBottom: 2,
+                marginBottom: 2,
+                fontWeight: 500,
+                fontFamily: 'Segoe-UI-VF',
+              }}
+              onBlur={() => {}}
+            />
+            <div
+              onClick={() => {
+                setCreateState(null);
+                setNewName('');
+              }}
+              style={{
+                height: 30,
+                width: 30,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.mL12,
+                backgroundColor: '#FCEBE7',
+                cursor: 'pointer',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CrossIconComponent}
+                colors={{
+                  fill: '#DD360C',
+                }}
+                height={14}
+                width={14}
+              />
+            </div>
+
+            <div
+              style={{
+                height: 30,
+                width: 30,
+                backgroundColor: '#DAEEFB',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                cursor: 'pointer',
+                ...globalStyles.mL8,
+              }}
+              onClick={() => {
+                if (newName.trim()) {
+                  onCreateFolder({
+                    name: newName.trim(),
+                    parentId: folder.id,
+                    type: createState.type,
+                  });
+                }
+                setCreateState(null);
+                setNewName('');
+              }}
+            >
+              <img src={SHARED_SVGS.RightBlue} />
+            </div>
+          </ListItem>
+        )}
+
+        {renameState?.folderId === folder.id && (
+          <ListItem className="groups-sidebar-panel__create-row">
+            <ZoInputText
+              name=""
+              value={newName}
+              title=""
+              containerStyles={{
+                height: '36px',
+                backgroundColor: '#fff',
+              }}
+              inputFieldProps={{
+                name: '',
+                value: newName,
+                onChange: (e) => setNewName(e.target.value),
+                style: {
+                  width: '100%',
+                },
+              }}
+              placeholder="Enter Folder Name"
+              required={true}
+              customZoInputContainerTitle={{
+                paddingBottom: 2,
+                marginBottom: 2,
+                fontWeight: 500,
+                fontFamily: 'Segoe-UI-VF',
+              }}
+              onBlur={() => {}}
+            />
+            <div
+              onClick={() => {
+                setRenameState(null);
+                setNewName('');
+              }}
+              style={{
+                height: 30,
+                width: 30,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.mL12,
+                backgroundColor: '#FCEBE7',
+                cursor: 'pointer',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CrossIconComponent}
+                colors={{
+                  fill: '#DD360C',
+                }}
+                height={14}
+                width={14}
+              />
+            </div>
+
+            <div
+              style={{
+                height: 30,
+                width: 30,
+                backgroundColor: '#DAEEFB',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                cursor: 'pointer',
+                ...globalStyles.mL8,
+              }}
+              onClick={() => {
+                if (newName.trim()) {
+                  onRenameFolder({ folderId: folder.id, name: newName.trim() });
+                }
+                setRenameState(null);
+                setNewName('');
+              }}
+            >
+              <img src={SHARED_SVGS.RightBlue} />
+            </div>
+          </ListItem>
+        )}
+
+        <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+          <List disablePadding>
+            {folder.customerGroups.map((cg) => (
+              <ListItem
+                key={cg.id}
+                className="groups-sidebar__route"
+                sx={{
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  setSelectedMember({
+                    id: cg.id,
+                    name: cg.name,
+                    emojiId: cg.emojiId,
+                  });
+                }}
+              >
+                <ListItemIcon
+                  sx={{
+                    marginRight: '16px',
+                    minWidth: 'unset',
+                  }}
+                >
+                  <div className="MuiListItemIcon">
+                    <Emoji unified={cg?.emojiId || 'U+1F310'} size={16} />
+                  </div>
+                </ListItemIcon>
+
+                <ListItemText
+                  primary={<GetString text={cg.name} />}
+                  secondary={
+                    <GetString
+                      text={`Customers: ${cg.customerCount}`}
+                      fontStyle="regular"
+                    />
+                  }
+                />
+                <MoreVertIcon
+                  className="groups-sidebar__kebab"
+                  onClick={(e) => {
+                    setSelectedGroupId(cg.id);
+                    //@ts-ignore
+                    openMenu(e, {
+                      kind: 'GROUP',
+                      id: cg.id,
+                      name: cg.name,
+                      emojiId: cg.emojiId,
+                      type: cg.customerGroupType,
+                    });
+                  }}
+                />
+              </ListItem>
+            ))}
+
+            {folder.subFolders.map((sub) =>
+              renderFolder(sub, level + 1, rootType)
+            )}
+          </List>
+        </Collapse>
+      </div>
+    );
+  };
+  const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
+
+  return (
+    <div className="groups-sidebar-panel">
+      {foldersData?.isLoading ? (
+        items.map((item, index) => {
+          return (
+            <Skeleton
+              sx={{ height: '16px', ...globalStyles.m4 }}
+              animation="wave"
+              key={index}
+            />
+          );
+        })
+      ) : foldersData?.data?.length === 0 ? (
+        searchText?.replace(' ', '')?.length > 0 ? (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoSearchResultsImage}
+            heading={'No Search Results Found'}
+            text="We couldn’t find any channel matching your search. Try a different keyword."
+            textContainerStyles={{
+              width: '250px',
+            }}
+          />
+        ) : (
+          <EmptyViewNew
+            imageUrl={SHARED_PNGS.NoChannelsImage}
+            heading={'No Groups Available'}
+            text="No Groups available. Groups help you manage business communication through WhatsApp or other platforms"
+            textContainerStyles={{
+              width: '230px',
+            }}
+          />
+        )
+      ) : (
+        <>
+          <List disablePadding>
+            {roots.map((r) => renderFolder(r.node, 0, r.type))}
+          </List>
+          {renderFolderMenu()}
+          {renderGroupMenu()}
+        </>
+      )}
+    </div>
+  );
+};

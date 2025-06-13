@@ -74,6 +74,7 @@ export interface NavigateFunctions {
   navigateToUploadCustomers: () => void;
   navigateToSegments: () => void;
   navigateToCustomers: () => void;
+  navigateToGroups: () => void;
   navigateToSegmentDetails: () => void;
   navigateToCreateSegment: () => void;
   navigateToSyncCustomers: () => void;

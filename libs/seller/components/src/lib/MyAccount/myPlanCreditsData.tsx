@@ -7,6 +7,8 @@ import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
+  getWorkspaces,
+  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -28,7 +30,11 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [total, setTotal] = useState<number>(0);
+  const workspaces = useAppSelector(getWorkspaces);
+
+  const lowBalance = useMemo(() => {
+    return workspaces && workspaces?.[0]?.balance < 1000 ? true : false;
+  }, [workspaces]);
 
   const {
     planAndSubscriptionDetails,
@@ -225,15 +231,17 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             Top Up
           </Button>
         </div>
-        {/* <div className="low-balance-nudge">
-          <div className="warning-icon-container">
-            <Z_SVGS.WarningBlack width={20} height={20} />
+        {lowBalance && (
+          <div className="low-balance-nudge">
+            <div className="warning-icon-container">
+              <Z_SVGS.WarningBlack width={20} height={20} />
+            </div>
+            <span className="primary-font-regular">
+              You’re low on credits. You won’t be able to place orders or send
+              messages soon. Top up now to keep things running smoothly.
+            </span>
           </div>
-          <span className="primary-font-regular">
-            You’re low on credits. You won’t be able to place orders or send
-            messages soon. Top up now to keep things running smoothly.
-          </span>
-        </div> */}
+        )}
         <div className="linearProgress">
           <div className="linearProgress-container">
             <div className="linearProgress-container-title-holder">
