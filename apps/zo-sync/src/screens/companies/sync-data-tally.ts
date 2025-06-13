@@ -19,6 +19,7 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useGetSalesOrdersMutation,
+  useResetAlterIdMutation,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
@@ -41,6 +42,7 @@ export const useSyncData = () => {
   const [orderLoading, setOrderLoading] = useState(false);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
+  const [resetAlterId] = useResetAlterIdMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
@@ -370,49 +372,50 @@ export const useSyncData = () => {
       const activeCompanyGUID = firstGuidElement?.textContent || '';
 
       console.log('Active Company GUID syncData:', activeCompanyGUID);
-      // @ts-ignore
-      const pref = await window.electron?.getPreferences();
 
+      // Set current company info
       // @ts-ignore
       await window.electron?.setPreferences({
-        ...pref,
+        ...configOrder,
         settings: {
-          ...pref?.settings,
-          companyGuid: activeCompanyGUID,
-          companyName: activeCompanyName,
-        },
-      });
-
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          companyGuid: activeCompanyGUID,
+          ...configOrder?.settings,
+          currentSyncCompany: selectedCompany?.name,
         },
       });
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      if (
-        !skipCompanyCheck &&
-        prefs?.settings?.companyGuidPrev &&
-        prefs?.settings?.companyGuidPrev !== ''
-      ) {
-        const isDifferentCompany =
-          prefs?.settings?.companyGuidPrev !== activeCompanyGUID;
+      const isDifferentCompany =
+        prefs?.settings?.currentSyncCompany !==
+        prefs?.settings?.previousSyncCompany;
 
+      if (!skipCompanyCheck) {
         if (isDifferentCompany) {
-          if (isManual || pref?.settings?.syncType === 'Manual Sync') {
+          console.log('isManual', isManual);
+          if (isManual || configOrder?.settings?.syncType === 'Manual Sync') {
             setActiveCompanyGUID(activeCompanyGUID);
             setActiveCompanyName(activeCompanyName);
-            setShowSyncConfirmation({ open: true, type: 'importData' });
-          } else if (pref?.settings?.syncType === 'Automatic Sync') {
+            setShowSyncConfirmation({ open: true, type: 'order' });
+          } else if (configOrder?.settings?.syncType === 'Automatic Sync') {
+            console.log('activeCompanyName', activeCompanyName);
             // @ts-ignore
             await window.electron?.logCompany(activeCompanyName);
             setIsSyncing(false);
           }
           return;
         }
+      }
+
+      // Only update previousSyncCompany if we're actually proceeding with the sync
+      if (skipCompanyCheck) {
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...configOrder,
+          settings: {
+            ...configOrder?.settings,
+            previousSyncCompany: prefs?.settings?.currentSyncCompany,
+          },
+        });
+        console.log('previousSyncCompany', prefs?.settings?.currentSyncCompany);
       }
 
       if (!config?.port) return;
@@ -423,8 +426,8 @@ export const useSyncData = () => {
 
       // Fetch preferences and derive `epochTime` before API call
       // @ts-ignore
-      const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
-      const salesOrderDate = pref?.settings?.salesOrderDate;
+      const latestAuditLogDate = prefs?.settings?.latestAuditLogDate;
+      const salesOrderDate = prefs?.settings?.salesOrderDate;
       const epochTime = latestAuditLogDate || salesOrderDate;
 
       const response: any = await salesOrderApi({
@@ -444,9 +447,9 @@ export const useSyncData = () => {
 
         // @ts-ignore
         await window.electron?.setPreferences({
-          ...pref,
+          ...prefs,
           settings: {
-            ...pref?.settings,
+            ...prefs?.settings,
             latestAuditLogDate: latestTimestamp,
           },
         });
@@ -557,8 +560,6 @@ export const useSyncData = () => {
         ...latestPref,
         settings: {
           ...latestPref?.settings,
-          companyGuidPrev: activeCompanyGUID,
-          companyNamePrev: activeCompanyName,
           previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
         },
       });
@@ -586,7 +587,19 @@ export const useSyncData = () => {
     if (showSyncConfirmation.type === 'order') {
       SyncOrder(undefined, true);
     } else {
-      SyncData(undefined, true);
+      try {
+        const response = await resetAlterId({
+          params: {
+            companyCode: companyCode || pref?.settings?.companyCode,
+          },
+        });
+        if (response) {
+          await SyncData(undefined, true);
+        }
+      } catch (error) {
+        console.error('Error resetting alter ID:', error);
+        toast.error('Failed to reset alter ID. Please try again.');
+      }
     }
   };
 
