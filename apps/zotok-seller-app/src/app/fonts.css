@@ -1,43 +1,42 @@
-/* Local fonts */
-
+/* Local fonts for TTHoves */
 @font-face {
-  font-family: 'Segoe-UI-Italic';
-  src: url('../assets/fonts/Segoe-UI-Italic.ttf') format('truetype');
+  font-family: 'TTHoves-Bold';
+  src: url('../assets/fonts/TTHoves-Bold.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Segoe-UI-BoldItalic';
-  src: url('../assets/fonts/Segoe-UI-BoldItalic.ttf') format('truetype');
+  font-family: 'TTHoves-DemiBold';
+  src: url('../assets/fonts/TTHoves-DemiBold.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Segoe-UI-Bold';
-  src: url('../assets/fonts/Segoe-UI-Bold.ttf') format('truetype');
+  font-family: 'TTHoves-ExtraBold';
+  src: url('../assets/fonts/TTHoves-ExtraBold.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Segoe-UI';
-  src: url('../assets/fonts/Segoe-UI.ttf') format('truetype');
+  font-family: 'TTHoves-Medium';
+  src: url('../assets/fonts/TTHoves-Medium.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Segoe-UI-SemiBold';
-  src: url('../assets/fonts/Segoe-UI-SemiBold.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Segoe-UI-SemiLight';
-  src: url('../assets/fonts/Segoe-UI-SemiLight.ttf') format('truetype');
+  font-family: 'TTHoves-Regular';
+  src: url('../assets/fonts/TTHoves-Regular.ttf') format('truetype');
 }
 
-@font-face {
-  font-family: 'Segoe-UI-VF';
-  src: url('../assets/fonts/Segoe-UI-VF.ttf') format('truetype');
+/* Utility font classes */
+.font-tthoves-regular {
+  font-family: TTHoves-Regular;
 }
 
-.font-primary {
-  font-family: Segoe-UI;
+.font-tthoves-medium {
+  font-family: TTHoves-Medium;
 }
 
-.font-primary-semibold {
-  font-family: Segoe-UI-SemiBold;
+.font-tthoves-semibold {
+  font-family: TTHoves-DemiBold;
 }
 
-.font-primary-bold {
-  font-family: Segoe-UI-Bold;
+.font-tthoves-bold {
+  font-family: TTHoves-Bold;
+}
+
+.font-tthoves-extrabold {
+  font-family: TTHoves-ExtraBold;
 }

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tsconfigPaths from 'vite-tsconfig-paths';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 
 export const manifestForPlugIn = {
@@ -27,7 +28,7 @@ export const manifestForPlugIn = {
       },
     ],
     theme_color: '#589981',
-    background_color: '#ffff',
+    background_color: '#ffffff',
     display: 'standalone',
     scope: '/',
     start_url: '/',
@@ -39,5 +40,21 @@ export const manifestForPlugIn = {
 };
 
 export default defineConfig({
-  plugins: [react(), VitePWA(manifestForPlugIn as Partial<VitePWAOptions>)],
+  plugins: [
+    react(),
+    tsconfigPaths(),
+    VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
+  ],
+  resolve: {
+    alias: [{ find: /^react-native$/, replacement: 'react-native-web' }],
+  },
+  define: {
+    'import.meta.vitest': undefined,
+    'process.env': JSON.stringify(
+      Object.fromEntries(
+        Object.entries(process.env).filter(([key]) => key.startsWith('NX_'))
+      )
+    ),
+    __DEV__: process.env.NODE_ENV !== 'production',
+  },
 });
