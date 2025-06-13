@@ -61,7 +61,7 @@ const App: React.FC = () => {
   const [workspacesApi, workspacesApiResponse] = useLazyGetWorkspaceQuery();
 
   const lowBalance = useMemo(() => {
-    return workspacesApiResponse && workspacesApiResponse?.[0].balance < 1000
+    return workspacesApiResponse && workspacesApiResponse?.[0]?.balance < 1000
       ? true
       : false;
   }, [workspacesApiResponse]);
