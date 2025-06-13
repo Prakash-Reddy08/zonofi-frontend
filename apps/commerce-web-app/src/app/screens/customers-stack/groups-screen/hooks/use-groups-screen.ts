@@ -401,7 +401,7 @@ export const useGroups = () => {
   const onAddGroupMember = (payload: { customerIds: string[] }) => {
     addGroupMember({
       sellerWorkspaceId: workspaceId,
-      groupId: selectedGroupId,
+      groupId: selectedMember?.id,
       body: {
         customerIds: payload?.customerIds,
       },
@@ -411,7 +411,7 @@ export const useGroups = () => {
   const onDeleteGroupMember = (payload: { customerIds: string[] }) => {
     deleteGroupMember({
       sellerWorkspaceId: workspaceId,
-      groupId: selectedGroupId,
+      groupId: selectedMember?.id,
       body: {
         customerIds: payload?.customerIds,
       },
