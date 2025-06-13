@@ -74,7 +74,7 @@ const DatePickers = (props: DatePickerProps) => {
     <Icon
       disabled={disabled}
       type={'font-awesome'}
-      name={ !disabled && open ? 'sort-up' : 'sort-down'}
+      name={!disabled && open ? 'sort-up' : 'sort-down'}
       size={12}
       color={`${open || value ? '#091E42' : '#BFC0C2'}`}
     />

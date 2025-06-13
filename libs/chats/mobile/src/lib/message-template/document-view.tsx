@@ -1,5 +1,11 @@
 import React from 'react';
-import { chatStyles, FileParams } from '@zonofi/chats-common';
+import {
+  chatStyles,
+  FileParams,
+  isDocumentRequest,
+  isRedingtonMedia,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import {
   GestureResponderEvent,
   Linking,
@@ -14,9 +20,13 @@ import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
 import { ActivityIndicator } from 'react-native-paper';
 import {
+  dispatch,
+  ErrorVariants,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useLazyGetDocumentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface DocumentViewParams extends FileParams {
@@ -28,30 +38,39 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
   onLongPress = () => {},
   generateLinkParams,
 }) => {
-  const { downloadFile, loading } = useFileDownloader();
+  const { downloadFile, loading, fileExists } = useFileDownloader();
   const ext = filename.slice(filename.lastIndexOf('.') + 1).toUpperCase();
 
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const onSuccess = (url: string, action: 'open' | 'download') => {
+    if (action === 'open') {
+      Linking.openURL(url);
+    }
+    if (action === 'download') {
+      downloadFile(url, filename);
+    }
+  };
 
-  const [fetchDoc] = useLazyGetDocumentsQuery();
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Error downloading media',
+        responseStatus: 'Error',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
+
+  const { getMedia, isLoading } = useHandleMediaDownload({
+    onSuccess,
+    onError,
+  });
 
   const getDocLink = async (action: 'open' | 'download') => {
-    if (generateLinkParams)
-      await fetchDoc({ workspaceId, ...generateLinkParams })
-        .unwrap()
-        .then((response) => {
-          const url = response[0]?.url;
-          if (action === 'open') {
-            Linking.openURL(url);
-          }
-          if (action === 'download') {
-            downloadFile(url, filename);
-          }
-        });
+    await getMedia(generateLinkParams, action);
   };
 
   const openFile = async () => {
-    console.log('generateLinkParams', generateLinkParams);
     await getDocLink('open');
   };
 
@@ -73,18 +92,19 @@ export const DocumentView: React.FC<DocumentViewParams> = ({
           <Text style={chatStyles.fontRegular10Secondary}>{ext}</Text>
         </View>
       </View>
-      {loading ? (
-        <ActivityIndicator size={20} color={theme.text.secondary} />
-      ) : (
-        <TouchableOpacity onPress={download}>
-          <Icon
-            name="download"
-            type="material-community"
-            size={20}
-            color={theme.text.secondary}
-          />
-        </TouchableOpacity>
-      )}
+      {isDocumentRequest(generateLinkParams) &&
+        (loading || isLoading ? (
+          <ActivityIndicator size={20} color={theme.text.secondary} />
+        ) : !fileExists ? (
+          <TouchableOpacity onPress={download}>
+            <Icon
+              name="download"
+              type="material-community"
+              size={20}
+              color={theme.text.secondary}
+            />
+          </TouchableOpacity>
+        ) : null)}
     </TouchableOpacity>
   );
 };

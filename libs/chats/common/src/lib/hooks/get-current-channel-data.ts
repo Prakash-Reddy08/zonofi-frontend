@@ -42,7 +42,7 @@ export const useGetCurrentChannelData = () => {
     marketingMessageLimitExhausted,
     customerInfo,
     customerName,
-    customerCode
+    customerCode,
   } = channel || {};
   const customerTeamMembers = customers
     .flatMap((x) => x.team)
@@ -118,6 +118,6 @@ export const useGetCurrentChannelData = () => {
     marketingMessageLimitExhausted,
     customerDetails: customerInfo,
     customerName,
-    customerCode
+    customerCode,
   };
 };

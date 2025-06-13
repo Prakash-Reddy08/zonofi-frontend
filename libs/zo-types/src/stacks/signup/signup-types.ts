@@ -1,4 +1,4 @@
-export  type SignUpStepType =
+export type SignUpStepType =
   | 'PHONE'
   | 'OTP'
   | 'GST_DETAILS'
@@ -47,7 +47,7 @@ export type SellerDetailsIndustry =
   | 'OTHERS'
   | 'DAIRY';
 
-  export enum ConfigModule {
+export enum ConfigModule {
   CATALOGUE = 'Catalogue',
   PROMOTIONS = 'Promotions',
   ORDER = 'Order',
@@ -60,7 +60,6 @@ export type SellerDetailsIndustry =
   PRICING = 'Pricing',
   FIELD_AUTOMATION = 'Field Automation',
 }
-
 
 export enum Hierarchy {
   WORKSPACE = 'Workspace',

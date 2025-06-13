@@ -1,5 +1,5 @@
 import React from 'react';
-import {  Pressable, View, StatusBar } from 'react-native';
+import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';

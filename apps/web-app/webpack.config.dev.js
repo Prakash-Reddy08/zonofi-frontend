@@ -17,7 +17,7 @@ module.exports = composePlugins(withNx(), async (config) => {
       new BundleAnalyzerPlugin({
         analyzerMode: 'server',
         analyzerPort: 8888,
-        openAnalyzer: true,
+        openAnalyzer: false,
       })
     );
   }

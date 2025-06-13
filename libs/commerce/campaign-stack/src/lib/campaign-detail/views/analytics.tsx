@@ -2,7 +2,7 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
@@ -636,7 +636,10 @@ const MobilePreview = ({
       ))}
     </div>
   ) : (
-    <div className="campaign-mobile-preview-msg-template" style={{ backgroundColor: 'transparent' }}>
+    <div
+      className="campaign-mobile-preview-msg-template"
+      style={{ backgroundColor: 'transparent' }}
+    >
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(
@@ -648,9 +651,7 @@ const MobilePreview = ({
           )}
         </div>
       </div>
-      <div
-        className="campaign-mobile-preview-carousel-container"
-      >
+      <div className="campaign-mobile-preview-carousel-container">
         {campaignData?.productList && campaignData?.productList?.length > 0
           ? campaignData?.productList?.map((product) =>
               renderCarousItem(product)

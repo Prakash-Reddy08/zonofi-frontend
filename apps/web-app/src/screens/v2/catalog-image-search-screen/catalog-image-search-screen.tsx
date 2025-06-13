@@ -60,9 +60,9 @@ export const CatalogImageSearchScreen: React.FC = () => {
                 isParsing={parseFileAPIResponse?.isLoading}
                 error={error}
                 onTryAgain={onTryAgain}
-                />
-              ) : (
-                <CatalogImageSearchUpload
+              />
+            ) : (
+              <CatalogImageSearchUpload
                 uploadedFile={uploadedFile}
                 uploadedImage={uploadedImage}
                 onOpenUpload={onOpenUpload}

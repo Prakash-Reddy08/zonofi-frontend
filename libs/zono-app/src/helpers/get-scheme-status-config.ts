@@ -30,4 +30,3 @@ export const getSchemeStatusConfig = (startsAt: string, endsAt: string) => {
 
   return { status, color, backgroundColor };
 };
-

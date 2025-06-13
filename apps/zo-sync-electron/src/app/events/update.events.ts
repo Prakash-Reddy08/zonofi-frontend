@@ -5,6 +5,7 @@ import log from 'electron-log';
 import * as path from 'path';
 import * as fs from 'fs';
 import App from '../../app/app';
+import * as semver from 'semver';
 
 export default class UpdateEvents {
   private static progressWindow: BrowserWindow | null = null;
@@ -228,7 +229,7 @@ export default class UpdateEvents {
 
       autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
-      autoUpdater.allowDowngrade = true;
+      autoUpdater.allowDowngrade = false;
       autoUpdater.allowPrerelease = false;
       autoUpdater.logger = log;
       log.transports.file.level = 'debug';
@@ -240,37 +241,44 @@ export default class UpdateEvents {
       if (triggerNow) {
         log.info('Triggering update check immediately after app is shown');
 
-        const updateCheckResult = await autoUpdater.checkForUpdates();
+        try {
+          const updateCheckResult = await autoUpdater.checkForUpdates();
 
-        if (
-          updateCheckResult?.updateInfo &&
-          updateCheckResult.updateInfo.version !== currentVersion
-        ) {
-          log.info(
-            'Update available (manual trigger):',
-            updateCheckResult.updateInfo
-          );
+          if (updateCheckResult?.updateInfo) {
+            const newVersion = updateCheckResult.updateInfo.version;
+            log.info('Update check result:', updateCheckResult.updateInfo);
 
-          const shouldDownload = await this.showUpdateDialog();
+            if (semver.gt(newVersion, currentVersion)) {
+              const shouldDownload = await this.showUpdateDialog();
 
-          if (shouldDownload) {
-            log.info('User chose to download update');
-            await this.clearPendingUpdateCacheIfPresent();
-            try {
-              await autoUpdater.downloadUpdate();
-            } catch (error) {
-              log.error('Error downloading update:', error);
-              dialog.showErrorBox(
-                'Download Error',
-                'Failed to download update. Please try again.'
+              if (shouldDownload) {
+                log.info('User chose to download update');
+                await this.clearPendingUpdateCacheIfPresent();
+                try {
+                  await autoUpdater.downloadUpdate();
+                } catch (error) {
+                  log.error('Error downloading update:', error);
+                  dialog.showErrorBox(
+                    'Download Error',
+                    'Failed to download update. Please try again.'
+                  );
+                }
+              } else {
+                log.info('User cancelled update');
+                App.mainWindow?.show();
+              }
+            } else {
+              log.info(
+                'No updates available (manual trigger) - version check failed'
               );
             }
-          } else {
-            log.info('User cancelled update');
-            App.mainWindow?.show();
           }
-        } else {
-          log.info('No updates available (manual trigger).');
+        } catch (error) {
+          if (error.message?.includes('downgrade is disallowed')) {
+            log.info('Downgrade detected and prevented');
+            return;
+          }
+          throw error;
         }
       }
     } catch (error) {
@@ -292,23 +300,33 @@ export default class UpdateEvents {
 
       autoUpdater.on('update-available', async (info) => {
         log.info('Update available:', info);
+        const currentVersion = app.getVersion();
 
-        // Add a delay to ensure app is fully loaded
-        // await new Promise((resolve) => setTimeout(resolve, 5000));
+        try {
+          // Only show update dialog if the new version is greater than current version
+          if (semver.gt(info.version, currentVersion)) {
+            const shouldDownload = await this.showUpdateDialog();
 
-        const shouldDownload = await this.showUpdateDialog();
-
-        if (shouldDownload) {
-          log.info('User chose to download update');
-          await this.clearPendingUpdateCacheIfPresent();
-          // Clear any pending update cache before starting download
-          autoUpdater.downloadUpdate();
-        } else {
-          log.info('User cancelled update');
-          // Show main window if update was cancelled
-          if (App.mainWindow) {
-            App.mainWindow.show();
+            if (shouldDownload) {
+              log.info('User chose to download update');
+              await this.clearPendingUpdateCacheIfPresent();
+              // Clear any pending update cache before starting download
+              autoUpdater.downloadUpdate();
+            } else {
+              log.info('User cancelled update');
+              // Show main window if update was cancelled
+              if (App.mainWindow) {
+                App.mainWindow.show();
+              }
+            }
+          } else {
+            log.info(
+              'Update version is not greater than current version, skipping update'
+            );
           }
+        } catch (error) {
+          log.error('Error in update-available handler:', error);
+          // Don't show error dialog here as it might be a downgrade
         }
       });
 

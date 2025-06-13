@@ -167,7 +167,9 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                 if (sellerDetails?.industry) {
                   onRegister();
                   setShowWarning(false);
-                  trackEvent(JTBDEventType.SIGNUP_INDUSTRY_SELECTED, { ...sellerDetails});
+                  trackEvent(JTBDEventType.SIGNUP_INDUSTRY_SELECTED, {
+                    ...sellerDetails,
+                  });
                 } else {
                   setShowWarning(true);
                 }

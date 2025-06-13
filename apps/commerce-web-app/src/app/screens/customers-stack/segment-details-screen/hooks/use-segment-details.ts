@@ -16,7 +16,7 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
-  DynamicSegmentRule
+  DynamicSegmentRule,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import { useReactTableCell } from '@zonofi/shared';
@@ -531,17 +531,16 @@ export const useSegmentDetails = () => {
     const reorderedRules = Array.from(segmentDetailsState?.segmentRules);
 
     const groupOperators = reorderedRules.map((rule) => rule.groupOperator);
-  
+
     const [removed] = reorderedRules.splice(result.source.index, 1);
     reorderedRules.splice(result.destination.index, 0, removed);
-  
+
     const updatedRules = reorderedRules.map((rule, index) => ({
       ...rule,
       groupOperator: groupOperators[index],
     }));
     onChange('segmentRules', updatedRules);
   };
-
 
   return {
     fromSegmentCreation,
@@ -570,6 +569,6 @@ export const useSegmentDetails = () => {
     applyFilters,
     segmentFilterdCustomerData,
     applyFilterButttonStatus,
-    handleDragEnd
+    handleDragEnd,
   };
 };

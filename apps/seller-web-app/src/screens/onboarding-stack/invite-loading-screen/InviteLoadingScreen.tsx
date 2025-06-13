@@ -9,7 +9,7 @@ import {
   logOut,
   updateIsInvite,
   useAppSelector,
-  useLazyGetInviteByIdQuery
+  useLazyGetInviteByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -30,7 +30,7 @@ export const InviteLoadingScreen: React.FC = () => {
       if (isAuthenticated) {
         dispatch(logOut());
       }
-      fetch({inviteId: inviteId});
+      fetch({ inviteId: inviteId });
       dispatch(updateIsInvite(!_.isEmpty(inviteId)));
     } else {
       navigate('/login');

@@ -846,9 +846,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
-  useEffect(() => {
-    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
-  }, [tabs?.selectedTab]);
+  //   useEffect(() => {
+  //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  //   }, [tabs?.selectedTab]);
 
   return (
     <View

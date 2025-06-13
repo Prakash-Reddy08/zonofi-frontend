@@ -20,12 +20,11 @@ const region = 'ap-southeast-1';
 
 if (appName === 'gandalf') {
   s3Bucket = s3Bucket + `/apps/signup`;
-} 
+}
 
 if (appName !== 'seller' && appName !== 'gandalf') {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
-
 
 if (appName === 'web' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money`;

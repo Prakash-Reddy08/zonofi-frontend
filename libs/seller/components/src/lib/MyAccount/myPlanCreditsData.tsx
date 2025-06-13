@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { ThemeContext } from '@zonofi/shared';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
 import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
@@ -11,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -224,6 +225,15 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             Top Up
           </Button>
         </div>
+        {/* <div className="low-balance-nudge">
+          <div className="warning-icon-container">
+            <Z_SVGS.WarningBlack width={20} height={20} />
+          </div>
+          <span className="primary-font-regular">
+            You’re low on credits. You won’t be able to place orders or send
+            messages soon. Top up now to keep things running smoothly.
+          </span>
+        </div> */}
         <div className="linearProgress">
           <div className="linearProgress-container">
             <div className="linearProgress-container-title-holder">

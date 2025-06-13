@@ -292,7 +292,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               colors={{ fill: '#000' }}
               height={22}
               width={22}
-              style={{marginLeft: -2}}
+              style={{ marginLeft: -2 }}
             />
 
             <div
@@ -315,7 +315,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               colors={{
                 fill: '#000000',
               }}
-              style={{marginLeft: -4}}
+              style={{ marginLeft: -4 }}
             />
             <div
               style={{ paddingLeft: 5, fontSize: 16, fontFamily: 'inherit' }}

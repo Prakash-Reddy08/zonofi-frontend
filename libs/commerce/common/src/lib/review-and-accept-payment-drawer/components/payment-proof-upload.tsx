@@ -101,9 +101,8 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
                 />
               </Tooltip>
               <Tooltip title="Delete">
-                <img
-                  src={SHARED_SVGS.DeleteIconRed}
-                  alt=""
+                <SHARED_SVGS.DeleteIcon
+                  color="#DD360C"
                   className="payment-proof-upload-body-file-icon-btn"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -157,9 +156,8 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
               />
             </Tooltip>
             <Tooltip title="Delete">
-              <img
-                src={SHARED_SVGS.DeleteIconRed}
-                alt=""
+              <SHARED_SVGS.DeleteIcon
+                color="#DD360C"
                 className="payment-proof-upload-body-file-icon-btn"
                 onClick={(e) => {
                   e.stopPropagation();

@@ -150,7 +150,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
 
   const drawerComponent = (mainComponent: any) => {
     return (
-      <DrawerWrapper open={open} onClose={onCloseActionDrawer} width='50%'>
+      <DrawerWrapper open={open} onClose={onCloseActionDrawer} width="50%">
         {mainComponent}
       </DrawerWrapper>
     );

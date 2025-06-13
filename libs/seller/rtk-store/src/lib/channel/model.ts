@@ -686,7 +686,7 @@ export interface UpdateMessageBotSettingRequest {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
-        audience: {
+        audience?: {
           operator: DefaultBotOperatorEnum;
           segments: { id: string; name: string }[];
           channels: { id: string; name: string }[];
@@ -835,3 +835,9 @@ export const WeekDayTriggerOn = [
     value: '4',
   },
 ];
+
+export interface RedingtonMediaRequest {
+  id: string;
+  waConfigId: string;
+  workspaceId: string;
+}

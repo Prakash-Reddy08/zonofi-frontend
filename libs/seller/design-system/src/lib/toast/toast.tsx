@@ -57,7 +57,10 @@ export const Toast = ({
       cardStyle={[
         styles.toastCard,
         //@ts-ignore
-        {position: 'fixed', borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS) },
+        {
+          position: 'fixed',
+          borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS),
+        },
       ]}
     >
       <View style={styles.toastRoot}>

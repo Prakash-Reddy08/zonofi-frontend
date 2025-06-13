@@ -233,7 +233,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
-    console.log(campaignCustomersResponse?.data, 'check47')
+    console.log(campaignCustomersResponse?.data, 'check47');
     if (
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
@@ -244,7 +244,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       setCampaignData({ ...campaignData, assignedCustomerIds });
     }
-
   }, [campaignCustomersResponse]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {

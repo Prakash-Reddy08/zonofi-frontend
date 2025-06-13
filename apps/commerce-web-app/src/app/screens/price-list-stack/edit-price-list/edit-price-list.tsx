@@ -93,7 +93,6 @@ export const EditPriceList = () => {
   );
   const priceListPermission = useGetIsUserPermitted(['price_list_write']);
 
- 
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -101,8 +100,6 @@ export const EditPriceList = () => {
     setSortDirection,
     SHARED_SVGS.SortIcon
   );
-
-
 
   useEffect(() => {
     if (searchKey?.length > 2) {
@@ -163,7 +160,11 @@ export const EditPriceList = () => {
         priceListDetailsResponse?.data?.products
           ?.flatMap((x) => x.productVariants)
           .map((pvItems, index) => {
-            console.log(pvItems,columnConfig, 'pvItems =========================> Hi');
+            console.log(
+              pvItems,
+              columnConfig,
+              'pvItems =========================> Hi'
+            );
             return {
               sNo: index + 1,
               skuCode: pvItems?.sku,
@@ -174,7 +175,7 @@ export const EditPriceList = () => {
                   (category) => category.categoryName
                 )[0] || '-',
               id: pvItems?.productVariantId,
-             
+
               sellingPrice: pvItems?.mPrice / 100,
               marginPrice: pvItems?.mPTR / 100,
             };
@@ -373,12 +374,7 @@ export const EditPriceList = () => {
               }}
               style={{ cursor: `${disableEdit ? 'not-allowed' : 'pointer'}` }}
             >
-              <img
-                alt="edit-icon"
-                src={SHARED_SVGS.EditIcon}
-                height={24}
-                width={24}
-              />
+              <SHARED_SVGS.EditIcon color="#33a7e8" height={24} width={24} />
               <span
                 style={{
                   ...theme.fontConfig.semiBold,
@@ -441,7 +437,6 @@ export const EditPriceList = () => {
               modifiedRowIndices={modifiedRows}
               wrapperClassName={'fixActionColumn'}
             />
-            
           )}
           <ProductDetailsDrawer
             open={isOpenDeatilsDrawer}

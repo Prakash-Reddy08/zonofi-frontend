@@ -214,9 +214,9 @@
   margin: 0;
   color: #ce4545;
   margin-left: 120px;
-  margin-right: 124px
+  margin-right: 124px;
 }
-.timer{
+.timer {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -231,7 +231,7 @@
 }
 
 .resendOtpButton.enabled {
-  color: #6DBF50;
+  color: #6dbf50;
 }
 
 .resendOtpButton.disabled {
@@ -253,5 +253,5 @@
   align-items: end;
   margin: 0 0 20px;
   margin-top: 5px;
-  padding : 20px;
+  padding: 20px;
 }

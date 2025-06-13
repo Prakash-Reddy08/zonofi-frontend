@@ -89,7 +89,7 @@ export const useSyncWhatsapp = () => {
   const [selectedGroup, setSelectedGroup] = useState<WahaGroups>();
 
   const actionToastData = useAppSelector(getActionToastData);
-  const [isRefreshDisabled, setIsRefreshDisabled] = useState(true)
+  const [isRefreshDisabled, setIsRefreshDisabled] = useState(true);
 
   const navigate = useNavigate();
 
@@ -102,7 +102,7 @@ export const useSyncWhatsapp = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    setIsRefreshDisabled(true)
+    setIsRefreshDisabled(true);
     const status = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.status;
@@ -116,7 +116,6 @@ export const useSyncWhatsapp = () => {
     const provider = getConnectedUsersDataResponse?.data?.find((user) =>
       user?.whatsappPhoneNo?.includes(phoneNumber)
     )?.provider;
-
 
     if (status === ConnectedUsersStatusEnum.WORKING && provider === 'WAHA') {
       getExistedUsersById({
@@ -257,7 +256,7 @@ export const useSyncWhatsapp = () => {
       setTimeIntervalId(interval);
       setTimeout(() => {
         clearInterval(timeIntervalId);
-        setIsRefreshDisabled(false)
+        setIsRefreshDisabled(false);
       }, 200000);
     } else if (createLinkUserApiResponse?.isError) {
       dispatch(
@@ -317,7 +316,7 @@ export const useSyncWhatsapp = () => {
         }, 8000);
       } else if (
         connection?.status === ConnectedUsersStatusEnum.FAILED ||
-        connection?.status === ConnectedUsersStatusEnum.STOPPED 
+        connection?.status === ConnectedUsersStatusEnum.STOPPED
       ) {
         seIsQrConnectfetched({
           fetched: true,
@@ -540,6 +539,6 @@ export const useSyncWhatsapp = () => {
     setPopup,
     nameMatch,
     setNameMatch,
-    isRefreshDisabled, 
+    isRefreshDisabled,
   };
 };

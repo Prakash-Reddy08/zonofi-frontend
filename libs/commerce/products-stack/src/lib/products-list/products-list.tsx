@@ -490,7 +490,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const getProductListActions = (product: any) => {
     return [
       {
-        icon: SHARED_SVGS.EditPencilBlack,
+        icon: SHARED_SVGS.EditIcon,
         size: 24,
         text: 'Edit Details',
         onClick: () => {

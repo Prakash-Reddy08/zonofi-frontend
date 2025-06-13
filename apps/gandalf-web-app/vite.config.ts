@@ -34,17 +34,23 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
-      { find: 'react-native-linear-gradient', replacement: 'react-native-web-linear-gradient' },
+      {
+        find: 'react-native-linear-gradient',
+        replacement: 'react-native-web-linear-gradient',
+      },
       { find: 'react-native-localization', replacement: 'react-localization' },
       { find: 'react-native-maps', replacement: 'react-native-web-maps' },
       { find: 'victory-native', replacement: 'victory' },
-
     ],
   },
 
   optimizeDeps: {
-    include: ['use-sync-external-store', 'use-sync-external-store/shim', 'react-redux',
-      'use-sync-external-store/with-selector', 'hoist-non-react-statics'
+    include: [
+      'use-sync-external-store',
+      'use-sync-external-store/shim',
+      'react-redux',
+      'use-sync-external-store/with-selector',
+      'hoist-non-react-statics',
     ],
     exclude: ['react-native'],
   },

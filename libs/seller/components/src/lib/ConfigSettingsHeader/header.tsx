@@ -33,7 +33,11 @@ export default (props) => {
             name="chevron-back"
             color={theme.text.primary}
             size={32}
-            style={{ alignItems: 'center', justifyContent: 'center', marginRight: 10 }}
+            style={{
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: 10,
+            }}
           />
         </Pressable>
         <Appbar.Content

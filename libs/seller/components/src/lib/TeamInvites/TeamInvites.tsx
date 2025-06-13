@@ -190,7 +190,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             onCancelSearch: () => {
               dispatch(updateSearchKey(''));
             },
-           
           }}
           extraJSXElements={
             isUserAllowedToUpdateTeamMember ? [getAddNewMemberButton()] : null
