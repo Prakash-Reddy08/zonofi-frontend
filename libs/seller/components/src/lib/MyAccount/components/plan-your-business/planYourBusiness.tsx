@@ -317,7 +317,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                               (item) => item?.name?.trim() === plan?.planId
                             )?.plan_code;
                           if (plan?.planId === 'EP001') {
-                            planCode = 'Custom_Pricing';
+                            planCode = 'custom';
                           }
                           if (planCode) {
                             //   setSellerDetails((prev) => {
