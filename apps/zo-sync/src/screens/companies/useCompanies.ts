@@ -13,6 +13,7 @@ import {
   useAppSelector,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
+import { updateCompaniesInPreferences } from './helpers/companyHelpers';
 
 export const useCompanies = () => {
   const [companiesList, setCompaniesList] = useState<any[]>([]);
@@ -97,7 +98,7 @@ export const useCompanies = () => {
             id: `${index + 1}`,
             name: nameElement?.textContent || 'Unknown Company',
             guid: guidElement?.innerHTML || '',
-            status: 'Disconnected',
+            status: 'Disconnected' as const,
           };
         });
 
@@ -109,7 +110,7 @@ export const useCompanies = () => {
               id: `${index + 1}`,
               name: nameElement?.textContent || 'Unknown Company',
               guid: guidElement?.innerHTML || '',
-              status: 'Connected',
+              status: 'Connected' as const,
             };
           }
         );
@@ -158,17 +159,32 @@ export const useCompanies = () => {
           if (activeCompanyNames.includes(company.name)) {
             return {
               ...company,
-              status: 'Connected',
+              status: 'Connected' as const,
             };
           }
-          return company;
+          return {
+            ...company,
+            status: 'Disconnected' as const,
+          };
         });
 
-        setCompaniesList(updatedCompanies);
+        // Get current preferences
+        // @ts-ignore
+        const currentPref = await window.electron?.getPreferences();
+
+        // Update companies in preferences and get final list
+        const finalCompaniesList = await updateCompaniesInPreferences(
+          updatedCompanies,
+          currentPref
+        );
+
+        setCompaniesList(finalCompaniesList);
 
         // Set the selected company to the active company if available
-        const activeCompany = updatedCompanies.find(
-          (company) => company.status === 'Connected'
+        const activeCompany = finalCompaniesList.find(
+          (company) =>
+            company.status === 'Connected' &&
+            activeCompanyNames.includes(company.name)
         );
         if (activeCompany) {
           setSelectedCompany(activeCompany);
