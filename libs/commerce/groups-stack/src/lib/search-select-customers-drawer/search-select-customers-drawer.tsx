@@ -31,6 +31,7 @@ import { CustomerSearchFooter } from './customer-search-footer';
 import './search-select-customers-drawer.scss';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
+import { Emoji } from 'emoji-picker-react';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -49,6 +50,11 @@ interface SearchSelectCustomeersDrawerProps {
   isSearchAddCustomersLoading: boolean;
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   onAddGroupMember: (payload: { customerIds: string[] }) => void;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
@@ -71,6 +77,7 @@ export const SearchSelectCustomersDrawer: React.FC<
   handleSearchSelectCancelSearch,
   isSearchAddCustomersLoading,
   onAddGroupMember,
+  selectedMember,
 }) => {
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item, index) => {
@@ -259,64 +266,30 @@ export const SearchSelectCustomersDrawer: React.FC<
       <div className="search-select-customer-drawer">
         <div
           style={{
-            height: 60,
+            height: 52,
+            width: '100%',
+            borderBottom: '1px solid #d9d9d9',
+
             backgroundColor: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            paddingLeft: 16,
-            paddingRight: 16,
+            padding: '8px 16px',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenterJcSpaceBetn,
           }}
         >
-          <CustomHeader
-            left={['action', 'heading']}
-            right={['search', 'filter', 'break', 'pagination']}
-            heading={{
-              text: 'Search and select customers',
-              fontSize: 14,
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
             }}
-            subHeading={{
-              text: 'Search customers and add to the campaign ',
-              fontSize: 12,
-            }}
-            pagination={{
-              startRecord: customersListResponse?.data?.startRecord || 0,
-              endRecord: customersListResponse?.data?.endRecord || 0,
-              totalRecords: customersListResponse?.data?.totalCount || 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                (customersListResponse?.data?.totalCount || 0) / pageSize
-              ),
-              setPageSize: setPageSize,
-              pageSize: pageSize,
-            }}
-            actionJsxElement={renderColseIcon()}
-            // SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
-            search={{
-              searchActiveScreen: 'campaignAddCustomers',
-              placeholderText: 'Search by Firm Name',
-              handleKeyEnter: onSearchSelectEnter,
-              showEnterIcon: true,
-              onCancelSearch: handleSearchSelectCancelSearch,
-            }}
-            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.groups,
-                ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
-              ],
-              treeInputItemOptions: [
-                TreeInputItemOptions.threadRoutes,
-                TreeInputItemOptions.threadSegments,
-              ],
-              stringInputItemOptions: [
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
-              ],
-            }}
-          />
+          >
+            <GetString text="Assigned Customers to" />
+
+            <div className="MuiListItemIcon__emoji">
+              <Emoji unified={selectedMember?.emojiId || 'U+1F310'} size={16} />
+            </div>
+            <GetString text={selectedMember?.name} />
+          </div>
+          {renderColseIcon()}
         </div>
         <AppliedSmartFilterView />
 
@@ -327,6 +300,62 @@ export const SearchSelectCustomersDrawer: React.FC<
             backgroundColor: '#FFF',
           }}
         >
+          <div
+            style={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              height: 56,
+            }}
+          >
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{
+                text: 'Search and select customers',
+                fontSize: 14,
+              }}
+              subHeading={{
+                text: 'Customers',
+                fontSize: 14,
+              }}
+              pagination={{
+                startRecord: customersListResponse?.data?.startRecord || 0,
+                endRecord: customersListResponse?.data?.endRecord || 0,
+                totalRecords: customersListResponse?.data?.totalCount || 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  (customersListResponse?.data?.totalCount || 0) / pageSize
+                ),
+                setPageSize: setPageSize,
+                pageSize: pageSize,
+              }}
+              search={{
+                searchActiveScreen: 'campaignAddCustomers',
+                placeholderText: 'Search by Firm Name',
+                handleKeyEnter: onSearchSelectEnter,
+                showEnterIcon: true,
+                onCancelSearch: handleSearchSelectCancelSearch,
+              }}
+              SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.divisions,
+                  // ListInputItemOptions.groups,
+                  ListInputItemOptions.customerStatus,
+                  ListInputItemOptions.onboardingStatus,
+                ],
+                treeInputItemOptions: [
+                  TreeInputItemOptions.threadRoutes,
+                  TreeInputItemOptions.threadSegments,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+              }}
+            />
+          </div>
           {isSearchAddCustomersLoading ? (
             <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
               <TableSkeleton columnCount={3} />

@@ -53,7 +53,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
       </div>
       <DualButton
         primary={{
-          text: 'Add to campaign',
+          text: 'Assign Customers',
           onClick: () => {
             searchAddCustomers();
           },

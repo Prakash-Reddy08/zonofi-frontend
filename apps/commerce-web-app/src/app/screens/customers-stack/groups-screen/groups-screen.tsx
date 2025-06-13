@@ -90,6 +90,7 @@ export const GroupsScreen: React.FC = () => {
         columns={columns}
         customersListResponse={customersListResponse}
         setPageNo={setSearchAddPageNo}
+        selectedMember={selectedMember}
         pageNo={searchAddPageNo}
         pageSize={searchAddPageSize}
         setPageSize={setSearchAddPageSize}
