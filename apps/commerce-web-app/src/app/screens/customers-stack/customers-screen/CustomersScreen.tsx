@@ -399,7 +399,11 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    if (searchText.length === 0 && !getUserViewPreferenceResponse?.isFetching) {
+    if (
+      searchText.length === 0 &&
+      !getUserViewPreferenceResponse?.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       setIsSearchShow(false);
       buildData();
     }
@@ -1082,7 +1086,10 @@ const Customers: React.FC = () => {
   }, [downloadCustomerListAPIResponse]);
 
   React.useEffect(() => {
-    if (!getUserViewPreferenceResponse?.isFetching) {
+    if (
+      !getUserViewPreferenceResponse.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, pageSize]);
@@ -1372,6 +1379,7 @@ const Customers: React.FC = () => {
         {response?.isUninitialized ||
         response?.isFetching ||
         response?.isLoading ||
+        getUserViewPreferenceResponse?.isUninitialized ||
         getUserViewPreferenceResponse?.isFetching ? (
           <View
             // @ts-ignore
