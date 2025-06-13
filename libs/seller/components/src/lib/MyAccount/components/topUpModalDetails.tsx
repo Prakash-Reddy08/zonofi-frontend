@@ -58,7 +58,9 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     return new Intl.NumberFormat('en-IN', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).format(number);
+    })
+      .format(number)
+      .replace(/,/g, '');
   };
 
   const updateTotalAmount = (order: string | null, message: string | null) => {
