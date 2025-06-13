@@ -10,10 +10,12 @@ import { GuidanceItem } from './guidance-item';
 export const Guidance: React.FC = () => {
   const {
     getAgentSettings,
-    updateAgentSettings,
     settingsResponse,
     updateGuidanceData,
     expandedSelectedGuidance,
+    onUpdatePrompt,
+    onAddPrompt,
+    onDeletePrompt,
   } = useAgentSettings();
 
   const [guidance, setGuidance] = useState<GuidanceContent[]>([]);
@@ -46,46 +48,15 @@ export const Guidance: React.FC = () => {
     promptKey: keyof GuidancePrompt,
     value: string | boolean | GuidanceAudience
   ) => {
-    const currentGuidance = guidance.find(({ id }) => id === key);
-    if (currentGuidance) {
-      let currentPrompt = currentGuidance.prompts[promptId];
-      if (currentPrompt) {
-        const typedValue =
-          promptKey === 'audience'
-            ? (value as GuidanceAudience)
-            : promptKey === 'enabled'
-            ? Boolean(value)
-            : String(value);
-        currentPrompt = { ...currentPrompt, [promptKey]: typedValue };
-        const updatedPrompts = currentGuidance.prompts.map((prompt, idx) =>
-          idx === promptId ? currentPrompt : prompt
-        );
-        updateGuidance(key, updatedPrompts);
-      }
-    }
-  };
-
-  const updateGuidance = (key: AgentGuidanceEnum, data: GuidancePrompt[]) => {
-    updateAgentSettings({ guidance: { [key]: data } });
+    onUpdatePrompt(guidance, key, promptId, promptKey, value);
   };
 
   const addNewPrompt = (key: AgentGuidanceEnum, prompt: GuidancePrompt) => {
-    const currentGuidance = guidance.find(({ id }) => id === key);
-    if (currentGuidance) {
-      const prompts = [...currentGuidance.prompts];
-      prompts.push(prompt);
-      updateGuidance(key, prompts);
-    }
+    onAddPrompt(guidance, key, prompt);
   };
 
   const deletePrompt = (key: AgentGuidanceEnum, promptId: number) => {
-    const currentGuidance = guidance.find(({ id }) => id === key);
-    if (currentGuidance) {
-      const prompts = currentGuidance.prompts.filter(
-        (_, idx) => idx !== promptId
-      );
-      updateGuidance(key, prompts);
-    }
+    onDeletePrompt(guidance, key, promptId);
   };
 
   return (
