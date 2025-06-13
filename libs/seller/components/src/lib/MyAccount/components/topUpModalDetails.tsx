@@ -98,6 +98,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
       // onPrimaryClick={() => onConfirm(amount)}
       primaryBtnText={totalAmount > 0 ? `Pay ₹${totalAmount}` : 'Pay'}
       onPrimaryClick={() => topUpClick({ amount })}
+      disabled={!!(Number(amount) < 5000)}
     >
       <div className="top-up-modal-content">
         <div className="head_sec">
