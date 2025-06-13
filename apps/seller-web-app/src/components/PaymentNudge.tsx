@@ -10,7 +10,8 @@ export const PaymentNudge: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
-  return (
+
+  return balance < 1000 ? (
     <>
       <div className="payment-nudge">
         <div className="payment-nudge-container">
@@ -43,5 +44,5 @@ export const PaymentNudge: React.FC = () => {
         setSelectedOrderAmount={setSelectedOrderAmount}
       />
     </>
-  );
+  ) : null;
 };
