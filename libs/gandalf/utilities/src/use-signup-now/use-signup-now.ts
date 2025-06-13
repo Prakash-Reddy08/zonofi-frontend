@@ -29,7 +29,6 @@ import {
   useLazyGetWorkspaceQuery,
   getWorkspaceId,
   JTBDEventType,
-  onAuthSuccess,
 } from '@zonofi/seller-rtk-store';
 
 import { SellerDetails } from '@zonofi/zo-types';
@@ -46,7 +45,6 @@ import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-co
 import moment from 'moment';
 import _ from 'lodash';
 import { useEventTracking } from '../use-track-event/use-track-event';
-import { AGENT_SETUP_ROUTE } from '../navigation';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -257,7 +255,6 @@ export const useSignUpNow = ({
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
         const dataToTransfer = verifyOtpAPIResponse?.data;
-        dispatch(onAuthSuccess(dataToTransfer));
 
         // Simple base64 encoding (use proper encryption in production)
         const encodedData = btoa(JSON.stringify(dataToTransfer));
@@ -269,8 +266,8 @@ export const useSignUpNow = ({
           baseUrl = baseUrl.slice(0, -1);
         }
         console.log('baseUrl: ', baseUrl);
-        // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
-        navigate(AGENT_SETUP_ROUTE.path);
+        window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }, [verifyOtpAPIResponse]);

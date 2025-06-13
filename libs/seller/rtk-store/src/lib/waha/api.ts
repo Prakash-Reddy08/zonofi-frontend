@@ -24,8 +24,6 @@ import {
   CreateBulkWAHACustomersResponse,
   CreateBulkWAHACustomersRequest,
   DeleteWabaAccountRequest,
-  EmbeddedSignupCallbackResponse,
-  EmbeddedSignupCallbackRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -188,19 +186,6 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
-    embeddedSignupCallback: builder.mutation<
-      EmbeddedSignupCallbackResponse,
-      EmbeddedSignupCallbackRequest
-    >({
-      query: (args) => ({
-        url: `hub/orgs/api/whatsapp-config/embedded-signup-webhook`,
-        method: 'POST',
-        body: args,
-        params: {
-          sellerWorkspaceId: args.sellerWorkspaceId,
-        },
-      }),
-    }),
   }),
 });
 
@@ -217,5 +202,4 @@ export const {
   useGetWahaGroupMembersMutation,
   useCreateBulkWAHACustomersMutation,
   useDeleteWabaAccountMutation,
-  useEmbeddedSignupCallbackMutation,
 } = getConnectedUsersDataApi;

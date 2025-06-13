@@ -78,35 +78,3 @@ export interface updateZoFileResponseObj {
   presignedUrl: string;
   failedFiles: string[];
 }
-
-export interface embedFilesRequest {
-  params: {
-    sellerWorkspaceId: string;
-  };
-  files: embedFiles[];
-}
-
-export interface embedFilesResponse {
-  status: string;
-  files_count: number;
-}
-
-export interface embedFiles {
-  bucket: string;
-  key: string;
-}
-
-export interface GetIndexingStatusRequest {
-  params: { sellerWorkspaceId: string };
-  body: { s3Keys: string[] };
-}
-
-export interface GetIndexingStatusResponse {
-  data: IndexedFileObj[];
-}
-
-export interface IndexedFileObj {
-  bucket: string;
-  s3Key: string;
-  tags: { Key: string; Value: string }[];
-}
