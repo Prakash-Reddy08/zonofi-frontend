@@ -12,6 +12,7 @@ interface TopUpModalProps {
   secondaryBtnText?: string;
   onPrimaryClick?: () => void;
   onSecondaryClick?: () => void;
+  disabled?: boolean;
 }
 
 export const TopUpModal: React.FC<TopUpModalProps> = ({
@@ -23,6 +24,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({
   secondaryBtnText = 'Cancel',
   onPrimaryClick,
   onSecondaryClick,
+  disabled = false,
 }) => {
   useEffect(() => {
     // Add event listener to handle escape key press
@@ -88,6 +90,7 @@ export const TopUpModal: React.FC<TopUpModalProps> = ({
             <ZoButton
               onClick={handlePrimaryClick}
               variant="primary"
+              disabled={disabled}
               label={primaryBtnText}
               style={{ fontWeight: '600' }}
             />
