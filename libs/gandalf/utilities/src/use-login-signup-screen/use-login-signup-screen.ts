@@ -10,6 +10,7 @@ import {
   useAppSelector,
   JTBDEventType,
   authenticate,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
