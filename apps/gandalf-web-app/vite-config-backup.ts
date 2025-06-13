@@ -7,8 +7,6 @@ import commonjsExternals from 'vite-plugin-commonjs-externals';
 export default defineConfig({
   cacheDir: '../../node_modules/.vite/gandalf',
 
-
-
   server: {
     port: 4200,
     host: 'localhost',
@@ -19,12 +17,16 @@ export default defineConfig({
     host: 'localhost',
   },
 
-  plugins: [react(), nxViteTsPaths(), commonjsExternals({
-    externals: ['use-sync-external-store/with-selector'],
-    namedExports: {
-      'react-is': ['isValidElementType', 'isContextConsumer']
-    }
-  }),],
+  plugins: [
+    react(),
+    nxViteTsPaths(),
+    commonjsExternals({
+      externals: ['use-sync-external-store/with-selector'],
+      namedExports: {
+        'react-is': ['isValidElementType', 'isContextConsumer'],
+      },
+    }),
+  ],
 
   // Uncomment this if you are using workers.
   // worker: {
@@ -33,28 +35,32 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^react-native$/, replacement: 'react-native-web' },
-      { find: 'react-native-linear-gradient', replacement: 'react-native-web-linear-gradient' },
+      {
+        find: 'react-native-linear-gradient',
+        replacement: 'react-native-web-linear-gradient',
+      },
       { find: 'react-native-localization', replacement: 'react-localization' },
       { find: 'react-native-maps', replacement: 'react-native-web-maps' },
       { find: 'victory-native', replacement: 'victory' },
-
     ],
   },
 
   optimizeDeps: {
-    include: ['use-sync-external-store', 'use-sync-external-store/shim', 'react-redux',
-      'use-sync-external-store/with-selector', 'hoist-non-react-statics'
+    include: [
+      'use-sync-external-store',
+      'use-sync-external-store/shim',
+      'react-redux',
+      'use-sync-external-store/with-selector',
+      'hoist-non-react-statics',
     ],
     exclude: ['react-native', 'node_modules'],
   },
 
   build: {
     commonjsOptions: {
-      exclude: [
-        /node_modules/,
-      ],
+      exclude: [/node_modules/],
 
-      include: [/hoist-non-react-statics/]
+      include: [/hoist-non-react-statics/],
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],

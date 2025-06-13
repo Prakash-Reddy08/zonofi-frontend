@@ -66,7 +66,7 @@ export const ProductSearchFooter: React.FC<ProductSearchFooterProps> = ({
           height: '43px',
           isLoading: isMappingLoading,
           loadingText: 'Mapping Products...',
-          showArrow: true
+          showArrow: true,
         }}
       />
     </div>

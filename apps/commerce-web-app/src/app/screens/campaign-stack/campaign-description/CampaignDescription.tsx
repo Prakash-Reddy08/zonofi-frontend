@@ -1,5 +1,5 @@
 import { WhatsappTemplateData } from '@zonofi/seller-rtk-store';
-import './campaign-description.scss'
+import './campaign-description.scss';
 
 import React from 'react';
 
@@ -15,8 +15,6 @@ export const CampaignDescription: React.FC<{
       {campaginDescription?.length > 60
         ? campaginDescription?.slice(0, 60) + '...'
         : campaginDescription}
-
-
     </div>
   );
 };

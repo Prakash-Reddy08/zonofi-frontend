@@ -36,8 +36,6 @@ export const Home: React.FC = () => {
   const renderScreen = () => {
     if (erpSystemCode === 'CUSTOM') {
       switch (currScreen) {
-        case 'companies':
-          return <Companies />;
         case 'syncHistory':
           return <Synchistory />;
         case 'products':

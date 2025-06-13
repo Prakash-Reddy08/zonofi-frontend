@@ -26,7 +26,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   footerWidth,
   marginLeft,
   marginRight,
-  position
+  position,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -36,7 +36,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
       style={{
         zIndex: 999999,
         top,
-       ...( position ?  {position} : {position: 'static'}),
+        ...(position ? { position } : { position: 'static' }),
         bottom: 0,
         width: width ? width : '100%',
         justifyContent: 'center',
@@ -50,12 +50,12 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           width: footerWidth ?? '98%',
           height: 60,
           borderRadius: 4,
-          backgroundColor:"#132C45",
+          backgroundColor: '#132C45',
           justifyContent: 'space-between',
           paddingHorizontal: 10,
           flexDirection: 'row',
           alignItems: 'center',
-         
+
           borderColor: '#D9D9D9',
           borderWidth: 1,
           shadowColor: '#000000',

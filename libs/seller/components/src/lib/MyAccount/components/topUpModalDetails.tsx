@@ -8,6 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import { getFormattedAmount } from '@zonofi/common';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface TopUpModalDetailsProps {
   isOpen: boolean;
@@ -18,16 +19,16 @@ interface TopUpModalDetailsProps {
   selectedOrderAmount: string;
   setSelectedOrderAmount: (val: string) => void;
   totalAvaialbleCredits: number;
-  perOrderPrice: string;
 }
 
-const orderamountOptions = ['2000', '4000', '6000', '8000', '10000', '15000'];
+type Error = {
+  minAmount: string;
+};
 
 export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   isOpen,
   onClose,
   onConfirm,
-  perOrderPrice,
   amount,
   setAmount,
   selectedOrderAmount,
@@ -36,6 +37,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
+
+  const [error, setError] = useState<Error>({ minAmount: '' });
+
+  const incrementAmountOptions = [5000, 10000, 15000, 20000];
 
   const getTotalAmount = () => {
     const order = selectedOrderAmount ? parseInt(selectedOrderAmount, 10) : 0;
@@ -52,6 +57,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   };
 
   const topUpClick = ({ amount }: { amount: string }) => {
+    console.log('top up amount entered : ', amount);
     topUpReq({
       body: {
         workspaceId: workspaceData.id,
@@ -64,10 +70,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     });
   };
 
-  const handleOrderAmountClick = (value: string) => {
-    setSelectedOrderAmount(value);
-    updateTotalAmount(value, selectedOrderAmount);
-  };
+  // const handleOrderAmountClick = (value: string) => {
+  //   setSelectedOrderAmount(value);
+  //   updateTotalAmount(value, selectedOrderAmount);
+  // };
 
   useEffect(() => {
     if (topUpRes.isSuccess && topUpRes.data) {
@@ -118,36 +124,48 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </span>
           </div>
           <div className="amount_btn_sec order">
-            {orderamountOptions.map((val) => {
-              const isActive = selectedOrderAmount === val;
-              return (
-                <div
-                  key={`order-${val}`}
-                  className={`btn ${isActive ? 'active' : ''}`}
-                  onClick={() => handleOrderAmountClick(val)}
+            <ZoInputText
+              title=""
+              required={true}
+              placeholder="Enter Amount"
+              onBlur={(val) => {
+                Number(val) < 5000
+                  ? setError({ minAmount: 'Minimum amount is ₹5000' })
+                  : setError({ minAmount: '' });
+              }}
+              error={!!error.minAmount}
+              helperText={error.minAmount}
+              startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+              showIcon
+              containerStyles={{
+                background: 'white',
+                borderRadius: '6px',
+              }}
+              inputFieldProps={{
+                value: amount,
+                onChange: (e: { target: { value: string } }) => {
+                  setAmount(e.target.value);
+                  setSelectedOrderAmount(e.target.value);
+                },
+              }}
+              name={''}
+            />
+            <div className="increment_amount-container">
+              {incrementAmountOptions?.map((val) => (
+                <span
+                  className="increment_amount-container-options primary-font-regular"
+                  key={val}
+                  onClick={() => {
+                    setAmount(String(Number(amount) + Number(val)));
+                    setSelectedOrderAmount(
+                      String(Number(amount) + Number(val))
+                    );
+                  }}
                 >
-                  <span
-                    className={`price ${
-                      isActive
-                        ? 'active primary-font-semibold'
-                        : 'primary-font-regular'
-                    }`}
-                  >
-                    ₹{val}
-                  </span>
-                  <span className="icon">
-                    <img
-                      src={
-                        isActive
-                          ? SVGS.RadioCheckedIcon
-                          : SVGS.RadioCheckBoxIcon
-                      }
-                      alt="radio"
-                    />
-                  </span>
-                </div>
-              );
-            })}
+                  + ₹{val}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>

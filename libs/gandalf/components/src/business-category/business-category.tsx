@@ -122,7 +122,9 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
               if (sellerDetails?.category) {
                 setShowWarning(false);
                 setYourIndustry();
-                trackEvent(JTBDEventType.SIGNUP_BUSINESS_CATEGORY_SELECTED, { ...sellerDetails});
+                trackEvent(JTBDEventType.SIGNUP_BUSINESS_CATEGORY_SELECTED, {
+                  ...sellerDetails,
+                });
               } else {
                 setShowWarning(true);
               }

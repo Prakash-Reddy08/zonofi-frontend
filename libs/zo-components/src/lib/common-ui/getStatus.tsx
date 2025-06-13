@@ -24,9 +24,9 @@ export const GetStatus = (props: getStatusProps) => {
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
-        ...(props?.customStyles ? props?.customStyles : {})
+        ...(props?.customStyles ? props?.customStyles : {}),
       }}
-      className='primary-font-regular'
+      className="primary-font-regular"
     >
       {icon && icon}
       {text}

@@ -1,22 +1,19 @@
 import { ColumnConfig, SchedulerColumnKey } from '../model';
 
-export const schedulerConfig: Record<
-  SchedulerColumnKey,
-  ColumnConfig
-> = {
+export const schedulerConfig: Record<SchedulerColumnKey, ColumnConfig> = {
   scheduleName: {
     name: 'Schedule Name',
   },
   frequency: {
-    name: 'Frequency'
+    name: 'Frequency',
   },
   sentToTeamMembers: {
-    name: 'Sent to Team Members'
+    name: 'Sent to Team Members',
   },
   status: {
-    name: 'Status'
+    name: 'Status',
   },
   action: {
-    name: ''
-  }
+    name: '',
+  },
 };

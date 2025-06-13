@@ -238,15 +238,15 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
       centered
       className="modal-add-channel-members"
       style={{
-          display: 'flex',
-      position: 'absolute',
-      top: 0,
-      bottom: 0,
-      left: 0,
-      right: 0,
-      zIndex: 99,
-      backdropFilter: 'blur(10px)',
-      backgroundColor: colors.eerieBlack.opacity40,
+        display: 'flex',
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 99,
+        backdropFilter: 'blur(10px)',
+        backgroundColor: colors.eerieBlack.opacity40,
       }}
     >
       <div

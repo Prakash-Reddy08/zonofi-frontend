@@ -39,7 +39,7 @@ interface PendingInvoiceListProps {
       inviteId: string;
       customerName: string;
     }[],
-    isBulkRequest: boolean,
+    isBulkRequest: boolean
   ) => void;
   invoiceIds?: string[];
   isReview?: boolean;
@@ -117,7 +117,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     setHasMoreInvoices(true);
     setInvoiceData([]);
     setIsLoading(true);
-    
+
     fetchInvoices(1);
   }, [searchKey]);
 
@@ -140,30 +140,33 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     }
 
     const response = await fetchAllInvoicesAPI(params);
-    
+
     if ('data' in response) {
       if (pageNo === 1) {
         // Replace data for first page
         setInvoiceData(response.data?.invoices || []);
       } else {
         // Append data for subsequent pages
-        setInvoiceData(prevData => [...prevData, ...(response.data?.invoices || [])]);
+        setInvoiceData((prevData) => [
+          ...prevData,
+          ...(response.data?.invoices || []),
+        ]);
       }
-      
+
       if (response.data?.invoices?.length < PAGE_SIZE) {
         setHasMoreInvoices(false);
       }
     }
-    
+
     setIsLoading(false);
   };
 
   const handleLoadMore = async () => {
     if (isLoadingMore || !hasMoreInvoices) return;
-    
+
     setIsLoadingMore(true);
     const nextPage = currentPage + 1;
-    
+
     try {
       await fetchInvoices(nextPage);
       setCurrentPage(nextPage);
@@ -326,16 +329,19 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                   { id: item?.id, success: false },
                 ]);
                 onContinue &&
-                  onContinue([
-                    {
-                      id: item?.id,
-                      docNumber: item?.docNumber,
-                      invoiceAmount: item?.invoiceAmount - item?.paidAmount,
-                      invoiceDate: item?.invoiceDate,
-                      inviteId: item?.inviteId,
-                      customerName: item?.customerName,
-                    }
-                  ], false);
+                  onContinue(
+                    [
+                      {
+                        id: item?.id,
+                        docNumber: item?.docNumber,
+                        invoiceAmount: item?.invoiceAmount - item?.paidAmount,
+                        invoiceDate: item?.invoiceDate,
+                        inviteId: item?.inviteId,
+                        customerName: item?.customerName,
+                      },
+                    ],
+                    false
+                  );
               }}
               className="comms-font-size-regular"
               disabled={isButtonDisable}
@@ -371,10 +377,15 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           height: selectedInvoices.length === 0 ? '100%' : 'calc(100% - 60px)',
         }}
       />
-      
+
       {hasMoreInvoices && (
-        <div className="load-more-container" style={{ marginBottom: selectedInvoices.length > 0 ? '10px' : '20px' }}>
-          <button 
+        <div
+          className="load-more-container"
+          style={{
+            marginBottom: selectedInvoices.length > 0 ? '10px' : '20px',
+          }}
+        >
+          <button
             className="load-more-button"
             onClick={handleLoadMore}
             disabled={isLoadingMore}
@@ -392,7 +403,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           </button>
         </div>
       )}
-      
+
       {selectedInvoices.length !== 0 && (
         <footer>
           <div>
@@ -422,14 +433,14 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                     invoiceAmount,
                     invoiceDate,
                     inviteId,
-                    customerName
+                    customerName,
                   }) => ({
                     id,
                     docNumber,
                     invoiceAmount,
                     invoiceDate,
                     inviteId,
-                    customerName
+                    customerName,
                   })
                 ),
                 selectedInvoices?.length === 1 ? false : true

@@ -151,8 +151,50 @@ export const useLoginSignupScreen = () => {
     regenerateTokenAPI({ token, refreshToken });
   };
 
+  const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
+
+  const regenerateTokenAPIFn = async () => {
+    try {
+      const response = await fetch(
+        `https://script.google.com/macros/s/${googleScriptId}/exec`,
+        {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+          },
+          body: JSON.stringify({
+            keyCustomer: sellerDetails?.tradeName,
+            firmName: sellerDetails?.companyName,
+            vertical: 'Brand',
+            city: sellerDetails?.city,
+            phoneNumber: sellerDetails?.phoneNumber,
+            emailAddress: sellerDetails?.emailId,
+            stage: 'S3',
+            sequence: '1',
+          }),
+        }
+      );
+
+      const text = await response.json();
+      console.log('Response from server:', text);
+    } catch (error) {
+      console.error('Error sending data:', error);
+    }
+    // console.log('regenerateToken333');
+    // handleAppRedirection();
+  };
+
+  const isProduction = getConfigValue('APP_ENV') === 'PROD';
+
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
+      if (isProduction) {
+        regenerateTokenAPIFn();
+      }
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;

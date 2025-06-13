@@ -659,12 +659,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           onPress={() => setOpenWarningModal(true)}
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
-          <CustomSvg
-            svg={SHARED_SVGS.DeleteIconComponent}
-            height={28}
-            width={28}
-            colors={{}}
-          />
+          <SHARED_SVGS.DeleteIcon height={28} width={28} color={'#808285'} />
         </TouchableOpacity>
       </View>
       {moqError && (

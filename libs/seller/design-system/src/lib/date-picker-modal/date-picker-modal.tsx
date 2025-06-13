@@ -25,7 +25,7 @@ import { colors } from '../colors/colors';
 // } from '@gorhom/bottom-sheet';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
-import { Strings, fontConfig,  } from '@zonofi/shared';
+import { Strings, fontConfig } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface DatePickerModalProps {

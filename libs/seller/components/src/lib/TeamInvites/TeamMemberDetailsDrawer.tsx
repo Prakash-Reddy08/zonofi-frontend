@@ -26,7 +26,7 @@ export interface TeamMemberDetailsDrawerProps {
   teamMember: TeamMember;
   selectedTab: number;
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
-  setToastMessage: (toastObj : ToastObj ) => void;
+  setToastMessage: (toastObj: ToastObj) => void;
   setToast: (val: boolean) => void;
   actionType: string;
 }

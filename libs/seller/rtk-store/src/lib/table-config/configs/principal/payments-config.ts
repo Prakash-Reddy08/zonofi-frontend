@@ -1,6 +1,11 @@
 import { ColumnConfig, PrincipalPaymentsColumnKey } from '../../model';
 
-type PrincipalPaymentsConfig = PrincipalPaymentsColumnKey | 'action' |'utr' | 'InstrumentNo' | 'referenceTransactionNumber';
+type PrincipalPaymentsConfig =
+  | PrincipalPaymentsColumnKey
+  | 'action'
+  | 'utr'
+  | 'InstrumentNo'
+  | 'referenceTransactionNumber';
 
 export const principalPaymentsConfig: Record<
   PrincipalPaymentsConfig,
@@ -12,18 +17,19 @@ export const principalPaymentsConfig: Record<
     isHyperlink: true,
     headerExtra: {
       type: 'info',
-      details: "The voucher number from your ERP (e.g., Tally) and the transaction ID from the UPI app will be available here",
+      details:
+        'The voucher number from your ERP (e.g., Tally) and the transaction ID from the UPI app will be available here',
       title: 'Payment Id',
     },
   },
   docType: {
     name: 'Doc Type',
   },
-  utr:{
+  utr: {
     name: 'UTR',
     headerExtra: {
       type: 'info',
-      details: "UPI or bank transaction ID will appear here",
+      details: 'UPI or bank transaction ID will appear here',
       title: 'UTR',
     },
   },
@@ -62,5 +68,4 @@ export const principalPaymentsConfig: Record<
     name: '',
     isComponent: true,
   },
- 
 };

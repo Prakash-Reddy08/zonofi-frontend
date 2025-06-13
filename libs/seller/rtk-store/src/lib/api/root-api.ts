@@ -32,7 +32,13 @@ const baseQuery = fetchBaseQuery({
   prepareHeaders: (headers) => {
     const baseUrl = getConfigValue('API_ENDPOINT');
     const environmentVariables = process.env;
-    console.log('prepareHeaders in rtkstorebase',baseUrl, headers, 'environmentVariables', environmentVariables);
+    console.log(
+      'prepareHeaders in rtkstorebase',
+      baseUrl,
+      headers,
+      'environmentVariables',
+      environmentVariables
+    );
     const accessToken = getToken(store.getState());
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
@@ -114,5 +120,6 @@ export const Api = createApi({
     'trip-stock',
     'trip-clockout',
     'wabaUserData',
+    'userViewPreference',
   ],
 });

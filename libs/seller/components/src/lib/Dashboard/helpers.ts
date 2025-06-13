@@ -60,8 +60,8 @@ export const getMapOfPaymentsModeCode = (code: string) => {
       return DashboardPaymentMode.Card;
     case DashboardPaymentModeCode.creditCard:
       return DashboardPaymentMode.creditCard;
-      case DashboardPaymentModeCode.CreditNote:
-        return DashboardPaymentMode.CreditNote;
+    case DashboardPaymentModeCode.CreditNote:
+      return DashboardPaymentMode.CreditNote;
     default:
       return null;
   }
@@ -219,18 +219,14 @@ export const ReportsDateSelectionOptionsArray = [
   {
     label: DateFilter.This_Year,
     dateTime: {
-      startDate: new Date(
-        moment().subtract(365, 'days').format('YYYY-MM-DD')
-      ),
+      startDate: new Date(moment().subtract(365, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
   },
   {
     label: DateFilter.Last_Year,
     dateTime: {
-      startDate: new Date(
-        moment().subtract(730, 'days').format('YYYY-MM-DD')
-      ),
+      startDate: new Date(moment().subtract(730, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().subtract(365, 'days').format('YYYY-MM-DD')),
     },
   },

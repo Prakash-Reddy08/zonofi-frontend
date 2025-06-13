@@ -23,7 +23,7 @@ export const cfaCustomerOrderReportConfig: Record<
     alignment: 'flex-end',
   },
   noOfOrders: {
-    name: 'Number of orders'
+    name: 'Number of orders',
   },
   cfaName: {
     name: 'CFA',

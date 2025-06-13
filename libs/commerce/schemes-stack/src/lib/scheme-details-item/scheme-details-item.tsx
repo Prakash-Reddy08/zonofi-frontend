@@ -5,7 +5,7 @@ import { ThemeContext } from '@zonofi/shared';
 export interface SchemeDetailsItemProps {
   heading: string;
   value: string;
-  textStyles?: StyleProp<TextStyle>
+  textStyles?: StyleProp<TextStyle>;
 }
 
 export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
@@ -23,7 +23,7 @@ export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
           {
             fontFamily: theme.fontConfig.bold.fontFamily,
             color: theme.text.primary,
-            opacity: 0.5
+            opacity: 0.5,
           },
         ]}
       >
@@ -36,14 +36,14 @@ export const SchemeDetailsItem: React.FC<SchemeDetailsItemProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
             color: theme.text.primary,
           },
-          textStyles
+          textStyles,
         ]}
       >
         {value}
       </Text>
     </View>
   );
-}
+};
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 

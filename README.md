@@ -146,6 +146,7 @@ Run `yarn check-patches` to verify all patches match their corresponding package
 ### Example Fix
 
 If `@shopify/flash-list` patch fails:
+
 ```bash
 # Change in package.json:
 "@shopify/flash-list": "1.7.2"  // Remove ^ prefix for exact version

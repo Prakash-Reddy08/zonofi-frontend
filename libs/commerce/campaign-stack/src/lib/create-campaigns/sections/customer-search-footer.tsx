@@ -63,7 +63,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
           height: '43px',
           isLoading: isMappingLoading,
           loadingText: 'Mapping Customers...',
-          showArrow: true
+          showArrow: true,
         }}
       />
     </div>

@@ -38,11 +38,11 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
     >
       {selectedId === HomeDateFilterOption.Date_Range && (
         <Icon
-        type="antdesign"
-        name="calendar"
-        size={20}
-        color={theme?.enableEdit ? '#9295a5' : theme.secondary}
-      />
+          type="antdesign"
+          name="calendar"
+          size={20}
+          color={theme?.enableEdit ? '#9295a5' : theme.secondary}
+        />
       )}
       <Text
         style={{
@@ -51,10 +51,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
               ? theme.text.secondary
               : theme.text.primary,
           fontFamily: 'Fira Sans',
-          fontSize:
-            selectedId === HomeDateFilterOption.Date_Range
-              ? 14
-              : 15
+          fontSize: selectedId === HomeDateFilterOption.Date_Range ? 14 : 15,
         }}
       >
         {placeholder}

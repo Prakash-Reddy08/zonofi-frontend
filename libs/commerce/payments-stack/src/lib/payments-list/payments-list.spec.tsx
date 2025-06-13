@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import {PaymentsList} from './payments-list';
+import { PaymentsList } from './payments-list';
 
 describe('PaymentsList', () => {
   it('should render successfully', () => {

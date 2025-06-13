@@ -101,8 +101,6 @@ interface SingleSelectProps {
   titleClassName?: string;
 }
 
-
-
 // const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
 //     <img
 //         src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
@@ -173,7 +171,7 @@ export function ZoSelect(props: SingleSelectProps) {
     titleClassName,
     fontSize,
   } = props;
- 
+
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
@@ -338,7 +336,6 @@ export function ZoSelect(props: SingleSelectProps) {
                       : {}
                   }
                 >
-                 
                   {option?.icon && (
                     // <div
                     //   style={{

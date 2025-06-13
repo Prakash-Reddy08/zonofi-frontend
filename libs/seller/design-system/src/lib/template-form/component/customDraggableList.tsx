@@ -92,12 +92,10 @@ const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
     'https://mobile.zotok.ai/{{catalogue_url}}',
   [ButtonURLSubTypeEnum.VIEW_PRODUCT]:
     'https://mobile.zotok.ai/{{product_url}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]:
-    'https://mobile.zotok.ai/{{order_url}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://mobile.zotok.ai/{{order_url}}',
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
     'https://mobile.zotok.ai/{{campaign_url}}',
-  [ButtonURLSubTypeEnum.REORDER]:
-    'https://mobile.zotok.ai/{{reorder_url}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'https://mobile.zotok.ai/{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
 };
 
@@ -434,12 +432,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
               cursor: 'pointer',
             }}
           >
-            <CustomSvg
-              svg={SHARED_SVGS.DeleteIconComponent}
-              width={20}
-              height={20}
-              colors={{ fill: '#DD360C' }}
-            />
+            <SHARED_SVGS.DeleteIcon width={20} height={20} color={'#DD360C'} />
           </div>
         </div>
 

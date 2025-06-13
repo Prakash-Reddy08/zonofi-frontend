@@ -294,9 +294,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
             <DrawerItem
               key={index}
               label={() => (
-                <View
-                  style={[globalStyles.flexRowAlCenter]}
-                >
+                <View style={[globalStyles.flexRowAlCenter]}>
                   <Text
                     style={[
                       globalStyles.ttHovesMedium18,

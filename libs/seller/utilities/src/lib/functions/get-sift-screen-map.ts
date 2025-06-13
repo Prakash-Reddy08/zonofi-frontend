@@ -1,8 +1,5 @@
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
-import {
-  ALL_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-} from '@zonofi/shared';
+import { ALL_ROUTES, PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 interface RouteSiftMap {
   [

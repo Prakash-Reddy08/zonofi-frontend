@@ -342,7 +342,7 @@ export const useIntegrationDetail = ({
                   onClick: () => onChangeStatus(item?.clientId, !item.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.DeleteIconRed,
+                  icon: SHARED_SVGS.DeleteIcon,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
                 },
