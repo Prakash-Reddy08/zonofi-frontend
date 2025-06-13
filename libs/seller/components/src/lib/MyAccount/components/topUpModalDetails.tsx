@@ -19,7 +19,6 @@ interface TopUpModalDetailsProps {
   selectedOrderAmount: string;
   setSelectedOrderAmount: (val: string) => void;
   totalAvaialbleCredits: number;
-  perOrderPrice: string;
 }
 
 type Error = {
@@ -30,7 +29,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   isOpen,
   onClose,
   onConfirm,
-  perOrderPrice,
   amount,
   setAmount,
   selectedOrderAmount,
