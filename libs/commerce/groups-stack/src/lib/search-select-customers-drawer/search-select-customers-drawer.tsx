@@ -9,6 +9,8 @@ import {
   Avatar,
   Chips,
   ChipsListItem,
+  CustomSvg,
+  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   Tooltip,
@@ -249,8 +251,13 @@ export const SearchSelectCustomersDrawer: React.FC<
       className="create-campaign-drawer-header-coin-close-btn"
       style={{ ...globalStyles.mR14 }}
     >
-      <SHARED_SVGS.CloseCross
-        onClick={() => onClose()}
+      <CustomSvg
+        svg={SHARED_SVGS.CloseCross}
+        colors={{
+          fill: '#000',
+        }}
+        height={20}
+        width={20}
         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
       />
     </div>
@@ -304,17 +311,15 @@ export const SearchSelectCustomersDrawer: React.FC<
             style={{
               paddingLeft: 16,
               paddingRight: 16,
-              height: 56,
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              height: 58,
             }}
           >
             <CustomHeader
               left={['heading']}
               right={['search', 'filter', 'break', 'pagination']}
               heading={{
-                text: 'Search and select customers',
-                fontSize: 14,
-              }}
-              subHeading={{
                 text: 'Customers',
                 fontSize: 14,
               }}
