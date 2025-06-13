@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { GuidanceContent } from '../agent-settings';
@@ -32,12 +32,16 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
   addNewPrompt,
   deletePrompt,
 }) => {
-  const [promptsData, setPromptsData] = useState<GuidancePromptData[]>(
-    prompts.map((item) => ({
-      ...item,
-      isNew: false,
-    }))
-  );
+  const [promptsData, setPromptsData] = useState<GuidancePromptData[]>([]);
+
+  useEffect(() => {
+    setPromptsData(
+      prompts.map((item) => ({
+        ...item,
+        isNew: false,
+      }))
+    );
+  }, [prompts]);
 
   const addEmptyPrompt = () => {
     const promptName =
