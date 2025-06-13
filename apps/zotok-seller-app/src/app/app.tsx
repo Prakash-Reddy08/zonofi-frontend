@@ -1,8 +1,9 @@
+import './app.scss';
 import './fonts.css';
 import { Provider } from 'react-redux';
+import { AppNavigator } from '../navigation';
 import { persistor, store } from '@zonofi/zono-money-store';
 import { PersistGate } from 'redux-persist/integration/react';
-import { AppNavigator } from '../navigation';
 
 export function App() {
   return (

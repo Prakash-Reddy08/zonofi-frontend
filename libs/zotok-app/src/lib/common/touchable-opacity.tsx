@@ -15,7 +15,7 @@ interface TouchableOpacityProps {
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
-  activeOpacity = 0.5,
+  activeOpacity = 0.7,
   children,
   className = '',
   disabled = false,
@@ -40,6 +40,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
     : {};
 
   const touchableStyle: CSSProperties = {
+    display: 'flex',
     cursor: disabled ? 'not-allowed' : 'pointer',
     transition: 'opacity 0.2s ease-in-out',
     opacity: disabled ? 0.5 : isPressed ? activeOpacity : 1,

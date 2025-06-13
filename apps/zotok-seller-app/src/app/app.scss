@@ -1,0 +1,26 @@
+/* font classes using TTHoves */
+.font-regular {
+  font-family: 'TTHoves-Regular' !important;
+}
+
+.font-medium {
+  font-family: 'TTHoves-Medium' !important;
+}
+
+.font-semibold {
+  font-family: 'TTHoves-DemiBold' !important;
+}
+
+.font-bold {
+  font-family: 'TTHoves-Bold' !important;
+}
+
+.font-extrabold {
+  font-family: 'TTHoves-ExtraBold' !important;
+}
+
+:root {
+  --deep-navy: #132c45;
+  --white: #ffffff;
+  --white-15: #ffffff26;
+}
