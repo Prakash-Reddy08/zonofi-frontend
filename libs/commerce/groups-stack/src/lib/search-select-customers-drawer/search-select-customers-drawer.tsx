@@ -10,7 +10,6 @@ import {
   Chips,
   ChipsListItem,
   CustomSvg,
-  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   Tooltip,
