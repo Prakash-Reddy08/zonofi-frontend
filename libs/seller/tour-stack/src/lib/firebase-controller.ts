@@ -11,6 +11,7 @@ import {
   updateActiveChecklistItemIndex,
   updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
+  updateAgentDataFromFirebase,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -313,7 +314,7 @@ export const getAgentFlowProgress = async () => {
         return { id: doc.id, ...data };
       }
     );
-
+    dispatch(updateAgentDataFromFirebase(agentFlowDataFromFirebase));
     return agentFlowDataFromFirebase;
   }
 
@@ -323,13 +324,22 @@ export const getAgentFlowProgress = async () => {
 /** Updates the agent flow items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
  * @param {string} itemId - The id of the checklist item to update
  */
-export const updateAgentFlowProgress = async (itemId: string) => {
+export const updateAgentFlowProgress = async (order: number) => {
   const userId = getUserId(store.getState());
   const agentFlowDataFromFirebase = await getAgentFlowProgress();
   if (
-    agentFlowDataFromFirebase?.find((i) => i?.id === itemId)?.status !==
+    agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
     'completed'
   ) {
+    const itemId = agentFlowDataFromFirebase?.find(
+      (i) => i?.order === order
+    )?.id;
+    console.log(
+      'item id from updateAgentFlowProgress: ',
+      itemId,
+      'item status from updateAgentFlowProgress: ',
+      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status
+    );
     const itemRef = doc(
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
