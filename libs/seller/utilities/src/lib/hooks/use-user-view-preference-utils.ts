@@ -19,12 +19,6 @@ export const useUserViewPreferenceUtils = (screenName: ScreenNameEnums) => {
     useLazyGetUserViewPreferenceQuery();
   console.log(screenName);
   const updatePreferences = (preferences: Partial<UserPreferenceDetail>) => {
-    console.log(
-      preferences,
-      screenName,
-      userViewPreference,
-      'calledUpdatePreferences'
-    );
     updateUserViewPreference({
       sellerWorkspaceId: workspaceId,
       preference: [
