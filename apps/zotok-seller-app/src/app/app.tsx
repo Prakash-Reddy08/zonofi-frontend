@@ -1,10 +1,16 @@
-import NxWelcome from './nx-welcome';
+import { Provider } from 'react-redux';
+import { persistor, store } from '@zonofi/zono-money-store';
+import { PersistGate } from 'redux-persist/integration/react';
+import './fonts.css';
+import { AppNavigator } from '../navigation';
 
 export function App() {
   return (
-    <div>
-      <NxWelcome title="zotok-seller-app" />
-    </div>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <AppNavigator />
+      </PersistGate>
+    </Provider>
   );
 }
 
