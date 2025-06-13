@@ -1,3 +1,4 @@
+import { updateAgentFlowProgress } from './../../../../../../../seller/tour-stack/src/lib/firebase-controller';
 import {
   BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
@@ -118,7 +119,7 @@ export const useUploadKnowledge = ({
               });
 
               if (!uploadToS3Response.ok) {
-                //do Something
+                await updateAgentFlowProgress(1);
               }
               request.push({
                 action: 'assign_tag',

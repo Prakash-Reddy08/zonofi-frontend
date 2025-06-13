@@ -1,3 +1,4 @@
+import { updateAgentFlowProgress } from './../../../../seller/tour-stack/src/lib/firebase-controller';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AGENT_SETUP_ROUTE, TEST_AGENT_ROUTES } from '../navigation';
 import { useMemo } from 'react';
@@ -9,7 +10,8 @@ export const useTestAgentScreen = () => {
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
-  const navigateToHome = () => {
+  const navigateToHome = async () => {
+    await updateAgentFlowProgress(2);
     navigate(AGENT_SETUP_ROUTE.path);
   };
 
