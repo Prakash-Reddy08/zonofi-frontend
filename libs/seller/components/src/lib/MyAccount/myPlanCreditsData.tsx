@@ -225,7 +225,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             Top Up
           </Button>
         </div>
-        // TODO: To be uncommented
         {/* <div className="low-balance-nudge">
           <div className="warning-icon-container">
             <Z_SVGS.WarningBlack width={20} height={20} />

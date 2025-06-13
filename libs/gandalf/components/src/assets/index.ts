@@ -41,6 +41,33 @@ import InputInfoError from './svgs/infput_info_error.svg';
 import SelectArrowUp from './svgs/select_arrow_up.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
 import InfoNew from './svgs/info_new.svg';
+import InfoError from './svgs/info-error.svg';
+import InfoBlueIcon from './svgs/info-blue.svg';
+import InfoGreenIcon from './svgs/info-green.svg';
+import AddGradient from './svgs/add-gradient.svg';
+import RightArrowBlack from './svgs/right-arrow-black.svg';
+import LeftArrowBlue from './svgs/left-arrow-blue.svg';
+import Document from './svgs/document.svg';
+import MoreIcon from './svgs/more-icon.svg';
+import RefreshIcon from './svgs/refresh-icon.svg';
+import ZotokIcon from './svgs/zotok-icon.svg';
+import MetaIcon from './svgs/meta-icon.svg';
+import WebsiteEmail from './svgs/website-email.svg';
+import LegalDocuments from './svgs/legal-documents.svg';
+import Announce from './pngs/announce.png';
+import BuildKnowledge from './pngs/build-knowledge.png';
+import Factory from './pngs/factory.png';
+import TestAndDeploy from './pngs/test-and-deploy.png';
+import Whatsapp from './pngs/whatsapp.png';
+import HomeIcon from './svgs/home-icon.svg';
+import UploadKnowledge from './pngs/upload-knowledge.png';
+import AgentTraining from './pngs/agent-training.png';
+import AnnounceYourBusiness from './pngs/announce-your-business.png';
+import WabaSetupIcon from './pngs/waba-setup-icon.png';
+import HomeWhiteIcon from './svgs/home-white-icon.svg';
+import EducationalRobot from './gifs/educational-robot.gif';
+import ExcitedRobot from './gifs/excited-robot.gif';
+import WhatsappBig from './pngs/whatsapp-big.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -84,10 +111,38 @@ export const SVGS = {
   SelectArrowUp,
   SelectArrowDown,
   InfoNew,
+  HomeIcon,
+  AddGradient,
+  RightArrowBlack,
+  LeftArrowBlue,
+  Document,
+  MoreIcon,
+  RefreshIcon,
+  ZotokIcon,
+  MetaIcon,
+  WebsiteEmail,
+  LegalDocuments,
+  InfoError,
+  InfoBlueIcon,
+  InfoGreenIcon,
+  HomeWhiteIcon,
 };
 export const PNGS = {
   Loader,
+  Announce,
+  BuildKnowledge,
+  TestAndDeploy,
+  Whatsapp,
+  Factory,
+  UploadKnowledge,
+  AgentTraining,
+  SuccessTick,
+  AnnounceYourBusiness,
+  WabaSetupIcon,
+  WhatsappBig,
 };
 export const GIFS = {
   LoaderGif,
+  EducationalRobot,
+  ExcitedRobot,
 };
