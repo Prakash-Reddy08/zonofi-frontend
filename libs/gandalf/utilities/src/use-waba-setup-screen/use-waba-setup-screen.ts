@@ -84,6 +84,8 @@ export const useWabaSetupScreen = () => {
                 current_step: 'not_started',
               },
             });
+            navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
+
             console.log('User cancelled login or did not fully authorize.');
           }
         },
@@ -99,6 +101,7 @@ export const useWabaSetupScreen = () => {
           },
         }
       );
+      navigate(WABA_SETUP_ROUTES.WABA_LOADER.path);
     } else {
       setTimeout(launchWhatsAppSignup, 1000);
     }

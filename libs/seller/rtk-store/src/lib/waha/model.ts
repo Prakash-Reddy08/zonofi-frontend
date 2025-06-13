@@ -276,6 +276,9 @@ export interface EmbeddedSignupCallbackRequest {
   data: {
     phone_number_id: string;
     waba_id: string;
+    started?: boolean;
+    current_step?: string;
+    error_message?: string;
   };
   sellerWorkspaceId: string;
 }
