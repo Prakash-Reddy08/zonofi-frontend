@@ -1,11 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StepObject } from './interface';
 import { useNavigate } from 'react-router-dom';
 import { PNGS } from '../assets';
+import {
+  BUILD_KNOWLEDGE_ROUTES,
+  TEST_AGENT_ROUTES,
+  WABA_SETUP_ROUTES,
+} from '../navigation';
+import {
+  authenticate,
+  dispatch,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
   const [selectedStep, setSelectedStep] = useState<number>(1);
+  const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
       {
@@ -20,8 +31,9 @@ export const useAgentSetupScreen = () => {
         isCompleted: false,
         image: PNGS.BuildKnowledge,
         onBtnClick: () => {
-          navigate('/buildKnowledge');
+          navigate(BUILD_KNOWLEDGE_ROUTES.UPLOAD_KNOWLEDGE.path);
         },
+        onStepClick: () => onStepClick(1),
       },
       {
         stepNo: 2,
@@ -34,7 +46,10 @@ export const useAgentSetupScreen = () => {
         isSelected: selectedStep === 2,
         isCompleted: false,
         image: PNGS.TestAndDeploy,
-        onBtnClick: () => {},
+        onBtnClick: () => {
+          navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
+        },
+        onStepClick: () => onStepClick(2),
       },
       {
         stepNo: 3,
@@ -48,8 +63,9 @@ export const useAgentSetupScreen = () => {
         isCompleted: false,
         image: PNGS.Whatsapp,
         onBtnClick: () => {
-          navigate('/wabaSetup');
+          navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
         },
+        onStepClick: () => onStepClick(3),
       },
       {
         stepNo: 4,
@@ -58,14 +74,29 @@ export const useAgentSetupScreen = () => {
         heading: 'Announce your Business',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText: 'Setup Access',
+        btnText: 'Announce',
         isSelected: selectedStep === 4,
         isCompleted: false,
         image: PNGS.Announce,
         onBtnClick: () => {},
+        onStepClick: () => onStepClick(4),
       },
     ];
   }, [selectedStep]);
+
+  const onStepClick = (step: number) => {
+    setSelectedStep(step);
+  };
+
+  useEffect(() => {
+    fetchWorkspacesReq();
+  }, []);
+
+  useEffect(() => {
+    if (fetchWorkspacesRes?.isSuccess && fetchWorkspacesRes?.data) {
+      dispatch(authenticate());
+    }
+  }, [fetchWorkspacesRes]);
 
   return {
     selectedStep,

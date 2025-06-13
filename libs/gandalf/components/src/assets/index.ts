@@ -64,6 +64,10 @@ import UploadKnowledge from './pngs/upload-knowledge.png';
 import AgentTraining from './pngs/agent-training.png';
 import AnnounceYourBusiness from './pngs/announce-your-business.png';
 import WabaSetupIcon from './pngs/waba-setup-icon.png';
+import HomeWhiteIcon from './svgs/home-white-icon.svg';
+import EducationalRobot from './gifs/educational-robot.gif';
+import ExcitedRobot from './gifs/excited-robot.gif';
+import WhatsappBig from './pngs/whatsapp-big.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -121,6 +125,7 @@ export const SVGS = {
   InfoError,
   InfoBlueIcon,
   InfoGreenIcon,
+  HomeWhiteIcon,
 };
 export const PNGS = {
   Loader,
@@ -134,7 +139,10 @@ export const PNGS = {
   SuccessTick,
   AnnounceYourBusiness,
   WabaSetupIcon,
+  WhatsappBig,
 };
 export const GIFS = {
   LoaderGif,
+  EducationalRobot,
+  ExcitedRobot,
 };

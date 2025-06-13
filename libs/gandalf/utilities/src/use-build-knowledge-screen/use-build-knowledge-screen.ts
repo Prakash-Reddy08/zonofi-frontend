@@ -1,50 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AGENT_SETUP_ROUTE, BUILD_KNOWLEDGE_ROUTES } from '../navigation';
 
 export const useBuildKnowledgeScreen = () => {
   const navigate = useNavigate();
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const [process, setProcess] = useState<'upload' | 'training' | 'success'>(
-    'upload'
-  );
-  const [files, setFiles] = useState<File[]>([]);
+  const location = useLocation();
+  const path = location.pathname;
+  const [s3Keys, setS3Keys] = useState<string[]>([]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files && files.length > 0) {
-      const fileArray = Array.from(files);
-      setFiles((prev) => [...prev, ...fileArray]);
-    }
-  };
+  const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
-  const handleSelect = () => {
-    inputRef.current?.click();
+  const updateS3Keys = (keys: string[]) => {
+    setS3Keys(keys);
   };
 
   const navigateToHome = () => {
-    navigate(-1);
+    navigate(AGENT_SETUP_ROUTE.path);
   };
 
-  const onContinueClick = () => {
-    setProcess('training');
+  const onAgentSuccess = () => {
+    navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_READY.path);
   };
 
-  const onTestYourAgentClick = () => {
+  const navigateToTestAgent = () => {
     navigate('/testAgent');
   };
 
-  useEffect(() => {
-    console.log('files: ', files);
-  }, [files]);
-
   return {
-    files,
-    handleFileChange,
-    handleSelect,
-    inputRef,
     navigateToHome,
-    onContinueClick,
-    onTestYourAgentClick,
-    process,
+    navigateToTestAgent,
+    onAgentSuccess,
+    s3Keys,
+    stepFromPath,
+    updateS3Keys,
   };
 };

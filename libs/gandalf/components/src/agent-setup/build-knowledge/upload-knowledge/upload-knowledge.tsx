@@ -4,73 +4,78 @@ import './upload-knowledge.scss';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import { FileCard } from '../file-card/file-card';
 import { isEmpty } from 'lodash';
+import { useUploadKnowledge } from './hooks/use-upload-knowledge';
 
 interface UploadKnowledgeProps {
-  files: File[];
-  handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleSelect: () => void;
-  inputRef: React.MutableRefObject<HTMLInputElement>;
   onBackClick: () => void;
-  onContinueClick: () => void;
+  updateS3Keys?: (keys: string[]) => void;
+  upgradeKnowledge?: boolean;
 }
 
 export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
-  files,
-  handleFileChange,
-  handleSelect,
-  inputRef,
   onBackClick,
-  onContinueClick,
+  updateS3Keys,
+  upgradeKnowledge = false,
 }) => {
+  const {
+    files,
+    filesUploading,
+    handleFileChange,
+    handleSelect,
+    inputRef,
+    uploadFilesToS3,
+  } = useUploadKnowledge({ upgradeKnowledge, updateS3Keys });
   return (
     <div className="upload-knowledge">
       <div className="upload-knowledge-container">
-        <div className="upload-knowledge-content">
-          <img
-            src={PNGS.UploadKnowledge}
-            alt=""
-            className="upload-knowledge-image"
-          />
-          <div className="upload-knowledge-content-text">
-            <span className="upload-knowledge-content-text-heading primary-font-bold">
-              Build Knowledge
-            </span>
-            <ul className="upload-knowledge-content-text-list">
-              <li className="upload-knowledge-content-text-list-item">
-                Provide a file and we'll fetch all the text data inside.
-              </li>
-              <li className="upload-knowledge-content-text-list-item">
-                Supported format is text PDF and DOCX up to 45 MB size.
-              </li>
-              <li className="upload-knowledge-content-text-list-item">
-                Images and multiple text columns are not supported.
-              </li>
-            </ul>
+        <div className="upload-knowledge-wrapper">
+          <div className="upload-knowledge-content">
+            <img
+              src={PNGS.UploadKnowledge}
+              alt=""
+              className="upload-knowledge-content-image"
+            />
+            <div className="upload-knowledge-content-text">
+              <span className="upload-knowledge-content-text-heading primary-font-bold">
+                {upgradeKnowledge ? 'Upgrade Knowledge' : 'Build Knowledge'}
+              </span>
+              <ul className="upload-knowledge-content-text-list">
+                <li className="upload-knowledge-content-text-list-item">
+                  Provide a file and we'll fetch all the text data inside.
+                </li>
+                <li className="upload-knowledge-content-text-list-item">
+                  Supported format is text PDF and DOCX up to 45 MB size.
+                </li>
+                <li className="upload-knowledge-content-text-list-item">
+                  Images and multiple text columns are not supported.
+                </li>
+              </ul>
+            </div>
           </div>
-        </div>
-        <div className="upload-knowledge-select" onClick={handleSelect}>
-          <img
-            src={SVGS.AddGradient}
-            alt=""
-            className="upload-knowledge-select-add"
-          />
-          <div className="upload-knowledge-select-text">
-            <span className="upload-knowledge-select-text-heading primary-font-bold">
-              Upload Files
-            </span>
-            <span className="upload-knowledge-select-text-subheading primary-font-regular">
-              Tap to select files
-            </span>
+          <div className="upload-knowledge-select" onClick={handleSelect}>
+            <img
+              src={SVGS.AddGradient}
+              alt=""
+              className="upload-knowledge-select-add"
+            />
+            <div className="upload-knowledge-select-text">
+              <span className="upload-knowledge-select-text-heading primary-font-bold">
+                Upload Files
+              </span>
+              <span className="upload-knowledge-select-text-subheading primary-font-regular">
+                Tap to select files
+              </span>
+            </div>
           </div>
+          <input
+            type="file"
+            ref={inputRef}
+            onChange={handleFileChange}
+            multiple
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+            style={{ display: 'none' }}
+          />
         </div>
-        <input
-          type="file"
-          ref={inputRef}
-          onChange={handleFileChange}
-          multiple
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
-          style={{ display: 'none' }}
-        />
         {!isEmpty(files) && (
           <div className="upload-knowledge-files">
             <span className="upload-knowledge-files-heading primary-font-bold">
@@ -117,7 +122,8 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
           className="upload-knowledge-footer-back"
         />
         <ZoButton
-          onClick={onContinueClick}
+          isLoading={filesUploading}
+          onClick={uploadFilesToS3}
           label={'Continue'}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="upload-knowledge-footer-continue"

@@ -1,7 +1,7 @@
 import React from 'react';
 import './agent-setup-screen.scss';
 import { useAgentSetupScreen } from '@zonofi/gandalf-utilities';
-import { StepCard, PNGS } from '@zonofi/gandalf-components';
+import { StepCard, PNGS, SVGS } from '@zonofi/gandalf-components';
 
 export const AgentSetupScreen: React.FC = () => {
   const { selectedStep, setSelectedStep, stepsObjects } = useAgentSetupScreen();
@@ -46,6 +46,16 @@ export const AgentSetupScreen: React.FC = () => {
             })}
           </div>
         </div>
+      </div>
+      <div className="agent-setup-screen-footer">
+        <span className="agent-setup-screen-footer-text primary-font-regular">
+          Powered by
+        </span>
+        <img
+          src={SVGS.ZotokLogo}
+          alt=""
+          className="agent-setup-screen-footer-logo"
+        />
       </div>
     </div>
   );

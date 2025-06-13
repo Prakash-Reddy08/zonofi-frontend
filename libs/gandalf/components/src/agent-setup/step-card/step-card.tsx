@@ -10,9 +10,10 @@ interface StepCardProps {
 export const StepCard: React.FC<StepCardProps> = ({ step }) => {
   return (
     <div
-      className={`${
+      className={`step-card ${
         step.isSelected ? 'selected-step-card' : ''
-      } step-card primary-font-regular`}
+      } primary-font-regular`}
+      onClick={step.onStepClick}
     >
       <div className="step-card-header">
         <span className="step-card-header-label primary-font-semibold">{`STEP ${step.stepNo}`}</span>

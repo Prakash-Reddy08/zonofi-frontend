@@ -4,7 +4,22 @@ import { ZoInputText } from '../../../zo-input-text-temp/zo-input-text-temp';
 import './waba-signup.scss';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 
-export const WabaSignup: React.FC = () => {
+interface WabaSignupProps {
+  isLoading: boolean;
+  mobileNumber: string;
+  onBackClick: () => void;
+  onContinueClick: () => void;
+  updateMobileNumber: (phoneNumber: string) => void;
+  wabaData: any;
+}
+export const WabaSignup: React.FC<WabaSignupProps> = ({
+  isLoading,
+  mobileNumber,
+  onBackClick,
+  onContinueClick,
+  updateMobileNumber,
+  wabaData,
+}) => {
   return (
     <div className="waba-signup primary-font-regular">
       <div className="waba-signup-container">
@@ -35,7 +50,7 @@ export const WabaSignup: React.FC = () => {
               name=""
               title="Firm Name"
               disabled={true}
-              value={'Krishna Mart'}
+              value={wabaData?.displayName}
               placeholder="Firm Name"
             />
           </div>
@@ -50,7 +65,7 @@ export const WabaSignup: React.FC = () => {
               name=""
               title="Email Id"
               disabled={true}
-              value={'Krishnamart2@gmail.com'}
+              value={wabaData?.email}
               placeholder="Email Id"
             />
           </div>
@@ -65,10 +80,11 @@ export const WabaSignup: React.FC = () => {
               name=""
               startAdornment={<span>+91</span>}
               title="Mobile Number"
-              placeholder="Enter Mobile Number"
+              value={mobileNumber}
+              disabled={true}
             />
           </div>
-          <div className="waba-signup-container-body-warning">
+          {/* <div className="waba-signup-container-body-warning">
             <img src={SVGS.InfoError} alt="" />
             <span className="waba-signup-container-body-warning-text">
               This number is not registered with WhatsApp Business.{' '}
@@ -86,24 +102,24 @@ export const WabaSignup: React.FC = () => {
             <span className="waba-signup-container-body-success-text">
               Registered with WhatsApp Business.
             </span>
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="waba-signup-footer">
-        <span className="waba-signup-footer-text">
+        {/* <span className="waba-signup-footer-text">
           Click on the "Generate link" to generate a sign-up link
-        </span>
+        </span> */}
         <div className="waba-signup-footer-buttons">
           <ZoButton
-            onClick={() => {}}
+            onClick={onBackClick}
             label={'Back'}
             startIcon={<img src={SVGS.LeftArrowBlue} alt="" />}
             className="waba-signup-footer-buttons-back"
           />
           <ZoButton
-            onClick={() => {}}
-            label={'Continue'}
-            endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
+            onClick={onContinueClick}
+            label={'Launch Embedded Sign up'}
+            isLoading={isLoading}
             className="waba-signup-footer-buttons-continue"
           />
         </div>

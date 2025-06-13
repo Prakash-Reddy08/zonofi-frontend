@@ -11,35 +11,33 @@ import { useBuildKnowledgeScreen } from '@zonofi/gandalf-utilities';
 
 export const BuildKnowledgeScreen: React.FC = () => {
   const {
-    files,
-    handleFileChange,
-    handleSelect,
-    inputRef,
     navigateToHome,
-    onContinueClick,
-    onTestYourAgentClick,
-    process,
+    navigateToTestAgent,
+    s3Keys,
+    stepFromPath,
+    updateS3Keys,
   } = useBuildKnowledgeScreen();
 
   const renderScreen = () => {
-    switch (process) {
-      case 'upload':
+    switch (stepFromPath) {
+      case 'uploadKnowledge':
         return (
           <UploadKnowledge
-            files={files}
-            handleFileChange={handleFileChange}
-            handleSelect={handleSelect}
-            inputRef={inputRef}
             onBackClick={navigateToHome}
-            onContinueClick={onContinueClick}
+            updateS3Keys={updateS3Keys}
           />
         );
-      case 'training':
-        return <AgentTraining />;
-      case 'success':
-        return <AgentReady onTestYourAgentClick={onTestYourAgentClick} />;
+      case 'agentTraining':
+        return <AgentTraining s3Keys={s3Keys} />;
+      case 'agentReady':
+        return <AgentReady onTestYourAgentClick={navigateToTestAgent} />;
       default:
-        return null;
+        return (
+          <UploadKnowledge
+            onBackClick={navigateToHome}
+            updateS3Keys={updateS3Keys}
+          />
+        );
     }
   };
   return (

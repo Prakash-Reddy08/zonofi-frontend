@@ -1,6 +1,8 @@
 import {
   PNGS,
   SVGS,
+  WabaCreationSuccess,
+  WabaLaunch,
   WabaPreRequirements,
   WabaSignup,
 } from '@zonofi/gandalf-components';
@@ -9,7 +11,60 @@ import React from 'react';
 import './waba-setup-screen.scss';
 
 export const WabaSetupScreen: React.FC = () => {
-  const { navigateToHome } = useWabaSetupScreen();
+  const {
+    generateSignupLink,
+    goToWabaRequirements,
+    goToWabaSignup,
+    isWabaSigningUp,
+    launchEmbededSignup,
+    launchWhatsAppSignup,
+    mobileNumber,
+    navigateToHome,
+    stepFromPath,
+    updateMobileNumber,
+    wabaData,
+  } = useWabaSetupScreen();
+
+  const renderStep = () => {
+    switch (stepFromPath) {
+      case 'requirements':
+        return (
+          <WabaPreRequirements
+            onBackClick={navigateToHome}
+            onContinueClick={goToWabaSignup}
+          />
+        );
+      case 'signUp':
+        return (
+          <WabaSignup
+            isLoading={isWabaSigningUp}
+            mobileNumber={mobileNumber}
+            onBackClick={goToWabaRequirements}
+            onContinueClick={generateSignupLink}
+            updateMobileNumber={updateMobileNumber}
+            wabaData={wabaData}
+          />
+        );
+      case 'launch':
+        return (
+          <WabaLaunch
+            displayName={wabaData?.displayName}
+            mobileNumber={mobileNumber}
+            onBackClick={goToWabaSignup}
+            onContinueClick={launchWhatsAppSignup}
+          />
+        );
+      case 'success':
+        return <WabaCreationSuccess goToHome={navigateToHome} />;
+      default:
+        return (
+          <WabaPreRequirements
+            onBackClick={navigateToHome}
+            onContinueClick={goToWabaSignup}
+          />
+        );
+    }
+  };
   return (
     <div className="waba-setup-screen">
       <div className="waba-setup-screen-header">
@@ -39,10 +94,7 @@ export const WabaSetupScreen: React.FC = () => {
           />
         </div>
       </div>
-      <div className="waba-setup-screen-body">
-        {/* <WabaPreRequirements /> */}
-        <WabaSignup />
-      </div>
+      <div className="waba-setup-screen-body">{renderStep()}</div>
     </div>
   );
 };

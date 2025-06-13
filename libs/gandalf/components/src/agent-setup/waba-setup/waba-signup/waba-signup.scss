@@ -143,3 +143,33 @@
     }
   }
 }
+
+@media screen and (min-width: 600px) {
+  .waba-signup {
+    &-container {
+      align-items: center;
+
+      &-header {
+        align-items: center;
+
+        &-text {
+          align-items: center;
+        }
+      }
+
+      &-body {
+        width: 50%;
+      }
+    }
+
+    &-footer {
+      &-buttons {
+        justify-content: space-between;
+
+        &-continue {
+          flex: unset;
+        }
+      }
+    }
+  }
+}

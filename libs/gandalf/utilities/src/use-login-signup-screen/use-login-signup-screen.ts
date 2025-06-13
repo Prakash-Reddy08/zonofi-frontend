@@ -14,6 +14,7 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { AGENT_SETUP_ROUTE } from '../navigation';
 
 export const useLoginSignupScreen = () => {
   const navigate = useNavigate();
@@ -163,7 +164,7 @@ export const useLoginSignupScreen = () => {
         //   name: userData?.firstName + ' ' + userData?.lastName,
         //   sellerWorkspaceId: workspaceId,
         // });
-        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails});
+        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
         navigate('/launch');
       }
@@ -210,7 +211,8 @@ export const useLoginSignupScreen = () => {
 
   useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
-      handleAppRedirection();
+      // handleAppRedirection();
+      navigate(AGENT_SETUP_ROUTE.path);
     }
   }, [regenerateTokenAPIResponse]);
 
@@ -234,14 +236,16 @@ export const useLoginSignupScreen = () => {
       }
       setGstError('');
       // goToStep(SignUpStepEnum.COMPANY_DETAILS);
-      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {  companyName: validateGSTAPIResponse?.data?.firm_name,
+      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {
+        companyName: validateGSTAPIResponse?.data?.firm_name,
         gstValidTill: validateGSTAPIResponse?.data?.valid_till,
         gstin: validateGSTAPIResponse?.data?.gstin_number,
         address: validateGSTAPIResponse?.data?.address?.st,
         city: validateGSTAPIResponse?.data?.address?.dst,
         state: validateGSTAPIResponse?.data?.address?.stcd,
         pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-        tradeName: validateGSTAPIResponse?.data?.address?.bnm,} );
+        tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+      });
       navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {
       setGstError((validateGSTAPIResponse.error as any)?.data?.message);

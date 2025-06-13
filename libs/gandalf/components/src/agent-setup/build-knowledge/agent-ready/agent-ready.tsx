@@ -1,5 +1,5 @@
 import React from 'react';
-import { PNGS, SVGS } from '../../../assets';
+import { GIFS, SVGS } from '../../../assets';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import './agent-ready.scss';
 
@@ -13,7 +13,11 @@ export const AgentReady: React.FC<AgentReadyProps> = ({
   return (
     <div className="agent-ready">
       <div className="agent-ready-body">
-        <img src={PNGS.SuccessTick} alt="" className="agent-ready-body-image" />
+        <img
+          src={GIFS.ExcitedRobot}
+          alt=""
+          className="agent-ready-body-image"
+        />
         <div className="agent-ready-body-text">
           <span className="agent-ready-body-text-heading primary-font-bold">
             Agent is ready to test

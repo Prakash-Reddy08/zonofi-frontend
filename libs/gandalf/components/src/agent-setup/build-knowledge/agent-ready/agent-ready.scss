@@ -12,8 +12,8 @@
     align-items: center;
 
     &-image {
-      width: 100px;
-      height: 100px;
+      width: 200px;
+      height: 200px;
     }
 
     &-text {
@@ -47,6 +47,18 @@
       border: 0px;
       background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
       color: #ffffff;
+    }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .agent-ready {
+    &-footer {
+      justify-content: flex-end;
+
+      &-button {
+        flex: unset;
+      }
     }
   }
 }
