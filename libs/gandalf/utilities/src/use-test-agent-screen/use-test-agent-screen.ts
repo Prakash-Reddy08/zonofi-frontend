@@ -17,7 +17,12 @@ export const useTestAgentScreen = () => {
     navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
   };
 
+  const navigateToAgentReady = () => {
+    navigate(TEST_AGENT_ROUTES.DEPLOY_AGENT.path);
+  };
+
   return {
+    navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
     stepFromPath,
