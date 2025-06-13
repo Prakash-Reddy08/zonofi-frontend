@@ -154,7 +154,6 @@ export const useLoginSignupScreen = () => {
   const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
 
   const regenerateTokenAPIFn = async () => {
-    
     try {
       const response = await fetch(
         `https://script.google.com/macros/s/${googleScriptId}/exec`,
@@ -190,12 +189,16 @@ export const useLoginSignupScreen = () => {
   };
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
+  useEffect(() => {
+    if (step === 'GST_DETAILS') {
+      if (isProduction) {
+        regenerateTokenAPIFn();
+      }
+    }
+  }, [step]);
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
-      if (isProduction) {
-         regenerateTokenAPIFn();
-      }
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
@@ -206,7 +209,7 @@ export const useLoginSignupScreen = () => {
         //   name: userData?.firstName + ' ' + userData?.lastName,
         //   sellerWorkspaceId: workspaceId,
         // });
-        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails});
+        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
         navigate('/launch');
       }
@@ -277,14 +280,16 @@ export const useLoginSignupScreen = () => {
       }
       setGstError('');
       // goToStep(SignUpStepEnum.COMPANY_DETAILS);
-      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {  companyName: validateGSTAPIResponse?.data?.firm_name,
+      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {
+        companyName: validateGSTAPIResponse?.data?.firm_name,
         gstValidTill: validateGSTAPIResponse?.data?.valid_till,
         gstin: validateGSTAPIResponse?.data?.gstin_number,
         address: validateGSTAPIResponse?.data?.address?.st,
         city: validateGSTAPIResponse?.data?.address?.dst,
         state: validateGSTAPIResponse?.data?.address?.stcd,
         pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-        tradeName: validateGSTAPIResponse?.data?.address?.bnm,} );
+        tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+      });
       navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {
       setGstError((validateGSTAPIResponse.error as any)?.data?.message);
