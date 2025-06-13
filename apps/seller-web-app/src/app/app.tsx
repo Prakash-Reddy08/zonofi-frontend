@@ -1,11 +1,15 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import {
+  persistor,
+  store,
+  useLazyGetWorkspaceQuery,
+} from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from 'firebase/app';
@@ -54,6 +58,18 @@ try {
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
 
+  const [workspacesApi, workspacesApiResponse] = useLazyGetWorkspaceQuery();
+
+  const lowBalance = useMemo(() => {
+    return workspacesApiResponse && workspacesApiResponse?.[0]?.balance < 1000
+      ? true
+      : false;
+  }, [workspacesApiResponse]);
+
+  useEffect(() => {
+    workspacesApi();
+  }, []);
+
   useEffect(() => {
     if (!i18n.isInitialized) {
       i18n
@@ -90,7 +106,7 @@ const App: React.FC = () => {
           <PersistGate loading={null} persistor={persistor}>
             <ThemeContextProvider>
               <Router>
-                {/* <PaymentNudge /> */}
+                {lowBalance && <PaymentNudge />}
                 <Routes />
                 <TourController />
               </Router>
