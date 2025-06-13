@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { TaskItem } from '../task-item';
-import { Backdrop } from '@zonofi/zo-components/backdrop';
+import { Backdrop } from '@zonofi/zo-components/backdrop/index';
 import { TaskItemData, useAgentSettings } from '../agent-settings';
 import { AgentTasksEnum } from '@zonofi/seller-rtk-store';
 import Skeleton from '@mui/material/Skeleton';

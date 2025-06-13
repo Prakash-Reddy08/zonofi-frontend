@@ -40,50 +40,113 @@
       "@/*": ["src/*"],
       "@zonofi/shared": ["../../libs/shared/src/index.ts"],
       "@zonofi/shared/*": ["../../libs/shared/src/lib/*"],
-      "@zonofi/seller-design-system": ["../../libs/seller/design-system/src/index.ts"],
+      "@zonofi/seller-design-system": [
+        "../../libs/seller/design-system/src/index.ts"
+      ],
       "@zonofi/seller-erp-stack": ["../../libs/seller/erp-stack/src/index.ts"],
-      "@zonofi/seller-components": ["../../libs/seller/components/src/index.ts"],
+      "@zonofi/seller-components": [
+        "../../libs/seller/components/src/index.ts"
+      ],
+      "@zonofi/seller-components/*": ["../../libs/seller/components/src/lib/*"],
       "@zonofi/seller-rtk-store": ["../../libs/seller/rtk-store/src/index.ts"],
       "@zonofi/seller-rtk-store/*": ["../../libs/seller/rtk-store/src/lib/*"],
       "@zonofi/seller-utilities": ["../../libs/seller/utilities/src/index.ts"],
-      "@zonofi/seller-tour-stack": ["../../libs/seller/tour-stack/src/index.ts"],
-      "@zonofi/seller-auth-stack": ["../../libs/seller/auth-stack/src/index.ts"],
-      "@zonofi/seller-onboarding-stack": ["../../libs/seller/onboarding-stack/src/index.ts"],
+      "@zonofi/seller-tour-stack": [
+        "../../libs/seller/tour-stack/src/index.ts"
+      ],
+      "@zonofi/seller-auth-stack": [
+        "../../libs/seller/auth-stack/src/index.ts"
+      ],
+      "@zonofi/seller-onboarding-stack": [
+        "../../libs/seller/onboarding-stack/src/index.ts"
+      ],
       "@zonofi/common": ["../../libs/common/src/index.ts"],
       "@zonofi/common/*": ["../../libs/common/src/lib/*"],
       "@zonofi/zo-components": ["../../libs/zo-components/src/index.ts"],
       "@zonofi/zo-components/*": ["../../libs/zo-components/src/lib/*"],
       "@zonofi/i18n": ["../../libs/i18n/src/index.ts"],
-      "@zonofi/commerce-cart-stack": ["../../libs/commerce/cart-stack/src/index.ts"],
+      "@zonofi/commerce-cart-stack": [
+        "../../libs/commerce/cart-stack/src/index.ts"
+      ],
       "@zonofi/commerce-common": ["../../libs/commerce/common/src/index.ts"],
       "@zonofi/zono-app": ["../../libs/zono-app/src/index.ts"],
       "@zonofi/chats-common": ["../../libs/chats/common/src/index.ts"],
       "@zonofi/chats-web": ["../../libs/chats/web/src/index.ts"],
-      "@zonofi/seller-sign-up-stack": ["../../libs/seller/sign-up-stack/src/index.ts"],
-      "@zonofi/bank-details-stack": ["../../libs/seller/bank-details-stack/src/index.ts"],
-      "@zonofi/commerce-design-system": ["../../libs/commerce/design-system/src/index.ts"],
-      "@zonofi/commerce-bulk-upload-stack": ["../../libs/commerce/bulk-upload-stack/src/index.ts"],
-      "@zonofi/commerce-price-list-stack": ["../../libs/commerce/price-list-stack/src/index.ts"],
-      "@zonofi/commerce-customers-stack": ["../../libs/commerce/customers-stack/src/index.ts"],
-      "@zonofi/commerce-ledger-stack": ["../../libs/commerce/ledger-stack/src/index.ts"],
-      "@zonofi/commerce-products-stack": ["../../libs/commerce/products-stack/src/index.ts"],
-      "@zonofi/commerce-sales-settings-stack": ["../../libs/commerce/sales-settings-stack/src/index.ts"],
-      "@zonofi/commerce-reports-stack": ["../../libs/commerce/reports-stack/src/index.ts"],
-      "@zonofi/communication-chats-stack": ["../../libs/communication/chats-stack/src/index.ts"],
-      "@zonofi/communication-zoey-stack": ["../../libs/communication/zoey-stack/src/index.ts"],
-      "@zonofi/comms-channels-stack": ["../../libs/communication/channels-stack/src/index.ts"],
-      "@zonofi/comms-threads-stack": ["../../libs/communication/threads-stack/src/index.ts"],
-      "@zonofi/comms-threads-stack/*": ["../../libs/communication/threads-stack/src/lib/*"],
-      "@zonofi/comms-helpers": ["../../libs/communication/helpers/src/index.ts"],
-      "@zonofi/commerce-cfa-stack": ["../../libs/commerce/cfa-stack/src/index.ts"],
-      "@zonofi/commerce-divisions-stack": ["../../libs/commerce/divisions-stack/src/index.ts"],
-      "@zonofi/commerce-dispatch-stack": ["../../libs/commerce/dispatch-stack/src/index.ts"],
-      "@zonofi/commerce-orders-stack": ["../../libs/commerce/orders-stack/src/index.ts"],
-      "@zonofi/commerce-campaign-stack": ["../../libs/commerce/campaign-stack/src/index.ts"],
-      "@zonofi/commerce-invoices-stack": ["../../libs/commerce/invoices-stack/src/index.ts"],
-      "@zonofi/commerce-payments-stack": ["../../libs/commerce/payments-stack/src/index.ts"],
-      "@zonofi/commerce-returns-stack": ["../../libs/commerce/returns-stack/src/index.ts"],
-      "@zonofi/commerce-schemes-stack": ["../../libs/commerce/schemes-stack/src/index.ts"]
+      "@zonofi/seller-sign-up-stack": [
+        "../../libs/seller/sign-up-stack/src/index.ts"
+      ],
+      "@zonofi/bank-details-stack": [
+        "../../libs/seller/bank-details-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-design-system": [
+        "../../libs/commerce/design-system/src/index.ts"
+      ],
+      "@zonofi/commerce-bulk-upload-stack": [
+        "../../libs/commerce/bulk-upload-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-price-list-stack": [
+        "../../libs/commerce/price-list-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-customers-stack": [
+        "../../libs/commerce/customers-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-ledger-stack": [
+        "../../libs/commerce/ledger-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-products-stack": [
+        "../../libs/commerce/products-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-sales-settings-stack": [
+        "../../libs/commerce/sales-settings-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-reports-stack": [
+        "../../libs/commerce/reports-stack/src/index.ts"
+      ],
+      "@zonofi/communication-chats-stack": [
+        "../../libs/communication/chats-stack/src/index.ts"
+      ],
+      "@zonofi/communication-zoey-stack": [
+        "../../libs/communication/zoey-stack/src/index.ts"
+      ],
+      "@zonofi/comms-channels-stack": [
+        "../../libs/communication/channels-stack/src/index.ts"
+      ],
+      "@zonofi/comms-threads-stack": [
+        "../../libs/communication/threads-stack/src/index.ts"
+      ],
+      "@zonofi/comms-threads-stack/*": [
+        "../../libs/communication/threads-stack/src/lib/*"
+      ],
+      "@zonofi/comms-helpers": [
+        "../../libs/communication/helpers/src/index.ts"
+      ],
+      "@zonofi/commerce-cfa-stack": [
+        "../../libs/commerce/cfa-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-divisions-stack": [
+        "../../libs/commerce/divisions-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-dispatch-stack": [
+        "../../libs/commerce/dispatch-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-orders-stack": [
+        "../../libs/commerce/orders-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-campaign-stack": [
+        "../../libs/commerce/campaign-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-invoices-stack": [
+        "../../libs/commerce/invoices-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-payments-stack": [
+        "../../libs/commerce/payments-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-returns-stack": [
+        "../../libs/commerce/returns-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-schemes-stack": [
+        "../../libs/commerce/schemes-stack/src/index.ts"
+      ]
     }
   },
   "include": ["src/**/*", "src/types/**/*"],
