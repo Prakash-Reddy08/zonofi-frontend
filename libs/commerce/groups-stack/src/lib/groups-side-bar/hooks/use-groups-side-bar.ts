@@ -12,12 +12,15 @@ import {
   useUpdateGroupMutation,
   useDeleteGroupMutation,
 } from '@zonofi/seller-rtk-store';
-interface GroupSidebarProps {}
+interface GroupSidebarProps {
+  createGroupResponse: any;
+}
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
+  const { createGroupResponse } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -31,9 +34,8 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
   const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
     useState(false);
-    const [collapseOpenState, setCollapseOpenState] =
-    React.useState<StringBooleanObject>({}); 
-  
+  const [collapseOpenState, setCollapseOpenState] =
+    React.useState<StringBooleanObject>({});
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -68,7 +70,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         name: payload?.name,
         parentId: payload?.parentId,
         workspaceId,
-        type: payload?.type
+        type: payload?.type,
       },
     });
   };
@@ -124,10 +126,10 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
 
   useEffect(() => {
     if (
-      (createFolderRes?.isSuccess && createFolderRes?.data) ||
-      (moveFolderRes?.data && moveFolderRes?.isSuccess) ||
-      (renameFolderRes?.isSuccess && renameFolderRes?.data) ||
-      (deleteFolderRes?.isSuccess && deleteFolderRes?.data)
+      createFolderRes?.isSuccess ||
+      moveFolderRes?.isSuccess ||
+      renameFolderRes?.isSuccess ||
+      deleteFolderRes?.isSuccess
     ) {
       fetchAllGroups();
     }
@@ -135,13 +137,19 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
 
   useEffect(() => {
     if (
-      (moveGroupRes?.isSuccess && moveGroupRes?.data) ||
-      (renameGroupRes?.isSuccess && renameGroupRes?.data) ||
-      (deleteGroupRes?.isSuccess && deleteGroupRes?.data)
+      moveGroupRes?.isSuccess ||
+      renameGroupRes?.isSuccess ||
+      deleteGroupRes?.isSuccess
     ) {
       fetchAllGroups();
     }
   }, [moveGroupRes, renameGroupRes, deleteGroupRes]);
+
+  useEffect(() => {
+    if (createGroupResponse?.isSuccess) {
+      fetchAllGroups();
+    }
+  }, [createGroupResponse]);
 
   const foldersData = {
     data: allGroupsResponse?.data?.folders ?? [],
@@ -158,14 +166,13 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     onRenameGroup,
     onMoveGroup,
     onDeleteGroup,
-    searchText, 
+    searchText,
     setSearchText,
     createFolderModalOpen,
     setCreateFolderModalOpen,
     createSubFolderModalOpen,
     setCreateSubFolderModalOpen,
-    collapseOpenState, 
-    setCollapseOpenState
-   
+    collapseOpenState,
+    setCollapseOpenState,
   };
 };

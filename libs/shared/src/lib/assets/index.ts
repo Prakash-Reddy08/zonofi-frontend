@@ -59,6 +59,7 @@ import Details from './svgs/Details.svg';
 import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
 import GroupTabIcon from './svgs/groupsTabIcon.svg';
+import { ReactComponent as GroupTabIconComponent } from './svgs/groups-tab-icon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
 import { ReactComponent as CustomersTabIconComponent } from './svgs/customersTabIcon.svg';
 import FacebookGreyIcon from './svgs/facebook-grey.svg';
@@ -584,6 +585,7 @@ import FolderIcon from './svgs/folder-icon.svg';
 import NoRoutes from './pngs/no-routes.png';
 import FolderMinimise from './svgs/folder-minimize.svg';
 import FolderMaximize from './svgs/folder-maximize.svg';
+import NoCustomers from './pngs/no-customers.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -680,6 +682,7 @@ export const SHARED_PNGS = {
   BusinessContact,
   PersonalContact,
   NoRoutes,
+  NoCustomers,
 };
 
 export const SHARED_SVGS = {
@@ -900,6 +903,7 @@ export const SHARED_SVGS = {
   CommsSearchIcon,
   IssuesTabIcon,
   GroupTabIcon,
+  GroupTabIconComponent,
   CustomersTabIcon,
   PoweredByZonoLogo,
   PoweredByZonoNavLogo,

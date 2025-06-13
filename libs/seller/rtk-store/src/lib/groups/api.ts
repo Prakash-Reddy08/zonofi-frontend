@@ -40,10 +40,12 @@ export const groupsApi = Api.injectEndpoints({
 
     createGroup: builder.mutation<CreateGroupsResponse, CreateGroupsRequest>({
       query(arg) {
+        const { body, ...otherParams } = arg;
         return {
           url: `/hub/orgs/api/customer-group`,
           method: 'POST',
-          params: arg,
+          params: otherParams,
+          body: body,
         };
       },
     }),
@@ -86,10 +88,12 @@ export const groupsApi = Api.injectEndpoints({
       CreateFolderRequest
     >({
       query(arg) {
+        const { body, ...otherParams } = arg;
         return {
           url: `/hub/orgs/api/folders`,
           method: 'POST',
-          params: arg,
+          params: otherParams,
+          body,
         };
       },
     }),
@@ -101,7 +105,7 @@ export const groupsApi = Api.injectEndpoints({
       query(arg) {
         const { body, sellerWorkspaceId, folderId } = arg;
         return {
-          url: `/hub/orgs/api/folders/${folderId}`,
+          url: `/hub/orgs/api/folders/${folderId}/rename`,
           method: 'PUT',
           params: { sellerWorkspaceId },
           body,
@@ -142,7 +146,7 @@ export const groupsApi = Api.injectEndpoints({
       query(arg) {
         const { groupId, ...params } = arg;
         return {
-          url: `/hub/orgs/api/customer-group/${groupId}`,
+          url: `/hub/orgs/api/customer-group/${groupId}/members`,
           method: 'GET',
           params: params,
         };

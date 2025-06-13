@@ -4,6 +4,7 @@ import { CustomerGroupType } from '@zonofi/seller-rtk-store';
 import { FormControl, Input, InputAdornment } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { GroupsSidebarPanel } from './groups-side-bar-panel';
+import './groups-side-bar.scss';
 
 interface GroupsSideBarProps {
   createGroupDrawerState: {
@@ -18,7 +19,18 @@ interface GroupsSideBarProps {
   >;
   setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
   selectedGroupId: string;
-  setSelectedCustomerGroupType: React.Dispatch<React.SetStateAction<CustomerGroupType>>
+  setSelectedCustomerGroupType: React.Dispatch<
+    React.SetStateAction<CustomerGroupType>
+  >;
+  selectedCustomerGroupType: CustomerGroupType;
+  createGroupResponse: any;
+  setSelectedMember: React.Dispatch<
+    React.SetStateAction<{
+      id: string;
+      emojiId: string;
+      name: string;
+    }>
+  >;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -26,7 +38,10 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   createGroupDrawerState,
   setSelectedGroupId,
   selectedGroupId,
-  setSelectedCustomerGroupType
+  setSelectedCustomerGroupType,
+  selectedCustomerGroupType,
+  createGroupResponse,
+  setSelectedMember,
 }) => {
   const {
     foldersData,
@@ -39,7 +54,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onDeleteGroup,
     searchText,
     setSearchText,
-  } = useGroupsSideBar({});
+  } = useGroupsSideBar({ createGroupResponse });
 
   const options = {
     foldersData,
@@ -51,10 +66,14 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onMoveGroup,
     onDeleteGroup,
     setCreateGroupDrawerState,
-    setSelectedCustomerGroupType
+    setSelectedCustomerGroupType,
+    selectedCustomerGroupType,
+    searchText,
+    setSelectedGroupId,
+    setSelectedMember,
   };
   return (
-    <div className="group">
+    <div className="groups-side-bar">
       <FormControl
         style={{
           borderBottom: '1px solid #BFC0C2',
@@ -66,7 +85,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             display: 'flex',
             justifyContent: 'center',
             flex: 1,
-            margin: '10px 5px 10px 5px',
+            margin: '10px 16px',
             width: 'auto',
             border: '1px solid #D9D9D9',
             borderRadius: 6,
@@ -78,13 +97,16 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             setSearchText(e.target.value);
           }}
           sx={{ color: '#rgb(36, 43, 53)' }}
-          placeholder="Search channel or folder"
+          placeholder="Search"
           startAdornment={
             <InputAdornment
               position="end"
               style={{ marginRight: 10, cursor: 'pointer' }}
             >
-              <img src={SHARED_SVGS.SearchIconNew} />
+              <img
+                src={SHARED_SVGS.SearchIconNew}
+                style={{ width: 22, height: 22 }}
+              />
             </InputAdornment>
           }
           endAdornment={
@@ -93,13 +115,15 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
                 setSearchText('');
               }}
               position="end"
-              style={{ marginLeft: 10, cursor: 'pointer' }}
+              style={{ marginRight: 10, cursor: 'pointer' }}
             >
               <CustomSvg
                 svg={SHARED_SVGS.CrossIconComponent}
                 colors={{
                   fill: '#DD360C',
                 }}
+                height={14}
+                width={14}
               />
             </InputAdornment>
           }

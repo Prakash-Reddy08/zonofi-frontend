@@ -1,6 +1,6 @@
 .groups-module-screen {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   margin: 8px;
   background-color: #fff;
   border: 1px solid #d9d9d9;
@@ -9,5 +9,6 @@
   height: -webkit-fill-available;
   .groups-module-content {
     display: flex;
+    height: 100%;
   }
 }

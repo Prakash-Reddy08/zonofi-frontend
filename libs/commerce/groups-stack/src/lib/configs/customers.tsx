@@ -17,5 +17,6 @@ export const customersConfig: Record<any, ColumnConfig> = {
   actions: {
     name: 'Actions',
     isComponent: true,
+    alignment: 'flex-end',
   },
 };

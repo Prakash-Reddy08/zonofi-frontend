@@ -20,9 +20,17 @@ import {
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import { CustomerGroupType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import { Emoji } from 'emoji-picker-react';
+import './groups-customer-list.scss';
+import _ from 'lodash';
 
 interface GroupsCustomerListProps {
   selectedGroupId: string;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
   selectedCustomerGroupType: CustomerGroupType;
   setCreateGroupDrawerState: React.Dispatch<
     React.SetStateAction<{
@@ -30,12 +38,19 @@ interface GroupsCustomerListProps {
       type: CustomerGroupType;
     }>
   >;
+  setSearchSelectCustomerDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  addGroupMemberResponse: any;
+  deleteGroupMemberResponse: any;
 }
 
 export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   selectedGroupId,
   selectedCustomerGroupType,
   setCreateGroupDrawerState,
+  setSearchSelectCustomerDrawer,
+  selectedMember,
+  addGroupMemberResponse,
+  deleteGroupMemberResponse,
 }) => {
   const {
     onAddGroupMembers,
@@ -54,7 +69,11 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
     pageNo,
     pageSize,
     isSearchEntered,
-  } = useGroupCustomerList({ selectedGroupId });
+  } = useGroupCustomerList({
+    selectedMember,
+    addGroupMemberResponse,
+    deleteGroupMemberResponse,
+  });
 
   const getGroupsCustomerData = () => {
     return groupMembersData?.data?.map((item, index) => {
@@ -135,10 +154,10 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         actions: (
           <img
             src={SHARED_SVGS.DeleteIconRed}
-            style={{ cursor: 'pointer' }}
+            style={{ cursor: 'pointer', width: 24, height: 24 }}
             onClick={() => {
               onDeleteGroupMembers({
-                groupId: selectedGroupId,
+                groupId: selectedMember.id,
                 customerIds: [item?.id],
               });
             }}
@@ -155,82 +174,95 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         width: '100%',
       }}
     >
-      <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
-        <CustomHeader
-          left={['heading']}
-          right={['search', 'filter', 'break', 'other', 'pagination']}
-          pagination={{
-            startRecord: startRecord,
-            endRecord: endRecord,
-            totalRecords: totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(totalCount / pageSize),
-            pageSize: pageSize,
-            setPageSize: onSelectPage,
-          }}
+      <div
+        style={{
+          height: 52,
+          width: '100%',
+          borderBottom: '1px solid #d9d9d9',
+          padding: '8px 16px',
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+        }}
+      >
+        <GetString text="Assigned Customers to" />
 
-          heading={{
-            text: `Customers`,
-          }}
-          filter={{
-            listInputItemOptions: [],
-          }}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            onCancelSearch: onClearSearch,
-            searchData: [],
-            showSearchCard: false,
-            isLoading: false,
-            showEnterIcon: true,
-            placeholderText: 'Search by Customer Name, Phone',
-          }}
-          extraJSXElements={[
-            <div
-            className="create-customer-button"
-            onClick={() => {
-        
-              
-            }}
-          >
-            <Button
-              variant="outlined"
-              startIcon={
-                <SHARED_SVGS.AddCircleUnfilled
-                  color="#33a7e8"
-                  width={20}
-                  height={20}
-                />
-              }
-              endIcon={
-                null
-              }
-    
-              sx={{
-                color: '#33A7E8',
-                textTransform: 'none',
-                backgroundColor: 'transparent',
-                borderColor: 'transparent',
-                '&:hover': {
-                  backgroundColor: '#e0f2fe',
-                  borderColor: '#33A7E8',
-                },
-                fontSize: {
-                  xs: 14,
-                  sm: 14,
-                  md: 14,
-                  lg: 14,
-                  xl: 16,
-                },
-              }}
-            >
-              <span className="primary-font-semibold">Assign</span>
-            </Button>
-          </div>
-          ]}
-          SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
-        />
+        <div className="MuiListItemIcon__emoji">
+          <Emoji unified={selectedMember?.emojiId || 'U+1F310'} size={16} />
+        </div>
+        <GetString text={selectedMember?.name} />
       </div>
+      {groupMembersData?.isSucess ? (
+        <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'break', 'other', 'pagination']}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            heading={{
+              text: `Customers`,
+            }}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText: 'Search by Customer Name, Phone',
+            }}
+            extraJSXElements={[
+              <div className="create-customer-button" onClick={() => {}}>
+                <Button
+                  variant="outlined"
+                  startIcon={
+                    <SHARED_SVGS.AddCircleUnfilled
+                      color="#33a7e8"
+                      width={20}
+                      height={20}
+                    />
+                  }
+                  endIcon={null}
+                  onClick={() => {
+                    setSearchSelectCustomerDrawer(true);
+                  }}
+                  sx={{
+                    color: '#33A7E8',
+                    textTransform: 'none',
+                    backgroundColor: 'transparent',
+                    borderColor: 'transparent',
+                    '&:hover': {
+                      backgroundColor: '#e0f2fe',
+                      borderColor: '#33A7E8',
+                    },
+                    fontSize: {
+                      xs: 14,
+                      sm: 14,
+                      md: 14,
+                      lg: 14,
+                      xl: 16,
+                    },
+                  }}
+                >
+                  <span className="primary-font-semibold">Assign</span>
+                </Button>
+              </div>,
+            ]}
+            SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
+          />
+        </div>
+      ) : null}
+
       <AppliedSiftFilterView />
       {groupMembersData?.isLoading ? (
         <TableSkeleton columnCount={4} />
@@ -250,9 +282,17 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       ) : groupMembersData?.data?.length === 0 && groupMembersData?.isSucess ? (
         selectedCustomerGroupType === 'ROUTE' ? (
           <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoRoutes}
-            heading={'Routes'}
-            text={'Use routes to organize and optimize your beat plan.'}
+            imageUrl={
+              _.isUndefined(selectedMember)
+                ? SHARED_PNGS.NoRoutes
+                : SHARED_PNGS.NoCustomers
+            }
+            heading={_.isUndefined(selectedMember) ? 'Routes' : 'Customers'}
+            text={
+              _.isUndefined(selectedMember)
+                ? 'No Assigned customers to this route'
+                : 'Use routes to organize and optimize your beat plan.'
+            }
             textContainerStyles={{
               width: '380px',
             }}
@@ -270,7 +310,11 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                     />
                   }
                   onClick={() => {
-                    setCreateGroupDrawerState({ open: true, type: 'ROUTE' });
+                    if (_.isUndefined(selectedMember)) {
+                      setCreateGroupDrawerState({ open: true, type: 'ROUTE' });
+                    } else {
+                      setSearchSelectCustomerDrawer(true);
+                    }
                   }}
                   sx={{
                     color: '#fff',
@@ -292,7 +336,9 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                   }}
                 >
                   <GetString
-                    text="Create Route"
+                    text={
+                      _.isUndefined(selectedMember) ? 'Create Route' : 'Assign'
+                    }
                     fontSize="14px"
                     fontStyle="semibold"
                     fontColor="#fff"

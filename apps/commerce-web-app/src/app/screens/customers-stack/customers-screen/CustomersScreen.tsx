@@ -810,7 +810,7 @@ const Customers: React.FC = () => {
 
   const tabs = [
     { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIcon },
+    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIconComponent },
     { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
   ];
 

@@ -4,6 +4,8 @@ import {
   GroupsHeader,
   GroupsCustomerList,
   GroupsSideBar,
+  CreateGroupDrawer,
+  SearchSelectCustomersDrawer,
 } from '@zonofi/commerce-groups-stack';
 import './groups-screen.scss';
 
@@ -18,6 +20,29 @@ export const GroupsScreen: React.FC = () => {
     setSelectedGroupId,
     selectedCustomerGroupType,
     setSelectedCustomerGroupType,
+    onCreateGroup,
+    createGroupResponse,
+    folders,
+    onCreateFolder,
+    selectedMember,
+    setSelectedMember,
+    searchSelectCustomerDrawer,
+    setSearchSelectCustomerDrawer,
+    customersListResponse,
+    selectedIds,
+    setSelectedIds,
+    columns,
+    setSearchAddPageSize,
+    setSearchAddPageNo,
+    searchAddPageNo,
+    searchAddPageSize,
+    searchAddCustomers,
+    onSearchSelectEnter,
+    handleSearchSelectCancelSearch,
+    onDeleteGroupMember,
+    onAddGroupMember,
+    addGroupMemberResponse,
+    deleteGroupMemberResponse,
   } = useGroups();
 
   return (
@@ -34,13 +59,49 @@ export const GroupsScreen: React.FC = () => {
           selectedGroupId={selectedGroupId}
           setSelectedGroupId={setSelectedGroupId}
           setSelectedCustomerGroupType={setSelectedCustomerGroupType}
+          selectedCustomerGroupType={selectedCustomerGroupType}
+          createGroupResponse={createGroupResponse}
+          setSelectedMember={setSelectedMember}
         />
         <GroupsCustomerList
           selectedGroupId={selectedGroupId}
+          selectedMember={selectedMember}
           setCreateGroupDrawerState={setCreateGroupDrawerState}
           selectedCustomerGroupType={selectedCustomerGroupType}
+          setSearchSelectCustomerDrawer={setSearchSelectCustomerDrawer}
+          addGroupMemberResponse={addGroupMemberResponse}
+          deleteGroupMemberResponse={deleteGroupMemberResponse}
         />
       </div>
+      <CreateGroupDrawer
+        selectedCustomerGroupType={selectedCustomerGroupType}
+        createGroupDrawerState={createGroupDrawerState}
+        setCreateGroupDrawerState={setCreateGroupDrawerState}
+        onCreateGroup={onCreateGroup}
+        selectedGroupId={selectedGroupId}
+        setSelectedGroupId={setSelectedGroupId}
+        folders={folders}
+        onCreateFolder={onCreateFolder}
+      />
+
+      <SearchSelectCustomersDrawer
+        drawerOpen={searchSelectCustomerDrawer}
+        onClose={() => setSearchSelectCustomerDrawer(false)}
+        columns={columns}
+        customersListResponse={customersListResponse}
+        setPageNo={setSearchAddPageNo}
+        pageNo={searchAddPageNo}
+        pageSize={searchAddPageSize}
+        setPageSize={setSearchAddPageSize}
+        setSelectedIds={setSelectedIds}
+        onAddGroupMember={onAddGroupMember}
+        customersIds={selectedIds}
+        searchAddCustomers={searchAddCustomers}
+        isMappingLoading={false}
+        onSearchSelectEnter={onSearchSelectEnter}
+        handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
+        isSearchAddCustomersLoading={false}
+      />
     </div>
   );
 };

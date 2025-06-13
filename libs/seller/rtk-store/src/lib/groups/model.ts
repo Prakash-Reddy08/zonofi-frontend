@@ -7,6 +7,7 @@ interface CustomerGroup {
   workspaceId: string;
   customerGroupType: CustomerGroupType;
   parentId: string;
+  emojiId: string;
   customerCount: number;
 }
 
@@ -68,10 +69,9 @@ export interface CreateGroupsRequest {
   sellerWorkspaceId: string;
   body: {
     name: string;
-    description: string;
-    parentId: null;
+    parentId: string;
+    emojiId: string;
     customerGroupType: CustomerGroupType;
-    customerIds: string[];
   };
 }
 

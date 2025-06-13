@@ -27,7 +27,7 @@ import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 interface SegmentsHookProps {}
 
 export const useSegments = () => {
-  const [selectedTab, setSelectedTab] = useState(1);
+  const [selectedTab, setSelectedTab] = useState(2);
   const {
     userViewPreference,
     updatePreferences,
@@ -37,7 +37,7 @@ export const useSegments = () => {
 
   const tabs = [
     { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIcon },
+    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIconComponent },
     { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
   ];
   const loggedInUser = useGetLoggedInUserType();

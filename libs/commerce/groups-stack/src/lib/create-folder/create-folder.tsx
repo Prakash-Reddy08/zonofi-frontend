@@ -35,7 +35,7 @@ export const CreateFolder: React.FC<CreateFolderProps> = ({
         inputFieldProps={{
           placeholder: 'Enter Folder Name',
           onChange: (e) => setFolderName(e.target.value),
-          className: 'create-folder-input',
+          className: 'create-folder-input Segoe-UI-VF',
           width: '183px',
           height: '36px',
         }}

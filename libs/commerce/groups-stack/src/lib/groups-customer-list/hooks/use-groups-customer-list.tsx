@@ -14,11 +14,18 @@ import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import { customersConfig } from '../../configs/customers';
 
 interface CreateGroupDrawerProps {
-  selectedGroupId: string;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
+  addGroupMemberResponse: any;
+  deleteGroupMemberResponse: any;
 }
 
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
-  const { selectedGroupId } = props;
+  const { selectedMember, addGroupMemberResponse, deleteGroupMemberResponse } =
+    props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
   const [addGroupMembers, addGroupMembersRes] = useAddGroupMemberMutation();
   const [deleteGroupMembers, deleteGroupMembersRes] =
@@ -37,7 +44,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
 
   const fetchGroupMembers = (searchKey?: string) => {
     getGroupMembers({
-      groupId: selectedGroupId,
+      groupId: selectedMember?.id,
       sellerWorkspaceId: workspaceId,
       pageNo,
       pageSize,
@@ -78,27 +85,36 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
 
   useEffect(() => {
     if (groupMembersRes?.isSuccess && groupMembersRes?.data) {
-      setTotalCount(groupMembersRes?.data?.totalCount);
-      setStartRecord(groupMembersRes?.data?.startRecord);
-      setEndRecord(groupMembersRes?.data?.endRecord);
+      setTotalCount(groupMembersRes?.data?.totalCount ?? 1);
+      setStartRecord(groupMembersRes?.data?.startRecord ?? 1);
+      setEndRecord(groupMembersRes?.data?.endRecord ?? 20);
     }
   }, [groupMembersRes]);
 
   useEffect(() => {
     fetchGroupMembers();
-  }, [pageNo, pageSize, appliedSiftFilters]);
+  }, [pageNo, pageSize, appliedSiftFilters, selectedMember]);
 
   useEffect(() => {
-    if (addGroupMembersRes?.data && addGroupMembersRes?.isLoading) {
+    if (
+      addGroupMemberResponse?.isSuccess ||
+      deleteGroupMemberResponse?.isSucces
+    ) {
       fetchGroupMembers();
     }
-  }, [addGroupMembersRes]);
+  }, [addGroupMemberResponse, deleteGroupMemberResponse]);
+
+  // useEffect(() => {
+  //   if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
+  //     fetchGroupMembers();
+  //   }
+  // }, [deleteGroupMembersRes]);
 
   useEffect(() => {
     if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
       fetchGroupMembers();
     }
-  }, [deleteGroupMembersRes]);
+  }, []);
 
   const groupMembersData = {
     data: groupMembersRes?.data?.customerGroupMembers ?? [],
