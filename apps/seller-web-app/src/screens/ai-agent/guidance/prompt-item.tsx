@@ -1,32 +1,125 @@
 import { GuidancePrompt } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoButton, ZoInputTextArea } from '@zonofi/zo-components';
+import React, { useState } from 'react';
 
-interface PromptItemProps extends GuidancePrompt {}
+interface PromptItemProps extends GuidancePrompt {
+  updatePrompt: (key: keyof GuidancePrompt, value: string | boolean) => void;
+}
 
 export const PromptItem: React.FC<PromptItemProps> = ({
   name,
   enabled,
   prompt,
+  updatePrompt,
 }) => {
+  const [isEdit, setIsEdit] = useState(false);
+  const [description, setDescription] = useState(prompt);
+
   return (
-    <div className="guidance-prompt">
-      <div className="guidance-prompt-content">
-        <div className="guidance-prompt-title">
-          <div className="primary-font-semibold seller-font-size-medium">
-            {name}
+    <div className="guidance-item-section guidance-prompt">
+      <div className="guidance-prompt-item">
+        <div className="guidance-prompt-content">
+          <div className="guidance-prompt-header">
+            <div className="guidance-prompt-title">
+              <div className="primary-font-semibold seller-font-size-medium">
+                {name}
+              </div>
+              {!isEdit && (
+                <div
+                  className={`guidance-prompt-status ${
+                    enabled ? 'enabled' : 'diabled'
+                  } primary-font-regular seller-font-size-regular`}
+                >
+                  {enabled ? 'Enabled' : 'Not Enabled'}
+                </div>
+              )}
+            </div>
+            {isEdit && (
+              <ZoButton
+                onClick={() => {
+                  updatePrompt('enabled', !enabled);
+                  setIsEdit(false);
+                }}
+                label={enabled ? 'Disable' : 'Enable'}
+                size="extraSmall"
+                className={`guidance-prompt-actions-item-button ${
+                  enabled ? 'disable' : 'enable'
+                } primary-font-semibold seller-font-size-regular`}
+              />
+            )}
           </div>
-          <div
-            className={`guidance-prompt-status ${
-              enabled ? 'enabled' : 'diabled'
-            } primary-font-regular seller-font-size-regular`}
-          >
-            {enabled ? 'Enabled' : 'Not Enabled'}
+          {isEdit ? (
+            <ZoInputTextArea
+              value={description}
+              placeholder={`Write your guidance here focusing on the topic for each piece, you can test your guidance without saving or enabling it`}
+              maxRows={4}
+              onChange={(e) => setDescription(e.target.value)}
+              inputFieldProps={{
+                value: description,
+                maxLength: 250,
+              }}
+              inputTextAreaStyle={{
+                height: 'auto',
+                minHeight: '60px',
+                overflow: 'scroll',
+              }}
+            />
+          ) : (
+            <div className="primary-font-regular seller-font-size-medium">
+              {description}
+            </div>
+          )}
+        </div>
+        {!isEdit && (
+          <div className="guidance-prompt-actions">
+            <div className="guidance-prompt-actions-item edit">
+              <SHARED_SVGS.EditIcon
+                height={22}
+                width={22}
+                onClick={() => setIsEdit(true)}
+              />
+            </div>
+            <div className="guidance-prompt-actions-item delete">
+              <SHARED_SVGS.DeleteIcon height={22} width={22} />
+            </div>
           </div>
-        </div>
-        <div className="primary-font-regular seller-font-size-medium">
-          {prompt}
-        </div>
+        )}
       </div>
+      {isEdit && (
+        <div className="guidance-prompt-footer">
+          {/* <ZoButton
+          onClick={() => {}}
+          label={'Audience'}
+          startIcon={<img src={SHARED_SVGS.Plus} alt="" />}
+          className="guidance-prompt-audiance primary-font-semibold seller-font-size-regular"
+          size="small"
+        /> */}
+          <div />
+          <div className="guidance-prompt-actions">
+            <ZoButton
+              onClick={() => {
+                updatePrompt('prompt', description);
+                setIsEdit(false);
+              }}
+              label={'Save'}
+              className="primary-font-semibold seller-font-size-regular"
+              size="small"
+              variant="primary"
+            />
+            <ZoButton
+              onClick={() => {
+                setDescription(prompt);
+                setIsEdit(false);
+              }}
+              label={'Cancel'}
+              className="primary-font-semibold seller-font-size-regular"
+              size="small"
+              variant="secondary"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
