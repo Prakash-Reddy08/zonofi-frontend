@@ -270,6 +270,7 @@ export const useSignUpNow = ({
         }
         console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+        dispatch(authenticate());
         navigate(AGENT_SETUP_ROUTE.path);
       }
     }
