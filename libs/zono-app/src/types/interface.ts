@@ -367,7 +367,7 @@ export interface CollectPaymentModalRef {
   deleteActionModal: () => void;
   closeDeleteActionModal: () => void;
   viewImageModal: (item: CollectMediaItem) => void;
-  viewSuccessModal: () => void;
+  viewSuccessModal: (type?: string) => void;
 }
 
 export type PaymentDetailValue = string | number | undefined;

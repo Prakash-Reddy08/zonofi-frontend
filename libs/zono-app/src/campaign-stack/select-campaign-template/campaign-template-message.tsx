@@ -4,6 +4,7 @@ import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { renderTextWithLinks } from '@zonofi/chats-native';
 import { getBodyPartKeysData, useAppSelector } from '@zonofi/seller-rtk-store';
+import { isIos } from '@zonofi/common';
 
 interface CampaignTemplateMessageBodyProps {
   text: string;
@@ -36,9 +37,9 @@ export const CampaignTemplateMessageBody: React.FC<
             (data) => data.key === part
           );
 
-          // Render TextInput for custom_message label
-          if (matchingData?.label === 'custom_message') {
-            if (matchingData.value !== 'Custom Message') {
+          // Render TextInput for custom_message
+          if (matchingData?.value === 'custom_message') {
+            if (matchingData.label !== '') {
               return (
                 <TouchableOpacity
                   key={index}
@@ -47,7 +48,7 @@ export const CampaignTemplateMessageBody: React.FC<
                   activeOpacity={0.7}
                 >
                   <Text style={[styles.highlight, customStyles?.highlight]}>
-                    {`${matchingData.value}`}
+                    {`${matchingData.label}`}
                   </Text>
                 </TouchableOpacity>
               );
@@ -68,8 +69,8 @@ export const CampaignTemplateMessageBody: React.FC<
             }
           }
 
-          // Render the part if it has a label (excluding custom_message case)
-          if (matchingData?.label) {
+          // Render the part if it has a value (excluding custom_message case)
+          if (matchingData?.value) {
             return (
               <TouchableOpacity
                 key={index}
@@ -78,7 +79,7 @@ export const CampaignTemplateMessageBody: React.FC<
                 activeOpacity={0.7}
               >
                 <Text style={[styles.highlight, customStyles?.highlight]}>
-                  {`{[${matchingData.label}]}`}
+                  {`{[${matchingData.value}]}`}
                 </Text>
               </TouchableOpacity>
             );
@@ -123,6 +124,8 @@ const styles = StyleSheet.create({
   highlight: {
     ...globalStyles.ttHovesMedium12,
     color: colors['lightTheme'].lynxBlue,
+    marginLeft: isIos() ? 5 : 0,
+    marginTop: isIos() ? 5 : 0,
   },
   regular: {
     ...globalStyles.ttHovesRegular12,

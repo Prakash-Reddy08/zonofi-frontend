@@ -3,11 +3,13 @@ import {
   CustomSvg,
   DetailsItem,
   LoadingSpinner,
+  SHARED_LOTTIES,
   Tag,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
+import { Player } from '@lottiefiles/react-lottie-player';
 import { View, Image, Text } from 'react-native';
 import { Z_SVGS } from '../assets';
 import {
@@ -108,10 +110,20 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           : schemeData?.promotionType
           ? '#f08943'
           : '',
-      icon: schemeData?.promotionType ? (
-        <img src={SVGS?.Free} alt="scheme-type" />
-      ) : (
-        ''
+      icon: (
+        <div
+          style={{
+            display: 'flex',
+            height: 24,
+            width: 24,
+          }}
+        >
+          {schemeData?.promotionType === 'buy_x_get_y_free' ? (
+            <Player src={SHARED_LOTTIES.FreeBadgeLottie} loop autoplay />
+          ) : (
+            <Player src={SHARED_LOTTIES.OfferDiscountLottie} loop autoplay />
+          )}
+        </div>
       ),
     },
     {

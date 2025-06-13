@@ -181,7 +181,7 @@ export const TabSlider = forwardRef(
             },
             styles.slider,
             globalStyles.borderRd6,
-            globalStyles.shadowGrey90Effect,
+            globalStyles.shadowEffect,
           ]}
         >
           <Animated.Text

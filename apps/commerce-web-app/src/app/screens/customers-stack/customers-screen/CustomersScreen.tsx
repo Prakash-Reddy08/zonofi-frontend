@@ -577,7 +577,7 @@ const Customers: React.FC = () => {
     }
   };
 
-  const getCustomerSearchList = (eventType) => {
+  const getCustomerSearchList = async (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -588,7 +588,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
-      fetchCustomerSearchList(payloadObj);
+      await fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
@@ -599,8 +599,11 @@ const Customers: React.FC = () => {
   };
 
   const getCustomerOutstanding = () => {
-    const customerIdList =
-      response?.data?.customers?.map((customer) => customer?.id) || [];
+    const customerIdList = !isSearchShow
+      ? response?.data?.customers?.map((customer) => customer?.id) || []
+      : customerSearchEnterListRes?.data?.customers?.map(
+          (customer) => customer?.id
+        ) || [];
     if (!_.isEmpty(customerIdList)) {
       console.log(
         'calling getCustomerOutstandingAPI with customerIdList',
@@ -819,7 +822,6 @@ const Customers: React.FC = () => {
     'search',
     'columns',
     'filter',
-    'download',
     'customComponent',
     'break',
     'other',
@@ -1058,11 +1060,16 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (response.isSuccess && response?.data?.customers) {
+    if (
+      (response?.isSuccess && response?.data?.customers) ||
+      (isSearchShow &&
+        customerSearchEnterListRes?.isSuccess &&
+        customerSearchEnterListRes?.data?.customers)
+    ) {
       console.log('calling getCustomerOutstanding');
       getCustomerOutstanding();
     }
-  }, [response]);
+  }, [response, customerSearchEnterListRes, isSearchShow]);
 
   useEffect(() => {
     console.log('customerOutstandingResponse', customerOutstandingResponse);
@@ -1199,34 +1206,6 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
-            customComponents={[
-              <Tooltip title="Custom Fields">
-                <div
-                  onClick={openCustomFieldsDrawer}
-                  onMouseEnter={() => setIsSettingsHover(true)}
-                  onMouseLeave={() => setIsSettingsHover(false)}
-                  style={{
-                    padding: '2px',
-                    margin: '0px 8px',
-                    transition: 'filter 0.2s ease',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: '2px',
-                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
-                  }}
-                >
-                  <CustomSvg
-                    svg={SHARED_SVGS.SettingsIconComponent}
-                    width={28}
-                    height={28}
-                    colors={{
-                      fill: isSettingsHover ? '#32a7e8' : '#000000',
-                    }}
-                  />
-                </div>
-              </Tooltip>,
-            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
@@ -1241,6 +1220,7 @@ const Customers: React.FC = () => {
                       setIsOpenDrawer={setIsOpenDrawer}
                       setSelectedAction={setSelectedAction}
                       selectedAction={selectedAction}
+                      openCustomFieldsDrawer={openCustomFieldsDrawer}
                       goToUploadOrder={goToUploadOrder}
                       goToSyncCustomers={goToSyncCustomers}
                       goToUploadCustomersHistory={goToUploadCustomersHistory}
@@ -1249,6 +1229,9 @@ const Customers: React.FC = () => {
                       setBulkInvite={setBulkInvite}
                       setRemoveSegments={setRemoveSegments}
                       isOpenDrawer={isOpenDrawer}
+                      onClickDownloadHistory={() => {
+                        setIsOpenDownloads(true)
+                      }}
                     />,
                   ]
                 : isZonoDigital && loggedInUser !== 'distributor'

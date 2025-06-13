@@ -32,6 +32,7 @@ import {
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -388,6 +389,44 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     }
   }, [regenerateTokenAPIResponse]);
 
+  const isProduction = getConfigValue('APP_ENV') === 'PROD';
+  const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
+  const regenerateTokenAPIFn = async () => {
+    
+    try {
+      const response = await fetch(
+        `https://script.google.com/macros/s/${googleScriptId}/exec`,
+        {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+          },
+          body: JSON.stringify({
+            keyCustomer: sellerDetails?.tradeName,
+            firmName: sellerDetails?.companyName,
+            vertical: 'Brand',
+            city: sellerDetails?.city,
+            phoneNumber: sellerDetails?.phoneNumber,
+            emailAddress: sellerDetails?.emailId,
+            stage: 'S3',
+            sequence: '1',
+          }),
+        }
+      );
+
+      const text = await response.json();
+      console.log('Response from server:', text);
+    } catch (error) {
+      console.error('Error sending data:', error);
+    }
+    // console.log('regenerateToken333');
+    // handleAppRedirection();
+  };
+
   useEffect(() => {
     if (getUserPermissionsAPIResponse?.isSuccess) {
       fetchWorkspacesAPI();
@@ -395,32 +434,44 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
   }, [getUserPermissionsAPIResponse]);
 
   useEffect(() => {
-    if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
-      if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
-        window.location.href =
-          registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
-      } else {
-        finService.trackEvent('signup-complete', {
-          user_id: userData?.id,
-          email: userData?.email,
-          name: userData?.firstName + ' ' + userData?.lastName,
-          sellerWorkspaceId: workspaceId,
+    const handleResponse = async () => {
+      if (
+        registerSellerAPIResponse.isSuccess &&
+        registerSellerAPIResponse.data
+      ) {
+        // Await the token regeneration before continuing
+        if (isProduction) {
+          await regenerateTokenAPIFn();
+        }
+
+        if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
+          window.location.href =
+            registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
+        } else {
+          finService.trackEvent('signup-complete', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
+          goToStep(SignUpStepEnum.LAUNCH);
+        }
+      } else if (registerSellerAPIResponse.isError) {
+        const fullMessage = (registerSellerAPIResponse?.error as any)?.data
+          ?.message;
+        const match = fullMessage?.match(
+          /(?:Error while creating workspace:\s*)+(.*)/
+        );
+        const finalMessage = match ? match[1] : fullMessage;
+        setErrorObj({
+          isError: true,
+          errorMsg: finalMessage,
         });
-        goToStep(SignUpStepEnum.LAUNCH);
+        goToStep(SignUpStepEnum.YOUR_INDUSTRY);
       }
-    } else if (registerSellerAPIResponse.isError) {
-      const fullMessage = (registerSellerAPIResponse?.error as any)?.data
-        ?.message;
-      const match = fullMessage?.match(
-        /(?:Error while creating workspace:\s*)+(.*)/
-      );
-      const finalMessage = match ? match[1] : fullMessage;
-      setErrorObj({
-        isError: true,
-        errorMsg: finalMessage,
-      });
-      goToStep(SignUpStepEnum.YOUR_INDUSTRY);
-    }
+    };
+
+    handleResponse();
   }, [registerSellerAPIResponse]);
 
   useEffect(() => {

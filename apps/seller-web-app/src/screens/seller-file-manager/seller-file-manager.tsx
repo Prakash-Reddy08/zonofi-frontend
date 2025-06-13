@@ -23,6 +23,7 @@ export const ZoFileManager: React.FC = () => {
   const {
     files,
     folderChain,
+    folderPath,
     fileActions,
     handleFileAction,
     addTagsDrawerOpen,
@@ -51,6 +52,7 @@ export const ZoFileManager: React.FC = () => {
           onFileAction={handleFileAction}
           disableDefaultFileActions={true}
           fileActions={fileActions}
+          disableDragAndDrop={folderPath.documentType === 'drive'}
         >
           <FileNavbar />
           <div className="seller-file-manager-body-toolbar">

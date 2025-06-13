@@ -1,5 +1,5 @@
-import React, { useCallback } from 'react';
-import { Animated as RNAnimated } from 'react-native';
+import React from 'react';
+import { BackHandler, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CustomerCFAsDivisionSelectionModal,
@@ -21,7 +21,6 @@ import {
   dispatch,
   updateSellerCustomerDetails,
 } from '@zonofi/seller-rtk-store';
-import { useFocusEffect } from '@react-navigation/native';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -38,14 +37,6 @@ export const CustomerFirmDetailsScreen: React.FC<
 
   const { firmList, isUserAllowedToEditCustomer, handleSavePress } =
     useCustomerFirmDetails(inviteId);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(updateSellerCustomerDetails(null));
-      };
-    }, [])
-  );
 
   const FirstRoute = () => {
     return (
@@ -122,6 +113,22 @@ export const CustomerFirmDetailsScreen: React.FC<
     }
   };
 
+  const handleBackAction = () => {
+    dispatch(updateSellerCustomerDetails(null));
+    return false;
+  };
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      handleBackAction
+    );
+
+    return () => {
+      backHandler.remove();
+    };
+  }, []);
+  
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
@@ -152,6 +159,7 @@ export const CustomerFirmDetailsScreen: React.FC<
           showNavigator: true,
           headerTextWidth: ACTUAL_WIDTH * 0.7,
           truncateText: false,
+          onGoBack: handleBackAction,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}

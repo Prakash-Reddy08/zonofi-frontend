@@ -51,3 +51,4 @@ export * from './survey-screen/survey-screen';
 export * from './survey-details-screen/survey-details-screen';
 export * from './survey-creator-screen/survey-creator-screen';
 export * from './seller-file-manager/seller-file-manager';
+export * from './ai-agent/ai-agent';

@@ -2,9 +2,8 @@ import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
 import { isNull, isUndefined, startCase } from 'lodash';
 import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
-import { FileParams } from './interface';
+import { FileParams, GenerateLinkParams } from './interface';
 import { BannerTypeKeys } from '../types';
-import { DocumentRequest } from '@zonofi/seller-rtk-store';
 
 type TemplateComponentsType =
   | 'image'
@@ -38,7 +37,7 @@ export const useRenderComponent = (
   templateUI: TemplateComponentsProps,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
-  ) => Omit<DocumentRequest, 'workspaceId'> | undefined
+  ) => GenerateLinkParams
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     const templateValues = Object.entries(template)?.[0];
@@ -72,14 +71,7 @@ export const useRenderComponent = (
 
       switch (type) {
         case 'HEADER':
-          if (imageParameters.length > 0)
-            if (
-              imageParameters.every(({ generateLinkParams }) =>
-                isUndefined(generateLinkParams)
-              )
-            )
-              templateType = 'image';
-            else templateType = 'document';
+          if (imageParameters.length > 0) templateType = 'image';
           else if (documentParameters.length > 0) templateType = 'document';
           else templateType = 'header';
           break;

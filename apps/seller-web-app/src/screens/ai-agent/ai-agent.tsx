@@ -1,0 +1,32 @@
+import { NewSwitchTabs } from '@zonofi/shared';
+import { Backdrop } from '@zonofi/zo-components/backdrop';
+import React, { useState } from 'react';
+import './ai-agent.scss';
+import { MessageBots } from '../MessageBots/message-bots';
+import { AgentSettings } from '../agent-settings/agent-settings';
+
+const Tabs = [
+  { tabName: 'Workflows', Component: <MessageBots /> },
+  { tabName: 'Tasks', disabled: true, Component: null },
+  { tabName: 'Knowledge', disabled: true, Component: null },
+  { tabName: 'Guidance', disabled: true, Component: null },
+  { tabName: 'Audience', disabled: true, Component: null },
+  { tabName: 'Settings', Component: <AgentSettings /> },
+];
+
+export const AiAgentScreen: React.FC = () => {
+  const [selectedTab, setSelectedTab] = useState(0);
+
+  return (
+    <Backdrop className="ai-agent">
+      <div className="agent-tab-bar">
+        <NewSwitchTabs
+          tabs={Tabs}
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+        />
+      </div>
+      {Tabs[selectedTab].Component}
+    </Backdrop>
+  );
+};

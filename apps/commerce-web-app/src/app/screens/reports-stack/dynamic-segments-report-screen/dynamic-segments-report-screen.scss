@@ -16,10 +16,20 @@
     padding: 15px 0px;
     justify-content: space-between;
 
-    &-text {
-      font-size: 16px;
-      color: #454545;
-      line-height: 22px;
+    &-left {
+      @include flexGap(column, 4px);
+
+      &-heading {
+        font-size: 20px;
+        color: #262626;
+        line-height: 22px;
+      }
+
+      &-subheading {
+        font-size: 12px;
+        color: #8c8c8c;
+        line-height: 22px;
+      }
     }
   }
 
