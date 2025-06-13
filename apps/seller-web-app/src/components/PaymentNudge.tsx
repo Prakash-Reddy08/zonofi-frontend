@@ -2,7 +2,8 @@ import { Button } from '@mui/material';
 import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TopUpModalDetails } from '@zonofi/seller-components';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { getWorkspaces, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const PaymentNudge: React.FC = () => {
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState<boolean>(false);
@@ -11,7 +12,13 @@ export const PaymentNudge: React.FC = () => {
     null
   );
 
-  return (
+  const workspaces = useAppSelector(getWorkspaces);
+
+  const lowBalance = useMemo(() => {
+    return workspaces && workspaces?.[0]?.balance < 1000 ? true : false;
+  }, [workspaces]);
+
+  return lowBalance ? (
     <>
       <div className="payment-nudge">
         <div className="payment-nudge-container">
@@ -44,5 +51,5 @@ export const PaymentNudge: React.FC = () => {
         setSelectedOrderAmount={setSelectedOrderAmount}
       />
     </>
-  );
+  ) : null;
 };

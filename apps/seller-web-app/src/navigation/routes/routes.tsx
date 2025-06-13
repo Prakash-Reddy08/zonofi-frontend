@@ -23,6 +23,7 @@ import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
 import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
+import { PaymentNudge } from '../../components/PaymentNudge';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -111,6 +112,7 @@ function Routes() {
 
   return (
     <PubNubProvider client={pubnub}>
+      <PaymentNudge />
       <Navigator />
     </PubNubProvider>
   );
