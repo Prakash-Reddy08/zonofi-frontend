@@ -48,23 +48,44 @@ export const Guidance: React.FC = () => {
   ) => {
     const currentGuidance = guidance.find(({ id }) => id === key);
     if (currentGuidance) {
-      let currentPrompt = { ...currentGuidance.prompts[promptId] };
-      const typedValue =
-        promptKey === 'audience'
-          ? (value as GuidanceAudience)
-          : promptKey === 'enabled'
-          ? Boolean(value)
-          : String(value);
-      currentPrompt = { ...currentPrompt, [promptKey]: typedValue };
-      const updatedPrompts = currentGuidance.prompts.map((prompt, idx) =>
-        idx === promptId ? currentPrompt : prompt
-      );
-      updateGuidance(key, updatedPrompts);
+      let currentPrompt = currentGuidance.prompts[promptId];
+      if (currentPrompt) {
+        const typedValue =
+          promptKey === 'audience'
+            ? (value as GuidanceAudience)
+            : promptKey === 'enabled'
+            ? Boolean(value)
+            : String(value);
+        currentPrompt = { ...currentPrompt, [promptKey]: typedValue };
+        const updatedPrompts = currentGuidance.prompts.map((prompt, idx) =>
+          idx === promptId ? currentPrompt : prompt
+        );
+        updateGuidance(key, updatedPrompts);
+      }
     }
   };
 
   const updateGuidance = (key: AgentGuidanceEnum, data: GuidancePrompt[]) => {
     updateAgentSettings({ guidance: { [key]: data } });
+  };
+
+  const addNewPrompt = (key: AgentGuidanceEnum, prompt: GuidancePrompt) => {
+    const currentGuidance = guidance.find(({ id }) => id === key);
+    if (currentGuidance) {
+      const prompts = [...currentGuidance.prompts];
+      prompts.push(prompt);
+      updateGuidance(key, prompts);
+    }
+  };
+
+  const deletePrompt = (key: AgentGuidanceEnum, promptId: number) => {
+    const currentGuidance = guidance.find(({ id }) => id === key);
+    if (currentGuidance) {
+      const prompts = currentGuidance.prompts.filter(
+        (_, idx) => idx !== promptId
+      );
+      updateGuidance(key, prompts);
+    }
   };
 
   return (
@@ -76,6 +97,8 @@ export const Guidance: React.FC = () => {
             key={index}
             setExpanded={setExpanded}
             updatePrompt={updatePrompt}
+            addNewPrompt={addNewPrompt}
+            deletePrompt={deletePrompt}
           />
         ))}
       </div>

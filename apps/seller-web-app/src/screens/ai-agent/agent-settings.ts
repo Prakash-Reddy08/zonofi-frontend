@@ -131,11 +131,16 @@ export const useAgentSettings = () => {
 
   const expandedSelectedGuidance = (
     guidance: GuidanceContent[],
-    id: AgentGuidanceEnum
+    id: AgentGuidanceEnum,
+    isAddNew?: boolean
   ): GuidanceContent[] => {
     return guidance.map((item) => ({
       ...item,
-      expanded: id === item.id ? !item.expanded : item.expanded,
+      expanded: isAddNew
+        ? true
+        : id === item.id
+        ? !item.expanded
+        : item.expanded,
     }));
   };
 

@@ -5,6 +5,9 @@ import React, { useState } from 'react';
 
 interface PromptItemProps extends GuidancePrompt {
   updatePrompt: (key: keyof GuidancePrompt, value: string | boolean) => void;
+  isNew?: boolean;
+  addNewPrompt: (prompt: GuidancePrompt) => void;
+  deletePrompt: () => void;
 }
 
 export const PromptItem: React.FC<PromptItemProps> = ({
@@ -12,8 +15,11 @@ export const PromptItem: React.FC<PromptItemProps> = ({
   enabled,
   prompt,
   updatePrompt,
+  isNew,
+  addNewPrompt,
+  deletePrompt,
 }) => {
-  const [isEdit, setIsEdit] = useState(false);
+  const [isEdit, setIsEdit] = useState(isNew);
   const [description, setDescription] = useState(prompt);
 
   return (
@@ -39,7 +45,9 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               <ZoButton
                 onClick={() => {
                   updatePrompt('enabled', !enabled);
-                  setIsEdit(false);
+                  if (!isNew) {
+                    setIsEdit(false);
+                  }
                 }}
                 label={enabled ? 'Disable' : 'Enable'}
                 size="extraSmall"
@@ -63,6 +71,7 @@ export const PromptItem: React.FC<PromptItemProps> = ({
                 height: 'auto',
                 minHeight: '60px',
                 overflow: 'scroll',
+                fontSize: 12,
               }}
             />
           ) : (
@@ -81,7 +90,11 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               />
             </div>
             <div className="guidance-prompt-actions-item delete">
-              <SHARED_SVGS.DeleteIcon height={22} width={22} />
+              <SHARED_SVGS.DeleteIcon
+                height={22}
+                width={22}
+                onClick={() => deletePrompt()}
+              />
             </div>
           </div>
         )}
@@ -99,7 +112,11 @@ export const PromptItem: React.FC<PromptItemProps> = ({
           <div className="guidance-prompt-actions">
             <ZoButton
               onClick={() => {
-                updatePrompt('prompt', description);
+                if (isNew) {
+                  addNewPrompt({ name, prompt: description, enabled });
+                } else {
+                  updatePrompt('prompt', description);
+                }
                 setIsEdit(false);
               }}
               label={'Save'}
@@ -109,7 +126,11 @@ export const PromptItem: React.FC<PromptItemProps> = ({
             />
             <ZoButton
               onClick={() => {
-                setDescription(prompt);
+                if (isNew) {
+                  deletePrompt();
+                } else {
+                  setDescription(prompt);
+                }
                 setIsEdit(false);
               }}
               label={'Cancel'}
