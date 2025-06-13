@@ -345,6 +345,7 @@ export interface UpgradePlanResponse {
   hostedpage_id: string;
   decrypted_hosted_page_id: string;
   status: string;
+  message?: string;
   url: string;
   action: string;
   expiring_time: string;

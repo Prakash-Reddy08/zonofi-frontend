@@ -10,6 +10,7 @@ export const PaymentNudge: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
+
   return (
     <>
       <div className="payment-nudge">

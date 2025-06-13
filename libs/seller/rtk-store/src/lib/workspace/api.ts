@@ -22,7 +22,7 @@ export const workspaceApi = Api.injectEndpoints({
     getWorkspace: builder.query<Workspace[], void>({
       query() {
         return {
-          url: `workspaces`,
+          url: `workspaces?includeBalance=true`,
           method: 'GET',
         };
       },

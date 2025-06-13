@@ -1,0 +1,396 @@
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  EmptyView,
+} from '@zonofi/seller-design-system';
+import React from 'react';
+import {
+  AllInclusiveTable,
+  Avatar,
+  Chips,
+  ChipsListItem,
+  CustomSvg,
+  SHARED_SVGS,
+  TableSkeleton,
+  Tooltip,
+  globalStyles,
+} from '@zonofi/shared';
+import {
+  DrawerWrapperNew,
+  GetStatus,
+  GetString,
+  ZoCustomerDetails,
+} from '@zonofi/zo-components';
+import {
+  CustomerData,
+  ListInputItemOptions,
+  SiftScreenEnum,
+  StringInputItemOptions,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { CustomerSearchFooter } from './customer-search-footer';
+import './search-select-customers-drawer.scss';
+import { titleTruncate } from '@zonofi/common';
+import { Button } from '@mui/material';
+import { Emoji } from 'emoji-picker-react';
+interface SearchSelectCustomeersDrawerProps {
+  drawerOpen: boolean;
+  onClose: () => void;
+  columns: any;
+  customersListResponse: any;
+  setPageNo: React.Dispatch<React.SetStateAction<number>>;
+  pageNo: number;
+  pageSize: number;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
+  customerIds?: string[];
+  customersIds: string[];
+  searchAddCustomers: () => void;
+  isMappingLoading: boolean;
+  onSearchSelectEnter: () => void;
+  handleSearchSelectCancelSearch: () => void;
+  isSearchAddCustomersLoading: boolean;
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  onAddGroupMember: (payload: { customerIds: string[] }) => void;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
+}
+
+export const SearchSelectCustomersDrawer: React.FC<
+  SearchSelectCustomeersDrawerProps
+> = ({
+  drawerOpen,
+  onClose,
+  columns,
+  customersListResponse,
+  setPageNo,
+  pageNo,
+  pageSize,
+  setPageSize,
+  customerIds,
+  setSelectedIds,
+  customersIds,
+  searchAddCustomers,
+  isMappingLoading,
+  onSearchSelectEnter,
+  handleSearchSelectCancelSearch,
+  isSearchAddCustomersLoading,
+  onAddGroupMember,
+  selectedMember,
+}) => {
+  const getCustomerData = (customerList: CustomerData[]) => {
+    return customerList?.map((item, index) => {
+      const segmentsChips: ChipsListItem[] =
+        item?.customer_segment && item?.customer_segment.length > 0
+          ? item.customer_segment.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+
+      const routeChips: ChipsListItem[] =
+        item?.routes && item?.routes.length > 0
+          ? item.routes.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.channelName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+      const address = item?.physicalAddress
+        ? `${JSON.parse(item?.physicalAddress)?.address1 ?? ''} ${
+            JSON.parse(item?.physicalAddress)?.address2
+          } ?? ''}`
+        : '-';
+
+      return {
+        customerName: {
+          title: (
+            <div className="campaign-customer-list-avatar-name">
+              <Avatar size={32} title={item.companyName} cfa={true} />
+              <div
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <GetString text={item.companyName || 'NA'} fontColor="#000" />
+                <GetString
+                  text={`${item.name} | ${
+                    item.phone ? item.phone.slice(3) : ''
+                  }`}
+                  fontColor="#8C8C8C"
+                  fontSize="12px"
+                />
+              </div>
+            </div>
+          ),
+          image: (
+            <img
+              src={
+                customerIds?.includes(item.id)
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : item?.isActive === 0
+                  ? SHARED_SVGS.NeutralGrey
+                  : customersIds?.includes(item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
+              }
+              width={'15px'}
+              height={'15px'}
+              style={{
+                paddingLeft: '4px',
+                paddingRight: '12px',
+                cursor:
+                  customerIds?.includes(item.id) || item?.isActive === 0
+                    ? 'default'
+                    : 'pointer',
+              }}
+              onClick={() => {
+                if (!customerIds?.includes(item.id) && item?.isActive === 1) {
+                  customersIds?.some((id) => item.id === id)
+                    ? setSelectedIds(
+                        customersIds?.filter((x) => x !== item?.id)
+                      )
+                    : setSelectedIds([...customersIds, item?.id]);
+                }
+              }}
+            />
+          ),
+        },
+        customerCode: (
+          <Tooltip
+            title={item?.customerCode}
+            componentsProps={{
+              tooltip: {
+                sx: {
+                  fontSize: '12px',
+                  padding: '5px 10px',
+                },
+              },
+            }}
+          >
+            <GetString text={titleTruncate(item?.customerCode ?? '', 24)} />
+          </Tooltip>
+        ),
+        routes: <Chips tags={routeChips} />,
+        segments: <Chips tags={segmentsChips} />,
+        address:
+          address?.length > 39 ? (
+            <Tooltip
+              title={address}
+              componentsProps={{
+                tooltip: {
+                  sx: {
+                    fontSize: '12px',
+                    padding: '5px 10px',
+                  },
+                },
+              }}
+            >
+              <GetString text={titleTruncate(address ?? '', 40)} />
+            </Tooltip>
+          ) : (
+            address
+          ),
+        actions: (
+          <Button
+            variant="outlined"
+            startIcon={
+              <SHARED_SVGS.AddCircleUnfilled
+                color="#33a7e8"
+                width={20}
+                height={20}
+              />
+            }
+            onClick={() => [
+              onAddGroupMember({
+                customerIds: [item?.inviteId],
+              }),
+            ]}
+            endIcon={null}
+            sx={{
+              color: '#33A7E8',
+              textTransform: 'none',
+              backgroundColor: 'transparent',
+              borderColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#e0f2fe',
+                borderColor: '#33A7E8',
+              },
+              fontSize: {
+                xs: 14,
+                sm: 14,
+                md: 14,
+                lg: 14,
+                xl: 16,
+              },
+            }}
+          >
+            <span className="primary-font-semibold">Add</span>
+          </Button>
+        ),
+      };
+    });
+  };
+
+  const renderColseIcon = () => (
+    <div
+      className="create-campaign-drawer-header-coin-close-btn"
+      style={{ ...globalStyles.mR14 }}
+    >
+      <CustomSvg
+        svg={SHARED_SVGS.CloseCross}
+        colors={{
+          fill: '#000',
+        }}
+        height={20}
+        width={20}
+        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+      />
+    </div>
+  );
+
+  return (
+    <DrawerWrapperNew
+      width="auto"
+      open={drawerOpen}
+      onClose={onClose}
+      variant="default"
+    >
+      <div className="search-select-customer-drawer">
+        <div
+          style={{
+            height: 52,
+            width: '100%',
+            borderBottom: '1px solid #d9d9d9',
+
+            backgroundColor: '#fff',
+            padding: '8px 16px',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+          }}
+        >
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <GetString text="Assigned Customers to" />
+
+            <div className="MuiListItemIcon__emoji">
+              <Emoji unified={selectedMember?.emojiId || 'U+1F310'} size={16} />
+            </div>
+            <GetString text={selectedMember?.name} />
+          </div>
+          {renderColseIcon()}
+        </div>
+        <AppliedSmartFilterView />
+
+        <div
+          style={{
+            margin: '12px 16px',
+            height: '90%',
+            backgroundColor: '#FFF',
+          }}
+        >
+          <div
+            style={{
+              paddingLeft: 16,
+              paddingRight: 16,
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+              height: 58,
+            }}
+          >
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'pagination']}
+              heading={{
+                text: 'Customers',
+                fontSize: 14,
+              }}
+              pagination={{
+                startRecord: customersListResponse?.data?.startRecord || 0,
+                endRecord: customersListResponse?.data?.endRecord || 0,
+                totalRecords: customersListResponse?.data?.totalCount || 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  (customersListResponse?.data?.totalCount || 0) / pageSize
+                ),
+                setPageSize: setPageSize,
+                pageSize: pageSize,
+              }}
+              search={{
+                searchActiveScreen: 'campaignAddCustomers',
+                placeholderText: 'Search by Firm Name',
+                handleKeyEnter: onSearchSelectEnter,
+                showEnterIcon: true,
+                onCancelSearch: handleSearchSelectCancelSearch,
+              }}
+              SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.divisions,
+                  // ListInputItemOptions.groups,
+                  ListInputItemOptions.customerStatus,
+                  ListInputItemOptions.onboardingStatus,
+                ],
+                treeInputItemOptions: [
+                  TreeInputItemOptions.threadRoutes,
+                  TreeInputItemOptions.threadSegments,
+                ],
+                stringInputItemOptions: [
+                  StringInputItemOptions.customerCode,
+                  StringInputItemOptions.mobileNumber,
+                ],
+              }}
+            />
+          </div>
+          {isSearchAddCustomersLoading ? (
+            <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
+              <TableSkeleton columnCount={3} />
+            </div>
+          ) : customersListResponse?.data?.customers?.length === 0 ? (
+            <EmptyView header={'Customer not found'} image={''} />
+          ) : (
+            <AllInclusiveTable
+              columns={columns}
+              data={getCustomerData(
+                customersListResponse?.data?.customers ?? []
+              )}
+              wrapperClassName={'fixActionColumn custom-table'}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+            />
+          )}
+        </div>
+      </div>
+      <CustomerSearchFooter
+        selectedIds={customersIds ?? []}
+        setSelectedIds={(ids) => {
+          setSelectedIds(ids);
+        }}
+        searchAddCustomers={searchAddCustomers}
+        isMappingLoading={isMappingLoading}
+        assignedCustomerIds={customerIds ?? []}
+      />
+    </DrawerWrapperNew>
+  );
+};

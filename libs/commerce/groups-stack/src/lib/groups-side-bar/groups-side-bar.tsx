@@ -1,0 +1,135 @@
+import React from 'react';
+import { useGroupsSideBar } from './hooks/use-groups-side-bar';
+import { CustomerGroupType } from '@zonofi/seller-rtk-store';
+import { FormControl, Input, InputAdornment } from '@mui/material';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { GroupsSidebarPanel } from './groups-side-bar-panel';
+import './groups-side-bar.scss';
+
+interface GroupsSideBarProps {
+  createGroupDrawerState: {
+    open: boolean;
+    type: CustomerGroupType;
+  };
+  setCreateGroupDrawerState: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      type: CustomerGroupType;
+    }>
+  >;
+  setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
+  selectedGroupId: string;
+  setSelectedCustomerGroupType: React.Dispatch<
+    React.SetStateAction<CustomerGroupType>
+  >;
+  selectedCustomerGroupType: CustomerGroupType;
+  createGroupResponse: any;
+  setSelectedMember: React.Dispatch<
+    React.SetStateAction<{
+      id: string;
+      emojiId: string;
+      name: string;
+    }>
+  >;
+}
+
+export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
+  setCreateGroupDrawerState,
+  createGroupDrawerState,
+  setSelectedGroupId,
+  selectedGroupId,
+  setSelectedCustomerGroupType,
+  selectedCustomerGroupType,
+  createGroupResponse,
+  setSelectedMember,
+}) => {
+  const {
+    foldersData,
+    onCreateFolder,
+    onMoveFolder,
+    onDeleteFolder,
+    onRenameFolder,
+    onRenameGroup,
+    onMoveGroup,
+    onDeleteGroup,
+    searchText,
+    setSearchText,
+  } = useGroupsSideBar({ createGroupResponse });
+
+  const options = {
+    foldersData,
+    onCreateFolder,
+    onMoveFolder,
+    onDeleteFolder,
+    onRenameFolder,
+    onRenameGroup,
+    onMoveGroup,
+    onDeleteGroup,
+    setCreateGroupDrawerState,
+    setSelectedCustomerGroupType,
+    selectedCustomerGroupType,
+    searchText,
+    setSelectedGroupId,
+    setSelectedMember,
+  };
+  return (
+    <div className="groups-side-bar">
+      <FormControl
+        style={{
+          borderBottom: '1px solid #BFC0C2',
+          height: 60,
+        }}
+      >
+        <Input
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            flex: 1,
+            margin: '10px 16px',
+            width: 'auto',
+            border: '1px solid #D9D9D9',
+            borderRadius: 6,
+          }}
+          className="primary-font-regular"
+          disableUnderline={true}
+          value={searchText}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+          }}
+          sx={{ color: '#rgb(36, 43, 53)' }}
+          placeholder="Search"
+          startAdornment={
+            <InputAdornment
+              position="end"
+              style={{ marginRight: 10, cursor: 'pointer' }}
+            >
+              <img
+                src={SHARED_SVGS.SearchIconNew}
+                style={{ width: 22, height: 22 }}
+              />
+            </InputAdornment>
+          }
+          endAdornment={
+            <InputAdornment
+              onClick={() => {
+                setSearchText('');
+              }}
+              position="end"
+              style={{ marginRight: 10, cursor: 'pointer' }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CrossIconComponent}
+                colors={{
+                  fill: '#DD360C',
+                }}
+                height={14}
+                width={14}
+              />
+            </InputAdornment>
+          }
+        />
+        <GroupsSidebarPanel {...options} />
+      </FormControl>
+    </div>
+  );
+};
