@@ -263,7 +263,8 @@ export const TallyVoucherAPI = async ({
               getTallyVouchersWithinAlterIds(
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
-                voucherTypeNames
+                voucherTypeNames,
+                companyName
               )
             );
 
@@ -282,6 +283,7 @@ export const TallyVoucherAPI = async ({
                 voucherTypeNames
               ),
               workspaceId,
+              companyName,
             });
             console.log('vouchersResponse: ', vouchersResponse);
 

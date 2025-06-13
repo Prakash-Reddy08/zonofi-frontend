@@ -171,8 +171,6 @@ export const useSettings = () => {
           isSyncInvoices: pref?.settings?.isSyncInvoices,
           isSyncLedger: pref?.settings?.isSyncLedger,
           isAll: pref?.settings?.isAll,
-          companyName: pref?.settings?.companyName,
-          companyNamePrev: pref?.settings?.companyNamePrev,
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId:
             pref?.CUSTOMER_ALTERID?.[workspaceId]?.[
@@ -224,75 +222,8 @@ export const useSettings = () => {
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...pref,
-
-          TEMP_PRODUCT_ALTERID: {
-            ...pref?.TEMP_PRODUCT_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]: config?.productAlterId,
-            },
-          },
-          PRODUCT_ALTERID: {
-            ...pref?.PRODUCT_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]: config?.productAlterId,
-            },
-          },
-          TEMP_VOUCHERS_PRODUCTS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]:
-                config?.voucherProductAlterID,
-            },
-          },
-          VOUCHERS_PRODUCTS_ALTERID: {
-            ...pref?.VOUCHERS_PRODUCTS_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]:
-                config?.voucherProductAlterID,
-            },
-          },
-          TEMP_CUSTOMER_ALTERID: {
-            ...pref?.TEMP_CUSTOMER_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]: config?.customerAlterId,
-            },
-          },
-          CUSTOMER_ALTERID: {
-            ...pref?.CUSTOMER_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]: config?.customerAlterId,
-            },
-          },
-          TEMP_VOUCHERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]: config?.voucherAlterId,
-            },
-          },
-          VOUCHERS_ALTERID: {
-            ...pref?.VOUCHERS_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]: config?.voucherAlterId,
-            },
-          },
-          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]:
-                config?.voucherCustomerAlterId,
-            },
-          },
-          VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
-            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceId]: {
-              [pref?.settings?.previousSyncCompany]:
-                config?.voucherCustomerAlterId,
-            },
-          },
-
           settings: {
-            ...pref.settings,
+            ...pref?.settings,
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
@@ -329,8 +260,6 @@ export const useSettings = () => {
             isSyncLedger: config?.isSyncLedger,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
-            companyName: config?.companyName,
-            companyNamePrev: config?.companyNamePrev,
           },
         });
       }
@@ -338,10 +267,15 @@ export const useSettings = () => {
       // @ts-ignore
       window.electron.initializeAutomaticSync();
 
+      // Get preferences before using them
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+
+      // Update alter ID handler to use preferences
       // @ts-ignore
       window.electron.setAlterId4({
         workspaceId,
-        previousSyncCompany: config?.companyNamePrev,
+        previousSyncCompany: preferences?.settings?.previousSyncCompany,
       });
 
       getDataFromPrefAndUpdateStore();

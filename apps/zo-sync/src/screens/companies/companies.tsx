@@ -30,6 +30,7 @@ export const Companies: React.FC = () => {
     checkCompanyGUID,
     checkCompanyName,
     orderLoading,
+    handleCancelSync,
   } = useSyncData();
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
@@ -62,9 +63,7 @@ export const Companies: React.FC = () => {
             'This is a different company. Would you like to proceed with the sync?'
           }
           onConfirm={() => confirmCompany(checkCompanyGUID, checkCompanyName)}
-          onCancel={() =>
-            setShowSyncConfirmation({ open: false, type: 'order' })
-          }
+          onCancel={handleCancelSync}
         />
       )}
 

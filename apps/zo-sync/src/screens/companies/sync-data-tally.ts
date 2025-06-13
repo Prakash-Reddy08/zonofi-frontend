@@ -97,20 +97,16 @@ export const useSyncData = () => {
         ...pref,
         settings: {
           ...pref?.settings,
-          companyGuid: activeCompanyGUID,
-          companyName: activeCompanyName,
           currentSyncCompany: selectedCompany?.name,
         },
       });
-
-      console.log('currentCompany', selectedCompany);
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      if (!skipCompanyCheck) {
-        const isDifferentCompany =
-          prefs?.settings?.currentSyncCompany !==
-          prefs?.settings?.previousSyncCompany;
+      const isDifferentCompany =
+        prefs?.settings?.currentSyncCompany !==
+        prefs?.settings?.previousSyncCompany;
 
+      if (!skipCompanyCheck) {
         if (isDifferentCompany) {
           console.log('isManual', isManual);
           if (isManual || pref?.settings?.syncType === 'Manual Sync') {
@@ -126,16 +122,19 @@ export const useSyncData = () => {
           return;
         }
       }
-      // Only update previousSyncCompany if we're proceeding with the sync
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          previousSyncCompany: prefs?.settings?.currentSyncCompany,
-        },
-      });
-      console.log('previousSyncCompany', prefs?.settings?.currentSyncCompany);
+
+      // Only update previousSyncCompany if we're actually proceeding with the sync
+      if (skipCompanyCheck) {
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            previousSyncCompany: prefs?.settings?.currentSyncCompany,
+          },
+        });
+        console.log('previousSyncCompany', prefs?.settings?.currentSyncCompany);
+      }
 
       if (pref?.settings?.isInvoicedDocuments) {
         await fetchAndUploadLocalFiles('INVOICE_INBOUND');
@@ -182,17 +181,17 @@ export const useSyncData = () => {
             // @ts-ignore
             window.electron.setAlterId1({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
             // @ts-ignore
             window.electron.setAlterId2({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
             // @ts-ignore
             window.electron.setAlterId3({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
           });
       }
@@ -221,17 +220,17 @@ export const useSyncData = () => {
             // @ts-ignore
             window.electron.setAlterId1({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
             // @ts-ignore
             window.electron.setAlterId2({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
             // @ts-ignore
             window.electron.setAlterId3({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
           });
       };
@@ -279,12 +278,12 @@ export const useSyncData = () => {
             // @ts-ignore
             window.electron.setAlterId4({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
             // @ts-ignore
             window.electron.setAlterId5({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: selectedCompany?.name,
+              previousSyncCompany: pref?.settings?.previousSyncCompany,
             });
             // @ts-ignore
             window.electron.setDate();
@@ -307,8 +306,8 @@ export const useSyncData = () => {
         ...latestPref,
         settings: {
           ...latestPref?.settings,
-          companyGuidPrev: activeCompanyGUID,
-          companyNamePrev: activeCompanyName,
+          // companyGuidPrev: activeCompanyGUID,
+          // companyNamePrev: activeCompanyName,
           previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
         },
       });
@@ -583,46 +582,28 @@ export const useSyncData = () => {
     // @ts-ignore
     await window.electron?.logCompany(checkCompanyName);
 
-    // @ts-ignore
-    // await window?.electron?.setPreferences({
-    //   ...pref,
-    //   settings: {
-    //     ...pref?.settings,
-    //     companyGuid: activeCompanyGUID,
-    //     companyNamePrev: checkCompanyName,
-    //   },
-    //   TEMP_PRODUCT_ALTERID: {
-    //     ...pref?.TEMP_PRODUCT_ALTERID,
-    //     [workspaceId]: undefined,
-    //   },
-    //   PRODUCT_ALTERID: {
-    //     ...pref?.PRODUCT_ALTERID,
-    //     [workspaceId]: undefined,
-    //   },
-    //   TEMP_CUSTOMER_ALTERID: {
-    //     ...pref?.TEMP_CUSTOMER_ALTERID,
-    //     [workspaceId]: undefined,
-    //   },
-    //   CUSTOMER_ALTERID: {
-    //     ...pref?.CUSTOMER_ALTERID,
-    //     [workspaceId]: undefined,
-    //   },
-    //   TEMP_VOUCHERS_ALTERID: {
-    //     ...pref?.TEMP_VOUCHERS_ALTERID,
-    //     [workspaceId]: undefined,
-    //   },
-    //   VOUCHERS_ALTERID: {
-    //     ...pref?.VOUCHERS_ALTERID,
-    //     [workspaceId]: undefined,
-    //   },
-    // });
-
     setShowSyncConfirmation({ open: false, type: 'order' });
     if (showSyncConfirmation.type === 'order') {
       SyncOrder(undefined, true);
     } else {
       SyncData(undefined, true);
     }
+  };
+
+  const handleCancelSync = async () => {
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
+
+    // @ts-ignore
+    await window.electron?.setPreferences({
+      ...pref,
+      settings: {
+        ...pref?.settings,
+        currentSyncCompany: pref?.settings?.previousSyncCompany,
+      },
+    });
+
+    setShowSyncConfirmation({ open: false, type: 'order' });
   };
 
   return {
@@ -636,5 +617,6 @@ export const useSyncData = () => {
     showSyncConfirmation,
     confirmCompany,
     setShowSyncConfirmation,
+    handleCancelSync,
   };
 };

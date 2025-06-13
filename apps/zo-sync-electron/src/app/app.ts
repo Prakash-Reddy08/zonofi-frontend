@@ -479,15 +479,10 @@ export default class App {
           console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany =
-            savedPreferences?.settings?.previousSyncCompany;
+          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
-          // Only proceed if we have a current company and it matches the previousSyncCompany
-          if (
-            currentCompany &&
-            previousSyncCompany &&
-            currentCompany.toLowerCase() === previousSyncCompany.toLowerCase()
-          ) {
+          // Only proceed if we have a current company
+          if (currentCompany) {
             // Update workspace-based alter ID with nested company structure
             if (
               !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
@@ -544,15 +539,10 @@ export default class App {
           console.log('productAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany =
-            savedPreferences?.settings?.previousSyncCompany;
+          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
-          // Only proceed if we have a current company and it matches the previousSyncCompany
-          if (
-            currentCompany &&
-            previousSyncCompany &&
-            currentCompany.toLowerCase() === previousSyncCompany.toLowerCase()
-          ) {
+          // Only proceed if we have a current company
+          if (currentCompany) {
             // Update workspace-based alter ID with nested company structure
             if (
               !savedPreferences?.TEMP_PRODUCT_ALTERID ||
@@ -609,15 +599,10 @@ export default class App {
           console.log('voucherProductAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany =
-            savedPreferences?.settings?.previousSyncCompany;
+          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
-          // Only proceed if we have a current company and it matches the previousSyncCompany
-          if (
-            currentCompany &&
-            previousSyncCompany &&
-            currentCompany.toLowerCase() === previousSyncCompany.toLowerCase()
-          ) {
+          // Only proceed if we have a current company
+          if (currentCompany) {
             // Update workspace-based alter ID with nested company structure
             if (
               !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
@@ -635,15 +620,6 @@ export default class App {
                   ...savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
                   [workspaceId]: {
                     ...(savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[
-                      workspaceId
-                    ] || {}),
-                    [currentCompany]: latestAlterId,
-                  },
-                },
-                VOUCHERS_PRODUCTS_ALTERID: {
-                  ...savedPreferences.VOUCHERS_PRODUCTS_ALTERID,
-                  [workspaceId]: {
-                    ...(savedPreferences.VOUCHERS_PRODUCTS_ALTERID?.[
                       workspaceId
                     ] || {}),
                     [currentCompany]: latestAlterId,
@@ -757,12 +733,12 @@ export default class App {
           return;
         }
 
-        const voucherCustomers =
+        const ledgerItems =
           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
 
-        if (voucherCustomers) {
-          // Extract all ALTERID values and convert to num  bers
-          const alterIds = voucherCustomers?.map((item) => {
+        if (ledgerItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = ledgerItems?.map((item) => {
             return parseInt(item?.ALTERID?.[0]?._, 10);
           });
 
@@ -770,18 +746,13 @@ export default class App {
 
           // Find the highest ALTERID
           const latestAlterId = Math.max(...alterIds);
-          console.log('voucherCustomers', latestAlterId);
+          console.log('voucherCustomerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany =
-            savedPreferences?.settings?.previousSyncCompany;
+          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
-          // Only proceed if we have a current company and it matches the previousSyncCompany
-          if (
-            currentCompany &&
-            previousSyncCompany &&
-            currentCompany.toLowerCase() === previousSyncCompany.toLowerCase()
-          ) {
+          // Only proceed if we have a current company
+          if (currentCompany) {
             // Update workspace-based alter ID with nested company structure
             if (
               !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
@@ -1517,7 +1488,7 @@ export default class App {
           previousSyncCompany,
         });
         const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
+        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
         console.log('Current company:', currentCompany);
         console.log('Previous sync company:', previousSyncCompany);
@@ -1569,7 +1540,7 @@ export default class App {
           previousSyncCompany,
         });
         const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
+        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
         console.log('Current company:', currentCompany);
         console.log('Previous sync company:', previousSyncCompany);
@@ -1622,7 +1593,7 @@ export default class App {
           previousSyncCompany,
         });
         const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
+        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
         console.log('Current company:', currentCompany);
         console.log('Previous sync company:', previousSyncCompany);
@@ -1631,18 +1602,15 @@ export default class App {
           savedPreferences?.TEMP_CUSTOMER_ALTERID
         );
 
-        // Check if we have any temporary alter ID to save
         if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
           console.log('Found temporary alter ID for workspace:', workspaceId);
 
-          // Get the company-specific alter ID if it exists
           const companyAlterId =
             savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][currentCompany];
 
           if (companyAlterId) {
             console.log('Found company-specific alter ID:', companyAlterId);
 
-            // Save to permanent storage
             savePreferences({
               ...savedPreferences,
               CUSTOMER_ALTERID: {
@@ -1678,7 +1646,7 @@ export default class App {
           previousSyncCompany,
         });
         const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
+        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
         console.log('Current company:', currentCompany);
         console.log('Previous sync company:', previousSyncCompany);
@@ -1735,20 +1703,20 @@ export default class App {
           previousSyncCompany,
         });
         const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.previousSyncCompany;
+        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
 
         console.log('Current company:', currentCompany);
         console.log('Previous sync company:', previousSyncCompany);
         console.log(
-          'TEMP_VOUCHERS_PRODUCTS_ALTERID:',
-          savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID
+          'TEMP_VOUCHERS_CUSTOMERS_ALTERID:',
+          savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
         );
 
-        if (savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) {
+        if (savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) {
           console.log('Found temporary alter ID for workspace:', workspaceId);
 
           const companyAlterId =
-            savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
+            savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
               currentCompany
             ];
 
@@ -1757,19 +1725,10 @@ export default class App {
 
             savePreferences({
               ...savedPreferences,
-              TEMP_VOUCHERS_PRODUCTS_ALTERID: {
-                ...savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+              VOUCHERS_CUSTOMERS_ALTERID: {
+                ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
                 [workspaceId]: {
-                  ...(savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[
-                    workspaceId
-                  ] || {}),
-                  [currentCompany]: companyAlterId,
-                },
-              },
-              VOUCHERS_PRODUCTS_ALTERID: {
-                ...savedPreferences.VOUCHERS_PRODUCTS_ALTERID,
-                [workspaceId]: {
-                  ...(savedPreferences.VOUCHERS_PRODUCTS_ALTERID?.[
+                  ...(savedPreferences.VOUCHERS_CUSTOMERS_ALTERID?.[
                     workspaceId
                   ] || {}),
                   [currentCompany]: companyAlterId,
@@ -1777,7 +1736,7 @@ export default class App {
               },
             });
 
-            console.log('Successfully saved VOUCHERS_PRODUCTS_ALTERID');
+            console.log('Successfully saved VOUCHERS_CUSTOMERS_ALTERID');
           } else {
             console.log(
               'No company-specific alter ID found for:',
