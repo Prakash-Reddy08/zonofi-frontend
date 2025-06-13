@@ -42,12 +42,24 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 
   const incrementAmountOptions = [5000, 10000, 15000, 20000];
 
-  const getTotalAmount = () => {
-    const order = selectedOrderAmount ? parseInt(selectedOrderAmount, 10) : 0;
-    return order;
+  const isValidDecimal = (value: string): boolean => {
+    // This regex allows for:
+    // - Optional digits before decimal point
+    // - Optional decimal point followed by up to 2 digits
+    // - Accounts for commas being removed before testing
+    const cleanValue = value.replace(/,/g, '');
+    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
   };
 
-  const totalAmount = getTotalAmount();
+  const formatCurrency = (value: string | number): string => {
+    if (!value) return '';
+    const number = parseFloat(value.toString().replace(/,/g, ''));
+    if (isNaN(number)) return '';
+    return new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(number);
+  };
 
   const updateTotalAmount = (order: string | null, message: string | null) => {
     const total = (
@@ -94,7 +106,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
       // primaryBtnText="Pay"
       // secondaryBtnText="Cancel"
       // onPrimaryClick={() => onConfirm(amount)}
-      primaryBtnText={totalAmount > 0 ? `Pay ₹${totalAmount}` : 'Pay'}
+      primaryBtnText={Number(amount) > 0 ? `Pay ₹${amount}` : 'Pay'}
       onPrimaryClick={() => topUpClick({ amount })}
       disabled={!!(Number(amount) < 5000)}
     >
@@ -133,6 +145,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 Number(val) < 5000
                   ? setError({ minAmount: 'Minimum amount is ₹5000' })
                   : setError({ minAmount: '' });
+                const formatted = formatCurrency(val);
+                setAmount(formatted);
               }}
               error={!!error.minAmount}
               helperText={error.minAmount}
@@ -145,8 +159,11 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               inputFieldProps={{
                 value: amount,
                 onChange: (e: { target: { value: string } }) => {
-                  setAmount(e.target.value);
-                  setSelectedOrderAmount(e.target.value);
+                  const raw = e.target.value;
+                  if (isValidDecimal(raw)) {
+                    setAmount(e.target.value); // do not format if valid decimal
+                    setSelectedOrderAmount(e.target.value);
+                  }
                 },
               }}
               name={''}
