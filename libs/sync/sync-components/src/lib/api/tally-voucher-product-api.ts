@@ -23,13 +23,19 @@ export const TallyAPIVoucherProducts = async ({
   fromDate,
   companyName,
 }: TallyAPIVoucherProductsProps) => {
+  // @ts-ignore
+  const pref = await window.electron?.getPreferences();
   let voucherProductsResponse = null;
   console.log('fromDate', fromDate);
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
-    getTallyVoucherProducts(newFromDate, VOUCHERS_PRODUCTS_ALTERID, companyName)
+    getTallyVoucherProducts(
+      newFromDate,
+      VOUCHERS_PRODUCTS_ALTERID,
+      companyName || pref?.settings?.currentSyncCompany
+    )
   );
 
   //@ts-ignore
@@ -38,7 +44,7 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName
+      companyName || pref?.settings?.currentSyncCompany
     ),
     workspaceId,
   });

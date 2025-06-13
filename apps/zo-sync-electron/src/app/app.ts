@@ -411,7 +411,7 @@ export default class App {
 
                 const savedPreferences = loadPreferences();
                 const currentCompany =
-                  savedPreferences?.settings?.previousSyncCompany;
+                  savedPreferences?.settings?.currentSyncCompany;
 
                 if (currentCompany) {
                   if (

@@ -23,6 +23,8 @@ export const TallyProductAPI = async ({
   companyName,
 }: TallyProductAPIProps) => {
   // toast.info('Initiated fetching Products from Tally');
+  // @ts-ignore
+  const pref = await window.electron?.getPreferences();
 
   let productsResponse = null;
   if (
@@ -32,7 +34,7 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      companyName || ''
+      companyName || pref?.settings?.currentSyncCompany
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -40,12 +42,13 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId,
+      companyName: companyName || pref?.settings?.currentSyncCompany,
     });
   } else {
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      companyName || ''
+      companyName || pref?.settings?.currentSyncCompany
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 

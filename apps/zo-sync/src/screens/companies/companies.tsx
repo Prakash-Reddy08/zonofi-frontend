@@ -35,6 +35,8 @@ export const Companies: React.FC = () => {
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
   const [totalBatches, setTotalBatches] = useState(0);
+  const [currentSyncCompany, setCurrentSyncCompany] = useState<string>('');
+  const [previousSyncCompany, setPreviousSyncCompany] = useState<string>('');
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -44,6 +46,10 @@ export const Companies: React.FC = () => {
         if (preferences?.settings) {
           setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
           setTotalBatches(Number(preferences.settings.totalBatches) || 0);
+          setCurrentSyncCompany(preferences.settings.currentSyncCompany || '');
+          setPreviousSyncCompany(
+            preferences.settings.previousSyncCompany || ''
+          );
         }
       } catch (error) {
         console.error('Error fetching preferences:', error);
@@ -197,9 +203,8 @@ export const Companies: React.FC = () => {
                       </div>
                       <div className="title">
                         <h2>{company.name}</h2>
-                        {isMatch && (
+                        {company.name === previousSyncCompany && (
                           <div className="sync-warning">
-                            {/* <img src={ZO_SVGS.warning} alt="Warning Icon" /> */}
                             <h3 className="infoCompany">Last Synced.</h3>
                           </div>
                         )}
@@ -241,7 +246,7 @@ export const Companies: React.FC = () => {
                       </div>
                     </div>
 
-                    {isActive && Syncing && (
+                    {Syncing && company.name === currentSyncCompany && (
                       <span className="sync-status">
                         {company.name} Syncing...
                       </span>

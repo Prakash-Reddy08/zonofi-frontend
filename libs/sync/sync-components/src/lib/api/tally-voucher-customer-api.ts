@@ -26,6 +26,8 @@ export const TallyVoucherCustomersAPI = async ({
   let VoucherCustomersResponse = null;
   let voucherCustomerGroupsResponse = null;
   let groupNames = null;
+  // @ts-ignore
+  const pref = await window.electron?.getPreferences();
 
   const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
   console.log('newFromDate', newFromDate);
@@ -34,7 +36,9 @@ export const TallyVoucherCustomersAPI = async ({
     //@ts-ignore
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload(companyName),
+      xmlReqData: tallyCustomersGroupRequestPayload(
+        companyName || pref?.settings?.currentSyncCompany
+      ),
     });
 
     console.log(
@@ -48,7 +52,7 @@ export const TallyVoucherCustomersAPI = async ({
       getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName
+        companyName || pref?.settings?.currentSyncCompany
       )
     );
 
@@ -58,7 +62,7 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName
+        companyName || pref?.settings?.currentSyncCompany
       ),
       workspaceId,
     });

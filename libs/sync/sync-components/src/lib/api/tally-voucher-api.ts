@@ -36,6 +36,8 @@ export const TallyVoucherAPI = async ({
 
   // @ts-ignore
   let pref;
+  // @ts-ignore
+  const preferences = await window.electron?.getPreferences();
 
   if (
     VOUCHERS_ALTERID &&
@@ -45,12 +47,16 @@ export const TallyVoucherAPI = async ({
     // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
-      tallyInvoicesGroupRequestPayload(companyName)
+      tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
     //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
-      xmlReqData: tallyInvoicesGroupRequestPayload(companyName),
+      xmlReqData: tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      ),
     });
 
     //@ts-ignore
@@ -58,12 +64,15 @@ export const TallyVoucherAPI = async ({
       hostname,
       xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(
         VOUCHERS_ALTERID,
-        companyName
+        companyName || preferences?.settings?.currentSyncCompany
       ),
     });
     console.log(
       'voucherGroupsResponseafter',
-      getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID, companyName)
+      getTallyVoucherAlterIdsWithinDateRangeAfter(
+        VOUCHERS_ALTERID,
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
     console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
@@ -125,6 +134,8 @@ export const TallyVoucherAPI = async ({
               voucherTypeNames
             ),
             workspaceId,
+            companyName:
+              companyName || preferences?.settings?.currentSyncCompany,
           });
           if (vouchersResponse) {
             vouchersResponse = await replaceXmlSpecialCharacters(
@@ -185,16 +196,23 @@ export const TallyVoucherAPI = async ({
       }
     }
   } else {
-    console.log('companyNameVoucher', companyName);
+    console.log(
+      'companyNameVoucher',
+      companyName || preferences?.settings?.currentSyncCompany
+    );
     console.log(
       'Request Payload Invoices Group: ',
-      tallyInvoicesGroupRequestPayload(companyName)
+      tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
 
     //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
-      xmlReqData: tallyInvoicesGroupRequestPayload(companyName),
+      xmlReqData: tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      ),
     });
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
@@ -207,7 +225,11 @@ export const TallyVoucherAPI = async ({
 
     console.log(
       'Request Payload VouchersAlterIds: ',
-      getTallyVoucherAlterIdsWithinDateRange(fromDate, toDate, companyName)
+      getTallyVoucherAlterIdsWithinDateRange(
+        fromDate,
+        toDate,
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
 
     console.log('Calling Tally API - Get all voucher alterIds');
@@ -223,7 +245,7 @@ export const TallyVoucherAPI = async ({
       xmlReqData: getTallyVoucherAlterIdsWithinDateRange(
         fromDate,
         toDate,
-        companyName
+        companyName || preferences?.settings?.currentSyncCompany
       ),
     });
     console.log('vouchersAlterIdsResponse: ', vouchersAlterIdsResponse);
@@ -264,7 +286,7 @@ export const TallyVoucherAPI = async ({
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
                 voucherTypeNames,
-                companyName
+                companyName || preferences?.settings?.currentSyncCompany
               )
             );
 
@@ -283,7 +305,8 @@ export const TallyVoucherAPI = async ({
                 voucherTypeNames
               ),
               workspaceId,
-              companyName,
+              companyName:
+                companyName || preferences?.settings?.currentSyncCompany,
             });
             console.log('vouchersResponse: ', vouchersResponse);
 
