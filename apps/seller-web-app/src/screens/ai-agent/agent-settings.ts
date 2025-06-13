@@ -37,7 +37,7 @@ interface TaskContent {
   description: string;
 }
 
-const TASK_DISPLAY: Record<AgentGuidanceEnum, string> = {
+export const TASK_DISPLAY: Record<AgentGuidanceEnum, string> = {
   [AgentGuidanceEnum.COMMUNICATION_STYLE]: 'Communication Style',
   [AgentGuidanceEnum.HANDOVER_ESCALATION]: 'Handover & Escalation',
   [AgentGuidanceEnum.ORDER]: 'Order',

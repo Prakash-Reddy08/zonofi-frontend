@@ -45,7 +45,9 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
 
   const addEmptyPrompt = () => {
     const promptName =
-      Number(promptsData.slice(-1)[0].name.split(' ')[1] || '0') + 1;
+      promptsData.length === 0
+        ? '1'
+        : Number(promptsData.slice(-1)[0].name.split(' ')[1] || '0') + 1;
     const prompt: GuidancePromptData = {
       isNew: true,
       enabled: true,

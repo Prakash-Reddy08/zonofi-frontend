@@ -1,11 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { GuidanceContent, useAgentSettings } from '../agent-settings';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  GuidanceContent,
+  TASK_DISPLAY,
+  useAgentSettings,
+} from '../agent-settings';
 import {
   AgentGuidanceEnum,
   GuidanceAudience,
   GuidancePrompt,
 } from '@zonofi/seller-rtk-store';
 import { GuidanceItem } from './guidance-item';
+import Popup from 'reactjs-popup';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 export const Guidance: React.FC = () => {
   const {
@@ -19,6 +26,8 @@ export const Guidance: React.FC = () => {
   } = useAgentSettings();
 
   const [guidance, setGuidance] = useState<GuidanceContent[]>([]);
+  const [newGuidance, setNewGuidance] = useState<AgentGuidanceEnum[]>([]);
+  const popupRef = useRef<PopupActions>(null);
 
   useEffect(() => {
     getAgentSettings({ includeGuidance: true });
@@ -29,16 +38,24 @@ export const Guidance: React.FC = () => {
       const expandedItems = guidance
         .filter(({ expanded }) => expanded)
         .map(({ id }) => id);
+      const guidanceResponse = settingsResponse?.data?.guidance || {};
       const updatedGuidance = updateGuidanceData(
-        settingsResponse?.data?.guidance || {},
+        guidanceResponse,
         expandedItems
       );
+      const newGuidanceList = Object.values(AgentGuidanceEnum).filter(
+        (x) => !Object.keys(guidanceResponse).includes(x)
+      );
       setGuidance(updatedGuidance);
+      setNewGuidance(newGuidanceList);
+    } else if (settingsResponse.isError) {
+      const newGuidanceList = Object.values(AgentGuidanceEnum);
+      setNewGuidance(newGuidanceList);
     }
   }, [settingsResponse]);
 
-  const setExpanded = (id: AgentGuidanceEnum) => {
-    const updated = expandedSelectedGuidance(guidance, id);
+  const setExpanded = (id: AgentGuidanceEnum, isAddNew?: boolean) => {
+    const updated = expandedSelectedGuidance(guidance, id, isAddNew);
     setGuidance(updated);
   };
 
@@ -59,6 +76,17 @@ export const Guidance: React.FC = () => {
     onDeletePrompt(guidance, key, promptId);
   };
 
+  const onAddNewGuidance = (key: AgentGuidanceEnum) => {
+    const newGuidance: GuidanceContent = {
+      expanded: true,
+      id: key,
+      prompts: [],
+      title: TASK_DISPLAY[key],
+    };
+    const temp = [...guidance, newGuidance];
+    setGuidance(temp);
+  };
+
   return (
     <div className="agent-guidance">
       <div className="container guidance">
@@ -72,6 +100,37 @@ export const Guidance: React.FC = () => {
             deletePrompt={deletePrompt}
           />
         ))}
+        {newGuidance.length !== 0 && (
+          <Popup
+            ref={popupRef}
+            on={'click'}
+            trigger={
+              <div className="add-guidance-btn primary-font-semibold seller-font-size-medium">
+                <img src={SHARED_SVGS.IconPlus} alt="" />
+                <span>Add Guidance for</span>
+                <img src={SHARED_SVGS.ArrowDownWhite} alt="" />
+              </div>
+            }
+            position={'bottom center'}
+            arrow={false}
+            onOpen={() => popupRef.current.open()}
+            onClose={() => popupRef.current.close()}
+          >
+            <div className="add-guidance-list">
+              {newGuidance.map((item) => (
+                <div
+                  className="add-guidance-item primary-font-regular seller-font-size-regular"
+                  onClick={() => {
+                    onAddNewGuidance(item);
+                    popupRef.current.close();
+                  }}
+                >
+                  {TASK_DISPLAY[item]}
+                </div>
+              ))}
+            </div>
+          </Popup>
+        )}
       </div>
       <div className="container preview"></div>
     </div>
