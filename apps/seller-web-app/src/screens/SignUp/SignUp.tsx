@@ -389,13 +389,12 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     }
   }, [regenerateTokenAPIResponse]);
 
-  const isProduction = getConfigValue('APP_ENV') === 'PROD';
+  const isProduction = getConfigValue('APP_ENV') === 'QA';
   const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
   const regenerateTokenAPIFn = async () => {
-    
     try {
       const response = await fetch(
-        `https://script.google.com/macros/s/${googleScriptId}/exec`,
+        `https://script.google.com/macros/s/AKfycbyulqdpQo7GdtwXcvRz6CUm_6s1Bqcnipvayhkne7XCw1YpLcxLLbkp-uzrfmtt5n1JcA/exec`,
         {
           method: 'POST',
           mode: 'no-cors',
@@ -426,6 +425,20 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     // console.log('regenerateToken333');
     // handleAppRedirection();
   };
+  useEffect(() => {
+    const googleSheetFn = async () => {
+      try {
+        console.log('isProduction');
+        await regenerateTokenAPIFn();
+      } catch {
+        console.log('googleSheet Api Failled');
+      }
+    };
+
+    if (step === SignUpStepEnum?.GST_DETAILS) {
+      googleSheetFn();
+    }
+  }, [step]);
 
   useEffect(() => {
     if (getUserPermissionsAPIResponse?.isSuccess) {
@@ -440,9 +453,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
         registerSellerAPIResponse.data
       ) {
         // Await the token regeneration before continuing
-        if (isProduction) {
-          await regenerateTokenAPIFn();
-        }
 
         if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
           window.location.href =
