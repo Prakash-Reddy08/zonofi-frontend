@@ -46,7 +46,7 @@ export const PaymentNudge: React.FC = () => {
         }}
         amount={topUpAmount}
         setAmount={setTopUpAmount}
-        totalAvaialbleCredits={0}
+        totalAvaialbleCredits={workspaces?.[0]?.balance || 0}
         selectedOrderAmount={selectedOrderAmount}
         setSelectedOrderAmount={setSelectedOrderAmount}
       />
