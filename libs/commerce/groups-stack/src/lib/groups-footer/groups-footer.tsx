@@ -1,14 +1,13 @@
 import React from 'react';
-import {  globalStyles } from '@zonofi/shared';
-import { DualButton, GetString, } from '@zonofi/zo-components';
+import { globalStyles } from '@zonofi/shared';
+import { DualButton, GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import './groups-footer.scss'
+import './groups-footer.scss';
 
 interface GroupsFooterProps {
   selectedIds: string[];
   setSelectedIds: (va: string[]) => void;
   removeCustomers: () => void;
-
 }
 
 export const GroupsFooter: React.FC<GroupsFooterProps> = ({
@@ -61,8 +60,8 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
           loadingText: '',
           showArrow: false,
           styles: {
-            marginRight: '50px'
-          }
+            marginRight: '50px',
+          },
         }}
       />
     </div>
