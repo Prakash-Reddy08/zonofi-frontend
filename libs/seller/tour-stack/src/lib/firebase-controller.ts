@@ -283,7 +283,7 @@ export const initializeAgentFlow = async (userId: string) => {
     }
     return agentFlowUpdatedItems;
   } catch (error) {
-    console.error(`Error initializing agent flow for user: `, error);
+    throw new Error(`Error initializing agent flow for user: ${error}`);
   }
 };
 
