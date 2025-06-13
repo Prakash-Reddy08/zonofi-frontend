@@ -56,7 +56,8 @@ import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
 import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 import IssuesTabIcon from './svgs/issuesTabIcon.svg';
-import GroupsTabIcon from './svgs/groupsTabIcon.svg';
+import GroupTabIcon from './svgs/groupsTabIcon.svg';
+import { ReactComponent as GroupTabIconComponent } from './svgs/groups-tab-icon.svg';
 import CustomersTabIcon from './svgs/customersTabIcon.svg';
 import { ReactComponent as CustomersTabIconComponent } from './svgs/customersTabIcon.svg';
 import FacebookGreyIcon from './svgs/facebook-grey.svg';
@@ -535,6 +536,7 @@ import { ReactComponent as FieldTypeTimeIconComponent } from './svgs/field-type-
 import { ReactComponent as FieldTypeDropdownIconComponent } from './svgs/field-type-dropdown.svg';
 import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-type-checkbox.svg';
 import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
+import GroupsTabIcon from './svgs/groups-tab-icon.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
 import DeactivateIconRed from './svgs/deactivate.svg';
@@ -571,6 +573,11 @@ import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
 import PersonalContact from './pngs/personal-contact.png';
 import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
+import FolderIcon from './svgs/folder-icon.svg';
+import NoRoutes from './pngs/no-routes.png';
+import FolderMinimise from './svgs/folder-minimize.svg';
+import FolderMaximize from './svgs/folder-maximize.svg';
+import NoCustomers from './pngs/no-customers.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -666,6 +673,8 @@ export const SHARED_PNGS = {
   locationPng,
   BusinessContact,
   PersonalContact,
+  NoRoutes,
+  NoCustomers,
 };
 
 export const SHARED_SVGS = {
@@ -685,6 +694,7 @@ export const SHARED_SVGS = {
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
+  GroupsTabIcon,
   RoiIcon: RoiIcon,
   NotificationFilled: NotificationFilled,
   SharedGrey: SharedGrey,
@@ -695,6 +705,8 @@ export const SHARED_SVGS = {
   DownloadHistory,
   ListView: ListView,
   offerIcon,
+  FolderMinimise,
+  FolderMaximize,
   TemplatePreviewBottom: TemplatePreviewBottom,
   ThreeDotIconComp: ThreeDotIconComp,
   SearchEnter: SearchEnter,
@@ -874,7 +886,8 @@ export const SHARED_SVGS = {
   Details: Details,
   CommsSearchIcon,
   IssuesTabIcon,
-  GroupsTabIcon,
+  GroupTabIcon,
+  GroupTabIconComponent,
   CustomersTabIcon,
   PoweredByZonoLogo,
   PoweredByZonoNavLogo,
@@ -1152,6 +1165,7 @@ export const SHARED_SVGS = {
   AllCustomers,
   FolderClosed,
   TickDoneCheckGreen,
+  FolderIcon,
 };
 
 export * from './svgs/sidebar-icons';

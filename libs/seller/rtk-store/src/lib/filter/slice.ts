@@ -136,6 +136,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_SCREEN]: undefined,
+    [SiftScreenEnum.GROUPS_SCREEN]: undefined,
     [SiftScreenEnum.SEGMENTS_DETAILS_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
