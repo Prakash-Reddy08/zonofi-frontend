@@ -590,7 +590,7 @@ export const useSyncData = () => {
       try {
         const response = await resetAlterId({
           params: {
-            companyCode: companyCode || pref?.settings?.companyCode,
+            companyCode: companyCode || pref?.userData?.code,
           },
         });
         if (response) {
