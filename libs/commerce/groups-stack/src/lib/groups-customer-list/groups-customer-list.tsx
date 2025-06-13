@@ -152,9 +152,13 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             address
           ),
         actions: (
-          <img
-            src={SHARED_SVGS.DeleteIconRed}
-            style={{ cursor: 'pointer', width: 24, height: 24 }}
+          <CustomSvg
+            svg={SHARED_SVGS.DeleteIcon}
+            colors={{
+              fill: '#DD360C',
+            }}
+            height={24}
+            width={24}
             onClick={() => {
               onDeleteGroupMembers({
                 groupId: selectedMember.id,

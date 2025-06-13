@@ -210,9 +210,14 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         classes={{ paper: 'fs-popover' }}
-        style={{ width: '30.9%' }}
-        sx={{
-          width: '30.9%',
+        slotProps={{
+          paper: {
+            sx: {
+              minWidth: '30.9%',
+              width: '30.9%',
+            },
+            className: 'fs-popover',
+          },
         }}
       >
         <Box p={1}>
