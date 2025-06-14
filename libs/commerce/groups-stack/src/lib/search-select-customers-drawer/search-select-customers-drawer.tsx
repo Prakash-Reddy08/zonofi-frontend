@@ -291,7 +291,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             <GetString text="Assigned Customers to" />
 
             <div className="MuiListItemIcon__emoji">
-              <Emoji unified={selectedMember?.emojiId || 'U+1F310'} size={16} />
+              {String.fromCodePoint(parseInt(selectedMember?.emojiId, 16))}
             </div>
             <GetString text={selectedMember?.name} />
           </div>

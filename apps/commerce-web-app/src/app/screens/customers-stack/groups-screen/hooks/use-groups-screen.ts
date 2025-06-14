@@ -440,6 +440,20 @@ export const useGroups = () => {
     buildData('');
   };
 
+  useEffect(() => {
+    if (createGroupResponse?.isSuccess) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+      });
+    } else if (createGroupResponse?.isError) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+      });
+    }
+  }, [createGroupResponse]);
+
   return {
     tabs,
     selectedTab,
