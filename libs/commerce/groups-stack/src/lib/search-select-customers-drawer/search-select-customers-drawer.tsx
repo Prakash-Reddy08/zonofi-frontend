@@ -292,7 +292,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             <GetString text="Assigned Customers to" />
 
             <div className="MuiListItemIcon__emoji">
-              {getEmojiFromUnicode(selectedMember?.emojiId, 16)}
+              {getEmojiFromUnicode(selectedMember?.emojiId)}
             </div>
             <GetString text={selectedMember?.name} />
           </div>
