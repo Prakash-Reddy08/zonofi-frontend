@@ -33,6 +33,7 @@ import './search-select-customers-drawer.scss';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import { Emoji } from 'emoji-picker-react';
+import { getEmojiFromUnicode } from '@zonofi/chats-common';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -291,7 +292,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             <GetString text="Assigned Customers to" />
 
             <div className="MuiListItemIcon__emoji">
-              {getEmojiFromUnicode(selectedMember?.emojiId, 16)}
+              {getEmojiFromUnicode(selectedMember?.emojiId)}
             </div>
             <GetString text={selectedMember?.name} />
           </div>
