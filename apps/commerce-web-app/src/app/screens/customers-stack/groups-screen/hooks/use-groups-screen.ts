@@ -307,6 +307,18 @@ export const useGroups = () => {
     }
   }, [createFolderRes]);
 
+  useEffect(() => {
+    if (
+      addGroupMemberResponse?.isSuccess ||
+      deleteGroupMemberResponse.isSuccess
+    ) {
+      fetchAllGroups();
+      setSearchSelectCustomerDrawer(false);
+    } else if (addGroupMemberResponse?.isError) {
+      setSearchSelectCustomerDrawer(false);
+    }
+  }, [addGroupMemberResponse, deleteGroupMemberResponse]);
+
   const onCreateGroup = (payload: {
     name: string;
     emojiId: string;
