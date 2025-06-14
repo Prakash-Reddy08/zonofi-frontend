@@ -96,12 +96,14 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     groupId: string;
     name: string;
     type: CustomerGroupType;
+    emojiId: string;
   }) => {
     renameGroup({
       groupId: payload.groupId,
       sellerWorkspaceId: workspaceId,
       body: {
         name: payload.name,
+        emojiId: payload.emojiId,
         customerGroupType: payload.type,
       },
     });

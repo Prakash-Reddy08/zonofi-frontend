@@ -54,6 +54,7 @@ interface GroupsSidebarPanelProps {
     groupId: string;
     name: string;
     type: CustomerGroupType;
+    emojiId: string;
   }) => void;
 
   onMoveGroup: (payload: { groupId: string; parentId: string }) => void;
@@ -664,6 +665,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                             groupId: cg.id,
                             name: newName,
                             type: renameState?.type,
+                            emojiId: cg.emojiId,
                           });
                         }
                         setRenameState(null);
