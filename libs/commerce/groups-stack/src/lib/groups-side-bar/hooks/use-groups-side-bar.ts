@@ -61,7 +61,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
 
   const onCreateFolder = (payload: {
     name: string;
-    parentId: string;
+    parentId: string | null;
     type: CustomerGroupType;
   }) => {
     createFolder({
@@ -158,6 +158,23 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     isLoading: allGroupsResponse?.isLoading,
     isError: allGroupsResponse?.isError,
   };
+
+  useEffect(() => {
+    if (allGroupsResponse?.data && allGroupsResponse?.isSuccess) {
+      if (allGroupsResponse?.data?.folders?.length === 0) {
+        onCreateFolder({
+          name: 'Routes',
+          parentId: null,
+          type: 'ROUTE',
+        });
+        onCreateFolder({
+          name: 'Segments',
+          parentId: null,
+          type: 'ROUTE',
+        });
+      }
+    }
+  }, [allGroupsResponse]);
 
   return {
     foldersData,

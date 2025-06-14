@@ -99,7 +99,7 @@ export interface CreateFolderRequest {
   sellerWorkspaceId: string;
   body: {
     name: string;
-    parentId: string;
+    parentId: string | null;
     workspaceId: string;
     type: CustomerGroupType;
   };
