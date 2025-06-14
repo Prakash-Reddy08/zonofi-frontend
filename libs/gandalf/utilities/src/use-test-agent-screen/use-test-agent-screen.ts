@@ -1,0 +1,25 @@
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AGENT_SETUP_ROUTE, TEST_AGENT_ROUTES } from '../navigation';
+import { useMemo } from 'react';
+
+export const useTestAgentScreen = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const path = location.pathname;
+
+  const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+
+  const navigateToHome = () => {
+    navigate(AGENT_SETUP_ROUTE.path);
+  };
+
+  const navigateToTestAgent = () => {
+    navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
+  };
+
+  return {
+    navigateToHome,
+    navigateToTestAgent,
+    stepFromPath,
+  };
+};

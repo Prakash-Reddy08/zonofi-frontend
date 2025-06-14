@@ -2,6 +2,10 @@ import { Api } from '../api/root-api';
 import {
   createZoFilePrefixRequest,
   createZoFilePrefixResponse,
+  embedFilesRequest,
+  embedFilesResponse,
+  GetIndexingStatusRequest,
+  GetIndexingStatusResponse,
   ListZoFilePrefixRequest,
   ListZoFilePrefixResponse,
   updateZoFileRequest,
@@ -49,6 +53,29 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
         };
       },
     }),
+    embedFile: builder.mutation<embedFilesResponse, embedFilesRequest>({
+      query(args) {
+        return {
+          url: 'hub/bot/api/v1/embed-files',
+          method: 'POST',
+          params: args.params,
+          body: { files: args.files },
+        };
+      },
+    }),
+    getIndexingStatus: builder.mutation<
+      GetIndexingStatusResponse,
+      GetIndexingStatusRequest
+    >({
+      query(args) {
+        return {
+          url: `/hub/orgs/api/docs/files/${args.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -56,4 +83,6 @@ export const {
   useListZoFilePrefixesMutation,
   useCreateZoFileObjectsMutation,
   useUpdateZoFileObjectsMutation,
+  useEmbedFileMutation,
+  useGetIndexingStatusMutation,
 } = ListZoFilePrefixes;
