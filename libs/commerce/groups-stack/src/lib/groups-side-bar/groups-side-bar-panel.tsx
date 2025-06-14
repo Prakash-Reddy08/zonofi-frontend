@@ -591,7 +591,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                         id: cg.id,
                         name: cg.name,
                         emojiId: cg.emojiId,
-                        type: cg.customerGroupType,
+                        type: rootType,
                       });
                     }}
                   />
