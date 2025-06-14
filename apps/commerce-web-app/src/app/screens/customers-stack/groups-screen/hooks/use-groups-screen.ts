@@ -335,14 +335,14 @@ export const useGroups = () => {
     });
   };
 
-  const folders = allGroupsResponse?.data?.folders
-    ?.slice(0, 2)
-    ?.map((item, index) => ({
-      customerGroups: item.customerGroups,
-      name: index === 0 ? 'Segments' : 'Routes',
-      id: item.id,
-      subFolders: item?.subFolders,
-    }));
+  const data = allGroupsResponse?.data?.folders?.filter(
+    (x) => x?.name === 'Routes' || x?.name === 'Segments'
+  );
+
+  const folders =
+    selectedCustomerGroupType === 'ROUTE'
+      ? data?.filter((x) => x?.name === 'Routes')
+      : data?.filter((x) => x?.name === 'Segments');
 
   const checkboxData = {
     checkboxIcon: (() => {

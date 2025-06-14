@@ -170,7 +170,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         onCreateFolder({
           name: 'Segments',
           parentId: null,
-          type: 'ROUTE',
+          type: 'SEGMENT',
         });
       }
     }
