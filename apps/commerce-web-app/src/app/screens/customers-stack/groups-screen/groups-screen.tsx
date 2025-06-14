@@ -98,10 +98,12 @@ export const GroupsScreen: React.FC = () => {
         onAddGroupMember={onAddGroupMember}
         customersIds={selectedIds}
         searchAddCustomers={searchAddCustomers}
-        isMappingLoading={false}
+        isMappingLoading={addGroupMemberResponse?.isLoading}
         onSearchSelectEnter={onSearchSelectEnter}
         handleSearchSelectCancelSearch={handleSearchSelectCancelSearch}
-        isSearchAddCustomersLoading={false}
+        isSearchAddCustomersLoading={
+          customersListResponse?.isLoading || customersListResponse?.isFetching
+        }
       />
     </div>
   );

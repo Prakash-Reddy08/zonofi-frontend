@@ -307,6 +307,18 @@ export const useGroups = () => {
     }
   }, [createFolderRes]);
 
+  useEffect(() => {
+    if (
+      addGroupMemberResponse?.isSuccess ||
+      deleteGroupMemberResponse.isSuccess
+    ) {
+      fetchAllGroups();
+      setSearchSelectCustomerDrawer(false);
+    } else if (addGroupMemberResponse?.isError) {
+      setSearchSelectCustomerDrawer(false);
+    }
+  }, [addGroupMemberResponse, deleteGroupMemberResponse]);
+
   const onCreateGroup = (payload: {
     name: string;
     emojiId: string;
@@ -427,6 +439,20 @@ export const useGroups = () => {
   const handleSearchSelectCancelSearch = () => {
     buildData('');
   };
+
+  useEffect(() => {
+    if (createGroupResponse?.isSuccess) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+      });
+    } else if (createGroupResponse?.isError) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+      });
+    }
+  }, [createGroupResponse]);
 
   return {
     tabs,

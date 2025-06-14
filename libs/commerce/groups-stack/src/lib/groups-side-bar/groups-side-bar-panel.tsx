@@ -561,7 +561,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   }}
                 >
                   <div className="MuiListItemIcon">
-                    <Emoji unified={cg?.emojiId || 'U+1F310'} size={16} />
+                    {String.fromCodePoint(parseInt(cg?.emojiId, 16))}
                   </div>
                 </ListItemIcon>
 
