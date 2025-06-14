@@ -23,6 +23,7 @@ import { CustomerGroupType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
 import { Emoji } from 'emoji-picker-react';
 import './groups-customer-list.scss';
 import _ from 'lodash';
+import { getEmojiFromUnicode } from '@zonofi/chats-common';
 
 interface GroupsCustomerListProps {
   selectedGroupId: string;
@@ -191,7 +192,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         <GetString text="Assigned Customers to" />
 
         <div className="MuiListItemIcon__emoji">
-          {String.fromCodePoint(parseInt(selectedMember?.emojiId, 16))}
+          {getEmojiFromUnicode(selectedMember?.emojiId)}
         </div>
         <GetString text={selectedMember?.name} />
       </div>

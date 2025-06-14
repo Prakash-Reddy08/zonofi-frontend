@@ -30,6 +30,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
+import { getEmojiFromUnicode } from '@zonofi/chats-common';
 
 interface GroupsSidebarPanelProps {
   foldersData: {
@@ -561,7 +562,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   }}
                 >
                   <div className="MuiListItemIcon">
-                    {String.fromCodePoint(parseInt(cg?.emojiId, 16))}
+                    {getEmojiFromUnicode(cg?.emojiId)}
                   </div>
                 </ListItemIcon>
 
