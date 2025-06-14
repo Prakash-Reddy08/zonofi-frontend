@@ -33,6 +33,7 @@ import './search-select-customers-drawer.scss';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import { Emoji } from 'emoji-picker-react';
+import { getEmojiFromUnicode } from '@zonofi/chats-common';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
