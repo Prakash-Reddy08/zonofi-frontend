@@ -354,9 +354,17 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           />
         ) : (
           <EmptyViewNew
-            imageUrl={SHARED_PNGS.NoSegmentsImage}
-            heading={'Segments'}
-            text={' Segments are used to create customer segments'}
+            imageUrl={
+              _.isUndefined(selectedMember)
+                ? SHARED_PNGS.NoSegmentsImage
+                : SHARED_PNGS.NoCustomers
+            }
+            heading={_.isUndefined(selectedMember) ? 'Segments' : 'Customers'}
+            text={
+              _.isUndefined(selectedMember)
+                ? 'Segments are used to create customer segments'
+                : 'No Assigned customers to this route'
+            }
             textContainerStyles={{
               width: '380px',
             }}
@@ -374,7 +382,14 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                     />
                   }
                   onClick={() => {
-                    setCreateGroupDrawerState({ open: true, type: 'SEGMENT' });
+                    if (_.isUndefined(selectedMember)) {
+                      setCreateGroupDrawerState({
+                        open: true,
+                        type: 'SEGMENT',
+                      });
+                    } else {
+                      setSearchSelectCustomerDrawer(true);
+                    }
                   }}
                   sx={{
                     color: '#fff',

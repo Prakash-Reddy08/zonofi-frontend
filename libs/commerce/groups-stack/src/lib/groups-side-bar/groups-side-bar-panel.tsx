@@ -54,6 +54,7 @@ interface GroupsSidebarPanelProps {
     groupId: string;
     name: string;
     type: CustomerGroupType;
+    emojiId: string;
   }) => void;
 
   onMoveGroup: (payload: { groupId: string; parentId: string }) => void;
@@ -128,10 +129,12 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   } | null>(null);
 
   const [renameState, setRenameState] = useState<{
-    folderId: string;
+    folderId?: string;
+    groupId?: string;
     name: string;
     type: CustomerGroupType;
     placeholder: string;
+    isFolder: boolean;
   } | null>(null);
 
   const [newName, setNewName] = useState('');
@@ -242,10 +245,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     name: name,
                     type: rootType,
                     placeholder: `Rename Folder`,
+                    isFolder: true,
                   });
-                  // if (nn?.trim()) {
-                  //   onRenameFolder({ folderId: id, name: nn.trim() });
-                  // }
                   closeMenu();
                 }}
               >
@@ -280,7 +281,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   const renderGroupMenu = () => {
     if (!menuTarget || menuTarget.kind !== 'GROUP') return null;
     const { id, name, type } = menuTarget;
-
+    const type_ = type === 'SEGMENT' ? 'Segment' : 'Route';
     return (
       <Popover
         open
@@ -293,13 +294,18 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         <MenuList>
           <MenuItem
             onClick={() => {
-              const nn = window.prompt('Rename route', name);
-              if (nn?.trim())
-                onRenameGroup({ groupId: id, name: nn.trim(), type });
+              setNewName(name.trim());
+              setRenameState({
+                groupId: id,
+                name: name.trim(),
+                type: type,
+                placeholder: `Rename ${type_}`,
+                isFolder: false,
+              });
               closeMenu();
             }}
           >
-            <GetString text="Rename Route" />
+            <GetString text={`Rename ${type_}`} />
           </MenuItem>
           <MenuItem
             onClick={() => {
@@ -308,7 +314,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               closeMenu();
             }}
           >
-            <GetString text="Move Route" />
+            <GetString text={`Move ${type_}`} />
           </MenuItem>
           <MenuItem
             onClick={() => {
@@ -317,7 +323,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               closeMenu();
             }}
           >
-            <GetString text="Delete Route" fontColor="#D32F2F" />
+            <GetString text={`Delete ${type_}`} fontColor="#D32F2F" />
           </MenuItem>
         </MenuList>
       </Popover>
@@ -389,7 +395,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               value={newName}
               title=""
               containerStyles={{
-                height: '36px',
                 backgroundColor: '#fff',
               }}
               inputFieldProps={{
@@ -541,55 +546,137 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         <Collapse in={isExpanded} timeout="auto" unmountOnExit>
           <List disablePadding>
             {folder.customerGroups.map((cg) => (
-              <ListItem
-                key={cg.id}
-                className="groups-sidebar__route"
-                sx={{
-                  cursor: 'pointer',
-                }}
-                onClick={() => {
-                  setSelectedMember({
-                    id: cg.id,
-                    name: cg.name,
-                    emojiId: cg.emojiId,
-                  });
-                }}
-              >
-                <ListItemIcon
+              <>
+                <ListItem
+                  key={cg.id}
+                  className="groups-sidebar__route"
                   sx={{
-                    marginRight: '16px',
-                    minWidth: 'unset',
+                    cursor: 'pointer',
                   }}
-                >
-                  <div className="MuiListItemIcon">
-                    {getEmojiFromUnicode(cg?.emojiId)}
-                  </div>
-                </ListItemIcon>
-
-                <ListItemText
-                  primary={<GetString text={cg.name} />}
-                  secondary={
-                    <GetString
-                      text={`Customers: ${cg.customerCount}`}
-                      fontStyle="regular"
-                    />
-                  }
-                />
-                <MoreVertIcon
-                  className="groups-sidebar__kebab"
-                  onClick={(e) => {
-                    setSelectedGroupId(cg.id);
-                    //@ts-ignore
-                    openMenu(e, {
-                      kind: 'GROUP',
+                  onClick={() => {
+                    setSelectedMember({
                       id: cg.id,
                       name: cg.name,
                       emojiId: cg.emojiId,
-                      type: cg.customerGroupType,
                     });
                   }}
-                />
-              </ListItem>
+                >
+                  <ListItemIcon
+                    sx={{
+                      marginRight: '16px',
+                      minWidth: 'unset',
+                    }}
+                  >
+                    <div className="MuiListItemIcon">
+                      {getEmojiFromUnicode(cg?.emojiId)}
+                    </div>
+                  </ListItemIcon>
+
+                  <ListItemText
+                    primary={<GetString text={cg.name} />}
+                    secondary={
+                      <GetString
+                        text={`Customers: ${cg.customerCount}`}
+                        fontStyle="regular"
+                      />
+                    }
+                  />
+                  <MoreVertIcon
+                    className="groups-sidebar__kebab"
+                    onClick={(e) => {
+                      setSelectedGroupId(cg.id);
+                      //@ts-ignore
+                      openMenu(e, {
+                        kind: 'GROUP',
+                        id: cg.id,
+                        name: cg.name,
+                        emojiId: cg.emojiId,
+                        type: cg.customerGroupType,
+                      });
+                    }}
+                  />
+                </ListItem>
+                {renameState?.groupId === cg.id && (
+                  <ListItem className="groups-sidebar-panel__create-row">
+                    <ZoInputText
+                      name=""
+                      value={newName}
+                      title=""
+                      containerStyles={{
+                        height: '36px',
+                        backgroundColor: '#fff',
+                      }}
+                      inputFieldProps={{
+                        name: '',
+                        value: newName,
+                        onChange: (e) => setNewName(e.target.value),
+                        style: {
+                          width: '100%',
+                        },
+                      }}
+                      placeholder="Enter Folder Name"
+                      required={true}
+                      customZoInputContainerTitle={{
+                        paddingBottom: 2,
+                        marginBottom: 2,
+                        fontWeight: 500,
+                        fontFamily: 'Segoe-UI-VF',
+                      }}
+                      onBlur={() => {}}
+                    />
+                    <div
+                      onClick={() => {
+                        setRenameState(null);
+                        setNewName('');
+                      }}
+                      style={{
+                        height: 30,
+                        width: 30,
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenterJcCenter,
+                        ...globalStyles.mL12,
+                        backgroundColor: '#FCEBE7',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SHARED_SVGS.CrossIconComponent}
+                        colors={{
+                          fill: '#DD360C',
+                        }}
+                        height={14}
+                        width={14}
+                      />
+                    </div>
+
+                    <div
+                      style={{
+                        height: 30,
+                        width: 30,
+                        backgroundColor: '#DAEEFB',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenterJcCenter,
+                        cursor: 'pointer',
+                        ...globalStyles.mL8,
+                      }}
+                      onClick={() => {
+                        if (newName.trim()) {
+                          onRenameGroup({
+                            groupId: cg.id,
+                            name: newName,
+                            type: renameState?.type,
+                            emojiId: cg.emojiId,
+                          });
+                        }
+                        setRenameState(null);
+                        setNewName('');
+                      }}
+                    >
+                      <img src={SHARED_SVGS.RightBlue} />
+                    </div>
+                  </ListItem>
+                )}
+              </>
             ))}
 
             {folder.subFolders.map((sub) =>

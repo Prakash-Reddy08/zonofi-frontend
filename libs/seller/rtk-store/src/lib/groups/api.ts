@@ -52,10 +52,11 @@ export const groupsApi = Api.injectEndpoints({
 
     updateGroup: builder.mutation<UpdateGroupsResponse, UpdateGroupsRequest>({
       query(arg) {
-        const { groupId, body } = arg;
+        const { groupId, body, ...otherParams } = arg;
         return {
           url: `/hub/orgs/api/customer-group/${groupId}`,
           method: 'PUT',
+          params: otherParams,
           body: body,
         };
       },

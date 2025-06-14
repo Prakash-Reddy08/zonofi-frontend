@@ -83,6 +83,7 @@ export interface UpdateGroupsRequest {
   body: {
     name: string;
     description?: string;
+    emojiId: string;
     customerGroupType: CustomerGroupType;
   };
 }
