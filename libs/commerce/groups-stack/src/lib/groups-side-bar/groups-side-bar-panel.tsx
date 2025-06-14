@@ -111,8 +111,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   const { data: folders, isLoading, isError } = foldersData;
 
   // only first two are roots
-  const segRoot = folders[0];
-  const routeRoot = folders[1];
+  const segRoot = folders?.find((x) => x?.name === 'Segments');
+  const routeRoot = folders?.find((x) => x?.name === 'Routes');
   const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
   if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
   if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
