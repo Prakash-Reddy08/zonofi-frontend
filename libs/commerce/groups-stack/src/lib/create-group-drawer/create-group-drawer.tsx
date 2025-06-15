@@ -121,7 +121,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
         <ZoInputText
           title={
             selectedCustomerGroupType === 'ROUTE'
-              ? 'RpouteName'
+              ? 'Route Name'
               : 'Segment Name'
           }
           name={
