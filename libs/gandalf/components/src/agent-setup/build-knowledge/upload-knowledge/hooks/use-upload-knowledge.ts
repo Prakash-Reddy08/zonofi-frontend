@@ -1,4 +1,3 @@
-import { updateAgentFlowProgress } from './../../../../../../../seller/tour-stack/src/lib/firebase-controller';
 import {
   BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
@@ -12,6 +11,7 @@ import {
   useEmbedFileMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
+import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
