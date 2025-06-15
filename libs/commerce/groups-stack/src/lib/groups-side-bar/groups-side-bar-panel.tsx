@@ -1,4 +1,4 @@
-import React, { useState, MouseEvent } from 'react';
+import React, { useState, MouseEvent, useEffect } from 'react';
 import {
   Collapse,
   List,
@@ -170,14 +170,31 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
     setAnchorEl(null);
     setMenuTarget(null);
   };
+  const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
-  if (isLoading) return <CircularProgress />;
+  if (isLoading) return;
+  items.map((item, index) => {
+    return (
+      <Skeleton
+        sx={{ height: '16px', ...globalStyles.m4 }}
+        animation="wave"
+        key={index}
+      />
+    );
+  });
+
   if (isError)
     return (
       <Typography color="error">
         <GetString text="Error loading folders" />
       </Typography>
     );
+  useEffect(() => {
+    if (folders && expanded.size === 0) {
+      const rootIds = roots.map((r) => r.node.id);
+      setExpanded(new Set(rootIds));
+    }
+  }, []);
 
   const renderFolderMenu = () => {
     if (!menuTarget || menuTarget.kind !== 'FOLDER') return null;
@@ -710,7 +727,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       </div>
     );
   };
-  const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
   return (
     <div className="groups-sidebar-panel">
