@@ -7,7 +7,7 @@ export const searchAddCustomersConfig: Record<any, ColumnConfig> = {
     field: 'checkboxNavigate',
   },
   customerCode: {
-    name: 'Name',
+    name: 'Customer Code',
     isComponent: true,
   },
   routes: {

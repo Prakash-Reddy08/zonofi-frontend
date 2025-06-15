@@ -10,6 +10,7 @@ import {
   Chips,
   ChipsListItem,
   CustomSvg,
+  Hoverable,
   SHARED_SVGS,
   TableSkeleton,
   Tooltip,
@@ -81,6 +82,25 @@ export const SearchSelectCustomersDrawer: React.FC<
   onAddGroupMember,
   selectedMember,
 }) => {
+  const formatAddress = (obj: any) => {
+    let addr: any = {};
+    try {
+      addr = JSON.parse(obj.physicalAddress || '{}');
+    } catch (e) {
+      console.warn('Invalid physicalAddress JSON:', e);
+    }
+
+    const parts = [];
+    if (addr?.address1) parts.push(addr?.address1);
+    if (addr?.address2) parts.push(addr?.address2);
+    if (obj?.cityName) parts.push(obj?.cityName);
+    if (obj?.postalCode) {
+      // take first 5 chars of postalCode
+      parts?.push(obj?.postalCode?.toString().substring(0, 5));
+    }
+
+    return parts?.join(', ');
+  };
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item, index) => {
       const segmentsChips: ChipsListItem[] =
@@ -112,11 +132,11 @@ export const SearchSelectCustomersDrawer: React.FC<
                 text: 'N.A',
               },
             ];
-      const address = item?.physicalAddress
-        ? `${JSON.parse(item?.physicalAddress)?.address1 ?? ''} ${
-            JSON.parse(item?.physicalAddress)?.address2
-          } ?? ''}`
-        : '-';
+      const address = formatAddress({
+        physicalAddress: item?.physicalAddress,
+        postalCode: item?.postalCode,
+        cityName: item?.cityName,
+      });
 
       return {
         customerName: {
@@ -172,7 +192,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         },
         customerCode: (
           <Tooltip
-            title={item?.customerCode}
+            title={item?.distributorCode}
             componentsProps={{
               tooltip: {
                 sx: {
@@ -182,7 +202,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               },
             }}
           >
-            <GetString text={titleTruncate(item?.customerCode ?? '', 24)} />
+            <GetString text={titleTruncate(item?.distributorCode ?? '', 24)} />
           </Tooltip>
         ),
         routes: <Chips tags={routeChips} />,
@@ -247,20 +267,22 @@ export const SearchSelectCustomersDrawer: React.FC<
   };
 
   const renderColseIcon = () => (
-    <div
-      className="create-campaign-drawer-header-coin-close-btn"
-      style={{ ...globalStyles.mR14 }}
-    >
-      <CustomSvg
-        svg={SHARED_SVGS.CloseCross}
-        colors={{
-          fill: '#000',
-        }}
-        height={20}
-        width={20}
-        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-      />
-    </div>
+    <Hoverable>
+      {(isHovered) => (
+        <div
+          className="search-assign-customer-drawer-close-icon"
+          style={{ backgroundColor: isHovered ? '#ebf6fd' : 'transparent' }}
+          onClick={() => {
+            onClose && onClose();
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.CrossIconComponent}
+            colors={{ fill: isHovered ? '#32A7E8' : '#000000' }}
+          />
+        </div>
+      )}
+    </Hoverable>
   );
 
   return (
@@ -270,11 +292,10 @@ export const SearchSelectCustomersDrawer: React.FC<
       onClose={onClose}
       variant="default"
     >
-      <div className="search-select-customer-drawer">
+      <div className="search-assign-customer-drawer">
         <div
           style={{
             height: 52,
-            width: '100%',
             borderBottom: '1px solid #d9d9d9',
 
             backgroundColor: '#fff',
