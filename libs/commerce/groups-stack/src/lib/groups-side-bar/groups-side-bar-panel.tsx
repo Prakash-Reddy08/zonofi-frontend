@@ -137,7 +137,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       // whenever roots update, expand them
       setExpanded(new Set(roots.map((r) => r.node.id)));
     }
-  }, [roots]);
+  }, []);
 
   const onMoveClick = (e: React.MouseEvent<HTMLElement>) => {
     setMoveAnchor(e.currentTarget);
