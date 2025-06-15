@@ -31,6 +31,11 @@ interface GroupsSideBarProps {
       name: string;
     }>
   >;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
   setWarningModal: React.Dispatch<
     React.SetStateAction<{
       open: boolean;
@@ -51,6 +56,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   selectedCustomerGroupType,
   createGroupResponse,
   setSelectedMember,
+  selectedMember,
   setWarningModal,
 }) => {
   const {
@@ -81,6 +87,8 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     searchText,
     setSelectedGroupId,
     setSelectedMember,
+    selectedMember,
+    selectedGroupId,
   };
   return (
     <div className="groups-side-bar">

@@ -66,6 +66,7 @@ export const GroupsScreen: React.FC = () => {
           createGroupResponse={createGroupResponse}
           setSelectedMember={setSelectedMember}
           setWarningModal={setWarningModal}
+          selectedMember={selectedMember}
         />
         <GroupsCustomerList
           selectedGroupId={selectedGroupId}
