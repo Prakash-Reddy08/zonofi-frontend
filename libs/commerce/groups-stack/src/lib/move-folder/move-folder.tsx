@@ -139,7 +139,7 @@ export const MoveFolderPopover: React.FC<MoveFolderPopoverProps> = ({
       anchorEl={anchorEl}
       onClose={onClose}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      transformOrigin={{ vertical: 'bottom', horizontal: 'left' }}
       classes={{ paper: 'fs-popover' }}
       slotProps={{
         paper: {

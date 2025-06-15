@@ -270,6 +270,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               <MenuItem
                 onClick={(e) => {
                   setOnMove({ isFolder: true, id: id });
+                  setSelectedCustomerGroupType(rootType);
                   onMoveClick(e);
                 }}
               >
@@ -323,6 +324,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
           </MenuItem>
           <MenuItem
             onClick={(e) => {
+              setSelectedCustomerGroupType(type);
               setOnMove({ isFolder: false, id: id });
               onMoveClick(e);
               closeMenu();
@@ -754,7 +756,11 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       <MoveFolderPopover
         open={isMoving}
         anchorEl={moveAnchor}
-        options={folders}
+        options={
+          selectedCustomerGroupType === 'ROUTE'
+            ? folders?.filter((x) => x?.name === 'Routes')
+            : folders?.filter((x) => x?.name === 'Segments')
+        }
         onClose={() => setIsMoving(false)}
         onMove={(targetFolderId) => {
           onMove.isFolder
