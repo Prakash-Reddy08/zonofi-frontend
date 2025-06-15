@@ -172,28 +172,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   };
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
-  // if (isLoading) {
-  //   return (
-  //     <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
-  //       {items.map((item, index) => {
-  //         return (
-  //           <Skeleton
-  //             sx={{ height: '16px', ...globalStyles.m4 }}
-  //             animation="wave"
-  //             key={index}
-  //           />
-  //         );
-  //       })}
-  //     </div>
-  //   );
-  // }
-
-  // if (isError)
-  //   return (
-  //     <Typography color="error">
-  //       <GetString text="Error loading folders" />
-  //     </Typography>
-  //   );
   useEffect(() => {
     if (folders && expanded.size === 0) {
       const rootIds = roots.map((r) => r.node.id);
