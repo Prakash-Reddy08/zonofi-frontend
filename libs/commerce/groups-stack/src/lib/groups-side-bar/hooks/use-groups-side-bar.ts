@@ -54,7 +54,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       sellerWorkspaceId: workspaceId,
       folderId: payload.folderId,
       body: {
-        parentId: payload.folderId,
+        parentId: payload.parentId,
       },
     });
   };

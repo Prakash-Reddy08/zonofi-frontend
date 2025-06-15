@@ -31,6 +31,7 @@ import {
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import { getEmojiFromUnicode } from '@zonofi/chats-common';
+import MoveFolderPopover from '../move-folder/move-folder';
 
 interface GroupsSidebarPanelProps {
   foldersData: {
@@ -121,7 +122,21 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [menuTarget, setMenuTarget] = useState<MenuTarget | null>(null);
 
-  // inline-create state
+  const [moveAnchor, setMoveAnchor] = useState<HTMLElement | null>(null);
+  const [isMoving, setIsMoving] = useState(false);
+  const [onMove, setOnMove] = useState<{
+    isFolder: boolean;
+    id: string;
+  }>({
+    isFolder: false,
+    id: '',
+  });
+
+  const onMoveClick = (e: React.MouseEvent<HTMLElement>) => {
+    setMoveAnchor(e.currentTarget);
+    setIsMoving(true);
+  };
+
   const [createState, setCreateState] = useState<{
     parentId: string;
     type: CustomerGroupType;
@@ -253,10 +268,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 <GetString text="Rename Folder" />
               </MenuItem>
               <MenuItem
-                onClick={() => {
-                  const np = window.prompt('Target parent folder ID', '');
-                  if (np) onMoveFolder({ parentId: np, folderId: id });
-                  closeMenu();
+                onClick={(e) => {
+                  setOnMove({ isFolder: true, id: id });
+                  onMoveClick(e);
                 }}
               >
                 <GetString text="Move Folder" />
@@ -308,9 +322,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             <GetString text={`Rename ${type_}`} />
           </MenuItem>
           <MenuItem
-            onClick={() => {
-              const np = window.prompt('Target folder ID', '');
-              if (np) onMoveGroup({ groupId: id, parentId: np });
+            onClick={(e) => {
+              setOnMove({ isFolder: false, id: id });
+              onMoveClick(e);
               closeMenu();
             }}
           >
@@ -345,11 +359,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               minWidth: 'unset',
             }}
           >
-            {isExpanded ? (
-              <img src={SHARED_SVGS.FolderMaximize} />
-            ) : (
-              <img src={SHARED_SVGS.FolderMinimise} style={globalStyles.mR2} />
-            )}
+            {folder?.subFolders?.length > 0 &&
+              (isExpanded ? (
+                <img src={SHARED_SVGS.FolderMaximize} />
+              ) : (
+                <img
+                  src={SHARED_SVGS.FolderMinimise}
+                  style={globalStyles.mR2}
+                />
+              ))}
           </ListItemIcon>
           <ListItemIcon
             sx={{
@@ -358,7 +376,12 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               marginRight: '12px',
             }}
           >
-            <img src={SHARED_SVGS.FolderIcon} />
+            <img
+              src={SHARED_SVGS.FolderIcon}
+              style={{
+                ...(folder?.subFolders?.length > 0 ? {} : { marginLeft: 9.8 }),
+              }}
+            />
           </ListItemIcon>
           <ListItemText
             primary={
@@ -474,7 +497,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               value={newName}
               title=""
               containerStyles={{
-                height: '36px',
                 backgroundColor: '#fff',
               }}
               inputFieldProps={{
@@ -603,7 +625,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       value={newName}
                       title=""
                       containerStyles={{
-                        height: '36px',
                         backgroundColor: '#fff',
                       }}
                       inputFieldProps={{
@@ -730,6 +751,22 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
           {renderGroupMenu()}
         </>
       )}
+      <MoveFolderPopover
+        open={isMoving}
+        anchorEl={moveAnchor}
+        options={folders}
+        onClose={() => setIsMoving(false)}
+        onMove={(targetFolderId) => {
+          onMove.isFolder
+            ? onMoveFolder({ parentId: targetFolderId, folderId: onMove.id })
+            : onMoveGroup({
+                groupId: onMove.id,
+                parentId: targetFolderId,
+              });
+          setIsMoving(false);
+          closeMenu();
+        }}
+      />
     </div>
   );
 };

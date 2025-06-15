@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Box,
   InputBase,
@@ -22,11 +22,8 @@ import {
 } from '@mui/icons-material';
 import './folder-select.scss';
 import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
-
-export interface CustomerGroupTypeMap {
-  ROUTE: 'ROUTE';
-  SEGMENT: 'SEGMENT';
-}
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
 
 interface FolderSelectProps {
   options: FolderItem[];
@@ -52,22 +49,38 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
   placeholder = 'Select',
 }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  // which nodes are expanded
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  // where we are inline-creating
   const [createParent, setCreateParent] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
-  // search filter
   const [search, setSearch] = useState('');
   const refInput = useRef<HTMLInputElement>(null);
 
   const open = Boolean(anchor);
+
+  const getAllIds = (nodes: FolderItem[]) => {
+    const ids: string[] = [];
+    const traverse = (n: FolderItem) => {
+      ids.push(n.id);
+      n.subFolders.forEach(traverse);
+    };
+    nodes.forEach(traverse);
+    return ids;
+  };
+
+  useEffect(() => {
+    if (open) {
+      const allIds = getAllIds(options);
+      setExpanded(new Set(allIds));
+    }
+  }, [open, options]);
+
   const toggleDropdown = (e: React.MouseEvent<HTMLElement>) => {
     setAnchor(open ? null : e.currentTarget);
-    setSearch('');
-    setExpanded(new Set());
-    setCreateParent(null);
-    setNewName('');
+    if (!open) {
+      setSearch('');
+      setCreateParent(null);
+      setNewName('');
+    }
   };
 
   const handleExpand = (id: string) => {
@@ -86,13 +99,13 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
       const matches = node.name.toLowerCase().includes(s);
       const kids = node.subFolders
         .map(filterNode)
-        .filter((n) => n !== null) as FolderItem[];
+        .filter((n): n is FolderItem => !!n);
       if (matches || kids.length) {
         return { ...node, subFolders: kids };
       }
       return null;
     };
-    return options.map(filterNode).filter((n) => n !== null) as FolderItem[];
+    return options.map(filterNode).filter((n): n is FolderItem => !!n);
   }, [options, search]);
 
   const renderNode = (node: FolderItem, level = 0) => {
@@ -110,18 +123,39 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
               e.stopPropagation();
               handleExpand(node.id);
             }}
+            sx={{
+              minWidth: 'unset',
+              marginRight: '6px',
+            }}
           >
             {node.subFolders.length ? (
               isExp ? (
-                <ExpandLess />
+                <img src={SHARED_SVGS.FolderMaximize} />
               ) : (
-                <ExpandMore />
+                <img
+                  src={SHARED_SVGS.FolderMinimise}
+                  style={globalStyles.mR2}
+                />
               )
             ) : (
-              <div style={{ width: 24 }} />
+              <div style={{ width: 12 }} />
             )}
           </ListItemIcon>
-          <ListItemText primary={node.name} />
+          <ListItemIcon
+            sx={{
+              minWidth: 'unset',
+              marginLeft: '12px',
+              marginRight: '12px',
+            }}
+          >
+            <img
+              src={SHARED_SVGS.FolderIcon}
+              style={{
+                ...(node?.subFolders?.length > 0 ? {} : { marginLeft: -2 }),
+              }}
+            />
+          </ListItemIcon>
+          <ListItemText primary={node.name} className="primary-font-regular" />
           <Tooltip title="Create Subfolder">
             <IconButton
               size="small"
@@ -137,19 +171,67 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
           </Tooltip>
         </ListItem>
 
-        {/* inline create */}
         {createParent === node.id && (
           <Box className="fs-create-row level-indent">
-            <input
-              ref={refInput}
-              type="text"
+            <ZoInputText
+              name=""
               value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              placeholder="New folder name"
-              className="fs-create-input"
+              title=""
+              containerStyles={{
+                backgroundColor: '#fff',
+              }}
+              inputFieldProps={{
+                name: '',
+                value: newName,
+                onChange: (e) => setNewName(e.target.value),
+                style: {
+                  width: '100%',
+                },
+              }}
+              placeholder="Enter Folder Name"
+              required={true}
+              customZoInputContainerTitle={{
+                paddingBottom: 2,
+                marginBottom: 2,
+                fontWeight: 500,
+                fontFamily: 'Segoe-UI-VF',
+              }}
+              onBlur={() => {}}
             />
-            <IconButton
-              size="small"
+            <div
+              onClick={() => {
+                setNewName('');
+              }}
+              style={{
+                height: 30,
+                width: 30,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.mL12,
+                backgroundColor: '#FCEBE7',
+                cursor: 'pointer',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CrossIconComponent}
+                colors={{
+                  fill: '#DD360C',
+                }}
+                height={14}
+                width={14}
+              />
+            </div>
+
+            <div
+              style={{
+                height: 30,
+                width: 30,
+                backgroundColor: '#DAEEFB',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                cursor: 'pointer',
+                ...globalStyles.mL8,
+              }}
               onClick={() => {
                 if (newName.trim()) {
                   onCreate({
@@ -161,11 +243,8 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
                 setCreateParent(null);
               }}
             >
-              <CheckIcon />
-            </IconButton>
-            <IconButton size="small" onClick={() => setCreateParent(null)}>
-              <CloseIcon />
-            </IconButton>
+              <img src={SHARED_SVGS.RightBlue} />
+            </div>
           </Box>
         )}
 
@@ -188,17 +267,17 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
           value={
             options
               .flatMap((f) => {
-                // flatten for lookup
-                const flat = (n: FolderItem[]): FolderItem[] =>
-                  n.reduce(
-                    (acc, x) => [...acc, x, ...flat(x.subFolders)],
+                const flatten = (nodes: FolderItem[]): FolderItem[] =>
+                  nodes.reduce(
+                    (acc, x) => [...acc, x, ...flatten(x.subFolders)],
                     [] as FolderItem[]
                   );
-                return flat(options);
+                return flatten(options);
               })
               .find((f) => f.id === selectedId)?.name || ''
           }
-          className="fs-input"
+          style={{ fontSize: 16 }}
+          className="fs-input primary-font-regular"
         />
         <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
       </Box>
@@ -212,10 +291,7 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
         classes={{ paper: 'fs-popover' }}
         slotProps={{
           paper: {
-            sx: {
-              minWidth: '30.9%',
-              width: '30.9%',
-            },
+            sx: { minWidth: '30.9%', paddingBottom: '8px' },
             className: 'fs-popover',
           },
         }}
@@ -225,7 +301,7 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
             placeholder="Search folders"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="fs-search"
+            className="fs-search primary-font-regular"
           />
         </Box>
         <Divider />
