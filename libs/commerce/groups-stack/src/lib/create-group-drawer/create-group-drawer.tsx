@@ -249,7 +249,6 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           variant="secondary"
           size="medium"
           shape="squared"
-          startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
           onClick={() => {
             setCreateGroupDrawerState({
               open: false,
