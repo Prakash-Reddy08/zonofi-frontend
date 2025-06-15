@@ -415,7 +415,11 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                   }}
                 >
                   <GetString
-                    text="Create Segment"
+                    text={
+                      _.isUndefined(selectedMember)
+                        ? 'Create Segment'
+                        : 'Assign'
+                    }
                     fontSize="14px"
                     fontStyle="semibold"
                     fontColor="#fff"

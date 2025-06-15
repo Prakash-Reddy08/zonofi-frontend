@@ -105,7 +105,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   }, [addGroupMemberResponse, deleteGroupMemberResponse]);
 
   useEffect(() => {
-    if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
+    if (deleteGroupMembersRes?.isSuccess) {
       fetchGroupMembers();
       setSelectedIds([]);
     }
