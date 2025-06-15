@@ -40,10 +40,8 @@ export const GroupsScreen: React.FC = () => {
     searchAddCustomers,
     onSearchSelectEnter,
     handleSearchSelectCancelSearch,
-    onDeleteGroupMember,
     onAddGroupMember,
     addGroupMemberResponse,
-    deleteGroupMemberResponse,
     warningModal,
     setWarningModal,
   } = useGroups();
@@ -75,7 +73,6 @@ export const GroupsScreen: React.FC = () => {
           selectedCustomerGroupType={selectedCustomerGroupType}
           setSearchSelectCustomerDrawer={setSearchSelectCustomerDrawer}
           addGroupMemberResponse={addGroupMemberResponse}
-          deleteGroupMemberResponse={deleteGroupMemberResponse}
         />
       </div>
       <CreateGroupDrawer

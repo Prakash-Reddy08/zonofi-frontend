@@ -204,6 +204,9 @@ export interface GetGroupMembersResponse {
     companyName: string;
     phone: string;
     address: string;
+    customerId: string;
+    divisionIds: string[];
+    cfaIds: string[];
   }[];
   totalCount: number;
   startRecord: number;

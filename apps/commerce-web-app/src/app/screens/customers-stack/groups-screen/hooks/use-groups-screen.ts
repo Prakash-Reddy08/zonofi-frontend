@@ -66,8 +66,6 @@ export const useGroups = () => {
   const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
   const [searchAddPageNo, setSearchAddPageNo] = useState(1);
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
-  const [deleteGroupMember, deleteGroupMemberResponse] =
-    useDeleteGroupMembersMutation();
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -329,16 +327,13 @@ export const useGroups = () => {
   }, [createFolderRes]);
 
   useEffect(() => {
-    if (
-      addGroupMemberResponse?.isSuccess ||
-      deleteGroupMemberResponse.isSuccess
-    ) {
+    if (addGroupMemberResponse?.isSuccess) {
       fetchAllGroups();
       setSearchSelectCustomerDrawer(false);
     } else if (addGroupMemberResponse?.isError) {
       setSearchSelectCustomerDrawer(false);
     }
-  }, [addGroupMemberResponse, deleteGroupMemberResponse]);
+  }, [addGroupMemberResponse]);
 
   const onCreateGroup = (payload: {
     name: string;
@@ -373,7 +368,7 @@ export const useGroups = () => {
 
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0))
+          ?.filter((x) => !(x?.isActive === 0))
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
@@ -391,26 +386,15 @@ export const useGroups = () => {
     handleCheckboxClick: () => {
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0))
+          ?.filter((x) => !(x?.isActive === 0))
           ?.map((item) => item.id) || [];
-
       if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
-        // Deselect only the customers from current page
-        const currentPageIds = customersListResponse?.data?.customers
-          ?.filter((x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0))
-          ?.map((item) => item.id);
         const newSelectedIds = selectedIds?.filter(
           (id) => !currentPageIds?.includes(id)
         );
+        console.log('newSelectedIds', newSelectedIds);
         setSelectedIds(newSelectedIds);
       } else {
-        // Add current page customers to existing selection
-        const currentPageIds =
-          customersListResponse?.data?.customers
-            ?.filter(
-              (x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0)
-            )
-            ?.map((item) => item.id) ?? [];
         const newSelectedIds = [...(selectedIds ?? []), ...currentPageIds];
 
         setSelectedIds(newSelectedIds);
@@ -433,16 +417,6 @@ export const useGroups = () => {
 
   const onAddGroupMember = (payload: { customerIds: string[] }) => {
     addGroupMember({
-      sellerWorkspaceId: workspaceId,
-      groupId: selectedMember?.id,
-      body: {
-        customerIds: payload?.customerIds,
-      },
-    });
-  };
-
-  const onDeleteGroupMember = (payload: { customerIds: string[] }) => {
-    deleteGroupMember({
       sellerWorkspaceId: workspaceId,
       groupId: selectedMember?.id,
       body: {
@@ -505,9 +479,7 @@ export const useGroups = () => {
     onSearchSelectEnter,
     handleSearchSelectCancelSearch,
     onAddGroupMember,
-    onDeleteGroupMember,
     addGroupMemberResponse,
-    deleteGroupMemberResponse,
     warningModal,
     setWarningModal,
   };

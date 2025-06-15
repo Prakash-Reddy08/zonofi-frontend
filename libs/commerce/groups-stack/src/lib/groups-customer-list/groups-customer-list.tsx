@@ -41,7 +41,6 @@ interface GroupsCustomerListProps {
   >;
   setSearchSelectCustomerDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addGroupMemberResponse: any;
-  deleteGroupMemberResponse: any;
 }
 
 export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
@@ -51,10 +50,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   setSearchSelectCustomerDrawer,
   selectedMember,
   addGroupMemberResponse,
-  deleteGroupMemberResponse,
 }) => {
   const {
-    onAddGroupMembers,
     onDeleteGroupMembers,
     groupMembersData,
     totalCount,
@@ -73,7 +70,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   } = useGroupCustomerList({
     selectedMember,
     addGroupMemberResponse,
-    deleteGroupMemberResponse,
   });
 
   const getGroupsCustomerData = () => {
@@ -88,7 +84,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           image: (
             <img
               src={
-                selectedIds?.includes(item?.id)
+                selectedIds?.includes(item?.customerId)
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
@@ -99,12 +95,15 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
+              alt=""
               onClick={() => {
-                selectedIds?.some((id) => item?.id === id)
-                  ? setSelectedIds(selectedIds?.filter((x) => x !== item?.id))
+                selectedIds?.some((id) => item?.customerId === id)
+                  ? setSelectedIds(
+                      selectedIds?.filter((x) => x !== item?.customerId)
+                    )
                   : setSelectedIds([
                       ...(selectedIds ? selectedIds : []),
-                      item?.id,
+                      item?.customerId,
                     ]);
               }}
             />
@@ -164,7 +163,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             onClick={() => {
               onDeleteGroupMembers({
                 groupId: selectedMember.id,
-                customerIds: [item?.id],
+                customerIds: [item?.customerId],
               });
             }}
           />
