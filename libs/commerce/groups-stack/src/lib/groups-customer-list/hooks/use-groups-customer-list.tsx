@@ -20,12 +20,10 @@ interface CreateGroupDrawerProps {
     name: string;
   };
   addGroupMemberResponse: any;
-  deleteGroupMemberResponse: any;
 }
 
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
-  const { selectedMember, addGroupMemberResponse, deleteGroupMemberResponse } =
-    props;
+  const { selectedMember, addGroupMemberResponse } = props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
   const [addGroupMembers, addGroupMembersRes] = useAddGroupMemberMutation();
   const [deleteGroupMembers, deleteGroupMembersRes] =
@@ -96,13 +94,10 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   }, [pageNo, pageSize, appliedSiftFilters, selectedMember]);
 
   useEffect(() => {
-    if (
-      addGroupMemberResponse?.isSuccess ||
-      deleteGroupMemberResponse?.isSucces
-    ) {
+    if (addGroupMemberResponse?.isSuccess) {
       fetchGroupMembers();
     }
-  }, [addGroupMemberResponse, deleteGroupMemberResponse]);
+  }, [addGroupMemberResponse]);
 
   useEffect(() => {
     if (deleteGroupMembersRes?.isSuccess) {
@@ -131,27 +126,42 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!selectedIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SHARED_SVGS.CheckBoxDefault;
       }
-      if (
-        groupMembersRes?.data?.customerGroupMembers?.map((y) => y?.id)
-          ?.length === selectedIds.length
-      ) {
+      const currentPageIds =
+        groupMembersRes?.data?.customerGroupMembers?.map(
+          (item) => item.customerId
+        ) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        selectedIds?.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
-      if (
-        groupMembersRes?.data?.customerGroupMembers
-          ?.map((y) => y?.id)
-          ?.every((z) => selectedIds?.includes(z))
-      ) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(
-          groupMembersRes?.data?.customerGroupMembers?.map((y) => y?.id) ?? []
+      const currentPageIds =
+        groupMembersRes?.data?.customerGroupMembers?.map(
+          (item) => item.customerId
+        ) ||
+        [] ||
+        [];
+
+      if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
+        const newSelectedIds = selectedIds?.filter(
+          (id) => !currentPageIds?.includes(id)
         );
+        setSelectedIds(newSelectedIds);
+      } else {
+        const newSelectedIds = [...(selectedIds ?? []), ...currentPageIds];
+
+        setSelectedIds(newSelectedIds);
       }
     },
   };

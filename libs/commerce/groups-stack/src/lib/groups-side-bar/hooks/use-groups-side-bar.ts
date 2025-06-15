@@ -141,7 +141,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }) => {
     setWarningModal({
       open: true,
-      heading: `Delete Group`,
+      heading: `Delete ${payload.type === 'ROUTE' ? 'Route' : 'Segment'}`,
       description: `Are you sure you want to delete this added ${
         payload.type === 'ROUTE' ? 'Route' : 'Segment'
       }?`,

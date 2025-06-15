@@ -168,6 +168,7 @@ export const SearchSelectCustomersDrawer: React.FC<
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox
               }
+              alt=""
               width={'15px'}
               height={'15px'}
               style={{
@@ -230,24 +231,35 @@ export const SearchSelectCustomersDrawer: React.FC<
             variant="outlined"
             startIcon={
               <SHARED_SVGS.AddCircleUnfilled
-                color="#33a7e8"
+                color={
+                  item?.isActive === 0 || customersIds?.includes(item?.id)
+                    ? '#8C8C8C'
+                    : '#33a7e8'
+                }
                 width={20}
                 height={20}
               />
             }
+            disabled={item?.isActive === 0 || customersIds?.includes(item?.id)}
             onClick={() => [
               onAddGroupMember({
-                customerIds: [item?.inviteId],
+                customerIds: [item?.id],
               }),
             ]}
             endIcon={null}
             sx={{
-              color: '#33A7E8',
+              color:
+                item?.isActive === 0 || customersIds?.includes(item?.id)
+                  ? '#8C8C8C'
+                  : '#33A7E8',
               textTransform: 'none',
               backgroundColor: 'transparent',
               borderColor: 'transparent',
               '&:hover': {
-                backgroundColor: '#e0f2fe',
+                backgroundColor:
+                  item?.isActive === 0 || customersIds?.includes(item?.id)
+                    ? 'transparent'
+                    : '#e0f2fe',
                 borderColor: '#33A7E8',
               },
               fontSize: {
