@@ -81,10 +81,11 @@ export const WarningModal: React.FC<WarningModalProps> = ({
             <div
               style={{
                 ...theme.fontConfig.regular,
-                fontSize: 16,
+                fontSize: 14,
                 color: colors.gray.primary,
                 paddingTop: 12,
                 ...contentStyle,
+                fontWeight: 400,
               }}
             >
               {content}

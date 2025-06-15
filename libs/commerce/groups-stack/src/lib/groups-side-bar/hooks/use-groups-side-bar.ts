@@ -11,6 +11,7 @@ import {
   useMoveGroupMutation,
   useUpdateGroupMutation,
   useDeleteGroupMutation,
+  FolderItem,
 } from '@zonofi/seller-rtk-store';
 interface GroupSidebarProps {
   createGroupResponse: any;
@@ -38,6 +39,9 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const [moveGroup, moveGroupRes] = useMoveGroupMutation();
   const [renameGroup, renameGroupRes] = useUpdateGroupMutation();
   const [deleteGroup, deleteGroupRes] = useDeleteGroupMutation();
+  const [filteredFolders, setFilteredFolders] = useState<FolderItem[] | null>(
+    null
+  );
 
   const [searchText, setSearchText] = useState('');
   const [createFolderModalOpen, setCreateFolderModalOpen] = useState(false);
@@ -90,7 +94,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   }) => {
     setWarningModal({
       open: true,
-      heading: `Delete Group`,
+      heading: `Delete Folder`,
       description: `Are you sure you want to delete this  folder & added ${
         payload.type === 'ROUTE' ? 'Routes' : 'Segments'
       }?`,
@@ -141,7 +145,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       description: `Are you sure you want to delete this added ${
         payload.type === 'ROUTE' ? 'Route' : 'Segment'
       }?`,
-
       onClick: () => {
         deleteGroup({
           groupId: payload.groupId,
@@ -189,12 +192,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     }
   }, [createGroupResponse]);
 
-  const foldersData = {
-    data: allGroupsResponse?.data?.folders ?? [],
-    isLoading: allGroupsResponse?.isLoading,
-    isError: allGroupsResponse?.isError,
-  };
-
   useEffect(() => {
     if (allGroupsResponse?.data && allGroupsResponse?.isSuccess) {
       if (allGroupsResponse?.data?.folders?.length === 0) {
@@ -211,6 +208,51 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       }
     }
   }, [allGroupsResponse]);
+
+  const filterFolderTree = (
+    nodes: FolderItem[],
+    term: string
+  ): FolderItem[] => {
+    const lower = term.toLowerCase();
+    return nodes
+      .map((node) => {
+        const folderMatches = node.name.toLowerCase().includes(lower);
+        const matchedGroups = node.customerGroups.filter((g) =>
+          g.name.toLowerCase().includes(lower)
+        );
+        const childMatches = filterFolderTree(node.subFolders, term);
+
+        if (folderMatches) {
+          return node;
+        }
+
+        if (matchedGroups.length || childMatches.length) {
+          return {
+            ...node,
+            customerGroups: matchedGroups,
+            subFolders: childMatches,
+          };
+        }
+        return null;
+      })
+      .filter((n): n is FolderItem => n !== null);
+  };
+
+  useEffect(() => {
+    if (searchText.trim()) {
+      setFilteredFolders(
+        filterFolderTree(allGroupsResponse?.data?.folders ?? [], searchText)
+      );
+    } else {
+      setFilteredFolders(null);
+    }
+  }, [searchText]);
+
+  const foldersData = {
+    data: filteredFolders ?? (allGroupsResponse?.data?.folders || []),
+    isLoading: allGroupsResponse?.isLoading,
+    isError: allGroupsResponse?.isError,
+  };
 
   return {
     foldersData,
