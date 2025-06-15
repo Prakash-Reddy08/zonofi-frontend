@@ -132,6 +132,13 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
     id: '',
   });
 
+  useEffect(() => {
+    if (roots.length) {
+      // whenever roots update, expand them
+      setExpanded(new Set(roots.map((r) => r.node.id)));
+    }
+  }, [roots]);
+
   const onMoveClick = (e: React.MouseEvent<HTMLElement>) => {
     setMoveAnchor(e.currentTarget);
     setIsMoving(true);
@@ -171,30 +178,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
     setMenuTarget(null);
   };
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
-
-  if (isLoading) return;
-  items.map((item, index) => {
-    return (
-      <Skeleton
-        sx={{ height: '16px', ...globalStyles.m4 }}
-        animation="wave"
-        key={index}
-      />
-    );
-  });
-
-  if (isError)
-    return (
-      <Typography color="error">
-        <GetString text="Error loading folders" />
-      </Typography>
-    );
-  useEffect(() => {
-    if (folders && expanded.size === 0) {
-      const rootIds = roots.map((r) => r.node.id);
-      setExpanded(new Set(rootIds));
-    }
-  }, []);
 
   const renderFolderMenu = () => {
     if (!menuTarget || menuTarget.kind !== 'FOLDER') return null;
