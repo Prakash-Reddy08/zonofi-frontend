@@ -31,6 +31,15 @@ interface GroupsSideBarProps {
       name: string;
     }>
   >;
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+      varient: string;
+    }>
+  >;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -42,6 +51,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   selectedCustomerGroupType,
   createGroupResponse,
   setSelectedMember,
+  setWarningModal,
 }) => {
   const {
     foldersData,
@@ -54,7 +64,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onDeleteGroup,
     searchText,
     setSearchText,
-  } = useGroupsSideBar({ createGroupResponse });
+  } = useGroupsSideBar({ createGroupResponse, setWarningModal });
 
   const options = {
     foldersData,

@@ -8,6 +8,7 @@ import {
   SearchSelectCustomersDrawer,
 } from '@zonofi/commerce-groups-stack';
 import './groups-screen.scss';
+import { SHARED_PNGS, WarningModal } from '@zonofi/shared';
 
 export const GroupsScreen: React.FC = () => {
   const {
@@ -43,6 +44,8 @@ export const GroupsScreen: React.FC = () => {
     onAddGroupMember,
     addGroupMemberResponse,
     deleteGroupMemberResponse,
+    warningModal,
+    setWarningModal,
   } = useGroups();
 
   return (
@@ -62,6 +65,7 @@ export const GroupsScreen: React.FC = () => {
           selectedCustomerGroupType={selectedCustomerGroupType}
           createGroupResponse={createGroupResponse}
           setSelectedMember={setSelectedMember}
+          setWarningModal={setWarningModal}
         />
         <GroupsCustomerList
           selectedGroupId={selectedGroupId}
@@ -104,6 +108,25 @@ export const GroupsScreen: React.FC = () => {
         isSearchAddCustomersLoading={
           customersListResponse?.isLoading || customersListResponse?.isFetching
         }
+      />
+
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.DeleteFolder}
       />
     </div>
   );

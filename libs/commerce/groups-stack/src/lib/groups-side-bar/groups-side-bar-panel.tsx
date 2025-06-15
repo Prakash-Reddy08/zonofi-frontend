@@ -50,7 +50,10 @@ interface GroupsSidebarPanelProps {
   }) => void;
   onRenameFolder: (payload: { folderId: string; name: string }) => void;
   onMoveFolder: (payload: { parentId: string; folderId: string }) => void;
-  onDeleteFolder: (payload: { folderId: string }) => void;
+  onDeleteFolder: (payload: {
+    folderId: string;
+    type: CustomerGroupType;
+  }) => void;
   onRenameGroup: (payload: {
     groupId: string;
     name: string;
@@ -59,7 +62,10 @@ interface GroupsSidebarPanelProps {
   }) => void;
 
   onMoveGroup: (payload: { groupId: string; parentId: string }) => void;
-  onDeleteGroup: (payload: { groupId: string }) => void;
+  onDeleteGroup: (payload: {
+    groupId: string;
+    type: CustomerGroupType;
+  }) => void;
   setCreateGroupDrawerState: React.Dispatch<
     React.SetStateAction<{
       open: boolean;
@@ -278,9 +284,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               </MenuItem>
               <MenuItem
                 onClick={() => {
-                  if (window.confirm('Delete this folder & its routes?')) {
-                    onDeleteFolder({ folderId: id });
-                  }
+                  onDeleteFolder({ folderId: id, type: rootType });
                   closeMenu();
                 }}
               >
@@ -334,8 +338,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
           </MenuItem>
           <MenuItem
             onClick={() => {
-              if (window.confirm('Delete this route?'))
-                onDeleteGroup({ groupId: id });
+              onDeleteGroup({ groupId: id, type: type });
               closeMenu();
             }}
           >
@@ -361,7 +364,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               minWidth: 'unset',
             }}
           >
-            {folder?.subFolders?.length > 0 &&
+            {(folder?.subFolders?.length > 0 ||
+              folder?.customerGroups?.length > 0) &&
               (isExpanded ? (
                 <img src={SHARED_SVGS.FolderMaximize} />
               ) : (
@@ -381,7 +385,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             <img
               src={SHARED_SVGS.FolderIcon}
               style={{
-                ...(folder?.subFolders?.length > 0 ? {} : { marginLeft: 9.8 }),
+                ...(folder?.subFolders?.length > 0 ||
+                folder?.customerGroups?.length > 0
+                  ? {}
+                  : { marginLeft: 9.8 }),
               }}
             />
           </ListItemIcon>
