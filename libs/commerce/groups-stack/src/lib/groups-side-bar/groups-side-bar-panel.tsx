@@ -1,4 +1,4 @@
-import React, { useState, MouseEvent, useEffect } from 'react';
+import React, { useState, MouseEvent, useEffect, useRef } from 'react';
 import {
   Collapse,
   List,
@@ -131,6 +131,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
   if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
   if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
+  const seeded = useRef(false);
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -147,11 +148,16 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   });
 
   useEffect(() => {
-    const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
-    if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
-    if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
-    setExpanded(new Set(roots.map((r) => r.node.id)));
-  }, []);
+    if (!seeded.current && roots.length) {
+      const toExpand = new Set<string>();
+      roots.forEach(({ node }) => {
+        toExpand.add(node.id);
+        node.subFolders.forEach((child) => toExpand.add(child.id));
+      });
+      setExpanded(toExpand);
+      seeded.current = true;
+    }
+  }, [roots]);
 
   const onMoveClick = (e: React.MouseEvent<HTMLElement>) => {
     setMoveAnchor(e.currentTarget);
