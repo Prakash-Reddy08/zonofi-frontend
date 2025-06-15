@@ -578,6 +578,7 @@ import NoRoutes from './pngs/no-routes.png';
 import FolderMinimise from './svgs/folder-minimize.svg';
 import FolderMaximize from './svgs/folder-maximize.svg';
 import NoCustomers from './pngs/no-customers.png';
+import DeleteFolder from './pngs/delete-folder.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -675,6 +676,7 @@ export const SHARED_PNGS = {
   PersonalContact,
   NoRoutes,
   NoCustomers,
+  DeleteFolder,
 };
 
 export const SHARED_SVGS = {
