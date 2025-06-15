@@ -74,6 +74,12 @@ interface GroupsSidebarPanelProps {
   >;
   selectedCustomerGroupType: CustomerGroupType;
   setSelectedGroupId: React.Dispatch<React.SetStateAction<string>>;
+  selectedGroupId: string;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
   setSelectedMember: React.Dispatch<
     React.SetStateAction<{
       id: string;
@@ -114,6 +120,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   selectedCustomerGroupType,
   setSelectedGroupId,
   setSelectedMember,
+  selectedMember,
+  selectedGroupId,
 }) => {
   const { data: folders, isLoading, isError } = foldersData;
 
@@ -139,10 +147,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   });
 
   useEffect(() => {
-    if (roots.length) {
-      // whenever roots update, expand them
-      setExpanded(new Set(roots.map((r) => r.node.id)));
-    }
+    const roots: Array<{ node: FolderItem; type: CustomerGroupType }> = [];
+    if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
+    if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
+    setExpanded(new Set(roots.map((r) => r.node.id)));
   }, []);
 
   const onMoveClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -193,7 +201,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       <Popover
         open
         anchorEl={anchorEl}
-        onClose={closeMenu}
+        onClose={() => {
+          setSelectedGroupId('');
+          closeMenu();
+        }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         classes={{ paper: 'groups-sidebar__menu' }}
@@ -254,6 +265,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     placeholder: 'Enter Sub Folder Name',
                   });
                   closeMenu();
+                  setSelectedGroupId('');
                 }}
               >
                 <GetString text="Create Sub Folder" />
@@ -286,6 +298,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 onClick={() => {
                   onDeleteFolder({ folderId: id, type: rootType });
                   closeMenu();
+                  setSelectedGroupId('');
                 }}
               >
                 <GetString text="Delete Folder" fontColor="#D32F2F" />
@@ -406,7 +419,17 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             }
           />
           <MoreVertIcon
-            className="groups-sidebar__kebab"
+            className={`groups-sidebar__kebab ${
+              selectedGroupId === folder.id
+                ? 'groups-sidebar__kebab--visible'
+                : ''
+            }`}
+            sx={{
+              color: '#32A7E8',
+              ...(selectedGroupId === folder.id
+                ? { opacity: 1, pointerEvents: 'auto' }
+                : {}),
+            }}
             onClick={(e) => {
               setSelectedGroupId(folder.id);
               //@ts-ignore
@@ -583,6 +606,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   className="groups-sidebar__route"
                   sx={{
                     cursor: 'pointer',
+                    ...(selectedMember?.id === cg?.id
+                      ? { backgroundColor: '#EBF6FD' }
+                      : {}),
                   }}
                   onClick={() => {
                     setSelectedMember({
@@ -609,11 +635,17 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       <GetString
                         text={`Customers: ${cg.customerCount}`}
                         fontStyle="regular"
+                        fontSize="12px"
+                        fontColor="#8c8c8c"
                       />
                     }
                   />
                   <MoreVertIcon
-                    className="groups-sidebar__kebab"
+                    className={`groups-sidebar__kebab ${
+                      selectedGroupId === cg.id
+                        ? 'groups-sidebar__kebab--visible'
+                        : ''
+                    }`}
                     onClick={(e) => {
                       setSelectedGroupId(cg.id);
                       //@ts-ignore

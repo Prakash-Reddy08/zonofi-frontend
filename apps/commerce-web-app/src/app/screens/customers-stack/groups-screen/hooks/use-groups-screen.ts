@@ -25,10 +25,23 @@ import _ from 'lodash';
 
 export const useGroups = () => {
   const [selectedTab, setSelectedTab] = useState(1);
+
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
