@@ -745,7 +745,13 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
         )
       ) : (
         <>
-          <List disablePadding>
+          <List
+            disablePadding
+            sx={{
+              overflowY: 'scroll',
+              height: '82vh',
+            }}
+          >
             {roots.map((r) => renderFolder(r.node, 0, r.type))}
           </List>
           {renderFolderMenu()}
