@@ -158,8 +158,9 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             colors={{
               fill: '#DD360C',
             }}
-            height={24}
-            width={24}
+            height={22}
+            width={22}
+            style={{ marginRight: '8px', cursor: 'pointer' }}
             onClick={() => {
               onDeleteGroupMembers({
                 groupId: selectedMember.id,
@@ -179,94 +180,97 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         width: '100%',
       }}
     >
-      <div
-        style={{
-          height: 52,
-          width: '100%',
-          borderBottom: '1px solid #d9d9d9',
-          padding: '8px 16px',
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenter,
-        }}
-      >
-        <GetString text="Assigned Customers to" />
+      {!_.isUndefined(selectedMember) && (
+        <>
+          <div
+            style={{
+              height: 52,
+              width: '100%',
+              borderBottom: '1px solid #d9d9d9',
+              padding: '8px 16px',
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <GetString text="Assigned Customers to" />
 
-        <div className="MuiListItemIcon__emoji">
-          {getEmojiFromUnicode(selectedMember?.emojiId)}
-        </div>
-        <GetString text={selectedMember?.name} />
-      </div>
-      {groupMembersData?.isSucess ? (
-        <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
-          <CustomHeader
-            left={['heading']}
-            right={['search', 'filter', 'break', 'other', 'pagination']}
-            pagination={{
-              startRecord: startRecord,
-              endRecord: endRecord,
-              totalRecords: totalCount,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(totalCount / pageSize),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            heading={{
-              text: `Customers`,
-            }}
-            filter={{
-              listInputItemOptions: [],
-            }}
-            search={{
-              handleKeyEnter: handleKeyEnter,
-              onCancelSearch: onClearSearch,
-              searchData: [],
-              showSearchCard: false,
-              isLoading: false,
-              showEnterIcon: true,
-              placeholderText: 'Search by Customer Name, Phone',
-            }}
-            extraJSXElements={[
-              <div className="create-customer-button" onClick={() => {}}>
-                <Button
-                  variant="outlined"
-                  startIcon={
-                    <SHARED_SVGS.AddCircleUnfilled
-                      color="#33a7e8"
-                      width={20}
-                      height={20}
-                    />
-                  }
-                  endIcon={null}
-                  onClick={() => {
-                    setSearchSelectCustomerDrawer(true);
-                  }}
-                  sx={{
-                    color: '#33A7E8',
-                    textTransform: 'none',
-                    backgroundColor: 'transparent',
-                    borderColor: 'transparent',
-                    '&:hover': {
-                      backgroundColor: '#e0f2fe',
-                      borderColor: '#33A7E8',
-                    },
-                    fontSize: {
-                      xs: 14,
-                      sm: 14,
-                      md: 14,
-                      lg: 14,
-                      xl: 16,
-                    },
-                  }}
-                >
-                  <span className="primary-font-semibold">Assign</span>
-                </Button>
-              </div>,
-            ]}
-            SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
-          />
-        </div>
-      ) : null}
+            <div className="MuiListItemIcon__emoji">
+              {getEmojiFromUnicode(selectedMember?.emojiId)}
+            </div>
+            <GetString text={selectedMember?.name} />
+          </div>
+
+          <div style={{ ...globalStyles.pL16, ...globalStyles.pR12 }}>
+            <CustomHeader
+              left={['heading']}
+              right={['search', 'filter', 'break', 'other', 'pagination']}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
+              }}
+              heading={{
+                text: `Customers`,
+              }}
+              filter={{
+                listInputItemOptions: [],
+              }}
+              search={{
+                handleKeyEnter: handleKeyEnter,
+                onCancelSearch: onClearSearch,
+                searchData: [],
+                showSearchCard: false,
+                isLoading: false,
+                showEnterIcon: true,
+                placeholderText: 'Search by Customer Name, Phone',
+              }}
+              extraJSXElements={[
+                <div className="create-customer-button" onClick={() => {}}>
+                  <Button
+                    variant="outlined"
+                    startIcon={
+                      <SHARED_SVGS.AddCircleUnfilled
+                        color="#33a7e8"
+                        width={20}
+                        height={20}
+                      />
+                    }
+                    endIcon={null}
+                    onClick={() => {
+                      setSearchSelectCustomerDrawer(true);
+                    }}
+                    sx={{
+                      color: '#33A7E8',
+                      textTransform: 'none',
+                      backgroundColor: 'transparent',
+                      borderColor: 'transparent',
+                      '&:hover': {
+                        backgroundColor: '#e0f2fe',
+                        borderColor: '#33A7E8',
+                      },
+                      fontSize: {
+                        xs: 14,
+                        sm: 14,
+                        md: 14,
+                        lg: 14,
+                        xl: 16,
+                      },
+                    }}
+                  >
+                    <span className="primary-font-semibold">Assign</span>
+                  </Button>
+                </div>,
+              ]}
+              SiftScreenType={SiftScreenEnum.GROUPS_SCREEN}
+            />
+          </div>
+        </>
+      )}
 
       <AppliedSiftFilterView />
       {groupMembersData?.isLoading ? (
@@ -440,7 +444,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           setSelectedIds={setSelectedIds}
           removeCustomers={() => {
             onDeleteGroupMembers({
-              groupId: selectedGroupId,
+              groupId: selectedMember?.id,
               customerIds: selectedIds,
             });
           }}

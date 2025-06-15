@@ -104,17 +104,12 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
     }
   }, [addGroupMemberResponse, deleteGroupMemberResponse]);
 
-  // useEffect(() => {
-  //   if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
-  //     fetchGroupMembers();
-  //   }
-  // }, [deleteGroupMembersRes]);
-
   useEffect(() => {
     if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
       fetchGroupMembers();
+      setSelectedIds([]);
     }
-  }, []);
+  }, [deleteGroupMembersRes]);
 
   const groupMembersData = {
     data: groupMembersRes?.data?.customerGroupMembers ?? [],
