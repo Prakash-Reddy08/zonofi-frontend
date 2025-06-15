@@ -128,22 +128,24 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             </InputAdornment>
           }
           endAdornment={
-            <InputAdornment
-              onClick={() => {
-                setSearchText('');
-              }}
-              position="end"
-              style={{ marginRight: 10, cursor: 'pointer' }}
-            >
-              <CustomSvg
-                svg={SHARED_SVGS.CrossIconComponent}
-                colors={{
-                  fill: '#DD360C',
+            searchText?.trim()?.length > 0 ? (
+              <InputAdornment
+                onClick={() => {
+                  setSearchText('');
                 }}
-                height={14}
-                width={14}
-              />
-            </InputAdornment>
+                position="end"
+                style={{ marginRight: 10, cursor: 'pointer' }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.CrossIconComponent}
+                  colors={{
+                    fill: '#DD360C',
+                  }}
+                  height={14}
+                  width={14}
+                />
+              </InputAdornment>
+            ) : null
           }
         />
         <GroupsSidebarPanel {...options} />
