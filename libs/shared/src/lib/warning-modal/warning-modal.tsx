@@ -69,7 +69,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           />
           <div
             style={{
-              ...theme.fontConfig.bold,
+              ...theme.fontConfig.semiBold,
               fontSize: 20,
               color: theme.text.primary,
               ...headingStyle,
@@ -114,7 +114,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
             >
               <div
                 style={{
-                  ...theme.fontConfig.bold,
+                  ...theme.fontConfig.semiBold,
                   fontSize: 16,
                   color: theme.secondary,
                 }}
@@ -130,13 +130,13 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,
                   cursor: 'pointer',
-                  background: gradientColor,
+                  background: '#DD360C',
                 }}
                 onClick={primaryButton.onPress}
               >
                 <div
                   style={{
-                    ...theme.fontConfig.bold,
+                    ...theme.fontConfig.semiBold,
                     fontSize: 16,
                     color: theme.primary,
                   }}

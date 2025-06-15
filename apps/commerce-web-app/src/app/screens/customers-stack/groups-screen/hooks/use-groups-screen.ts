@@ -59,6 +59,14 @@ export const useGroups = () => {
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
 
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [createGroupDrawerState, setCreateGroupDrawerState] = useState<{
@@ -487,5 +495,7 @@ export const useGroups = () => {
     onDeleteGroupMember,
     addGroupMemberResponse,
     deleteGroupMemberResponse,
+    warningModal,
+    setWarningModal,
   };
 };

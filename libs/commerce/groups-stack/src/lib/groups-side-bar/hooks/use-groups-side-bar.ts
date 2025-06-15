@@ -14,13 +14,22 @@ import {
 } from '@zonofi/seller-rtk-store';
 interface GroupSidebarProps {
   createGroupResponse: any;
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+      varient: string;
+    }>
+  >;
 }
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
-  const { createGroupResponse } = props;
+  const { createGroupResponse, setWarningModal } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -75,10 +84,23 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     });
   };
 
-  const onDeleteFolder = (payload: { folderId: string }) => {
-    deleteFolder({
-      sellerWorkspaceId: workspaceId,
-      folderId: payload.folderId,
+  const onDeleteFolder = (payload: {
+    folderId: string;
+    type: CustomerGroupType;
+  }) => {
+    setWarningModal({
+      open: true,
+      heading: `Delete Group`,
+      description: `Are you sure you want to delete this  folder & added ${
+        payload.type === 'ROUTE' ? 'Routes' : 'Segments'
+      }?`,
+      onClick: () => {
+        deleteFolder({
+          sellerWorkspaceId: workspaceId,
+          folderId: payload.folderId,
+        });
+      },
+      varient: 'delete',
     });
   };
 
@@ -109,10 +131,24 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     });
   };
 
-  const onDeleteGroup = (payload: { groupId: string }) => {
-    deleteGroup({
-      groupId: payload.groupId,
-      sellerWorkspaceId: workspaceId,
+  const onDeleteGroup = (payload: {
+    groupId: string;
+    type: CustomerGroupType;
+  }) => {
+    setWarningModal({
+      open: true,
+      heading: `Delete Group`,
+      description: `Are you sure you want to delete this added ${
+        payload.type === 'ROUTE' ? 'Route' : 'Segment'
+      }?`,
+
+      onClick: () => {
+        deleteGroup({
+          groupId: payload.groupId,
+          sellerWorkspaceId: workspaceId,
+        });
+      },
+      varient: 'delete',
     });
   };
 

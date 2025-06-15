@@ -373,7 +373,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               data={getCustomerData(
                 customersListResponse?.data?.customers ?? []
               )}
-              wrapperClassName={'fixActionColumn custom-table'}
+              wrapperClassName={'fixActionColumn customer-data-table'}
               overrideCellWidth={true}
               customStyles={{
                 borderTop: '1px solid #EEEFF2',

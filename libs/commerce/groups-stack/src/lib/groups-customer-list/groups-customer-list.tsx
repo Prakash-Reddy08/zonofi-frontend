@@ -367,7 +367,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             text={
               _.isUndefined(selectedMember)
                 ? 'Segments are used to create customer segments'
-                : 'No Assigned customers to this route'
+                : 'No Assigned customers to this segment'
             }
             textContainerStyles={{
               width: '380px',
@@ -438,7 +438,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
           }}
-          wrapperClassName={'fixActionColumn custom-table'}
+          wrapperClassName={'fixActionColumn customer-data-table'}
         />
       )}
 
