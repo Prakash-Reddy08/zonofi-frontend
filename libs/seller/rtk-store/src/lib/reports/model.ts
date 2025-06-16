@@ -438,10 +438,8 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
-  cfaIds?: string[];
-  slot?: string[];
-  inviteIds?: string[];
   filters?: {
+    inviteIds?: string[];
     cfaIds?: string[];
     customerIds?: string[];
     slot?: string;
@@ -1209,8 +1207,11 @@ export interface SupplyTrackerReportDownloadRequest {
     pageNumber?: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
-    cfaIds: string[];
-    slot: string[];
+    filters?: {
+      inviteIds?: string[];
+      cfaIds?: string[];
+      slot?: string;
+    };
   };
 }
 

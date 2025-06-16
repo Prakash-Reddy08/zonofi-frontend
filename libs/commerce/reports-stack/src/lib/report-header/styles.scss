@@ -1,3 +1,33 @@
+.report-header-date-drop-down {
+  display: flex;
+  justify-content: start;
+  gap: 8px;
+
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  &-button {
+    padding: 8px 0px;
+    margin: 0px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background-color: #33a7e8;
+    color: #ffffff;
+    font-family: 'Segoe-UI-SemiBold';
+    cursor: pointer;
+  }
+  &:hover {
+    border: 1px solid #32a7e8;
+  }
+}
+
 .header {
   height: 36px;
   display: flex;
