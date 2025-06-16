@@ -36,7 +36,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Build Knowledge',
         description:
           'Agent can learn from your catalogue, product content, and brochures. Agent will answer your customers using this knowledge.',
-        btnText: 'Train the Agent',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Train the Agent',
         isSelected: selectedStep === 1,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
@@ -55,7 +59,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Test and Deploy Agent',
         description:
           'Before you activate agents for your customers, you can test it internally. It also helps you identify any obvious gaps in your training content.',
-        btnText: 'Test the Agent',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Test the Agent',
         isSelected: selectedStep === 2,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
@@ -74,7 +82,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Provide Access to WhatsApp API’s',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText: 'Setup Access',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Setup Access',
         isSelected: selectedStep === 3,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
@@ -93,7 +105,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Announce your Business',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText: 'Announce',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Announce',
         isSelected: selectedStep === 4,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
@@ -117,6 +133,11 @@ export const useAgentSetupScreen = () => {
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess && fetchWorkspacesRes?.data) {
       dispatch(authenticate());
+      console.log(
+        'fetchWorkspacesRes?.data?.[0]?.userId',
+        fetchWorkspacesRes?.data?.[0]?.userId,
+        'now calling initializeAgentFlow'
+      );
       initializeAgentFlow(fetchWorkspacesRes?.data?.[0]?.userId);
     }
   }, [fetchWorkspacesRes]);

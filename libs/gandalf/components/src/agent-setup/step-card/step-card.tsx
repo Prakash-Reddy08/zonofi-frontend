@@ -2,6 +2,7 @@ import { StepObject } from '@zonofi/gandalf-utilities';
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import React from 'react';
 import './step-card.scss';
+import { SVGS } from '../../assets';
 
 interface StepCardProps {
   step: StepObject;
@@ -36,7 +37,19 @@ export const StepCard: React.FC<StepCardProps> = ({ step }) => {
       <ZoButton
         onClick={step.onBtnClick}
         label={step.btnText}
-        className="step-card-button"
+        className={`step-card-button ${
+          step?.isCompleted ? 'step-card-button-completed' : ''
+        }`}
+        startIcon={
+          step?.isCompleted && (
+            <img
+              src={SVGS.CompletedIconComp}
+              width={20}
+              height={20}
+              alt="completed"
+            />
+          )
+        }
       />
     </div>
   );

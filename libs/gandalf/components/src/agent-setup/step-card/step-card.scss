@@ -87,6 +87,11 @@
       background-color: #e6f0ff;
       border-color: #32a7e8;
     }
+
+    &-completed {
+      background-color: #2abb7f !important;
+      background: #2abb7f !important;
+    }
   }
 
   &.selected-step-card {
