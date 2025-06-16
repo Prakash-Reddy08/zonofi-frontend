@@ -7,14 +7,15 @@ export const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
   day: {
     name: 'Day',
   },
-  type: {
-    name: 'Type',
-  },
+
   route: {
     name: 'Route',
   },
-  //   actions: {
-  //     name: 'Actions',
-  //     alignment: 'flex-end',
-  //   },
+  type: {
+    name: 'Type',
+  },
+  actions: {
+    name: 'Actions',
+    alignment: 'flex-end',
+  },
 };

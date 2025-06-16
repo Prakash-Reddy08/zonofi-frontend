@@ -1,17 +1,36 @@
 import { AllInclusiveTable, SHARED_PNGS } from '@zonofi/shared';
 import React from 'react';
 import { useBeatRouteDetails } from './useBeatRouteDetails';
+import { BeatCustomerDetails } from '../beat-plans-interface';
 
-export const BeatRouteDetails: React.FC = () => {
-  const { columns, getColumnData, beatRouteDetailsList } =
-    useBeatRouteDetails();
+interface BeatRouteDetailsProps {
+  beatRouteListEachDetails: BeatCustomerDetails[];
+  beatChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void;
+  AddDeleteRow: (index: number, action: string, childKey: number) => void;
+}
+
+const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
+  beatRouteListEachDetails,
+  beatChangesList,
+  AddDeleteRow,
+}) => {
+  const { columns, getColumnData } = useBeatRouteDetails(
+    beatRouteListEachDetails,
+    beatChangesList,
+    AddDeleteRow
+  );
 
   return (
     <div className="beat-route-details-container">
       <span className="beat-route-details-container-header primary-font-regular">
         Weekly (12/05/2025 - 18/05/2025) - 7 Days
       </span>
-      {beatRouteDetailsList?.length < 1 ? (
+      {beatRouteListEachDetails?.length < 1 ? (
         <div className="beat-route-details-container-emtpy">
           <img
             src={SHARED_PNGS?.AssignLocation}
@@ -43,3 +62,5 @@ export const BeatRouteDetails: React.FC = () => {
     </div>
   );
 };
+
+export const BeatRouteDetails = React.memo(BeatRouteDetailsComponent);

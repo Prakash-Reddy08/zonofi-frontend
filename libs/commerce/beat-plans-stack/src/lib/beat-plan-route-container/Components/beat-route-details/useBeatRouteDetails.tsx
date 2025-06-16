@@ -1,21 +1,19 @@
-import { useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { beatRouteDetailsConfig } from './beatRouteDeatilsConfig';
 import { ZoSelect } from '@zonofi/zo-components';
+import { BeatCustomerDetails } from '../beat-plans-interface';
 
-export const useBeatRouteDetails = () => {
-  const dummyData = [
-    { date: '12/05/2025', day: 'Monday', type: 'leave', Route: '' },
-    { date: '13/05/2025', day: 'Tuesday', type: '', Route: '' },
-    { date: '14/05/2025', day: 'Wednesday', type: '', Route: '' },
-    { date: '15/05/2025', day: 'Thursday', type: '', Route: '' },
-    { date: '16/05/2025', day: 'Friday', type: '', Route: '' },
-    { date: '17/05/2025', day: 'Saturday', type: '', Route: '' },
-    { date: '18/05/2025', day: 'Sunday', type: '', Route: '' },
-  ];
-  const [beatRouteDetailsList, setBeatRouteDetailsList] =
-    useState<any[]>(dummyData);
-
+export const useBeatRouteDetails = (
+  beatRouteListEachDetails: BeatCustomerDetails[],
+  beatChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void,
+  AddDeleteRow: (index: number, action: string, childKey: number) => void
+) => {
   const columns = useReactTableCell(
     beatRouteDetailsConfig,
     () => {},
@@ -31,40 +29,77 @@ export const useBeatRouteDetails = () => {
   ];
 
   const getColumnData = () => {
-    return beatRouteDetailsList?.map((item, index) => ({
+    return beatRouteListEachDetails?.map((item, index) => ({
       date: item?.date,
       day: item?.day,
       type: (
-        <div>
-          <ZoSelect
-            options={typeOptionList}
-            value={item?.type}
-            onSelectValue={(value) => {
-              setBeatRouteDetailsList((prev) =>
-                prev?.map((each, i) =>
-                  i === index ? { ...each, type: value } : each
-                )
-              );
-            }}
-            placeholder={'Select'}
-            customZoContainerStyle={{ width: '253px' }}
-          />
+        <div className="each-beat-details-top-container">
+          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+            return (
+              <ZoSelect
+                options={typeOptionList}
+                value={eachBeatPlan?.type?.name}
+                onSelectValue={(value) => {
+                  const updateSlectedValue = { id: '34323', name: value };
+                  beatChangesList(index, 'type', updateSlectedValue, childKey);
+                }}
+                placeholder={'Select'}
+                customZoContainerStyle={{ width: '253px' }}
+              />
+            );
+          })}
         </div>
       ),
       route: (
-        <ZoSelect
-          options={typeOptionList}
-          value={item?.type}
-          onSelectValue={(value) => {
-            setBeatRouteDetailsList((prev) =>
-              prev?.map((each, i) =>
-                i === index ? { ...each, type: value } : each
-              )
+        <div className="each-beat-details-top-container">
+          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+            return (
+              <ZoSelect
+                options={typeOptionList}
+                value={eachBeatPlan?.customers?.name}
+                onSelectValue={(value) => {
+                  const updateSlectedValue = { id: '34323', name: value };
+                  beatChangesList(
+                    index,
+                    'customers',
+                    updateSlectedValue,
+                    childKey
+                  );
+                }}
+                placeholder={'Select'}
+                customZoContainerStyle={{ width: '253px' }}
+              />
             );
-          }}
-          placeholder={'Select'}
-          customZoContainerStyle={{ width: '253px' }}
-        />
+          })}
+        </div>
+      ),
+      actions: (
+        <div>
+          {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
+            return (
+              <div key={childKey} className="each-beat-details-container">
+                <img
+                  src={SHARED_SVGS?.DeleteIconRed}
+                  alt="deleteIcon"
+                  onClick={() => {
+                    childKey !== 0 && AddDeleteRow(index, 'Delete', childKey);
+                  }}
+                  className="each-beat-details-container-delete"
+                />
+                {childKey === 0 && (
+                  <img
+                    src={SHARED_SVGS?.AddCircle}
+                    alt="plus Icon"
+                    className='"each-beat-details-container-plusIcon'
+                    onClick={() => {
+                      AddDeleteRow(index, 'Add', childKey);
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
       ),
     }));
   };
@@ -72,6 +107,5 @@ export const useBeatRouteDetails = () => {
   return {
     columns,
     getColumnData,
-    beatRouteDetailsList,
   };
 };

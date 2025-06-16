@@ -27,7 +27,7 @@ export const BeatPlanRouteHeaders: React.FC = () => {
         />
         <ZoButton
           onClick={() => {}}
-          label={'Save'}
+          label={'Create'}
           className="beat-plan-route-headers-container-right-save primary-font-regular"
         />
       </div>
