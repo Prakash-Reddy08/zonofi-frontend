@@ -65,3 +65,36 @@
     color: #000000;
   }
 }
+
+.active-customers-list-container {
+  background-color: lightgray;
+  padding: 12px 16px;
+}
+
+.active-customers-list-view {
+  flex: 1;
+  padding: 0 14px;
+  padding-top: 12px;
+  background-color: #ffff;
+  height: 100vh;
+
+  .main {
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .internal {
+    align-items: center;
+  }
+
+  .name-text {
+    font-size: 14px;
+    color: #000000;
+  }
+
+  .sub-text {
+    font-size: 12px;
+    color: #8c8c8c;
+  }
+}

@@ -6,6 +6,10 @@ import {
   Header,
   CommonModal,
   DateRangeSelector,
+  Text,
+  Avatar,
+  Divider,
+  TouchableOpacity,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 
@@ -89,6 +93,53 @@ export const ActiveCustomersScreen: React.FC = () => {
           }
         }}
       />
+
+      <View className="active-customers-list-container">
+        {demoUsers.map((item, index) => (
+          <View key={index}>
+            <View
+              className="active-customers-list-view"
+              style={{
+                borderTopLeftRadius: index == 0 ? '12px' : 0,
+                borderTopRightRadius: index == 0 ? '12px' : 0,
+
+                borderBottomLeftRadius:
+                  index == demoUsers.length - 1 ? '12px' : 0,
+                borderBottomRightRadius:
+                  index == demoUsers.length - 1 ? '12px' : 0,
+              }}
+            >
+              <View className="internal" flexDirection="row">
+                <TouchableOpacity className="internal">
+                  <img src={SVGS.CircleUnselected} width={28} height={28} />
+                  <Avatar
+                    profileUrl=""
+                    title={item.name}
+                    size={36}
+                    style={{ marginLeft: '12px', marginRight: '12px' }}
+                  />
+                </TouchableOpacity>
+
+                <TouchableOpacity className="main">
+                  <View>
+                    <Text className="name-text font-medium">{item.name}</Text>
+                    <Text className="sub-text font-regular">{item.mobile}</Text>
+                  </View>
+                  <img src={SVGS.ArrowLeft} width={20} height={20} />
+                </TouchableOpacity>
+              </View>
+              <Divider
+                style={{
+                  width: '70vw',
+                  alignSelf: 'flex-end',
+                  marginTop: '12px',
+                }}
+                dividerColor="#F0F0F0"
+              />
+            </View>
+          </View>
+        ))}
+      </View>
 
       {showCalender && (
         <CommonModal

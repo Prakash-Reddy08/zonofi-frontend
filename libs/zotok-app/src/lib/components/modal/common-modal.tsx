@@ -1,6 +1,7 @@
 import React from 'react';
 import './common-modal.scss';
 import { TouchableOpacity, View, Text } from '../../common';
+import { Divider } from '../divider';
 
 interface CommonModalProps {
   title: string;
@@ -61,12 +62,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
           )}
         </View>
 
-        {showDivider && (
-          <View
-            className="modal-container-divider"
-            style={{ backgroundColor: dividerColor }}
-          />
-        )}
+        {showDivider && <Divider dividerColor={dividerColor} />}
 
         {/* Children component */}
         <View className="modal-container-component">{children}</View>
