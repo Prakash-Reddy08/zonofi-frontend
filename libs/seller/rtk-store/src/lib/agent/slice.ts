@@ -8,13 +8,13 @@ interface initialAgentState {
   agentDataFromFirebase: AgentFlowProgress[];
 }
 
-export const initialTourState: initialAgentState = {
+export const initialAgentState: initialAgentState = {
   agentDataFromFirebase: [],
 };
 
 export const agentSlice = createSlice({
   name: AGENT_FEATURE_KEY,
-  initialState: initialTourState,
+  initialState: initialAgentState,
   reducers: {
     updateAgentDataFromFirebase: (
       state,
