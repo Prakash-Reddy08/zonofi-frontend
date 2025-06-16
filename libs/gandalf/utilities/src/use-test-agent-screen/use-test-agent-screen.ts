@@ -1,12 +1,14 @@
 import { updateAgentFlowProgress } from './../../../../seller/tour-stack/src/lib/firebase-controller';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AGENT_SETUP_ROUTE, TEST_AGENT_ROUTES } from '../navigation';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 export const useTestAgentScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
+  const [showPerfomanceDialogue, setShowPerfomanceDialogue] =
+    useState<boolean>(false);
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
@@ -27,6 +29,7 @@ export const useTestAgentScreen = () => {
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
+    showPerfomanceDialogue,
     stepFromPath,
   };
 };

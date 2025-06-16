@@ -4,7 +4,7 @@ import { useAgentSetupScreen } from '@zonofi/gandalf-utilities';
 import { StepCard, PNGS, SVGS } from '@zonofi/gandalf-components';
 
 export const AgentSetupScreen: React.FC = () => {
-  const { selectedStep, setSelectedStep, stepsObjects } = useAgentSetupScreen();
+  const { firmName, stepsObjects } = useAgentSetupScreen();
   return (
     <div className="agent-setup-screen primary-font-regular">
       <div className="agent-setup-screen-header">
@@ -21,7 +21,7 @@ export const AgentSetupScreen: React.FC = () => {
             </span>
           </span>
           <span className="agent-setup-screen-header-right-heading primary-font-bold">
-            Agri Tech Pvt Ltd.
+            {firmName}
           </span>
         </div>
       </div>
