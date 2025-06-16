@@ -1,9 +1,13 @@
 import {
+  AgentGuidance,
+  AgentGuidanceEnum,
   AgentSettingsGetRequest,
   AgentSettingsUpdateRequest,
   AgentTasks,
   AgentTasksEnum,
   getWorkspaceId,
+  GuidanceAudience,
+  GuidancePrompt,
   useAppSelector,
   useLazyGetAgentSettingsQuery,
   useUpdateAgentSettingsMutation,
@@ -20,66 +24,60 @@ type UpdateAgentSettingsPayload = Omit<
   'sellerWorkspaceId'
 >;
 
+export interface GuidanceContent {
+  id: AgentGuidanceEnum;
+  title: string;
+  prompts: GuidancePrompt[];
+  expanded: boolean;
+}
+
 interface TaskContent {
   id: AgentTasksEnum;
   title: string;
   description: string;
 }
 
+export const TASK_DISPLAY: Record<AgentGuidanceEnum, string> = {
+  [AgentGuidanceEnum.COMMUNICATION_STYLE]: 'Communication Style',
+  [AgentGuidanceEnum.HANDOVER_ESCALATION]: 'Handover & Escalation',
+  [AgentGuidanceEnum.ORDER]: 'Order',
+  [AgentGuidanceEnum.CATALOG]: 'Catalogue',
+  [AgentGuidanceEnum.ACCOUNT]: 'Collect Payments',
+  [AgentGuidanceEnum.KNOWLEDGE]: 'Knowledge',
+  [AgentGuidanceEnum.LEDGER_INVOICE_OUTSTANDING]:
+    'Ledger, Outstanding & Invoices',
+};
+
 export const TASKS_DETAILS: TaskContent[] = [
   {
     id: AgentTasksEnum.ORDER,
-    title: 'ORDER',
+    title: TASK_DISPLAY[AgentGuidanceEnum.ORDER],
     description:
-      'Let ZÖAI respond to order-related queries such as: _“What have I ordered recently?”_, _“Order status?”_, or _“Can I place the same order again?”_ Best used when order history is synced or uploaded regularly.',
+      'The bot helps customers track their complete order history, place new orders through a shared catalog link, and view dispatch updates including delivery details. It simplifies the entire post-order communication.',
   },
   {
-    id: AgentTasksEnum.CATALOGUE,
-    title: 'CATALOGUE',
+    id: AgentTasksEnum.CATALOG,
+    title: TASK_DISPLAY[AgentGuidanceEnum.CATALOG],
     description:
-      'Enable this for ZÖAI to share the digital product catalogue link when buyers request the latest product list or ask _“Show me your catalogue.”_',
+      'The bot allows customers to explore available products and view applicable schemes or offers. This improves discovery and helps buyers make quicker, more informed purchase decisions.',
   },
   {
-    id: AgentTasksEnum.PRODUCT,
-    title: 'PRODUCT',
+    id: AgentTasksEnum.LEDGER_INVOICE_OUTSTANDING,
+    title: TASK_DISPLAY[AgentGuidanceEnum.LEDGER_INVOICE_OUTSTANDING],
     description:
-      'Allow ZÖAI to answer product-specific questions like: _“Available SKUs?”_, _“Show me product X”_, or _“What are the variants?”_ Ideal when a product master with images and details is uploaded.',
-  },
-  {
-    id: AgentTasksEnum.PAYMENT,
-    title: 'PAYMENT',
-    description:
-      'Let ZÖAI handle payment-related queries such as: _“Have you received my payment?”_, _“What’s pending?”_, or _“Send payment link.”_ Make sure payment data is up-to-date from your ERP or uploads.',
-  },
-  {
-    id: AgentTasksEnum.INVOICE,
-    title: 'INVOICE',
-    description:
-      'Enable invoice responses for queries like: _“Share invoice copy”_, _“Invoice pending?”_, or _“Invoice amount for Order #123.”_ Relies on synced or uploaded invoice documents.',
-  },
-  {
-    id: AgentTasksEnum.DISPATCH,
-    title: 'DISPATCH',
-    description:
-      'Let ZÖAI respond with dispatch updates including: _“When was it dispatched?”_, _“Share LR/Docket number”_, or _“Delivery status.”_ Works best when dispatch notes or policies are available.',
-  },
-  {
-    id: AgentTasksEnum.BALANCE,
-    title: 'BALANCE',
-    description:
-      'Allow ZÖAI to answer account balance and ledger questions like: _“What’s my outstanding?”_, _“Credit limit?”_, or _“Share ledger.”_ Useful only when regular balance/ledger data is available.',
-  },
-  {
-    id: AgentTasksEnum.SCHEMES,
-    title: 'SCHEMES',
-    description:
-      'Enable this for promotional communication. ZÖAI can reply to: _“What offers are active?”_, _“Any schemes on product X?”_, or _“Share scheme details.”_ Requires scheme uploads or campaign configurations.',
+      'The bot provides visibility into all past payments, lists invoices with their payment status, and shows the current account balance including outstanding amounts and available credit. This ensures transparency in financial transactions.',
   },
   {
     id: AgentTasksEnum.ACCOUNT,
-    title: 'ACCOUNT',
+    title: TASK_DISPLAY[AgentGuidanceEnum.ACCOUNT],
     description:
-      'Let ZÖAI respond to customer-specific account details such as: _“My GST info?”_, _“Registered mobile?”_, or _“Who is my account manager?”_ Works well when customer master data is in place.',
+      'The bot securely shares the seller’s bank account and UPI details, enabling customers to make payments easily without back-and-forth coordination.',
+  },
+  {
+    id: AgentTasksEnum.KNOWLEDGE,
+    title: TASK_DISPLAY[AgentGuidanceEnum.KNOWLEDGE],
+    description:
+      'The bot searches through configured documents and support material to answer customer queries related to products, orders, payments, or processes, helping resolve issues instantly without human support',
   },
 ];
 
@@ -119,10 +117,99 @@ export const useAgentSettings = () => {
     return getTasksData(TASKS_DETAILS, tasks);
   };
 
+  const updateGuidanceData = (
+    guidance: AgentGuidance,
+    expandedItems: AgentGuidanceEnum[]
+  ): GuidanceContent[] => {
+    return Object.entries(guidance).map(([key, prompts]) => ({
+      id: key as AgentGuidanceEnum,
+      title: TASK_DISPLAY[key as AgentGuidanceEnum] || key,
+      prompts,
+      expanded: expandedItems.includes(key as AgentGuidanceEnum),
+    }));
+  };
+
+  const expandedSelectedGuidance = (
+    guidance: GuidanceContent[],
+    id: AgentGuidanceEnum,
+    isAddNew?: boolean
+  ): GuidanceContent[] => {
+    return guidance.map((item) => ({
+      ...item,
+      expanded: isAddNew
+        ? true
+        : id === item.id
+        ? !item.expanded
+        : item.expanded,
+    }));
+  };
+
+  const updateGuidance = (key: AgentGuidanceEnum, data: GuidancePrompt[]) => {
+    updateAgentSettings({ guidance: { [key]: data } });
+  };
+
+  const onUpdatePrompt = (
+    guidance: GuidanceContent[],
+    key: AgentGuidanceEnum,
+    promptId: number,
+    promptKey: keyof GuidancePrompt,
+    value: string | boolean | GuidanceAudience
+  ) => {
+    const currentGuidance = guidance.find(({ id }) => id === key);
+    if (currentGuidance) {
+      let currentPrompt = currentGuidance.prompts[promptId];
+      if (currentPrompt) {
+        const typedValue =
+          promptKey === 'audience'
+            ? (value as GuidanceAudience)
+            : promptKey === 'enabled'
+            ? Boolean(value)
+            : String(value);
+        currentPrompt = { ...currentPrompt, [promptKey]: typedValue };
+        const updatedPrompts = currentGuidance.prompts.map((prompt, idx) =>
+          idx === promptId ? currentPrompt : prompt
+        );
+        updateGuidance(key, updatedPrompts);
+      }
+    }
+  };
+
+  const onAddPrompt = (
+    guidance: GuidanceContent[],
+    key: AgentGuidanceEnum,
+    prompt: GuidancePrompt
+  ) => {
+    const currentGuidance = guidance.find(({ id }) => id === key);
+    if (currentGuidance) {
+      const prompts = [...currentGuidance.prompts];
+      prompts.push(prompt);
+      updateGuidance(key, prompts);
+    }
+  };
+
+  const onDeletePrompt = (
+    guidance: GuidanceContent[],
+    key: AgentGuidanceEnum,
+    promptId: number
+  ) => {
+    const currentGuidance = guidance.find(({ id }) => id === key);
+    if (currentGuidance) {
+      const prompts = currentGuidance.prompts.filter(
+        (_, idx) => idx !== promptId
+      );
+      updateGuidance(key, prompts);
+    }
+  };
+
   return {
     getAgentSettings,
     updateAgentSettings,
     settingsResponse: isUpdate ? updateSettingsResponse : getSettingsResponse,
     updateTasksData,
+    updateGuidanceData,
+    expandedSelectedGuidance,
+    onUpdatePrompt,
+    onAddPrompt,
+    onDeletePrompt,
   };
 };

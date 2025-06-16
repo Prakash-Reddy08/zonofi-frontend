@@ -27,7 +27,7 @@ import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 interface SegmentsHookProps {}
 
 export const useSegments = () => {
-  const [selectedTab, setSelectedTab] = useState(1);
+  const [selectedTab, setSelectedTab] = useState(2);
   const {
     userViewPreference,
     updatePreferences,
@@ -36,8 +36,21 @@ export const useSegments = () => {
   } = useUserViewPreferenceUtils(ScreenNameEnums.DYNAMIC_SEGMENTS_LIST);
 
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
   const loggedInUser = useGetLoggedInUserType();
   const [totalCount, setTotalCount] = useState(0);
@@ -56,9 +69,9 @@ export const useSegments = () => {
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const actionToastData = useAppSelector(getActionToastData);
 
-  const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.SEGMENT_LIST)
-  );
+  //   const dateSelectionRange = useAppSelector(
+  //     getEpochRangeWithScreen(EpochScreenType.SEGMENT_LIST)
+  //   );
   const [warningModal, setWarningModal] = useState({
     open: false,
     heading: '',
@@ -66,11 +79,17 @@ export const useSegments = () => {
     onClick: () => {},
     varient: '',
   });
-  const { pageNo, pageSize } = useMemo(() => {
-    const { pageNo, pageSize } = userViewPreference;
+  const { pageNo, pageSize, dateRange } = useMemo(() => {
+    const { pageNo, pageSize, dateRange } = userViewPreference;
     return {
       pageNo: pageNo || 1,
       pageSize: pageSize || 10,
+      dateRange: {
+        startDate: dateRange?.startDate
+          ? new Date(dateRange?.startDate)
+          : undefined,
+        endDate: dateRange?.endDate ? new Date(dateRange?.endDate) : undefined,
+      },
     };
   }, [userViewPreference]);
   const onSelectPage = (pageSize: number) => {
@@ -82,12 +101,20 @@ export const useSegments = () => {
       sellerWorkspaceId: workspaceId,
       pageNo: pageNo,
       pageSize: pageSize,
-      startDate: `${moment(dateSelectionRange?.startDate).format(
-        'YYYY-MM-DD'
-      )} 00:00:00`,
-      endDate: `${moment(dateSelectionRange?.endDate).format(
-        'YYYY-MM-DD'
-      )} 23:59:59`,
+      ...(dateRange?.startDate
+        ? {
+            startDate: `${moment(dateRange?.startDate).format(
+              'YYYY-MM-DD'
+            )} 00:00:00`,
+          }
+        : {}),
+      ...(dateRange?.endDate
+        ? {
+            endDate: `${moment(dateRange?.endDate).format(
+              'YYYY-MM-DD'
+            )} 23:59:59`,
+          }
+        : {}),
       ...(searchText ? { searchKey: searchText } : {}),
     });
   };
@@ -104,7 +131,7 @@ export const useSegments = () => {
     if (!getUserViewPreferenceResponse.isFetching) {
       fetchSegmentList();
     }
-  }, [getUserViewPreferenceResponse, dateSelectionRange, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize]);
 
   const onClearSearch = () => {
     fetchSegmentList();
@@ -195,9 +222,15 @@ export const useSegments = () => {
     });
   };
 
+  const goToGroups = () => {
+    navigateFunctions.navigateToGroups();
+  };
+
   useEffect(() => {
     if (selectedTab === 0) {
       goToCustomers();
+    } else if (selectedTab === 1) {
+      goToGroups();
     }
   }, [selectedTab]);
 
@@ -222,7 +255,7 @@ export const useSegments = () => {
     columns,
     openCalender,
     setOpenCalender,
-    dateSelectionRange,
+    dateRange,
     goToCreateSegment,
     isSearchEntered: searchText?.length > 0,
     navigate,

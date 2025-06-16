@@ -57,7 +57,7 @@ export const SegmentsScreen: React.FC = () => {
     isSearchEntered,
     openCalender,
     setOpenCalender,
-    dateSelectionRange,
+    dateRange,
     goToCreateSegment,
     navigate,
     onDeleteSegment,
@@ -238,15 +238,17 @@ export const SegmentsScreen: React.FC = () => {
             listInputItemOptions: [],
           }}
           calendar={{
-            dateSelectionRange: dateSelectionRange,
+            dateSelectionRange: {
+              startDate: dateRange?.startDate,
+              endDate: dateRange?.endDate,
+            },
             setDateSelectionRange: (val) => {
-              dispatch(
-                updateEpochTimeWithScreen({
-                  startDate: val?.startDate,
-                  endDate: val?.endDate,
-                  screen: EpochScreenType.SEGMENT_LIST,
-                })
-              );
+              updatePreferences({
+                dateRange: {
+                  startDate: val.startDate.toString(),
+                  endDate: val.endDate.toString(),
+                },
+              });
             },
             open: openCalender,
             setOpen: setOpenCalender,

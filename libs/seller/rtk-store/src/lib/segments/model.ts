@@ -5,8 +5,8 @@ export interface GetSegmentListRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface SegmentRules {
