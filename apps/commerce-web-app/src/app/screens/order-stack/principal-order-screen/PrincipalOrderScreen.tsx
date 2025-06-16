@@ -131,10 +131,8 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [openCalender, setOpenCalender] = useState(false);
-  const [sortDirection, setSortDirection] = useState('DESC');
   const [wfcCount, setWFCCount] = useState(0);
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const [sortBy, setSortBy] = useState('');
   const getSelectedIds = (key: ListInputItemOptions) =>
     getSelectedFilterIds(appliedFilters, key);
 
@@ -150,8 +148,10 @@ export const PrincipalOrderScreen: React.FC = () => {
     pageSize,
     additionalColumns: selectedAdditionalColumns,
     dateRange,
+    sortDirection,
+    sortBy,
   } = useMemo(() => {
-    const { pageNo, pageSize, additionalColumns, dateRange } =
+    const { pageNo, pageSize, additionalColumns, dateRange, sort } =
       userViewPreference;
     return {
       pageNo: pageNo || 1,
@@ -165,6 +165,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           ? new Date(dateRange?.endDate)
           : defaultInitialDates.endDate,
       },
+      sortDirection: sort?.sortDirection || 'DESC',
+      sortBy: sort?.sortBy || '',
     };
   }, [userViewPreference, defaultInitialDates]);
   const startDate = moment(dateRange.startDate).format().toString();
@@ -796,12 +798,26 @@ export const PrincipalOrderScreen: React.FC = () => {
             ) ? (
             <OrdersList
               data={response?.data?.order}
-              setSortBy={setSortBy}
+              setSortBy={(value) => {
+                updatePreferences({
+                  sort: {
+                    sortBy: value,
+                    sortDirection: userViewPreference?.sort?.sortDirection,
+                  },
+                });
+              }}
               setSelectedIds={setSelectedOrderIds}
               fetchOrderRes={fetchCfaOrdersList}
               selectedIds={selectedOrderIds}
               sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
+              setSortDirection={(value) => {
+                updatePreferences({
+                  sort: {
+                    sortBy: userViewPreference?.sort?.sortBy,
+                    sortDirection: value,
+                  },
+                });
+              }}
               columnConfig={modifiedOrderColumnConfig}
               handleNavigate={(id, customerId, importSource, poFileId) => {
                 onNavigate(poFileId, customerId, id, importSource);
