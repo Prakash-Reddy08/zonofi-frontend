@@ -85,6 +85,7 @@ export const Guidance: React.FC = () => {
     };
     const temp = [...guidance, newGuidance];
     setGuidance(temp);
+    setNewGuidance((prev) => prev.filter((x) => x !== key));
   };
 
   return (

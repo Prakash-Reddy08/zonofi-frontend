@@ -85,7 +85,7 @@ import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
 import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
-import { ReactComponent as minusComponent } from './svgs/minus.svg';
+import { ReactComponent as MinusComponent } from './svgs/minus.svg';
 import { ReactComponent as PromotionPurple } from './svgs/promotionPurple.svg';
 import PromotionPurplePath from './svgs/promotionPurple.svg';
 import AddButton from './svgs/addButton.svg';
@@ -864,7 +864,7 @@ export const SHARED_SVGS = {
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
   FallbackIcon: FallbackIcon,
-  minusComponent,
+  MinusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
   CrossIconCircleRed,
