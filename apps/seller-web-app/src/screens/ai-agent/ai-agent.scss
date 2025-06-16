@@ -215,6 +215,7 @@
     flex-direction: column;
     background-color: #ffffff;
     overflow: hidden;
+    flex: 1;
 
     .exclude-include {
       &-btn {
@@ -236,6 +237,13 @@
         gap: 8px;
         font-size: 14px;
       }
+    }
+
+    &-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
     }
 
     &-footer {

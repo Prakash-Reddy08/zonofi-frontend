@@ -54,6 +54,14 @@ export const Audience: React.FC = () => {
       });
   }, [pageNo, pageSize, excludedAudience, updateResponse.isUninitialized]);
 
+  useEffect(() => {
+    if (updateResponse.isSuccess) {
+      setSelectionView(false);
+      setSelectedIds([]);
+      updateResponse.reset();
+    }
+  }, [updateResponse.isSuccess]);
+
   const handleSelect = (id: string) => {
     if (selectedIds.includes(id)) {
       setSelectedIds(selectedIds.filter((x) => x !== id));
@@ -109,7 +117,7 @@ export const Audience: React.FC = () => {
               ];
 
         return {
-          checkbox: (
+          checkBox: (
             <div onClick={() => handleSelect(id)}>
               <img
                 src={
@@ -118,10 +126,15 @@ export const Audience: React.FC = () => {
                     : SHARED_SVGS.CheckBoxDefault
                 }
                 alt=""
+                style={{ height: 15, width: 15 }}
               />
             </div>
           ),
-          sno: (pageNo - 1) * pageSize + index + 1,
+          sno: (
+            <span className="primary-font-regular">
+              {(pageNo - 1) * pageSize + index + 1}
+            </span>
+          ),
           customer: (
             <ZoCustomerDetails
               customer={{
@@ -135,7 +148,9 @@ export const Audience: React.FC = () => {
               onClick={() => {}}
             />
           ),
-          customerCode: distributorCode,
+          customerCode: (
+            <span className="primary-font-regular">{distributorCode}</span>
+          ),
           routes: <Chips tags={routeChips} />,
           segments: <Chips tags={segmentsChips} />,
           status: (
@@ -160,12 +175,12 @@ export const Audience: React.FC = () => {
   };
 
   const onSetSelection = () => {
-    setSelectionView(true);
+    setSelectionView(!selectionView);
     setColumnConfig((prev) => ({
       ...prev,
       checkBox: {
         ...prev?.checkBox,
-        isCheckboxField: true,
+        isCheckboxField: !selectionView,
       },
     }));
   };
@@ -178,7 +193,33 @@ export const Audience: React.FC = () => {
     });
   };
 
-  const columns = useReactTableCell(columnConfig);
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length === audienceResponse?.data?.customers?.length
+        ? SHARED_SVGS.CheckBoxBlueSVG
+        : selectedIds?.length > 0
+        ? SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (selectedIds?.length > 0) {
+        setSelectedIds([]);
+      } else {
+        setSelectedIds(
+          audienceResponse?.data?.customers?.map(({ id }) => id) || []
+        );
+      }
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    undefined,
+    () => {},
+    checkboxData
+  );
 
   return (
     <div className="agent-audience">
@@ -216,15 +257,17 @@ export const Audience: React.FC = () => {
           </div>,
         ]}
       />
-      {audienceResponse?.isFetching || audienceResponse?.isLoading ? (
-        <TableSkeleton columnCount={5} />
-      ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(audienceResponse?.data?.customers || [])}
-          overrideCellWidth={true}
-        />
-      )}
+      <div className="agent-audience-view">
+        {audienceResponse?.isFetching || audienceResponse?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(audienceResponse?.data?.customers || [])}
+            overrideCellWidth={true}
+          />
+        )}
+      </div>
       {selectionView && (
         <AudienceFooter
           selectedCount={selectedIds.length}
