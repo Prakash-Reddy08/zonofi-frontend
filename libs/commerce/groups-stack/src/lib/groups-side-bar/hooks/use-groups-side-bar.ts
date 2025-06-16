@@ -12,6 +12,9 @@ import {
   useUpdateGroupMutation,
   useDeleteGroupMutation,
   FolderItem,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 interface GroupSidebarProps {
   createGroupResponse: any;
@@ -165,26 +168,113 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     });
   };
 
-  useEffect(() => {
-    if (
-      createFolderRes?.isSuccess ||
-      moveFolderRes?.isSuccess ||
-      renameFolderRes?.isSuccess ||
-      deleteFolderRes?.isSuccess
-    ) {
-      fetchAllGroups();
-    }
-  }, [createFolderRes, deleteFolderRes, renameFolderRes, moveFolderRes]);
+  const onSuccess = (text: string) =>
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: text,
+        description: '',
+        type: MultiToastType.SUCCESS,
+      })
+    );
+
+  const onFailure = (text: string) =>
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: text,
+        description: '',
+        type: MultiToastType.ERROR,
+      })
+    );
 
   useEffect(() => {
-    if (
-      moveGroupRes?.isSuccess ||
-      renameGroupRes?.isSuccess ||
-      deleteGroupRes?.isSuccess
-    ) {
-      fetchAllGroups();
+    const actions = [
+      {
+        res: createFolderRes,
+        successMsg: 'Folder created successfully',
+        errorMsg: 'Failed to create folder',
+      },
+      {
+        res: renameFolderRes,
+        successMsg: 'Folder renamed successfully',
+        errorMsg: 'Failed to rename folder',
+      },
+      {
+        res: deleteFolderRes,
+        successMsg: 'Folder Deleted successfully',
+        errorMsg: 'Failed to delete folder',
+      },
+      {
+        res: moveFolderRes,
+        successMsg: 'Folder moved successfully',
+        errorMsg: 'Failed to move folder',
+      },
+      {
+        res: moveGroupRes,
+        successMsg: `${
+          moveGroupRes?.data?.customerGroupType === 'ROUTE'
+            ? 'Route'
+            : 'Segment'
+        } Moved successfully`,
+        errorMsg: `Failed to move ${
+          moveGroupRes?.data?.customerGroupType === 'ROUTE'
+            ? 'Route'
+            : 'Segment'
+        }`,
+      },
+      {
+        res: renameGroupRes,
+        successMsg: `${
+          renameGroupRes?.data?.customerGroupType === 'ROUTE'
+            ? 'Route'
+            : 'Segment'
+        } renamed successfully`,
+        errorMsg: `Failed to rename ${
+          renameGroupRes?.data?.customerGroupType === 'ROUTE'
+            ? 'Route'
+            : 'Segment'
+        }`,
+      },
+      {
+        res: deleteGroupRes,
+        successMsg: `${
+          deleteGroupRes?.data?.customerGroupType
+            ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+            : 'Group'
+        } deleted successfully`,
+        errorMsg: `Failed to delete ${
+          deleteGroupRes?.data?.customerGroupType
+            ? deleteGroupRes?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+            : 'Group'
+        }`,
+      },
+    ];
+
+    for (const { res, successMsg, errorMsg } of actions) {
+      if (res?.isSuccess) {
+        onSuccess(successMsg);
+        fetchAllGroups();
+        break;
+      }
+      if (res?.isError) {
+        onFailure(errorMsg);
+        break;
+      }
     }
-  }, [moveGroupRes, renameGroupRes, deleteGroupRes]);
+  }, [
+    createFolderRes,
+    renameFolderRes,
+    deleteFolderRes,
+    moveFolderRes,
+    moveGroupRes,
+    renameGroupRes,
+    deleteGroupRes,
+  ]);
 
   useEffect(() => {
     if (createGroupResponse?.isSuccess) {
