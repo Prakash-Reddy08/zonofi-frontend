@@ -9,6 +9,11 @@ import {
 } from '@zonofi/commerce-groups-stack';
 import './groups-screen.scss';
 import { SHARED_PNGS, WarningModal } from '@zonofi/shared';
+import { ToastNew } from '@zonofi/shared';
+import {
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 export const GroupsScreen: React.FC = () => {
   const {
@@ -44,6 +49,7 @@ export const GroupsScreen: React.FC = () => {
     addGroupMemberResponse,
     warningModal,
     setWarningModal,
+    actionToastData,
   } = useGroups();
 
   return (
@@ -107,6 +113,15 @@ export const GroupsScreen: React.FC = () => {
           customersListResponse?.isLoading || customersListResponse?.isFetching
         }
       />
+
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
 
       <WarningModal
         open={warningModal?.open}

@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   useLazyGetGroupMembersQuery,
-  useAddGroupMemberMutation,
   useDeleteGroupMembersMutation,
   useAppSelector,
   getWorkspaceId,
   getSearchKey,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
@@ -25,7 +27,7 @@ interface CreateGroupDrawerProps {
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const { selectedMember, addGroupMemberResponse } = props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
-  const [addGroupMembers, addGroupMembersRes] = useAddGroupMemberMutation();
+
   const [deleteGroupMembers, deleteGroupMembersRes] =
     useDeleteGroupMembersMutation();
   const [totalCount, setTotalCount] = useState(0);
@@ -47,19 +49,6 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       pageNo,
       pageSize,
       ...(searchKey && !_.isEmpty(searchKey) ? { searchKey } : {}),
-    });
-  };
-
-  const onAddGroupMembers = (payload: {
-    groupId: string;
-    customerIds: string[];
-  }) => {
-    addGroupMembers({
-      sellerWorkspaceId: workspaceId,
-      groupId: payload?.groupId,
-      body: {
-        customerIds: payload?.customerIds,
-      },
     });
   };
 
@@ -100,9 +89,34 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   }, [addGroupMemberResponse]);
 
   useEffect(() => {
-    if (deleteGroupMembersRes?.isSuccess) {
+    if (deleteGroupMembersRes?.isSuccess && deleteGroupMembersRes?.data) {
       fetchGroupMembers();
       setSelectedIds([]);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            deleteGroupMembersRes?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+          } created successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteGroupMembersRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to delete ${
+            deleteGroupMembersRes?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+          }`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [deleteGroupMembersRes]);
 
@@ -177,7 +191,6 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   );
 
   return {
-    onAddGroupMembers,
     onDeleteGroupMembers,
     groupMembersData,
     totalCount,

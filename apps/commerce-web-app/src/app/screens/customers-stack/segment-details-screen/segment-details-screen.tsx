@@ -28,12 +28,7 @@ import {
 import { Button, Tooltip } from '@mui/material';
 import _ from 'lodash';
 import { titleTruncate } from '@zonofi/common';
-import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 
 export const SegmentDetailsScreen: React.FC = () => {
   const {

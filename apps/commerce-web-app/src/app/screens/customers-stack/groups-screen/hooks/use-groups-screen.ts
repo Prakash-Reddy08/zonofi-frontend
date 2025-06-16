@@ -2,18 +2,21 @@ import {
   CustomerGroupType,
   InputItem,
   ListInputItemOptions,
+  MultiToastType,
   StringInputItemOptions,
   TreeInputItemOptions,
+  dispatch,
+  getActionToastData,
   getAppliedFilters,
   getNavigateFunctions,
   getPaginationKey,
   getSearchKey,
   getWorkspaceId,
+  updateActionToastData,
   useAddGroupMemberMutation,
   useAppSelector,
   useCreateGroupFolderMutation,
   useCreateGroupMutation,
-  useDeleteGroupMembersMutation,
   useLazyGetAllGroupsQuery,
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
@@ -66,6 +69,7 @@ export const useGroups = () => {
   const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
   const [searchAddPageNo, setSearchAddPageNo] = useState(1);
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -330,8 +334,30 @@ export const useGroups = () => {
     if (addGroupMemberResponse?.isSuccess) {
       fetchAllGroups();
       setSearchSelectCustomerDrawer(false);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            selectedIds?.length > 1
+              ? `${selectedIds?.length} Customers`
+              : `1 Customer`
+          } Assigned`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setSelectedIds([]);
     } else if (addGroupMemberResponse?.isError) {
       setSearchSelectCustomerDrawer(false);
+      setSelectedIds([]);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Assign customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [addGroupMemberResponse]);
 
@@ -392,7 +418,6 @@ export const useGroups = () => {
         const newSelectedIds = selectedIds?.filter(
           (id) => !currentPageIds?.includes(id)
         );
-        console.log('newSelectedIds', newSelectedIds);
         setSelectedIds(newSelectedIds);
       } else {
         const newSelectedIds = [...(selectedIds ?? []), ...currentPageIds];
@@ -441,11 +466,36 @@ export const useGroups = () => {
         open: false,
         type: 'ROUTE',
       });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+          } created successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     } else if (createGroupResponse?.isError) {
       setCreateGroupDrawerState({
         open: false,
         type: 'ROUTE',
       });
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Create ${
+            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+          }`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
     }
   }, [createGroupResponse]);
 
@@ -482,5 +532,6 @@ export const useGroups = () => {
     addGroupMemberResponse,
     warningModal,
     setWarningModal,
+    actionToastData,
   };
 };
