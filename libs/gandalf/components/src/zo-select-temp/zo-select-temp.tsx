@@ -1,7 +1,6 @@
-import React, { useContext, useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
-import Icon from 'react-native-easy-icon';
 import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select-temp.scss';
 import { SVGS } from '../assets';

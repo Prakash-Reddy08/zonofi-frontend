@@ -232,7 +232,16 @@ export const useProductPerformanceReport = () => {
       false,
       -30
     ),
-    quantity: '',
+    quantity: renderFooterContentItem(
+      {
+        title: 'Total Quantity',
+        value:
+          productPerformanceReportAPIResponse?.data?.totalQuantitySold ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     asp: renderFooterContentItem(
       {
         title: 'Avg Selling Price',

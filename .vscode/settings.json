@@ -1,6 +1,14 @@
 {
-  // "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.tsdk": "node_modules/typescript/lib",
   "nxConsole.nxWorkspacePath": "",
+  "typescript.preferences.includePackageJsonAutoImports": "off",
+  "typescript.preferences.includeCompletionsForModuleExports": true,
+  "typescript.preferences.includeCompletionsWithSnippetText": true,
+  "typescript.suggest.completeFunctionCalls": true,
+  "typescript.suggest.enabled": true,
+  "typescript.validate.enable": true,
+  "typescript.disableAutomaticTypeAcquisition": false,
+  "typescript.maxTsServerMemory": 8192,
 
   "editor.quickSuggestions": {
     "other": true,
@@ -9,5 +17,6 @@
   },
   "editor.suggestOnTriggerCharacters": true,
   "editor.acceptSuggestionOnEnter": "on",
-  "editor.snippetSuggestions": "inline"
+  "editor.snippetSuggestions": "inline",
+  "nxConsole.generateAiAgentRules": true
 }

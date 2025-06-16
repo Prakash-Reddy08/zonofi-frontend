@@ -1,11 +1,16 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { lazy } from 'react';
+import { SalesMemberDetailsFromReportScreen } from '../../../screens';
 
 const UploadedBulkFileView = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.UploadedBulkFileView }))
+  import('../../../screens/BulkImports/uploadedImportView').then((m) => ({
+    default: m.UploadedBulkFileView,
+  }))
 );
 const ERPDataSyncPreview = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ERPDataSyncPreview }))
+  import('../../../screens/ERPDataSyncPreview/erp-data-sync-preview').then(
+    (m) => ({ default: m.ERPDataSyncPreview })
+  )
 );
 const ERPColumnMapping = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.ERPColumnMapping }))
@@ -104,6 +109,11 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.SURVEYS_CREATOR_SCREEN.path,
     element: SurveyCreateScreen,
     permissions: ALL_ROUTES.SURVEYS_CREATOR_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
+    element: SalesMemberDetailsFromReportScreen,
+    permissions: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.permissions,
   },
 ];
 

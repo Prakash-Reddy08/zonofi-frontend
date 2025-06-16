@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, SHARED_SVGS, finService } from '@zonofi/shared';
+import { ALL_ROUTES, finService } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -13,7 +13,6 @@ import {
   WithoutGstin,
   YourIndustry,
 } from '@zonofi/seller-sign-up-stack';
-import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
   SellerDetails,
@@ -24,7 +23,6 @@ import {
   getToken,
   useAppSelector,
   useCreateSellerMutation,
-  useLazyGetBusinessPlanDetailsQuery,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
   useLazyValidateGSTDetailsQuery,
@@ -46,7 +44,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     (searchParams.get('step') as SignUpStepEnum) || initialStep;
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
-  const {} = useSignUp();
 
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -88,26 +85,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     useLazyGetWorkspaceQuery();
   const [regenerateTokenAPI, regenerateTokenAPIResponse] =
     useRegenerateTokenMutation();
-  const [getBusinessPlanDetailsAPI, getBusinessPlanDetailsAPIResponse] =
-    useLazyGetBusinessPlanDetailsQuery();
 
-  const planCode = useMemo(() => {
-    if (
-      getBusinessPlanDetailsAPIResponse?.data &&
-      getBusinessPlanDetailsAPIResponse?.data?.plans?.length > 0
-    ) {
-      const onDemandPlanCode =
-        getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-          (plan) => plan?.name === 'On_Demand'
-        )?.plan_code;
-      return onDemandPlanCode;
-    }
-    return '';
-  }, [getBusinessPlanDetailsAPIResponse]);
   const isRegistering = useMemo(() => {
     return (
-      registerSellerAPIResponse?.isLoading ||
-      regenerateTokenAPIResponse?.isLoading ||
       getUserPermissionsAPIResponse?.isLoading ||
       fetchWorkspacesAPIResponse?.isLoading
     );
@@ -168,11 +148,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
       businessCategory: sellerDetails?.category,
       mobile: `091${sellerDetails?.phoneNumber}`,
       industry: sellerDetails?.industry,
-      planCode: planCode,
+      planCode: 'OND001',
     });
-    if (planCode === 'custom') {
-      goToStep(SignUpStepEnum.CONTACT_US);
-    }
   };
   const handleGoBackFromCompanyDetails = () => {
     goToStep(SignUpStepEnum.GST_DETAILS);
@@ -488,9 +465,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
     }
   }, [fetchWorkspacesAPIResponse]);
 
-  useEffect(() => {
-    getBusinessPlanDetailsAPI();
-  }, []);
   console.log('sellerDetails: ', sellerDetails);
 
   return (

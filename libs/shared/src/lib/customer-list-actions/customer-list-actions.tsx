@@ -317,9 +317,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   ]}
                   onPress={() => onClickEdit && onClickEdit(inviteId)}
                 >
-                  <Image
-                    resizeMode="contain"
-                    source={{ uri: SHARED_SVGS.EditPencilBlack }}
+                  <SHARED_SVGS.EditIcon
+                    color="black"
                     style={{
                       height: 20,
                       width: 20,

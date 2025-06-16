@@ -146,14 +146,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               removeProduct([item.productVariants[0]?.id]);
             }}
           >
-            <CustomSvg
-              svg={SHARED_SVGS?.DeleteIconComponent}
-              colors={{
-                fill: '#DD360C',
-              }}
-              height={20}
-              width={20}
-            />
+            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
           </div>
         ),
       }));
@@ -304,11 +297,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     height: '44px',
 
                     icon: (
-                      <CustomSvg
-                        svg={SHARED_SVGS?.minusComponent}
-                        colors={{
-                          fill: 'white',
-                        }}
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
                         height={20}
                         width={20}
                       />

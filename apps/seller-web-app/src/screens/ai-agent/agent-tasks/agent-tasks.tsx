@@ -3,6 +3,8 @@ import { TaskItem } from '../task-item';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
 import { TaskItemData, useAgentSettings } from '../agent-settings';
 import { AgentTasksEnum } from '@zonofi/seller-rtk-store';
+import Skeleton from '@mui/material/Skeleton';
+import { SHARED_PNGS } from '@zonofi/shared';
 
 export const AgentTasks: React.FC = () => {
   const {
@@ -42,29 +44,49 @@ export const AgentTasks: React.FC = () => {
     <div className="agent-settings">
       <div className="agent-settings-item width-80">
         <Backdrop className="agent-settings-placeholder">
-          <div className="primary-font-semibold seller-font-size-sub-heading">
-            Configure ZÖAI Knowledge Responses
-          </div>
-          <div className="primary-font-regular seller-font-size-medium">
-            Control how ZÖAI responds to buyer queries by enabling or disabling
-            specific knowledge domains. For each topic — like invoices,
-            payments, dispatch, or campaigns — ZÖAI will refer to your uploaded
-            documents to generate accurate answers when enabled. Disabling a
-            topic will prevent the bot from responding to queries related to it.
-            Use this to customize ZÖAI’s behavior based on your business
-            preferences, data readiness, or specific operational flows.
+          <img
+            src={SHARED_PNGS.AgentTasksPlaceholder}
+            height={80}
+            width={80}
+            alt=""
+          />
+          <div className="placeholder-content">
+            <div className="primary-font-semibold seller-font-size-sub-heading">
+              Configure ZÖAI Knowledge Responses
+            </div>
+            <div className="primary-font-regular seller-font-size-medium">
+              Control how ZÖAI responds to buyer queries by enabling or
+              disabling specific knowledge domains. For each topic — like
+              invoices, payments, dispatch, or campaigns — ZÖAI will refer to
+              your uploaded documents to generate accurate answers when enabled.
+              Disabling a topic will prevent the bot from responding to queries
+              related to it. Use this to customize ZÖAI’s behavior based on your
+              business preferences, data readiness, or specific operational
+              flows.
+            </div>
           </div>
         </Backdrop>
       </div>
-      {tasks.map(({ description, enabled, id, title }) => (
-        <TaskItem
-          className="width-80"
-          title={title}
-          description={description}
-          state={enabled}
-          toggleState={() => toogleSetting(id)}
-        />
-      ))}
+      {settingsResponse?.isLoading
+        ? [...Array.from({ length: 6 })].map((_, idx) => (
+            <Skeleton
+              key={idx}
+              animation="wave"
+              variant="rounded"
+              height={100}
+              width={'80%'}
+              style={{ borderRadius: 8 }}
+            />
+          ))
+        : tasks.map(({ description, enabled, id, title }) => (
+            <TaskItem
+              className="width-80"
+              title={title}
+              description={description}
+              state={enabled}
+              toggleState={() => toogleSetting(id)}
+            />
+          ))}
     </div>
   );
 };

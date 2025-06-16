@@ -528,13 +528,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           style={{ cursor: 'pointer' }}
                           onClick={() => handleHeaderMediaUpload(onSuccess)}
                         />
-                        <CustomSvg
-                          svg={SHARED_SVGS.DeleteIconComponent}
+                        <SHARED_SVGS.DeleteIcon
                           width={16}
                           height={16}
-                          colors={{
-                            fill: '#DD360C',
-                          }}
+                          color={'#DD360C'}
                           style={{ cursor: 'pointer' }}
                           onClick={() => {
                             handleRemoveHeaderMedia();
