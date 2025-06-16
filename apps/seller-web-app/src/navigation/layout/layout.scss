@@ -5,6 +5,10 @@
   height: 98%;
   background: #ecf0f5;
 
+  &-reduced {
+    height: 95% !important;
+  }
+
   .layout-content {
     flex: 1;
     overflow: hidden;
