@@ -21,7 +21,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   onLeftAction,
   children,
   topPosition = 68,
-  backgroundColor = 'white',
+  backgroundColor = '#ffffff',
   rightText,
   showDivider = true,
   onRightAction,
