@@ -1,6 +1,8 @@
 import {
   AudienceCustomer,
   getConfigByTableKey,
+  getSearchActive,
+  getSearchKey,
   getWorkspaceId,
   ScreenNameEnums,
   useAppSelector,
@@ -27,12 +29,9 @@ export const Audience: React.FC = () => {
   const initialColumnConfig = useAppSelector(
     getConfigByTableKey('agentAudienceConfig')
   );
-  const {
-    userViewPreference,
-    updatePreferences,
-    getPreferences,
-    getUserViewPreferenceResponse,
-  } = useUserViewPreferenceUtils(ScreenNameEnums.AGENT_AUDIENCE);
+  const { userViewPreference, updatePreferences } = useUserViewPreferenceUtils(
+    ScreenNameEnums.AGENT_AUDIENCE
+  );
 
   const { pageNo = 1, pageSize = 20 } = userViewPreference;
 
@@ -43,16 +42,33 @@ export const Audience: React.FC = () => {
   const [selectionView, setSelectionView] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [columnConfig, setColumnConfig] = useState(initialColumnConfig);
+  const searchText = useAppSelector(getSearchKey);
+  const isSearchActive = useAppSelector(getSearchActive);
+
+  const getAudience = ({ searchText }: { searchText?: string }) => {
+    fetchAudience({
+      sellerWorkspaceId: workspaceId,
+      excludedAudience,
+      pageNo,
+      pageSize,
+      searchKey: searchText,
+    });
+  };
+
+  const handleKeyEnter = () => {
+    updatePreferences({ pageNo: 1 });
+    getAudience({ searchText });
+  };
 
   useEffect(() => {
-    if (updateResponse.isUninitialized)
-      fetchAudience({
-        sellerWorkspaceId: workspaceId,
-        excludedAudience,
-        pageNo,
-        pageSize,
-      });
-  }, [pageNo, pageSize, excludedAudience, updateResponse.isUninitialized]);
+    if (updateResponse.isUninitialized || !isSearchActive) getAudience({});
+  }, [
+    pageNo,
+    pageSize,
+    excludedAudience,
+    updateResponse.isUninitialized,
+    isSearchActive,
+  ]);
 
   useEffect(() => {
     if (updateResponse.isSuccess) {
@@ -231,7 +247,7 @@ export const Audience: React.FC = () => {
     <div className="agent-audience">
       <CustomHeader
         left={[]}
-        right={['other', 'break', 'pagination']}
+        right={['search', 'break', 'other', 'break', 'pagination']}
         pagination={{
           startRecord: audienceResponse?.data?.startRecord,
           endRecord: audienceResponse?.data?.endRecord,
@@ -243,6 +259,16 @@ export const Audience: React.FC = () => {
           lastPage: Math.ceil(audienceResponse?.data?.totalCount / pageSize),
           pageSize: pageSize,
           setPageSize: onSelectPage,
+        }}
+        search={{
+          handleKeyEnter: handleKeyEnter,
+          renderSearchCard: () => null,
+          searchData: audienceResponse?.data?.customers ?? [],
+          showSearchCard: false,
+          isLoading: audienceResponse?.isLoading,
+          showEnterIcon: true,
+          placeholderText:
+            'Search by Customer Name, Customer Code, Mobile Number',
         }}
         extraJSXElements={[
           <div className="exclude-include-btn" onClick={onSetSelection}>
