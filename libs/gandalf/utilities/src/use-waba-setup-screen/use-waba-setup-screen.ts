@@ -9,7 +9,7 @@ import {
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
+// import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
 
 export const useWabaSetupScreen = () => {
   const facebookSDKLoadedRef = useRef(false);
@@ -170,7 +170,7 @@ export const useWabaSetupScreen = () => {
         console.log('message event: ', data); // remove after testing
 
         if (data.event === 'FINISH') {
-          await updateAgentFlowProgress(3);
+          // await updateAgentFlowProgress(3);
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
