@@ -13,9 +13,11 @@ export const CustomerSegmentsReportConfig: Record<
   },
   totalOrders: {
     name: 'Total Orders',
+    alignment: 'flex-end',
   },
   totalPayments: {
     name: 'Total Payments',
+    alignment: 'flex-end',
   },
   outstandingAmount: {
     name: 'Outstanding Amount',
@@ -31,6 +33,7 @@ export const CustomerSegmentsReportConfig: Record<
   },
   avgItemsPerOrder: {
     name: 'Avg Items Per Order',
+    alignment: 'flex-end',
   },
   totalInvoiceValue: {
     name: 'Total Invoice Value',
@@ -44,6 +47,7 @@ export const CustomerSegmentsReportConfig: Record<
   },
   noOfSkus: {
     name: "Number of SKU's",
+    alignment: 'flex-end',
   },
   dispatchDocNumber: {
     name: 'Dispatch Doc Number',
@@ -52,5 +56,8 @@ export const CustomerSegmentsReportConfig: Record<
   dispatchDate: {
     name: 'Dispatch Date',
     isVisible: false,
+  },
+  noOrdersSince: {
+    name: 'No Orders Since',
   },
 };

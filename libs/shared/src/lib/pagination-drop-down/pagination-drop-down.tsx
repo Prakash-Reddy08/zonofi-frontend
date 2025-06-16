@@ -1,28 +1,14 @@
-import {
-  TouchableOpacity,
-  View,
-  StyleSheet,
-  FlatList,
-  Text,
-  Modal,
-} from 'react-native';
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import _ from 'lodash';
-import Icon from 'react-native-easy-icon';
+import Popup from 'reactjs-popup';
 import { DropDownOptions } from '../types';
-import { CheckListItem } from '../check-list-item/check-list-item';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { colors } from '../colors/colors';
 import { SHARED_SVGS } from '../assets';
 
-/* eslint-disable-next-line */
 export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;
   optionList: DropDownOptions[];
   initialValue?: DropDownOptions[];
   totalRecords: number;
-  background?: string | 'black';
 }
 
 export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
@@ -30,9 +16,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
   optionList,
   initialValue,
   totalRecords,
-  background,
 }) => {
-  const DropdownButton = useRef(undefined) as any;
+  const DropdownButton = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState(false);
   const [value, setValue] = useState<DropDownOptions[]>([]);
   const [selectedItem, setSelectedItem] = useState<string[]>([]);
@@ -45,31 +30,8 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       setSelectedItem(initialValue.map((x) => x?.id));
       setOptions(optionList);
     }
-  }, [initialValue]);
+  }, [initialValue, optionList]);
 
-  const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
-
-  const toggleDropdown = (): void => {
-    focus ? setFocus(false) : openDropdown();
-  };
-
-  const openDropdown = (): void => {
-    if (DropdownButton && DropdownButton.current) {
-      DropdownButton?.current?.measure(
-        (
-          _fx: number,
-          _fy: number,
-          w: number,
-          h: number,
-          px: number,
-          py: number
-        ) => {
-          setDropdown({ top: py + h, left: px, width: w });
-        }
-      );
-    }
-    setFocus(true);
-  };
   const onItemPress = (id: string) => {
     setSelectedItem([id]);
     if (onSelect) {
@@ -80,177 +42,115 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
 
   useEffect(() => {
     setValue(options.filter((x) => selectedItem.includes(x.id)));
-  }, [selectedItem]);
+  }, [selectedItem, options]);
 
   const renderDropdown = () => (
-    <View
-      style={[
-        styles.list,
-        {
-          backgroundColor: background ? background : theme.dropDown.background,
-          top: dropdown.top,
-          left: dropdown.left,
-          width: dropdown.width,
-        },
-      ]}
+    <div
+      style={{
+        borderRadius: 6,
+        boxShadow: '0 3px 8px rgba(0,0,0,0.15)',
+        background: theme.dropDown.background,
+      }}
     >
-      <FlatList
-        data={options}
-        renderItem={({ item }) => (
-          <>
-            <TouchableOpacity onPress={() => onItemPress(item.id)}>
-              <Text
-                style={[
-                  styles.listItem,
-                  {
-                    color: theme.text.primary,
-                    ...theme.fontConfig.regular,
-                  },
-                ]}
-                nativeID="custom-header-pagination"
-              >
-                {item.mainText}
-              </Text>
-            </TouchableOpacity>
-            {/* <CheckListItem
-            listItem={{
-              id: item.id,
-              value: item.mainText,
-            }}
-            onPress={onItemPress}
-            selectedIds={selectedItem}
-            showCheckIcon={false}
-            /> */}
-          </>
-        )}
-        scrollEnabled={true}
-        nestedScrollEnabled={true}
-        showsVerticalScrollIndicator={false}
-      />
-    </View>
-  );
-  return (
-    <>
-      <TouchableOpacity
-        ref={DropdownButton}
-        style={[
-          styles.container,
-          {
-            backgroundColor: focus
-              ? theme.enableEdit
-                ? 'rgb(33, 34, 43)'
-                : '#EBF6FD'
-              : '',
-            borderColor: focus
-              ? theme.enableEdit
-                ? 'rgb(33, 34, 43)'
-                : '#5281B040'
-              : '',
-            borderWidth: focus ? 0 : 0,
-            borderRadius: focus ? 4 : 0,
-          },
-        ]}
-        onPress={toggleDropdown}
-      >
-        <View
+      {options.map((item) => (
+        <div
+          key={item.id}
+          onClick={() => onItemPress(item.id)}
           style={{
-            backgroundColor: focus
-              ? theme.enableEdit
-                ? 'rgb(33, 34, 43)'
-                : '#EBF6FD'
-              : '',
+            padding: '6px 10px',
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            cursor: 'pointer',
+          }}
+          id="custom-header-pagination"
+        >
+          {item.mainText}
+        </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <Popup
+      trigger={(open) => (
+        <div
+          ref={DropdownButton}
+          style={{
+            borderRadius: 5,
+            alignItems: 'center',
+            display: 'flex',
+            flexDirection: 'row',
+            padding: '5px 8px',
+            gap: 8,
+            justifyContent: 'space-between',
+            background: open ? '#EBF6FD' : '',
+            cursor: 'pointer',
           }}
         >
-          {totalRecords !== 0 ? (
-            <Text
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}
-              nativeID="custom-header-pagination"
-            >
-              {!_.isUndefined(value[0]) ? value[0].mainText : ''}
-            </Text>
+          <div
+            style={{
+              background: open ? '#EBF6FD' : '',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            {totalRecords !== 0 ? (
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+                id="custom-header-pagination"
+              >
+                {value[0]?.mainText || ''}
+              </span>
+            ) : (
+              <span
+                style={{
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                }}
+                id="custom-header-pagination"
+              >
+                {'0 / page'}
+              </span>
+            )}
+          </div>
+          {open ? (
+            <img
+              src={SHARED_SVGS.ArrowUpNew}
+              width={18}
+              style={{ marginTop: 4 }}
+              alt=""
+            />
           ) : (
-            <Text
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-              }}
-              nativeID="custom-header-pagination"
-            >
-              {'0 / page'}
-            </Text>
+            <img
+              src={SHARED_SVGS.ArrowDownDark}
+              width={18}
+              style={{ marginTop: 4 }}
+              alt=""
+            />
           )}
-        </View>
-        {focus ? (
-          // <Icon
-          //   type={'antdesign'}
-          //   name={'caretup'}
-          //   size={10}
-          //   color={colors.manatee.color}
-          //   onPress={toggleDropdown}
-          // />
-          <img
-            src={SHARED_SVGS.ArrowUpNew}
-            width={18}
-            style={{ marginTop: '4px' }}
-            alt=""
-          />
-        ) : (
-          // <Icon
-          //   type={'antdesign'}
-          //   name={'caretdown'}
-          //   size={10}
-          //   color={colors.manatee.color}
-          //   onPress={toggleDropdown}
-          // />
-          <img
-            src={SHARED_SVGS.ArrowDownDark}
-            width={18}
-            style={{ marginTop: '4px' }}
-            alt=""
-          />
-        )}
-      </TouchableOpacity>
-      <Modal visible={focus} animationType="none" transparent>
-        <TouchableOpacity style={styles.overlay} onPress={toggleDropdown}>
-          {renderDropdown()}
-        </TouchableOpacity>
-      </Modal>
-    </>
+        </div>
+      )}
+      on={'click'}
+      position={['bottom center', 'bottom left', 'bottom right']}
+      onOpen={() => setFocus(true)}
+      onClose={() => setFocus(false)}
+      open={focus}
+      closeOnDocumentClick
+      arrow={false}
+      contentStyle={{
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+      }}
+    >
+      {renderDropdown()}
+    </Popup>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    borderRadius: 5,
-    alignItems: 'center',
-    flexDirection: 'row',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    minWidth: 108,
-    justifyContent: 'space-between',
-  },
-  list: {
-    position: 'absolute',
-    width: '100%',
-    borderColor: colors.manatee.color,
-    borderRadius: 6,
-    shadowColor: '#000000',
-    shadowRadius: 8,
-    shadowOffset: { height: 3, width: -1 },
-    shadowOpacity: 0.5,
-  },
-  listItem: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  overlay: {
-    width: '100%',
-    height: '100%',
-  },
-});
 export default PaginationDropDown;

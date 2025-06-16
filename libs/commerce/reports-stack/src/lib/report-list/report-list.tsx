@@ -624,8 +624,11 @@ export const ReportList: React.FC<ReportListProps> = ({
         : '-',
       totalOrders: item?.totalOrders,
       totalPayments: item?.totalPayments ?? '-',
-      totalPaymentsValue: item?.totalPaymentsValue
-        ? getFormattedAmount(Number(item?.totalPaymentsValue ?? ''))
+      totalPaymentsValue: item?.totalPaymentValue
+        ? getFormattedAmount(Number(item?.totalPaymentValue ?? ''))
+        : '-',
+      noOrdersSince: item?.daysSinceLastOrder
+        ? `${item?.daysSinceLastOrder} days`
         : '-',
       totalValue: item?.totalValue
         ? typeof item?.totalValue === 'string'

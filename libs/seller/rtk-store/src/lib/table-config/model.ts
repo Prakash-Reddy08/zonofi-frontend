@@ -1210,6 +1210,7 @@ export type DynamicSegmentsReportColumnKey =
   | 'segmentsName'
   | 'description'
   | 'totalCustomers'
+  | 'rule'
   | 'actions';
 
 export type CustomerSegmentColumnKey =
@@ -1227,6 +1228,7 @@ export type CustomerSegmentColumnKey =
   | 'dueDate'
   | 'noOfSkus'
   | 'dispatchDocNumber'
+  | 'noOrdersSince'
   | 'dispatchDate';
 
 export type TableKey =
@@ -1354,7 +1356,8 @@ export type TableKey =
   | 'customFieldsDrawerTableConfig'
   | 'dynamicSegmentsReportConfig'
   | 'customerSegmentsReportConfig'
-  | 'productCFATableKey';
+  | 'productCFATableKey'
+  | 'agentAudienceConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1451,6 +1454,16 @@ export type PaymentRequestKey =
   | 'dueDate'
   | 'invoiceAmount'
   | 'action';
+
+export type AgentAudienceKey =
+  | 'checkBox'
+  | 'sno'
+  | 'customer'
+  | 'customerCode'
+  | 'routes'
+  | 'segments'
+  | 'status';
+// | 'actions';
 
 export interface ColumnConfig {
   name: string;
