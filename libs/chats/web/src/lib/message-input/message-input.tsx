@@ -241,6 +241,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               >
                 <img src={ChatSVGS.Emoji} alt="emoji-picker" />
               </button>
+
               {emojiPickerShown && (
                 <div
                   className="input__emoji-picker"
