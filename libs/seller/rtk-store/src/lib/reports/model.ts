@@ -786,6 +786,7 @@ export interface SalesLeaderboardReportResponse {
   totalCustomers: string;
   totalOrders: string;
   totalOrderValue: string;
+  totalInvoices: number;
   totalPaymentCollected: string;
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;

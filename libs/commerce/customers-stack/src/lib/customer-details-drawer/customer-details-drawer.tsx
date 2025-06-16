@@ -406,6 +406,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }
                   } else {
                     setIsCustomerDetailsDrawerOpen?.(false);
+                    closeDrawer();
                   }
                 }}
               >
