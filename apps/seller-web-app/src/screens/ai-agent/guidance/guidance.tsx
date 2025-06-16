@@ -89,8 +89,8 @@ export const Guidance: React.FC = () => {
   };
 
   return (
-    <div className="agent-guidance">
-      <div className="container guidance">
+    <div className="agent-section-view">
+      <div className="container left-panel">
         {guidance.map((item, index) => (
           <GuidanceItem
             {...item}
@@ -133,7 +133,7 @@ export const Guidance: React.FC = () => {
           </Popup>
         )}
       </div>
-      <div className="container preview"></div>
+      <div className="container chat-preview"></div>
     </div>
   );
 };
