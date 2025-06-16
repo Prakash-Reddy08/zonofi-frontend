@@ -1868,7 +1868,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+        const cronExpression = `0 */${frequencyInHours} * * *`;
 
         console.log(
           `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`

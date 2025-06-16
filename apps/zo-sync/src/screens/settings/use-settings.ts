@@ -173,25 +173,25 @@ export const useSettings = () => {
           isAll: pref?.settings?.isAll,
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId:
-            pref?.CUSTOMER_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompanyGuid
-            ],
+            pref?.CUSTOMER_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
           productAlterId:
-            pref?.PRODUCT_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompanyGuid
-            ],
+            pref?.PRODUCT_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
           voucherProductAlterID:
-            pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompanyGuid
-            ],
+            pref?.VOUCHERS_PRODUCTS_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
           voucherAlterId:
-            pref?.VOUCHERS_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompanyGuid
-            ],
+            pref?.VOUCHERS_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
           voucherCustomerAlterId:
-            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompanyGuid
-            ],
+            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
         })
       );
     });
