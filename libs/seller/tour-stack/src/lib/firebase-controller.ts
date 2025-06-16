@@ -88,7 +88,7 @@ export const initializeUserChecklist = async (userId: string) => {
     // Get the checklist template
     const templateRef = collection(
       globalThis.sellerFirebasedb,
-      'checklist_template'
+      IS_PROD_ENV ? 'checklist_template' : 'checklist_template_new'
     );
     const snapshot = await getDocs(templateRef);
 
