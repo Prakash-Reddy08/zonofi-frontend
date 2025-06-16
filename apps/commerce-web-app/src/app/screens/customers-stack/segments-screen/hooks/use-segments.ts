@@ -36,9 +36,21 @@ export const useSegments = () => {
   } = useUserViewPreferenceUtils(ScreenNameEnums.DYNAMIC_SEGMENTS_LIST);
 
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
   const loggedInUser = useGetLoggedInUserType();
   const [totalCount, setTotalCount] = useState(0);

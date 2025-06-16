@@ -71,7 +71,6 @@ import {
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
   EmptyViewNew,
   Environment,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -79,8 +78,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  Tooltip,
-  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -96,10 +93,7 @@ import {
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -400,7 +394,11 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    if (searchText.length === 0 && !getUserViewPreferenceResponse?.isFetching) {
+    if (
+      searchText.length === 0 &&
+      !getUserViewPreferenceResponse?.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       setIsSearchShow(false);
       buildData();
     }
@@ -803,9 +801,21 @@ const Customers: React.FC = () => {
   };
 
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
 
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
@@ -1083,7 +1093,10 @@ const Customers: React.FC = () => {
   }, [downloadCustomerListAPIResponse]);
 
   React.useEffect(() => {
-    if (!getUserViewPreferenceResponse?.isFetching) {
+    if (
+      !getUserViewPreferenceResponse.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, pageSize]);
@@ -1372,6 +1385,7 @@ const Customers: React.FC = () => {
         {response?.isUninitialized ||
         response?.isFetching ||
         response?.isLoading ||
+        getUserViewPreferenceResponse?.isUninitialized ||
         getUserViewPreferenceResponse?.isFetching ? (
           <View
             // @ts-ignore

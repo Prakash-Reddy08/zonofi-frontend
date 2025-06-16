@@ -31,6 +31,20 @@ interface GroupsSideBarProps {
       name: string;
     }>
   >;
+  selectedMember: {
+    id: string;
+    emojiId: string;
+    name: string;
+  };
+  setWarningModal: React.Dispatch<
+    React.SetStateAction<{
+      open: boolean;
+      heading: string;
+      description: string;
+      onClick: () => void;
+      varient: string;
+    }>
+  >;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -42,6 +56,8 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   selectedCustomerGroupType,
   createGroupResponse,
   setSelectedMember,
+  selectedMember,
+  setWarningModal,
 }) => {
   const {
     foldersData,
@@ -54,7 +70,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onDeleteGroup,
     searchText,
     setSearchText,
-  } = useGroupsSideBar({ createGroupResponse });
+  } = useGroupsSideBar({ createGroupResponse, setWarningModal });
 
   const options = {
     foldersData,
@@ -71,6 +87,8 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     searchText,
     setSelectedGroupId,
     setSelectedMember,
+    selectedMember,
+    selectedGroupId,
   };
   return (
     <div className="groups-side-bar">
@@ -110,22 +128,24 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             </InputAdornment>
           }
           endAdornment={
-            <InputAdornment
-              onClick={() => {
-                setSearchText('');
-              }}
-              position="end"
-              style={{ marginRight: 10, cursor: 'pointer' }}
-            >
-              <CustomSvg
-                svg={SHARED_SVGS.CrossIconComponent}
-                colors={{
-                  fill: '#DD360C',
+            searchText?.trim()?.length > 0 ? (
+              <InputAdornment
+                onClick={() => {
+                  setSearchText('');
                 }}
-                height={14}
-                width={14}
-              />
-            </InputAdornment>
+                position="end"
+                style={{ marginRight: 10, cursor: 'pointer' }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.CrossIconComponent}
+                  colors={{
+                    fill: '#DD360C',
+                  }}
+                  height={14}
+                  width={14}
+                />
+              </InputAdornment>
+            ) : null
           }
         />
         <GroupsSidebarPanel {...options} />

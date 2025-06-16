@@ -75,7 +75,7 @@ export interface CreateGroupsRequest {
   };
 }
 
-export interface UpdateGroupsResponse {}
+export interface UpdateGroupsResponse extends CustomerGroupItem {}
 
 export interface UpdateGroupsRequest {
   groupId: string;
@@ -83,6 +83,7 @@ export interface UpdateGroupsRequest {
   body: {
     name: string;
     description?: string;
+    emojiId: string;
     customerGroupType: CustomerGroupType;
   };
 }
@@ -98,7 +99,7 @@ export interface CreateFolderRequest {
   sellerWorkspaceId: string;
   body: {
     name: string;
-    parentId: string;
+    parentId: string | null;
     workspaceId: string;
     type: CustomerGroupType;
   };
@@ -203,6 +204,9 @@ export interface GetGroupMembersResponse {
     companyName: string;
     phone: string;
     address: string;
+    customerId: string;
+    divisionIds: string[];
+    cfaIds: string[];
   }[];
   totalCount: number;
   startRecord: number;

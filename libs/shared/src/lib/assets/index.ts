@@ -508,6 +508,8 @@ import NoUnreadMessages from './pngs/no-unread-messages.png';
 import NoFeedsImage from './pngs/no-feeds-image.png';
 import customersPng from './pngs/customers.png';
 import locationPng from './pngs/location.png';
+import CrossIconCircleRed from './svgs/cross-icon-circle-red.svg';
+import SuccessTickIcon from './svgs/success-tick-icon.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
 import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
@@ -578,6 +580,7 @@ import NoRoutes from './pngs/no-routes.png';
 import FolderMinimise from './svgs/folder-minimize.svg';
 import FolderMaximize from './svgs/folder-maximize.svg';
 import NoCustomers from './pngs/no-customers.png';
+import DeleteFolder from './pngs/delete-folder.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -675,6 +678,7 @@ export const SHARED_PNGS = {
   PersonalContact,
   NoRoutes,
   NoCustomers,
+  DeleteFolder,
 };
 
 export const SHARED_SVGS = {
@@ -863,6 +867,8 @@ export const SHARED_SVGS = {
   MinusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
+  CrossIconCircleRed,
+  SuccessTickIcon,
   WarningIcon,
   CloseIcon,
   CloseRedIcon,

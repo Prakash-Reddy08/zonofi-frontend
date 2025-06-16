@@ -2,6 +2,7 @@ import {
   AgentReady,
   AgentTraining,
   ChatWithAgent,
+  DeployAgent,
   PNGS,
   SVGS,
   UploadKnowledge,
@@ -11,8 +12,13 @@ import React from 'react';
 import './test-agent-screen.scss';
 
 export const TestAgentScreen: React.FC = () => {
-  const { navigateToHome, navigateToTestAgent, stepFromPath } =
-    useTestAgentScreen();
+  const {
+    navigateToAgentReady,
+    navigateToHome,
+    navigateToTestAgent,
+    showPerfomanceDialogue,
+    stepFromPath,
+  } = useTestAgentScreen();
 
   const renderScreen = () => {
     switch (stepFromPath) {
@@ -27,8 +33,16 @@ export const TestAgentScreen: React.FC = () => {
         return <AgentTraining s3Keys={[]} />;
       case 'agentReady':
         return <AgentReady onTestYourAgentClick={navigateToTestAgent} />;
+      case 'deployAgent':
+        return <DeployAgent deployAgentClick={navigateToHome} />;
       default:
-        return <ChatWithAgent />;
+        return (
+          <ChatWithAgent
+            onBackClick={navigateToHome}
+            onContinueClick={navigateToAgentReady}
+            showPerfomanceDialogue={showPerfomanceDialogue}
+          />
+        );
     }
   };
   return (

@@ -2,18 +2,21 @@ import {
   CustomerGroupType,
   InputItem,
   ListInputItemOptions,
+  MultiToastType,
   StringInputItemOptions,
   TreeInputItemOptions,
+  dispatch,
+  getActionToastData,
   getAppliedFilters,
   getNavigateFunctions,
   getPaginationKey,
   getSearchKey,
   getWorkspaceId,
+  updateActionToastData,
   useAddGroupMemberMutation,
   useAppSelector,
   useCreateGroupFolderMutation,
   useCreateGroupMutation,
-  useDeleteGroupMembersMutation,
   useLazyGetAllGroupsQuery,
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
@@ -25,10 +28,23 @@ import _ from 'lodash';
 
 export const useGroups = () => {
   const [selectedTab, setSelectedTab] = useState(1);
+
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Groups', tabIcon: SHARED_SVGS.GroupTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
@@ -53,11 +69,18 @@ export const useGroups = () => {
   const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
   const [searchAddPageNo, setSearchAddPageNo] = useState(1);
   const [addGroupMember, addGroupMemberResponse] = useAddGroupMemberMutation();
-  const [deleteGroupMember, deleteGroupMemberResponse] =
-    useDeleteGroupMembersMutation();
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -307,6 +330,37 @@ export const useGroups = () => {
     }
   }, [createFolderRes]);
 
+  useEffect(() => {
+    if (addGroupMemberResponse?.isSuccess) {
+      fetchAllGroups();
+      setSearchSelectCustomerDrawer(false);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            selectedIds?.length > 1
+              ? `${selectedIds?.length} Customers`
+              : `1 Customer`
+          } Assigned`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      setSelectedIds([]);
+    } else if (addGroupMemberResponse?.isError) {
+      setSearchSelectCustomerDrawer(false);
+      setSelectedIds([]);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Assign customers`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [addGroupMemberResponse]);
+
   const onCreateGroup = (payload: {
     name: string;
     emojiId: string;
@@ -323,14 +377,14 @@ export const useGroups = () => {
     });
   };
 
-  const folders = allGroupsResponse?.data?.folders
-    ?.slice(0, 2)
-    ?.map((item, index) => ({
-      customerGroups: item.customerGroups,
-      name: index === 0 ? 'Segments' : 'Routes',
-      id: item.id,
-      subFolders: item?.subFolders,
-    }));
+  const data = allGroupsResponse?.data?.folders?.filter(
+    (x) => x?.name === 'Routes' || x?.name === 'Segments'
+  );
+
+  const folders =
+    selectedCustomerGroupType === 'ROUTE'
+      ? data?.filter((x) => x?.name === 'Routes')
+      : data?.filter((x) => x?.name === 'Segments');
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -340,7 +394,7 @@ export const useGroups = () => {
 
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0))
+          ?.filter((x) => !(x?.isActive === 0))
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
@@ -358,26 +412,14 @@ export const useGroups = () => {
     handleCheckboxClick: () => {
       const currentPageIds =
         customersListResponse?.data?.customers
-          ?.filter((x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0))
+          ?.filter((x) => !(x?.isActive === 0))
           ?.map((item) => item.id) || [];
-
       if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
-        // Deselect only the customers from current page
-        const currentPageIds = customersListResponse?.data?.customers
-          ?.filter((x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0))
-          ?.map((item) => item.id);
         const newSelectedIds = selectedIds?.filter(
           (id) => !currentPageIds?.includes(id)
         );
         setSelectedIds(newSelectedIds);
       } else {
-        // Add current page customers to existing selection
-        const currentPageIds =
-          customersListResponse?.data?.customers
-            ?.filter(
-              (x) => !selectedIds?.includes(x?.id) && !(x?.isActive === 0)
-            )
-            ?.map((item) => item.id) ?? [];
         const newSelectedIds = [...(selectedIds ?? []), ...currentPageIds];
 
         setSelectedIds(newSelectedIds);
@@ -408,16 +450,6 @@ export const useGroups = () => {
     });
   };
 
-  const onDeleteGroupMember = (payload: { customerIds: string[] }) => {
-    deleteGroupMember({
-      sellerWorkspaceId: workspaceId,
-      groupId: selectedMember?.id,
-      body: {
-        customerIds: payload?.customerIds,
-      },
-    });
-  };
-
   const searchAddCustomers = () => {
     onAddGroupMember({
       customerIds: selectedIds,
@@ -427,6 +459,45 @@ export const useGroups = () => {
   const handleSearchSelectCancelSearch = () => {
     buildData('');
   };
+
+  useEffect(() => {
+    if (createGroupResponse?.isSuccess) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+          } created successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createGroupResponse?.isError) {
+      setCreateGroupDrawerState({
+        open: false,
+        type: 'ROUTE',
+      });
+
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to Create ${
+            createGroupResponse?.data?.customerGroupType === 'ROUTE'
+              ? 'Route'
+              : 'Segment'
+          }`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [createGroupResponse]);
 
   return {
     tabs,
@@ -458,8 +529,9 @@ export const useGroups = () => {
     onSearchSelectEnter,
     handleSearchSelectCancelSearch,
     onAddGroupMember,
-    onDeleteGroupMember,
     addGroupMemberResponse,
-    deleteGroupMemberResponse,
+    warningModal,
+    setWarningModal,
+    actionToastData,
   };
 };

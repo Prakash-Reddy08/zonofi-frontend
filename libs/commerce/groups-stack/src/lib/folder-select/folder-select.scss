@@ -51,21 +51,21 @@
       padding-bottom: 0;
     }
     .level-indent {
-      padding-left: 48px;
     }
   }
   
   .fs-create-row {
     display: flex;
     align-items: center;
-    padding: 4px 16px;
-    .fs-create-input {
-      flex: 1;
-      border: 1px solid #bbb;
-      border-radius: 4px;
-      padding: 4px 8px;
-      font-size: 14px;
-      margin-right: 4px;
-    }
+    background-color: #EBF6FD;
+    border-radius: 4px;
+    border: 1px solid #32A7E8;
+    margin: 6px 20px;
+    padding: 0px 8px;
+    height: 58px;
+    width: inherit;
   }
   
+  .css-10hburv-MuiTypography-root {
+    font-family: 'Segoe-UI-VF'!important;
+  }

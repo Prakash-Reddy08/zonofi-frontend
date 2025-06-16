@@ -52,10 +52,11 @@ export const groupsApi = Api.injectEndpoints({
 
     updateGroup: builder.mutation<UpdateGroupsResponse, UpdateGroupsRequest>({
       query(arg) {
-        const { groupId, body } = arg;
+        const { groupId, body, ...otherParams } = arg;
         return {
           url: `/hub/orgs/api/customer-group/${groupId}`,
           method: 'PUT',
+          params: otherParams,
           body: body,
         };
       },
@@ -64,7 +65,7 @@ export const groupsApi = Api.injectEndpoints({
       query(arg) {
         const { groupId, body, ...params } = arg;
         return {
-          url: `/hub//orgs/api/customer-group${groupId}/move`,
+          url: `/hub//orgs/api/customer-group/${groupId}/move`,
           method: 'PUT',
           params: params,
           body: body,
@@ -131,7 +132,7 @@ export const groupsApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, folderId, body } = arg;
         return {
-          url: `/hub/orgs/api/folders/${folderId}/move}`,
+          url: `/hub/orgs/api/folders/${folderId}/move`,
           method: 'PUT',
           params: { sellerWorkspaceId },
           body,
@@ -160,7 +161,7 @@ export const groupsApi = Api.injectEndpoints({
       query(arg) {
         const { groupId, body, ...params } = arg;
         return {
-          url: `/hub/orgs/api/customer-group/${groupId}`,
+          url: `/hub/orgs/api/customer-group/${groupId}/members`,
           method: 'POST',
           params: params,
           body,
@@ -175,7 +176,7 @@ export const groupsApi = Api.injectEndpoints({
       query(arg) {
         const { groupId, body, ...params } = arg;
         return {
-          url: `/hub/orgs/api/customer-group/${groupId}`,
+          url: `/hub/orgs/api/customer-group/${groupId}/members`,
           method: 'DELETE',
           params: params,
           body,

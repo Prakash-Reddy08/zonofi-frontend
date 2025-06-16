@@ -10,13 +10,20 @@ import {
 import {
   authenticate,
   dispatch,
+  getAgentDataFromFirebase,
+  useAppSelector,
+  getWorkspace,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
+import { getAgentFlowProgress } from '@zonofi/seller-tour-stack';
 
 export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
+  const workspace = useAppSelector(getWorkspace);
   const [selectedStep, setSelectedStep] = useState<number>(1);
+  const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
+
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
       {
@@ -28,7 +35,10 @@ export const useAgentSetupScreen = () => {
           'Agent can learn from your catalogue, product content, and brochures. Agent will answer your customers using this knowledge.',
         btnText: 'Train the Agent',
         isSelected: selectedStep === 1,
-        isCompleted: false,
+        isCompleted: !!(
+          agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
+          'completed'
+        ),
         image: PNGS.BuildKnowledge,
         onBtnClick: () => {
           navigate(BUILD_KNOWLEDGE_ROUTES.UPLOAD_KNOWLEDGE.path);
@@ -44,7 +54,10 @@ export const useAgentSetupScreen = () => {
           'Before you activate agents for your customers, you can test it internally. It also helps you identify any obvious gaps in your training content.',
         btnText: 'Test the Agent',
         isSelected: selectedStep === 2,
-        isCompleted: false,
+        isCompleted: !!(
+          agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
+          'completed'
+        ),
         image: PNGS.TestAndDeploy,
         onBtnClick: () => {
           navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
@@ -60,7 +73,10 @@ export const useAgentSetupScreen = () => {
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
         btnText: 'Setup Access',
         isSelected: selectedStep === 3,
-        isCompleted: false,
+        isCompleted: !!(
+          agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
+          'completed'
+        ),
         image: PNGS.Whatsapp,
         onBtnClick: () => {
           navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
@@ -76,13 +92,16 @@ export const useAgentSetupScreen = () => {
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
         btnText: 'Announce',
         isSelected: selectedStep === 4,
-        isCompleted: false,
+        isCompleted: !!(
+          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+          'completed'
+        ),
         image: PNGS.Announce,
         onBtnClick: () => {},
         onStepClick: () => onStepClick(4),
       },
     ];
-  }, [selectedStep]);
+  }, [selectedStep, agentDataFromFirebase]);
 
   const onStepClick = (step: number) => {
     setSelectedStep(step);
@@ -98,7 +117,12 @@ export const useAgentSetupScreen = () => {
     }
   }, [fetchWorkspacesRes]);
 
+  useEffect(() => {
+    getAgentFlowProgress();
+  }, []);
+
   return {
+    firmName: workspace?.businessDetails?.companyName || '',
     selectedStep,
     setSelectedStep,
     stepsObjects,

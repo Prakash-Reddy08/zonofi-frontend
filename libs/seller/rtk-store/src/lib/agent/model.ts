@@ -66,6 +66,14 @@ export interface BaseAudience {
   name: string;
 }
 
+export interface AgentFlowProgress {
+  id: string;
+  title: string;
+  status: string;
+  order: number;
+  createdAt: string;
+}
+
 export type GuidanceAudience = Record<GuidanceAudienceEnum, BaseAudience[]>;
 
 export interface AudienceRequest {

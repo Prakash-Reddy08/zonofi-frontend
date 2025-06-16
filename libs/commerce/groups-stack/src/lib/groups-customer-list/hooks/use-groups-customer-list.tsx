@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   useLazyGetGroupMembersQuery,
-  useAddGroupMemberMutation,
   useDeleteGroupMembersMutation,
   useAppSelector,
   getWorkspaceId,
   getSearchKey,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
@@ -20,14 +22,12 @@ interface CreateGroupDrawerProps {
     name: string;
   };
   addGroupMemberResponse: any;
-  deleteGroupMemberResponse: any;
 }
 
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
-  const { selectedMember, addGroupMemberResponse, deleteGroupMemberResponse } =
-    props;
+  const { selectedMember, addGroupMemberResponse } = props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
-  const [addGroupMembers, addGroupMembersRes] = useAddGroupMemberMutation();
+
   const [deleteGroupMembers, deleteGroupMembersRes] =
     useDeleteGroupMembersMutation();
   const [totalCount, setTotalCount] = useState(0);
@@ -49,19 +49,6 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       pageNo,
       pageSize,
       ...(searchKey && !_.isEmpty(searchKey) ? { searchKey } : {}),
-    });
-  };
-
-  const onAddGroupMembers = (payload: {
-    groupId: string;
-    customerIds: string[];
-  }) => {
-    addGroupMembers({
-      sellerWorkspaceId: workspaceId,
-      groupId: payload?.groupId,
-      body: {
-        customerIds: payload?.customerIds,
-      },
     });
   };
 
@@ -96,25 +83,38 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   }, [pageNo, pageSize, appliedSiftFilters, selectedMember]);
 
   useEffect(() => {
-    if (
-      addGroupMemberResponse?.isSuccess ||
-      deleteGroupMemberResponse?.isSucces
-    ) {
+    if (addGroupMemberResponse?.isSuccess) {
       fetchGroupMembers();
     }
-  }, [addGroupMemberResponse, deleteGroupMemberResponse]);
-
-  // useEffect(() => {
-  //   if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
-  //     fetchGroupMembers();
-  //   }
-  // }, [deleteGroupMembersRes]);
+  }, [addGroupMemberResponse]);
 
   useEffect(() => {
-    if (deleteGroupMembersRes?.data && deleteGroupMembersRes?.isLoading) {
+    if (deleteGroupMembersRes?.isSuccess && deleteGroupMembersRes?.data) {
       fetchGroupMembers();
+      setSelectedIds([]);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `${
+            selectedIds?.length === 1
+              ? 'customer'
+              : `${selectedIds?.length} customers`
+          } removed successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteGroupMembersRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to remove customer`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
-  }, []);
+  }, [deleteGroupMembersRes]);
 
   const groupMembersData = {
     data: groupMembersRes?.data?.customerGroupMembers ?? [],
@@ -136,27 +136,42 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const checkboxData = {
     checkboxIcon: (() => {
       if (!selectedIds?.length) {
-        return SHARED_SVGS.UncheckedBox;
+        return SHARED_SVGS.CheckBoxDefault;
       }
-      if (
-        groupMembersRes?.data?.customerGroupMembers?.map((y) => y?.id)
-          ?.length === selectedIds.length
-      ) {
+      const currentPageIds =
+        groupMembersRes?.data?.customerGroupMembers?.map(
+          (item) => item.customerId
+        ) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        selectedIds?.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
         return SHARED_SVGS.CheckBoxZonoBlue;
       }
       return SHARED_SVGS.Neutral;
     })(),
     handleCheckboxClick: () => {
-      if (
-        groupMembersRes?.data?.customerGroupMembers
-          ?.map((y) => y?.id)
-          ?.every((z) => selectedIds?.includes(z))
-      ) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(
-          groupMembersRes?.data?.customerGroupMembers?.map((y) => y?.id) ?? []
+      const currentPageIds =
+        groupMembersRes?.data?.customerGroupMembers?.map(
+          (item) => item.customerId
+        ) ||
+        [] ||
+        [];
+
+      if (currentPageIds?.every((id) => selectedIds?.includes(id))) {
+        const newSelectedIds = selectedIds?.filter(
+          (id) => !currentPageIds?.includes(id)
         );
+        setSelectedIds(newSelectedIds);
+      } else {
+        const newSelectedIds = [...(selectedIds ?? []), ...currentPageIds];
+
+        setSelectedIds(newSelectedIds);
       }
     },
   };
@@ -172,7 +187,6 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   );
 
   return {
-    onAddGroupMembers,
     onDeleteGroupMembers,
     groupMembersData,
     totalCount,

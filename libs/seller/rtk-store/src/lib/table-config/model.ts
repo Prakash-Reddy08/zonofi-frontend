@@ -1210,6 +1210,7 @@ export type DynamicSegmentsReportColumnKey =
   | 'segmentsName'
   | 'description'
   | 'totalCustomers'
+  | 'rule'
   | 'actions';
 
 export type CustomerSegmentColumnKey =
@@ -1227,6 +1228,7 @@ export type CustomerSegmentColumnKey =
   | 'dueDate'
   | 'noOfSkus'
   | 'dispatchDocNumber'
+  | 'noOrdersSince'
   | 'dispatchDate';
 
 export type TableKey =

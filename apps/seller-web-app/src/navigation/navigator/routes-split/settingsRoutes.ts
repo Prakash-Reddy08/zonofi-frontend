@@ -14,12 +14,16 @@ const ImportSettingsLayout = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.ImportSettingsLayout }))
 );
 const WhatsAppOnboardingScreen = lazy(() =>
-  import('../../../screens').then((m) => ({
+  import(
+    '../../../screens/onboarding-stack/whatsapp-onboarding-screen/WhatsAppOnboardingScreen'
+  ).then((m) => ({
     default: m.WhatsAppOnboardingScreen,
   }))
 );
 const WhatsappTemplateScreen = lazy(() =>
-  import('../../../screens').then((m) => ({
+  import(
+    '../../../screens/onboarding-stack/whatsapp-template-screen/WhatsappTemplateScreen'
+  ).then((m) => ({
     default: m.WhatsappTemplateScreen,
   }))
 );
@@ -35,7 +39,9 @@ const MessageBotsSetting = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.MessageBotsSetting }))
 );
 const ZoFileManager = lazy(() =>
-  import('../../../screens').then((m) => ({ default: m.ZoFileManager }))
+  import('../../../screens/seller-file-manager/seller-file-manager').then(
+    (m) => ({ default: m.ZoFileManager })
+  )
 );
 const AiAgentScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
