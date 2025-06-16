@@ -103,9 +103,8 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
               style={{ marginRight: 4, height: 16 }}
             />
             Assigned
-            <img
-              src={SHARED_SVGS.DeleteIcon}
-              alt=""
+            <SHARED_SVGS.DeleteIcon
+              color="#808285"
               style={{ marginLeft: 12, height: 20, cursor: 'pointer' }}
               onClick={() => {
                 onRemoveMember();

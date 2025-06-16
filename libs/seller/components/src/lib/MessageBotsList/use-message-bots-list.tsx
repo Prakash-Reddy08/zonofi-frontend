@@ -1,6 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
+  ListMessageBotsData,
   ListMessageBotsResponse,
   getToken,
   useAppSelector,
@@ -81,8 +82,12 @@ export const useMessageBotsList = ({
     );
   };
 
-  const onClickSettings = (id: string) => {
-    navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?id=${id}`);
+  const onClickSettings = (item: ListMessageBotsData) => {
+    const params = new URLSearchParams();
+    params.set('id', item.id);
+    params.set('isPlatFormBot', String(item.isPlatForm));
+
+    navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?${params.toString()}`);
   };
 
   const onClickBotEdit = (id: string) => {
@@ -99,19 +104,17 @@ export const useMessageBotsList = ({
         {
           icon: SHARED_SVGS.SettingsBlack,
           text: 'Settings',
-          onClick: () => onClickSettings(item?.id),
+          onClick: () => onClickSettings(item),
         },
         {
-          icon: SHARED_SVGS.DeleteIconRed,
+          icon: SHARED_SVGS.DeleteIcon,
           text: 'Delete',
           onClick: () => {
             deleteMessageBot(item?.id);
           },
         },
       ];
-      if (item?.isPlatForm && !['sales-welcome', 'welcome'].includes(item.id)) {
-        delete kebabOptions[0];
-      }
+
       return {
         botName: (
           <div

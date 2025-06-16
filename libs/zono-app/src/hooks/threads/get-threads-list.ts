@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import {
   ChannelCustomType,
   ThreadsPayload,
@@ -19,20 +20,22 @@ import {
   ThreadStatusFilterRequest,
   TreeFilterKeys,
   useAppSelector,
-  useGetLoggedInUserType,
   useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useState } from 'react';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { camelCase } from 'lodash';
 
 interface ThreadsListPayload {
   screen: MobileSiftScreen;
+  routeChannelId?: string;
 }
 
 type FiltersPayload = Omit<ThreadsFilterRequest, 'channelType'>;
 
-export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
+export const useGetThreadsList = ({
+  screen,
+  routeChannelId = '',
+}: ThreadsListPayload) => {
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const { fetchThreads, isLoadingThreads } = useGetThreads();
@@ -40,7 +43,6 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   const [routes, setRoutes] = useState<ChannelByFolder[]>([]);
   const [fetchRoutes, routesResponse] = useLazyGetChannelByFolderQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUser = useGetLoggedInUserType();
 
   const { booleanFilter = [], ...restAppliedFilters } = appliedFilters || {};
   const isFilterApplied = hasAppliedFilters(screen, restAppliedFilters);
@@ -73,7 +75,10 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
 
   const fetchThreadsList = useCallback(
     ({ type, ...rest }: Omit<ThreadsPayload, 'filters'>) => {
-      if (isFilterApplied) {
+      if (routeChannelId) {
+        const filters = { routes: [routeChannelId] };
+        handleRequest({ type, filters, ...rest });
+      } else if (isFilterApplied) {
         if (type === ChannelCustomType.CustomerThread) {
           const filters = buildCustomerThreadFilter(restAppliedFilters || {});
           handleRequest({ type, filters, ...rest });
@@ -86,7 +91,7 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
         handleRequest({ type, ...rest });
       }
     },
-    [handleRequest, isFilterApplied, restAppliedFilters]
+    [handleRequest, isFilterApplied, restAppliedFilters, routeChannelId]
   );
 
   const getRoutes = useCallback(() => {

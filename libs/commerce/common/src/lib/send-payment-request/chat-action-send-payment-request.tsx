@@ -71,8 +71,6 @@ export const ChatActionSendPaymentRequest: React.FC<
     isDrawerOpen,
     closeDrawer,
     getAccountsDetails,
-    upiActions,
-    bankActions,
     onOpenDrawer,
     onSendPaymentRequest,
     buttonDisabled,
@@ -152,8 +150,6 @@ export const ChatActionSendPaymentRequest: React.FC<
               upiAccounts={upiAccounts}
               bankAccounts={bankAccounts}
               invoiceCount={selectedInvoices?.length}
-              upiActions={upiActions}
-              bankActions={bankActions}
               onOpenDrawer={onOpenDrawer}
               getAccountsLoading={getAccountsLoading}
               multiSelection={multiSelection}

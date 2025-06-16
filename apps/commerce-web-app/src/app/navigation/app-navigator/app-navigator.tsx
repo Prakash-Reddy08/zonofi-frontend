@@ -55,6 +55,7 @@ import {
   SegmentsScreen,
   SegmentDetailsScreen,
   CustomerBeatPlanRoute,
+  GroupsScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -276,6 +277,16 @@ export const AppNavigator = () => {
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
             SegmentDetailsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.GROUPS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            GroupsScreen
           ),
         }))
       )}

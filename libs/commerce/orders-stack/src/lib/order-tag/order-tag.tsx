@@ -709,14 +709,12 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                               >
                                 <Text style={styles.buttonText}>
                                   {' '}
-                                  <Image
-                                    source={{ uri: SHARED_SVGS.EditIcon }}
+                                  <SHARED_SVGS.EditIcon
                                     style={{
                                       height: 17,
                                       width: 17,
                                       marginRight: 5,
                                       opacity: 1,
-                                      tintColor: 'black',
                                     }}
                                   />
                                 </Text>
@@ -1030,14 +1028,12 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
                         >
                           <Text style={styles.buttonText}>
                             {' '}
-                            <Image
-                              source={{ uri: SHARED_SVGS.EditIcon }}
+                            <SHARED_SVGS.EditIcon
                               style={{
                                 height: 17,
                                 width: 17,
                                 marginRight: 5,
                                 opacity: 1,
-                                tintColor: 'black',
                               }}
                             />
                           </Text>

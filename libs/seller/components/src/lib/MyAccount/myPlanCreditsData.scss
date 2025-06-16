@@ -278,6 +278,32 @@
       }
     }
 
+    .low-balance-nudge {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      padding: 12px;
+      background: #ffebc2;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 16px;
+      color: #8c8c8c;
+      margin-bottom: 20px;
+
+      .warning-icon-container {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+      }
+
+      span {
+        font-size: 14px;
+        line-height: 20px;
+        color: black;
+        overflow-wrap: break-word;
+      }
+    }
+
     .linearProgress {
       display: flex;
       flex-direction: column;

@@ -11,7 +11,7 @@ import {
   ZoTimePicker,
 } from '@zonofi/zo-components';
 import { ALL_ROUTES, globalStyles, SHARED_SVGS } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-settings';
 import {
@@ -47,6 +47,7 @@ import { AssignSegmentsAndRoutes } from '@zonofi/seller-design-system';
 import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
+import { SurveyFormList } from './survey-form-list';
 
 const DraggableMenuItem = ({
   item,
@@ -129,12 +130,11 @@ const DraggableMenuItem = ({
         />
       </div>
       <div>
-        <img
-          src={SHARED_SVGS.DeleteIconRed}
+        <SHARED_SVGS.DeleteIcon
           width={22}
           height={22}
           onClick={onRemove}
-          alt="Delete"
+          color="#DD360C"
           className="message-bots-default-setting-body-menu-item-delete"
         />
       </div>
@@ -143,6 +143,9 @@ const DraggableMenuItem = ({
 };
 export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const botId = params.get('id');
+  const isPlatFormBot = params.get('isPlatFormBot') === 'true';
   const {
     settingsOptions,
     handleDragEnd,
@@ -183,6 +186,18 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     handleRemoveDynamicSegment,
     addedAudienceToastState,
     setAddedAudienceToastState,
+    enableSurveyFormInWelcomeMenu,
+    setEnableSurveyFormInWelcomeMenu,
+    enableSurveyFormInSupportMenu,
+    setEnableSurveyFormInSupportMenu,
+    selectedSurveyFormsInWelcomeMenu,
+    selectedSurveyFormsInSupportMenu,
+    removeWelcomeMenuSurveyFormItem,
+    removeSupportMenuSurveyFormItem,
+    surveyFormModalType,
+    setSurveyFormModalType,
+    setSelectedSurveyFormsInSupportMenu,
+    setSelectedSurveyFormsInWelcomeMenu,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -199,7 +214,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div
             className="message-bots-default-setting-header-title"
             onClick={() => {
-              navigate(ALL_ROUTES.MESSAGE_BOTS.path);
+              navigate(ALL_ROUTES.AI_AGENT.path);
             }}
           >
             <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -210,7 +225,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div className="message-bots-default-setting-header-btns">
             <ZoButton
               onClick={() => {
-                navigate(ALL_ROUTES.MESSAGE_BOTS.path);
+                navigate(ALL_ROUTES.AI_AGENT.path);
               }}
               label={'Cancel'}
               variant="secondary"
@@ -239,706 +254,903 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   onChange: (e) => setBotName(e.target.value),
                 }}
                 value={botName}
+                disabled={isPlatFormBot && botId !== 'sales-welcome'}
               />
             </MessageBotSettingContainer>
-            <MessageBotSettingContainer
-              title="Start Bot Condition"
-              description="Enter the text for your message in the language that you’ve selected."
-              showSwitchButton={true}
-              switchButtonCurrentState={enableSettings}
-              onToggleSwitchButton={handleEnableSettings}
-              handleLogicalOperatorChange={handleLogicalOperatorChange}
-              showLogicalConditionDropdown={true}
-              currentLogicalCondition={logicalOperator}
-            >
-              <div className="settings-wrapper">
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
+            {isPlatFormBot && botId !== 'sales-welcome' ? null : (
+              <>
+                <MessageBotSettingContainer
+                  title="Start Bot Condition"
+                  description="Enter the text for your message in the language that you’ve selected."
+                  showSwitchButton={true}
+                  switchButtonCurrentState={enableSettings}
+                  onToggleSwitchButton={handleEnableSettings}
+                  handleLogicalOperatorChange={handleLogicalOperatorChange}
+                  showLogicalConditionDropdown={true}
+                  currentLogicalCondition={logicalOperator}
                 >
-                  <SortableContext
-                    items={settingsOptions}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {settingsOptions?.map((item, index) => (
-                      <DraggableMenuItem
-                        key={index}
-                        item={item}
-                        onRemove={() => {
-                          handleRemoveCondition(item.id);
-                        }}
-                        handleUpdateLogicalCondition={(condition) =>
-                          handleUpdateComparisonOperator(
-                            item.id,
-                            condition as any
-                          )
-                        }
-                        handleUpdateValue={(value) =>
-                          handleUpdateValue(item.id, value)
-                        }
-                      />
-                    ))}
-                  </SortableContext>
-                </DndContext>
-                <ZoButton
-                  onClick={handleAddCondition}
-                  label={'Add Condition'}
-                  variant="secondary"
-                  startIcon={<SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />}
-                  className="message-bots-default-setting-body-add-condition-btn"
-                />
-              </div>
-            </MessageBotSettingContainer>
-            <MessageBotSettingContainer
-              title="Audience"
-              description="Target selected audience"
-              showSwitchButton={true}
-              switchButtonCurrentState={enableAudience}
-              onToggleSwitchButton={(val) => setEnableAudience(val)}
-            >
-              {enableAudience ? (
-                <div className="message-bots-default-setting-body-audience-contents">
-                  <AudienceContainer
-                    icon={SHARED_SVGS.Filter}
-                    onAdd={() => {
-                      setOpenModal({
-                        type: 'segments',
-                        isOpen: true,
-                      });
-                    }}
-                    hideClear={selectedSegments.length === 0}
-                    onClear={() => {
-                      setSelectedSegments([]);
-                    }}
-                  >
-                    {selectedSegments.length > 0 ? (
-                      <div className="message-bots-default-setting-body-audience-tags">
-                        {selectedSegments.map((item, index) => (
-                          <div
-                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                            key={item.id || index}
-                          >
-                            {item.name}
-                            <img
-                              src={SHARED_SVGS.CloseIconSmallGrey}
-                              alt=""
-                              onClick={() => handleRemoveSegment(item.id)}
-                            />
-                          </div>
+                  <div className="settings-wrapper">
+                    <DndContext
+                      sensors={sensors}
+                      collisionDetection={closestCenter}
+                      onDragEnd={handleDragEnd}
+                    >
+                      <SortableContext
+                        items={settingsOptions}
+                        strategy={verticalListSortingStrategy}
+                      >
+                        {settingsOptions?.map((item, index) => (
+                          <DraggableMenuItem
+                            key={index}
+                            item={item}
+                            onRemove={() => {
+                              handleRemoveCondition(item.id);
+                            }}
+                            handleUpdateLogicalCondition={(condition) =>
+                              handleUpdateComparisonOperator(
+                                item.id,
+                                condition as any
+                              )
+                            }
+                            handleUpdateValue={(value) =>
+                              handleUpdateValue(item.id, value)
+                            }
+                          />
                         ))}
-                      </div>
-                    ) : (
-                      <div className="empty-audience-state primary-font-regular seller-font-regular">
-                        <img
-                          src={SHARED_SVGS.InfoIcon}
-                          alt=""
-                          width={16}
-                          height={16}
-                        />{' '}
-                        No segments added
-                      </div>
-                    )}
-                  </AudienceContainer>
-                  <div className="operator-section">
-                    <div className="divider" />
-                    <ZoSelect
-                      options={Object.values(DefaultBotOperatorEnum).map(
-                        (item) => ({
-                          value: item,
-                          label: item,
-                        })
-                      )}
-                      onSelectValue={(val) => {
-                        setAudienceOperator(val);
-                      }}
-                      placeholder="Operator"
-                      value={audienceOperator}
-                      customZoContainerStyle={{
-                        width: '80px',
-                      }}
-                      customInputStyle={{
-                        backgroundColor: '#F5F5F5',
-                      }}
+                      </SortableContext>
+                    </DndContext>
+                    <ZoButton
+                      onClick={handleAddCondition}
+                      label={'Add Condition'}
+                      variant="secondary"
+                      startIcon={
+                        <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
+                      }
+                      className="message-bots-default-setting-body-add-condition-btn"
                     />
-                    <div className="divider" />
                   </div>
-                  <AudienceContainer
-                    icon={SHARED_SVGS.Filter}
-                    heading="Dynamic Segments"
-                    onAdd={() => {
-                      setOpenModal({
-                        type: 'dynamicSegments',
-                        isOpen: true,
-                      });
-                    }}
-                    hideClear={selectedDynamicSegments.length === 0}
-                    onClear={() => {
-                      setSelectedDynamicSegments([]);
-                    }}
-                  >
-                    {selectedDynamicSegments.length > 0 ? (
-                      <div className="message-bots-default-setting-body-audience-tags">
-                        {selectedDynamicSegments.map((item, index) => (
-                          <div
-                            className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                            key={item.id || index}
+                </MessageBotSettingContainer>
+                {botId !== 'sales-welcome' ? (
+                  <>
+                    <MessageBotSettingContainer
+                      title="Audience"
+                      description="Target selected audience"
+                      showSwitchButton={true}
+                      switchButtonCurrentState={enableAudience}
+                      onToggleSwitchButton={(val) => setEnableAudience(val)}
+                    >
+                      {enableAudience ? (
+                        <div className="message-bots-default-setting-body-audience-contents">
+                          <AudienceContainer
+                            icon={SHARED_SVGS.Filter}
+                            onAdd={() => {
+                              setOpenModal({
+                                type: 'segments',
+                                isOpen: true,
+                              });
+                            }}
+                            hideClear={selectedSegments.length === 0}
+                            onClear={() => {
+                              setSelectedSegments([]);
+                            }}
                           >
-                            {item.name}
-                            <img
-                              src={SHARED_SVGS.CloseIconSmallGrey}
-                              alt=""
-                              onClick={() =>
-                                handleRemoveDynamicSegment(item.id)
-                              }
+                            {selectedSegments.length > 0 ? (
+                              <div className="message-bots-default-setting-body-audience-tags">
+                                {selectedSegments.map((item, index) => (
+                                  <div
+                                    className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                                    key={item.id || index}
+                                  >
+                                    {item.name}
+                                    <img
+                                      src={SHARED_SVGS.CloseIconSmallGrey}
+                                      alt=""
+                                      onClick={() =>
+                                        handleRemoveSegment(item.id)
+                                      }
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="empty-audience-state primary-font-regular seller-font-regular">
+                                <img
+                                  src={SHARED_SVGS.InfoIcon}
+                                  alt=""
+                                  width={16}
+                                  height={16}
+                                />{' '}
+                                No segments added
+                              </div>
+                            )}
+                          </AudienceContainer>
+                          <div className="operator-section">
+                            <div className="divider" />
+                            <ZoSelect
+                              options={Object.values(
+                                DefaultBotOperatorEnum
+                              ).map((item) => ({
+                                value: item,
+                                label: item,
+                              }))}
+                              onSelectValue={(val) => {
+                                setAudienceOperator(val);
+                              }}
+                              placeholder="Operator"
+                              value={audienceOperator}
+                              customZoContainerStyle={{
+                                width: '80px',
+                              }}
+                              customInputStyle={{
+                                backgroundColor: '#F5F5F5',
+                              }}
                             />
+                            <div className="divider" />
                           </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="empty-audience-state primary-font-regular seller-font-regular">
-                        <img
-                          src={SHARED_SVGS.InfoIcon}
-                          alt=""
-                          width={16}
-                          height={16}
-                        />{' '}
-                        No dynamic segments added
-                      </div>
-                    )}
-                  </AudienceContainer>
-                  <div className="operator-section">
-                    <div className="divider" />
-                    <ZoSelect
-                      options={Object.values(DefaultBotOperatorEnum).map(
-                        (item) => ({
-                          value: item,
-                          label: item,
-                        })
-                      )}
-                      onSelectValue={(val) => {
-                        setAudienceOperator(val);
-                      }}
-                      placeholder="Operator"
-                      value={audienceOperator}
-                      customZoContainerStyle={{
-                        width: '80px',
-                      }}
-                      customInputStyle={{
-                        backgroundColor: '#F5F5F5',
-                      }}
-                    />
-                    <div className="divider" />
-                  </div>
-                  <AudienceContainer
-                    icon={SHARED_SVGS.CustomersIconNew}
-                    heading="Customers"
-                    onAdd={() => {
-                      setOpenModal({
-                        type: 'customers',
-                        isOpen: true,
-                      });
-                    }}
-                    hideClear={selectedCustomers.length === 0}
-                    onClear={() => {
-                      setSelectedCustomers([]);
-                    }}
-                  >
-                    {selectedCustomers.length > 0 ? (
-                      <div className="message-bots-default-setting-body-audience-tags">
-                        {selectedCustomers.map((item, index) => {
-                          // remove first 3 digits from phoneNumber and replace it with +91
-                          let phoneNumber = item?.phoneNumber;
-                          if (phoneNumber) {
-                            phoneNumber = '+91-' + phoneNumber.slice(3);
-                          }
+                          <AudienceContainer
+                            icon={SHARED_SVGS.Filter}
+                            heading="Dynamic Segments"
+                            onAdd={() => {
+                              setOpenModal({
+                                type: 'dynamicSegments',
+                                isOpen: true,
+                              });
+                            }}
+                            hideClear={selectedDynamicSegments.length === 0}
+                            onClear={() => {
+                              setSelectedDynamicSegments([]);
+                            }}
+                          >
+                            {selectedDynamicSegments.length > 0 ? (
+                              <div className="message-bots-default-setting-body-audience-tags">
+                                {selectedDynamicSegments.map((item, index) => (
+                                  <div
+                                    className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                                    key={item.id || index}
+                                  >
+                                    {item.name}
+                                    <img
+                                      src={SHARED_SVGS.CloseIconSmallGrey}
+                                      alt=""
+                                      onClick={() =>
+                                        handleRemoveDynamicSegment(item.id)
+                                      }
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="empty-audience-state primary-font-regular seller-font-regular">
+                                <img
+                                  src={SHARED_SVGS.InfoIcon}
+                                  alt=""
+                                  width={16}
+                                  height={16}
+                                />{' '}
+                                No dynamic segments added
+                              </div>
+                            )}
+                          </AudienceContainer>
+                          <div className="operator-section">
+                            <div className="divider" />
+                            <ZoSelect
+                              options={Object.values(
+                                DefaultBotOperatorEnum
+                              ).map((item) => ({
+                                value: item,
+                                label: item,
+                              }))}
+                              onSelectValue={(val) => {
+                                setAudienceOperator(val);
+                              }}
+                              placeholder="Operator"
+                              value={audienceOperator}
+                              customZoContainerStyle={{
+                                width: '80px',
+                              }}
+                              customInputStyle={{
+                                backgroundColor: '#F5F5F5',
+                              }}
+                            />
+                            <div className="divider" />
+                          </div>
+                          <AudienceContainer
+                            icon={SHARED_SVGS.CustomersIconNew}
+                            heading="Customers"
+                            onAdd={() => {
+                              setOpenModal({
+                                type: 'customers',
+                                isOpen: true,
+                              });
+                            }}
+                            hideClear={selectedCustomers.length === 0}
+                            onClear={() => {
+                              setSelectedCustomers([]);
+                            }}
+                          >
+                            {selectedCustomers.length > 0 ? (
+                              <div className="message-bots-default-setting-body-audience-tags">
+                                {selectedCustomers.map((item, index) => {
+                                  // remove first 3 digits from phoneNumber and replace it with +91
+                                  let phoneNumber = item?.phoneNumber;
+                                  if (phoneNumber) {
+                                    phoneNumber = '+91-' + phoneNumber.slice(3);
+                                  }
 
-                          return (
-                            <div
-                              className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                              key={item.id || index}
-                            >
-                              <ZoCustomerDetails
-                                customer={{
-                                  id: item?.id,
-                                  companyName: item?.name,
-                                  customerName: phoneNumber || 'N/A',
-                                  mobileNumber: item?.distributorCode || '',
-                                  address: '',
-                                  invitationNotSent: false,
-                                  invitationSent: false,
-                                  newEntry: false,
-                                  isLocked: false,
+                                  return (
+                                    <div
+                                      className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                                      key={item.id || index}
+                                    >
+                                      <ZoCustomerDetails
+                                        customer={{
+                                          id: item?.id,
+                                          companyName: item?.name,
+                                          customerName: phoneNumber || 'N/A',
+                                          mobileNumber:
+                                            item?.distributorCode || '',
+                                          address: '',
+                                          invitationNotSent: false,
+                                          invitationSent: false,
+                                          newEntry: false,
+                                          isLocked: false,
+                                        }}
+                                        wrapperStyles={{
+                                          padding: '4px 0px',
+                                        }}
+                                      />
+                                      <img
+                                        src={SHARED_SVGS.CloseIconSmallGrey}
+                                        alt=""
+                                        onClick={() =>
+                                          handleRemoveCustomer(item.id)
+                                        }
+                                      />
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="empty-audience-state primary-font-regular seller-font-regular">
+                                <img
+                                  src={SHARED_SVGS.InfoIcon}
+                                  alt=""
+                                  width={16}
+                                  height={16}
+                                />{' '}
+                                No Customers added
+                              </div>
+                            )}
+                          </AudienceContainer>
+                        </div>
+                      ) : null}
+                    </MessageBotSettingContainer>
+                    <MessageBotSettingContainer
+                      title="Schedule Bot"
+                      description="Set the date and time to trigger the bot."
+                      showSwitchButton={true}
+                      switchButtonCurrentState={enableScheduling}
+                      onToggleSwitchButton={toggleScheduling}
+                    >
+                      {enableScheduling ? (
+                        <div className="message-bots-default-setting-body-schedule">
+                          <div>
+                            <ZoDatePicker
+                              label={''}
+                              disablePast
+                              error={false}
+                              onChange={(val) => {
+                                handleScheduleChange('startDate', val);
+                              }}
+                              isRequired={true}
+                              title={'Activating on'}
+                              value={scheduleData.startDate}
+                              placeholder="DD-MM-YYYY"
+                              endAdornment={
+                                <img src={SHARED_SVGS.CalendarIcon} alt="" />
+                              }
+                              height={38}
+                            />
+                          </div>
+                          <div>
+                            <ZoTimePicker
+                              label=""
+                              placeholder="hh:mm aa"
+                              value={scheduleData.startTime as any}
+                              onChange={(newValue) => {
+                                handleScheduleChange('startTime', newValue);
+                              }}
+                              endAdornment={
+                                <img src={SHARED_SVGS.TimeIcon} alt="" />
+                              }
+                              error={false}
+                              enableAllMinutes
+                            />
+                          </div>
+                        </div>
+                      ) : null}
+                    </MessageBotSettingContainer>
+
+                    <MessageBotSettingContainer
+                      title="Bot Recurrence"
+                      description="Want it to run again and again? Set your frequency."
+                      showSwitchButton={true}
+                      switchButtonCurrentState={enableRecurrence}
+                      onToggleSwitchButton={toggleRecurrence}
+                    >
+                      {enableRecurrence ? (
+                        <>
+                          <div
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexRowAlCenter,
+                              width: '100%',
+                              gap: 8,
+                              ...globalStyles.mT10,
+                            }}
+                          >
+                            <div style={{ width: '18%' }}>
+                              <GetString text={'Start Date:'} fontSize="14px" />
+                            </div>
+
+                            <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                              <ZoDatePicker
+                                label={''}
+                                disablePast
+                                error={false}
+                                onChange={(val) => {
+                                  handleRecurringChange('startDate', val);
                                 }}
-                                wrapperStyles={{
-                                  padding: '4px 0px',
-                                }}
-                              />
-                              <img
-                                src={SHARED_SVGS.CloseIconSmallGrey}
-                                alt=""
-                                onClick={() => handleRemoveCustomer(item.id)}
+                                isRequired={true}
+                                title={''}
+                                value={recurringData.startDate ?? ''}
+                                placeholder="DD-MM-YYYY"
+                                endAdornment={
+                                  <img src={SHARED_SVGS.CalendarIcon} />
+                                }
+                                height={38}
+                                inputFieldProps={{ padding: '8px 10px' }}
+                                dateFeildStyleProps={{ padding: '8px 10px' }}
                               />
                             </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="empty-audience-state primary-font-regular seller-font-regular">
-                        <img
-                          src={SHARED_SVGS.InfoIcon}
-                          alt=""
-                          width={16}
-                          height={16}
-                        />{' '}
-                        No Customers added
-                      </div>
-                    )}
-                  </AudienceContainer>
-                </div>
-              ) : null}
-            </MessageBotSettingContainer>
-            <MessageBotSettingContainer
-              title="Schedule Bot"
-              description="Set the date and time to trigger the bot."
-              showSwitchButton={true}
-              switchButtonCurrentState={enableScheduling}
-              onToggleSwitchButton={toggleScheduling}
-            >
-              {enableScheduling ? (
-                <div className="message-bots-default-setting-body-schedule">
-                  <div>
-                    <ZoDatePicker
-                      label={''}
-                      disablePast
-                      error={false}
-                      onChange={(val) => {
-                        handleScheduleChange('startDate', val);
-                      }}
-                      isRequired={true}
-                      title={'Activating on'}
-                      value={scheduleData.startDate}
-                      placeholder="DD-MM-YYYY"
-                      endAdornment={
-                        <img src={SHARED_SVGS.CalendarIcon} alt="" />
-                      }
-                      height={38}
-                    />
-                  </div>
-                  <div>
-                    <ZoTimePicker
-                      label=""
-                      placeholder="hh:mm aa"
-                      value={scheduleData.startTime as any}
-                      onChange={(newValue) => {
-                        handleScheduleChange('startTime', newValue);
-                      }}
-                      endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
-                      error={false}
-                      enableAllMinutes
-                    />
-                  </div>
-                </div>
-              ) : null}
-            </MessageBotSettingContainer>
+                            <div style={{ width: '30%' }}>
+                              <ZoTimePicker
+                                label=""
+                                placeholder="hh:mm aa"
+                                value={(recurringData.startTime as any) ?? ''}
+                                onChange={(newValue) => {
+                                  handleRecurringChange('startTime', newValue);
+                                }}
+                                endAdornment={
+                                  <img src={SHARED_SVGS.TimeIcon} alt="" />
+                                }
+                                error={false}
+                                enableAllMinutes
+                              />
+                            </div>
+                          </div>
 
-            <MessageBotSettingContainer
-              title="Bot Recurrence"
-              description="Want it to run again and again? Set your frequency."
-              showSwitchButton={true}
-              switchButtonCurrentState={enableRecurrence}
-              onToggleSwitchButton={toggleRecurrence}
-            >
-              {enableRecurrence ? (
-                <>
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                      width: '100%',
-                      gap: 8,
-                      ...globalStyles.mT10,
-                    }}
-                  >
-                    <div style={{ width: '18%' }}>
-                      <GetString text={'Start Date:'} fontSize="14px" />
-                    </div>
-
-                    <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                      <ZoDatePicker
-                        label={''}
-                        disablePast
-                        error={false}
-                        onChange={(val) => {
-                          handleRecurringChange('startDate', val);
-                        }}
-                        isRequired={true}
-                        title={''}
-                        value={recurringData.startDate ?? ''}
-                        placeholder="DD-MM-YYYY"
-                        endAdornment={<img src={SHARED_SVGS.CalendarIcon} />}
-                        height={38}
-                        inputFieldProps={{ padding: '8px 10px' }}
-                        dateFeildStyleProps={{ padding: '8px 10px' }}
-                      />
-                    </div>
-                    <div style={{ width: '30%' }}>
-                      <ZoTimePicker
-                        label=""
-                        placeholder="hh:mm aa"
-                        value={(recurringData.startTime as any) ?? ''}
-                        onChange={(newValue) => {
-                          handleRecurringChange('startTime', newValue);
-                        }}
-                        endAdornment={<img src={SHARED_SVGS.TimeIcon} alt="" />}
-                        error={false}
-                        enableAllMinutes
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      height: '1px',
-                      width: '100%',
-                      backgroundColor: '#D9D9D9',
-                      ...globalStyles.mT10,
-                    }}
-                  />
-
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                      width: '100%',
-                      gap: 8,
-                      ...globalStyles.mT10,
-                    }}
-                  >
-                    <div style={{ width: '18%' }}>
-                      <GetString text={'Repeat Every:'} fontSize="14px" />
-                    </div>
-
-                    <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                      <ZoInputText
-                        name=""
-                        value={recurringData?.repeatEvery}
-                        inputFieldProps={{
-                          name: '',
-                          value: recurringData?.repeatEvery,
-                          onChange: (e) =>
-                            handleRecurringChange(
-                              'repeatEvery',
-                              e?.target?.value?.toString()
-                            ),
-                          type: 'number',
-                        }}
-                        min={1}
-                        max={99}
-                        maxLength={2}
-                        placeholder=""
-                        required={true}
-                        onFocus={() => {}}
-                        onBlur={() => {}}
-                        customZoInputContainerTitle={{
-                          paddingBottom: 2,
-                          marginBottom: 2,
-                          fontWeight: 500,
-                          lineHeight: '20px',
-                          fontFamily: 'Segoe-UI-SemiBold',
-                        }}
-                      />
-                    </div>
-
-                    <div style={{ width: '30%' }}>
-                      <ZoSelect
-                        title=""
-                        value={recurringData.repeatType}
-                        options={Object.values(RateUnit).map((item) => ({
-                          label: item,
-                          value: item,
-                        }))}
-                        placeholder=""
-                        onSelectValue={(selctedValue) => {
-                          handleRecurringChange('repeatType', selctedValue);
-                          handleRecurringChange('weekDays', '');
-                        }}
-                        required={true}
-                      />
-                    </div>
-                  </div>
-                  {recurringData.repeatType === RateUnit.WEEK && (
-                    <div
-                      style={{
-                        ...globalStyles.displayFlex,
-                        ...globalStyles.flexRowAlCenter,
-                        ...globalStyles.mT10,
-                        marginLeft: '19.6%',
-                      }}
-                    >
-                      {FrequencyWeekDay?.map((item) => (
-                        <GetString
-                          text={item?.label}
-                          fontSize="14px"
-                          onClick={() => {
-                            const isIncludes = recurringData.weekDays?.includes(
-                              item?.value
-                            );
-
-                            const weekDays = isIncludes
-                              ? recurringData.weekDays?.replace(item?.value, '')
-                              : recurringData.weekDays + item?.value;
-                            handleRecurringChange('weekDays', weekDays);
-                          }}
-                          style={{
-                            ...globalStyles.pT4,
-                            borderRadius: '50px',
-                            ...globalStyles.mR8,
-                            height: '30px',
-                            width: '30px',
-                            boxSizing: 'border-box',
-                            cursor: 'pointer',
-                            textAlign: 'center',
-                            backgroundColor: recurringData.weekDays?.includes(
-                              item?.value
-                            )
-                              ? '#32A7E8'
-                              : 'transparent',
-                            ...(recurringData.weekDays?.includes(item?.value)
-                              ? {}
-                              : { border: '1px solid #D9D9D9' }),
-                          }}
-                          fontColor={
-                            recurringData.weekDays?.includes(item?.value)
-                              ? '#fff'
-                              : '#000'
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {recurringData.repeatType === RateUnit.MONTH && (
-                    <>
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexRowAlCenter,
-                          width: '100%',
-                          gap: 8,
-                          ...globalStyles.mT10,
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: '18%',
-                            gap: '12px',
-                            ...globalStyles.displayFlex,
-                            ...globalStyles.flexRowAlCenter,
-                          }}
-                        >
-                          <Radio
-                            checked={recurringData?.isTriggerOnDay}
-                            size="small"
-                            value={recurringData?.isTriggerOnDay}
-                            onChange={() => {
-                              handleRecurringChange('isTriggerOnDay', true);
-                              handleRecurringChange('weekDays', '');
-                              handleRecurringChange('triggerOnWeekDay', null);
-                            }}
+                          <div
                             style={{
-                              padding: '0px',
-                              color: `${
-                                !recurringData?.isTriggerOnDay
-                                  ? '#758195'
-                                  : '#32A7E8'
-                              }`,
+                              height: '1px',
+                              width: '100%',
+                              backgroundColor: '#D9D9D9',
+                              ...globalStyles.mT10,
                             }}
                           />
+
                           <div
-                            className="campaign-form-radio-text"
-                            onClick={() => {
-                              handleRecurringChange('isTriggerOnDay', true);
-                              handleRecurringChange('weekDays', '');
-                              handleRecurringChange('triggerOnWeekDay', null);
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexRowAlCenter,
+                              width: '100%',
+                              gap: 8,
+                              ...globalStyles.mT10,
                             }}
                           >
-                            <GetString text="On Day" fontStyle="semibold" />
+                            <div style={{ width: '18%' }}>
+                              <GetString
+                                text={'Repeat Every:'}
+                                fontSize="14px"
+                              />
+                            </div>
+
+                            <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                              <ZoInputText
+                                name=""
+                                value={recurringData?.repeatEvery}
+                                inputFieldProps={{
+                                  name: '',
+                                  value: recurringData?.repeatEvery,
+                                  onChange: (e) =>
+                                    handleRecurringChange(
+                                      'repeatEvery',
+                                      e?.target?.value?.toString()
+                                    ),
+                                  type: 'number',
+                                }}
+                                min={1}
+                                max={99}
+                                maxLength={2}
+                                placeholder=""
+                                required={true}
+                                onFocus={() => {}}
+                                onBlur={() => {}}
+                                customZoInputContainerTitle={{
+                                  paddingBottom: 2,
+                                  marginBottom: 2,
+                                  fontWeight: 500,
+                                  lineHeight: '20px',
+                                  fontFamily: 'Segoe-UI-SemiBold',
+                                }}
+                              />
+                            </div>
+
+                            <div style={{ width: '30%' }}>
+                              <ZoSelect
+                                title=""
+                                value={recurringData.repeatType}
+                                options={Object.values(RateUnit).map(
+                                  (item) => ({
+                                    label: item,
+                                    value: item,
+                                  })
+                                )}
+                                placeholder=""
+                                onSelectValue={(selctedValue) => {
+                                  handleRecurringChange(
+                                    'repeatType',
+                                    selctedValue
+                                  );
+                                  handleRecurringChange('weekDays', '');
+                                }}
+                                required={true}
+                              />
+                            </div>
                           </div>
-                        </div>
+                          {recurringData.repeatType === RateUnit.WEEK && (
+                            <div
+                              style={{
+                                ...globalStyles.displayFlex,
+                                ...globalStyles.flexRowAlCenter,
+                                ...globalStyles.mT10,
+                                marginLeft: '19.6%',
+                              }}
+                            >
+                              {FrequencyWeekDay?.map((item) => (
+                                <GetString
+                                  text={item?.label}
+                                  fontSize="14px"
+                                  onClick={() => {
+                                    const isIncludes =
+                                      recurringData.weekDays?.includes(
+                                        item?.value
+                                      );
 
-                        <div style={{ width: '30%' }}>
-                          <ZoInputText
-                            name=""
-                            value={recurringData?.triggerOnDay}
-                            inputFieldProps={{
-                              name: '',
-                              value: recurringData?.triggerOnDay,
-                              onChange: (e) =>
-                                handleRecurringChange(
-                                  'triggerOnDay',
-                                  e?.target?.value?.toString()
-                                ),
-                              type: 'number',
-                              maxLength: 31,
-                              minLength: 1,
-                            }}
-                            min={1}
-                            max={99}
-                            maxLength={2}
-                            placeholder=""
-                            required={true}
-                            disabled={!recurringData?.isTriggerOnDay}
-                            onFocus={() => {}}
-                            onBlur={() => {}}
-                            customZoInputContainerTitle={{
-                              paddingBottom: 2,
-                              marginBottom: 2,
-                              fontWeight: 500,
-                              lineHeight: '20px',
-                              fontFamily: 'Segoe-UI-SemiBold',
-                            }}
-                          />
-                        </div>
-                      </div>
+                                    const weekDays = isIncludes
+                                      ? recurringData.weekDays?.replace(
+                                          item?.value,
+                                          ''
+                                        )
+                                      : recurringData.weekDays + item?.value;
+                                    handleRecurringChange('weekDays', weekDays);
+                                  }}
+                                  style={{
+                                    ...globalStyles.pT4,
+                                    borderRadius: '50px',
+                                    ...globalStyles.mR8,
+                                    height: '30px',
+                                    width: '30px',
+                                    boxSizing: 'border-box',
+                                    cursor: 'pointer',
+                                    textAlign: 'center',
+                                    backgroundColor:
+                                      recurringData.weekDays?.includes(
+                                        item?.value
+                                      )
+                                        ? '#32A7E8'
+                                        : 'transparent',
+                                    ...(recurringData.weekDays?.includes(
+                                      item?.value
+                                    )
+                                      ? {}
+                                      : { border: '1px solid #D9D9D9' }),
+                                  }}
+                                  fontColor={
+                                    recurringData.weekDays?.includes(
+                                      item?.value
+                                    )
+                                      ? '#fff'
+                                      : '#000'
+                                  }
+                                />
+                              ))}
+                            </div>
+                          )}
 
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexRowAlCenter,
-                          width: '100%',
-                          gap: 8,
-                          ...globalStyles.mT10,
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: '18%',
-                            gap: '12px',
-                            ...globalStyles.displayFlex,
-                            ...globalStyles.flexRowAlCenter,
-                          }}
-                        >
-                          <Radio
-                            checked={!recurringData?.isTriggerOnDay}
-                            size="small"
-                            value={recurringData?.isTriggerOnDay}
-                            onChange={() => {
-                              handleRecurringChange('isTriggerOnDay', false);
-                              handleRecurringChange('weekDays', 'Monday');
-                              handleRecurringChange('triggerOnDay', '');
-                            }}
-                            style={{
-                              padding: '0px',
-                              color: `${
-                                recurringData?.isTriggerOnDay
-                                  ? '#758195'
-                                  : '#32A7E8'
-                              }`,
-                            }}
-                          />
-                          <div
-                            className="campaign-form-radio-text"
-                            onClick={() => {
-                              handleRecurringChange('isTriggerOnDay', false);
-                              handleRecurringChange('weekDays', 'Monday');
-                              handleRecurringChange('triggerOnDay', '');
-                            }}
-                          >
-                            <GetString text="On the" fontStyle="semibold" />
-                          </div>
-                        </div>
-
-                        <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                          <ZoSelect
-                            title=""
-                            value={recurringData.triggerOnWeekDay}
-                            disabled={recurringData.isTriggerOnDay}
-                            options={WeekDayTriggerOn}
-                            placeholder=""
-                            onSelectValue={(selctedValue) => {
-                              handleRecurringChange(
-                                'triggerOnWeekDay',
-                                selctedValue
-                              );
-                            }}
-                            renderValue={(selectedValue) => {
-                              const selectedDay = WeekDayTriggerOn.find(
-                                (day) => day.value === selectedValue
-                              )?.label;
-                              return (
+                          {recurringData.repeatType === RateUnit.MONTH && (
+                            <>
+                              <div
+                                style={{
+                                  ...globalStyles.displayFlex,
+                                  ...globalStyles.flexRowAlCenter,
+                                  width: '100%',
+                                  gap: 8,
+                                  ...globalStyles.mT10,
+                                }}
+                              >
                                 <div
-                                  className="primary-font-regular"
-                                  style={{ fontSize: '16px' }}
+                                  style={{
+                                    width: '18%',
+                                    gap: '12px',
+                                    ...globalStyles.displayFlex,
+                                    ...globalStyles.flexRowAlCenter,
+                                  }}
                                 >
-                                  {selectedDay ?? selectedValue}
+                                  <Radio
+                                    checked={recurringData?.isTriggerOnDay}
+                                    size="small"
+                                    value={recurringData?.isTriggerOnDay}
+                                    onChange={() => {
+                                      handleRecurringChange(
+                                        'isTriggerOnDay',
+                                        true
+                                      );
+                                      handleRecurringChange('weekDays', '');
+                                      handleRecurringChange(
+                                        'triggerOnWeekDay',
+                                        null
+                                      );
+                                    }}
+                                    style={{
+                                      padding: '0px',
+                                      color: `${
+                                        !recurringData?.isTriggerOnDay
+                                          ? '#758195'
+                                          : '#32A7E8'
+                                      }`,
+                                    }}
+                                  />
+                                  <div
+                                    className="campaign-form-radio-text"
+                                    onClick={() => {
+                                      handleRecurringChange(
+                                        'isTriggerOnDay',
+                                        true
+                                      );
+                                      handleRecurringChange('weekDays', '');
+                                      handleRecurringChange(
+                                        'triggerOnWeekDay',
+                                        null
+                                      );
+                                    }}
+                                  >
+                                    <GetString
+                                      text="On Day"
+                                      fontStyle="semibold"
+                                    />
+                                  </div>
                                 </div>
-                              );
-                            }}
-                            required={true}
-                          />
-                        </div>
-                        <div style={{ width: '30%' }}>
-                          <ZoSelect
-                            title=""
-                            value={recurringData.weekDays}
-                            options={FrequencyWeekDays}
-                            placeholder=""
-                            disabled={recurringData.isTriggerOnDay}
-                            onSelectValue={(selctedValue) => {
-                              handleRecurringChange('weekDays', selctedValue);
-                            }}
-                            required={true}
-                          />
-                        </div>
-                      </div>
-                    </>
-                  )}
 
-                  <div
-                    style={{
-                      height: '1px',
-                      width: '100%',
-                      backgroundColor: '#D9D9D9',
-                      ...globalStyles.mT10,
-                    }}
-                  />
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                      width: '100%',
-                      gap: 8,
-                      ...globalStyles.mT10,
-                      ...globalStyles.mB10,
-                    }}
-                  >
-                    <div style={{ width: '18%' }}>
-                      <GetString text={'End Date:'} fontSize="14px" />
-                    </div>
+                                <div style={{ width: '30%' }}>
+                                  <ZoInputText
+                                    name=""
+                                    value={recurringData?.triggerOnDay}
+                                    inputFieldProps={{
+                                      name: '',
+                                      value: recurringData?.triggerOnDay,
+                                      onChange: (e) =>
+                                        handleRecurringChange(
+                                          'triggerOnDay',
+                                          e?.target?.value?.toString()
+                                        ),
+                                      type: 'number',
+                                      maxLength: 31,
+                                      minLength: 1,
+                                    }}
+                                    min={1}
+                                    max={99}
+                                    maxLength={2}
+                                    placeholder=""
+                                    required={true}
+                                    disabled={!recurringData?.isTriggerOnDay}
+                                    onFocus={() => {}}
+                                    onBlur={() => {}}
+                                    customZoInputContainerTitle={{
+                                      paddingBottom: 2,
+                                      marginBottom: 2,
+                                      fontWeight: 500,
+                                      lineHeight: '20px',
+                                      fontFamily: 'Segoe-UI-SemiBold',
+                                    }}
+                                  />
+                                </div>
+                              </div>
 
-                    <div style={{ width: '30%', ...globalStyles.mR10 }}>
-                      <ZoDatePicker
-                        title={''}
-                        label={''}
-                        disablePast
-                        error={false}
-                        onChange={(val) => {
-                          handleRecurringChange('endDate', val);
-                        }}
-                        height={38}
-                        isRequired={true}
-                        value={recurringData?.endDate ?? ''}
-                        placeholder="DD-MM-YYYY"
-                        endAdornment={<img src={SHARED_SVGS.CalendarIcon} />}
-                        inputFieldProps={{ padding: '8px 10px' }}
-                        dateFeildStyleProps={{ padding: '8px 10px' }}
-                      />
-                    </div>
-                  </div>
-                </>
-              ) : null}
-            </MessageBotSettingContainer>
+                              <div
+                                style={{
+                                  ...globalStyles.displayFlex,
+                                  ...globalStyles.flexRowAlCenter,
+                                  width: '100%',
+                                  gap: 8,
+                                  ...globalStyles.mT10,
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    width: '18%',
+                                    gap: '12px',
+                                    ...globalStyles.displayFlex,
+                                    ...globalStyles.flexRowAlCenter,
+                                  }}
+                                >
+                                  <Radio
+                                    checked={!recurringData?.isTriggerOnDay}
+                                    size="small"
+                                    value={recurringData?.isTriggerOnDay}
+                                    onChange={() => {
+                                      handleRecurringChange(
+                                        'isTriggerOnDay',
+                                        false
+                                      );
+                                      handleRecurringChange(
+                                        'weekDays',
+                                        'Monday'
+                                      );
+                                      handleRecurringChange('triggerOnDay', '');
+                                    }}
+                                    style={{
+                                      padding: '0px',
+                                      color: `${
+                                        recurringData?.isTriggerOnDay
+                                          ? '#758195'
+                                          : '#32A7E8'
+                                      }`,
+                                    }}
+                                  />
+                                  <div
+                                    className="campaign-form-radio-text"
+                                    onClick={() => {
+                                      handleRecurringChange(
+                                        'isTriggerOnDay',
+                                        false
+                                      );
+                                      handleRecurringChange(
+                                        'weekDays',
+                                        'Monday'
+                                      );
+                                      handleRecurringChange('triggerOnDay', '');
+                                    }}
+                                  >
+                                    <GetString
+                                      text="On the"
+                                      fontStyle="semibold"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div
+                                  style={{ width: '30%', ...globalStyles.mR10 }}
+                                >
+                                  <ZoSelect
+                                    title=""
+                                    value={recurringData.triggerOnWeekDay}
+                                    disabled={recurringData.isTriggerOnDay}
+                                    options={WeekDayTriggerOn}
+                                    placeholder=""
+                                    onSelectValue={(selctedValue) => {
+                                      handleRecurringChange(
+                                        'triggerOnWeekDay',
+                                        selctedValue
+                                      );
+                                    }}
+                                    renderValue={(selectedValue) => {
+                                      const selectedDay = WeekDayTriggerOn.find(
+                                        (day) => day.value === selectedValue
+                                      )?.label;
+                                      return (
+                                        <div
+                                          className="primary-font-regular"
+                                          style={{ fontSize: '16px' }}
+                                        >
+                                          {selectedDay ?? selectedValue}
+                                        </div>
+                                      );
+                                    }}
+                                    required={true}
+                                  />
+                                </div>
+                                <div style={{ width: '30%' }}>
+                                  <ZoSelect
+                                    title=""
+                                    value={recurringData.weekDays}
+                                    options={FrequencyWeekDays}
+                                    placeholder=""
+                                    disabled={recurringData.isTriggerOnDay}
+                                    onSelectValue={(selctedValue) => {
+                                      handleRecurringChange(
+                                        'weekDays',
+                                        selctedValue
+                                      );
+                                    }}
+                                    required={true}
+                                  />
+                                </div>
+                              </div>
+                            </>
+                          )}
+
+                          <div
+                            style={{
+                              height: '1px',
+                              width: '100%',
+                              backgroundColor: '#D9D9D9',
+                              ...globalStyles.mT10,
+                            }}
+                          />
+                          <div
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexRowAlCenter,
+                              width: '100%',
+                              gap: 8,
+                              ...globalStyles.mT10,
+                              ...globalStyles.mB10,
+                            }}
+                          >
+                            <div style={{ width: '18%' }}>
+                              <GetString text={'End Date:'} fontSize="14px" />
+                            </div>
+
+                            <div style={{ width: '30%', ...globalStyles.mR10 }}>
+                              <ZoDatePicker
+                                title={''}
+                                label={''}
+                                disablePast
+                                error={false}
+                                onChange={(val) => {
+                                  handleRecurringChange('endDate', val);
+                                }}
+                                height={38}
+                                isRequired={true}
+                                value={recurringData?.endDate ?? ''}
+                                placeholder="DD-MM-YYYY"
+                                endAdornment={
+                                  <img src={SHARED_SVGS.CalendarIcon} />
+                                }
+                                inputFieldProps={{ padding: '8px 10px' }}
+                                dateFeildStyleProps={{ padding: '8px 10px' }}
+                              />
+                            </div>
+                          </div>
+                        </>
+                      ) : null}
+                    </MessageBotSettingContainer>
+                  </>
+                ) : (
+                  <>
+                    <MessageBotSettingContainer
+                      title="Survey Form in Welcome Menu"
+                      description={`Include a survey form in the menu options shown after user sends "Hi". Useful for collecting general feedback, onboarding inputs, or customer preferences upfront.`}
+                      showSwitchButton={true}
+                      switchButtonCurrentState={enableSurveyFormInWelcomeMenu}
+                      onToggleSwitchButton={(val) =>
+                        setEnableSurveyFormInWelcomeMenu(val)
+                      }
+                    >
+                      {enableSurveyFormInWelcomeMenu && (
+                        <AudienceContainer
+                          icon={SHARED_SVGS.Filter}
+                          onAdd={() => {
+                            setSurveyFormModalType('welcomeMenu');
+                            setOpenModal({
+                              type: 'surveyForms',
+                              isOpen: true,
+                            });
+                          }}
+                          hideClear={selectedSegments.length === 0}
+                          onClear={() => {
+                            setSelectedSegments([]);
+                          }}
+                          heading={'Survey Form'}
+                        >
+                          {selectedSurveyFormsInWelcomeMenu.length > 0 ? (
+                            <div className="message-bots-default-setting-body-audience-tags">
+                              {selectedSurveyFormsInWelcomeMenu.map(
+                                (item, index) => (
+                                  <div
+                                    className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                                    key={item.id || index}
+                                  >
+                                    {item.name}
+                                    <img
+                                      src={SHARED_SVGS.CloseIconSmallGrey}
+                                      alt=""
+                                      onClick={() =>
+                                        removeWelcomeMenuSurveyFormItem(item.id)
+                                      }
+                                    />
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          ) : (
+                            <div className="empty-audience-state primary-font-regular seller-font-regular">
+                              <img
+                                src={SHARED_SVGS.InfoIcon}
+                                alt=""
+                                width={16}
+                                height={16}
+                              />{' '}
+                              No survey forms added
+                            </div>
+                          )}
+                        </AudienceContainer>
+                      )}
+                    </MessageBotSettingContainer>
+                    <MessageBotSettingContainer
+                      title="Survey Form in Support Menu"
+                      description={`Include the survey option within the Customer Support menu. Ideal for capturing feedback after issue resolution, support interactions, or specific service-related flows.`}
+                      showSwitchButton={true}
+                      switchButtonCurrentState={enableSurveyFormInSupportMenu}
+                      onToggleSwitchButton={(val) =>
+                        setEnableSurveyFormInSupportMenu(val)
+                      }
+                    >
+                      {enableSurveyFormInSupportMenu && (
+                        <AudienceContainer
+                          icon={SHARED_SVGS.Filter}
+                          onAdd={() => {
+                            setOpenModal({
+                              type: 'surveyForms',
+                              isOpen: true,
+                            });
+                            setSurveyFormModalType('supportMenu');
+                          }}
+                          hideClear={selectedSegments.length === 0}
+                          onClear={() => {
+                            setSelectedSegments([]);
+                          }}
+                          heading={'Survey Form'}
+                        >
+                          {selectedSurveyFormsInSupportMenu.length > 0 ? (
+                            <div className="message-bots-default-setting-body-audience-tags">
+                              {selectedSurveyFormsInSupportMenu.map(
+                                (item, index) => (
+                                  <div
+                                    className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                                    key={item.id || index}
+                                  >
+                                    {item.name}
+                                    <img
+                                      src={SHARED_SVGS.CloseIconSmallGrey}
+                                      alt=""
+                                      onClick={() =>
+                                        removeSupportMenuSurveyFormItem(item.id)
+                                      }
+                                    />
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          ) : (
+                            <div className="empty-audience-state primary-font-regular seller-font-regular">
+                              <img
+                                src={SHARED_SVGS.InfoIcon}
+                                alt=""
+                                width={16}
+                                height={16}
+                              />{' '}
+                              No survey forms added
+                            </div>
+                          )}
+                        </AudienceContainer>
+                      )}
+                    </MessageBotSettingContainer>
+                  </>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -1005,6 +1217,46 @@ export const MessageBotsDefaultSetting: React.FC = () => {
               setAddedAudienceToastState({
                 displayToast: true,
                 toastMessage: `${num} Dynamic Segments added successfully`,
+              });
+            }}
+          />
+        </DrawerWrapperNew>
+      )}
+      {openModal.type === 'surveyForms' && openModal.isOpen && (
+        <DrawerWrapperNew
+          open={true}
+          onClose={() => {
+            setSurveyFormModalType('');
+            setOpenModal({
+              isOpen: false,
+              type: '',
+            });
+          }}
+          width={'40%'}
+        >
+          <SurveyFormList
+            onClose={() => {
+              setSurveyFormModalType('');
+              setOpenModal({
+                isOpen: false,
+                type: '',
+              });
+            }}
+            selectedSurveyFormList={
+              surveyFormModalType === 'supportMenu'
+                ? selectedSurveyFormsInSupportMenu
+                : selectedSurveyFormsInWelcomeMenu
+            }
+            setSelectedSurveyFormList={
+              surveyFormModalType === 'supportMenu'
+                ? setSelectedSurveyFormsInSupportMenu
+                : setSelectedSurveyFormsInWelcomeMenu
+            }
+            onAddCustomer={(num) => {
+              if (num <= 0) return;
+              setAddedAudienceToastState({
+                displayToast: true,
+                toastMessage: `${num} Survey Forms added successfully`,
               });
             }}
           />

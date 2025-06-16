@@ -91,21 +91,6 @@ export const useHeader = (props: HeaderProps) => {
             },
           ]
         : []),
-      // {
-      //   text: 'Edit',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.EditPencilIcon,
-      // },
-      // {
-      //   text: 'Copy Embedded Code',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.Copy,
-      // },
-      // {
-      //   text: 'Boost Campaign',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.ClickIcon,
-      // },
       {
         text: 'Share',
         onClick: () => {
@@ -113,11 +98,6 @@ export const useHeader = (props: HeaderProps) => {
         },
         icon: SHARED_SVGS.ShareIcon,
       },
-      // {
-      //   text: 'Clone',
-      //   onClick: () => {},
-      //   icon: SHARED_SVGS.CloneIcon,
-      // },
     ],
   };
 

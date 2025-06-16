@@ -175,3 +175,8 @@ apps/zono-mobile-app-e2e/artifacts
 ## Nested node_modules
 
 node_modules/
+
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md
+
+

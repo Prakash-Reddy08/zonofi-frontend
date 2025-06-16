@@ -3,6 +3,7 @@ import { TaskItem } from '../task-item';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
 import { TaskItemData, useAgentSettings } from '../agent-settings';
 import { AgentTasksEnum } from '@zonofi/seller-rtk-store';
+import Skeleton from '@mui/material/Skeleton';
 
 export const AgentTasks: React.FC = () => {
   const {
@@ -56,15 +57,26 @@ export const AgentTasks: React.FC = () => {
           </div>
         </Backdrop>
       </div>
-      {tasks.map(({ description, enabled, id, title }) => (
-        <TaskItem
-          className="width-80"
-          title={title}
-          description={description}
-          state={enabled}
-          toggleState={() => toogleSetting(id)}
-        />
-      ))}
+      {settingsResponse?.isLoading
+        ? [...Array.from({ length: 6 })].map((_, idx) => (
+            <Skeleton
+              key={idx}
+              animation="wave"
+              variant="rounded"
+              height={100}
+              width={'80%'}
+              style={{ borderRadius: 8 }}
+            />
+          ))
+        : tasks.map(({ description, enabled, id, title }) => (
+            <TaskItem
+              className="width-80"
+              title={title}
+              description={description}
+              state={enabled}
+              toggleState={() => toogleSetting(id)}
+            />
+          ))}
     </div>
   );
 };

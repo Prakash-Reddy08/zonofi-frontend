@@ -44,7 +44,6 @@ export const SegmentsScreen: React.FC = () => {
     endRecord,
     pageSize,
     pageNo,
-    setPageNo,
     onSelectPage,
     handleKeyEnter,
     loggedInUser,
@@ -58,13 +57,15 @@ export const SegmentsScreen: React.FC = () => {
     isSearchEntered,
     openCalender,
     setOpenCalender,
-    dateSelectionRange,
+    dateRange,
     goToCreateSegment,
     navigate,
     onDeleteSegment,
     actionToastData,
     warningModal,
     setWarningModal,
+    updatePreferences,
+    getUserViewPreferenceResponse,
   } = useSegments();
 
   const getSegmentTitle = (name: string, id: string) => (
@@ -142,7 +143,7 @@ export const SegmentsScreen: React.FC = () => {
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditPencilBlack,
+              icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
               onClick: () => {
                 navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
@@ -150,7 +151,7 @@ export const SegmentsScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIconRed,
+              icon: SHARED_SVGS.DeleteIcon,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({
@@ -225,7 +226,9 @@ export const SegmentsScreen: React.FC = () => {
             startRecord: startRecord,
             endRecord: endRecord,
             totalRecords: totalCount,
-            setPageNo: setPageNo,
+            setPageNo: (number) => {
+              updatePreferences({ pageNo: number });
+            },
             pageNo: pageNo,
             lastPage: Math.ceil(totalCount / pageSize),
             pageSize: pageSize,
@@ -235,15 +238,17 @@ export const SegmentsScreen: React.FC = () => {
             listInputItemOptions: [],
           }}
           calendar={{
-            dateSelectionRange: dateSelectionRange,
+            dateSelectionRange: {
+              startDate: dateRange?.startDate,
+              endDate: dateRange?.endDate,
+            },
             setDateSelectionRange: (val) => {
-              dispatch(
-                updateEpochTimeWithScreen({
-                  startDate: val?.startDate,
-                  endDate: val?.endDate,
-                  screen: EpochScreenType.SEGMENT_LIST,
-                })
-              );
+              updatePreferences({
+                dateRange: {
+                  startDate: val.startDate.toString(),
+                  endDate: val.endDate.toString(),
+                },
+              });
             },
             open: openCalender,
             setOpen: setOpenCalender,
@@ -276,7 +281,8 @@ export const SegmentsScreen: React.FC = () => {
       </div>
       <AppliedSiftFilterView />
       <div className="dynamic-segments-table-view">
-        {segementsData?.isLoading ? (
+        {segementsData?.isLoading ||
+        getUserViewPreferenceResponse?.isLoading ? (
           <div className="dynamic-segments-table-loading-view">
             <TableSkeleton columnCount={5} />
           </div>
