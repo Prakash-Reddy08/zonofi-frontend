@@ -11,7 +11,7 @@ import {
   useEmbedFileMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
-import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
+import { updateAgentFlowProgress } from '../../../gandalf-firebase-controller';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

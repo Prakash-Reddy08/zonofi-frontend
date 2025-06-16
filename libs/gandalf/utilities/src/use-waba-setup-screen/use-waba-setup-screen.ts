@@ -9,7 +9,7 @@ import {
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
+import { updateAgentFlowProgress } from '../../../components/src/agent-setup/gandalf-firebase-controller';
 
 export const useWabaSetupScreen = () => {
   const facebookSDKLoadedRef = useRef(false);

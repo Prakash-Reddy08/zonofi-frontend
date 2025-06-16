@@ -15,7 +15,7 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
-import { getAgentFlowProgress } from '@zonofi/seller-tour-stack';
+import { getAgentFlowProgress } from '../../../components/src/agent-setup/gandalf-firebase-controller';
 
 export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
