@@ -1,4 +1,4 @@
-import { isNull } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import {
   tallyActiveCompanyRequestPayload,
   TallyAPIProductsCustomers,
@@ -109,7 +109,11 @@ export const useSyncData = () => {
         prefs?.settings?.previousSyncCompany;
 
       if (!skipCompanyCheck) {
-        if (isDifferentCompany) {
+        if (
+          isDifferentCompany &&
+          !isEmpty(prefs?.settings?.previousSyncCompany) &&
+          !isUndefined(prefs?.settings?.previousSyncCompany)
+        ) {
           console.log('isManual', isManual);
           if (isManual || pref?.settings?.syncType === 'Manual Sync') {
             setActiveCompanyGUID(activeCompanyGUID);
@@ -389,7 +393,11 @@ export const useSyncData = () => {
         prefs?.settings?.previousSyncCompany;
 
       if (!skipCompanyCheck) {
-        if (isDifferentCompany) {
+        if (
+          isDifferentCompany &&
+          prefs?.settings?.previousSyncCompany !== undefined &&
+          prefs?.settings?.previousSyncCompany !== null
+        ) {
           console.log('isManual', isManual);
           if (isManual || configOrder?.settings?.syncType === 'Manual Sync') {
             setActiveCompanyGUID(activeCompanyGUID);

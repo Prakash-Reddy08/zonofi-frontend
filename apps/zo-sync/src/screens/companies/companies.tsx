@@ -378,32 +378,24 @@ export const Companies: React.FC = () => {
                     </div>
                     <div
                       className={`status_sec ${
-                        company.status === 'Connected' &&
-                        company.name === previousSyncCompany
+                        company.status === 'Connected'
                           ? 'connected'
-                          : company.status === 'Connected' && companyInfo
+                          : company.status === 'Active'
                           ? 'active'
-                          : company.status === 'Disconnected' &&
-                            company.id.startsWith('disconnected-')
-                          ? 'disconnected'
-                          : company.status === 'Disconnected'
+                          : company.status === 'Inactive'
                           ? 'inactive'
-                          : 'connected'
+                          : 'disconnected'
                       }`}
                     >
                       <span className="statusicon">.</span>
                       <span className="status-text">
-                        {company.status === 'Connected' &&
-                        company.name === previousSyncCompany
+                        {company.status === 'Connected'
                           ? 'Connected'
-                          : company.status === 'Connected' && companyInfo
+                          : company.status === 'Active'
                           ? 'Active in Tally'
-                          : company.status === 'Disconnected' &&
-                            company.id.startsWith('disconnected-')
-                          ? 'Disconnected'
-                          : company.status === 'Disconnected'
+                          : company.status === 'Inactive'
                           ? 'Inactive'
-                          : 'Connected'}
+                          : 'Disconnected'}
                       </span>
                     </div>
                   </li>

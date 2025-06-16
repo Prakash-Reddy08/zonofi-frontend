@@ -1,38 +1,40 @@
+interface Company {
+  id: string;
+  name: string;
+  guid: string;
+  status: 'Active' | 'Connected' | 'Inactive' | 'Disconnected';
+}
+
 export const updateCompaniesInPreferences = async (
-  updatedCompanies: any[],
-  currentPref: any
+  updatedCompanies: Company[],
+  preferences: any
 ) => {
-  const currentCompanyNames = currentPref?.settings?.companyNames || [];
+  // Get existing company names from preferences
+  const existingCompanyNames = Array.isArray(
+    preferences?.settings?.companyNames
+  )
+    ? preferences?.settings?.companyNames.filter(
+        (name: any) => typeof name === 'string'
+      )
+    : [];
+
+  // Get new company names from updated companies
   const newCompanyNames = updatedCompanies.map((company) => company.name);
 
-  // Store all company names in preferences
-  const combinedCompanyNames = [
-    ...new Set([...currentCompanyNames, ...newCompanyNames]),
+  // Combine existing and new company names, removing duplicates
+  const allCompanyNames = [
+    ...new Set([...existingCompanyNames, ...newCompanyNames]),
   ];
 
-  // Update preferences with new companies
-  if (combinedCompanyNames.length > currentCompanyNames.length) {
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...currentPref,
-      settings: {
-        ...currentPref?.settings,
-        companyNames: combinedCompanyNames,
-      },
-    });
-  }
+  // Update preferences with combined company names
+  // @ts-ignore
+  await window.electron?.setPreferences({
+    ...preferences,
+    settings: {
+      ...preferences?.settings,
+      companyNames: allCompanyNames,
+    },
+  });
 
-  // Add companies from preferences that are not in current list
-  const disconnectedCompanies = currentCompanyNames
-    .filter(
-      (name) => typeof name === 'string' && !newCompanyNames.includes(name)
-    )
-    .map((name) => ({
-      id: `disconnected-${name}`,
-      name: name,
-      guid: '',
-      status: 'Disconnected',
-    }));
-
-  return [...updatedCompanies, ...disconnectedCompanies];
+  return updatedCompanies;
 };

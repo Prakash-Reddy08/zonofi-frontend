@@ -183,7 +183,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </>
               ) : (
                 <>
-                  <option value="5">Every 5 Minutes</option>
+                  <option value="1">Every 1 Minutes</option>
                   <option value="10">Every 10 Minutes</option>
                   <option value="15">Every 15 Minutes</option>
                 </>

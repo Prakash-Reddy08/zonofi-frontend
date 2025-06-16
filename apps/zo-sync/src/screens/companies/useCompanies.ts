@@ -106,7 +106,7 @@ export const useCompanies = () => {
             id: `${index + 1}`,
             name: nameElement?.textContent || 'Unknown Company',
             guid: guidElement?.innerHTML || '',
-            status: 'Disconnected' as const,
+            status: 'Inactive' as const,
           };
         });
 
@@ -118,7 +118,7 @@ export const useCompanies = () => {
               id: `${index + 1}`,
               name: nameElement?.textContent || 'Unknown Company',
               guid: guidElement?.innerHTML || '',
-              status: 'Connected' as const,
+              status: 'Active' as const,
             };
           }
         );
@@ -129,8 +129,7 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyGuid = pref?.settings?.companyGuidPrev || '';
-        setPreviousGuid(previousCompanyGuid);
+        const previousCompanyName = pref?.settings?.previousSyncCompany || '';
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';
@@ -138,6 +137,23 @@ export const useCompanies = () => {
         const activeCompanyName =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > NAME')
             ?.textContent || '';
+
+        // Get existing company names from preferences
+        const existingCompanyNames = Array.isArray(pref?.settings?.companyNames)
+          ? pref?.settings?.companyNames.filter(
+              (name) => typeof name === 'string'
+            )
+          : [];
+
+        // Get new company names from fetched companies
+        const newCompanyNames = fetchedCompanies.map((company) => company.name);
+
+        // Combine existing and new company names, removing duplicates
+        const allCompanyNames = [
+          ...new Set([...existingCompanyNames, ...newCompanyNames]),
+        ];
+
+        // Update preferences with combined company names
         // @ts-ignore
         await window.electron?.setPreferences({
           ...pref,
@@ -146,33 +162,34 @@ export const useCompanies = () => {
             isTallyConnected: true,
             companyName: activeCompanyName,
             companyGuid: activeCompanyGUID,
+            companyNames: allCompanyNames,
           },
         });
+
         dispatch(
           updatePreferences({
             ...pref?.settings,
             isTallyConnected: true,
             companyName: activeCompanyName,
             companyGuid: activeCompanyGUID,
+            companyNames: allCompanyNames,
           })
         );
-        if (previousCompanyGuid && previousCompanyGuid !== activeCompanyGUID) {
-          console.log('Different company');
-          setCompanyInfo(true);
-        } else {
-          setCompanyInfo(false);
-        }
 
         const updatedCompanies = fetchedCompanies.map((company) => {
           if (activeCompanyNames.includes(company.name)) {
             return {
               ...company,
-              status: 'Connected' as const,
+              status:
+                company.name === previousCompanyName
+                  ? ('Connected' as const)
+                  : ('Active' as const),
             };
           }
+
           return {
             ...company,
-            status: 'Disconnected' as const,
+            status: 'Inactive' as const,
           };
         });
 

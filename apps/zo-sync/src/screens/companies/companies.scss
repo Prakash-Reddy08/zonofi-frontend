@@ -280,20 +280,6 @@
             font-size: 0;
             border-radius: 50px;
           }
-          .status_sec.active {
-            background: #ffd28c;
-            padding: 2px 12px;
-            line-height: 30px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            // .statusicon {
-            //   background: #da705b;
-            // }
-          }
           .name {
             background: #eaf8f2;
           }
@@ -360,6 +346,40 @@
             border-radius: 50px;
             .statusicon {
               background: #cfe2f3;
+            }
+          }
+          &.connected {
+            background: #ccefe0;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #2abb7f;
+            }
+          }
+          &.disconnected {
+            background: #f7cfc5;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #da705b;
             }
           }
         }
