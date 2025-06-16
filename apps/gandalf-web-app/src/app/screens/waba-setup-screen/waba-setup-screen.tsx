@@ -17,7 +17,6 @@ export const WabaSetupScreen: React.FC = () => {
     goToWabaRequirements,
     goToWabaSignup,
     isWabaSigningUp,
-    launchEmbededSignup,
     launchWhatsAppSignup,
     mobileNumber,
     navigateToHome,
@@ -56,7 +55,9 @@ export const WabaSetupScreen: React.FC = () => {
           />
         );
       case 'success':
-        return <WabaCreationSuccess goToHome={navigateToHome} />;
+        return (
+          <WabaCreationSuccess userData={wabaData} goToHome={navigateToHome} />
+        );
       case 'loader':
         return <WabaLoader />;
       default:

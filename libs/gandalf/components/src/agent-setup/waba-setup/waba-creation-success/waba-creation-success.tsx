@@ -5,10 +5,16 @@ import './waba-creation-success.scss';
 
 interface WabaCreationSuccessProps {
   goToHome: () => void;
+  userData: {
+    phoneNumber: string;
+    displayName: string;
+    email: string;
+  };
 }
 
 export const WabaCreationSuccess: React.FC<WabaCreationSuccessProps> = ({
   goToHome,
+  userData,
 }) => {
   return (
     <div className="waba-creation-success primary-font-regular">
@@ -23,39 +29,21 @@ export const WabaCreationSuccess: React.FC<WabaCreationSuccessProps> = ({
             WABA account created successfully!
           </span>
           <span className="waba-creation-success-container-text-description primary-font-regular">
-            Now click on “Go to Zotok App” button to navigate back to complete
-            the flow.
+            Now click on “Go to Home” button to navigate back to complete the
+            flow.
           </span>
         </div>
         <div className="waba-creation-success-container-details">
           <div className="waba-creation-success-container-details-item">
             <span className="item-key">Phone Number</span>
             <span className="item-value primary-font-semibold">
-              +91 92883 87322
+              {`+91 ${userData?.phoneNumber}`}
             </span>
           </div>
           <div className="waba-creation-success-container-details-item">
-            <span className="item-key">Phone Number</span>
+            <span className="item-key">Display Name</span>
             <span className="item-value primary-font-semibold">
-              +91 92883 87322
-            </span>
-          </div>
-          <div className="waba-creation-success-container-details-item">
-            <span className="item-key">Phone Number</span>
-            <span className="item-value primary-font-semibold">
-              +91 92883 87322
-            </span>
-          </div>
-          <div className="waba-creation-success-container-details-item">
-            <span className="item-key">Phone Number</span>
-            <span className="item-value primary-font-semibold">
-              +91 92883 87322
-            </span>
-          </div>
-          <div className="waba-creation-success-container-details-item">
-            <span className="item-key">Phone Number</span>
-            <span className="item-value primary-font-semibold">
-              +91 92883 87322
+              {userData?.displayName}
             </span>
           </div>
         </div>
