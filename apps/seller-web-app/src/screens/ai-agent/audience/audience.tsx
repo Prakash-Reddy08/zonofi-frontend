@@ -117,7 +117,7 @@ export const Audience: React.FC = () => {
               ];
 
         return {
-          checkBox: (
+          checkBox: selectionView ? (
             <div onClick={() => handleSelect(id)}>
               <img
                 src={
@@ -129,7 +129,7 @@ export const Audience: React.FC = () => {
                 style={{ height: 15, width: 15 }}
               />
             </div>
-          ),
+          ) : null,
           sno: (
             <span className="primary-font-regular">
               {(pageNo - 1) * pageSize + index + 1}
@@ -193,6 +193,12 @@ export const Audience: React.FC = () => {
     });
   };
 
+  const switchView = () => {
+    setExcludedAudience(!excludedAudience);
+    setSelectionView(false);
+    setSelectedIds([]);
+  };
+
   const checkboxData = {
     checkboxIcon:
       selectedIds?.length === audienceResponse?.data?.customers?.length
@@ -250,7 +256,7 @@ export const Audience: React.FC = () => {
             <span>Included</span>
             <ZoSwitch
               checked={excludedAudience}
-              onClick={() => setExcludedAudience(!excludedAudience)}
+              onClick={switchView}
               color="#2ABB7F"
             />
             <span>Excluded</span>
