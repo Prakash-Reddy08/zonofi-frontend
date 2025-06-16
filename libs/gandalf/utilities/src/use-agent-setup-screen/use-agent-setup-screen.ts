@@ -15,7 +15,10 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
-import { getAgentFlowProgress } from '../../../components/src/agent-setup/gandalf-firebase-controller';
+import {
+  getAgentFlowProgress,
+  initializeAgentFlow,
+} from '../gandalf-firebase-controller';
 
 export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
@@ -114,6 +117,7 @@ export const useAgentSetupScreen = () => {
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess && fetchWorkspacesRes?.data) {
       dispatch(authenticate());
+      initializeAgentFlow(fetchWorkspacesRes?.data?.[0]?.userId);
     }
   }, [fetchWorkspacesRes]);
 
