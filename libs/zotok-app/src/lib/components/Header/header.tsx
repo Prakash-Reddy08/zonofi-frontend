@@ -8,7 +8,7 @@ interface HeaderProps {
   subtitle?: string;
   rightIcons?: string[];
   onDrawerPress: () => void;
-  onRightPress?: (icon: string) => void;
+  onRightPress?: (index: number) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       <View className="header-container-right" flexDirection="row">
         {rightIcons?.map((icon, index) => (
-          <TouchableOpacity key={index} onPress={() => onRightPress?.(icon)}>
+          <TouchableOpacity key={index} onPress={() => onRightPress?.(index)}>
             <img src={icon} />
           </TouchableOpacity>
         ))}
