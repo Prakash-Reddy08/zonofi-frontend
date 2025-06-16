@@ -1,1 +1,1 @@
-export * from './Header/header';
+export * from './header/header';
