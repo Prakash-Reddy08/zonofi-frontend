@@ -119,20 +119,42 @@ export const useSettings = () => {
       console.log('Preferences Response:', pref);
 
       setProductHideAlterId(
-        Number(pref?.PRODUCT_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.PRODUCT_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
 
       setVoucherProductHideAlterId(
-        Number(pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
 
       setCustomerHideAlterId(
-        Number(pref?.CUSTOMER_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.CUSTOMER_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
       setVoucherCustomerHideAlterId(
-        Number(pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
-      setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
+      setVouchersAlterId(
+        Number(
+          pref?.VOUCHERS_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
+      );
 
       dispatch(
         updatePreferences({
@@ -222,6 +244,43 @@ export const useSettings = () => {
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...pref,
+          PRODUCT_ALTERID: {
+            ...pref?.PRODUCT_ALTERID,
+            [workspaceId]: {
+              ...pref?.PRODUCT_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]: config.productAlterId,
+            },
+          },
+          VOUCHERS_PRODUCTS_ALTERID: {
+            ...pref?.VOUCHERS_PRODUCTS_ALTERID,
+            [workspaceId]: {
+              ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]:
+                config.voucherProductAlterID,
+            },
+          },
+          CUSTOMER_ALTERID: {
+            ...pref?.CUSTOMER_ALTERID,
+            [workspaceId]: {
+              ...pref?.CUSTOMER_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]: config.customerAlterId,
+            },
+          },
+          VOUCHERS_ALTERID: {
+            ...pref?.VOUCHERS_ALTERID,
+            [workspaceId]: {
+              ...pref?.VOUCHERS_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]: config.voucherAlterId,
+            },
+          },
+          VOUCHERS_CUSTOMERS_ALTERID: {
+            ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceId]: {
+              ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]:
+                config.voucherCustomerAlterId,
+            },
+          },
           settings: {
             ...pref?.settings,
             ipAddress: config?.ipAddress,
