@@ -1,8 +1,10 @@
-import { CustomSvg, SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { beatRouteDetailsConfig } from './beatRouteDeatilsConfig';
 import { ZoSelect } from '@zonofi/zo-components';
 import { BeatCustomerDetails } from '../beat-plans-interface';
+import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const useBeatRouteDetails = (
   beatRouteListEachDetails: BeatCustomerDetails[],
@@ -12,8 +14,30 @@ export const useBeatRouteDetails = (
     updateValue: any,
     childKey: number
   ) => void,
-  AddDeleteRow: (index: number, action: string, childKey: number) => void
+  AddDeleteRow: (index: number, action: string, childKey: number) => void,
+  activePerodic: boolean
 ) => {
+  const location = useLocation();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+  const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
+    date: {
+      name: 'Date',
+    },
+    day: {
+      name: 'Day',
+    },
+
+    route: {
+      name: lastPath === 'route' ? 'Route' : 'Customer',
+    },
+    type: {
+      name: 'Type',
+    },
+    actions: {
+      name: 'Actions',
+      alignment: 'flex-end',
+    },
+  };
   const columns = useReactTableCell(
     beatRouteDetailsConfig,
     () => {},
@@ -78,17 +102,15 @@ export const useBeatRouteDetails = (
           {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
             return (
               <div key={childKey} className="each-beat-details-container">
-                <CustomSvg
-                  svg={SHARED_SVGS.DeleteIcon}
-                  colors={{
-                    fill: '#DD360C',
-                  }}
-                  height={22}
-                  width={22}
-                  style={{ marginRight: '4px', cursor: 'pointer' }}
+                <img
+                  src={SHARED_SVGS?.TrashIcon}
+                  alt="deleteIcon"
                   onClick={() => {
                     AddDeleteRow(index, 'Delete', childKey);
                   }}
+                  width={20}
+                  height={20}
+                  className="each-beat-details-container-delete"
                 />
 
                 {childKey === 0 && (
@@ -96,6 +118,8 @@ export const useBeatRouteDetails = (
                     src={SHARED_SVGS?.AddCircle}
                     alt="plus Icon"
                     className='"each-beat-details-container-plusIcon'
+                    width={20}
+                    height={20}
                     onClick={() => {
                       AddDeleteRow(index, 'Add', childKey);
                     }}

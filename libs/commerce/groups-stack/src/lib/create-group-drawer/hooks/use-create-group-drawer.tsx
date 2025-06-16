@@ -1,4 +1,10 @@
-import React, { useMemo, useState, MouseEvent } from 'react';
+import React, {
+  useMemo,
+  useState,
+  MouseEvent,
+  useCallback,
+  useRef,
+} from 'react';
 
 type Category =
   | 'smileys'
@@ -26,6 +32,7 @@ import {
   WorkOutline as WorkOutlineIcon,
   People as PeopleIcon,
 } from '@mui/icons-material';
+import { useOuterClick } from './use-outer-click';
 
 const CATEGORY_ICONS: Record<Category, JSX.Element> = {
   smileys: <EmojiEmotionsIcon />,
@@ -41,148 +48,18 @@ const CATEGORY_ICONS: Record<Category, JSX.Element> = {
   animals: <PetsIcon />,
 };
 
-const EMOJI_LIB: Record<Category, string[]> = {
-  smileys: [
-    '😀',
-    '😃',
-    '😄',
-    '😁',
-    '😆',
-    '😂',
-    '😊',
-    '😍',
-    '🤗',
-    '😎',
-    '😏',
-    '😢',
-    '😭',
-    '😡',
-    '🤔',
-    '🙌',
-    '👍',
-    '🙏',
-    '😇',
-    '😬',
-    '😴',
-    '🥳',
-    '🤩',
-  ],
-  flags: [
-    '🏳️',
-    '🚩',
-    '🏴‍☠️',
-    '🏳️‍🌈',
-    '🇺🇸',
-    '🇮🇳',
-    '🇬🇧',
-    '🇨🇦',
-    '🇯🇵',
-    '🇩🇪',
-    '🇫🇷',
-    '🇦🇺',
-    '🇸🇬',
-    '🇦🇪',
-    '🇧🇷',
-    '🇪🇸',
-  ],
-  music: ['🎵', '🎶', '🎤', '🎧', '🎸', '🎷', '🎹', '🥁', '📻', '🎼', '🎺'],
-  ideas: ['💡', '📌', '🔦', '🕯️', '🧠', '📝', '📎', '🧾', '📋'],
-  buildings: [
-    '🏠',
-    '🏡',
-    '🏢',
-    '🏬',
-    '🏭',
-    '🏰',
-    '🏯',
-    '🏫',
-    '🏥',
-    '🏪',
-    '🏛️',
-    '🕌',
-    '🛕',
-  ],
-  nature: [
-    '🌍',
-    '🌞',
-    '🌝',
-    '🌿',
-    '🌴',
-    '🌲',
-    '🌳',
-    '🌸',
-    '🍀',
-    '🍁',
-    '⛰️',
-    '🏜️',
-    '🌊',
-    '🌧️',
-  ],
-  food: [
-    '🍎',
-    '🍔',
-    '🍕',
-    '🍣',
-    '🍩',
-    '🍺',
-    '🍷',
-    '🍛',
-    '🥗',
-    '🍪',
-    '🍿',
-    '🥘',
-    '🍜',
-    '🥤',
-  ],
-  animals: [
-    '🐶',
-    '🐱',
-    '🐭',
-    '🐼',
-    '🐸',
-    '🦁',
-    '🐮',
-    '🐷',
-    '🐵',
-    '🦊',
-    '🐰',
-    '🐯',
-    '🐦',
-    '🦉',
-  ],
-  transportation: [
-    '🚗',
-    '🚕',
-    '🚙',
-    '🚌',
-    '🚎',
-    '🏍️',
-    '🚓',
-    '🚑',
-    '🚚',
-    '🚛',
-    '🚜',
-    '🛺',
-    '🚒',
-  ],
-  work: ['💼', '📈', '📊', '📅', '🗂️', '🗃️', '🗓️', '🧾', '🖋️', '📇'],
-  people: ['👨‍💼', '👩‍💼', '🧑‍💼', '👨‍🔧', '👩‍🔧', '👨‍🏫', '👩‍🏫', '🧑‍🤝‍🧑', '👨‍👩‍👧‍👦', '🧍', '🧎'],
-};
-interface EmojiData {
-  id: string;
-  char: string;
-}
-
 const getUnifiedCode = (ch: string): string =>
   ch.codePointAt(0)!.toString(16).toUpperCase();
 
 export const useCreateGroup = () => {
   const [routeName, setRouteName] = useState('');
   const [segmentName, setSegmentName] = useState('');
-  const [emojiData, setEmojiData] = useState<EmojiData>(() => {
-    const initialChar = '👉';
-    return { char: initialChar, id: getUnifiedCode(initialChar) };
-  });
+
+  const [emoji, setEmoji] = useState<string>('👉');
+
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const [emojiPickerShown, setEmojiPickerShown] = useState(false);
 
   const [pickerAnchor, setPickerAnchor] = useState<HTMLElement | null>(null);
   const [category, setCategory] = useState<Category>('smileys');
@@ -195,17 +72,29 @@ export const useCreateGroup = () => {
     setSearch('');
   };
 
-  const filteredEmojis = useMemo(
-    () => EMOJI_LIB[category].filter((e) => e.includes(search)),
-    [category, search]
-  );
+  const pickerRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.create__group-emoji')) return;
+    setEmojiPickerShown(false);
+  });
+
+  const handleEmojiInsertion = useCallback((emoji: { native: string }) => {
+    try {
+      if (!('native' in emoji)) return;
+      setEmoji(emoji.native);
+      setEmojiPickerShown(false);
+      if (inputRef.current) inputRef.current.focus();
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   return {
-    filteredEmojis,
+    emojiPickerShown,
+    setEmojiPickerShown,
     routeName,
     setRouteName,
-    emojiData,
-    setEmojiData,
+    setEmoji,
+    handleEmojiInsertion,
     pickerAnchor,
     setCategory,
     openPicker,
@@ -217,5 +106,7 @@ export const useCreateGroup = () => {
     getUnifiedCode,
     segmentName,
     setSegmentName,
+    emoji,
+    pickerRef,
   };
 };

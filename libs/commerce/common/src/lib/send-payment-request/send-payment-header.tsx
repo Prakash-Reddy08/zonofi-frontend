@@ -3,12 +3,12 @@ import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
 
-interface CustomHeaderProps {
+interface SendPaymentHeaderProps {
   onCloseActionDrawer: () => void;
   onOpenDrawer: () => void;
 }
 
-export const CustomHeader: React.FC<CustomHeaderProps> = ({
+export const SendPaymentHeader: React.FC<SendPaymentHeaderProps> = ({
   onCloseActionDrawer,
   onOpenDrawer,
 }) => {

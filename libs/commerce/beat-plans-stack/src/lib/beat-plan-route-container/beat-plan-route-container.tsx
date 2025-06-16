@@ -71,6 +71,7 @@ export const BeatPlanRouteContainer: React.FC = () => {
   const routeChange = useCallback((key: string, value: string) => {
     setBeatRouteList({ ...BeatRouteList, [key]: value });
   }, []);
+  const [activePerodic, setActivePerodic] = useState<boolean>(true);
 
   const beatChangesList = useCallback(
     (index: number, updatedKey: string, updateValue: any, childKey: number) => {
@@ -133,11 +134,17 @@ export const BeatPlanRouteContainer: React.FC = () => {
   return (
     <div className="beat-plan-route-container">
       <BeatPlanRouteHeaders />
-      <BeatRoutePlanning BeatRouteList={BeatRouteList} onChange={routeChange} />
+      <BeatRoutePlanning
+        BeatRouteList={BeatRouteList}
+        onChange={routeChange}
+        setActivePerodic={setActivePerodic}
+        activePerodic={activePerodic}
+      />
       <BeatRouteDetails
         beatRouteListEachDetails={BeatRouteList?.beatDetailsList}
         beatChangesList={beatChangesList}
         AddDeleteRow={AddDeleteRow}
+        activePerodic={activePerodic}
       />
     </div>
   );

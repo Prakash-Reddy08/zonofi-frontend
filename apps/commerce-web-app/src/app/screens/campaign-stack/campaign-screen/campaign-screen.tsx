@@ -62,11 +62,9 @@ export const CampaignScreen: React.FC<{}> = () => {
     pageNo,
     pageSize,
     openCalender,
-    dateSelectionRange,
+    dateRange,
     setOpenCalender,
     getColor,
-    setPageNo,
-    setPageSize,
     openCreateCampaign,
     setOpenCreateCampaign,
     getAllCampaignList,
@@ -82,6 +80,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     setPublishNow,
     searchKey,
     setCampaignId,
+    updatePreferences,
   } = useCampaingScreen();
 
   useEffect(() => {
@@ -339,12 +338,16 @@ export const CampaignScreen: React.FC<{}> = () => {
                   startRecord: campaignListResponse?.data?.startRecord || 0,
                   endRecord: campaignListResponse?.data?.endRecord || 0,
                   totalRecords: campaignListResponse?.data?.totalCount || 0,
-                  setPageNo: setPageNo,
+                  setPageNo: (pageNo) => {
+                    updatePreferences({ pageNo });
+                  },
                   pageNo: pageNo,
                   lastPage: Math.ceil(
                     (campaignListResponse?.data?.totalCount || 0) / pageSize
                   ),
-                  setPageSize: setPageSize,
+                  setPageSize: (val) => {
+                    updatePreferences({ pageSize: val, pageNo: 1 });
+                  },
                   pageSize: pageSize,
                 }}
                 search={{
@@ -352,15 +355,22 @@ export const CampaignScreen: React.FC<{}> = () => {
                   searchActiveScreen: 'campaignScreen',
                 }}
                 calendar={{
-                  dateSelectionRange: dateSelectionRange,
+                  dateSelectionRange: dateRange,
                   setDateSelectionRange: (val) => {
-                    dispatch(
-                      updateEpochTimeWithScreen({
-                        startDate: val?.startDate,
-                        endDate: val?.endDate,
-                        screen: EpochScreenType.CAMPAIGN_LIST,
-                      })
-                    );
+                    // dispatch(
+                    //   updateEpochTimeWithScreen({
+                    //     startDate: val?.startDate,
+                    //     endDate: val?.endDate,
+                    //     screen: EpochScreenType.CAMPAIGN_LIST,
+                    //   })
+                    // );
+                    updatePreferences({
+                      dateRange: {
+                        startDate: val.startDate.toString(),
+                        endDate: val.endDate.toString(),
+                      },
+                      pageNo: 1,
+                    });
                   },
                   open: openCalender,
                   setOpen: setOpenCalender,

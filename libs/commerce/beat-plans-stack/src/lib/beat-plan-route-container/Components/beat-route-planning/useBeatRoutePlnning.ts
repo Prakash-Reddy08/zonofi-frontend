@@ -4,6 +4,9 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
+import { createStaticRanges } from 'react-date-range';
+import moment from 'moment';
+import { addDays, addMonths } from 'date-fns';
 
 interface BeatTeamMemberList {
   id: string;
@@ -18,19 +21,36 @@ export const useBeatRoutePlnning = () => {
   const [teamMembersList, setTeamMemberList] = useState<BeatTeamMemberList[]>(
     []
   );
-  // const teamMembersList = [
-  //   { label: 'Alice Johnson', value: 'alice_johnson' },
-  //   { label: 'Michael Smith', value: 'michael_smith' },
-  //   { label: 'Ravi Patel', value: 'ravi_patel' },
-  //   { label: 'Emily Chen', value: 'emily_chen' },
-  //   { label: 'Carlos Martinez', value: 'carlos_martinez' },
-  //   { label: 'Fatima Al-Farsi', value: 'fatima_al_farsi' },
-  //   { label: "James O'Connor", value: 'james_oconnor' },
-  //   { label: 'Sophie Müller', value: 'sophie_muller' },
-  //   { label: 'Liam Nguyen', value: 'liam_nguyen' },
-  //   { label: 'Aisha Abiola', value: 'aisha_abiola' },
-  // ];
 
+  const customStaticRanges = createStaticRanges([
+    {
+      label: 'Next Week (7 Days)',
+      range: () => ({
+        startDate: new Date(),
+        endDate: addDays(new Date(), 6),
+        key: 'selection',
+        label: 'Next Week',
+      }),
+    },
+    {
+      label: 'Next Biweekly (14 Days)',
+      range: () => ({
+        startDate: new Date(),
+        endDate: addDays(new Date(), 13),
+        key: 'selection',
+        label: 'Next Biweekly',
+      }),
+    },
+    {
+      label: 'Next Month (Calendar Month Ahead)',
+      range: () => ({
+        startDate: new Date(),
+        endDate: addMonths(new Date(), 1),
+        key: 'selection',
+        label: 'Next Month',
+      }),
+    },
+  ]);
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const deserveTeamData = teamMemberResponse?.data?.map(
@@ -63,5 +83,6 @@ export const useBeatRoutePlnning = () => {
   return {
     teamMembersList,
     frequencyList,
+    customStaticRanges,
   };
 };
