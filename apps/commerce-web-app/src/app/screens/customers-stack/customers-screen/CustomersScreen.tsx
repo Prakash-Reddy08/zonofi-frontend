@@ -71,7 +71,6 @@ import {
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
   EmptyViewNew,
   Environment,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -79,8 +78,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  Tooltip,
-  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -96,10 +93,7 @@ import {
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
