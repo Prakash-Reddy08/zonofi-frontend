@@ -29,6 +29,10 @@
   &-divider {
     height: 1px;
   }
+
+  &-component {
+    align-items: center;
+  }
 }
 
 .modal-header-view {
@@ -47,6 +51,22 @@
   }
 }
 
-.modal-container-component {
+.modal-container-bottom-view {
+  padding: 8px 12px;
+  box-shadow: 0px -2px 6px 0px #00000033;
+  background-color: #ffffff;
+}
+
+.modal-container-button-view {
+  background-color: #000000;
   align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  border-radius: 12px;
+
+  &-text {
+    font-size: 16px;
+    color: #fff;
+    text-align: center;
+  }
 }

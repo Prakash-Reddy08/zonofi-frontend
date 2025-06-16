@@ -38,6 +38,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
         }}
       >
         <View className="modal-container-bar" />
+        {/* Top Header component */}
         <View flexDirection="row" className="modal-header-view">
           <TouchableOpacity onPress={onLeftAction}>
             <Text className="modal-header-view-text font-semibold">
@@ -62,7 +63,21 @@ export const CommonModal: React.FC<CommonModalProps> = ({
             style={{ backgroundColor: dividerColor }}
           />
         )}
+
+        {/* Children component */}
         <View className="modal-container-component">{children}</View>
+
+        {/* Bottom button component */}
+        <View className="modal-container-bottom-view">
+          <TouchableOpacity
+            className="modal-container-button-view"
+            onPress={() => {}}
+          >
+            <Text className="modal-container-button-view-text font-semibold">
+              {'Apply'}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </>
   );
