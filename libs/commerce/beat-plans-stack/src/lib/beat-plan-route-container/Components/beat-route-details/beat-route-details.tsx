@@ -12,17 +12,20 @@ interface BeatRouteDetailsProps {
     childKey: number
   ) => void;
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
+  activePerodic: boolean;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   beatRouteListEachDetails,
   beatChangesList,
   AddDeleteRow,
+  activePerodic,
 }) => {
   const { columns, getColumnData } = useBeatRouteDetails(
     beatRouteListEachDetails,
     beatChangesList,
-    AddDeleteRow
+    AddDeleteRow,
+    activePerodic
   );
 
   return (

@@ -63,12 +63,6 @@
   padding: 16px;
   gap: 16px;
   background-color: #ffffff;
-  &-header {
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 20px;
-    color: #262626;
-  }
   &-select-container {
     display: flex;
     flex-direction: row;
@@ -141,6 +135,76 @@
   flex-direction: column;
   gap: 10px;
 }
-.beat-plan-route-container .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
+.beat-plan-route-container
+  .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
   padding: 8px !important;
+}
+
+.beat-toggle-container {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.beat-route-planning-header-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  &-title {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    color: #262626;
+  }
+  &-periodic {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    &-text {
+      font-size: 14px;
+      line-height: 16px;
+      color: #595959;
+    }
+  }
+}
+.beat-route-date {
+  display: flex;
+  position: absolute;
+  top: 185px;
+  right: 0px;
+  z-index: 1000;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+}
+
+.beat-planning-date-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  &-text {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  &-input {
+    display: flex;
+    padding: 8px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+    border-radius: 6px;
+    border: 1px solid var(--Text-Black-grey4, #d9d9d9);
+    background: var(--Web-Colours-Text-p-White, #fff);
+    height: 23px;
+    width: 350px;
+    justify-content: space-between;
+    &-button {
+      font-size: 14px;
+      line-height: 20px;
+      color: #262626;
+    }
+  }
 }
