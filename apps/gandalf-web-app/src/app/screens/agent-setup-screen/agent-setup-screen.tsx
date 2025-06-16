@@ -2,10 +2,9 @@ import React from 'react';
 import './agent-setup-screen.scss';
 import { useAgentSetupScreen } from '@zonofi/gandalf-utilities';
 import { StepCard, PNGS, SVGS } from '@zonofi/gandalf-components';
-import { dispatch, logOut } from '@zonofi/seller-rtk-store';
 
 export const AgentSetupScreen: React.FC = () => {
-  const { firmName, stepsObjects } = useAgentSetupScreen();
+  const { firmName, logoutUser, stepsObjects } = useAgentSetupScreen();
   return (
     <div className="agent-setup-screen primary-font-regular">
       <div className="agent-setup-screen-header">
@@ -31,7 +30,7 @@ export const AgentSetupScreen: React.FC = () => {
           src={SVGS.LogoutIcon}
           alt=""
           className="agent-setup-screen-header-right-icon"
-          onClick={() => dispatch(logOut())}
+          onClick={() => logoutUser()}
         />
       </div>
       <div className="agent-setup-screen-container">
