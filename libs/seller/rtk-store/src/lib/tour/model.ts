@@ -19,11 +19,3 @@ export interface ChecklistItemSidebar {
   startCaseName: string;
   imageKey: string;
 }
-
-export interface AgentFlowProgress {
-  id: string;
-  title: string;
-  status: string;
-  order: number;
-  createdAt: string;
-}
