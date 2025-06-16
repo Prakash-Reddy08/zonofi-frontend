@@ -1,0 +1,31 @@
+.customer-list-container {
+  background-color: #F0F0F0;
+  padding: 12px 16px;
+}
+
+.customer-card {
+  flex: 1;
+  padding: 12px 14px 0 14px;
+  background-color: #fff;
+  height: 100vh;
+
+  .card-row {
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-left {
+    align-items: center;
+  }
+
+  .customer-name {
+    font-size: 14px;
+    color: #000;
+  }
+
+  .customer-phone {
+    font-size: 12px;
+    color: #8c8c8c;
+  }
+}

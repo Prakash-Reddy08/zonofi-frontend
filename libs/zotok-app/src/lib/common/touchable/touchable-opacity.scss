@@ -22,6 +22,7 @@
     transform: scale(0);
     animation: ripple-animation 600ms linear;
     background-color: var(--black-30);
+    opacity: 0.5;
     pointer-events: none;
   }
 }
