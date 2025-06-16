@@ -94,23 +94,22 @@ export const ActiveCustomersScreen: React.FC = () => {
         }}
       />
 
-      <View className="active-customers-list-container">
+      <View className="customer-list-container">
         {demoUsers.map((item, index) => (
           <View key={index}>
             <View
-              className="active-customers-list-view"
+              className="customer-card"
               style={{
-                borderTopLeftRadius: index == 0 ? '12px' : 0,
-                borderTopRightRadius: index == 0 ? '12px' : 0,
-
+                borderTopLeftRadius: index === 0 ? '12px' : 0,
+                borderTopRightRadius: index === 0 ? '12px' : 0,
                 borderBottomLeftRadius:
-                  index == demoUsers.length - 1 ? '12px' : 0,
+                  index === demoUsers.length - 1 ? '12px' : 0,
                 borderBottomRightRadius:
-                  index == demoUsers.length - 1 ? '12px' : 0,
+                  index === demoUsers.length - 1 ? '12px' : 0,
               }}
             >
-              <View className="internal" flexDirection="row">
-                <TouchableOpacity className="internal">
+              <View className="card-left" flexDirection="row">
+                <TouchableOpacity className="card-left">
                   <img src={SVGS.CircleUnselected} width={28} height={28} />
                   <Avatar
                     profileUrl=""
@@ -120,10 +119,14 @@ export const ActiveCustomersScreen: React.FC = () => {
                   />
                 </TouchableOpacity>
 
-                <TouchableOpacity className="main">
+                <TouchableOpacity className="card-row">
                   <View>
-                    <Text className="name-text font-medium">{item.name}</Text>
-                    <Text className="sub-text font-regular">{item.mobile}</Text>
+                    <Text className="customer-name font-medium">
+                      {item.name}
+                    </Text>
+                    <Text className="customer-phone font-regular">
+                      {item.mobile}
+                    </Text>
                   </View>
                   <img src={SVGS.ArrowLeft} width={20} height={20} />
                 </TouchableOpacity>
