@@ -432,12 +432,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
               cursor: 'pointer',
             }}
           >
-            <CustomSvg
-              svg={SHARED_SVGS.DeleteIconComponent}
-              width={20}
-              height={20}
-              colors={{ fill: '#DD360C' }}
-            />
+            <SHARED_SVGS.DeleteIcon width={20} height={20} color={'#DD360C'} />
           </div>
         </div>
 

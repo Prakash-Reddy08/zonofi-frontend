@@ -4,6 +4,7 @@ export interface Workspace {
   id: string;
   spaceName: string;
   location: number[];
+  balance?: number;
   address?: Address;
   userId: string;
   createdDate: string;

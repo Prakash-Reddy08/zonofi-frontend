@@ -10,7 +10,13 @@ interface getStringProps {
   showTextUnderLine?: boolean;
   onClick?: () => void;
   className?: string;
-  Icon?: any;
+  Icon?:
+    | React.FunctionComponent<
+        React.SVGProps<SVGSVGElement> & {
+          title?: string;
+        }
+      >
+    | string;
   isTextCentered?: boolean;
   size?: number;
 }
@@ -49,7 +55,7 @@ export const GetString: React.FC<getStringProps> = ({
       {Icon && typeof Icon === 'string' ? (
         <img alt="img" src={Icon} width={size} height={size} />
       ) : (
-        Icon && <Icon width={size} height={size} />
+        Icon && <Icon width={size} height={size} color={fontColor} />
       )}
       <span
         style={{

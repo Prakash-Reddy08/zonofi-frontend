@@ -251,7 +251,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       },
       {
         text: 'Delete',
-        icon: SHARED_SVGS.DeleteIconRed,
+        icon: SHARED_SVGS.DeleteIcon,
         fontColor: '#DD360C',
 
         onClick: (sessionId) => {
@@ -308,7 +308,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       },
       {
         text: 'Remove',
-        icon: SHARED_SVGS.DeleteIconRed,
+        icon: SHARED_SVGS.DeleteIcon,
         fontColor: '#DD360C',
         onClick: () => {
           setWarningModal({

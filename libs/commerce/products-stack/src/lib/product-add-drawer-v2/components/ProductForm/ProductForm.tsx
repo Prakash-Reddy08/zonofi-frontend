@@ -34,7 +34,10 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 import { validate } from 'uuid';
 import { getFormattedAmount } from '@zonofi/common';
 import { Spinner } from '@zonofi/commerce-common';
@@ -320,6 +323,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     }
                   }
                 } else {
+                  updateTourItemsThroughNormalFlow(
+                    false,
+                    tourDataFromFirebase,
+                    isEdit ? 5 : 6
+                  );
                   onCancel();
                 }
               }}
@@ -686,6 +694,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                 }
               } else {
+                updateTourItemsThroughNormalFlow(
+                  false,
+                  tourDataFromFirebase,
+                  isEdit ? 5 : 6
+                );
                 onCancel();
               }
             }}

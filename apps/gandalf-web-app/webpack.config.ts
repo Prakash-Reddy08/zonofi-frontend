@@ -30,19 +30,19 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
   };
 
   // Add Bundle Analyzer Plugin with enhanced options
-  config.plugins.push(
-    new BundleAnalyzerPlugin({
-      analyzerMode: 'static', // Generates a static HTML file
-      reportFilename: 'bundle-report.html', // Output file name
-      openAnalyzer: false, // Don't open automatically
-      generateStatsFile: true, // Generate stats.json file
-      statsFilename: 'bundle-stats.json', // Stats file name
-      logLevel: 'info', // Log level
-      // Show more detailed analysis
-      defaultSizes: 'parsed', // Show parsed sizes
-      excludeAssets: null, // Don't exclude any assets
-    })
-  );
+  // config.plugins.push(
+  //   new BundleAnalyzerPlugin({
+  //     analyzerMode: 'static', // Generates a static HTML file
+  //     reportFilename: 'bundle-report.html', // Output file name
+  //     openAnalyzer: false, // Don't open automatically
+  //     generateStatsFile: true, // Generate stats.json file
+  //     statsFilename: 'bundle-stats.json', // Stats file name
+  //     logLevel: 'info', // Log level
+  //     // Show more detailed analysis
+  //     defaultSizes: 'parsed', // Show parsed sizes
+  //     excludeAssets: null, // Don't exclude any assets
+  //   })
+  // );
 
   return config;
 });

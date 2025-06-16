@@ -17,7 +17,7 @@ export interface IDiscountPopupProps {
   setDiscountPopupOpen: (val: boolean) => void;
   handleApplyDiscount: (data: DiscountPayloadData) => void;
   discountDetails: DiscountDetails;
-  anchorEl: HTMLButtonElement | null;
+  anchorEl: SVGSVGElement | HTMLButtonElement | null;
   id?: string;
   handleClose: () => void;
   isDiscountApplied: boolean;

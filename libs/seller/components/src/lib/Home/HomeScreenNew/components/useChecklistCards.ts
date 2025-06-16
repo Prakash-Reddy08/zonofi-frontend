@@ -1,17 +1,16 @@
 import {
-  getActiveChecklistItemIndex,
-  getChecklistSidebarCompletionStatus,
+  dispatch,
   getTourDataFromFirbase,
-  getUserId,
+  updateIsTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { getTourProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useState } from 'react';
 
 export const useChecklistCards = () => {
   const [completionStatus, setCompletionStatus] = useState<any>({});
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
-  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const toKebabCase = (str) => {
     return str
@@ -38,15 +37,15 @@ export const useChecklistCards = () => {
         .every((item) => item?.status === 'completed');
       newStatus['Create Your Digital Catalog'] = manageCatalogCompleted;
 
-      // Check Set Up WABA (next 2 items)
-      const setupWABACompleted = tourDataFromFirebase
-        .slice(6, 8)
-        .every((item) => item?.status === 'completed');
-      newStatus['Setup WABA'] = setupWABACompleted;
+      // // Check Set Up WABA (next 2 items)
+      // const setupWABACompleted = tourDataFromFirebase
+      //   .slice(6, 8)
+      //   .every((item) => item?.status === 'completed');
+      // newStatus['Setup WABA'] = setupWABACompleted;
 
       // Check Publish Campaign (next 3 items)
       const publishCampaignCompleted = tourDataFromFirebase
-        .slice(8, 11)
+        .slice(6, 9)
         .every((item) => item?.status === 'completed');
       newStatus['Launch Your Campaign'] = publishCampaignCompleted;
 

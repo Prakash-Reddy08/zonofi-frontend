@@ -14,7 +14,6 @@ import {
   SuperAdminWebApp,
   CommerceWebApp,
   CommsWebApp,
-  SalesMemberDetailsFromReportScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -54,6 +53,12 @@ import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
 
+const PageNotFoundLayout = lazy(() =>
+  import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
+    default: PageNotFoundLayout,
+  }))
+);
+
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [searchParams] = useSearchParams();
@@ -83,12 +88,6 @@ const AppNavigator: React.FC = () => {
 
     return permissionWrapper(hasPermission, element, location);
   };
-
-  const PageNotFoundLayout = lazy(() =>
-    import('../../screens').then(({ PageNotFoundLayout }) => ({
-      default: PageNotFoundLayout,
-    }))
-  );
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -267,18 +266,6 @@ const AppNavigator: React.FC = () => {
         </Layout>
       ) : (
         <Routes>
-          <Route
-            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-            element={
-              <Layout>
-                {permissions(
-                  ['product_read'],
-                  SalesMemberDetailsFromReportScreen
-                )}
-              </Layout>
-            }
-          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}

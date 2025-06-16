@@ -243,14 +243,6 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.DIVISIONS_LIST.path,
     },
     {
-      key: 'appsAndConsent',
-      section: 'section2',
-      displayText: 'Apps & Consent',
-      permissions: [],
-      icon: 'AppsConsent',
-      path: ALL_ROUTES.CONFIGURATIONS.path,
-    },
-    {
       key: 'notification',
       section: 'section2',
       displayText: 'Notification',

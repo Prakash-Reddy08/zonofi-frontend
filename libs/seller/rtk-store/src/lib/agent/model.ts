@@ -1,38 +1,69 @@
-export interface AgentSettingsRequest extends Partial<AgentSettings> {
+export interface AgentSettingsGetRequest {
+  sellerWorkspaceId: string;
+  includeTasks?: boolean;
+  includeGuidance?: boolean;
+}
+
+export interface AgentSettingsUpdateRequest extends Partial<AgentSettings> {
   sellerWorkspaceId: string;
 }
 
-export interface AgentSettings {
+export interface AgentSettingsResponse extends Partial<AgentSettings> {
   id: string;
-  isBotEnabled: boolean;
   workspaceId: string;
-  settings: null;
   createdAt: string;
   updatedAt: string;
 }
 
+export interface AgentSettings {
+  isBotEnabled: boolean;
+  tasks: AgentTasks[];
+  guidance: AgentGuidance;
+}
+
 export enum AgentTasksEnum {
-  ORDER = 'list_orders',
-  CATALOGUE = 'share_catalogue_link',
-  PRODUCT = 'list_products',
-  PAYMENT = 'list_payments',
-  INVOICE = 'list_invoices',
-  DISPATCH = 'list_dispatches',
-  BALANCE = 'party_account_bool_balance',
-  SCHEMES = 'list_schemes',
-  ACCOUNT = 'account_details',
+  ORDER = 'order',
+  CATALOG = 'catalog',
+  ACCOUNT = 'account',
+  KNOWLEDGE = 'knowledge',
+  LEDGER_INVOICE_OUTSTANDING = 'ledger_invoice_outstanding',
 }
 
 export enum AgentGuidanceEnum {
-  ORDER = 'list_orders',
-  CATALOGUE = 'share_catalogue_link',
-  PRODUCT = 'list_products',
-  PAYMENT = 'list_payments',
-  INVOICE = 'list_invoices',
-  DISPATCH = 'list_dispatches',
-  BALANCE = 'party_account_book_balance',
-  SCHEMES = 'list_schemes',
-  ACCOUNT = 'account_details',
   COMMUNICATION_STYLE = 'communication_style',
   HANDOVER_ESCALATION = 'handover_escalation',
+  ORDER = 'order',
+  CATALOG = 'catalog',
+  ACCOUNT = 'account',
+  KNOWLEDGE = 'knowledge',
+  LEDGER_INVOICE_OUTSTANDING = 'ledger_invoice_outstanding',
 }
+
+export interface AgentTasks {
+  id: AgentTasksEnum;
+  enabled: boolean;
+}
+
+export type AgentGuidance = Partial<
+  Record<AgentGuidanceEnum, GuidancePrompt[]>
+>;
+
+export interface GuidancePrompt {
+  name: string;
+  prompt: string;
+  enabled: boolean;
+  audience?: GuidanceAudience;
+}
+
+export enum GuidanceAudienceEnum {
+  SEGMENTS = 'segments',
+  GROUPS = 'groups',
+  INDIVIDUALS = 'individuals',
+}
+
+export interface BaseAudience {
+  id: string;
+  name: string;
+}
+
+export type GuidanceAudience = Record<GuidanceAudienceEnum, BaseAudience[]>;

@@ -99,6 +99,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToUploadProducts: () => {
       navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },
+    navigateToGroups: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.GROUPS);
+    },
 
     navigateToUploadProductsHistory: () => {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
