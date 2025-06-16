@@ -18,12 +18,14 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
   upgradeKnowledge = false,
 }) => {
   const {
+    deleteFile,
     files,
     filesUploading,
     handleFileChange,
     handleSelect,
     inputRef,
     uploadFilesToS3,
+    viewFile,
   } = useUploadKnowledge({ upgradeKnowledge, updateS3Keys });
   return (
     <div className="upload-knowledge">
@@ -81,7 +83,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
             <span className="upload-knowledge-files-heading primary-font-bold">
               Uploaded Files
             </span>
-            {files.map((file) => {
+            {files.map((file, index) => {
               const formatFileSize = (bytes: number): string => {
                 if (bytes < 1024) return `${bytes} B`;
                 else if (bytes < 1024 * 1024)
@@ -106,8 +108,11 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
               };
               return (
                 <FileCard
+                  deleteFile={() => deleteFile(index)}
+                  file={file}
                   fileName={truncateFileName(file.name)}
                   fileSize={formatFileSize(file.size)}
+                  viewFile={viewFile}
                 />
               );
             })}
@@ -124,6 +129,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
         <ZoButton
           isLoading={filesUploading}
           onClick={uploadFilesToS3}
+          disabled={isEmpty(files)}
           label={'Continue'}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="upload-knowledge-footer-continue"
