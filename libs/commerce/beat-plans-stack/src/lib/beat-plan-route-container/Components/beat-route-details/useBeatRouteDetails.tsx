@@ -1,4 +1,4 @@
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { beatRouteDetailsConfig } from './beatRouteDeatilsConfig';
 import { ZoSelect } from '@zonofi/zo-components';
@@ -78,14 +78,19 @@ export const useBeatRouteDetails = (
           {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
             return (
               <div key={childKey} className="each-beat-details-container">
-                <img
-                  src={SHARED_SVGS?.DeleteIconRed}
-                  alt="deleteIcon"
-                  onClick={() => {
-                    childKey !== 0 && AddDeleteRow(index, 'Delete', childKey);
+                <CustomSvg
+                  svg={SHARED_SVGS.DeleteIcon}
+                  colors={{
+                    fill: '#DD360C',
                   }}
-                  className="each-beat-details-container-delete"
+                  height={22}
+                  width={22}
+                  style={{ marginRight: '4px', cursor: 'pointer' }}
+                  onClick={() => {
+                    AddDeleteRow(index, 'Delete', childKey);
+                  }}
                 />
+
                 {childKey === 0 && (
                   <img
                     src={SHARED_SVGS?.AddCircle}
