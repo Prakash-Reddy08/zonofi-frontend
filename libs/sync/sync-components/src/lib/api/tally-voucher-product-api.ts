@@ -14,6 +14,7 @@ interface TallyAPIVoucherProductsProps {
   fromDate: string;
   toDate: string;
   companyName?: string;
+  companyGuid?: string;
 }
 
 export const TallyAPIVoucherProducts = async ({
@@ -21,7 +22,9 @@ export const TallyAPIVoucherProducts = async ({
   hostname,
   workspaceId,
   fromDate,
+  toDate,
   companyName,
+  companyGuid,
 }: TallyAPIVoucherProductsProps) => {
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
@@ -47,6 +50,7 @@ export const TallyAPIVoucherProducts = async ({
       companyName || pref?.settings?.currentSyncCompany
     ),
     workspaceId,
+    companyGuid,
   });
   if (voucherProductsResponse) {
     voucherProductsResponse = await replaceXmlSpecialCharacters(

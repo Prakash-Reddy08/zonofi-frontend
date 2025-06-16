@@ -15,12 +15,14 @@ interface TallyAPIProductsCustomersProps {
     isProductMaster: boolean;
   };
   selectedCompany: string;
+  selectedCompanyGuid?: string;
 }
 
 export const TallyAPIProductsCustomers = async ({
   workspaceId,
   config,
   selectedCompany,
+  selectedCompanyGuid,
 }: TallyAPIProductsCustomersProps) => {
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
@@ -32,14 +34,10 @@ export const TallyAPIProductsCustomers = async ({
 
   console.log('preferences: ', preferences);
   const PRODUCT_ALTERID =
-    preferences?.PRODUCT_ALTERID?.[workspaceId]?.[
-      preferences?.settings?.currentSyncCompany
-    ];
+    preferences?.PRODUCT_ALTERID?.[workspaceId]?.[selectedCompanyGuid];
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID =
-    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[
-      preferences?.settings?.currentSyncCompany
-    ];
+    preferences?.CUSTOMER_ALTERID?.[workspaceId]?.[selectedCompanyGuid];
   console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
   if (preferences?.settings?.port) {
@@ -184,12 +182,14 @@ interface TallyAPIVouchersProps {
   };
   uploadVoucherDataCallback: (data: any) => Promise<any>;
   selectedCompany?: string;
+  selectedCompanyGuid?: string;
 }
 
 export const TallyAPIVouchers = async ({
   workspaceId,
   config,
   selectedCompany,
+  selectedCompanyGuid,
   uploadVoucherDataCallback,
 }: TallyAPIVouchersProps) => {
   const { fromDate, toDate } = await getTallyFinancialYearRange(
@@ -200,10 +200,11 @@ export const TallyAPIVouchers = async ({
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
+
+  const companyGuid = selectedCompanyGuid;
+
   const VOUCHERS_ALTERID =
-    preferences?.VOUCHERS_ALTERID?.[workspaceId]?.[
-      preferences?.settings?.currentSyncCompany
-    ];
+    preferences?.VOUCHERS_ALTERID?.[workspaceId]?.[companyGuid];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
   if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {
@@ -219,6 +220,7 @@ export const TallyAPIVouchers = async ({
       fromDate,
       toDate,
       companyName: selectedCompany,
+      companyGuid,
       uploadVoucherDataCallback,
       voucherInterval: Number(preferences?.settings?.batchSize),
     });
@@ -240,25 +242,25 @@ interface TallyAPIVoucherProductsCustomersProps {
     isVoucherCustomerMaster: boolean;
   };
   selectedCompany?: string;
+  selectedCompanyGuid?: string;
 }
 
 export const TallyVouchersProductsCustomersAPI = async ({
   workspaceId,
   config,
   selectedCompany,
+  selectedCompanyGuid,
 }: TallyAPIVoucherProductsCustomersProps) => {
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
 
+  const companyGuid = selectedCompanyGuid;
+
   const VOUCHERS_CUSTOMERS_ALTERID =
-    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[
-      preferences?.settings?.currentSyncCompany
-    ];
+    preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[companyGuid];
   const VOUCHERS_PRODUCTS_ALTERID =
-    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[
-      preferences?.settings?.currentSyncCompany
-    ];
+    preferences?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[companyGuid];
 
   const { fromDate: voucherCustomerStartDate, toDate: voucherCustomerToDate } =
     await getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');
@@ -284,6 +286,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
         fromDate: voucherCustomerStartDate,
         toDate: voucherCustomerToDate,
         companyName: selectedCompany,
+        companyGuid,
       });
 
       voucherCustomerGroupsResponse =
@@ -311,6 +314,7 @@ export const TallyVouchersProductsCustomersAPI = async ({
         fromDate: voucherProductStartDate,
         toDate: voucherProductToDate,
         companyName: selectedCompany,
+        companyGuid,
       });
 
       voucherProductsResponse = voucherProductData.voucherProductsResponse;

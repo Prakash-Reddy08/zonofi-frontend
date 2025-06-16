@@ -13,6 +13,7 @@ interface TallyVoucherCustomersAPIProps {
   fromDate: string;
   toDate: string;
   companyName?: string;
+  companyGuid?: string;
 }
 
 export const TallyVoucherCustomersAPI = async ({
@@ -22,6 +23,7 @@ export const TallyVoucherCustomersAPI = async ({
   fromDate,
   toDate,
   companyName,
+  companyGuid,
 }: TallyVoucherCustomersAPIProps) => {
   let VoucherCustomersResponse = null;
   let voucherCustomerGroupsResponse = null;
@@ -39,6 +41,8 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: tallyCustomersGroupRequestPayload(
         companyName || pref?.settings?.currentSyncCompany
       ),
+      workspaceId,
+      companyGuid,
     });
 
     console.log(
@@ -65,6 +69,7 @@ export const TallyVoucherCustomersAPI = async ({
         companyName || pref?.settings?.currentSyncCompany
       ),
       workspaceId,
+      companyGuid,
     });
 
     if (response) {

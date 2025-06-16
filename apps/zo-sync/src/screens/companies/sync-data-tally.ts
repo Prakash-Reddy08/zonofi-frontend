@@ -100,6 +100,7 @@ export const useSyncData = () => {
         settings: {
           ...pref?.settings,
           currentSyncCompany: selectedCompany?.name,
+          currentSyncCompanyGuid: selectedCompany?.guid,
         },
       });
       // @ts-ignore
@@ -152,6 +153,8 @@ export const useSyncData = () => {
           workspaceId: pref?.userData?.workspaceId,
           config,
           selectedCompany: selectedCompany?.name,
+          selectedCompanyGuid:
+            selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
         });
 
       if (
@@ -188,16 +191,19 @@ export const useSyncData = () => {
             window.electron.setAlterId1({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
             // @ts-ignore
             window.electron.setAlterId2({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
             // @ts-ignore
             window.electron.setAlterId3({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
           });
       }
@@ -227,16 +233,19 @@ export const useSyncData = () => {
             window.electron.setAlterId1({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
             // @ts-ignore
             window.electron.setAlterId2({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
             // @ts-ignore
             window.electron.setAlterId3({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
           });
       };
@@ -246,6 +255,8 @@ export const useSyncData = () => {
           workspaceId: pref?.userData?.workspaceId,
           config,
           selectedCompany: selectedCompany?.name,
+          selectedCompanyGuid:
+            selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
         });
       if (
         (!isNull(combinedXmlDataVouchersProductsCustomers) &&
@@ -285,11 +296,13 @@ export const useSyncData = () => {
             window.electron.setAlterId4({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
             // @ts-ignore
             window.electron.setAlterId5({
               workspaceId: pref?.userData?.workspaceId,
               previousSyncCompany: pref?.settings?.previousSyncCompany,
+              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
             });
             // @ts-ignore
             window.electron.setDate();
@@ -302,6 +315,8 @@ export const useSyncData = () => {
         workspaceId: pref?.userData?.workspaceId,
         config,
         selectedCompany: selectedCompany?.name,
+        selectedCompanyGuid:
+          selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
         uploadVoucherDataCallback,
       });
 
@@ -312,9 +327,9 @@ export const useSyncData = () => {
         ...latestPref,
         settings: {
           ...latestPref?.settings,
-          // companyGuidPrev: activeCompanyGUID,
-          // companyNamePrev: activeCompanyName,
           previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
+          previousSyncCompanyGuid:
+            latestPref?.settings?.currentSyncCompanyGuid || '',
         },
       });
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {

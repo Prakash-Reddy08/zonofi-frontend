@@ -174,23 +174,23 @@ export const useSettings = () => {
           isTallyConnected: pref?.settings?.isTallyConnected,
           customerAlterId:
             pref?.CUSTOMER_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompany
+              pref?.settings?.previousSyncCompanyGuid
             ],
           productAlterId:
             pref?.PRODUCT_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompany
+              pref?.settings?.previousSyncCompanyGuid
             ],
           voucherProductAlterID:
             pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompany
+              pref?.settings?.previousSyncCompanyGuid
             ],
           voucherAlterId:
             pref?.VOUCHERS_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompany
+              pref?.settings?.previousSyncCompanyGuid
             ],
           voucherCustomerAlterId:
             pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[
-              pref?.settings?.previousSyncCompany
+              pref?.settings?.previousSyncCompanyGuid
             ],
         })
       );

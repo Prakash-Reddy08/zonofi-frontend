@@ -37,6 +37,10 @@ export const Companies: React.FC = () => {
   const [totalBatches, setTotalBatches] = useState(0);
   const [currentSyncCompany, setCurrentSyncCompany] = useState<string>('');
   const [previousSyncCompany, setPreviousSyncCompany] = useState<string>('');
+  const [currentSyncCompanyGuid, setCurrentSyncCompanyGuid] =
+    useState<string>('');
+  const [previousSyncCompanyGuid, setPreviousSyncCompanyGuid] =
+    useState<string>('');
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -49,6 +53,12 @@ export const Companies: React.FC = () => {
           setCurrentSyncCompany(preferences.settings.currentSyncCompany || '');
           setPreviousSyncCompany(
             preferences.settings.previousSyncCompany || ''
+          );
+          setCurrentSyncCompanyGuid(
+            preferences.settings.currentSyncCompanyGuid || ''
+          );
+          setPreviousSyncCompanyGuid(
+            preferences.settings.previousSyncCompanyGuid || ''
           );
         }
       } catch (error) {

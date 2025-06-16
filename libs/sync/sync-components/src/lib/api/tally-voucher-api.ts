@@ -7,6 +7,7 @@ import {
   getTallyVouchersWithinAlterIds,
 } from '../helpers/tally-voucher-payload';
 import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -16,6 +17,7 @@ interface TallyVoucherAPIProps {
   uploadVoucherDataCallback: (data: any) => Promise<any>;
   voucherInterval: number;
   companyName?: string;
+  companyGuid?: string;
 }
 
 export const TallyVoucherAPI = async ({
@@ -27,6 +29,7 @@ export const TallyVoucherAPI = async ({
   uploadVoucherDataCallback,
   voucherInterval,
   companyName,
+  companyGuid,
 }: TallyVoucherAPIProps) => {
   let voucherGroupsResponse = null;
   let vouchersResponse = null;
@@ -57,6 +60,8 @@ export const TallyVoucherAPI = async ({
       xmlReqData: tallyInvoicesGroupRequestPayload(
         companyName || preferences?.settings?.currentSyncCompany
       ),
+      workspaceId,
+      companyGuid: companyGuid,
     });
 
     //@ts-ignore
@@ -66,6 +71,8 @@ export const TallyVoucherAPI = async ({
         VOUCHERS_ALTERID,
         companyName || preferences?.settings?.currentSyncCompany
       ),
+      workspaceId,
+      companyGuid: companyGuid,
     });
     console.log(
       'voucherGroupsResponseafter',
@@ -136,6 +143,7 @@ export const TallyVoucherAPI = async ({
             workspaceId,
             companyName:
               companyName || preferences?.settings?.currentSyncCompany,
+            companyGuid: companyGuid,
           });
           if (vouchersResponse) {
             vouchersResponse = await replaceXmlSpecialCharacters(
@@ -247,6 +255,8 @@ export const TallyVoucherAPI = async ({
         toDate,
         companyName || preferences?.settings?.currentSyncCompany
       ),
+      workspaceId,
+      companyGuid: companyGuid,
     });
     console.log('vouchersAlterIdsResponse: ', vouchersAlterIdsResponse);
 
@@ -307,6 +317,7 @@ export const TallyVoucherAPI = async ({
               workspaceId,
               companyName:
                 companyName || preferences?.settings?.currentSyncCompany,
+              companyGuid: companyGuid,
             });
             console.log('vouchersResponse: ', vouchersResponse);
 
