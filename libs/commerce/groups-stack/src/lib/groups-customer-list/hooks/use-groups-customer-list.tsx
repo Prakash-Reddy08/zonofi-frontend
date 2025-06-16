@@ -14,6 +14,7 @@ import {
 import _ from 'lodash';
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import { customersConfig } from '../../configs/customers';
+import _ from 'lodash';
 
 interface CreateGroupDrawerProps {
   selectedMember: {
@@ -96,7 +97,9 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
         updateActionToastData({
           visibility: true,
           title: `${
-            selectedIds?.length === 0 || selectedIds?.length === 1
+            _.isUndefined(selectedIds) ||
+            selectedIds?.length === 0 ||
+            selectedIds?.length === 1
               ? 'customer'
               : `${selectedIds?.length} customers`
           } removed successfully`,
