@@ -69,7 +69,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
         contentBold: 'You only pay when you receive an order.',
         content:
           ' Ideal for businesses just starting out or with unpredictable sales volume.',
-        zoButton: 'Activate Now',
+        zoButton: 'Buy Now',
         subTitle: 'Plan Includes',
         planTextOne: 'Billed @ ₹25 / Order received',
         planTextTwo: 'Buy your WhatsApp Credits',
@@ -120,7 +120,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
         contentBold: 'Includes 6600 orders per quarter.',
         content:
           ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
-        zoButton: 'Go Pro Now',
+        zoButton: 'Buy Now',
         subTitle: 'Plan Includes',
         planTextOne: 'Billed @ ₹15 / Order received',
         planTextTwo: 'Includes ₹2000 WhatsApp Credits',
@@ -338,8 +338,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     {plan.zoButton && (
                       <ZoButton
                         label={
-                          selectedPlanBusiness === plan?.planId
-                            ? 'Choose This Plan'
+                          plan?.planId === planDetails?.planId
+                            ? 'Active Now'
                             : plan?.zoButton
                         }
                         disabled={selectedPlanBusiness !== plan?.planId}
@@ -377,12 +377,6 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                                 background:
                                   'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
                                 color: '#fff',
-                              }
-                            : index === 0
-                            ? {
-                                background: 'transparent',
-                                color: '#454545',
-                                border: '1px solid #D9D9D9',
                               }
                             : { background: '#32A7E8', color: '#fff' }),
                         }}
