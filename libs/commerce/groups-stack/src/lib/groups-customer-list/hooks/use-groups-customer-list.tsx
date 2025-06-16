@@ -96,7 +96,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
         updateActionToastData({
           visibility: true,
           title: `${
-            selectedIds?.length === 1
+            selectedIds?.length === 0 || selectedIds?.length === 1
               ? 'customer'
               : `${selectedIds?.length} customers`
           } removed successfully`,
