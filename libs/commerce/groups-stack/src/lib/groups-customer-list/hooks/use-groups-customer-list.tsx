@@ -96,10 +96,10 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
         updateActionToastData({
           visibility: true,
           title: `${
-            deleteGroupMembersRes?.data?.customerGroupType === 'ROUTE'
-              ? 'Route'
-              : 'Segment'
-          } created successfully`,
+            selectedIds?.length === 1
+              ? 'customer'
+              : `${selectedIds?.length} customers`
+          } removed successfully`,
           description: '',
           type: MultiToastType.SUCCESS,
         })
@@ -108,11 +108,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          title: `Failed to delete ${
-            deleteGroupMembersRes?.data?.customerGroupType === 'ROUTE'
-              ? 'Route'
-              : 'Segment'
-          }`,
+          title: `Failed to remove customer`,
           description: '',
           type: MultiToastType.ERROR,
         })
