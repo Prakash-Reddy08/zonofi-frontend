@@ -13,6 +13,8 @@ interface CommonModalProps {
   rightText?: string;
   showDivider?: boolean;
   onRightAction?: () => void;
+  bottomButton?: string;
+  onBottomAction?: () => void;
 }
 
 export const CommonModal: React.FC<CommonModalProps> = ({
@@ -20,12 +22,14 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   leftText = '',
   onLeftAction,
   children,
-  topPosition = 68,
+  topPosition = 55,
   backgroundColor = '#ffffff',
   rightText,
   showDivider = true,
   onRightAction,
   dividerColor = '#dfe0e0',
+  bottomButton = '',
+  onBottomAction,
 }) => {
   return (
     <>
@@ -71,10 +75,10 @@ export const CommonModal: React.FC<CommonModalProps> = ({
         <View className="modal-container-bottom-view">
           <TouchableOpacity
             className="modal-container-button-view"
-            onPress={() => {}}
+            onPress={onBottomAction}
           >
             <Text className="modal-container-button-view-text font-semibold">
-              {'Apply'}
+              {bottomButton}
             </Text>
           </TouchableOpacity>
         </View>
