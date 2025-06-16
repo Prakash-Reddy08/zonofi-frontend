@@ -194,7 +194,6 @@ const Customers: React.FC = () => {
     getConfigByTableKey('cfaSelectCustomer')
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
@@ -723,14 +722,9 @@ const Customers: React.FC = () => {
   }, [listData, selectedId]);
 
   const customersColumnConfig = useMemo(() => {
-    if (isZonoDigital) {
-      const { customerName, ...rest } = columnConfig;
-      return rest;
-    } else {
-      const { customerSelection, ...rest } = columnConfig;
-      return rest;
-    }
-  }, [columnConfig, isZonoDigital]);
+    const { customerName, ...rest } = columnConfig;
+    return rest;
+  }, [columnConfig]);
 
   let selectedConfig = customersColumnConfig;
   if (
@@ -1291,7 +1285,6 @@ const Customers: React.FC = () => {
             }}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
-              isZonoDigital &&
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
@@ -1317,7 +1310,7 @@ const Customers: React.FC = () => {
                       }}
                     />,
                   ]
-                : isZonoDigital && loggedInUser !== 'distributor'
+                : loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
@@ -1481,7 +1474,7 @@ const Customers: React.FC = () => {
               setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
-              onClickEdit={isZonoDigital ? onClickEdit : undefined}
+              onClickEdit={onClickEdit}
               assignActionHandler={onPressAssignAction}
               refreshCustomerScreen={() => {
                 buildData();
