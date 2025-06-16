@@ -126,7 +126,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 Top up credits
               </span>
               <span className="desc primary-font-regular">
-                Top up with the desired amount
+                Top up with the desired amount • min topUp amount ₹5000
               </span>
             </span>
             <span className="right">
