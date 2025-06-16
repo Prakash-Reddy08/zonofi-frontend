@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import svgr from 'vite-plugin-svgr';
+import path from 'path';
 
 export default defineConfig({
   cacheDir: '../../node_modules/.vite/gandalf',
@@ -41,7 +42,36 @@ export default defineConfig({
       { find: 'react-native-localization', replacement: 'react-localization' },
       { find: 'react-native-maps', replacement: 'react-native-web-maps' },
       { find: 'victory-native', replacement: 'victory' },
+      {
+        find: 'react-native-blob-util',
+        replacement: path.resolve(
+          __dirname,
+          'src/react-native-blob-util-mock.js'
+        ),
+      },
+      { find: /^react-native\//, replacement: 'react-native-web' },
+      {
+        find: 'react-native-codegen',
+        replacement: path.resolve(
+          __dirname,
+          'src/react-native-blob-util-mock.js'
+        ),
+      },
     ],
+  },
+
+  build: {
+    rollupOptions: {
+      external: (id) => {
+        // Exclude all react-native related packages
+        return (
+          id.includes('react-native') &&
+          !id.includes('react-native-web') &&
+          !id.includes('react-native-web-linear-gradient') &&
+          !id.includes('react-localization')
+        );
+      },
+    },
   },
 
   optimizeDeps: {
@@ -52,7 +82,13 @@ export default defineConfig({
       'use-sync-external-store/with-selector',
       'hoist-non-react-statics',
     ],
-    exclude: ['react-native'],
+    exclude: [
+      'react-native',
+      'react-native-blob-util',
+      'react-native-codegen',
+      '@react-native',
+      'react-native/',
+    ],
   },
 
   define: {
@@ -63,5 +99,6 @@ export default defineConfig({
       )
     ),
     __DEV__: process.env.NODE_ENV !== 'production',
+    global: 'globalThis',
   },
 });

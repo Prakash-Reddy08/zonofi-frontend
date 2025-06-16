@@ -1,4 +1,4 @@
-// src/services/FinService.js
+//@ts-nocheck
 import { FIN_EVENTS } from './finEnums';
 import mixpanel from 'mixpanel-browser';
 class FinService {

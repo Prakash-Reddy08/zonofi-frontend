@@ -34,11 +34,7 @@ import {
 
 import { SellerDetails } from '@zonofi/zo-types';
 
-import {
-  ALL_ROUTES,
-  SUPER_ADMIN_ROUTES,
-  SUPPORT_USER_ROUTES,
-} from '@zonofi/shared/routes/routes';
+import { ALL_ROUTES } from '@zonofi/shared/routes/routes';
 // import { finService } from '@zonofi/shared/finService'
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
