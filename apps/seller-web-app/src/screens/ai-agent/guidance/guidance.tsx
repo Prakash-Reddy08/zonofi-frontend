@@ -112,7 +112,7 @@ export const Guidance: React.FC = () => {
                 <img src={SHARED_SVGS.ArrowDownWhite} alt="" />
               </div>
             }
-            position={'bottom center'}
+            position={['bottom center', 'top center']}
             arrow={false}
             onOpen={() => popupRef.current.open()}
             onClose={() => popupRef.current.close()}
