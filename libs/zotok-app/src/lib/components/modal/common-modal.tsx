@@ -29,7 +29,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
 }) => {
   return (
     <>
-      <View className="modal-overlay" />
+      <View className="modal-overlay" onPress={onLeftAction} />
       <View
         className="modal-container"
         style={{
