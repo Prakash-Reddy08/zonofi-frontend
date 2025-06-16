@@ -57,7 +57,7 @@ export const SegmentsScreen: React.FC = () => {
     isSearchEntered,
     openCalender,
     setOpenCalender,
-    dateSelectionRange,
+    dateRange,
     goToCreateSegment,
     navigate,
     onDeleteSegment,
@@ -143,7 +143,7 @@ export const SegmentsScreen: React.FC = () => {
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditPencilBlack,
+              icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
               onClick: () => {
                 navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
@@ -151,7 +151,7 @@ export const SegmentsScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIconRed,
+              icon: SHARED_SVGS.DeleteIcon,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({
@@ -238,15 +238,17 @@ export const SegmentsScreen: React.FC = () => {
             listInputItemOptions: [],
           }}
           calendar={{
-            dateSelectionRange: dateSelectionRange,
+            dateSelectionRange: {
+              startDate: dateRange?.startDate,
+              endDate: dateRange?.endDate,
+            },
             setDateSelectionRange: (val) => {
-              dispatch(
-                updateEpochTimeWithScreen({
-                  startDate: val?.startDate,
-                  endDate: val?.endDate,
-                  screen: EpochScreenType.SEGMENT_LIST,
-                })
-              );
+              updatePreferences({
+                dateRange: {
+                  startDate: val.startDate.toString(),
+                  endDate: val.endDate.toString(),
+                },
+              });
             },
             open: openCalender,
             setOpen: setOpenCalender,

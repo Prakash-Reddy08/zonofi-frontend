@@ -312,6 +312,8 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     if (selectedTab === 1) {
+      goToGroups();
+    } else if (selectedTab === 2) {
       goToSegments();
     }
   }, [selectedTab]);
@@ -399,7 +401,11 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    if (searchText.length === 0 && !getUserViewPreferenceResponse?.isFetching) {
+    if (
+      searchText.length === 0 &&
+      !getUserViewPreferenceResponse?.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       setIsSearchShow(false);
       buildData();
     }
@@ -802,9 +808,26 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSegments();
   };
 
+  const goToGroups = () => {
+    navigateFunctions.navigateToGroups();
+  };
+
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
 
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
@@ -1082,7 +1105,10 @@ const Customers: React.FC = () => {
   }, [downloadCustomerListAPIResponse]);
 
   React.useEffect(() => {
-    if (!getUserViewPreferenceResponse?.isFetching) {
+    if (
+      !getUserViewPreferenceResponse.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       buildData();
     }
   }, [getUserViewPreferenceResponse, pageNo, pageSize]);
@@ -1372,6 +1398,7 @@ const Customers: React.FC = () => {
         {response?.isUninitialized ||
         response?.isFetching ||
         response?.isLoading ||
+        getUserViewPreferenceResponse?.isUninitialized ||
         getUserViewPreferenceResponse?.isFetching ? (
           <View
             // @ts-ignore

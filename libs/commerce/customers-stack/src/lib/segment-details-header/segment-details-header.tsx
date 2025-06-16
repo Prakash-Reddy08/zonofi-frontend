@@ -33,44 +33,42 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
           width: '75%',
         }}
       >
-        <>
-          <div className="dynamic-segment-details-header-back-icon">
-            <img
-              alt="back-btn"
-              src={SHARED_SVGS.LeftArrowIcon}
-              height={'20px'}
-              width={'20px'}
-              onClick={() => {
-                goToSegmentList();
-              }}
-              style={{
-                cursor: 'pointer',
-              }}
+        <div className="dynamic-segment-details-header-back-icon">
+          <img
+            alt="back-btn"
+            src={SHARED_SVGS.LeftArrowIcon}
+            height={'20px'}
+            width={'20px'}
+            onClick={() => {
+              goToSegmentList();
+            }}
+            style={{
+              cursor: 'pointer',
+            }}
+          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <GetString
+              text={
+                fromSegmentEdit
+                  ? segmentDetailsState?.name
+                  : 'Create Dynamic Segment'
+              }
+              fontSize="16px"
+              fontStyle="semibold"
             />
-            <div
-              style={{
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexColumn,
-              }}
-            >
+            {fromSegmentEdit && (
               <GetString
-                text={
-                  fromSegmentEdit
-                    ? segmentDetailsState?.name
-                    : 'Create Dynamic Segment'
-                }
-                fontSize="16px"
-                fontStyle="semibold"
+                text={segmentDetailsState?.description ?? '-'}
+                fontSize="12px"
               />
-              {fromSegmentEdit && (
-                <GetString
-                  text={segmentDetailsState?.description ?? '-'}
-                  fontSize="12px"
-                />
-              )}
-            </div>
+            )}
           </div>
-        </>
+        </div>
       </div>
 
       {fromSegmentEdit && !isEdit ? (
@@ -81,9 +79,8 @@ export const SegmentDetailsHeader: React.FC<SegmentDetailsHeader> = ({
               setIsEdit(true);
             },
             icon: (
-              <img
-                src={SHARED_SVGS.EditPencilIconWhite}
-                alt=""
+              <SHARED_SVGS.EditIcon
+                color="white"
                 style={{
                   height: 20,
                   width: 20,

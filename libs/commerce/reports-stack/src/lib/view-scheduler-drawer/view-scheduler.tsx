@@ -227,7 +227,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
 
   const actions = [
     {
-      icon: SHARED_SVGS.EditIconComponent,
+      icon: SHARED_SVGS.EditIcon,
       text: 'Edit',
       iconColor: '#808285',
       textColor: theme.text.primary,
@@ -282,7 +282,7 @@ export const ViewScheduler: React.FC<ViewSchedulerProps> = ({
           },
     ],
     {
-      icon: SHARED_SVGS.DeleteIconComponent,
+      icon: SHARED_SVGS.DeleteIcon,
       text: 'Delete',
       iconColor: '#DD360C',
       textColor: '#DD360C',

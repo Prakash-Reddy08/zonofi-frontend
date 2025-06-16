@@ -36,6 +36,9 @@
       "@zonofi/commerce-customers-stack": [
         "libs/commerce/customers-stack/src/index.ts"
       ],
+      "@zonofi/commerce-groups-stack": [
+        "libs/commerce/groups-stack/src/index.ts"
+      ],
       "@zonofi/commerce-design-system": [
         "libs/commerce/design-system/src/index.ts"
       ],
@@ -133,6 +136,8 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
+      "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
+      "groups-stack": ["commerce/src/index.ts"],
       "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"]
     }
   },

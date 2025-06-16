@@ -707,11 +707,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   ...(index === 0 ? globalStyles.mT16 : {}),
                                 }}
                               >
-                                <CustomSvg
-                                  svg={SHARED_SVGS.DeleteIconComponent}
-                                  colors={{
-                                    fill: '#DD360C',
-                                  }}
+                                <SHARED_SVGS.DeleteIcon
+                                  color={'#DD360C'}
                                   onClick={() => {
                                     const maxOrderQuantity =
                                       createSchemeData?.slabs?.maxOrderQuantity?.filter(
