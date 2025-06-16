@@ -1477,6 +1477,7 @@ export interface DynamicSegments {
   segmentId: string;
   segmentName: string;
   totalCustomers: number;
+  rule: string;
   segmentDescription: string;
 }
 
