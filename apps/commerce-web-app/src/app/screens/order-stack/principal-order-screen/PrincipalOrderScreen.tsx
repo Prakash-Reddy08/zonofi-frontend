@@ -727,6 +727,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                     startDate: val.startDate.toString(),
                     endDate: val.endDate.toString(),
                   },
+                  pageNo: 1,
                 });
               },
               open: openCalender,
