@@ -75,7 +75,13 @@ export const Pagination: React.FC<PaginationProps> = ({
           gap: 8,
         }}
       >
-        <div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
+        >
           <Tooltip title="Previous Page">
             <button
               onClick={() => setPageNo && setPageNo(pageNo - 1)}
