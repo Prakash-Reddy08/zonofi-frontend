@@ -75,7 +75,7 @@ export interface CreateGroupsRequest {
   };
 }
 
-export interface UpdateGroupsResponse {}
+export interface UpdateGroupsResponse extends CustomerGroupItem {}
 
 export interface UpdateGroupsRequest {
   groupId: string;
