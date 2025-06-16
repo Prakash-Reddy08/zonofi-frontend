@@ -10,18 +10,18 @@ import {
 import {
   authenticate,
   dispatch,
-  // getAgentDataFromFirebase,
+  getAgentDataFromFirebase,
   useAppSelector,
   getWorkspace,
   useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
-// import { getAgentFlowProgress } from '@zonofi/seller-tour-stack';
+import { getAgentFlowProgress } from '@zonofi/seller-tour-stack';
 
 export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const [selectedStep, setSelectedStep] = useState<number>(1);
-  // const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
+  const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
   const stepsObjects: StepObject[] = useMemo(() => {
@@ -36,9 +36,8 @@ export const useAgentSetupScreen = () => {
         btnText: 'Train the Agent',
         isSelected: selectedStep === 1,
         isCompleted: !!(
-          false
-          // agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
-          // 'completed'
+          agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
+          'completed'
         ),
         image: PNGS.BuildKnowledge,
         onBtnClick: () => {
@@ -56,9 +55,8 @@ export const useAgentSetupScreen = () => {
         btnText: 'Test the Agent',
         isSelected: selectedStep === 2,
         isCompleted: !!(
-          false
-          // agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
-          // 'completed'
+          agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
+          'completed'
         ),
         image: PNGS.TestAndDeploy,
         onBtnClick: () => {
@@ -76,9 +74,8 @@ export const useAgentSetupScreen = () => {
         btnText: 'Setup Access',
         isSelected: selectedStep === 3,
         isCompleted: !!(
-          false
-          // agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
-          // 'completed'
+          agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
+          'completed'
         ),
         image: PNGS.Whatsapp,
         onBtnClick: () => {
@@ -96,19 +93,15 @@ export const useAgentSetupScreen = () => {
         btnText: 'Announce',
         isSelected: selectedStep === 4,
         isCompleted: !!(
-          false
-          // agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
-          // 'completed'
+          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+          'completed'
         ),
         image: PNGS.Announce,
         onBtnClick: () => {},
         onStepClick: () => onStepClick(4),
       },
     ];
-  }, [
-    selectedStep,
-    //  agentDataFromFirebase
-  ]);
+  }, [selectedStep, agentDataFromFirebase]);
 
   const onStepClick = (step: number) => {
     setSelectedStep(step);
@@ -125,7 +118,7 @@ export const useAgentSetupScreen = () => {
   }, [fetchWorkspacesRes]);
 
   useEffect(() => {
-    // getAgentFlowProgress();
+    getAgentFlowProgress();
   }, []);
 
   return {
