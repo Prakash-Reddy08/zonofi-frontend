@@ -21,28 +21,34 @@ export const ActiveCustomersScreen: React.FC = () => {
       />
 
       {showCalender && (
-        <View className="active-customers-calender-container">
-          <View
-            flexDirection="row"
-            className="active-customers-calender-header-view"
-          >
-            <TouchableOpacity onPress={() => setShowCalender(false)}>
-              <Text className="active-customers-calender-header-view-text font-semibold">
-                {'Close'}
-              </Text>
-            </TouchableOpacity>
+        <>
+          <View className="active-customers-overlay" />
+          <View className="active-customers-calender-container">
+            <View className="active-customers-calender-container-bar" />
+            <View
+              flexDirection="row"
+              className="active-customers-calender-header-view"
+            >
+              <TouchableOpacity onPress={() => setShowCalender(false)}>
+                <Text className="active-customers-calender-header-view-text font-semibold">
+                  {'Close'}
+                </Text>
+              </TouchableOpacity>
 
-            <Text className="active-customers-calender-header-view-title font-semibold">
-              {'Date Selection'}
-            </Text>
-
-            <TouchableOpacity>
-              <Text className="active-customers-calender-header-view-text font-semibold">
-                {'Reset'}
+              <Text className="active-customers-calender-header-view-title font-semibold">
+                {'Date Selection'}
               </Text>
-            </TouchableOpacity>
+
+              <TouchableOpacity>
+                <Text className="active-customers-calender-header-view-text font-semibold">
+                  {'Reset'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View className="active-customers-calender-container-divider" />
           </View>
-        </View>
+        </>
       )}
     </View>
   );
