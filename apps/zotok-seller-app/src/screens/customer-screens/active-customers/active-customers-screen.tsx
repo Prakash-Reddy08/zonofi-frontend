@@ -1,6 +1,6 @@
 import './active-customers-screen.scss';
 import React, { useState } from 'react';
-import { View, SVGS, Header, Text, TouchableOpacity } from '@zonofi/zotok-app';
+import { View, SVGS, Header, CommonModal } from '@zonofi/zotok-app';
 import moment from 'moment';
 
 export const ActiveCustomersScreen: React.FC = () => {
@@ -21,34 +21,15 @@ export const ActiveCustomersScreen: React.FC = () => {
       />
 
       {showCalender && (
-        <>
-          <View className="active-customers-overlay" />
-          <View className="active-customers-calender-container">
-            <View className="active-customers-calender-container-bar" />
-            <View
-              flexDirection="row"
-              className="active-customers-calender-header-view"
-            >
-              <TouchableOpacity onPress={() => setShowCalender(false)}>
-                <Text className="active-customers-calender-header-view-text font-semibold">
-                  {'Close'}
-                </Text>
-              </TouchableOpacity>
-
-              <Text className="active-customers-calender-header-view-title font-semibold">
-                {'Date Selection'}
-              </Text>
-
-              <TouchableOpacity>
-                <Text className="active-customers-calender-header-view-text font-semibold">
-                  {'Reset'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View className="active-customers-calender-container-divider" />
-          </View>
-        </>
+        <CommonModal
+          title={'Date Selection'}
+          leftText={'Close'}
+          onLeftAction={() => setShowCalender(false)}
+          rightText={'Reset'}
+          onRightAction={() => {}}
+          children={<></>}
+          showDivider
+        />
       )}
     </View>
   );

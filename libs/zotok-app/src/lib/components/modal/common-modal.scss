@@ -1,0 +1,48 @@
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #212121;
+  opacity: 0.5;
+  z-index: 10;
+}
+
+.modal-container {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 20px;
+  z-index: 10;
+
+  &-bar {
+    width: 102px;
+    height: 5px;
+    border-radius: 24px;
+    background-color: #bfc0c2;
+    align-self: center;
+    margin-top: 10px;
+  }
+
+  &-divider {
+    height: 1px;
+  }
+}
+
+.modal-header-view {
+  justify-content: space-between;
+  margin: 16px 0;
+  padding: 0 20px;
+
+  &-text {
+    color: #0067ff;
+    font-size: 16px;
+  }
+
+  &-title {
+    color: var(--deep-navy);
+    font-size: 18px;
+  }
+}

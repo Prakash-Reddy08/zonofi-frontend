@@ -6,6 +6,7 @@ interface TouchableOpacityProps {
   className?: string;
   disabled?: boolean;
   onPress?: (event: MouseEvent<HTMLDivElement>) => void;
+  style?: CSSProperties;
 }
 
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
@@ -13,6 +14,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   className = '',
   disabled = false,
   onPress,
+  style = {},
 }) => {
   const rippleRef = useRef<HTMLDivElement>(null);
 
@@ -55,6 +57,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
     position: 'relative',
     overflow: 'hidden',
     userSelect: 'none',
+    ...style,
   };
 
   return (
