@@ -62,8 +62,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
             style={{ backgroundColor: dividerColor }}
           />
         )}
-
-        {children}
+        <View className="modal-container-component">{children}</View>
       </View>
     </>
   );

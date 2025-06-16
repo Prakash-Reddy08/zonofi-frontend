@@ -54,3 +54,14 @@
     font-size: 18px;
   }
 }
+
+.date-range-container {
+  width: 80vw;
+  justify-content: space-between;
+  margin-top: 8px;
+
+  &-text {
+    font-size: 14px;
+    color: #000000;
+  }
+}

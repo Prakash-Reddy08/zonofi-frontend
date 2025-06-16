@@ -5,6 +5,7 @@ interface ViewProps {
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
+  onPress?: () => void;
 }
 
 export const View: React.FC<ViewProps> = ({
@@ -12,11 +13,13 @@ export const View: React.FC<ViewProps> = ({
   children,
   className = '',
   style = {},
+  onPress,
 }) => {
   return (
     <div
       style={{ display: 'flex', flexDirection, ...style }}
       className={className}
+      onClick={onPress}
     >
       {children}
     </div>
