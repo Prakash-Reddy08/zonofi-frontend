@@ -148,10 +148,12 @@ export const ReportList: React.FC<ReportListProps> = ({
       checkInTime: item?.isFooter
         ? ''
         : moment(item?.checkInDate).format('hh:mm A') ?? '-',
-      orderStatus: (
+      orderStatus: item?.isFooter ? null : (
         <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
       ),
-      customerName: (
+      customerName: item?.isFooter ? (
+        item?.customerName
+      ) : (
         <div
           className="customer-cell"
           style={{
@@ -517,7 +519,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalOrders ?? item?.noOfOrders ?? '-'
+          item?.totalOrders ?? item?.noOfOrders ?? item?.totalorders ?? '-'
         ),
       noOfInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
