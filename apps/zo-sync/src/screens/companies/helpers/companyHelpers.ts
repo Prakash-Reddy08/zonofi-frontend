@@ -24,7 +24,9 @@ export const updateCompaniesInPreferences = async (
 
   // Add companies from preferences that are not in current list
   const disconnectedCompanies = currentCompanyNames
-    .filter((name) => !newCompanyNames.includes(name))
+    .filter(
+      (name) => typeof name === 'string' && !newCompanyNames.includes(name)
+    )
     .map((name) => ({
       id: `disconnected-${name}`,
       name: name,

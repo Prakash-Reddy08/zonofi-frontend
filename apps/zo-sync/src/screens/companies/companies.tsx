@@ -60,6 +60,7 @@ export const Companies: React.FC = () => {
 
     return () => clearInterval(interval);
   }, []);
+  console.log('companies list', companiesList);
 
   return (
     <div className="companies">
@@ -197,10 +198,19 @@ export const Companies: React.FC = () => {
                   >
                     <div className="item_left_sec">
                       <div className="name">
-                        <span>{company.name?.charAt(0).toUpperCase()}</span>
+                        <span>
+                          {typeof company.name === 'string' &&
+                          company?.name?.length > 0
+                            ? company?.name?.charAt(0)?.toUpperCase()
+                            : ''}
+                        </span>
                       </div>
                       <div className="title">
-                        <h2>{company.name}</h2>
+                        <h2>
+                          {typeof company?.name === 'string'
+                            ? company?.name
+                            : ''}
+                        </h2>
                         {company.name === previousSyncCompany && (
                           <div className="sync-warning">
                             <h3 className="infoCompany">Last Synced.</h3>
