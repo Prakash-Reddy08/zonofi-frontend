@@ -22,6 +22,7 @@ const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
 /** Initializes the agent flow for a user in firebase */
 export const initializeAgentFlow = async (userId: string) => {
   try {
+
     const agentFlowItemsRef = collection(
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',
