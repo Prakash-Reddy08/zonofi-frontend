@@ -7,6 +7,7 @@ export enum BusinessMetricsEnum {
   NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
   TOTAL_OUTSTANDING = 'totalOutstanding',
   TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+  TOTAL_INVOICE_AMOUNT = 'totalInvoiceAmount',
 }
 
 export enum SegmentAnalysisEnum {
