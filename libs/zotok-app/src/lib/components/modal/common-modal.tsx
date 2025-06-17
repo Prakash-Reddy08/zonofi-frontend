@@ -9,7 +9,6 @@ interface CommonModalProps {
   leftText: string;
   onLeftAction: () => void;
   children: React.ReactNode;
-  topPosition?: number | string;
   backgroundColor?: string;
   dividerColor?: string;
   rightText?: string;
@@ -24,7 +23,6 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   leftText = '',
   onLeftAction,
   children,
-  topPosition = 55,
   backgroundColor = '#ffffff',
   rightText,
   showDivider = true,
@@ -36,13 +34,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   return (
     <>
       <View className="modal-overlay" onPress={onLeftAction} />
-      <View
-        className="modal-container"
-        style={{
-          backgroundColor,
-          top: topPosition,
-        }}
-      >
+      <View className="modal-container" style={{ backgroundColor }}>
         <View className="modal-container-bar" />
         {/* Top Header component */}
         <View flexDirection="row" className="modal-header-view">
