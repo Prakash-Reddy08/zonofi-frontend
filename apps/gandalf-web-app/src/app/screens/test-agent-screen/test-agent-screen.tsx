@@ -15,6 +15,7 @@ import { LinearProgress } from '@mui/material';
 export const TestAgentScreen: React.FC = () => {
   const {
     calculateCompletionPercentage,
+    deployAgentClick,
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
@@ -36,7 +37,7 @@ export const TestAgentScreen: React.FC = () => {
       case 'agentReady':
         return <AgentReady onTestYourAgentClick={navigateToTestAgent} />;
       case 'deployAgent':
-        return <DeployAgent deployAgentClick={navigateToHome} />;
+        return <DeployAgent deployAgentClick={deployAgentClick} />;
       default:
         return (
           <ChatWithAgent

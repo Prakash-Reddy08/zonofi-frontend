@@ -39,8 +39,11 @@ export const useTestAgentScreen = () => {
     return 0;
   }, [stepFromPath]);
 
-  const navigateToHome = async () => {
+  const deployAgentClick = async () => {
     await updateAgentFlowProgress(2);
+  };
+
+  const navigateToHome = () => {
     navigate(AGENT_SETUP_ROUTE.path);
   };
 
@@ -54,6 +57,7 @@ export const useTestAgentScreen = () => {
 
   return {
     calculateCompletionPercentage,
+    deployAgentClick,
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
