@@ -2,6 +2,7 @@ import React from 'react';
 import './common-modal.scss';
 import { TouchableOpacity, View, Text } from '../../common';
 import { Divider } from '../divider';
+import { CommonButton } from '../button';
 
 interface CommonModalProps {
   title: string;
@@ -68,16 +69,14 @@ export const CommonModal: React.FC<CommonModalProps> = ({
         <View className="modal-container-component">{children}</View>
 
         {/* Bottom button component */}
-        <View className="modal-container-bottom-view">
-          <TouchableOpacity
-            className="modal-container-button-view"
-            onPress={onBottomAction}
-          >
-            <Text className="modal-container-button-view-text font-semibold">
-              {bottomButton}
-            </Text>
-          </TouchableOpacity>
-        </View>
+        {bottomButton && (
+          <View className="modal-container-bottom-view">
+            <CommonButton
+              text={bottomButton}
+              onPress={() => onBottomAction?.()}
+            />
+          </View>
+        )}
       </View>
     </>
   );

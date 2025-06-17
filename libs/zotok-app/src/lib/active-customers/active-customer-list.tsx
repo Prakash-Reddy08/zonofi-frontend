@@ -92,13 +92,18 @@ export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
                   onPress={() => onCustomerSelect?.(item)}
                 >
                   <View>
-                    <Text className="customer-name font-medium">
-                      {item.name}
-                    </Text>
+                    <View flexDirection="row">
+                      <Text className="customer-name font-medium">
+                        {item.name}
+                      </Text>
+                      {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: 4 }} /> */}
+                    </View>
+
                     <Text className="customer-phone font-regular">
                       {item.mobile}
                     </Text>
                   </View>
+
                   <img
                     src={SVGS.ArrowLeft}
                     width={20}

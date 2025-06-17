@@ -7,6 +7,7 @@ import {
   CommonModal,
   DateRangeSelector,
   ActiveCustomerList,
+  CommonButton,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 
@@ -87,38 +88,45 @@ export const ActiveCustomersScreen: React.FC = () => {
   };
 
   return (
-    <View className="active-customers-container">
-      <View className="active-customers-header">
-        <Header
-          title={'Active Customers'}
-          subtitle={
-            moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
-              ? moment(dateState[0].startDate).format('DD MMM YYYY')
-              : showFullRange
-              ? `${moment(dateState[0].startDate).format(
-                  'DD MMM YYYY'
-                )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
-              : moment(dateState[0].startDate).format('DD MMM YYYY')
-          }
-          onDrawerPress={() => {}}
-          rightIcons={[SVGS.CalenderIcon]}
-          onRightPress={(index) => {
-            if (index === 0) {
-              setShowCalender(true);
+    <React.Fragment>
+      <View className="active-customers-container">
+        <View className="active-customers-header">
+          <Header
+            title={'Active Customers'}
+            subtitle={
+              moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
+                ? moment(dateState[0].startDate).format('DD MMM YYYY')
+                : showFullRange
+                ? `${moment(dateState[0].startDate).format(
+                    'DD MMM YYYY'
+                  )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
+                : moment(dateState[0].startDate).format('DD MMM YYYY')
             }
-          }}
-        />
-      </View>
+            onDrawerPress={() => {}}
+            rightIcons={[SVGS.CalenderIcon]}
+            onRightPress={(index) => {
+              if (index === 0) {
+                setShowCalender(true);
+              }
+            }}
+          />
+        </View>
 
-      <View className="active-customers-content">
-        <ActiveCustomerList
-          customers={demoUsers}
-          onCustomerSelect={(customer) => console.log('Selected:', customer)}
-          onCheckboxToggle={onCustomerCheckBox}
-          selectedIds={customerIds}
-        />
-      </View>
+        <View className="active-customers-content">
+          <ActiveCustomerList
+            customers={demoUsers}
+            onCustomerSelect={(customer) => console.log('Selected:', customer)}
+            onCheckboxToggle={onCustomerCheckBox}
+            selectedIds={customerIds}
+          />
+        </View>
 
+        {customerIds.length > 0 && (
+          <View className="active-customers-button-view">
+            <CommonButton text={'Exclude Customer'} onPress={() => {}} />
+          </View>
+        )}
+      </View>
       {showCalender && (
         <CommonModal
           title={'Date Selection'}
@@ -140,6 +148,6 @@ export const ActiveCustomersScreen: React.FC = () => {
           }}
         />
       )}
-    </View>
+    </React.Fragment>
   );
 };
