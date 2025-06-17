@@ -1315,6 +1315,7 @@ export interface SegmentAnalysisRequest {
     district?: string[];
     pincode?: string[];
   };
+  transactionType?: 'order' | 'invoice';
 }
 
 export interface SegmentAnalysisResponse {

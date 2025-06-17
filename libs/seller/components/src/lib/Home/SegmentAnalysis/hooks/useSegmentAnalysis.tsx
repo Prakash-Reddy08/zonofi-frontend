@@ -8,6 +8,7 @@ import {
   SegmentDimension,
   DashboardFilterTypeEnum,
   DashboardAppliedFilter,
+  SegmentAnalysisRequest,
 } from '@zonofi/seller-rtk-store';
 import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
@@ -50,6 +51,8 @@ export const useSegmentAnalysis = ({
   const [defaultDrillDown, setDefaultDrillDown] = useState(false);
   const [districtLineDrillDown, setDistrictLineDrillDown] = useState(false);
   const [customerLineDrillDown, setCustomerLineDrillDown] = useState(false);
+  const [transactionType, setTransactionType] =
+    useState<SegmentAnalysisRequest['transactionType']>('order');
   const fetchSegmentAnalysis = (
     segmentDimention: SegmentDimension,
     type: SegmentAnalysisEnum,
@@ -80,6 +83,7 @@ export const useSegmentAnalysis = ({
       filters: {
         ...filteredData,
       },
+      transactionType,
       ...(drilldownBy ? { drilldownBy } : {}),
     };
 
@@ -145,6 +149,7 @@ export const useSegmentAnalysis = ({
       filters: {
         ...filteredData,
       },
+      transactionType,
       drilldownBy: {
         type: 'category',
         id: id || '',
@@ -176,6 +181,7 @@ export const useSegmentAnalysis = ({
       filters: {
         ...filteredData,
       },
+      transactionType,
       drilldownBy: {
         type: 'state',
         id: id || '',
@@ -207,6 +213,7 @@ export const useSegmentAnalysis = ({
       filters: {
         ...filteredData,
       },
+      transactionType,
       drilldownBy: {
         type: 'customer',
         id: id || '',
@@ -264,6 +271,7 @@ export const useSegmentAnalysis = ({
     compare,
     dateRange?.endDate?.toString(),
     dateRange?.startDate?.toString(),
+    transactionType,
   ]);
 
   const segmentAnalysisData = [
@@ -423,5 +431,7 @@ export const useSegmentAnalysis = ({
     isFilterOptionsLoading: isListLoading,
     setDefaultDrillDown,
     appliedDrilldownDataByLevel,
+    setTransactionType,
+    transactionType,
   };
 };
