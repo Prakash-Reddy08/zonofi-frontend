@@ -49,13 +49,11 @@ export function useBeatPlanCalendar({
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
     BeatPlanTypeEnum.Routes
   );
-  const [selectedData, setSelectedData] = useState<ListItemOptions>(
-    routesList[0] ?? {
-      id: '',
-      value: '',
-      label: '',
-    }
-  );
+  const [selectedData, setSelectedData] = useState<ListItemOptions>({
+    id: '',
+    value: '',
+    label: '',
+  });
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [hoveredEvents, setHoveredEvents] = useState<SimpleEvent[]>([]);
@@ -96,16 +94,35 @@ export function useBeatPlanCalendar({
       );
     } else {
       eventsByMember?.forEach((entry) =>
-        entry?.routes.forEach((r) => {
-          const date = entry.date;
-          map[date] = map[date] || [];
-          map[date].push({
-            id: r?.id,
-            date,
-            title: r?.name,
-            resource: { member: entry?.teamMember, route: r },
-          });
-        })
+        entry?.customers?.length > 0
+          ? entry?.customers?.forEach((c) => {
+              const date = entry.date;
+              map[date] = map[date] || [];
+              map[date].push({
+                id: c?.id,
+                date,
+                title: c?.name,
+                resource: {
+                  member: entry.teamMember,
+                  isCutomersIncludes: entry?.customers?.length > 0,
+                  customer: c,
+                },
+              });
+            })
+          : entry?.routes.forEach((r) => {
+              const date = entry.date;
+              map[date] = map[date] || [];
+              map[date].push({
+                id: r?.id,
+                date,
+                title: r?.name,
+                resource: {
+                  member: entry?.teamMember,
+                  route: r,
+                  isCutomersIncludes: entry?.customers?.length > 0,
+                },
+              });
+            })
       );
     }
     return map;
@@ -144,6 +161,12 @@ export function useBeatPlanCalendar({
     }
   }, [currentMonth]);
 
+  useEffect(() => {
+    if (routesList) {
+      setSelectedData(routesList?.[0]);
+    }
+  }, [routesList]);
+
   return {
     currentMonth,
     daysOfWeek,
@@ -154,6 +177,7 @@ export function useBeatPlanCalendar({
     sortBy,
     setSortBy,
     selectedData,
+    setSelectedData,
     typeOptions,
     secondaryOptions,
     onSelectSecondary,

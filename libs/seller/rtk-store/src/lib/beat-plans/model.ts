@@ -79,10 +79,23 @@ export interface GetBeatPlanByRouteRequest {
   endDate: string;
 }
 
+export interface BeatPlanCustomer {
+  id: string;
+  name: string;
+  companyName: string;
+  customerCode: string;
+  email: string;
+  gstin: string;
+  cityName: string;
+  languageCode: string;
+  status: string;
+  isActive: boolean;
+}
+
 export interface BeatPlanByTeamMember {
   date: string;
   teamMember: BeatPlanTeamMember;
-  customers: any[];
+  customers: BeatPlanCustomer[];
   routes: BeatPlanRoute[];
   customerCount: number;
   routeCount: number;

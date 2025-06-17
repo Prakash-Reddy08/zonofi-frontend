@@ -19,6 +19,8 @@ export const BeatPlanScreen: React.FC = () => {
     totalCount,
     fetchBeatPlanByRoute,
     fetchBeatPlanByTeamMember,
+    teamMemberData,
+    routesData,
   } = useBeatPlan();
 
   return (
@@ -29,6 +31,8 @@ export const BeatPlanScreen: React.FC = () => {
       routesList={routesList}
       onFetchByRoute={fetchBeatPlanByRoute}
       onFetchByMember={fetchBeatPlanByTeamMember}
+      routesData={routesData}
+      teamMemberData={teamMemberData}
     />
   );
 };

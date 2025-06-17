@@ -238,5 +238,7 @@ export const useBeatPlan = () => {
     fetchBeatPlanByTeamMember,
     startRecord,
     endRecord,
+    teamMemberData: teamMemberResponse?.data,
+    routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
   };
 };

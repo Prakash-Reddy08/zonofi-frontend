@@ -18,8 +18,10 @@ import {
   BeatPlanTypeEnum,
   GetBeatPlanByRouteResponse,
   GetBeatPlanByTeamMemberResponse,
+  TeamMember,
+  CustomerGroupListItem,
 } from '@zonofi/seller-rtk-store';
-import { Avatar } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 export interface ListItemOptions {
   id: string;
@@ -42,6 +44,8 @@ interface Props {
     startDate?: string,
     endDate?: string
   ) => void;
+  teamMemberData: TeamMember[];
+  routesData: CustomerGroupListItem[];
 }
 
 export const BeatPlanCalendarView: React.FC<Props> = ({
@@ -51,6 +55,8 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
   routesList,
   onFetchByRoute,
   onFetchByMember,
+  teamMemberData,
+  routesData,
 }) => {
   const {
     currentMonth,
@@ -62,6 +68,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
     sortBy,
     setSortBy,
     selectedData,
+    setSelectedData,
     typeOptions,
     secondaryOptions,
     onSelectSecondary,
@@ -80,9 +87,16 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
     onFetchByMember,
   });
 
-  const badgeColor =
-    sortBy === BeatPlanTypeEnum.Routes ? '#164B68' : '#734D00)';
+  const badgeBorderColor =
+    sortBy === BeatPlanTypeEnum.Routes ? '#002E73' : '#734D00';
+  const badgeBgColor =
+    sortBy === BeatPlanTypeEnum.Routes ? '#E6F0FF' : '#FFF7E6';
 
+  const selectedTeamMember = teamMemberData?.find(
+    (x) => x?.id === selectedData?.id
+  );
+  const selectedRoute = routesData?.find((y) => y.id === selectedData?.id);
+  console.log('check47', selectedData);
   return (
     <div className="beatplan-calendar">
       <div className="header">
@@ -106,7 +120,14 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
               options={typeOptions}
               value={sortBy}
               placeholder={'Select'}
-              onSelectValue={(v) => setSortBy(v as BeatPlanTypeEnum)}
+              onSelectValue={(v) => {
+                setSortBy(v as BeatPlanTypeEnum);
+                if (v === BeatPlanTypeEnum.Routes) {
+                  setSelectedData(routesList?.[0]);
+                } else {
+                  setSelectedData(teamMembersList?.[0]);
+                }
+              }}
               singleSelect
               fontSize={14}
               customMenuItemStyles={{ width: '146px' }}
@@ -129,7 +150,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
             <div style={{ width: 1, height: 36, backgroundColor: '#D9D9D9' }} />
             <ZoSelect
               options={secondaryOptions}
-              value={selectedData.value}
+              value={selectedData?.value ?? ''}
               onSelectValue={(val) => {
                 const id =
                   sortBy === BeatPlanTypeEnum.Routes
@@ -173,41 +194,6 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
           </div>
         ))}
 
-        {/* {calendarCells.map((day, idx) => {
-          const dateKey = day
-            ? currentMonth.clone().date(day).format('YYYY-MM-DD')
-            : '';
-          const events = dateKey ? groupedEvents[dateKey] || [] : [];
-
-          return (
-            <div key={idx} className="cell">
-              {day && <div className="label">{day}</div>}
-              {events.slice(0, 3).map((ev) => (
-                <div
-                  key={ev.id}
-                  className="badge"
-                  style={{ borderColor: badgeColor }}
-                  onMouseEnter={e => {
-                    if (events.length) {
-                      setAnchorEl(e.currentTarget);
-                      setHoveredEvents(events);
-                      setHoveredDate(dateKey);
-                    }
-                  }}
-                  onMouseLeave={() => setAnchorEl(null)}
-                >
-                  <GetString text={ev.title} fontSize="12px" />
-                </div>
-              ))}
-              {events.length > 3 && (
-                <div className="more" style={{ color: badgeColor }}>
-                  +{events.length - 3} more
-                </div>
-              )}
-            </div>
-          );
-        })} */}
-
         {calendarCells.map((day, idx) => {
           const dateKey = day
             ? currentMonth.clone().date(day).format('YYYY-MM-DD')
@@ -219,18 +205,17 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
             <div
               key={idx}
               className="cell"
-              onMouseEnter={
-                hasEvents
-                  ? (e) => {
-                      setAnchorEl(e.currentTarget as HTMLElement);
-                      setHoveredEvents(events);
-                      setHoveredDate(dateKey);
-                    }
-                  : undefined
-              }
-              onMouseLeave={() => {
-                if (anchorEl) setAnchorEl(null);
+              onClick={(e) => {
+                if (hasEvents) {
+                  setAnchorEl(e.currentTarget as HTMLElement);
+                  setHoveredEvents(events);
+                  setHoveredDate(dateKey);
+                }
               }}
+              style={{ ...(hasEvents ? { cursor: 'pointer' } : {}) }}
+              // onMouseLeave={() => {
+              //   if (anchorEl) setAnchorEl(null);
+              // }}
             >
               {day && <div className="label">{day}</div>}
 
@@ -238,16 +223,25 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                 <div
                   key={ev.id}
                   className="badge"
-                  style={{ borderColor: badgeColor }}
+                  style={{
+                    borderColor:
+                      sortBy === BeatPlanTypeEnum.TeamMembers &&
+                      ev.resource?.isCutomersIncludes
+                        ? '#002E73'
+                        : badgeBorderColor,
+                    backgroundColor:
+                      sortBy === BeatPlanTypeEnum.TeamMembers &&
+                      ev.resource?.isCutomersIncludes
+                        ? '#E6F0FF'
+                        : badgeBgColor,
+                  }}
                 >
                   <GetString text={ev.title} fontSize="12px" />
                 </div>
               ))}
 
               {events.length > 3 && (
-                <div className="more" style={{ color: badgeColor }}>
-                  +{events.length - 3} more
-                </div>
+                <div className="more">+{events.length - 3} more</div>
               )}
             </div>
           );
@@ -259,49 +253,295 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-        transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
         classes={{ paper: 'cell-popover' }}
         disableRestoreFocus
+        PaperProps={{
+          onMouseEnter: () => {},
+          //  onMouseLeave: () => setAnchorEl(null),
+          style: { pointerEvents: 'auto' },
+        }}
       >
         <div className="popover-content">
-          <Typography variant="caption">
-            {currentMonth.clone().format('dddd, DD MMM YYYY')}
-          </Typography>
-          <Typography variant="subtitle2" className="popover-header">
-            {sortBy === BeatPlanTypeEnum.Routes ? 'Route' : 'Team Member'}
-            {sortBy === BeatPlanTypeEnum.TeamMembers &&
-              ` (${hoveredEvents.length})`}
-          </Typography>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              ...globalStyles.mB16,
+            }}
+          >
+            <img src={SHARED_SVGS.CalendarIcon} />
+            <GetString
+              text={currentMonth.clone().format('dddd, DD MMM YYYY')}
+              fontColor="#595959"
+              style={{ ...globalStyles.mL8 }}
+            />
+          </div>
+
+          <GetString
+            text={sortBy === BeatPlanTypeEnum.Routes ? 'Route' : 'Team Member'}
+            fontColor="#262626"
+            fontSize="14px"
+            fontStyle="semibold"
+            style={{ ...globalStyles.mB8 }}
+          />
+
+          {sortBy === BeatPlanTypeEnum.TeamMembers ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <Avatar
+                cfa
+                size={32}
+                title={
+                  hoveredEvents?.[0]?.resource?.member?.employeeName ?? 'N/A'
+                }
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                  ...globalStyles.mL8,
+                }}
+              >
+                <GetString
+                  text={
+                    hoveredEvents?.[0]?.resource?.member?.employeeName ??
+                    '<Not-Available>'
+                  }
+                  fontSize="14px"
+                />
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.alignItemsCenter,
+                  }}
+                >
+                  <GetString
+                    text={
+                      hoveredEvents?.[0]?.resource?.member?.employeeName
+                        ?.phone ?? '+91 XXXXX XXXXX'
+                    }
+                    fontColor="#8C8C8C"
+                    fontSize="12px"
+                  />
+                  <GetString
+                    text={`• ${hoveredEvents?.[0]?.resource?.member?.userType}`}
+                    style={{ ...globalStyles.mL4 }}
+                    fontSize="12px"
+                    fontColor="#8C8C8C"
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                width: '100%',
+              }}
+            >
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenter,
+                }}
+              >
+                <div
+                  style={{
+                    width: 32,
+                    height: 32,
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcCenter,
+                    backgroundColor: '#F0F0F0',
+                    borderRadius: '18px',
+                    ...globalStyles.mR8,
+                  }}
+                >
+                  <img src={selectedRoute?.emojiId} />
+                </div>
+                <GetString
+                  text={selectedRoute?.name ?? 'N/A'}
+                  fontColor="#262626"
+                  fontSize="14px"
+                />
+              </div>
+              <GetString
+                text={`Customers: ${selectedRoute?.customerCount}`}
+                fontColor="#595959"
+                fontSize="12px"
+              />
+            </div>
+          )}
+
           <Divider />
+
+          {sortBy === BeatPlanTypeEnum.Routes ? (
+            <GetString
+              text={`Team Member(${hoveredEvents?.length})`}
+              fontColor="#262626"
+              fontStyle="semibold"
+            />
+          ) : (
+            <GetString
+              text={
+                hoveredEvents?.[0]?.resource?.isCutomersIncludes
+                  ? 'Customers for the day'
+                  : 'Routes for the day'
+              }
+              fontColor="#262626"
+              fontStyle="semibold"
+            />
+          )}
 
           <List className="popover-list">
             {hoveredEvents.map((ev) => {
               const { member, route } = ev.resource;
-              const primary =
-                sortBy === BeatPlanTypeEnum.Routes
-                  ? member.employeeName
-                  : route.name;
-              const count =
-                sortBy === BeatPlanTypeEnum.Routes
-                  ? member.customerCount
-                  : route.customerCount;
+              const isCustomersIncludes =
+                sortBy === BeatPlanTypeEnum.TeamMembers &&
+                ev.resource?.isCutomersIncludes;
 
               return (
                 <ListItem key={ev.id}>
-                  <ListItemIcon>
-                    {sortBy === BeatPlanTypeEnum.Routes ? (
-                      <img src={route?.icon} alt="" className="route-icon" />
+                  {sortBy === BeatPlanTypeEnum.TeamMembers ? (
+                    isCustomersIncludes ? (
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenter,
+                        }}
+                      >
+                        <Avatar
+                          cfa
+                          size={32}
+                          title={ev.resource?.customer?.name ?? 'N/A'}
+                        />
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.flexColumn,
+                            ...globalStyles.mL8,
+                          }}
+                        >
+                          <GetString
+                            text={
+                              ev.resource?.customer?.name ?? '<Not-Available>'
+                            }
+                            fontSize="14px"
+                          />
+                          <div
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.alignItemsCenter,
+                            }}
+                          >
+                            <GetString
+                              text={
+                                ev.resource?.customer?.companyName ??
+                                '+91 XXXXX XXXXX'
+                              }
+                              fontColor="#8C8C8C"
+                              fontSize="12px"
+                            />
+                            <GetString
+                              text={`• ${ev.resource?.customer?.phone}`}
+                              fontSize="12px"
+                              style={{ ...globalStyles.mL4 }}
+                              fontColor="#8C8C8C"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     ) : (
-                      <Avatar cfa size={32} title={member.employeeName} />
-                    )}
-                  </ListItemIcon>
-
-                  <ListItemText
-                    primary={<GetString text={primary} />}
-                    secondary={`Customers: ${count}`}
-                    className="primary-font-regular"
-                  />
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                          width: '100%',
+                        }}
+                      >
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.flexRowAlCenter,
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 32,
+                              height: 32,
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexRowAlCenterJcCenter,
+                              backgroundColor: '#F0F0F0',
+                              borderRadius: '18px',
+                              ...globalStyles.mR8,
+                            }}
+                          >
+                            <img src={route?.emojiId} />
+                          </div>
+                          <GetString
+                            text={route?.name ?? 'N/A'}
+                            fontColor="#262626"
+                            fontSize="14px"
+                          />
+                        </div>
+                        <GetString
+                          text={`Customers: ${route?.customerCount}`}
+                          fontColor="#595959"
+                          fontSize="12px"
+                        />
+                      </div>
+                    )
+                  ) : (
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexRowAlCenter,
+                      }}
+                    >
+                      <Avatar
+                        cfa
+                        size={32}
+                        title={member.employeeName ?? 'N/A'}
+                      />
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexColumn,
+                          ...globalStyles.mL8,
+                        }}
+                      >
+                        <GetString
+                          text={member.employeeName ?? '<Not-Available>'}
+                          fontSize="14px"
+                        />
+                        <div
+                          style={{
+                            ...globalStyles.displayFlex,
+                            ...globalStyles.alignItemsCenter,
+                          }}
+                        >
+                          <GetString
+                            text={member?.phone ?? '+91 XXXXX XXXXX'}
+                            fontColor="#8C8C8C"
+                            fontSize="12px"
+                          />
+                          <GetString text={`• ${member?.userType}`} />
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </ListItem>
               );
             })}
