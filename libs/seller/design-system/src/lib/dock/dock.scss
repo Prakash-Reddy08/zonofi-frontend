@@ -1,0 +1,17 @@
+.dock-root {
+  display: flex;
+  flex: 1;
+  padding: 10px 0;
+
+  &-left-container {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+  }
+
+  &-right-container {
+    display: flex;
+    flex: 1;
+    flex-direction: row-reverse;
+  }
+}
