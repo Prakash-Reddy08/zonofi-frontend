@@ -4,8 +4,6 @@ import {
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ZoSelect } from '@zonofi/zo-components';
-import { isEmpty } from 'lodash';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ImpersonateCustomerDropdown,
