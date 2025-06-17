@@ -95,52 +95,65 @@ export const useSyncData = () => {
 
       // Set current company info
       // @ts-ignore
+      const preference = await window.electron?.getPreferences();
+      // @ts-ignore
       await window.electron?.setPreferences({
-        ...pref,
+        ...preference,
         settings: {
-          ...pref?.settings,
-          currentSyncCompany: selectedCompany?.name,
+          ...preference?.settings,
+          currentSyncCompany: selectedCompany?.name || selectedCompany,
           currentSyncCompanyGuid: selectedCompany?.guid,
         },
       });
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany =
+
+      let isDifferentCompany = false;
+
+      if (
+        !isEmpty(prefs?.settings?.previousSyncCompany) &&
+        !isUndefined(prefs?.settings?.previousSyncCompany) &&
         prefs?.settings?.currentSyncCompany !==
-        prefs?.settings?.previousSyncCompany;
-
-      if (!skipCompanyCheck) {
-        if (
-          isDifferentCompany &&
-          !isEmpty(prefs?.settings?.previousSyncCompany) &&
-          !isUndefined(prefs?.settings?.previousSyncCompany)
-        ) {
-          console.log('isManual', isManual);
-          if (isManual || pref?.settings?.syncType === 'Manual Sync') {
-            setActiveCompanyGUID(activeCompanyGUID);
-            setActiveCompanyName(activeCompanyName);
-            setShowSyncConfirmation({ open: true, type: 'importData' });
-          } else if (pref?.settings?.syncType === 'Automatic Sync') {
-            console.log('activeCompanyName', activeCompanyName);
-            // @ts-ignore
-            await window.electron?.logCompany(activeCompanyName);
-            setIsSyncing(false);
-          }
-          return;
-        }
+          prefs?.settings?.previousSyncCompany
+      ) {
+        isDifferentCompany = true;
       }
+      if (
+        !skipCompanyCheck &&
+        (isManual || pref?.settings?.syncType === 'Manual Sync') &&
+        isDifferentCompany
+      ) {
+        console.log('isManual', isManual);
 
-      // Only update previousSyncCompany if we're actually proceeding with the sync
-      if (skipCompanyCheck) {
-        // @ts-ignore
+        setActiveCompanyGUID(activeCompanyGUID);
+        setActiveCompanyName(activeCompanyName);
+        setShowSyncConfirmation({ open: true, type: 'importData' });
+
+        return;
+      }
+      //@ts-ignore
+      await window.electron?.logCompany(activeCompanyName);
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+
+      if (preferences?.settings?.currentSyncCompany && isManual) {
+        //@ts-ignore
+
         await window.electron?.setPreferences({
-          ...pref,
+          ...preferences,
           settings: {
-            ...pref?.settings,
-            previousSyncCompany: prefs?.settings?.currentSyncCompany,
+            ...preferences?.settings,
+            previousSyncCompany: preferences?.settings?.currentSyncCompany,
           },
         });
-        console.log('previousSyncCompany', prefs?.settings?.currentSyncCompany);
+        console.log(
+          'previousSyncCompany',
+          preferences?.settings?.currentSyncCompany
+        );
+      } else {
+        console.log(
+          'Skipped updating previousSyncCompany because currentSyncCompany is empty'
+        );
       }
 
       if (pref?.settings?.isInvoicedDocuments) {
@@ -319,19 +332,20 @@ export const useSyncData = () => {
           selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
         uploadVoucherDataCallback,
       });
-
-      // @ts-ignore
-      const latestPref = await window.electron?.getPreferences();
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...latestPref,
-        settings: {
-          ...latestPref?.settings,
-          previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
-          previousSyncCompanyGuid:
-            latestPref?.settings?.currentSyncCompanyGuid || '',
-        },
-      });
+      if (isManual) {
+        // @ts-ignore
+        const latestPref = await window.electron?.getPreferences();
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...latestPref,
+          settings: {
+            ...latestPref?.settings,
+            previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
+            previousSyncCompanyGuid:
+              latestPref?.settings?.currentSyncCompanyGuid || '',
+          },
+        });
+      }
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
       }
@@ -593,7 +607,11 @@ export const useSyncData = () => {
     }
   };
 
-  const confirmCompany = async (activeCompanyGUID, checkCompanyName) => {
+  const confirmCompany = async (
+    activeCompanyGUID,
+    checkCompanyName,
+    selectedCompany
+  ) => {
     if (!activeCompanyGUID) {
       console.error('Active Company GUID is missing!');
       return;
@@ -608,7 +626,7 @@ export const useSyncData = () => {
 
     setShowSyncConfirmation({ open: false, type: 'order' });
     if (showSyncConfirmation.type === 'order') {
-      SyncOrder(undefined, true);
+      SyncOrder(true, true, selectedCompany);
     } else {
       try {
         const response = await resetAlterId({
@@ -617,7 +635,7 @@ export const useSyncData = () => {
           },
         });
         if (response) {
-          await SyncData(undefined, true);
+          await SyncData(true, true, selectedCompany);
         }
       } catch (error) {
         console.error('Error resetting alter ID:', error);

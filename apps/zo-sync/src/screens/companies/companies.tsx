@@ -41,6 +41,7 @@ export const Companies: React.FC = () => {
     useState<string>('');
   const [previousSyncCompanyGuid, setPreviousSyncCompanyGuid] =
     useState<string>('');
+  const [selectedCompany, setSelectedCompany] = useState(null);
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -77,7 +78,9 @@ export const Companies: React.FC = () => {
       {showSyncConfirmation.open && (
         <WarningModal
           message={`You're switching from ${previousSyncCompany} to ${currentSyncCompany}. Would you like to continue with the sync?`}
-          onConfirm={() => confirmCompany(checkCompanyGUID, checkCompanyName)}
+          onConfirm={() =>
+            confirmCompany(checkCompanyGUID, checkCompanyName, selectedCompany)
+          }
           onCancel={handleCancelSync}
         />
       )}
@@ -129,7 +132,7 @@ export const Companies: React.FC = () => {
           </ul>
           <div className="head_right">
             <ul>
-              <li className="syncnow">
+              {/* <li className="syncnow">
                 <ToolTip
                   title={
                     Syncing
@@ -162,7 +165,7 @@ export const Companies: React.FC = () => {
                 </ToolTip>
               </li>
 
-              <span className="Refreshpipeline">|</span>
+              <span className="Refreshpipeline">|</span> */}
               <li className="refresh">
                 <ToolTip title="Click to get available company">
                   <button onClick={fetchCompaniesData}>
@@ -300,6 +303,7 @@ export const Companies: React.FC = () => {
                           className="arrow down"
                           onClick={() => {
                             if (company.status !== 'Disconnected') {
+                              setSelectedCompany(company);
                               SyncData(true, false, company);
                             }
                           }}
@@ -341,6 +345,7 @@ export const Companies: React.FC = () => {
                           className="arrow up"
                           onClick={() => {
                             if (company.status !== 'Disconnected') {
+                              setSelectedCompany(company);
                               SyncOrder(true, false, company);
                             }
                           }}
