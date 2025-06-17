@@ -31,6 +31,8 @@ import {
   DeleteLinesRequest,
   EmbeddedSignupCallbackResponse,
   EmbeddedSignupCallbackRequest,
+  ListOrderRequest,
+  ListOrderResponse,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -41,6 +43,14 @@ export interface NotifyToBuyerRequest {
 
 export const OrderApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
+    listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders?sellerWorkspaceId=${args.params.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: args.params,
+      }),
+    }),
     getOrderDetails: builder.mutation<
       OrderDetailsResponse,
       OrderDetailsRequest
@@ -305,4 +315,5 @@ export const {
   useLazyGetCartSummaryQuery,
   useDeleteFromActiveOrderMutation,
   useEmbeddedSignupCallbackMutation,
+  useListOrdersMutation,
 } = OrderApi;
