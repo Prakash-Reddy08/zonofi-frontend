@@ -10,9 +10,11 @@ import {
 import { useWabaSetupScreen } from '@zonofi/gandalf-utilities';
 import React from 'react';
 import './waba-setup-screen.scss';
+import { LinearProgress } from '@mui/material';
 
 export const WabaSetupScreen: React.FC = () => {
   const {
+    calculateCompletionPercentage,
     generateSignupLink,
     goToWabaRequirements,
     goToWabaSignup,
@@ -61,43 +63,56 @@ export const WabaSetupScreen: React.FC = () => {
       case 'loader':
         return <WabaLoader />;
       default:
-        return (
-          <WabaPreRequirements
-            onBackClick={navigateToHome}
-            onContinueClick={goToWabaSignup}
-          />
-        );
+        return null;
     }
   };
   return (
     <div className="waba-setup-screen">
       <div className="waba-setup-screen-header">
-        <img
-          src={PNGS.Whatsapp}
-          alt=""
-          className="waba-setup-screen-header-image"
-        />
-        <div className="waba-setup-screen-header-content">
-          <span className="waba-setup-screen-header-content-text primary-font-semibold">
-            STEP 3
-          </span>
-          <span className="waba-setup-screen-header-content-heading primary-font-bold">
-            Deploy Agent On Your WhatsApp
-          </span>
-        </div>
-        <div
-          className="waba-setup-screen-header-home"
-          onClick={() => {
-            navigateToHome();
-          }}
-        >
+        <div className="waba-setup-screen-header-context">
           <img
-            src={SVGS.HomeIcon}
+            src={PNGS.Whatsapp}
             alt=""
-            className="waba-setup-screen-header-home-icon"
+            className="waba-setup-screen-header-image"
+          />
+          <div className="waba-setup-screen-header-content">
+            <span className="waba-setup-screen-header-content-text primary-font-semibold">
+              STEP 3
+            </span>
+            <span className="waba-setup-screen-header-content-heading primary-font-bold">
+              Deploy Agent On Your WhatsApp
+            </span>
+          </div>
+          <div
+            className="waba-setup-screen-header-home"
+            onClick={() => {
+              navigateToHome();
+            }}
+          >
+            <img
+              src={SVGS.HomeIcon}
+              alt=""
+              className="waba-setup-screen-header-home-icon"
+            />
+          </div>
+        </div>
+        <div className="waba-setup-screen-header-progress">
+          <LinearProgress
+            variant="determinate"
+            value={calculateCompletionPercentage()}
+            sx={{
+              width: '100%',
+              height: '6px',
+              zIndex: 5,
+              backgroundColor: '#D9D9D9',
+              '& .MuiLinearProgress-bar': {
+                backgroundColor: '#2ABB7F',
+              },
+            }}
           />
         </div>
       </div>
+
       <div className="waba-setup-screen-body">{renderStep()}</div>
     </div>
   );

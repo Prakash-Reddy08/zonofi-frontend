@@ -1,7 +1,7 @@
 //@ts-nocheck
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AGENT_SETUP_ROUTE, WABA_SETUP_ROUTES } from '../navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAppSelector,
   getUserData,
@@ -38,6 +38,33 @@ export const useWabaSetupScreen = () => {
     }),
     [userData]
   );
+
+  const calculateCompletionPercentage = useCallback(() => {
+    const totalSteps = 5;
+    let completedSteps = 0;
+    switch (stepFromPath) {
+      case 'requirements':
+        completedSteps = 1;
+        break;
+      case 'signUp':
+        completedSteps = 2;
+        break;
+      case 'launch':
+        completedSteps = 3;
+        break;
+      case 'success':
+        completedSteps = 4;
+        break;
+      default:
+        completedSteps = 1;
+        break;
+    }
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  }, [stepFromPath]);
 
   const generateSignupLink = () => {
     generateEmbeddedSignupLinkReq({ sellerWorkspaceId });
@@ -228,6 +255,7 @@ export const useWabaSetupScreen = () => {
   }, [esLinkId]);
 
   return {
+    calculateCompletionPercentage,
     generateSignupLink,
     goToWabaRequirements,
     goToWabaSignup,
