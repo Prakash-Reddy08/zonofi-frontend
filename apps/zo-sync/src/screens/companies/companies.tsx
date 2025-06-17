@@ -291,20 +291,18 @@ export const Companies: React.FC = () => {
                     <div className="status-arrows">
                       <ToolTip
                         title={
-                          company.status === 'Disconnected' &&
-                          company.id.startsWith('disconnected-')
+                          company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                         }
                       >
                         <span
                           className="arrow down"
-                          onClick={() =>
-                            !(
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
-                            ) && SyncData(true, false, company)
-                          }
+                          onClick={() => {
+                            if (company.status !== 'Disconnected') {
+                              SyncData(true, false, company);
+                            }
+                          }}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -313,21 +311,16 @@ export const Companies: React.FC = () => {
                             height: '32px',
                             borderRadius: '50%',
                             backgroundColor:
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
+                              company.status === 'Disconnected'
                                 ? '#e0e0e0'
                                 : '#f5f5f5',
                             cursor:
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
+                              company.status === 'Disconnected'
                                 ? 'not-allowed'
                                 : 'pointer',
                             transition: 'background-color 0.2s',
                             opacity:
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
-                                ? '0.5'
-                                : '1',
+                              company.status === 'Disconnected' ? '0.5' : '1',
                           }}
                         >
                           <img
@@ -339,20 +332,18 @@ export const Companies: React.FC = () => {
                       </ToolTip>
                       <ToolTip
                         title={
-                          company.status === 'Disconnected' &&
-                          company.id.startsWith('disconnected-')
+                          company.status === 'Disconnected'
                             ? 'Company is disconnected'
                             : 'Click to Export Sales Orders'
                         }
                       >
                         <span
                           className="arrow up"
-                          onClick={() =>
-                            !(
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
-                            ) && SyncOrder(true, false, company)
-                          }
+                          onClick={() => {
+                            if (company.status !== 'Disconnected') {
+                              SyncOrder(true, false, company);
+                            }
+                          }}
                           style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -361,21 +352,16 @@ export const Companies: React.FC = () => {
                             height: '32px',
                             borderRadius: '50%',
                             backgroundColor:
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
+                              company.status === 'Disconnected'
                                 ? '#e0e0e0'
                                 : '#f5f5f5',
                             cursor:
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
+                              company.status === 'Disconnected'
                                 ? 'not-allowed'
                                 : 'pointer',
                             transition: 'background-color 0.2s',
                             opacity:
-                              company.status === 'Disconnected' &&
-                              company.id.startsWith('disconnected-')
-                                ? '0.5'
-                                : '1',
+                              company.status === 'Disconnected' ? '0.5' : '1',
                           }}
                         >
                           <img
