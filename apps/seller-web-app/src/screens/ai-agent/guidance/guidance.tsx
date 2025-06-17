@@ -13,7 +13,7 @@ import { GuidanceItem } from './guidance-item';
 import Popup from 'reactjs-popup';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { PopupActions } from 'reactjs-popup/dist/types';
-import { ChatPreview } from '../chat-preview';
+import { ChatPreview } from '../chat-preview/chat-preview';
 
 export const Guidance: React.FC = () => {
   const {

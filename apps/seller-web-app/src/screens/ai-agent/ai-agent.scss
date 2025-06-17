@@ -110,6 +110,11 @@
             align-items: center;
             color: #8c8c8c;
             gap: 4px;
+
+            &-dropdown {
+              position: relative;
+              width: 100%;
+            }
           }
         }
 
@@ -330,6 +335,10 @@
           height: 36px;
           border-radius: 18px;
           padding: 8px;
+          align-items: center;
+          justify-content: center;
+          display: flex;
+          background: #ebf6fd;
         }
       }
 
@@ -390,4 +399,13 @@
   height: 20px;
   background-color: #bfbfbf;
   margin: 0 8px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
