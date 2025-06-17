@@ -4,6 +4,7 @@ import CircleSelected from './circle-selected.svg';
 import CircleUnselected from './circle-unselected.svg';
 import ArrowLeft from './arrow-left.svg';
 import ExcludeIcon from './exclude-icon.svg';
+import BackArrow from './back-arrow.svg';
 
 export const SVGS = {
   CalenderIcon,
@@ -12,4 +13,5 @@ export const SVGS = {
   CircleUnselected,
   ArrowLeft,
   ExcludeIcon,
+  BackArrow,
 };

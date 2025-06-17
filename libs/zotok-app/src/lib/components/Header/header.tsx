@@ -5,7 +5,7 @@ import { SVGS } from '../../assets';
 
 interface HeaderProps {
   title: string;
-  leftIcon?: string[];
+  leftIcon?: string;
   onLeftPress: () => void;
   subtitle?: string;
   rightIcons?: string[];
@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
     <View className="header-container" flexDirection="row">
       <View className="header-container-left" flexDirection="row">
         <TouchableOpacity onPress={onLeftPress}>
-          <img src={leftIcon as string} />
+          <img src={leftIcon} />
         </TouchableOpacity>
         <View>
           <Text className="header-title font-semibold">{title}</Text>
