@@ -139,7 +139,7 @@ export const HomeLayout: React.FC = () => {
           setIsLoading(false);
           getTourProgress();
         } catch (error) {
-          console.error('Error fetching data from Firebase:', error);
+          console.error('Error fetching data:', error);
           setIsLoading(false);
           getTourProgress();
         }
