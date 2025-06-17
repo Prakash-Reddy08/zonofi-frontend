@@ -1,15 +1,19 @@
 import {
+  ColumnKey,
   CustomerByOrderValuee,
   EpochScreenType,
   ListInputItemOptions,
   ListInputItemOptionsWithSearch,
+  ScreenNameEnums,
   SiftScreenEnum,
+  dispatch,
   getAppliedFilters,
   getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getSearchKey,
   getWorkspaceId,
+  updateMultipleColumnsState,
   useAppSelector,
   useCustomerPerformanceReportFilterMutation,
   useTopCustomersByOrderValueMutation,
@@ -21,7 +25,8 @@ import {
 import moment from 'moment';
 import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
 import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 
 export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
@@ -31,6 +36,16 @@ export const useCustomerPerformanceReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
   );
+  const {
+    userViewPreference,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    updatePreferences,
+    updateColumnConfig,
+  } = useUserViewPreferenceUtils(
+    ScreenNameEnums.CUSTOMER_ANALYSIS_REPORTS_LIST
+  );
+
   const appliedFilters = useAppSelector(getAppliedFilters);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
@@ -53,7 +68,22 @@ export const useCustomerPerformanceReport = () => {
 
   const [customerPerformanceReportFilterAPI] =
     useCustomerPerformanceReportFilterMutation();
-
+  const {
+    pageNo,
+    pageSize,
+    additionalColumns: selectedAdditionalColumns,
+    sortBy,
+    sortDirection,
+  } = useMemo(() => {
+    const { pageNo, pageSize, additionalColumns, sort } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+      additionalColumns: additionalColumns || [],
+      sortDirection: sort?.sortDirection || 'DESC',
+      sortBy: sort?.sortBy || '',
+    };
+  }, [userViewPreference]);
   const fetchReport = (type?: string) => {
     const fetchApi =
       type === 'search'
@@ -146,14 +176,6 @@ export const useCustomerPerformanceReport = () => {
   const {
     showSearchedResults,
     showSearchCard,
-    pageNo,
-    pageSize,
-    onSelectPage,
-    setPageNo,
-    sortBy,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
     setDrawerOpen,
     drawerOpen,
     setViewSchedulersDrawerOpen,
@@ -190,7 +212,17 @@ export const useCustomerPerformanceReport = () => {
     }
     return 0;
   };
-
+  const updateCustomColumns = (customColumns: ColumnKey) => {
+    let newColumns = [...selectedAdditionalColumns];
+    if (newColumns.includes(customColumns)) {
+      newColumns = newColumns.filter((column) => column !== customColumns);
+    } else {
+      newColumns.push(customColumns);
+    }
+    updatePreferences({
+      additionalColumns: newColumns,
+    });
+  };
   const additionalColumns = Object.keys(reportColumnConfig)
     .filter((key) => reportColumnConfig[key].isAdditional)
     .map((filteredKey) => ({
@@ -384,6 +416,33 @@ export const useCustomerPerformanceReport = () => {
 
   const tableData = reportsData?.length > 0 ? [...reportsData, footerData] : [];
 
+  const onSelectPage = (pageSize: number) => {
+    updatePreferences({
+      pageSize,
+      pageNo: 1,
+    });
+  };
+  const setPageNo = (pageNo: number) => {
+    updatePreferences({
+      pageNo,
+    });
+  };
+  const setSortBy = (sortBy: string) => {
+    updatePreferences({
+      sort: {
+        sortBy,
+        sortDirection: userViewPreference?.sort?.sortDirection,
+      },
+    });
+  };
+  const setSortDirection = (sortDirection: string) => {
+    updatePreferences({
+      sort: {
+        sortBy: userViewPreference?.sort?.sortBy,
+        sortDirection,
+      },
+    });
+  };
   useEffect(() => {
     customerPerformanceReportFilterAPI({
       body: {
@@ -394,7 +453,21 @@ export const useCustomerPerformanceReport = () => {
       filterScreen: SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
     });
   }, [startDate, endDate]);
-
+  useEffect(() => {
+    if (userViewPreference) {
+      updateColumnConfig(reportColumnConfig, (newColumnsData) => {
+        dispatch(
+          updateMultipleColumnsState({
+            key: 'principalOrders',
+            toggleColumns: newColumnsData,
+          })
+        );
+      });
+    }
+  }, [userViewPreference]);
+  useEffect(() => {
+    getPreferences();
+  }, []);
   return {
     searchText,
     lastUpdatedAt,
@@ -435,5 +508,6 @@ export const useCustomerPerformanceReport = () => {
     selectedId,
     setSelectedId,
     additionalColumns,
+    updateCustomColumns,
   };
 };

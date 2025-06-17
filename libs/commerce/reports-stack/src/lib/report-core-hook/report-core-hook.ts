@@ -3,7 +3,6 @@ import {
   Scheduler,
   ScreenNameEnums,
   SiftScreenEnum,
-  UserPreferenceDetail,
   getAppliedFilters,
   getAppliedFiltersByScreen,
   getSearchKey,
@@ -27,18 +26,23 @@ interface ToastMsg {
 }
 
 interface ReportCoreHookProps {
-  fetchReport: (
-    val: string,
-    dateRange?: UserPreferenceDetail['dateRange']
-  ) => void;
+  fetchReport: (val: string) => void;
   initialSortValue: string;
   SiftScreenType?: SiftScreenEnum;
+  pageSize?: number;
+  pageNo?: number;
+  sortBy?: string;
+  sortDirection?: string;
 }
 
 export const useReportCore = ({
   fetchReport,
   initialSortValue,
   SiftScreenType,
+  pageNo,
+  pageSize,
+  sortBy,
+  sortDirection,
 }: ReportCoreHookProps) => {
   //   const { startDate, endDate } = useAppSelector(
   //     getEpochRangeWithScreen(EpochScreenType.REPORT)
@@ -61,13 +65,13 @@ export const useReportCore = ({
   );
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchText = useAppSelector(getSearchKey);
-  const [sortBy, setSortBy] = useState(initialSortValue);
-  const [sortDirection, setSortDirection] = useState('DESC');
+  //   const [sortBy, setSortBy] = useState(initialSortValue);
+  //   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchedResults, setShowSearchedResults] = useState(false);
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  //   const [pageNo, setPageNo] = useState(1);
+  //   const [pageSize, setPageSize] = useState(20);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [viewSchedulersDrawerOpen, setViewSchedulersDrawerOpen] =
     useState(false);
@@ -86,8 +90,8 @@ export const useReportCore = ({
   });
 
   const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
+    // setPageSize(pageSize);
+    // setPageNo(1);
   };
 
   useEffect(() => {
@@ -126,6 +130,7 @@ export const useReportCore = ({
     pageNo,
     pageSize,
     sortDirection,
+    sortBy,
     startDate,
     endDate,
     JSON.stringify(appliedSiftFilters),
@@ -141,11 +146,11 @@ export const useReportCore = ({
     pageNo,
     pageSize,
     onSelectPage,
-    setPageNo,
+    setPageNo: () => {},
     showSearchCard,
     setShowSearchCard,
     sortDirection,
-    setSortDirection,
+    setSortDirection: () => {},
     setDrawerOpen,
     drawerOpen,
     setViewSchedulersDrawerOpen,
@@ -159,7 +164,7 @@ export const useReportCore = ({
     isSearchShow,
     handleKeyEnter,
     searchText,
-    setSortBy,
+    setSortBy: () => {},
     sortBy,
     startDate,
     endDate,

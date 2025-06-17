@@ -86,6 +86,7 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
     selectedId,
     setSelectedId,
     additionalColumns,
+    updateCustomColumns,
   } = useCustomerPerformanceReport();
 
   console.log(reportData, 'debugging report data');
@@ -162,12 +163,13 @@ export const CustomerPerformanceReportScreen: React.FC = () => {
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: 'customerPerformanceReport',
-                    toggleColumn: val.key,
-                  })
-                );
+                // dispatch(
+                //   updateColumnToggleState({
+                //     key: 'customerPerformanceReport',
+                //     toggleColumn: val.key,
+                //   })
+                // );
+                updateCustomColumns(val.key);
               },
             }}
             onScheduleOpen={() => {
