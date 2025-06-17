@@ -36,6 +36,7 @@ import LocationIconComponent from './svgs/Location.svg?react';
 import UserIconComponent from './svgs/user.svg?react';
 import EmailIconComponent from './svgs/email.svg?react';
 import PhoneIconComponent from './svgs/Phone.svg?react';
+import CompletedIconComp from './svgs/Success_Tick.svg';
 import InputInfo from './svgs/input_info.svg';
 import InputInfoError from './svgs/infput_info_error.svg';
 import SelectArrowUp from './svgs/select_arrow_up.svg';
@@ -95,6 +96,7 @@ export const SVGS = {
   PhoneIcon: PhoneIcon,
   PhoneIconComponent: PhoneIconComponent,
   UserIcon: UserIcon,
+  CompletedIconComp,
   UserIconComponent: UserIconComponent,
   EmailIcon: EmailIcon,
   EmailIconComponent: EmailIconComponent,

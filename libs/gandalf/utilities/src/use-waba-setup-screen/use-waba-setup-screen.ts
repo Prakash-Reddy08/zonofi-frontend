@@ -9,6 +9,7 @@ import {
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
+import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
 
 export const useWabaSetupScreen = () => {
   const facebookSDKLoadedRef = useRef(false);
@@ -157,7 +158,7 @@ export const useWabaSetupScreen = () => {
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    window.addEventListener('message', (event) => {
+    window.addEventListener('message', async (event) => {
       if (
         event.origin !== 'https://www.facebook.com' &&
         event.origin !== 'https://web.facebook.com'
@@ -169,6 +170,7 @@ export const useWabaSetupScreen = () => {
         console.log('message event: ', data); // remove after testing
 
         if (data.event === 'FINISH') {
+          await updateAgentFlowProgress(3);
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {

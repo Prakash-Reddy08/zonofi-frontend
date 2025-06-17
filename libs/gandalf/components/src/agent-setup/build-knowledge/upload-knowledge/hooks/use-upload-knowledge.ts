@@ -1,6 +1,7 @@
 import {
   BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
+  updateAgentFlowProgress,
 } from '@zonofi/gandalf-utilities';
 import {
   embedFiles,
@@ -129,15 +130,17 @@ export const useUploadKnowledge = ({
               });
 
               if (!uploadToS3Response.ok) {
-                //do Something
+                throw new Error('Failed to upload file to S3');
+              } else {
+                await updateAgentFlowProgress(1);
+                request.push({
+                  action: 'assign_tag',
+                  type: 'file',
+                  suffix: file.name,
+                  documentType: 'knowledge',
+                  tags: ['knowledge'],
+                });
               }
-              request.push({
-                action: 'assign_tag',
-                type: 'file',
-                suffix: file.name,
-                documentType: 'knowledge',
-                tags: ['knowledge'],
-              });
             } catch (e) {
               //do something
             }
