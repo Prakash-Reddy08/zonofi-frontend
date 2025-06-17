@@ -41,33 +41,31 @@ export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
   selectedIds = [],
 }) => {
   return (
-    <View className="customer-list-container">
-      {customers.map((item, index) => {
-        const isSelected = selectedIds.some((id) => id === item.id);
+    <View className="active-customer-list">
+      {customers.map((customer, index) => {
+        const isSelected = selectedIds.includes(customer.id);
+        const isFirst = index === 0;
+        const isLast = index === customers.length - 1;
 
         return (
-          <View key={index}>
+          <View key={customer.id}>
             <View
-              className="customer-card"
+              className="active-customer-card"
               style={{
-                borderTopLeftRadius: index === 0 ? '12px' : 0,
-                borderTopRightRadius: index === 0 ? '12px' : 0,
-                borderBottomLeftRadius:
-                  index === customers.length - 1 ? '12px' : 0,
-                borderBottomRightRadius:
-                  index === customers.length - 1 ? '12px' : 0,
+                borderTopLeftRadius: isFirst ? '12px' : 0,
+                borderTopRightRadius: isFirst ? '12px' : 0,
+                borderBottomLeftRadius: isLast ? '12px' : 0,
+                borderBottomRightRadius: isLast ? '12px' : 0,
               }}
             >
               <View
-                className="card-left"
+                className="active-customer-card-content"
                 flexDirection="row"
-                style={{
-                  marginBottom: index === customers.length - 1 ? '12px' : 0,
-                }}
+                style={{ marginBottom: isLast ? '12px' : 0 }}
               >
                 <TouchableOpacity
-                  className="card-left"
-                  onPress={() => onCheckboxToggle?.(item)}
+                  className="customer-selection"
+                  onPress={() => onCheckboxToggle?.(customer)}
                 >
                   {showCheckbox && (
                     <img
@@ -81,29 +79,28 @@ export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
                   )}
                   <Avatar
                     profileUrl=""
-                    title={item.name}
+                    title={customer.name}
                     size={avatarSize}
                     style={{ marginLeft: '12px', marginRight: '12px' }}
                   />
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  className="card-row"
-                  onPress={() => onCustomerSelect?.(item)}
+                  className="customer-details"
+                  onPress={() => onCustomerSelect?.(customer)}
                 >
                   <View>
                     <View flexDirection="row">
-                      <Text className="customer-name font-medium">
-                        {item.name}
+                      <Text className="customer-details-name font-medium">
+                        {customer.name}
                       </Text>
                       {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
                     </View>
 
-                    <Text className="customer-phone font-regular">
-                      {item.mobile}
+                    <Text className="customer-details-phone font-regular">
+                      {customer.mobile}
                     </Text>
                   </View>
-
                   <img
                     src={SVGS.ArrowLeft}
                     width={20}
@@ -112,7 +109,8 @@ export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
                   />
                 </TouchableOpacity>
               </View>
-              {showDivider && index !== customers.length - 1 && (
+
+              {showDivider && !isLast && (
                 <Divider style={dividerStyle} dividerColor="#F0F0F0" />
               )}
             </View>
