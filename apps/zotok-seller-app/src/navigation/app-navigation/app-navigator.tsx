@@ -14,7 +14,10 @@ export const AppNavigator: React.FC = () => {
         <Route
           path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
           element={<CustomerDetailsScreen />}
-        />
+        >
+          {/* path params */}
+          <Route path=":customerId" element={<CustomerDetailsScreen />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

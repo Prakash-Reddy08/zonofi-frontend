@@ -9,6 +9,7 @@ import {
   ActiveCustomerList,
   CommonButton,
   SELLER_WEBAPP_ROUTES,
+  ScreenWrapper,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -92,33 +93,31 @@ export const ActiveCustomersScreen: React.FC = () => {
   };
 
   const onCustomerItemPress = (customer: ActiveCustomer) => {
-    navigate(SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS);
+    navigate(`${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.id}`);
   };
 
   return (
     <React.Fragment>
-      <View className="active-customers-container">
-        <View className="active-customers-header">
-          <Header
-            title={'Active Customers'}
-            subtitle={
-              moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
-                ? moment(dateState[0].startDate).format('DD MMM YYYY')
-                : showFullRange
-                ? `${moment(dateState[0].startDate).format(
-                    'DD MMM YYYY'
-                  )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
-                : moment(dateState[0].startDate).format('DD MMM YYYY')
+      <ScreenWrapper>
+        <Header
+          title={'Active Customers'}
+          subtitle={
+            moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
+              ? moment(dateState[0].startDate).format('DD MMM YYYY')
+              : showFullRange
+              ? `${moment(dateState[0].startDate).format(
+                  'DD MMM YYYY'
+                )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
+              : moment(dateState[0].startDate).format('DD MMM YYYY')
+          }
+          onLeftPress={() => {}}
+          rightIcons={[SVGS.CalenderIcon]}
+          onRightPress={(index) => {
+            if (index === 0) {
+              setShowCalender(true);
             }
-            onLeftPress={() => {}}
-            rightIcons={[SVGS.CalenderIcon]}
-            onRightPress={(index) => {
-              if (index === 0) {
-                setShowCalender(true);
-              }
-            }}
-          />
-        </View>
+          }}
+        />
 
         <View className="active-customers-content">
           <ActiveCustomerList
@@ -134,7 +133,8 @@ export const ActiveCustomersScreen: React.FC = () => {
             <CommonButton text={'Exclude Customer'} onPress={() => {}} />
           </View>
         )}
-      </View>
+      </ScreenWrapper>
+
       {showCalender && (
         <CommonModal
           title={'Date Selection'}

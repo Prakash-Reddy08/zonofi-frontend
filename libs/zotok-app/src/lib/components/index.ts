@@ -4,3 +4,4 @@ export * from './date-range';
 export * from './avatar';
 export * from './divider';
 export * from './button';
+export * from './wrapper';
