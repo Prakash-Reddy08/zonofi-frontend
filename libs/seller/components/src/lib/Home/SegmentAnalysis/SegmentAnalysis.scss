@@ -17,6 +17,9 @@
     .segment-analysis-heading {
       color: #151515;
       line-height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
     .segment-analysis-filters {
       display: flex;

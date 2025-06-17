@@ -1,6 +1,7 @@
 import {
   DashboardAppliedFilter,
   SegmentAnalysisEnum,
+  SegmentAnalysisRequest,
   SegmentAnalysisResponse,
   SegmentDimension,
 } from '@zonofi/seller-rtk-store';
@@ -40,6 +41,7 @@ interface SegmentAnalysisCardProps {
   compare: boolean;
   setDefaultDrillDown?: (value: boolean) => void;
   appliedDrilldownDataByLevel?: AppliedDrilldownDataByLevel;
+  transactionType: SegmentAnalysisRequest['transactionType'];
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -55,6 +57,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   setDefaultDrillDown,
   initialData,
   appliedDrilldownDataByLevel,
+  transactionType,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -79,6 +82,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     defaultDrillDown,
     initialData,
     appliedDrilldownDataByLevel,
+    transactionType,
   });
 
   useEffect(() => {
