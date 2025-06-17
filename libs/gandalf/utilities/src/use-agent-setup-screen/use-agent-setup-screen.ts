@@ -30,6 +30,8 @@ export const useAgentSetupScreen = () => {
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
+  console.log('workspace: ', workspace);
+
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
       {
@@ -130,6 +132,22 @@ export const useAgentSetupScreen = () => {
     dispatch(logOut());
   };
 
+  const calculateCompletionPercentage = () => {
+    if (agentDataFromFirebase && agentDataFromFirebase?.length === 0) {
+      return 0;
+    }
+
+    const totalSteps = agentDataFromFirebase.length;
+    const completedSteps = agentDataFromFirebase.filter(
+      (value) => value.status === 'completed'
+    ).length;
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  };
+
   const onStepClick = (step: number) => {
     setSelectedStep(step);
   };
@@ -154,7 +172,13 @@ export const useAgentSetupScreen = () => {
     getAgentFlowProgress();
   }, []);
 
+  useEffect(() => {
+    console.log('test: workspaceId: ', workspace?.id);
+    console.log('test: agentDataFromFirebase: ', agentDataFromFirebase);
+  }, []);
+
   return {
+    calculateCompletionPercentage,
     firmName: workspace?.businessDetails?.companyName || '',
     logoutUser,
     selectedStep,

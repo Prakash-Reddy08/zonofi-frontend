@@ -73,6 +73,7 @@ import DeployAgent from './gifs/deploy-agent.gif';
 import LogoutIcon from './svgs/logout.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
 import EyeIcon from './svgs/eye-icon.svg';
+import TickGreenIcon from './svgs/tick-green-icon.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -135,6 +136,7 @@ export const SVGS = {
   LogoutIcon,
   DeleteIcon,
   EyeIcon,
+  TickGreenIcon,
 };
 export const PNGS = {
   Loader,

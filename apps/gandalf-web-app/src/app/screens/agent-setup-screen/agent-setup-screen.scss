@@ -105,6 +105,26 @@
         }
       }
 
+      &-progress {
+        @include flexGap(column, 4px);
+
+        &-body {
+          @include flexGap(row, 2px);
+          align-items: center;
+
+          .tick-icon {
+            width: 16px;
+            height: 16px;
+          }
+
+          .progress-text {
+            color: #262626;
+            font-size: 12px;
+            line-height: 16px;
+          }
+        }
+      }
+
       &-steps {
         @include flexGap(column, 16px);
       }
