@@ -30,8 +30,6 @@ export const useAgentSetupScreen = () => {
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
-  console.log('workspace: ', workspace);
-
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
       {
@@ -170,11 +168,6 @@ export const useAgentSetupScreen = () => {
 
   useEffect(() => {
     getAgentFlowProgress();
-  }, []);
-
-  useEffect(() => {
-    console.log('test: workspaceId: ', workspace?.id);
-    console.log('test: agentDataFromFirebase: ', agentDataFromFirebase);
   }, []);
 
   return {
