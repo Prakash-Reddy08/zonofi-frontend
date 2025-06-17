@@ -98,12 +98,12 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
             });
           }}
           customZoContainerStyle={{
-            width: activePerodic ? '358px' : '100%',
+            width: activePerodic ? '100%' : '358px',
           }}
           placeholder={'Select'}
         />
 
-        {!activePerodic && (
+        {activePerodic && (
           <ZoSelect
             title="Frequency"
             options={frequencyList?.map((x) => ({
@@ -118,7 +118,7 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
             placeholder={'Select'}
           />
         )}
-        {!activePerodic && (
+        {activePerodic && (
           <div className="beat-planning-date-container">
             <span className="beat-planning-date-container-text primary-font-regular">
               Date Range
@@ -147,40 +147,6 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
             </div>
           </div>
         )}
-
-        {/* <div className="beat-planning-date-container">
-          <span className="beat-planning-date-container-text primary-font-regular">
-            Date Range
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setIsDropdownOpen(true);
-            }}
-            className="beat-planning-date-container-button"
-          >
-            <span>12/05/2025 - 21/05/2025</span>
-            <CustomSvg
-              svg={SHARED_SVGS?.FieldTypeDateIconComponent}
-              height={16}
-              width={16}
-              colors={{
-                fill: '#8C8C8C',
-              }}
-            />
-          </button>
-        </div> */}
-
-        {/* <ZoSelect
-          title="Date Range"
-          options={[]}
-          required={true}
-          value={BeatRouteList?.date}
-          onSelectValue={function (val: any): void {
-            throw new Error('Function not implemented.');
-          }}
-          placeholder={'Select Date'}
-        /> */}
       </div>
       {isDropdownOpen && (
         <div className="beat-route-date">

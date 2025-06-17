@@ -208,3 +208,16 @@
     }
   }
 }
+
+.beat-miscellaneous-container {
+  display: flex;
+  margin-top: 12px;
+  flex-direction: column;
+  gap: 12px;
+  &-header {
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
+    margin-left: 12px;
+  }
+}

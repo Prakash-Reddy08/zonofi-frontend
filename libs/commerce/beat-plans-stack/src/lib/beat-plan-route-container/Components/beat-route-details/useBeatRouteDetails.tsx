@@ -4,7 +4,10 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { beatRouteDetailsConfig } from './beatRouteDeatilsConfig';
 import { ZoSelect } from '@zonofi/zo-components';
-import { BeatCustomerDetails } from '../beat-plans-interface';
+import {
+  BeatCustomerDetails,
+  BeatPlanRouteList,
+} from '../beat-plans-interface';
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const useBeatRouteDetails = (
@@ -16,24 +19,48 @@ export const useBeatRouteDetails = (
     childKey: number
   ) => void,
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
-  activePerodic: boolean
+  activePerodic: boolean,
+  miscellaneousList: BeatCustomerDetails[]
 ) => {
   const location = useLocation();
   const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
-    date: {
-      name: 'Date',
-    },
-    day: {
-      name: 'Day',
-    },
+    ...(activePerodic && {
+      date: { name: 'Date' },
+      day: { name: 'Day' },
+    }),
+    ...(activePerodic && {
+      type: {
+        name: 'Type',
+      },
+    }),
 
-    route: {
-      name: lastPath === 'route' ? 'Route' : 'Customer',
-    },
-    type: {
-      name: 'Type',
-    },
+    ...(lastPath === 'route'
+      ? {
+          route: {
+            name: 'route',
+          },
+        }
+      : {
+          customers: {
+            name: 'customers',
+          },
+        }),
+
+    ...(!activePerodic &&
+      lastPath === 'route' && {
+        noPeriodicCustomer: {
+          name: 'Customers',
+        },
+      }),
+
+    ...(!activePerodic &&
+      lastPath === 'customer' && {
+        noPeriodicRoute: {
+          name: 'Routes',
+        },
+      }),
+
     actions: {
       name: 'Actions',
       alignment: 'flex-end',
@@ -53,8 +80,8 @@ export const useBeatRouteDetails = (
     { label: 'Week Off', value: 'Week Off' },
   ];
 
-  const getColumnData = () => {
-    return beatRouteListEachDetails?.map((item, index) => ({
+  const getColumnData = (data: BeatCustomerDetails[]) => {
+    return data?.map((item, index) => ({
       date: item?.date,
       day: item?.day,
       type: (
@@ -98,6 +125,32 @@ export const useBeatRouteDetails = (
           })}
         </div>
       ),
+      noPeriodicCustomer: <span>12</span>,
+      noPeriodicRoute: <span>-</span>,
+
+      customers: (
+        <div className="each-beat-details-top-container">
+          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+            return (
+              <ZoSelect
+                options={typeOptionList}
+                value={eachBeatPlan?.customers?.name}
+                onSelectValue={(value) => {
+                  const updateSlectedValue = { id: '34323', name: value };
+                  beatChangesList(
+                    index,
+                    'customers',
+                    updateSlectedValue,
+                    childKey
+                  );
+                }}
+                placeholder={'Select'}
+                customZoContainerStyle={{ width: '253px' }}
+              />
+            );
+          })}
+        </div>
+      ),
       actions: (
         <div>
           {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
@@ -113,7 +166,7 @@ export const useBeatRouteDetails = (
                   height={20}
                   className="each-beat-details-container-delete"
                 />
-                {childKey === 0 && (
+                {childKey === 0 && activePerodic && (
                   <img
                     src={SHARED_SVGS?.AddCircle}
                     alt="plus Icon"

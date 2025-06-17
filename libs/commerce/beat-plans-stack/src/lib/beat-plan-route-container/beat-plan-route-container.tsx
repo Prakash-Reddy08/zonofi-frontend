@@ -67,6 +67,24 @@ export const BeatPlanRouteContainer: React.FC = () => {
         ],
       },
     ],
+    miscellaneousList: [
+      {
+        date: '12/05/2025',
+        day: 'Monday',
+        eachBeatPlanList: [
+          {
+            customers: {
+              id: '',
+              name: '',
+            },
+            type: {
+              id: '',
+              name: '',
+            },
+          },
+        ],
+      },
+    ],
   });
   const routeChange = useCallback((key: string, value: string) => {
     setBeatRouteList({ ...BeatRouteList, [key]: value });
@@ -142,6 +160,7 @@ export const BeatPlanRouteContainer: React.FC = () => {
       />
       <BeatRouteDetails
         beatRouteListEachDetails={BeatRouteList?.beatDetailsList}
+        miscellaneousList={BeatRouteList?.miscellaneousList}
         beatChangesList={beatChangesList}
         AddDeleteRow={AddDeleteRow}
         activePerodic={activePerodic}
