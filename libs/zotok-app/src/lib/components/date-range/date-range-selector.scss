@@ -1,6 +1,6 @@
 /* === CUSTOM STYLES FOR REACT-DATE-RANGE === */
 .rdrDayNumber span {
-  color: black;
+  color: var(--black);
   font-size: 14px;
   font-family: TTHoves-Regular;
 }
@@ -10,7 +10,7 @@
 .rdrMonthAndYearPickers {
   font-size: 14px;
   font-family: TTHoves-Regular;
-  color: black;
+  color: var(--black);
 }
 
 .rdrMonthName {
