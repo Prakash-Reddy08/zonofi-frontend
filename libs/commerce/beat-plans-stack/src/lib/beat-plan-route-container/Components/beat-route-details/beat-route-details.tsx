@@ -67,7 +67,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             height: 'auto',
           }}
           wrapperClassName={
-            'fixActionColumn product-data-table tour-campaign-data-table'
+            'fixActionColumn product-data-table beat-plan-table'
           }
         />
       )}
