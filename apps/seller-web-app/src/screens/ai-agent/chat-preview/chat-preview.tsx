@@ -5,17 +5,28 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ZoSelect } from '@zonofi/zo-components';
-import React, { useEffect, useMemo, useRef } from 'react';
+import { isEmpty } from 'lodash';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ImpersonateCustomerDropdown,
+  ImpersonatedCustomer,
+  TestCustomer,
+} from './impersonate-customer-dropdown';
 
 export const ChatPreview: React.FC = () => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<ImpersonatedCustomer>(TestCustomer);
   const token = useAppSelector(getToken);
   const baseUrl = getConfigValue('CHAT_PLAYGROUND');
-  const src = useMemo(
-    () => `${baseUrl}?workspaceId=${workspaceId}&token=${token}`,
-    [workspaceId, token]
-  );
+  const src = useMemo(() => {
+    let url = `${baseUrl}?workspaceId=${workspaceId}&token=${token}`;
+    if (selectedCustomer.id !== TestCustomer.id) {
+      url = `${url}&customerId=${selectedCustomer.id}`;
+    }
+    return url;
+  }, [workspaceId, token, selectedCustomer.id]);
 
   const sendDataToStreamlit = () => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
@@ -77,15 +88,9 @@ export const ChatPreview: React.FC = () => {
         </span>
         <div className="preview-header-impersonate seller-font-size-regular primary-font-regular">
           <span>Impersonating: </span>
-          <ZoSelect
-            options={[]}
-            value={'Test Customer'}
-            onSelectValue={() => {}}
-            placeholder={''}
-            selectInputStyle={{
-              fontSize: 12,
-              padding: `6px`,
-            }}
+          <ImpersonateCustomerDropdown
+            selectedCustomer={selectedCustomer}
+            setSelectedCustomer={setSelectedCustomer}
           />
         </div>
       </div>
