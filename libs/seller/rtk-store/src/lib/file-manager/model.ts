@@ -19,6 +19,12 @@ export interface ListZoFileResponse {
   isDir: boolean;
   documentType: string;
   subType?: string;
+  tags?: ZoFileTag[];
+}
+
+export interface ZoFileTag {
+  Key: string;
+  Value: string;
 }
 
 export interface createZoFilePrefixRequest {

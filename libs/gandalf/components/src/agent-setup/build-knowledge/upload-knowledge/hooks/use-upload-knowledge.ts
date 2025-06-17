@@ -11,6 +11,7 @@ import {
   useEmbedFileMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
+import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -118,7 +119,7 @@ export const useUploadKnowledge = ({
               });
 
               if (!uploadToS3Response.ok) {
-                //do Something
+                await updateAgentFlowProgress(1);
               }
               request.push({
                 action: 'assign_tag',

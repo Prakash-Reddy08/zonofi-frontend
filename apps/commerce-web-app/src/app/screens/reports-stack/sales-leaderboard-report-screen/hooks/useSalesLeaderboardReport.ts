@@ -219,7 +219,15 @@ export const useSalesLeaderboardReport = () => {
       false,
       -30
     ),
-    totalInvoices: '',
+    totalInvoices: renderFooterContentItem(
+      {
+        title: 'Total Invoices',
+        value: salesLeaderboardResponse?.data?.totalInvoices ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     paymentCollected: '',
     payments: renderFooterContentItem(
       {

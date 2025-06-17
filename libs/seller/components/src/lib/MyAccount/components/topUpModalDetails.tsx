@@ -126,7 +126,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 Top up credits
               </span>
               <span className="desc primary-font-regular">
-                Top up with the desired amount
+                Top up with the desired amount • min topUp amount ₹5000
               </span>
             </span>
             <span className="right">
@@ -162,7 +162,12 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 value: amount,
                 onChange: (e: { target: { value: string } }) => {
                   const raw = e.target.value;
-                  if (isValidDecimal(raw)) {
+                  if (
+                    isValidDecimal(raw) &&
+                    ((raw?.split('.') && raw?.split('.')[0]?.length <= 6) ||
+                      (raw?.split('.')?.length > 1 &&
+                        raw?.split('.')[1].length <= 2))
+                  ) {
                     setAmount(e.target.value); // do not format if valid decimal
                     setSelectedOrderAmount(e.target.value);
                   }

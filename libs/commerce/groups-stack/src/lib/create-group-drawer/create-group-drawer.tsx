@@ -6,6 +6,7 @@ import './create-group-drawer.scss';
 import { GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { useCreateGroup } from './hooks/use-create-group-drawer';
 import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
+import emojiData from '@emoji-mart/data';
 import {
   Box,
   Popover,
@@ -17,6 +18,7 @@ import {
   Button,
 } from '@mui/material';
 import FolderSelect from '../folder-select/folder-select';
+import Picker from '@emoji-mart/react';
 
 interface CreateGroupDrawerProps {
   createGroupDrawerState: {
@@ -56,23 +58,18 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
   onCreateFolder,
 }) => {
   const {
-    filteredEmojis,
+    emojiPickerShown,
     routeName,
     setRouteName,
-    emojiData,
-    setEmojiData,
-    pickerAnchor,
-    setCategory,
-    openPicker,
-    closePicker,
-    CATEGORY_ICONS,
-    search,
-    setSearch,
-    category,
-    getUnifiedCode,
     segmentName,
     setSegmentName,
+    handleEmojiInsertion,
+    setEmojiPickerShown,
+    emoji,
+    pickerRef,
   } = useCreateGroup();
+
+  console.log('emoji', emoji, emojiPickerShown);
   return (
     <Drawer
       open={createGroupDrawerState.open}
@@ -134,10 +131,12 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           startAdornment={
             <IconButton
               size="small"
-              onClick={openPicker}
-              className="emoji-button"
+              onClick={() => {
+                setEmojiPickerShown(true);
+              }}
+              className="emoji-button create__group-emoji"
             >
-              <span className="emoji-char">{emojiData.char}</span>
+              <span className="emoji-char">{emoji}</span>
               <ArrowDropDownIcon fontSize="small" />
             </IconButton>
           }
@@ -154,62 +153,24 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
           onBlur={(val) => {}}
         />
 
-        <Popover
-          open={!!pickerAnchor}
-          anchorEl={pickerAnchor}
-          onClose={closePicker}
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-          transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-          classes={{ paper: 'emoji-picker__paper' }}
-          style={{
-            width: '300px',
-            height: '260px',
-          }}
-          sx={{
-            width: '300px',
-            height: '260px',
-          }}
-        >
-          {/* search, tabs unchanged */}
-          <InputBase
-            placeholder="Search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="emoji-picker__search"
-          />
-          <Tabs
-            value={category}
-            onChange={(_, v) => setCategory(v)}
-            variant="scrollable"
-            scrollButtons="auto"
-            className="emoji-picker__tabs"
+        {emojiPickerShown && (
+          <div
+            className="input__emoji-picker"
+            ref={pickerRef}
+            style={{ left: 'unset' }}
           >
-            {Object.entries(CATEGORY_ICONS).map(([key, icon]) => (
-              <Tab
-                key={key}
-                value={key}
-                icon={icon}
-                className="emoji-picker__tab"
-              />
-            ))}
-          </Tabs>
-          <Grid container spacing={1} className="emoji-picker__grid">
-            {filteredEmojis.map((ch) => (
-              <Grid item xs={2} key={ch}>
-                <Box
-                  className="emoji-picker__item"
-                  onClick={() => {
-                    // **here** we store id + char
-                    setEmojiData({ char: ch, id: getUnifiedCode(ch) });
-                    closePicker();
-                  }}
-                >
-                  {ch}
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </Popover>
+            {React.cloneElement(
+              <Picker
+                data={emojiData}
+                theme={'light'}
+                previewPosition={'none'}
+              />,
+              {
+                onEmojiSelect: handleEmojiInsertion,
+              }
+            )}
+          </div>
+        )}
 
         <FolderSelect
           options={folders}
@@ -271,7 +232,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
                   selectedCustomerGroupType === 'ROUTE'
                     ? routeName
                     : segmentName,
-                emojiId: emojiData?.id,
+                emojiId: emoji,
                 customerGroupType: selectedCustomerGroupType,
               });
             }}

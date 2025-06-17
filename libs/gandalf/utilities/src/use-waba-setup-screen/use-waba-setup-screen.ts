@@ -9,6 +9,7 @@ import {
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
+import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
 
 export const useWabaSetupScreen = () => {
   const facebookSDKLoadedRef = useRef(false);
@@ -84,6 +85,8 @@ export const useWabaSetupScreen = () => {
                 current_step: 'not_started',
               },
             });
+            navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
+
             console.log('User cancelled login or did not fully authorize.');
           }
         },
@@ -99,6 +102,7 @@ export const useWabaSetupScreen = () => {
           },
         }
       );
+      navigate(WABA_SETUP_ROUTES.WABA_LOADER.path);
     } else {
       setTimeout(launchWhatsAppSignup, 1000);
     }
@@ -154,7 +158,7 @@ export const useWabaSetupScreen = () => {
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    window.addEventListener('message', (event) => {
+    window.addEventListener('message', async (event) => {
       if (
         event.origin !== 'https://www.facebook.com' &&
         event.origin !== 'https://web.facebook.com'
@@ -166,6 +170,7 @@ export const useWabaSetupScreen = () => {
         console.log('message event: ', data); // remove after testing
 
         if (data.event === 'FINISH') {
+          await updateAgentFlowProgress(3);
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {

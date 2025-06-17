@@ -20,10 +20,8 @@ import {
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
 import { CustomerGroupType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
-import { Emoji } from 'emoji-picker-react';
 import './groups-customer-list.scss';
 import _ from 'lodash';
-import { getEmojiFromUnicode } from '@zonofi/chats-common';
 
 interface GroupsCustomerListProps {
   selectedGroupId: string;
@@ -194,7 +192,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             <GetString text="Assigned Customers to" />
 
             <div className="MuiListItemIcon__emoji">
-              {getEmojiFromUnicode(selectedMember?.emojiId)}
+              {selectedMember?.emojiId}
             </div>
             <GetString text={selectedMember?.name} />
           </div>
@@ -298,8 +296,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             heading={_.isUndefined(selectedMember) ? 'Routes' : 'Customers'}
             text={
               _.isUndefined(selectedMember)
-                ? 'No Assigned customers to this route'
-                : 'Use routes to organize and optimize your beat plan.'
+                ? 'Use routes to organize and optimize your beat plan.'
+                : 'No Assigned customers to this route'
             }
             textContainerStyles={{
               width: '380px',

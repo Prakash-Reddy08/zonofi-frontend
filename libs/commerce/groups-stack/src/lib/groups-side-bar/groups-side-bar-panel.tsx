@@ -630,9 +630,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       minWidth: 'unset',
                     }}
                   >
-                    <div className="MuiListItemIcon">
-                      {getEmojiFromUnicode(cg?.emojiId)}
-                    </div>
+                    <div className="MuiListItemIcon">{cg?.emojiId}</div>
                   </ListItemIcon>
 
                   <ListItemText

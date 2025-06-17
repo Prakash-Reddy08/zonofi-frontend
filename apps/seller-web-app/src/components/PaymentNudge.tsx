@@ -2,8 +2,14 @@ import { Button } from '@mui/material';
 import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { TopUpModalDetails } from '@zonofi/seller-components';
-import React, { useMemo, useState } from 'react';
-import { getWorkspaces, useAppSelector } from '@zonofi/seller-rtk-store';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  getWorkspaceId,
+  getWorkspaces,
+  PlanAndSubscriptionDetails,
+  useAppSelector,
+  useLazyGetBillingAndPlanDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const PaymentNudge: React.FC = () => {
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState<boolean>(false);
@@ -12,11 +18,32 @@ export const PaymentNudge: React.FC = () => {
     null
   );
 
+  const [planDetailsApi, planDetailsApiRes] =
+    useLazyGetBillingAndPlanDetailsQuery();
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const workspaces = useAppSelector(getWorkspaces);
 
+  const planDetails: PlanAndSubscriptionDetails = useMemo(() => {
+    return planDetailsApiRes?.data?.planAndSubscriptionDetails;
+  }, [planDetailsApiRes]);
+
   const lowBalance = useMemo(() => {
-    return workspaces && workspaces?.[0]?.balance < 1000 ? true : false;
-  }, [workspaces]);
+    return planDetails && planDetails?.planId === 'OND001'
+      ? true
+      : workspaces &&
+        workspaces?.find((workspace) => workspace.id === workspaceId)?.balance <
+          1000
+      ? true
+      : false;
+  }, [workspaces, workspaceId, planDetails]);
+
+  useEffect(() => {
+    planDetailsApi({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, [workspaceId]);
 
   return lowBalance ? (
     <>
@@ -46,7 +73,10 @@ export const PaymentNudge: React.FC = () => {
         }}
         amount={topUpAmount}
         setAmount={setTopUpAmount}
-        totalAvaialbleCredits={workspaces?.[0]?.balance || 0}
+        totalAvaialbleCredits={
+          workspaces?.find((workspace) => workspace?.id === workspaceId)
+            ?.balance || 0
+        }
         selectedOrderAmount={selectedOrderAmount}
         setSelectedOrderAmount={setSelectedOrderAmount}
       />

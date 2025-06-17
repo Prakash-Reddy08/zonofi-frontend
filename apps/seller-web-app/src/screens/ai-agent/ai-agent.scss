@@ -49,10 +49,20 @@
 
     &-placeholder {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-direction: row;
+      gap: 12px;
       padding: 8px;
       border-radius: 8px;
+      align-items: center;
+
+      .placeholder-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        line-height: 16px;
+        letter-spacing: 0%;
+        color: #595959;
+      }
     }
   }
 
@@ -209,6 +219,70 @@
       background: linear-gradient(342.02deg, #ffffff 56.19%, #ebf6fd 113.18%);
     }
   }
+
+  .agent-audience {
+    display: flex;
+    flex-direction: column;
+    background-color: #ffffff;
+    overflow: hidden;
+    flex: 1;
+
+    .exclude-include {
+      &-btn {
+        background: #ebf6fd;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        color: #32a7e8;
+        font-size: 14px;
+      }
+
+      &-switch {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+    }
+
+    &-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    &-footer {
+      background: #132c45;
+      box-shadow: 0px 0px 12px 0px #00000040;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px;
+
+      &-left {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 16;
+
+        .selection-info {
+          color: #ffffff;
+        }
+
+        .clear-selection {
+          color: #dd360c;
+        }
+      }
+    }
+  }
 }
 
 .add-guidance {
@@ -241,4 +315,11 @@
       background: #32a8e849;
     }
   }
+}
+
+.split-line {
+  width: 2px;
+  height: 20px;
+  background-color: #bfbfbf;
+  margin: 0 8px;
 }

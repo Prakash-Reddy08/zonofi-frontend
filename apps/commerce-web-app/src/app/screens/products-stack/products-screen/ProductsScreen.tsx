@@ -65,7 +65,6 @@ export const ProductsScreen: React.FC = () => {
     loggedInUserType,
     headerRight,
     activeResponse,
-    setPageNo,
     pageNo,
     pageSize,
     onSelectPage,
@@ -136,6 +135,7 @@ export const ProductsScreen: React.FC = () => {
     showBulkUploadSuccessModal,
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
+    updatePreferences,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -263,7 +263,9 @@ export const ProductsScreen: React.FC = () => {
                 startRecord: activeResponse?.startRecord ?? 0,
                 endRecord: activeResponse?.endRecord ?? 0,
                 totalRecords: activeResponse?.total ?? 0,
-                setPageNo: setPageNo,
+                setPageNo: (number) => {
+                  updatePreferences({ pageNo: number });
+                },
                 pageNo: pageNo,
                 lastPage: Math.ceil(activeResponse?.total / pageSize),
                 setPageSize: onSelectPage,
