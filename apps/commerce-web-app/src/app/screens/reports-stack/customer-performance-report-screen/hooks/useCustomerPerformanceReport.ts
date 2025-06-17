@@ -81,7 +81,7 @@ export const useCustomerPerformanceReport = () => {
       pageSize: pageSize || 10,
       additionalColumns: additionalColumns || [],
       sortDirection: sort?.sortDirection || 'DESC',
-      sortBy: sort?.sortBy || '',
+      sortBy: sort?.sortBy || 'totalOrders',
     };
   }, [userViewPreference]);
   const fetchReport = (type?: string) => {
@@ -458,7 +458,7 @@ export const useCustomerPerformanceReport = () => {
       updateColumnConfig(reportColumnConfig, (newColumnsData) => {
         dispatch(
           updateMultipleColumnsState({
-            key: 'principalOrders',
+            key: 'customerPerformanceReport',
             toggleColumns: newColumnsData,
           })
         );
