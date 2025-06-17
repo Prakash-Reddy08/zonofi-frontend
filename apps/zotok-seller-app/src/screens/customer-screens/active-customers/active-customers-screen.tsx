@@ -8,8 +8,10 @@ import {
   DateRangeSelector,
   ActiveCustomerList,
   CommonButton,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 interface ActiveCustomer {
   id: number;
@@ -51,8 +53,12 @@ const demoUsers: ActiveCustomer[] = [
 ];
 
 export const ActiveCustomersScreen: React.FC = () => {
+  const navigate = useNavigate();
+
   const [showCalender, setShowCalender] = useState<boolean>(false);
   const [showFullRange, setShowFullRange] = useState<boolean>(false);
+  const [customerIds, setCustomerIds] = useState<number[]>([]);
+
   const defaultInitialDates = {
     startDate: moment(),
     endDate: moment(),
@@ -64,8 +70,6 @@ export const ActiveCustomersScreen: React.FC = () => {
       key: 'selection',
     },
   ]);
-
-  const [customerIds, setCustomerIds] = useState<number[]>([]);
 
   const handleSelect = (ranges: any) => {
     setDateState([
@@ -85,6 +89,10 @@ export const ActiveCustomersScreen: React.FC = () => {
         return [...prevIds, customer.id];
       }
     });
+  };
+
+  const onCustomerItemPress = (customer: ActiveCustomer) => {
+    navigate(SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS);
   };
 
   return (
@@ -115,9 +123,9 @@ export const ActiveCustomersScreen: React.FC = () => {
         <View className="active-customers-content">
           <ActiveCustomerList
             customers={demoUsers}
-            onCustomerSelect={(customer) => console.log('Selected:', customer)}
             onCheckboxToggle={onCustomerCheckBox}
             selectedIds={customerIds}
+            onCustomerSelect={onCustomerItemPress}
           />
         </View>
 
