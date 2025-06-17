@@ -88,32 +88,36 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   return (
     <View className="active-customers-container">
-      <Header
-        title={'Active Customers'}
-        subtitle={
-          moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
-            ? moment(dateState[0].startDate).format('DD MMM YYYY')
-            : showFullRange
-            ? `${moment(dateState[0].startDate).format(
-                'DD MMM YYYY'
-              )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
-            : moment(dateState[0].startDate).format('DD MMM YYYY')
-        }
-        onDrawerPress={() => {}}
-        rightIcons={[SVGS.CalenderIcon]}
-        onRightPress={(index) => {
-          if (index === 0) {
-            setShowCalender(true);
+      <View className="active-customers-header">
+        <Header
+          title={'Active Customers'}
+          subtitle={
+            moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
+              ? moment(dateState[0].startDate).format('DD MMM YYYY')
+              : showFullRange
+              ? `${moment(dateState[0].startDate).format(
+                  'DD MMM YYYY'
+                )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
+              : moment(dateState[0].startDate).format('DD MMM YYYY')
           }
-        }}
-      />
+          onDrawerPress={() => {}}
+          rightIcons={[SVGS.CalenderIcon]}
+          onRightPress={(index) => {
+            if (index === 0) {
+              setShowCalender(true);
+            }
+          }}
+        />
+      </View>
 
-      <ActiveCustomerList
-        customers={demoUsers}
-        onCustomerSelect={(customer) => console.log('Selected:', customer)}
-        onCheckboxToggle={onCustomerCheckBox}
-        selectedIds={customerIds}
-      />
+      <View className="active-customers-content">
+        <ActiveCustomerList
+          customers={demoUsers}
+          onCustomerSelect={(customer) => console.log('Selected:', customer)}
+          onCheckboxToggle={onCustomerCheckBox}
+          selectedIds={customerIds}
+        />
+      </View>
 
       {showCalender && (
         <CommonModal

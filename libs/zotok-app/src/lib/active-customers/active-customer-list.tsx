@@ -58,7 +58,13 @@ export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
                   index === customers.length - 1 ? '12px' : 0,
               }}
             >
-              <View className="card-left" flexDirection="row">
+              <View
+                className="card-left"
+                flexDirection="row"
+                style={{
+                  marginBottom: index === customers.length - 1 ? '12px' : 0,
+                }}
+              >
                 <TouchableOpacity
                   className="card-left"
                   onPress={() => onCheckboxToggle?.(item)}

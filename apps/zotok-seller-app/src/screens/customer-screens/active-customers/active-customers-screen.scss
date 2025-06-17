@@ -1,7 +1,16 @@
 .active-customers-container {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.active-customers-header {
+  flex-shrink: 0;
+}
+
+.active-customers-content {
   flex: 1;
-  position: relative;
   overflow-y: auto;
+  min-height: 0;
 }
 
 .active-customers-overlay {
