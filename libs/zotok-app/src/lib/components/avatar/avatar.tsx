@@ -12,6 +12,7 @@ export interface AvatarProps {
   size?: number;
   icon?: React.ReactNode;
   iconColor?: string;
+  fontSize?: string;
 }
 
 const avatarRandomColors = [
@@ -32,6 +33,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   size = 40,
   icon,
   iconColor = '#000',
+  fontSize = '12px',
 }) => {
   const initials = getNameInitials(title || '') || '#';
   const backgroundColor =
@@ -58,7 +60,8 @@ export const Avatar: React.FC<AvatarProps> = ({
         height: size,
         bgcolor: backgroundColor,
         color: '#fff',
-        fontSize: size * 0.4,
+        fontSize: fontSize,
+        fontWeight: 500,
         ...style,
       }}
     >

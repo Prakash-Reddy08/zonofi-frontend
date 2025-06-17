@@ -1,12 +1,40 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './customer-details-screen.scss';
-import { Header, ScreenWrapper, SVGS, View } from '@zonofi/zotok-app';
+import {
+  Avatar,
+  Header,
+  ScreenWrapper,
+  SVGS,
+  View,
+  Text,
+  Switcher,
+} from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 
 export const CustomerDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const params = useParams();
   const { customerId } = params;
+
+  const [enabled, setEnabled] = useState<boolean>(true);
+
+  const statusMap: Record<
+    string,
+    { label: string; backgroundColor: string; textColor: string }
+  > = {
+    active: {
+      label: 'Active',
+      backgroundColor: '#CCEFE0',
+      textColor: '#127954',
+    },
+    excluded: {
+      label: 'Excluded',
+      backgroundColor: '#F7CFC5',
+      textColor: '#a22704',
+    },
+  };
+
+  const statusKey = enabled ? 'active' : 'excluded';
 
   return (
     <React.Fragment>
@@ -16,6 +44,50 @@ export const CustomerDetailsScreen: React.FC = () => {
           onLeftPress={() => navigate(-1)}
           leftIcon={SVGS.BackArrow}
         />
+
+        <View className="customer-details-container">
+          <View className="info-card" flexDirection="row">
+            <View flexDirection="row">
+              <Avatar
+                profileUrl=""
+                title={'Demo user'}
+                size={40}
+                style={{ marginRight: '12px' }}
+              />
+              <View>
+                <Text className="info-card-name font-semibold">
+                  {'Apple Electronics Ltd'}
+                </Text>
+                <View className="sub-row" flexDirection="row">
+                  <View
+                    className="status-view"
+                    style={{
+                      backgroundColor: statusMap[statusKey]?.backgroundColor,
+                    }}
+                  >
+                    <Text
+                      className="status-view-text font-regular"
+                      style={{ color: statusMap[statusKey]?.textColor }}
+                    >
+                      {statusMap[statusKey]?.label}
+                    </Text>
+                  </View>
+                  <Text>{`•`}</Text>
+                  <Text className="info-card-mobile font-regular">
+                    {'+91 7022477834'}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View>
+              <Switcher
+                checked={enabled}
+                onChange={() => setEnabled((prev) => !prev)}
+              />
+            </View>
+          </View>
+        </View>
       </ScreenWrapper>
     </React.Fragment>
   );

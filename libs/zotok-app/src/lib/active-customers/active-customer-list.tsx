@@ -96,7 +96,7 @@ export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
                       <Text className="customer-name font-medium">
                         {item.name}
                       </Text>
-                      {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: 4 }} /> */}
+                      {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
                     </View>
 
                     <Text className="customer-phone font-regular">
