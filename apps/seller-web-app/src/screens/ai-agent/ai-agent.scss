@@ -49,10 +49,20 @@
 
     &-placeholder {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-direction: row;
+      gap: 12px;
       padding: 8px;
       border-radius: 8px;
+      align-items: center;
+
+      .placeholder-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        line-height: 16px;
+        letter-spacing: 0%;
+        color: #595959;
+      }
     }
   }
 
@@ -252,11 +262,12 @@
       background: #132c45;
       box-shadow: 0px 0px 12px 0px #00000040;
       padding: 12px 16px;
-      border: 8px;
+      border-radius: 8px;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
+      margin: 8px;
 
       &-left {
         display: flex;
