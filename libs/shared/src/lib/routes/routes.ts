@@ -420,6 +420,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/form/create',
     permissions: [],
   },
+  BEAT_UPLOAD_SCREEN: {
+    path: '/admin/beat/upload',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
