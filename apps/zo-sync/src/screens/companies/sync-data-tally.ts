@@ -417,42 +417,53 @@ export const useSyncData = () => {
       });
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
-      const isDifferentCompany =
+
+      let isDifferentCompany = false;
+
+      if (
+        !isEmpty(prefs?.settings?.previousSyncCompany) &&
+        !isUndefined(prefs?.settings?.previousSyncCompany) &&
         prefs?.settings?.currentSyncCompany !==
-        prefs?.settings?.previousSyncCompany;
-
-      if (!skipCompanyCheck) {
-        if (
-          isDifferentCompany &&
-          prefs?.settings?.previousSyncCompany !== undefined &&
-          prefs?.settings?.previousSyncCompany !== null
-        ) {
-          console.log('isManual', isManual);
-          if (isManual || configOrder?.settings?.syncType === 'Manual Sync') {
-            setActiveCompanyGUID(activeCompanyGUID);
-            setActiveCompanyName(activeCompanyName);
-            setShowSyncConfirmation({ open: true, type: 'order' });
-          } else if (configOrder?.settings?.syncType === 'Automatic Sync') {
-            console.log('activeCompanyName', activeCompanyName);
-            // @ts-ignore
-            await window.electron?.logCompany(activeCompanyName);
-            setIsSyncing(false);
-          }
-          return;
-        }
+          prefs?.settings?.previousSyncCompany
+      ) {
+        isDifferentCompany = true;
       }
+      if (
+        !skipCompanyCheck &&
+        (isManual || prefs?.settings?.syncType === 'Manual Sync') &&
+        isDifferentCompany
+      ) {
+        console.log('isManual', isManual);
 
-      // Only update previousSyncCompany if we're actually proceeding with the sync
-      if (skipCompanyCheck) {
-        // @ts-ignore
+        setActiveCompanyGUID(activeCompanyGUID);
+        setActiveCompanyName(activeCompanyName);
+        setShowSyncConfirmation({ open: true, type: 'importData' });
+
+        return;
+      }
+      //@ts-ignore
+      await window.electron?.logCompany(activeCompanyName);
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+
+      if (preferences?.settings?.currentSyncCompany && isManual) {
+        //@ts-ignore
+
         await window.electron?.setPreferences({
-          ...configOrder,
+          ...preferences,
           settings: {
-            ...configOrder?.settings,
-            previousSyncCompany: prefs?.settings?.currentSyncCompany,
+            ...preferences?.settings,
+            previousSyncCompany: preferences?.settings?.currentSyncCompany,
           },
         });
-        console.log('previousSyncCompany', prefs?.settings?.currentSyncCompany);
+        console.log(
+          'previousSyncCompany',
+          preferences?.settings?.currentSyncCompany
+        );
+      } else {
+        console.log(
+          'Skipped updating previousSyncCompany because currentSyncCompany is empty'
+        );
       }
 
       if (!config?.port) return;
@@ -589,17 +600,18 @@ export const useSyncData = () => {
           orders: updatedJson,
         });
       }
-
-      // @ts-ignore
-      const latestPref = await window.electron?.getPreferences();
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...latestPref,
-        settings: {
-          ...latestPref?.settings,
-          previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
-        },
-      });
+      if (isManual) {
+        // @ts-ignore
+        const latestPref = await window.electron?.getPreferences();
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...latestPref,
+          settings: {
+            ...latestPref?.settings,
+            previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
+          },
+        });
+      }
 
       setOrderLoading(false);
     } catch (error) {
