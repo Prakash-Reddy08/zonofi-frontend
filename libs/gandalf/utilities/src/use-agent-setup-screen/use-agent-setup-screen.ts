@@ -12,8 +12,10 @@ import {
   dispatch,
   getAgentDataFromFirebase,
   getWorkspace,
+  logOut,
   useAppSelector,
   useLazyGetWorkspaceQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,
@@ -24,6 +26,7 @@ export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const [selectedStep, setSelectedStep] = useState<number>(1);
+  const [logoutApi] = useLogoutMutation();
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
@@ -122,6 +125,27 @@ export const useAgentSetupScreen = () => {
     ];
   }, [selectedStep, agentDataFromFirebase]);
 
+  const logoutUser = () => {
+    logoutApi();
+    dispatch(logOut());
+  };
+
+  const calculateCompletionPercentage = () => {
+    if (agentDataFromFirebase && agentDataFromFirebase?.length === 0) {
+      return 0;
+    }
+
+    const totalSteps = agentDataFromFirebase.length;
+    const completedSteps = agentDataFromFirebase.filter(
+      (value) => value.status === 'completed'
+    ).length;
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  };
+
   const onStepClick = (step: number) => {
     setSelectedStep(step);
   };
@@ -147,7 +171,9 @@ export const useAgentSetupScreen = () => {
   }, []);
 
   return {
+    calculateCompletionPercentage,
     firmName: workspace?.businessDetails?.companyName || '',
+    logoutUser,
     selectedStep,
     setSelectedStep,
     stepsObjects,

@@ -33,6 +33,12 @@ export const useUploadKnowledge = ({
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
 
+  const deleteFile = (indexToDelete: number) => {
+    setFiles((prevFiles) =>
+      prevFiles.filter((_, index) => index !== indexToDelete)
+    );
+  };
+
   const extractS3Info = (presignedUrl: string) => {
     const url = new URL(presignedUrl);
 
@@ -93,6 +99,10 @@ export const useUploadKnowledge = ({
         uploadReq: uploadReq,
       },
     });
+  };
+
+  const viewFile = (file: File) => {
+    window.open(URL.createObjectURL(file), '_blank');
   };
 
   useEffect(() => {
@@ -177,6 +187,7 @@ export const useUploadKnowledge = ({
   }, [files, embedFilesObj]);
 
   return {
+    deleteFile,
     files,
     filesUploading,
     handleFileChange,
@@ -184,5 +195,6 @@ export const useUploadKnowledge = ({
     inputRef,
     navigateToTestAgent,
     uploadFilesToS3,
+    viewFile,
   };
 };
