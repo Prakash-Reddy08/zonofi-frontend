@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  EpochScreenType,
   Scheduler,
+  ScreenNameEnums,
   SiftScreenEnum,
+  UserPreferenceDetail,
   getAppliedFilters,
   getAppliedFiltersByScreen,
-  getEpochRangeWithScreen,
   getSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/shared';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 interface SuccessModal {
   successMsg: string;
@@ -25,7 +27,10 @@ interface ToastMsg {
 }
 
 interface ReportCoreHookProps {
-  fetchReport: (val: string) => void;
+  fetchReport: (
+    val: string,
+    dateRange?: UserPreferenceDetail['dateRange']
+  ) => void;
   initialSortValue: string;
   SiftScreenType?: SiftScreenEnum;
 }
@@ -35,9 +40,22 @@ export const useReportCore = ({
   initialSortValue,
   SiftScreenType,
 }: ReportCoreHookProps) => {
-  const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
-  );
+  //   const { startDate, endDate } = useAppSelector(
+  //     getEpochRangeWithScreen(EpochScreenType.REPORT)
+  //   );
+  const { userViewPreference, getPreferences, getUserViewPreferenceResponse } =
+    useUserViewPreferenceUtils(ScreenNameEnums.REPORTS_SCREEN);
+  const { startDate, endDate } = useMemo(() => {
+    const { startDate, endDate } = userViewPreference?.dateRange || {};
+    return {
+      startDate: startDate
+        ? new Date(startDate)
+        : new Date(moment().startOf('week').toDate()),
+      endDate: endDate
+        ? new Date(endDate)
+        : new Date(moment().format('YYYY-MM-DD')),
+    };
+  }, [userViewPreference]);
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenType)
   );
@@ -73,6 +91,10 @@ export const useReportCore = ({
   };
 
   useEffect(() => {
+    getPreferences();
+  }, []);
+
+  useEffect(() => {
     if (searchText && searchText?.length > 2) {
       setShowSearchCard(true);
       fetchReport('search');
@@ -94,6 +116,11 @@ export const useReportCore = ({
   };
 
   useEffect(() => {
+    if (
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
+    )
+      return;
     fetchReport('fetch');
   }, [
     pageNo,
@@ -103,6 +130,7 @@ export const useReportCore = ({
     endDate,
     JSON.stringify(appliedSiftFilters),
     JSON.stringify(appliedFilters),
+    getUserViewPreferenceResponse,
   ]);
 
   console.log('appliedSiftFilters: ', appliedSiftFilters);
@@ -133,5 +161,7 @@ export const useReportCore = ({
     searchText,
     setSortBy,
     sortBy,
+    startDate,
+    endDate,
   };
 };

@@ -1,12 +1,6 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DateRangeCalendar } from '@zonofi/seller-design-system';
-import {
-  EpochScreenType,
-  dispatch,
-  getEpochRangeWithScreen,
-  updateEpochTimeWithScreen,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ScreenNameEnums } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
   DateFilter,
@@ -17,6 +11,7 @@ import {
 import WeekList from '../week-list/week-list';
 import moment from 'moment';
 import { GetString } from '@zonofi/zo-components';
+import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
 
 interface SelectedDate {
   label: DateFilter;
@@ -33,11 +28,23 @@ export const ReportHeaderDateDropdown: React.FC = () => {
   const [popup, setPopup] = useState(false);
   const [openDateSelectedDropdown, setOpenDateSelectedDropdown] =
     useState(false);
+  const { userViewPreference, updatePreferences, getPreferences } =
+    useUserViewPreferenceUtils(ScreenNameEnums.REPORTS_SCREEN);
 
-  const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
-  );
-
+  const { startDate, endDate } = useMemo(() => {
+    const { startDate, endDate } = userViewPreference?.dateRange || {};
+    return {
+      startDate: startDate
+        ? new Date(startDate)
+        : new Date(moment().startOf('week').toDate()),
+      endDate: endDate
+        ? new Date(endDate)
+        : new Date(moment().format('YYYY-MM-DD')),
+    };
+  }, [userViewPreference]);
+  useEffect(() => {
+    getPreferences();
+  }, []);
   const getSelectedRangeFromDateRange = () => {
     return (
       ReportsDateDefaultOptionsArray?.filter(
@@ -59,13 +66,19 @@ export const ReportHeaderDateDropdown: React.FC = () => {
   );
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
-    dispatch(
-      updateEpochTimeWithScreen({
-        startDate: val?.startDate,
-        endDate: val?.endDate,
-        screen: EpochScreenType.REPORT,
-      })
-    );
+    // dispatch(
+    //   updateEpochTimeWithScreen({
+    //     startDate: val?.startDate,
+    //     endDate: val?.endDate,
+    //     screen: EpochScreenType.REPORT,
+    //   })
+    // );
+    updatePreferences({
+      dateRange: {
+        startDate: val?.startDate.toString(),
+        endDate: val?.endDate.toString(),
+      },
+    });
   };
 
   const onSelectDateRangeFromDropdown = (data: SelectedDate) => {

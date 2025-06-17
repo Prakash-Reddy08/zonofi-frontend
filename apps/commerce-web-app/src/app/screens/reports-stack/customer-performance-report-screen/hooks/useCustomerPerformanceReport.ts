@@ -25,9 +25,9 @@ import React, { useContext, useEffect } from 'react';
 
 export const useCustomerPerformanceReport = () => {
   const { theme } = useContext(ThemeContext);
-  const { startDate, endDate } = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.REPORT)
-  );
+  //   const { startDate, endDate } = useAppSelector(
+  //     getEpochRangeWithScreen(EpochScreenType.REPORT)
+  //   );
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS)
   );
@@ -166,6 +166,8 @@ export const useCustomerPerformanceReport = () => {
     toastMsg,
     handleKeyEnter,
     isSearchShow,
+    endDate,
+    startDate,
   } = useReportCore({
     fetchReport,
     initialSortValue: 'totalOrders',
