@@ -119,7 +119,13 @@ export const ActiveCustomersScreen: React.FC = () => {
           }}
         />
 
-        <View className="active-customers-content">
+        <View
+          className="active-customers-content"
+          style={{
+            paddingBottom: customerIds.length > 0 ? '70px' : 0,
+            backgroundColor: '#f0f0f0',
+          }}
+        >
           <ActiveCustomerList
             customers={demoUsers}
             onCheckboxToggle={onCustomerCheckBox}
