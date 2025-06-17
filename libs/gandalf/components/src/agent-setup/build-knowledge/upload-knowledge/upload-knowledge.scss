@@ -7,6 +7,7 @@
 .upload-knowledge {
   @include flexGap(column, 0px);
   flex: 1;
+  padding-bottom: 70px;
 
   &-container {
     @include flexGap(column, 32px);
@@ -97,8 +98,10 @@
     padding: 12px 16px;
     border-top: 1px solid #d9d9d9;
     box-shadow: 0px 0px 6px 0px #00000040;
-    position: sticky;
+    position: fixed;
     bottom: 0;
+    box-sizing: border-box;
+    width: 100vw;
     background-color: #ffffff;
 
     &-back {
