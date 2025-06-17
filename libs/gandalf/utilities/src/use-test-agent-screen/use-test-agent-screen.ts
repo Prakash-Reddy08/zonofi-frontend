@@ -41,6 +41,7 @@ export const useTestAgentScreen = () => {
 
   const deployAgentClick = async () => {
     await updateAgentFlowProgress(2);
+    navigate(AGENT_SETUP_ROUTE.path);
   };
 
   const navigateToHome = () => {
