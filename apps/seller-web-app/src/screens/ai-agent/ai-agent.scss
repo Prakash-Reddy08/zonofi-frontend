@@ -90,6 +90,33 @@
       &.chat-preview {
         flex: 0.4;
         background: linear-gradient(342.02deg, #ffffff 56.19%, #ebf6fd 113.18%);
+        gap: 16px;
+        display: flex;
+        flex-direction: column;
+
+        .preview-header {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+
+          &-heading {
+            color: #000000;
+          }
+
+          &-impersonate {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            color: #8c8c8c;
+            gap: 4px;
+          }
+        }
+
+        .chat-iframe {
+          border: 1px solid #d9d9d9;
+          border-radius: 4px;
+        }
       }
     }
   }
@@ -281,6 +308,45 @@
 
         .clear-selection {
           color: #dd360c;
+        }
+      }
+    }
+  }
+
+  .knowledge {
+    &-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      &-carousel {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+
+        &-arrow {
+          width: 36px;
+          height: 36px;
+          border-radius: 18px;
+          padding: 8px;
+        }
+      }
+
+      &-dots {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+
+        .dot {
+          height: 4px;
+          width: 4px;
+          background: #dae2ec;
+
+          &-active {
+            background: #000000;
+          }
         }
       }
     }
