@@ -102,7 +102,7 @@ export const ActiveCustomersScreen: React.FC = () => {
                   )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
                 : moment(dateState[0].startDate).format('DD MMM YYYY')
             }
-            onDrawerPress={() => {}}
+            onLeftPress={() => {}}
             rightIcons={[SVGS.CalenderIcon]}
             onRightPress={(index) => {
               if (index === 0) {
