@@ -126,7 +126,6 @@ export const BeatPlanCalendarView: React.FC<CalendarViewProps> = ({
             left: hoverInfo.anchor.offsetLeft,
           }}
         >
-          {/* render hover details based on sortBy */}
           {sortBy === 'Routes' ? (
             <>
               <GetString
