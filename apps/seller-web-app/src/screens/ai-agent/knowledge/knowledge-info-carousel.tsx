@@ -1,7 +1,7 @@
 import ArrowBackIos from '@mui/icons-material/ArrowBackIos';
 import ArrowForwardIos from '@mui/icons-material/ArrowForwardIos';
 import { SHARED_PNGS } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 const KNOWLEDGE_CARDS = [
   {
@@ -35,6 +35,11 @@ export const KnowledgeInfoCarousel: React.FC = () => {
     setSelectedTab(current);
   };
 
+  const { image, content, title } = useMemo(
+    () => KNOWLEDGE_CARDS[selectedTab],
+    [selectedTab]
+  );
+
   return (
     <div className="knowledge-info">
       <div className="knowledge-info-carousel">
@@ -44,7 +49,17 @@ export const KnowledgeInfoCarousel: React.FC = () => {
         >
           <ArrowBackIos sx={{ color: '#454545' }} />
         </div>
-        <div />
+        <div className="info-placeholder knowledge-info-carousel-card">
+          <img src={image} height={80} width={80} alt="" />
+          <div className="info-placeholder-content">
+            <div className="primary-font-semibold seller-font-size-sub-heading">
+              {title}
+            </div>
+            <div className="primary-font-regular seller-font-size-medium">
+              {content}
+            </div>
+          </div>
+        </div>
         <div
           className="knowledge-info-carousel-arrow"
           onClick={() => onArrowPress('next')}

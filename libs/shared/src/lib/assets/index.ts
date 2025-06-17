@@ -66,8 +66,6 @@ import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
 import WhatsAppIcon from './svgs/whatsapp-icon.svg';
 import CheckBoxZonoBlue from './svgs/Checked.svg';
 import CheckBoxBlack from './svgs/checkboxBlack.svg';
-import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
-import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
 import LedgerListIcon from './svgs/side-drawer-ledger-list-icon.svg';
 import SortIcon from './svgs/sort.svg';
 import CrossIconGrey from './svgs/cross-icon-grey.svg';
@@ -83,7 +81,6 @@ import IndentaionIcon from './svgs/indentation.svg';
 import StrikeThrough from './svgs/strikeThrough.svg';
 import DocumentColour from './svgs/documentColours.svg';
 import DefaultColour from './svgs/defaultColors.svg';
-import ColorPicker from './svgs/colorPicker.png';
 import Popular from './svgs/popular.svg';
 import { ReactComponent as MinusComponent } from './svgs/minus.svg';
 import { ReactComponent as PromotionPurple } from './svgs/promotionPurple.svg';
@@ -186,27 +183,6 @@ import { ReactComponent as CloseCross } from './svgs/close.svg';
 import { ReactComponent as ChecklistCloseComp } from './svgs/Close.svg';
 import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
 import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
-import handwritingFont from './svgs/thumbnails/thumbnail7083951586191850396.png';
-import serifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
-import comicFont from './svgs/thumbnails/thumbnail13133691290834534467.png';
-import geometricFont from './svgs/thumbnails/thumbnail15376685863421974106.png';
-import cartoonFont from './svgs/thumbnails/thumbnail12219352800739217812.png';
-import wideFont from './svgs/thumbnails/thumbnail9015458401650985252.png';
-import blackLetterFont from './svgs/thumbnails/thumbnail10488192233732875888.png';
-import roundedFont from './svgs/thumbnails/thumbnail1798250677417001318.png';
-import modernFont from './svgs/thumbnails/thumbnail5321161798251009649.png';
-import boldFont from './svgs/thumbnails/thumbnail13993052541047140681.png';
-import elegantFont from './svgs/thumbnails/thumbnail13938203058129850701.webp';
-import vintageFont from './svgs/thumbnails/thumbnail389513517831502581.png';
-import coolFont from './svgs/thumbnails/thumbnail13624170717657831909.png';
-import retroFont from './svgs/thumbnails/thumbnail5232612763160215944.png';
-import displayFont from './svgs/thumbnails/thumbnail8463497779251883595.png';
-import headingFont from './svgs/thumbnails/thumbnail18053997489821244696.png';
-import paragraphFont from './svgs/thumbnails/thumbnail18018640264785023075.png';
-import sansSerifFont from './svgs/thumbnails/thumbnail17476311312496111218.png';
-import sportsFont from './svgs/thumbnails/thumbnail7949599943738276975.png';
-import corporateFont from './svgs/thumbnails/thumbnail6312515763031018624.png';
-import monospaced from './svgs/thumbnails/thumbnail766958209385564619.png';
 import searchIcon from './svgs/search-icon.svg';
 import { ReactComponent as searchIconComponent } from './svgs/search-icon.svg';
 import { ReactComponent as detailsBlue } from './svgs/detailsBlue.svg';
@@ -265,7 +241,6 @@ import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
-import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend-black.svg';
 import ResendBlueIcon from './svgs/resend-blue.svg';
 import ResetIcon from './svgs/resend-black.svg';
@@ -754,7 +729,6 @@ export const SHARED_SVGS = {
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
-  SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
@@ -903,8 +877,6 @@ export const SHARED_SVGS = {
   GroupTabIcon,
   GroupTabIconComponent,
   CustomersTabIcon,
-  PoweredByZonoLogo,
-  PoweredByZonoNavLogo,
   LedgerListIcon,
   WhatsAppIcon,
   MobileGreyIcon,
@@ -924,28 +896,6 @@ export const SHARED_SVGS = {
   StrikeThrough,
   DocumentColour,
   DefaultColour,
-  handwritingFont,
-  serifFont,
-  comicFont,
-  geometricFont,
-  cartoonFont,
-  wideFont,
-  blackLetterFont,
-  roundedFont,
-  modernFont,
-  boldFont,
-  elegantFont,
-  vintageFont,
-  coolFont,
-  retroFont,
-  displayFont,
-  headingFont,
-  paragraphFont,
-  sansSerifFont,
-  corporateFont,
-  ColorPicker,
-  sportsFont,
-  monospaced,
   Popular,
   CloseIconOutline,
   PhotoIcon,
