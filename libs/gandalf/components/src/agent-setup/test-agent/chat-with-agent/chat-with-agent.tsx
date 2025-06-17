@@ -82,16 +82,18 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
   }, []);
 
   return (
-    <div className="chat-with-agent" style={{ flex: 1 }}>
-      <iframe
-        src={src}
-        ref={iframeRef}
-        title="Streamlit App"
-        width="100%"
-        height="100%"
-        frameBorder="0"
-        allowFullScreen
-      />
+    <div className="chat-with-agent">
+      <div className="chat-with-agent-iframe">
+        <iframe
+          src={src}
+          ref={iframeRef}
+          title="Streamlit App"
+          width="100%"
+          height="100%"
+          frameBorder="0"
+          allowFullScreen
+        />
+      </div>
       <div className="chat-with-agent-footer">
         <ZoButton
           onClick={onBackClick}

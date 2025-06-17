@@ -130,6 +130,22 @@ export const useAgentSetupScreen = () => {
     dispatch(logOut());
   };
 
+  const calculateCompletionPercentage = () => {
+    if (agentDataFromFirebase && agentDataFromFirebase?.length === 0) {
+      return 0;
+    }
+
+    const totalSteps = agentDataFromFirebase.length;
+    const completedSteps = agentDataFromFirebase.filter(
+      (value) => value.status === 'completed'
+    ).length;
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  };
+
   const onStepClick = (step: number) => {
     setSelectedStep(step);
   };
@@ -155,6 +171,7 @@ export const useAgentSetupScreen = () => {
   }, []);
 
   return {
+    calculateCompletionPercentage,
     firmName: workspace?.businessDetails?.companyName || '',
     logoutUser,
     selectedStep,

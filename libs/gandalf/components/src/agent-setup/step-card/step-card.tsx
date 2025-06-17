@@ -18,10 +18,10 @@ export const StepCard: React.FC<StepCardProps> = ({ step }) => {
     >
       <div className="step-card-header">
         <span className="step-card-header-label primary-font-semibold">{`STEP ${step.stepNo}`}</span>
-        <div className="step-card-header-tasks">
+        {/* <div className="step-card-header-tasks">
           <span className="step-card-header-tasks-identifier"></span>
           <span className="step-card-header-tasks-count">{`${step.completedTasks}/${step.totalTasks} TASKS`}</span>
-        </div>
+        </div> */}
       </div>
       <div className="step-card-body">
         <img src={step.image} alt="" className="step-card-body-left" />
