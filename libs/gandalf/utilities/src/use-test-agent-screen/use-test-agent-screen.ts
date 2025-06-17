@@ -1,7 +1,7 @@
 import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AGENT_SETUP_ROUTE, TEST_AGENT_ROUTES } from '../navigation';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 export const useTestAgentScreen = () => {
   const navigate = useNavigate();
@@ -11,6 +11,33 @@ export const useTestAgentScreen = () => {
     useState<boolean>(false);
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+
+  const calculateCompletionPercentage = useCallback(() => {
+    const totalSteps = 5;
+    let completedSteps = 0;
+    switch (stepFromPath) {
+      case 'upgradeKnowledge':
+        completedSteps = 2;
+        break;
+      case 'agentTraining':
+        completedSteps = 3;
+        break;
+      case 'agentReady':
+        completedSteps = 4;
+        break;
+      case 'deployAgent':
+        completedSteps = 5;
+        break;
+      default:
+        completedSteps = 1;
+        break;
+    }
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  }, [stepFromPath]);
 
   const navigateToHome = async () => {
     await updateAgentFlowProgress(2);
@@ -26,6 +53,7 @@ export const useTestAgentScreen = () => {
   };
 
   return {
+    calculateCompletionPercentage,
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
