@@ -21,7 +21,7 @@ export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const [selectedStep, setSelectedStep] = useState<number>(1);
-  const [logout] = useLogoutMutation();
+  const [logoutApi] = useLogoutMutation();
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
@@ -91,7 +91,7 @@ export const useAgentSetupScreen = () => {
   }, [selectedStep]);
 
   const logoutUser = () => {
-    logout();
+    logoutApi();
     dispatch(logOut());
   };
 
