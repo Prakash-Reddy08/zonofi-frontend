@@ -19,24 +19,3 @@
   font-family: 'TTHoves-Regular';
   src: url('../assets/fonts/TTHoves-Regular.ttf') format('truetype');
 }
-
-/* Utility font classes */
-.font-tthoves-regular {
-  font-family: TTHoves-Regular;
-}
-
-.font-tthoves-medium {
-  font-family: TTHoves-Medium;
-}
-
-.font-tthoves-semibold {
-  font-family: TTHoves-DemiBold;
-}
-
-.font-tthoves-bold {
-  font-family: TTHoves-Bold;
-}
-
-.font-tthoves-extrabold {
-  font-family: TTHoves-ExtraBold;
-}
