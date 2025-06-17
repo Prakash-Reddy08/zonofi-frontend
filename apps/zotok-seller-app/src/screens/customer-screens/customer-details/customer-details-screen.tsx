@@ -40,41 +40,41 @@ export const CustomerDetailsScreen: React.FC = () => {
     <React.Fragment>
       <ScreenWrapper>
         <Header
-          title={'Customer Profile'}
+          title="Customer Profile"
           onLeftPress={() => navigate(-1)}
           leftIcon={SVGS.BackArrow}
         />
 
         <View className="customer-details-container">
-          <View className="info-card" flexDirection="row">
+          <View className="profile-card" flexDirection="row">
             <View flexDirection="row">
               <Avatar
                 profileUrl=""
-                title={'Demo user'}
+                title="Demo user"
                 size={40}
                 style={{ marginRight: '12px' }}
               />
               <View>
-                <Text className="info-card-name font-semibold">
-                  {'Apple Electronics Ltd'}
+                <Text className="profile-card-name font-semibold">
+                  Apple Electronics Ltd
                 </Text>
-                <View className="sub-row" flexDirection="row">
+                <View className="profile-card-sub-info" flexDirection="row">
                   <View
-                    className="status-view"
+                    className="profile-card-status"
                     style={{
                       backgroundColor: statusMap[statusKey]?.backgroundColor,
                     }}
                   >
                     <Text
-                      className="status-view-text font-regular"
+                      className="profile-card-status-label font-regular"
                       style={{ color: statusMap[statusKey]?.textColor }}
                     >
                       {statusMap[statusKey]?.label}
                     </Text>
                   </View>
                   <Text>{`•`}</Text>
-                  <Text className="info-card-mobile font-regular">
-                    {'+91 7022477834'}
+                  <Text className="profile-card-mobile font-regular">
+                    +91 7022477834
                   </Text>
                 </View>
               </View>
