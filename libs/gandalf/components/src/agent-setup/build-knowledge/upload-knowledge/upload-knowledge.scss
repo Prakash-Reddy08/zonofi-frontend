@@ -107,6 +107,10 @@
       border: 1px solid #32a7e8;
       background-color: transparent;
       color: #32a7e8;
+
+      &:hover {
+        background-color: #e6f0ff;
+      }
     }
 
     &-continue {

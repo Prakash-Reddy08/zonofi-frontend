@@ -37,7 +37,6 @@ export const useUploadKnowledge = ({
     setFiles((prevFiles) =>
       prevFiles.filter((_, index) => index !== indexToDelete)
     );
-    console.log('test: delete clicked');
   };
 
   const extractS3Info = (presignedUrl: string) => {
