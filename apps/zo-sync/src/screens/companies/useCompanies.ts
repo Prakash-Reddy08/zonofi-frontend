@@ -51,18 +51,17 @@ export const useCompanies = () => {
   }, []);
 
   useEffect(() => {
-    if (config?.port) {
-      fetchCompaniesData();
-    }
+    (async () => {
+      // @ts-ignore
+      const latestPref = await window.electron?.getPreferences();
+      if (latestPref?.settings?.port) {
+        fetchCompaniesData(latestPref);
+      }
+    })();
   }, []);
 
-  useEffect(() => {
-    if (config?.port) {
-      fetchCompaniesData();
-    }
-  }, [config?.port]);
-
-  const fetchCompaniesData = async () => {
+  const fetchCompaniesData = async (latestPref: any) => {
+    const config = latestPref?.settings;
     setRefreshing(true);
     if (config?.port) {
       setLoading(true);
