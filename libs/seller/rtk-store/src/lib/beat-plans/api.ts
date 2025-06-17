@@ -1,41 +1,99 @@
 import { Api } from '../api';
 
-import {} from './model';
+import {
+  GetBeatPlanByRouteResponse,
+  GetBeatPlanByRouteRequest,
+  GetBeatPlanByTeamMemberResponse,
+  GetBeatPlanByTeamMemberRequest,
+  GetBeatPlanByFilterResponse,
+  GetBeatPlanByFilterRequest,
+  CreateBeatPlanByRouteResponse,
+  CreateBeatPlanByRouteRequest,
+  CreateBeatPlanByCustomerResponse,
+  CreateBeatPlanByCustomerRequest,
+  DeleteBeatPlanResponse,
+  DeleteBeatPlanRequest,
+} from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getAllGroups: builder.query<GetAllGroupsResponse, GetAllGroupsRequest>({
+    getBeatPlanByRoute: builder.query<
+      GetBeatPlanByRouteResponse,
+      GetBeatPlanByRouteRequest
+    >({
+      query(arg) {
+        const { routeId, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat/calendar/route/${routeId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+
+    getBeatPlanByTeamMember: builder.query<
+      GetBeatPlanByTeamMemberResponse,
+      GetBeatPlanByTeamMemberRequest
+    >({
+      query(arg) {
+        const { teamMemberId, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat/calendar/team-member/${teamMemberId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+
+    getBeatPlanByFilter: builder.query<
+      GetBeatPlanByFilterResponse,
+      GetBeatPlanByFilterRequest
+    >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/customer-group`,
+          url: `/hub/orgs/api/beat`,
           method: 'GET',
           params: arg,
         };
       },
     }),
 
-    deleteGroupFolder: builder.mutation<
-      DeleteFolderResponse,
-      DeleteFolderRequest
+    createBeatPlanByRoute: builder.mutation<
+      CreateBeatPlanByRouteResponse,
+      CreateBeatPlanByRouteRequest
     >({
       query(arg) {
-        const { sellerWorkspaceId, folderId } = arg;
         return {
-          url: `/hub/orgs/api/folders/${folderId}`,
-          method: 'DELETE',
-          params: { sellerWorkspaceId },
+          url: `/hub/orgs/api/beat`,
+          method: 'POST',
+          params: arg,
         };
       },
     }),
 
-    moveGroupFolder: builder.mutation<MoveFolderResponse, MoveFolderRequest>({
+    createBeatPlanByCustomer: builder.mutation<
+      CreateBeatPlanByCustomerResponse,
+      CreateBeatPlanByCustomerRequest
+    >({
       query(arg) {
-        const { sellerWorkspaceId, folderId, body } = arg;
         return {
-          url: `/hub/orgs/api/folders/${folderId}/move`,
-          method: 'PUT',
-          params: { sellerWorkspaceId },
-          body,
+          url: `/hub/orgs/api/beat`,
+          method: 'POST',
+          params: arg,
+        };
+      },
+    }),
+
+    deleteBeatPlan: builder.mutation<
+      DeleteBeatPlanResponse,
+      DeleteBeatPlanRequest
+    >({
+      query(arg) {
+        const { id, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat/${id}`,
+          method: 'DELETE',
+          params: params,
         };
       },
     }),
@@ -43,16 +101,10 @@ export const beatPlansApi = Api.injectEndpoints({
 });
 
 export const {
-  useLazyGetAllGroupsQuery,
-  useCreateGroupMutation,
-  useUpdateGroupMutation,
-  useMoveGroupMutation,
-  useDeleteGroupMutation,
-  useLazyGetGroupMembersQuery,
-  useAddGroupMemberMutation,
-  useDeleteGroupMembersMutation,
-  useMoveGroupFolderMutation,
-  useCreateGroupFolderMutation,
-  useDeleteGroupFolderMutation,
-  useRenameGroupFolderMutation,
-} = groupsApi;
+  useCreateBeatPlanByCustomerMutation,
+  useCreateBeatPlanByRouteMutation,
+  useLazyGetBeatPlanByFilterQuery,
+  useLazyGetBeatPlanByRouteQuery,
+  useLazyGetBeatPlanByTeamMemberQuery,
+  useDeleteBeatPlanMutation,
+} = beatPlansApi;

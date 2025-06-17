@@ -1,0 +1,50 @@
+.calendar-container {
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      .sort-group,
+      .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        select {
+          padding: 4px 8px;
+          border-radius: 4px;
+          border: 1px solid #ccc;
+        }
+      }
+    }
+  
+    .rbc-event {
+      background: transparent;
+      border: 1px solid #32A7E8;
+      border-radius: 4px;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+  
+    .event-tooltip {
+      position: absolute;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      border-radius: 8px;
+      padding: 12px;
+      z-index: 1000;
+      .tooltip-item {
+        margin-top: 8px;
+      }
+    }
+  }
+
+  .beatplan-filter-container {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    .filter-item {
+      flex: 1;
+      .zo-select-container {
+        width: 100%;
+      }
+    }
+  }
