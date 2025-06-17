@@ -92,7 +92,7 @@ export const ImpersonateCustomerDropdown: React.FC<
         renderValue={() => <span>{selectedCustomer.name}</span>}
         MenuProps={{
           PaperProps: {
-            style: { maxHeight: 350, width: 350, marginTop: 8 }, // Add marginTop to move menu below select
+            style: { maxHeight: 350, width: 350, marginTop: 8 },
           },
         }}
         IconComponent={() =>
@@ -120,19 +120,8 @@ export const ImpersonateCustomerDropdown: React.FC<
         </MenuItem>
         {customersResponse.isFetching || customersResponse.isLoading ? (
           <MenuItem disabled sx={{ justifyContent: 'center', minHeight: 48 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span
-                className="loader"
-                style={{
-                  width: 20,
-                  height: 20,
-                  border: '2px solid #ccc',
-                  borderTop: '2px solid #1976d2',
-                  borderRadius: '50%',
-                  animation: 'spin 1s linear infinite',
-                  display: 'inline-block',
-                }}
-              />
+            <span className="preview-header-impersonate-loader primary-font-regular seller-font-size-regular">
+              <span className="preview-header-impersonate-loader-spinner" />
               Loading...
             </span>
           </MenuItem>

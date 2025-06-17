@@ -111,9 +111,20 @@
             color: #8c8c8c;
             gap: 4px;
 
-            &-dropdown {
-              position: relative;
-              width: 100%;
+            &-loader {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+
+              &-spinner {
+                width: 20px;
+                height: 20px;
+                border: 2px solid #ccc;
+                border-top: 2px solid #1976d2;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                display: inline-block;
+              }
             }
           }
         }
