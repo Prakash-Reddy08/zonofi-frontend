@@ -190,7 +190,7 @@ export const useLoginSignupScreen = () => {
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
   useEffect(() => {
-    if (step === 'GST_DETAILS') {
+    if (stepFromPath === 'gstDetails') {
       if (isProduction) {
         regenerateTokenAPIFn();
       }
