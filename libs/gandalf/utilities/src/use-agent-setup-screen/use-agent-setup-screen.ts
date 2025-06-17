@@ -12,8 +12,10 @@ import {
   dispatch,
   getAgentDataFromFirebase,
   getWorkspace,
+  logOut,
   useAppSelector,
   useLazyGetWorkspaceQuery,
+  useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,
@@ -24,6 +26,7 @@ export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const [selectedStep, setSelectedStep] = useState<number>(1);
+  const [logoutApi] = useLogoutMutation();
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
 
@@ -122,6 +125,11 @@ export const useAgentSetupScreen = () => {
     ];
   }, [selectedStep, agentDataFromFirebase]);
 
+  const logoutUser = () => {
+    logoutApi();
+    dispatch(logOut());
+  };
+
   const onStepClick = (step: number) => {
     setSelectedStep(step);
   };
@@ -148,6 +156,7 @@ export const useAgentSetupScreen = () => {
 
   return {
     firmName: workspace?.businessDetails?.companyName || '',
+    logoutUser,
     selectedStep,
     setSelectedStep,
     stepsObjects,

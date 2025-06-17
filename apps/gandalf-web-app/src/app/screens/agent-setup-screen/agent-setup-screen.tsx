@@ -4,26 +4,34 @@ import { useAgentSetupScreen } from '@zonofi/gandalf-utilities';
 import { StepCard, PNGS, SVGS } from '@zonofi/gandalf-components';
 
 export const AgentSetupScreen: React.FC = () => {
-  const { firmName, stepsObjects } = useAgentSetupScreen();
+  const { firmName, logoutUser, stepsObjects } = useAgentSetupScreen();
   return (
     <div className="agent-setup-screen primary-font-regular">
       <div className="agent-setup-screen-header">
-        <img
-          src={PNGS.Factory}
-          alt=""
-          className="agent-setup-screen-header-image"
-        />
-        <div className="agent-setup-screen-header-right">
-          <span className="agent-setup-screen-header-right-text">
-            Hello{' '}
-            <span role="img" aria-label="waving-hand">
-              👋
+        <div className="agent-setup-screen-header-left">
+          <img
+            src={PNGS.Factory}
+            alt=""
+            className="agent-setup-screen-header-left-image"
+          />
+          <div className="agent-setup-screen-header-left-content">
+            <span className="agent-setup-screen-header-left-content-text">
+              Hello{' '}
+              <span role="img" aria-label="waving-hand">
+                👋
+              </span>
             </span>
-          </span>
-          <span className="agent-setup-screen-header-right-heading primary-font-bold">
-            {firmName}
-          </span>
+            <span className="agent-setup-screen-header-left-content-heading primary-font-bold">
+              {firmName}
+            </span>
+          </div>
         </div>
+        <img
+          src={SVGS.LogoutIcon}
+          alt=""
+          className="agent-setup-screen-header-right-icon"
+          onClick={() => logoutUser()}
+        />
       </div>
       <div className="agent-setup-screen-container">
         <div className="agent-setup-screen-container-strip" />

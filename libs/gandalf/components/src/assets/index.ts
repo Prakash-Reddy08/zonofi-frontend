@@ -70,6 +70,9 @@ import EducationalRobot from './gifs/educational-robot.gif';
 import ExcitedRobot from './gifs/excited-robot.gif';
 import WhatsappBig from './pngs/whatsapp-big.png';
 import DeployAgent from './gifs/deploy-agent.gif';
+import LogoutIcon from './svgs/logout.svg';
+import DeleteIcon from './svgs/delete-icon.svg';
+import EyeIcon from './svgs/eye-icon.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -129,6 +132,9 @@ export const SVGS = {
   InfoBlueIcon,
   InfoGreenIcon,
   HomeWhiteIcon,
+  LogoutIcon,
+  DeleteIcon,
+  EyeIcon,
 };
 export const PNGS = {
   Loader,
