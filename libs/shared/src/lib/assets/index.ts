@@ -582,6 +582,9 @@ import FolderMaximize from './svgs/folder-maximize.svg';
 import NoCustomers from './pngs/no-customers.png';
 import DeleteFolder from './pngs/delete-folder.png';
 import AgentTasksPlaceholder from './pngs/agent-tasks-placeholder.png';
+import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
+import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
+import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -681,6 +684,9 @@ export const SHARED_PNGS = {
   NoCustomers,
   DeleteFolder,
   AgentTasksPlaceholder,
+  AgentKnowledge1,
+  AgentKnowledge2,
+  AgentKnowledge3,
 };
 
 export const SHARED_SVGS = {
