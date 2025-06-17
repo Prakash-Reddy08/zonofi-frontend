@@ -24,7 +24,7 @@ export const beatPlansApi = Api.injectEndpoints({
       query(arg) {
         const { routeId, ...params } = arg;
         return {
-          url: `/hub/orgs/api/beat/calendar/route/${routeId}`,
+          url: `/hub/orgs/api/beat-plan/calendar/route/${routeId}`,
           method: 'GET',
           params: params,
         };
@@ -38,7 +38,7 @@ export const beatPlansApi = Api.injectEndpoints({
       query(arg) {
         const { teamMemberId, ...params } = arg;
         return {
-          url: `/hub/orgs/api/beat/calendar/team-member/${teamMemberId}`,
+          url: `/hub/orgs/api/beat-plan/calendar/team-member/${teamMemberId}`,
           method: 'GET',
           params: params,
         };
@@ -51,7 +51,7 @@ export const beatPlansApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/beat`,
+          url: `/hub/orgs/api/beat-plan`,
           method: 'GET',
           params: arg,
         };
@@ -64,7 +64,7 @@ export const beatPlansApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/beat`,
+          url: `/hub/orgs/api/beat-plan`,
           method: 'POST',
           params: arg,
         };
@@ -77,7 +77,7 @@ export const beatPlansApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/orgs/api/beat`,
+          url: `/hub/orgs/api/beat-plan`,
           method: 'POST',
           params: arg,
         };
@@ -91,7 +91,7 @@ export const beatPlansApi = Api.injectEndpoints({
       query(arg) {
         const { id, ...params } = arg;
         return {
-          url: `/hub/orgs/api/beat/${id}`,
+          url: `/hub/orgs/api/beat-plan/${id}`,
           method: 'DELETE',
           params: params,
         };

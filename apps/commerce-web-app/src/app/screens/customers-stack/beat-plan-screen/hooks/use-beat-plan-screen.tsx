@@ -44,6 +44,14 @@ export const useBeatPlan = () => {
   const [beatPlanViewType, setBeatPlanViewType] = useState<BeatPlanViewType>(
     BeatPlanViewType.CALENDAR_VIEW
   );
+  const dateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
+  );
+
+  const currentMonth = moment();
+
+  const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
+  const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
 
   const {
     userViewPreference,
@@ -63,15 +71,13 @@ export const useBeatPlan = () => {
       dateRange: {
         startDate: dateRange?.startDate
           ? new Date(dateRange?.startDate)
-          : undefined,
-        endDate: dateRange?.endDate ? new Date(dateRange?.endDate) : undefined,
+          : dateSelectionRange.startDate,
+        endDate: dateRange?.endDate
+          ? new Date(dateRange?.endDate)
+          : dateSelectionRange.endDate,
       },
     };
   }, [userViewPreference]);
-
-  const dateSelectionRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
-  );
 
   const searchKey = useAppSelector(getSearchKey);
 
@@ -104,8 +110,8 @@ export const useBeatPlan = () => {
     getBeatPlanByFilter({
       ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateSelectionRange?.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateSelectionRange?.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
       pageNo: pageNo,
       pageSize: pageSize,
     });
@@ -140,28 +146,36 @@ export const useBeatPlan = () => {
         return {
           id: eachRoute?.id,
           value: eachRoute?.name,
-          label: eachRoute?.name,
+          label: eachRoute?.emojiId,
         };
       });
       setRoutesList(routesData);
     }
   }, [allRoutesResponse]);
 
-  const fetchBeatPlanByRoute = (payload: { routeId: string }) => {
+  const fetchBeatPlanByRoute = (
+    routeId: string,
+    startDate?: string,
+    endDate?: string
+  ) => {
     getBeatPlanByRoute({
-      routeId: payload?.routeId,
+      routeId: routeId,
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+      startDate: startDate ?? monthStart,
+      endDate: endDate ?? monthEnd,
     });
   };
 
-  const fetchBeatPlanByTeamMember = (payload: { teamMemberId: string }) => {
+  const fetchBeatPlanByTeamMember = (
+    teamMemberId: string,
+    startDate?: string,
+    endDate?: string
+  ) => {
     getBeatPlanByTeamMember({
-      teamMemberId: payload.teamMemberId,
+      teamMemberId: teamMemberId,
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+      startDate: startDate ?? monthStart,
+      endDate: endDate ?? monthEnd,
     });
   };
 
@@ -170,8 +184,8 @@ export const useBeatPlan = () => {
       getBeatPlanByRoute({
         routeId: routesList?.[0]?.id,
         sellerWorkspaceId: workspaceId,
-        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        startDate: monthStart,
+        endDate: monthEnd,
       });
     }
   }, [routesList]);
@@ -222,5 +236,7 @@ export const useBeatPlan = () => {
     totalCount,
     fetchBeatPlanByRoute,
     fetchBeatPlanByTeamMember,
+    startRecord,
+    endRecord,
   };
 };

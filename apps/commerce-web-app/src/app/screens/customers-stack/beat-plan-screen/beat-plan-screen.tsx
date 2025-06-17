@@ -23,12 +23,12 @@ export const BeatPlanScreen: React.FC = () => {
 
   return (
     <BeatPlanCalendarView
-      beatPlanByRoutesData={beatPlanByRoute?.data}
-      beatPlanByTeamMembersData={beatPlanByTeamMember?.data}
+      eventsByRoute={beatPlanByRoute?.data}
+      eventsByMember={beatPlanByTeamMember?.data}
       teamMembersList={teamMembersList}
       routesList={routesList}
-      fetchBeatPlanByRoute={fetchBeatPlanByRoute}
-      fetchBeatPlanByTeamMember={fetchBeatPlanByTeamMember}
+      onFetchByRoute={fetchBeatPlanByRoute}
+      onFetchByMember={fetchBeatPlanByTeamMember}
     />
   );
 };

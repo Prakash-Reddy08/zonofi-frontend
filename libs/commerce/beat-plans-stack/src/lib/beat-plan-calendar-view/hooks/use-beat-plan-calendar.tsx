@@ -1,127 +1,167 @@
-import {
-  BeatPlanRoute,
-  BeatPlanTeamMember,
-  BeatPlanType,
-  BeatPlanTypeEnum,
+// hooks/use-beat-plan-calendar.ts
+import { useState, useMemo, useEffect } from 'react';
+import moment, { Moment } from 'moment';
+import type {
   GetBeatPlanByRouteResponse,
   GetBeatPlanByTeamMemberResponse,
 } from '@zonofi/seller-rtk-store';
-import { option } from '@zonofi/zo-components';
-import { useMemo, useState } from 'react';
-import { ListItemOptions } from '../beat-plan-calendar-view';
-
-interface BeatPlanCalenderHookProps {
-  beatPlanByRoutesData: GetBeatPlanByRouteResponse;
-  beatPlanByTeamMembersData: GetBeatPlanByTeamMemberResponse;
-  teamMembersList: ListItemOptions[];
-  routesList: ListItemOptions[];
-}
+import type { option } from '@zonofi/zo-components';
+import type { ListItemOptions } from '../beat-plan-calendar-view';
 
 export interface SimpleEvent {
+  id: string;
+  date: string;
   title: string;
-  start: Date;
-  end: Date;
   resource: any;
 }
 
-export const useBeatPlanCalendar = (props: BeatPlanCalenderHookProps) => {
-  const {
-    beatPlanByRoutesData,
-    beatPlanByTeamMembersData,
-    teamMembersList,
-    routesList,
-  } = props;
+export enum BeatPlanTypeEnum {
+  Routes = 'Routes',
+  TeamMembers = 'TeamMembers',
+}
 
+interface UseHookProps {
+  eventsByRoute: GetBeatPlanByRouteResponse;
+  eventsByMember: GetBeatPlanByTeamMemberResponse;
+  teamMembersList: ListItemOptions[];
+  routesList: ListItemOptions[];
+  onFetchByRoute: (
+    routeId: string,
+    startDate?: string,
+    endDate?: string
+  ) => void;
+  onFetchByMember: (
+    teamMemberId: string,
+    startDate?: string,
+    endDate?: string
+  ) => void;
+}
+
+export function useBeatPlanCalendar({
+  eventsByRoute,
+  eventsByMember,
+  teamMembersList,
+  routesList,
+  onFetchByRoute,
+  onFetchByMember,
+}: UseHookProps) {
+  const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
     BeatPlanTypeEnum.Routes
   );
-  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
-  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-  const [hoverInfo, setHoverInfo] = useState<{
-    event: SimpleEvent;
-    anchor: HTMLElement;
-  } | null>(null);
-
-  const events: SimpleEvent[] = useMemo(() => {
-    if (sortBy === BeatPlanTypeEnum.Routes && selectedRouteId) {
-      return selectedRouteDates();
+  const [selectedData, setSelectedData] = useState<ListItemOptions>(
+    routesList[0] ?? {
+      id: '',
+      value: '',
+      label: '',
     }
-    if (sortBy === BeatPlanTypeEnum.TeamMembers && selectedMemberId) {
-      return selectedMemberDates();
-    }
-    return [];
-  }, [sortBy, selectedRouteId, selectedMemberId]);
+  );
 
-  const selectedRouteDates = (): SimpleEvent[] => {
-    const routeDates = beatPlanByRoutesData.dates;
-    return routeDates
-      .filter((d) => d.teamMembers && d.teamMembers.length)
-      .flatMap((d) =>
-        d.teamMembers.map((member) => ({
-          title: member.employeeName,
-          start: new Date(d.scheduleDate),
-          end: new Date(d.scheduleDate),
-          resource: { dateSchedule: d, member },
-        }))
-      );
-  };
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [hoveredEvents, setHoveredEvents] = useState<SimpleEvent[]>([]);
+  const [hoveredDate, setHoveredDate] = useState<string>('');
 
-  const selectedMemberDates = (): SimpleEvent[] =>
-    beatPlanByTeamMembersData
-      .filter((entry) => entry.teamMember.id === selectedMemberId)
-      .map((entry) => ({
-        title: entry.date,
-        start: new Date(entry.date),
-        end: new Date(entry.date),
-        resource: { entry },
-      }));
+  // Calculate month start/end in YYYY-MM-DD
+  const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
+  const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
 
-  const handleEventMouseOver = (event: SimpleEvent, e: React.MouseEvent) => {
-    //@ts-ignore
-    setHoverInfo({ event, anchor: e.currentTarget });
-  };
+  // Navigate months
+  const prevMonth = () =>
+    setCurrentMonth((m) => m.clone().subtract(1, 'month'));
+  const nextMonth = () => setCurrentMonth((m) => m.clone().add(1, 'month'));
 
-  const handleHide = () => setHoverInfo(null);
+  // Calendar grid data
+  const daysOfWeek = moment.weekdays();
+  const startDay = currentMonth.clone().startOf('month').weekday();
+  const totalDays = currentMonth.daysInMonth();
+  const blanks = Array(startDay).fill(null as number | null);
+  const days = Array.from({ length: totalDays }, (_, i) => i + 1);
+  const calendarCells = [...blanks, ...days];
 
-  const typeOptions: option[] = Object.values(BeatPlanTypeEnum).map((v) => ({
-    label: v,
-    value: v,
-  }));
-
-  const options =
-    sortBy === BeatPlanTypeEnum.Routes ? routesList : teamMembersList;
-
-  const displayOptions: option[] = options.map((o) => ({
-    label: o.label,
-    value: o.value,
-  }));
-
-  const handleSecondChange = (val: string) => {
+  // Events grouped by date
+  const groupedEvents = useMemo(() => {
+    const map: Record<string, SimpleEvent[]> = {};
     if (sortBy === BeatPlanTypeEnum.Routes) {
-      setSelectedRouteId(val);
+      eventsByRoute?.dates?.forEach((d) =>
+        d?.teamMembers?.forEach((m) => {
+          const date = d?.scheduleDate;
+          map[date] = map[date] || [];
+          map[date].push({
+            id: m.id,
+            date,
+            title: m.employeeName,
+            resource: { route: eventsByRoute.route, member: m },
+          });
+        })
+      );
     } else {
-      setSelectedMemberId(val);
+      eventsByMember?.forEach((entry) =>
+        entry?.routes.forEach((r) => {
+          const date = entry.date;
+          map[date] = map[date] || [];
+          map[date].push({
+            id: r?.id,
+            date,
+            title: r?.name,
+            resource: { member: entry?.teamMember, route: r },
+          });
+        })
+      );
     }
+    return map;
+  }, [sortBy, eventsByRoute, eventsByMember]);
+
+  // Dropdown options
+  const typeOptions: option[] = [
+    { label: 'Routes', value: BeatPlanTypeEnum.Routes },
+    { label: 'Team Members', value: BeatPlanTypeEnum.TeamMembers },
+  ];
+  const secondaryOptions = (
+    sortBy === BeatPlanTypeEnum.Routes ? routesList : teamMembersList
+  ).map((o) => ({
+    label: o?.value,
+    value: o?.value,
+  }));
+
+  const onSelectSecondary = (id: string, val: string) => {
+    setSelectedData({
+      id: id,
+      value: val,
+      label: val,
+    });
+    sortBy === BeatPlanTypeEnum.Routes
+      ? onFetchByRoute(id)
+      : onFetchByMember(id);
   };
 
-  const selectedTeamberValue = teamMembersList?.find(
-    (x) => x?.id == selectedMemberId
-  )?.value;
-  const selectedRouteValue = routesList?.find(
-    (x) => x?.id === selectedRouteId
-  )?.value;
+  useEffect(() => {
+    if (currentMonth) {
+      if (sortBy === BeatPlanTypeEnum.Routes) {
+        onFetchByRoute(selectedData.id, monthStart, monthEnd);
+      } else {
+        onFetchByMember(selectedData.id, monthStart, monthEnd);
+      }
+    }
+  }, [currentMonth]);
 
   return {
-    handleHide,
-    handleEventMouseOver,
-    hoverInfo,
-    setSortBy,
+    currentMonth,
+    daysOfWeek,
+    calendarCells,
+    groupedEvents,
+    prevMonth,
+    nextMonth,
     sortBy,
-    events,
-    displayOptions,
+    setSortBy,
+    selectedData,
     typeOptions,
-    handleSecondChange,
-    selectedTeamberValue,
-    selectedRouteValue,
+    secondaryOptions,
+    onSelectSecondary,
+    anchorEl,
+    setAnchorEl,
+    hoveredEvents,
+    setHoveredEvents,
+    hoveredDate,
+    setHoveredDate,
   };
-};
+}

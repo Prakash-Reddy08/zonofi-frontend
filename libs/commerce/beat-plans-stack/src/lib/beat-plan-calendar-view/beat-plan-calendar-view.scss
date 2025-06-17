@@ -1,50 +1,174 @@
-.calendar-container {
-    .calendar-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      .sort-group,
-      .filter-group {
+.beatplan-calendar {
+    font-family: 'Segoe-UI-VF';
+    background-color: transparent;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 10px 16px;
+
+    .nav {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 4px;
+      background: #F5F5F5;
+
+      .nav-arrow {
+        background: none;
+        border: none;
+        padding: 8px 12px;
+        cursor: pointer;
+        color: #374151;
         display: flex;
         align-items: center;
-        gap: 8px;
-        select {
-          padding: 4px 8px;
-          border-radius: 4px;
-          border: 1px solid #ccc;
+
+        &:hover {
+          background: #f3f4f6;
         }
       }
+      .month-year {
+        font-size: 16px;
+        color: #000;
+        white-space: nowrap;
+      }
     }
-  
-    .rbc-event {
-      background: transparent;
-      border: 1px solid #32A7E8;
-      border-radius: 4px;
-      padding: 2px 4px;
-      cursor: pointer;
-    }
-  
-    .event-tooltip {
-      position: absolute;
-      background: #fff;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-      border-radius: 8px;
-      padding: 12px;
-      z-index: 1000;
-      .tooltip-item {
-        margin-top: 8px;
+
+    .filters {
+      display: flex;
+      align-items: center;
+
+      .filter-label {
+        font-size: 14px;
+        color: #6b7280;
+        margin-right: 6px;
+      }
+
+      .filter-group {
+        display: flex;
+        gap: 8px;
+        border: 1px solid #D9D9D9;
+        border-radius: 10px;
+        height: 36px;
+
+        .zo-select-container {
+          width: 160px;
+          .zo-select-trigger {
+            background: transparent;
+            border: none;
+            padding: 6px 8px;
+          }
+        }
       }
     }
   }
 
-  .beatplan-filter-container {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    .filter-item {
-      flex: 1;
-      .zo-select-container {
-        width: 100%;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+
+    .day-name {
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+      background-color: #F5F5F5;
+      padding: 8px 16px;
+      border: 0.6px solid #D9D9D9;
+      display: flex;
+      justify-content: center;
+
+    }
+
+    .cell {
+      background: #fafbfc;
+      min-height: 90px;
+      padding: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 0.6px solid #D9D9D9;
+      &:hover {
+        background: #EBF6FD;
+      }
+
+      .label {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #374151;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 4px;
+        background: #EBF6FD;
+        border: 1px solid #164B68 !important;
+        margin-bottom: 4px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        white-space: nowrap;
+        overflow: hidden;
+        width: max-content;
+        text-overflow: ellipsis;
+      }
+
+      .more {
+        font-size: 12px;
+        font-weight: 500;
+        margin-top: 4px;
+        color: #595959!important;
+        cursor: pointer;
       }
     }
   }
+
+  .cell-popover {
+    border-radius: 12px !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1) !important;
+    padding: 24px !important;
+  }
+
+  .popover-content {
+    width: 360px;
+
+    .MuiTypography-caption {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .popover-header {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .MuiDivider-root {
+      margin: 12px 0;
+    }
+
+    .popover-list {
+      max-height: 235px;
+      overflow-y: auto;
+
+      .MuiListItem-root {
+        padding-top: 8px;
+        padding-bottom: 8px;
+
+        .MuiListItemIcon-root {
+          min-width: 40px;
+        }
+
+        .route-icon {
+          width: 24px;
+          height: 24px;
+        }
+      }
+    }
+  }
+}
