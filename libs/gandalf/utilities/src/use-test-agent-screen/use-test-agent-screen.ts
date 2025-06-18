@@ -2,11 +2,17 @@ import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AGENT_SETUP_ROUTE, TEST_AGENT_ROUTES } from '../navigation';
 import { useCallback, useMemo, useState } from 'react';
+import {
+  TrackEventType,
+  useTrackEventMutation,
+} from '@zonofi/seller-rtk-store';
 
 export const useTestAgentScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
+  const [trackEventAPI] = useTrackEventMutation();
+
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   const calculateCompletionPercentage = useCallback(() => {
@@ -50,6 +56,7 @@ export const useTestAgentScreen = () => {
   };
 
   const navigateToAgentReady = () => {
+    trackEventAPI({ eventType: TrackEventType.SIGNUP_ONBOARDING_STARTED });
     navigate(TEST_AGENT_ROUTES.DEPLOY_AGENT.path);
   };
 

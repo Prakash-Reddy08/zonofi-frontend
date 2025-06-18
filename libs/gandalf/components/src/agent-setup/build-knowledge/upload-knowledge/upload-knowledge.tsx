@@ -20,7 +20,6 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
   const {
     deleteKnowledgeFile,
     downloadKnowledgeFile,
-    files,
     handleFileChange,
     handleSelect,
     inputRef,
@@ -122,7 +121,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
         />
         <ZoButton
           onClick={startAgentTraining}
-          disabled={isEmpty(files)}
+          disabled={isEmpty(knowledgeFiles)}
           label={'Continue'}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="upload-knowledge-footer-continue"
