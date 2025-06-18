@@ -22,10 +22,11 @@ interface CreateGroupDrawerProps {
     name: string;
   };
   addGroupMemberResponse: any;
+  fetchAllGroups: any;
 }
 
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
-  const { selectedMember, addGroupMemberResponse } = props;
+  const { selectedMember, addGroupMemberResponse, fetchAllGroups } = props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
 
   const [deleteGroupMembers, deleteGroupMembersRes] =
@@ -68,6 +69,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
         customerIds: payload?.customerIds,
       },
     });
+    fetchAllGroups();
   };
 
   useEffect(() => {
