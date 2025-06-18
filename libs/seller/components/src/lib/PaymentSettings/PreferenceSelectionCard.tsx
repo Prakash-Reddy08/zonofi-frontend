@@ -26,12 +26,7 @@ export const PreferenceSelectionCard: React.FC<
       ]}
     >
       {icon}
-      <Text
-        style={[
-          styles.paymentType,
-          { color: theme.text.primary },
-        ]}
-      >
+      <Text style={[styles.paymentType, { color: theme.text.primary }]}>
         {paymentType}
       </Text>
       <Text

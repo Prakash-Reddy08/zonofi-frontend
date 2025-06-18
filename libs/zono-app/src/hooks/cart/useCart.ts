@@ -364,14 +364,23 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   }, [addToCartAPIResponse?.isSuccess]);
 
   React.useEffect(() => {
-    if (remapOrderResponse?.isSuccess && !replaceOrderResponse?.isLoading) {
+    if (
+      remapOrderResponse?.isSuccess &&
+      remapOrderResponse?.data?.orders?.length > 0 &&
+      !replaceOrderResponse?.isLoading
+    ) {
       displayToast(
         Strings.PRODUCT_X_SUCCESSFULLY.replace('X', Strings.REMAPPED),
         ErrorVariants.SUCCESS
       );
       onCloseRemapModal?.();
     }
-    if (remapOrderResponse?.isError) {
+    if (
+      remapOrderResponse?.isError ||
+      (remapOrderResponse?.isSuccess &&
+        remapOrderResponse?.data?.errors &&
+        remapOrderResponse?.data?.errors?.length > 0)
+    ) {
       displayToast(
         Strings.PRODUCT_X_FAILED.replace('X', Strings.REMAPPED),
         ErrorVariants.DANGER

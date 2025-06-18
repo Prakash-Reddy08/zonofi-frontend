@@ -875,7 +875,7 @@ const appTheme: AppTheme = {
         fontWeight: '500' as const,
       },
       regular: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-VF',
         fontWeight: '500' as const,
       },
       medium: {
@@ -883,7 +883,7 @@ const appTheme: AppTheme = {
         fontWeight: '400' as const,
       },
       light: {
-        fontFamily: 'Segoe-UI',
+        fontFamily: 'Segoe-UI-VF',
         fontWeight: '300' as const,
       },
       italic: {
@@ -1497,7 +1497,7 @@ const appTheme: AppTheme = {
           fontWeight: '500' as const,
         },
         regular: {
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: '500' as const,
         },
         medium: {
@@ -1505,7 +1505,7 @@ const appTheme: AppTheme = {
           fontWeight: '400' as const,
         },
         light: {
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: '300' as const,
         },
         italic: {
@@ -1544,7 +1544,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.light,
-  toggleTheme: () => { },
+  toggleTheme: () => {},
 });
 
 interface ProviderProps {
@@ -1569,8 +1569,8 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
         currentThemeString === CurrentTheme.dark
           ? appTheme.dark
           : currentThemeString === CurrentTheme.zonoDigital
-            ? appTheme.zonoDigital.light
-            : appTheme.light
+          ? appTheme.zonoDigital.light
+          : appTheme.light
       );
     }
   }, []);
@@ -1580,16 +1580,16 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
       env === Environment.ZONO_DIGITAL
         ? appTheme.zonoDigital.light
         : currentTheme === appTheme.dark
-          ? appTheme.light
-          : appTheme.dark;
+        ? appTheme.light
+        : appTheme.dark;
     setCurrentTheme(newTheme);
     localStorage.setItem(
       'currentTheme',
       env === Environment.ZONO_DIGITAL
         ? CurrentTheme.zonoDigital
         : currentTheme === appTheme.dark
-          ? CurrentTheme.light
-          : CurrentTheme.dark
+        ? CurrentTheme.light
+        : CurrentTheme.dark
     );
   };
 

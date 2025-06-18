@@ -2,6 +2,7 @@ const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const webpack = require('webpack');
+const HtmlReplacementPlugin = require('./webpack-html-replacement');
 
 const moduleFederationConfig = require('./module-federation.config');
 
@@ -9,6 +10,8 @@ const moduleFederationConfig = require('./module-federation.config');
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
+
+// const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 
 module.exports = composePlugins(
   withNx(),
@@ -39,6 +42,26 @@ module.exports = composePlugins(
     config.plugins.push(
       new webpack.DefinePlugin({
         __DEV__: process.env.NODE_ENV !== 'production',
+        'process.env.GTM_CONTAINER_ID': JSON.stringify(
+          process.env.GTM_CONTAINER_ID
+        ),
+      })
+    );
+
+    // config.plugins.push(
+    //   new BundleAnalyzerPlugin({
+    //     analyzerMode: 'static', // Generates a static HTML file for the report
+    //     reportFilename: 'report.html', // Name of the report file
+    //     openAnalyzer: false, // Don't open the report automatically in the browser
+    //     // ... other options
+    //   })
+    // );
+
+    // Add HTML replacement plugin for GTM container ID
+    const gtmContainerId = process.env.GTM_CONTAINER_ID;
+    config.plugins.push(
+      new HtmlReplacementPlugin({
+        gtmContainerId: gtmContainerId,
       })
     );
 

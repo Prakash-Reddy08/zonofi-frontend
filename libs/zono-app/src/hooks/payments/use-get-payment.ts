@@ -1,3 +1,4 @@
+import React, { useCallback } from 'react';
 import {
   ListFilterKeys,
   MobileSiftScreen,
@@ -13,12 +14,12 @@ import {
   useGetPaymentFilterMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
-import React from 'react';
 import { isEmpty } from 'lodash';
 import { FilterSelectionItemOptions } from '../../types';
 import moment from 'moment';
 import { getSelectedFilterIds } from '../../smart-filter';
 import { DEFAULT_DATE_RANGE_MAP } from '../../constants';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const useGetPayment = (isSearchModal?: boolean) => {
   // redux state
@@ -56,6 +57,7 @@ export const useGetPayment = (isSearchModal?: boolean) => {
     const status = getSelectedIds(ListFilterKeys.PaymentStatus);
     const paymentMode = getSelectedIds(ListFilterKeys.PaymentMode);
     const doctype = getSelectedIds(ListFilterKeys.PaymentType);
+
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(
@@ -141,13 +143,15 @@ export const useGetPayment = (isSearchModal?: boolean) => {
     getPaymentsData();
   }, [appliedFilters, pageNo]);
 
-  React.useEffect(() => {
-    fetchPaymentFilters({
-      sellerWorkspaceId: isDistributor
-        ? selectedPrincipal?.principalWorkspaceId || ''
-        : workspaceId,
-    });
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchPaymentFilters({
+        sellerWorkspaceId: isDistributor
+          ? selectedPrincipal?.principalWorkspaceId || ''
+          : workspaceId,
+      });
+    }, [])
+  );
 
   React.useEffect(() => {
     if (!config.loading && !config.paginatedLoading && paymentsResponse?.data) {

@@ -12,11 +12,6 @@ const TermsAndConditions = () => {
     target: '_blank',
   };
 
-  // const onReady = () => {
-  //   console.log('onReady');
-  //   window.open('https://www.zonoapp.com/terms-of-use.html', '_blank');
-  // };
-
   return (
     <View style={{ flex: 1 }}>
       {isWeb() ? <IframeComm attributes={attributes} /> : null}

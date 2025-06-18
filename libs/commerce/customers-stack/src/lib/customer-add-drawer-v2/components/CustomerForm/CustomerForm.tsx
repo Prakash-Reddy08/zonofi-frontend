@@ -1,30 +1,39 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+import { ChevronRight, Check } from 'lucide-react';
 
-import {
-  ZoInputText,
-  ZoInputTextArea,
-  ZoButton,
-  MultiSelect,
-} from '@zonofi/zo-components';
+import { ZoInputText, ZoButton } from '@zonofi/zo-components';
 import {
   getPrincipalWorkspaceDetails,
-  getSelectedPrincipal,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
-  Product,
   Customer,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
-  isOpenDrawerProps,
+  getActiveTourTooltipIndex,
+  getWorkspaces,
+  dispatch,
+  updateActiveTourTooltipIndex,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
-import { CompleteCustomerFormData } from '../../types';
+import {
+  AttributeOptionValue,
+  CompleteCustomerFormData,
+  CustomerAttribute,
+} from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import CircularProgress from '@mui/material/CircularProgress';
+import {
+  CustomBeacon,
+  CustomSvg,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 
 interface CustomerFormProps {
   formData: CompleteCustomerFormData;
@@ -32,9 +41,16 @@ interface CustomerFormProps {
   onSubmit: (formData: CompleteCustomerFormData) => void;
   onCancel: () => void;
   isLoading: boolean;
-  existingCustomer?: Customer;
   isLoadingCustomer: boolean;
   isEdit: boolean;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (value: boolean) => void;
+  customFields: CustomerAttribute[];
+  updateCustomFieldValue: (
+    id: string,
+    value: string | AttributeOptionValue[]
+  ) => void;
+  openCustomFieldsDrawer: () => void;
 }
 
 interface DivisionPropsDetails {
@@ -74,10 +90,15 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   onSubmit,
   onCancel,
   isLoading,
-  existingCustomer,
   isLoadingCustomer,
   isEdit,
+  isSwitchOn,
+  setIsSwitchOn,
+  customFields,
+  updateCustomFieldValue,
+  openCustomFieldsDrawer,
 }) => {
+  const navigate = useNavigate();
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<{
     [key: number]: DivisionPropsDetails[];
@@ -85,26 +106,21 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const [customerDetailsValidation, setCustomerDetailsValidation] =
     useState<CustomerDetailsValidation>(customerDetailsValidationInitialState);
   const [isFocused, setIsFocused] = useState(false);
-  const [listCategoriesAPI, listCategoriesAPIResponse] =
-    useGetCategoriesMutation();
-  const [categories, setCategories] = useState<
-    Array<{ id: number; name: string }>
-  >([]);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  useEffect(() => {
-    // Fetch categories when component mounts
-    listCategoriesAPI({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
 
+  const workspaces = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+
+  const isHulkFlow =
+    workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
 
   useEffect(() => {
     if (selectedPrincipal?.sellerId) {
@@ -114,17 +130,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       });
     }
   }, [selectedPrincipal?.sellerId]);
-
-  useEffect(() => {
-    if (listCategoriesAPIResponse?.data?.individualCategories) {
-      const formattedCategories =
-        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-        }));
-      setCategories(formattedCategories);
-    }
-  }, [listCategoriesAPIResponse]);
 
   const validationRules: Record<
     string,
@@ -199,29 +204,13 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     });
   };
 
-  // const handleCategoryChange = (categories: string[]) => {
-  //   setFormData({
-  //     ...formData,
-  //     categories,
-  //   });
-  // };
-  // const handleCategoryChange = (selectedCategories: any) => {
-  //   setFormData({
-  //     ...formData,
-  //     categories: selectedCategories,
-  //   });
-  // };
-  const CustomDropdownIcon = () => (
-    <ChevronDown size={22} style={{ color: '#333', marginRight: '2px' }} />
-  );
   const showCFAError = formData.division && formData.cfas?.length === 0;
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
 
   return !isOtherDetailsOpen ? (
     <div
+      className={`joyride-${
+        isEdit ? 'edit' : 'add'
+      }-customer-drawer tour-customer-add-drawer tour-customer-edit-drawer`}
       style={{
         height: '100%',
         display: 'flex',
@@ -236,22 +225,64 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             ...globalStyles.flexRowAlCenter,
           }}
         >
-          {!isEdit ? (
+          {!isEdit && isHulkFlow ? (
             <div
-              className="create-customers-auto-fill-data semi-bold-14"
-              style={{
-                cursor: 'pointer',
-                color: '#32A7E8',
-              }}
+              className="primary-font-regular"
+              style={{ position: 'relative' }}
             >
-              Auto Fill Data
+              <div
+                className="create-customers-auto-fill-data semi-bold-14"
+                style={{
+                  cursor: 'pointer',
+                  color:
+                    isTourActive && currentTourStepIndex !== 9
+                      ? '#32A7E8'
+                      : '#8C8C8C',
+                  marginRight: '16px',
+                }}
+                onClick={() => {
+                  // handleInputChange('firmName', 'Zotok');
+                  // handleInputChange('code', 'Zo100');
+                  // handleInputChange('mobile', '9881217192');
+                  if (isTourActive && currentTourStepIndex !== 9) {
+                    setFormData({
+                      ...formData,
+                      firmName: 'Zotok',
+                      code: 'Zo100',
+                      mobile: '9881217192',
+                      name: 'Zotok',
+                    });
+                    if (isTourActive && currentTourStepIndex === 8) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                    }
+                  }
+                }}
+              >
+                Auto Fill Data
+              </div>
+              {currentTourStepIndex === 8 && isTourActive && (
+                <CustomBeacon style={{ top: 0, left: '-25%' }} />
+              )}
             </div>
           ) : null}
 
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            className="close-button"
-            onClick={onCancel}
+          <CustomSvg
+            svg={SHARED_SVGS.CloseIconNewComp}
+            colors={{
+              fill: [4, 8, 9].includes(currentTourStepIndex)
+                ? '#8C8C8C'
+                : '#000',
+            }}
+            className={`customer-add-drawer-close-button ${
+              [4, 8, 9].includes(currentTourStepIndex) && isTourActive
+                ? 'customer-add-drawer-close-button-disabled'
+                : ''
+            } tour-customer-drawer-close-icon`}
+            onClick={() => {
+              ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
+            }}
           />
         </div>
       </div>
@@ -277,6 +308,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               padding: '16px 16px .1px',
               borderRadius: 12,
               backgroundColor: 'white',
+              marginBottom: '8px',
             }}
           >
             <h3>Basic details</h3>
@@ -286,7 +318,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
             <div
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -321,7 +353,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             </div>
             <div
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -354,7 +386,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 name={''}
               />
             </div>
-            <div className="form-row" style={{ marginBottom: 20 }}>
+            <div className="form-row" style={{ marginBottom: 16 }}>
               <div className="create-customer-mobile-number">
                 <ZoInputText
                   title="Mobile Number 1"
@@ -431,7 +463,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             </div>
             <div
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -461,7 +493,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 name={''}
               />
             </div>
-            <div className="form-row" style={{ marginBottom: 20 }}>
+            <div className="form-row" style={{ marginBottom: 16 }}>
               <ZoInputText
                 title="Customer Code"
                 placeholder="Customer Code"
@@ -523,7 +555,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 selection
               </p>
             </div>
-            <ChevronRight color="#32A7E8" size={24} />
+            <ChevronRight className="chevron-icon" size={24} />
           </button>
         </div>
         <div style={{ height: '200px' }} />
@@ -549,6 +581,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             left: 0,
             right: 0,
             padding: '1rem',
+            paddingLeft: '24px',
+            paddingRight: '24px',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
             justifyContent: 'space-around',
@@ -556,6 +590,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             margin: 0,
             width: '100%',
             boxSizing: 'border-box',
+            backgroundColor: '#132c45',
           }}
         >
           <ZoButton
@@ -567,28 +602,51 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             shape="squared"
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
-            onClick={onCancel}
-          />
-          <ZoButton
-            className="customer-details-add-customer-button font-semiBold"
-            style={{ width: '48%' }}
-            label={
-              isLoading
-                ? 'Adding...'
-                : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
-            }
-            variant="primary"
-            size="medium"
-            shape="squared"
-            startIcon={isLoading ? null : <Check size={20} />}
-            isLoading={isLoading}
-            // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-              submitForm(formData);
+              if (isTourActive) {
+                if (currentTourStepIndex === 4) {
+                  dispatch(updateActiveTourTooltipIndex(6));
+                }
+                if ([8, 9].includes(currentTourStepIndex)) {
+                  onCancel();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                  );
+                  dispatch(updateShowChecklistCompletionModal(1));
+                }
+                const checklistItemId = tourDataFromFirebase?.find(
+                  (tour) => tour.order === activeChecklistItemIndex
+                )?.id;
+                checklistItemId && updateTourProgress(checklistItemId);
+              } else {
+                onCancel();
+              }
             }}
           />
+          <div style={{ position: 'relative', flex: 1 }}>
+            <ZoButton
+              className="customer-details-add-customer-button font-semiBold"
+              label={
+                isLoading
+                  ? 'Adding...'
+                  : isEdit
+                  ? 'Update Customer'
+                  : 'Add Customer'
+              }
+              variant="primary"
+              size="medium"
+              shape="squared"
+              startIcon={isLoading ? null : <Check size={20} />}
+              isLoading={isLoading}
+              // disabled={isLoading || isLoadingProduct}
+              onClick={() => {
+                submitForm(formData);
+              }}
+            />
+            {[4, 9].includes(currentTourStepIndex) && isTourActive && (
+              <CustomBeacon style={{ top: '10%', left: '50%' }} />
+            )}
+          </div>
         </div>
       </form>
     </div>
@@ -605,6 +663,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       }}
       setSelectedDivisions={setSelectedDivisions}
       selectedDivisions={selectedDivisions}
+      isSwitchOn={isSwitchOn}
+      isLoading={isLoading}
+      setIsSwitchOn={setIsSwitchOn}
+      customFields={customFields}
+      updateCustomFieldValue={updateCustomFieldValue}
+      openCustomFieldsDrawer={openCustomFieldsDrawer}
     />
   );
 };

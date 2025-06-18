@@ -13,17 +13,18 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import {
+  Invoice,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLazyGetInvoiceDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Divider } from 'react-native-paper';
+import { ActivityIndicator } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -92,7 +93,12 @@ export const InvoiceDetailsScreen: React.FC<
   );
 
   return (
-    <ScreenWrapper containerStyle={globalStyles.flex1}>
+    <ScreenWrapper
+      containerStyle={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
       <TopHeader
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
@@ -101,20 +107,20 @@ export const InvoiceDetailsScreen: React.FC<
       />
       <ScrollView>
         {invoiceDetailsRes.isLoading || invoiceDetailsRes.isUninitialized ? (
-          <ActivityIndicator size={'large'} />
+          <ActivityIndicator
+            size={'small'}
+            style={[globalStyles.mT20]}
+            color={colors['lightTheme'].black}
+          />
         ) : (
           <View
             style={[
               globalStyles.borderRd16,
               globalStyles.mH16,
               globalStyles.mV12,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
             ]}
           >
-            <InvoiceInfoCard item={invoiceDetailsRes.data} />
-            <Divider style={[globalStyles.divider]} />
+            <InvoiceInfoCard item={invoiceDetailsRes?.data as Invoice} />
           </View>
         )}
         {Boolean(getUploadedMediaResponse?.data?.length) && (

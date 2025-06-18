@@ -18,9 +18,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ALL_ROUTES,
   AllInclusiveTable,
   Button,
-  CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   Environment,
   ThemeContext,
@@ -469,7 +469,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
         })
       );
       setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.CFA_LIST);
+        navigate(ALL_ROUTES.CFA_LIST.path);
       }, 1500);
     }
   }, [cfasResponse]);

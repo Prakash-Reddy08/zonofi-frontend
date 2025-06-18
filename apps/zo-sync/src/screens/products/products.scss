@@ -119,7 +119,7 @@
           color: #8c8c8c;
           font-size: 14px;
           line-height: 20px;
-          width: 540px;
+          width: 240px;
           background-image: none;
           background: #fff;
           position: relative;
@@ -138,6 +138,12 @@
         width: 20px;
         height: 20px;
       }
+    }
+
+    .product-head-right-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .product_list {
@@ -307,8 +313,8 @@
     background-color: #fff;
     display: flex;
     gap: 57px;
-    label{
-      input{
+    label {
+      input {
         margin-right: 5px;
         outline: none;
       }
@@ -332,7 +338,7 @@
   height: 100%;
   h2 {
     font-size: 20px;
-    padding : 12px 24px 12px 24px;
+    padding: 12px 24px 12px 24px;
     margin: 0;
     border-bottom: 1px solid #d9d9d9;
     font-size: 20px;

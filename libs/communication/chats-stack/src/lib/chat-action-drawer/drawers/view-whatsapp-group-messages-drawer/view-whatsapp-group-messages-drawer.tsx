@@ -191,7 +191,7 @@ export const ViewWhatsappGroupMessagesDrawer: React.FC<{
                         borderRadius: '50%',
                         boxSizing: 'border-box',
                         fontSize: '8px',
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF',
                         width: '32px',
                         height: '32px',
                         display: 'flex',

@@ -194,7 +194,7 @@ export const InputText: React.FC<InputTextProps> = ({
     height: '20px',
     padding: '12px',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     ...(inputFieldProps?.style || {}),
   };
 
@@ -248,14 +248,13 @@ export const InputText: React.FC<InputTextProps> = ({
           ...textFeildStyleProps,
         }}
         sx={{
-
           input: {
             '&::placeholder': {
               color: '#BFC0C2',
               opacity: 1,
               textTransform: 'capitalize',
               fontSize: '14px',
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
               fontWeight: '400',
             },
           },
@@ -281,7 +280,7 @@ export const InputText: React.FC<InputTextProps> = ({
           shrink: true,
           style: {
             fontSize: '14px',
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
             fontWeight: '600',
             color: '#2C3E5D',
             lineHeight: '17px',

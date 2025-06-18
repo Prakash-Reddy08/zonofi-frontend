@@ -1,41 +1,71 @@
 import * as React from 'react';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import './kebab-menu.scss';
 import { useNavigate } from 'react-router-dom';
+import { Divider, PopoverOrigin } from '@mui/material';
 
 export interface KebabMenuProps {
   options: {
     text: string;
     icon?: string;
     fontColor?: string;
+    size?: number;
     onClick: () => void;
+    isDivider?: boolean;
   }[];
   CamId?: string;
   payload?: any;
+  styles?: React.CSSProperties;
+  hovered?: boolean;
+  kebabMenuCustomStyles?: Record<any, any>;
+  anchorOrigin?: PopoverOrigin;
+  transformOrigin?: PopoverOrigin;
+  disabled?: boolean;
 }
 
 export interface KebabMenuCampaignProps {
   options: {
     text: string;
-    icon?: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & {
+            title?: string;
+          }
+        >;
+    size?: number;
     fontColor?: string;
-    onClick: ([campaignId]: string, name: string) => void;
+    onClick: ([campaignId]?: string, name?: string) => void;
+    isDivider?: boolean;
   }[];
   optionsForNotPublished?: {
     text: string;
-    icon?: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & {
+            title?: string;
+          }
+        >;
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   CamId?: string;
   payload?: any;
+  hovered?: boolean;
+  kebabMenuCustomStyles?: Record<any, any>;
+  styles?: React.CSSProperties;
+  anchorOrigin?: PopoverOrigin;
+  transformOrigin?: PopoverOrigin;
+  disabled?: boolean;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
   options: {
     text: string;
+    size?: number;
     icon?:
       | string
       | React.FunctionComponent<
@@ -49,13 +79,19 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
   payload,
+  styles,
+  hovered,
+  kebabMenuCustomStyles,
+  anchorOrigin,
+  transformOrigin,
+  disabled,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
   const navigate = useNavigate();
-  const open = Boolean(anchorEl);
+  const open = Boolean(anchorEl && !disabled);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
+    !disabled && setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
     setAnchorEl(null);
@@ -71,19 +107,29 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
       className={`kebab-menu ${open ? 'menu-open' : ''}`}
       onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
       onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+      style={{
+        background: hovered && !disabled ? '#CEEAF9' : 'transparent',
+        ...kebabMenuCustomStyles,
+      }}
     >
       <img
         alt="kebab"
         src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
+        onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+        onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
         onClick={handleClick}
         width={20}
         height={20}
+        style={{ cursor: !disabled ? 'pointer' : 'not-allowed' }}
+        className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
       />
       <Menu
         id="long-menu"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
+        anchorOrigin={anchorOrigin}
+        transformOrigin={transformOrigin}
         slotProps={{
           paper: {
             style: {
@@ -94,39 +140,47 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
           },
         }}
       >
-        {options.map((option) => (
-          <MenuItem
-            sx={{
-              padding: 0,
-              width: '100%',
-              backgroundColor: 'transparent',
-              '&:hover': {
+        {options.map((option, i) => {
+          const isDivider = option.isDivider;
+          if (isDivider) {
+            return <Divider key={i} />;
+          }
+          return (
+            <MenuItem
+              sx={{
+                padding: 0,
+                width: '100%',
                 backgroundColor: 'transparent',
-              },
-            }}
-            key={option.text}
-            onClick={
-              option?.text === 'Share'
-                ? () => {
-                    if (CamId) {
-                      option?.onClick(CamId, payload);
+                '&:hover': {
+                  backgroundColor: '#EBF6FD',
+                },
+                '&:focus': {
+                  backgroundColor: '#EBF6FD',
+                },
+              }}
+              key={option.text}
+              onClick={
+                option?.text === 'Share'
+                  ? () => {
+                      if (CamId) {
+                        option?.onClick(CamId, payload);
+                      }
                     }
-                  }
-                : () => {
-                    if (CamId) {
-                      option?.onClick(CamId, payload);
+                  : () => {
+                      option?.onClick();
                     }
-                  }
-            }
-          >
-            <GetString
-              className="kebab-menu-option"
-              text={option.text}
-              fontColor={option.fontColor}
-              icon={option.icon}
-            />
-          </MenuItem>
-        ))}
+              }
+            >
+              <GetString
+                className="kebab-menu-option seller-font-regular"
+                text={option.text}
+                fontColor={option.fontColor}
+                Icon={option.icon}
+                size={option.size || 20}
+              />
+            </MenuItem>
+          );
+        })}
       </Menu>
     </div>
   );

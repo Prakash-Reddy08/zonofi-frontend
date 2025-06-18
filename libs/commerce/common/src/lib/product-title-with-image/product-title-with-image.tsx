@@ -1,21 +1,35 @@
 import React from 'react';
 import './product-title-with-image.scss';
 import { ProductImage, TexWithTruncate, getTagItem } from '@zonofi/shared';
-import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
+import {
+  ProductVariants,
+  Scheme,
+  SchemeProduct,
+  SchemeTypes,
+} from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface ProductTitleWithImageProps {
-  product: ProductVariants;
+  product?: ProductVariants | SchemeProduct;
   onClick: () => any;
   noAction?: boolean;
+  filter?: any;
+  customStyles?: any;
+  schemeItem?: Scheme;
+  titleStyles?: React.CSSProperties;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
   noAction,
+  filter,
+  customStyles,
+  schemeItem,
+  titleStyles,
 }) => {
-  const additionalOffers = product?.promotions?.slice(2);
+  const additionalOffers =
+    (product && 'promotions' in product && product.promotions?.slice(2)) || [];
   return (
     <div
       className={
@@ -23,24 +37,41 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ? 'product-title-with-image'
           : 'product-title-with-image-not-clickable'
       }
+      style={{ ...(customStyles ? customStyles : {}) }}
       onClick={onClick}
     >
       <div className="proImage">
-        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+        <ProductImage
+          productImage={
+            (product &&
+              ('assets' in product
+                ? product?.assets?.[0]?.redirectUrl
+                : product?.assetUrl)) ||
+            ''
+          }
+          filter={filter}
+        />
       </div>
       <div className="product-title-with-image-info">
-        <div className="product-title-with-image-title">
+        <div className="product-title-with-image-title" style={titleStyles}>
           <span className="product-title-with-image-sku  primary-font-regular">
             <TexWithTruncate
-              title={`SKU: ${product?.sku}`}
+              title={`SKU: ${
+                product?.sku ||
+                schemeItem?.sku ||
+                JSON.parse(schemeItem?.productVariantIds || '["-"]')[0] ||
+                '-'
+              }`}
               truncateValue={28}
               color="#595959"
               fontSize={11}
             />
           </span>
-          {product?.promotions?.length !== 0 ? (
+          {product &&
+          'promotions' in product &&
+          product?.promotions?.length !== 0 ? (
             <>
-              <div className="dot" />
+              <div className="dot-separator primary-font-regular">•</div>
               {product?.promotions?.slice(0, 2)?.map((item) => {
                 return (
                   <OfferTooltip
@@ -50,20 +81,30 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                         : 'Discount'
                     }
                     text={
-                      item?.promotionType === SchemeTypes.BUYXGETY
-                        ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                        : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                      item?.name
+                      // item?.promotionType === SchemeTypes.BUYXGETY
+                      //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                      //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
                     }
                     promotionId={item?.id}
                   />
                 );
               })}
-              {additionalOffers?.length !== 0 && (
+              {product && additionalOffers?.length !== 0 && (
                 <span className="primary-font-regular product-title-with-image-additional-offer">
                   {`+${additionalOffers?.length}`}
                 </span>
               )}
             </>
+          ) : schemeItem ? (
+            <OfferTooltip
+              variant={
+                schemeItem?.promotionType === SchemeTypes.BUYXGETY
+                  ? 'Free Product'
+                  : 'Discount'
+              }
+              promotionId={schemeItem?.id}
+            />
           ) : null}
         </div>
         <span
@@ -71,14 +112,16 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             noAction ? 'product-title-text' : 'product-title-with-image-name'
           }`}
         >
-          {product?.name}
+          {product?.name || schemeItem?.title || '-'}
         </span>
         <span className="product-title-with-image-categories  primary-font-regular">
-          {product?.categories?.map(
-            (item: any) =>
-              item &&
-              getTagItem(item['categoryName'], 20, false, false, () => null)
-          )}
+          {product &&
+            'categories' in product &&
+            product?.categories?.map(
+              (item: any) =>
+                item &&
+                getTagItem(item['categoryName'], 20, false, false, () => null)
+            )}
         </span>
       </div>
     </div>

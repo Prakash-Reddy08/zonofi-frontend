@@ -1,5 +1,5 @@
 import React from 'react';
-import { ColorValue, Platform, ViewStyle } from 'react-native';
+import { ColorValue, ViewStyle } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
 import { SearchBar } from './search-bar';
@@ -37,6 +37,10 @@ interface AnimatedSearchBarProps {
   hideVerticalSpace?: boolean;
   showImageSearch?: boolean;
   showBackIcon?: boolean;
+  maxWidth?: number;
+  needBottomSpace?: boolean;
+  showFilter?: boolean;
+  onShowFilterPress?: () => void;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -61,6 +65,10 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   hideVerticalSpace = false,
   showImageSearch = false,
   showBackIcon = false,
+  maxWidth,
+  needBottomSpace = false,
+  showFilter = false,
+  onShowFilterPress,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -82,12 +90,14 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
       style={[
         globalStyles.flexRowAlCenter,
         !hideVerticalSpace && globalStyles.mV12,
+        needBottomSpace && globalStyles.mB12,
       ]}
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}
     >
       <SearchBar
         hideCancel={hideCancel}
+        showFilter={showFilter}
         showSearchIcon={showSearchIcon}
         crossIcon={true}
         onCancel={onPress}
@@ -102,16 +112,13 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         iconColor={iconColor}
         showTag={showTag}
         tagText={tagText}
-        containerStyle={
-          Platform.OS === 'ios'
-            ? [globalStyles.p12]
-            : [
-                {
-                  backgroundColor:
-                    searchBarBackGroundColor || colors['lightTheme'].background,
-                },
-              ]
-        }
+        maxWidth={maxWidth}
+        containerStyle={[
+          {
+            backgroundColor:
+              searchBarBackGroundColor || colors['lightTheme'].background,
+          },
+        ]}
         searchParentViewStyle={searchParentViewStyle}
         placeHolderStyle={
           placeHolderStyle || [
@@ -133,6 +140,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         addHorizontalPadding={addHorizontalPadding}
         showImageSearch={showImageSearch}
         showBackIcon={showBackIcon}
+        onShowFilterPress={onShowFilterPress}
       />
     </Animated.View>
   );

@@ -1,3 +1,5 @@
+import React from 'react';
+import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ACTUAL_WIDTH,
@@ -11,10 +13,8 @@ import {
   useGetOrderProcessed,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React from 'react';
-import { View } from 'react-native';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import { PublishToBotRes } from '@zonofi/seller-rtk-store';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface OrderProcessState {
   isLoading: boolean;
@@ -33,7 +33,7 @@ export const OrderProcessScreen: React.FC<
       isSuccess: false,
     });
 
-  const onSuccess = (res: PublishToBotRes) => {
+  const onSuccess = (res?: any) => {
     setOrderProcessState({
       isLoading: false,
       isError: false,
@@ -41,13 +41,9 @@ export const OrderProcessScreen: React.FC<
     });
     setTimeout(() => {
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          fromCreateOrder: true,
-          orderId: res?.id,
-          customerId: res?.customerId,
-        },
+      navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+        screen: ZONOAPPROUTES.CART_SCREEN,
+        params: { isNewOrder: true },
       });
     }, 2000);
   };
@@ -84,27 +80,29 @@ export const OrderProcessScreen: React.FC<
     <ScreenWrapper
       containerStyle={[
         globalStyles.alCentJcCenter,
-        {
-          backgroundColor: colors['lightTheme'].background,
-        },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <View style={[globalStyles.alCentJcCenter, globalStyles.gap12]}>
-        <LottieView
-          source={
-            orderProcessState.isLoading
-              ? LOTTIE.LoadingCircle
-              : orderProcessState.isError
-              ? LOTTIE.ErrorCircle
-              : LOTTIE.SuccessTickCircle
-          }
-          autoPlay
-          loop
-          style={{ height: LOTIE_HEIGHT, width: ACTUAL_WIDTH }}
-          useNativeLooping
-          renderMode="HARDWARE"
-        />
-
+        {orderProcessState.isLoading ? (
+          <ActivityIndicator
+            size={100}
+            color={colors['lightTheme'].brandiesBlue}
+          />
+        ) : (
+          <LottieView
+            source={
+              orderProcessState.isError
+                ? LOTTIE.ErrorCircle
+                : LOTTIE.SuccessTickCircle
+            }
+            autoPlay
+            loop
+            style={{ height: LOTIE_HEIGHT, width: ACTUAL_WIDTH }}
+            useNativeLooping
+            renderMode="HARDWARE"
+          />
+        )}
         <Text
           style={[
             globalStyles.ttHovesDemiBold18,

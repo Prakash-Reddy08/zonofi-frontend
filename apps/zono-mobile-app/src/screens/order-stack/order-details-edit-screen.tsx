@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list/src';
+import { isIos } from '@zonofi/common';
 import {
   ComOrderData,
   ComOrderDataLine,
@@ -21,6 +22,7 @@ import {
 import {
   AddProductToOrderModalType,
   ListShimmerLoader,
+  MediaReferencesComponent,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
@@ -47,7 +49,8 @@ import {
 import { isUndefined } from 'lodash';
 import moment from 'moment';
 import React, { useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -73,11 +76,8 @@ export const OrderDetailsEditScreen: React.FC<
     [selectedPrincipal, routeCustomerId]
   );
 
-  const { getOrder, orderResponse, poFileResponse } = useOrderDetailsFetch(
-    orderId,
-    sellerWorkspaceId,
-    customerId
-  );
+  const { getOrder, orderResponse, poFileResponse, poOrderSourceFiles } =
+    useOrderDetailsFetch(orderId, sellerWorkspaceId, customerId);
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
@@ -222,6 +222,7 @@ export const OrderDetailsEditScreen: React.FC<
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
   }, []);
+
   const showDiscountModal = () => {
     orderDetailsEditModalGroupRef?.current?.showDiscountModal();
   };
@@ -258,6 +259,7 @@ export const OrderDetailsEditScreen: React.FC<
     setOrderDiscountType(discountType);
     showDiscountModal();
   };
+
   const onOpenOrderLineDetailModal = (line: ComOrderDataLine) => {
     setSelectedLine(line);
     showOrderLineDetailModal();
@@ -305,7 +307,7 @@ export const OrderDetailsEditScreen: React.FC<
   const renderHeader = () => (
     <View>
       {isLoading ? (
-        <ListShimmerLoader paddingTop={16} listItemCount={1} />
+        <ListShimmerLoader listItemCount={1} />
       ) : (
         <>
           <OrderDetailSummaryCard
@@ -358,6 +360,7 @@ export const OrderDetailsEditScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
+      backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
@@ -373,11 +376,29 @@ export const OrderDetailsEditScreen: React.FC<
         }
         onMenuOptionClick={onMenuOptionClick}
       />
+      {poOrderSourceFiles.length > 0 && (
+        <MediaReferencesComponent
+          sourceFiles={poOrderSourceFiles}
+          onViewPress={() =>
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+            })
+          }
+          onItemPress={(item) => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+              params: { data: item },
+            });
+          }}
+        />
+      )}
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={{
-          paddingTop: 16,
+          paddingTop: poOrderSourceFiles.length > 0 ? 0 : 16,
         }}
         renderItem={({ item }) => {
           return (
@@ -399,9 +420,10 @@ export const OrderDetailsEditScreen: React.FC<
         keyboardShouldPersistTaps={'never'}
         ListEmptyComponent={
           isLoading ? (
-            <ActivityIndicator size={'large'} style={globalStyles.mT16} />
+            <ActivityIndicator size={'small'} style={globalStyles.mT16} />
           ) : null
         }
+        showsVerticalScrollIndicator={false}
       />
       {isRenderFooter && renderFooter()}
       <OrderDetailsEditModalGroup
@@ -415,16 +437,15 @@ export const OrderDetailsEditScreen: React.FC<
         onRemapProduct={onRemapProduct}
         onApplyDiscount={onApplyDiscount}
         orderDiscountType={orderDiscountType}
-        selectedLine={selectedLine}
+        selectedLine={selectedLine as ComOrderDataLine}
         orderSummary={orderDetailsSummary}
         orderId={currentOrderId}
         getOrder={getOrder}
+        orderLevelDiscount={data?.orderDiscount}
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
-        onClose={() => {
-          setMoreOptionsOpen(false);
-        }}
+        onClose={() => setMoreOptionsOpen(false)}
         tooltipItems={moreOptionActionItems}
       />
     </ScreenWrapper>

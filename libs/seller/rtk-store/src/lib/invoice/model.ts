@@ -97,6 +97,7 @@ export interface Invoice {
   refOrderNumbers?: string[];
   orderIds?: number[];
   orderId: number;
+  messageStatus?: any;
 }
 
 export interface InvoiceDetailsRequest {
@@ -380,6 +381,7 @@ export interface InvoiceRequest {
   searchKey?: string;
   dispatchFilter?: boolean;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
+  filterPending?: boolean;
 }
 interface CustomerData {
   customerId: string;
@@ -706,7 +708,6 @@ export interface DispatchNoteParsedDataRequest {
   body: any;
 }
 
-
 export interface InvoiceParsedDataResponse {
   invoiceNumber?: string;
   invoiceDate?: string;
@@ -844,11 +845,13 @@ export interface createDispatchNoteReq {
   destinationAddress?: string;
   termsOfDelivery?: string;
   deliveryDate?: string;
+  type?: string;
 }
 
 export interface DispatchListRequest {
   workspaceId: string;
   body?: DispatchListBody;
+  dispatchFilter?: boolean;
 }
 
 export interface DispatchListBody {
@@ -942,5 +945,82 @@ export interface DispatchListDetailsRes {
   responseStatus: string;
   invoice?: Invoice;
 }
+
+export interface ScheduleInvoiceReminderReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id: string;
+    scheduledTime: string;
+    triggerDays: number;
+    triggerCondition: string;
+    customerSegmentChannelId: string;
+  };
+}
+
+export interface ScheduleInvoiceReminderRes {
+  message: string;
+}
+
+export interface DeleteInvoiceReminderReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: { workspaceId: string; paymentReminderId: string };
+}
+
+export interface DeleteInvoiceReminderRes {
+  message: string;
+}
+
+export interface GetInvoiceRemindersReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+  };
+}
+
+export interface PaymentReminderItem {
+  id: string;
+  workspaceId: string;
+  scheduledTime: string;
+  triggerDays: number;
+  triggerCondition: string;
+}
+
+export interface GetInvoiceRemindersRes {
+  data: PaymentReminderItem[];
+}
+
+export interface SendInvoiceRequest {
+  body: {
+    inviteIds: string[];
+    sellerWorkspaceId: string;
+    message: {
+      type: string;
+      _id: string;
+      cAt: string;
+      chnType: string;
+      _v: number;
+      source: string;
+      data: {
+        id: string;
+        docNumber: string;
+        dueDate: string;
+        invoiceAmount: number;
+        docs: string[];
+        invoiceDate: string;
+      }[];
+    };
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SendInvoiceResponse {}
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

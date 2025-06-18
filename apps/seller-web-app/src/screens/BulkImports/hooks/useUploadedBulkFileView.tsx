@@ -202,6 +202,12 @@ export const useUploadedBulkFileView = () => {
         });
       case 'PRODUCT_MASTER':
         return data?.map((i) => {
+          let cfas = '';
+          if (Array.isArray(JSON.parse(i?.divisionCFACodes))) {
+            cfas = `"${JSON.parse(i?.divisionCFACodes)
+              ?.map((i) => i?.cfaCode)
+              ?.join(',')}"`;
+          }
           return {
             productName: i?.name ?? '',
             description: i?.shortDescription ?? '',
@@ -242,9 +248,7 @@ export const useUploadedBulkFileView = () => {
             grossWeight: i?.grossWeight ?? '',
             netWeight: i?.grossWeight ?? '',
             volume: i?.volume ?? '',
-            cfa:
-              `"${i?.divisionCFACodes?.map((i) => i?.cfaCode)?.join(',')}"` ??
-              '',
+            cfa: cfas ?? '',
           };
         });
       case 'CUSTOMER_MASTER':
@@ -596,10 +600,14 @@ export const useUploadedBulkFileView = () => {
       let divisionCode = '-';
       let cfaCodes;
       if (item?.divisionCFACodes?.length) {
-        divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+        if (Array.isArray(JSON.parse(item?.divisionCFACodes))) {
+          divisionCode = item?.divisionCFACodes?.[0]?.divisionCode;
+        }
       }
       if (item?.divisionCFACodes?.length) {
-        cfaCodes = item?.divisionCFACodes?.map((i) => i?.cfaCode);
+        if (Array.isArray(JSON.parse(item?.divisionCFACodes))) {
+          cfaCodes = JSON.parse(item?.divisionCFACodes)?.map((i) => i?.cfaCode);
+        }
       } else {
         cfaCodes = '-';
       }
@@ -789,7 +797,7 @@ export const useUploadedBulkFileView = () => {
           </View>
         ) : (
           '-'
-          ),
+        ),
         categoryCode: item?.categoryCode,
       };
     });
@@ -925,7 +933,13 @@ export const useUploadedBulkFileView = () => {
         netOrderValue: item?.totalOrderValue
           ? getFormattedAmount(item?.totalOrderValue / 100)
           : '-',
-        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
+        tags: item?.tag
+          ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
+            ? 'Morning'
+            : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
+            ? 'Evening'
+            : item?.tag
+          : '-',
       };
     });
   };
@@ -936,38 +950,38 @@ export const useUploadedBulkFileView = () => {
           let newObj = {
             ...i,
             mdmerror: { ...i?.mdmerror },
-            entityObj: JSON.parse(i?.entityObj),
+            // entityObj: JSON.parse(i?.entityObj),
             status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
           };
-          if (entity === 'CUSTOMER_MASTER') {
-            newObj = {
-              ...newObj,
-              ...newObj.entityObj?.data,
-              ...newObj.entityObj?.data?.customerDetails,
-            };
-            delete newObj.entityObj?.data.customerDetails;
-            return newObj;
-          }
-          if (entity === 'LEDGER_DETAILS') {
-            newObj = {
-              ...newObj,
-              ...newObj.entityObj?.data?.ledgerDetails?.[0],
-              docNumberAmountClearedList: isString(
-                newObj.entityObj?.data?.ledgerDetails?.[0]
-                  ?.docNumberAmountClearedList
-              )
-                ? JSON.parse(
-                    newObj.entityObj?.data?.ledgerDetails?.[0]
-                      ?.docNumberAmountClearedList
-                  )
-                : newObj.entityObj?.data?.ledgerDetails?.[0]
-                    ?.docNumberAmountClearedList,
-            };
-            return newObj;
-          }
+          // if (entity === 'CUSTOMER_MASTER') {
+          //   newObj = {
+          //     ...newObj,
+          //     ...newObj.entityObj?.data,
+          //     ...newObj.entityObj?.data?.customerDetails,
+          //   };
+          //   delete newObj.entityObj?.data.customerDetails;
+          //   return newObj;
+          // }
+          // if (entity === 'LEDGER_DETAILS') {
+          //   newObj = {
+          //     ...newObj,
+          //     ...newObj.entityObj?.data?.ledgerDetails?.[0],
+          //     docNumberAmountClearedList: isString(
+          //       newObj.entityObj?.data?.ledgerDetails?.[0]
+          //         ?.docNumberAmountClearedList
+          //     )
+          //       ? JSON.parse(
+          //           newObj.entityObj?.data?.ledgerDetails?.[0]
+          //             ?.docNumberAmountClearedList
+          //         )
+          //       : newObj.entityObj?.data?.ledgerDetails?.[0]
+          //           ?.docNumberAmountClearedList,
+          //   };
+          //   return newObj;
+          // }
           return {
             ...newObj,
-            ...newObj.entityObj?.data,
+            // ...newObj.entityObj?.data,
             status: newObj?.status,
             mdmerror: { ...newObj?.mdmerror },
           };

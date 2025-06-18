@@ -16,6 +16,7 @@ import {
   onRefreshToken,
   getIsLoggedInOnBehalf,
   getLoggedInOnBehalfWorkspaceId,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
 
@@ -29,6 +30,15 @@ export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
+    const baseUrl = getConfigValue('API_ENDPOINT');
+    const environmentVariables = process.env;
+    console.log(
+      'prepareHeaders in rtkstorebase',
+      baseUrl,
+      headers,
+      'environmentVariables',
+      environmentVariables
+    );
     const accessToken = getToken(store.getState());
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
@@ -48,8 +58,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const isInvite = getIsInvite(store.getState());
-  // const refreshToken = store.getState().userAuth.refreshToken;
-  // const accessToken = store.getState().userAuth.token;
+  const workspaceId = getWorkspaceId(store.getState());
   const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
   const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
     store.getState()
@@ -70,7 +79,9 @@ export const baseQueryWithReauth: BaseQueryFn<
         body: {
           refreshToken: refreshToken,
           token: accessToken,
-          workspaceId: loggedInOnBehalfWorkspaceId,
+          workspaceId: isLoggedInOnBehalf
+            ? loggedInOnBehalfWorkspaceId
+            : workspaceId,
         },
       },
       api,
@@ -107,6 +118,8 @@ export const Api = createApi({
     'teamMemberList',
     'sellerAction',
     'trip-stock',
-    'trip-clockout'
+    'trip-clockout',
+    'wabaUserData',
+    'userViewPreference',
   ],
 });

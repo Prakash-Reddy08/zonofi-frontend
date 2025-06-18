@@ -1,7 +1,9 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  EmptyViewNew,
   SelectedDateRange,
+  SHARED_PNGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -21,7 +23,7 @@ import {
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 interface recentOrdersReport {
@@ -106,7 +108,7 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span
               style={{
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 whiteSpace: 'nowrap',
                 display: 'flex',
                 alignItems: 'center',
@@ -118,7 +120,7 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
             <span
               style={{
                 color: 'rgb(117, 129, 149)',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: '500',
                 fontSize: 12,
                 margin: 1,
@@ -175,12 +177,16 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
         </div>
       ) : fetchRecentOrdersResponse?.isError ||
         fetchRecentOrdersResponse?.data?.length === 0 ? (
-        <span
-          className="recent-latest-no-data-table"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          No data found
-        </span>
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoOrdersImage}
+          heading={'No Orders Found'}
+          text={
+            'No customer orders recorded for the selected period. Order trends, volume, and buyer activity will appear here once available'
+          }
+          textContainerStyles={{
+            width: '400px',
+          }}
+        />
       ) : (
         <AllInclusiveTable
           columns={columns}

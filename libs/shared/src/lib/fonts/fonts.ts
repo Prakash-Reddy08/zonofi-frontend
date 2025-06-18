@@ -96,15 +96,15 @@ export const fontConfig = {
   },
   default: {
     bold: {
-      fontFamily: 'Segoe-UI',
+      fontFamily: 'Segoe-UI-VF',
       fontWeight: '900' as '900',
     },
     semiBold: {
-      fontFamily: 'Segoe-UI',
+      fontFamily: 'Segoe-UI-VF',
       fontWeight: '600' as '600',
     },
     regular: {
-      fontFamily: 'Segoe-UI',
+      fontFamily: 'Segoe-UI-VF',
       fontWeight: '500' as '500',
     },
     medium: {
@@ -164,7 +164,7 @@ export const fontConfig = {
       fontWeight: '500' as '500',
     },
     segoeRegular: {
-      fontFamily: 'Segoe-UI',
+      fontFamily: 'Segoe-UI-VF',
       fontWeight: '400' as '400',
     },
     segoeBold: {

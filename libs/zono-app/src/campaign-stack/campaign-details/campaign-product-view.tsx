@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
@@ -11,10 +12,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { ProductsInfoCard } from '../../quick-links-stack';
+import { ProductCard } from '../../quick-links-stack';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
 import { ChipFilter } from '../../smart-filter';
+import { SVGS } from '../../assets';
 
 interface CampaignProductsViewProps {
   productVariantsData: ProductVariants[];
@@ -28,10 +30,9 @@ interface CampaignProductsViewProps {
   isEdit?: boolean;
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
-  screen?: string;
   onProductItemPress?: (item: number) => void;
-  checkMode?: string;
-  selectedProductIds?: number[];
+  checkMode?: 'default' | 'toggle';
+  toggleProductIds?: number[];
 }
 
 export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
@@ -45,11 +46,9 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
   needSearchIcon = true,
   isEdit = false,
   onRemovePress,
-  removeLoader,
-  screen = '',
   onProductItemPress,
-  checkMode = '',
-  selectedProductIds = [],
+  checkMode = 'default',
+  toggleProductIds = [],
 }) => {
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -58,7 +57,7 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
 
   return (
     <View style={[globalStyles.flex1, globalStyles.pB50]}>
-      {!isEdit && (
+      {!isEdit && productVariantsData.length > 0 && (
         <ChipFilter
           screen={MobileSiftScreen.CAMPAIGN_PRODUCTS}
           filterKey={ListFilterKeys.CampaignProductCategories}
@@ -100,17 +99,16 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             data={productVariantsData}
             renderItem={({ item, index }) => {
               return (
-                <ProductsInfoCard
+                <ProductCard
+                  key={item.productVariantId}
                   item={item}
-                  key={index}
+                  onProductCardPress={onProductItemPress}
                   isHideAddToCartOrOrder
                   showRemove={isEdit}
                   onRemovePress={onRemovePress}
-                  removeLoader={removeLoader}
-                  screen={screen}
-                  onProductItemPress={onProductItemPress}
+                  showCheckBox={isEdit}
                   checkMode={checkMode}
-                  localSelectedIds={selectedProductIds}
+                  toggleProductIds={toggleProductIds}
                 />
               );
             }}
@@ -120,15 +118,15 @@ export const CampaignProductsView: React.FC<CampaignProductsViewProps> = ({
             contentContainerStyle={[globalStyles.pB100]}
             ListEmptyComponent={() => (
               <CampaignEmptyView
+                icon={<SVGS.NoProductColored />}
                 title={Strings.NO_PRODUCT}
-                emptyViewHeight={ACTUAL_HEIGHT * 0.65}
               />
             )}
             showsVerticalScrollIndicator={false}
             ListFooterComponent={
               !isEmpty(productVariantsData) && isPaging ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
                 />
               ) : null

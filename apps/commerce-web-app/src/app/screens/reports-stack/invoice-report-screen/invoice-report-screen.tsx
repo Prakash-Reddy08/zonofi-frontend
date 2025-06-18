@@ -1,15 +1,20 @@
 import React, { useContext } from 'react';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
+  EmptyViewNew,
+  SHARED_PNGS,
   TableSkeleton,
   ThemeContext,
   globalStyles,
@@ -34,6 +39,7 @@ import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 export const InvoiceReportScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,
@@ -68,7 +74,7 @@ export const InvoiceReportScreen: React.FC = () => {
     setIsCustomerDetailsDrawerOpen,
     isCustomerDetailsDrawerOpen,
     selectedId,
-    setSelectedId
+    setSelectedId,
   } = useInvoiceReport();
 
   return (
@@ -80,7 +86,6 @@ export const InvoiceReportScreen: React.FC = () => {
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageSize={pageSize}
-
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -128,38 +133,53 @@ export const InvoiceReportScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by Customer Name',
             }}
-            filter={{}}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.dispatchDate,
+                ListInputItemOptions.orderNumber,
+                ListInputItemOptions.dueDate,
+                ListInputItemOptions.invoiceStatus,
+              ],
+              listInputItemOptionsWithSearch: [
+                ListInputItemOptionsWithSearch.customers,
+              ],
+            }}
             SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           />
         </div>
-        <AppliedSiftFilterView
-          extraJSXElements={{
-            left: [
-                           // <div
-              //   className="schedule-report-button"
-              //   onClick={() => {
-              //     setDrawerOpen(true);
-              //   }}
-              // >
-              //   <img src={SHARED_SVGS.ScheduleIcon} alt="" />
-              //   <div
-              //     style={theme.fontConfig.semiBold}
-              //     className="schedule-report-text"
-              //   >
-              //     Schedule Report
-              //   </div>
-              // </div>,
-            ],
-          }}
-        />
+        <AppliedSiftFilterView />
+        {/* <AppliedSmartFilterView /> */}
         <div className="invoice-report-table-view">
           {isReportFetching?.isDataLoading ||
-            isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUninitialised ? (
             <div className="invoice-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={tableData ?? []}
@@ -169,8 +189,8 @@ export const InvoiceReportScreen: React.FC = () => {
               columnConfig={reportColumnConfig}
               startRecord={pagination?.startRecord}
               setSelectedId={(id: string) => {
-                setSelectedId(id)
-                setIsCustomerDetailsDrawerOpen(true)
+                setSelectedId(id);
+                setIsCustomerDetailsDrawerOpen(true);
               }}
             />
           )}

@@ -119,6 +119,9 @@ import EmptySearch from './svgs/empty-search.svg';
 import EmptyCart from './svgs/empty-cart.svg';
 import CloseIconBlack from './svgs/close-icon-black.svg';
 import VideoPlayIcon from './svgs/video-play.svg';
+import ESBG from './svgs/es-bg.svg';
+import ESBG1 from './pngs/es_bg.png';
+import Whatsapp3D from './pngs/whatsapp3d.png';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -234,6 +237,7 @@ export const SVGS = {
   ViewToggleDisabled,
   CloseIconBlack,
   VideoPlayIcon,
+  ESBG,
 };
 
 export const PNGS = {
@@ -243,6 +247,8 @@ export const PNGS = {
   Offer4: Offer4,
   Gpay: Gpay,
   Kyc: Kyc,
+  ESBG1: ESBG1,
+  Whatsapp3D: Whatsapp3D,
 };
 
 export const ICONS = {

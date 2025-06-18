@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
@@ -9,7 +10,6 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import { getInvoiceStatus, getInvoiceStyle } from '../helpers';
 import { SVGS } from '../assets';
 import moment from 'moment';
-import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface LatestInvoiceCardProps {
@@ -39,7 +39,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
         },
       ]}
     >
-      <ActivityIndicator />
+      <ActivityIndicator size={'small'} />
     </View>
   ) : (
     <ThreeVerticalSectionsCard
@@ -138,7 +138,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                   color: invoiceStyle.text,
                   backgroundColor: invoiceItem?.status
                     ? invoiceStyle.backgroundColor
-                    : 'transparent',
+                    : colors['lightTheme'].transparent,
                 },
               ]}
             >
@@ -213,7 +213,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 globalStyles.pH12,
                 globalStyles.pV8,
                 globalStyles.flexColumnAlFlexEnd,
-                { backgroundColor: 'white' },
+                { backgroundColor: colors['lightTheme'].white },
               ]}
             >
               <DownloadButton onPressDownload={onDownloadPress} />

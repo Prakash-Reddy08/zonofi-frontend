@@ -43,7 +43,7 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
           type={type}
         />
       )}
-      {actionToastData.visibility && (
+      {/* {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[
             {
@@ -56,7 +56,7 @@ export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
             },
           ]}
         />
-      )}
+      )} */}
     </DrawerWrapperNew>
   );
 };

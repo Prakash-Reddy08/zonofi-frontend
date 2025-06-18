@@ -1,12 +1,14 @@
 import { toast } from 'react-toastify';
 import {
+  getTallyVoucherProducts,
   getTallyVoucherProductsWithAlterId,
   getTallyVoucherProductsWithDateRange,
 } from '../helpers/tally-voucher-product-payload';
 import moment from 'moment';
+import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 
 interface TallyAPIVoucherProductsProps {
- VOUCHER_PRODUCTS_ALTERID: string;
+  VOUCHER_PRODUCTS_ALTERID: string;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -20,23 +22,24 @@ export const TallyAPIVoucherProducts = async ({
   fromDate,
 }: TallyAPIVoucherProductsProps) => {
   let voucherProductsResponse = null;
-  console.log("fromDate",fromDate);
-  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD'); 
+  console.log('fromDate', fromDate);
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD');
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
-    getTallyVoucherProductsWithDateRange(newFromDate)
+    getTallyVoucherProducts(newFromDate, VOUCHER_PRODUCTS_ALTERID)
   );
 
   //@ts-ignore
   voucherProductsResponse = await window.electron.getVoucherStockItems({
     hostname,
-    xmlReqData: getTallyVoucherProductsWithDateRange(newFromDate),
+    xmlReqData: getTallyVoucherProducts(newFromDate, VOUCHER_PRODUCTS_ALTERID),
     workspaceId,
   });
-
-  // console.log('voucherProductsResponse: ', voucherProductsResponse);
-
+  if (voucherProductsResponse) {
+    voucherProductsResponse = await replaceXmlSpecialCharacters(
+      voucherProductsResponse
+    );
+  }
   return { voucherProductsResponse };
 };
-

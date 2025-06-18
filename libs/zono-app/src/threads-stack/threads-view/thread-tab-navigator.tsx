@@ -2,6 +2,7 @@ import React, { forwardRef, Ref, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import {
+  getShowRoutesState,
   getTotalUnreadCountByType,
   getWorkspace,
   TrackEventType,
@@ -14,7 +15,6 @@ import { ThreadsScreenTabs } from '../../types';
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
   onTabPress: (val: number) => void;
-  showRoutes?: boolean;
 }
 
 const MIN_TAB_WIDTH = ACTUAL_WIDTH / 3;
@@ -26,12 +26,10 @@ interface ThreadsTabData {
 }
 
 export const ThreadsTabNavigator = forwardRef(
-  (
-    { showRoutes = false, ...props }: ThreadsTabNavigatorProps,
-    ref: Ref<ScrollView>
-  ) => {
+  (props: ThreadsTabNavigatorProps, ref: Ref<ScrollView>) => {
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
+    const showRoutes = useAppSelector(getShowRoutesState);
 
     const {
       customerThreadUnreadCount,
@@ -170,7 +168,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    borderBottomColor: colors['lightTheme'].transparent,
   },
   bubbleContainer: {
     backgroundColor: colors['lightTheme'].cherryRed,

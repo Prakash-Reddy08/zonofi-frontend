@@ -30,24 +30,27 @@ export interface ExcelPreviewProps {
 const useWindowDimensions = () => {
   const [windowDimensions, setWindowDimensions] = useState({
     width: window.innerWidth,
-    height: window.innerHeight
+    height: window.innerHeight,
   });
-  
+
   useEffect(() => {
     const handleResize = () => {
       setWindowDimensions({
         width: window.innerWidth,
-        height: window.innerHeight
+        height: window.innerHeight,
       });
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-  
+
   return windowDimensions;
 };
 
-export const ExcelPreview: React.FC<ExcelPreviewProps> = ({ fileData, containerStyle }) => {
+export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
+  fileData,
+  containerStyle,
+}) => {
   const [excelData, setExcelData] = useState<any[]>([]);
   const [extended, setExtended] = useState(false);
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
@@ -100,7 +103,10 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({ fileData, containerS
     const paddedHeader = padRow(filteredExcelData[0], maxCells);
 
     return (
-      <div className="excel-preview-container" style={{ marginLeft: extended ? 48 : 0 }}>
+      <div
+        className="excel-preview-container"
+        style={{ marginLeft: extended ? 48 : 0 }}
+      >
         <div className="excel-preview-table-wrapper">
           <table className="excel-preview-table">
             <thead>
@@ -156,7 +162,10 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({ fileData, containerS
 
   const renderPdfPreview = () => {
     return (
-      <div className="excel-preview-pdf" style={{ marginLeft: extended ? 48 : 0 }}>
+      <div
+        className="excel-preview-pdf"
+        style={{ marginLeft: extended ? 48 : 0 }}
+      >
         <iframe
           src={fileData?.uri}
           width="100%"
@@ -189,10 +198,10 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({ fileData, containerS
         }}
         onClick={() => setExtended(!extended)}
       >
-        <SHARED_SVGS.ExtendedIcon
+        {/* <SHARED_SVGS.
           text={extended ? ' ' : 'EXTENDED PREV'}
           extended={true}
-        />
+        /> */}
       </div>
       {extended && (
         <div

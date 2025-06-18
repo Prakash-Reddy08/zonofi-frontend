@@ -26,3 +26,26 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
     alignment: 'center',
   },
 };
+
+export const ConsumptionMetricsConfig: Record<any, ColumnConfig> = {
+  date: {
+    name: 'Date',
+  },
+  marketingCount: {
+    name: 'Marketing',
+    alignment: 'center',
+  },
+  utilityCount: {
+    name: 'Utility',
+    alignment: 'center',
+  },
+
+  serviceCount: {
+    name: 'Service',
+    alignment: 'center',
+  },
+  AuthCount: {
+    name: 'Authentication',
+    alignment: 'center',
+  },
+};

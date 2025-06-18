@@ -14,8 +14,14 @@ import {
   GradientButton,
   useAddCustomer,
   ScreenWrapper,
+  SVGS,
+  TouchableEvent,
+  ZONOAPPROUTES,
+  Divider,
 } from '@zonofi/zono-app';
 import {
+  isIos,
+  emailValidate,
   mobileNumberValidate,
   nameLenValidation,
   valueRequired,
@@ -24,7 +30,7 @@ import { upperCase } from 'lodash';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
 
@@ -35,11 +41,11 @@ export const AddCustomerScreen: React.FC<
   const inputs = useMemo(
     () => [
       {
-        key: 'firmName',
-        label: `${Strings.FIRM_NAME} *`,
+        key: 'companyName',
+        label: `${Strings.COMPANY_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired, nameLenValidation],
-        placeholder: Strings.ENTER_FIRM_NAME,
+        placeholder: Strings.ENTER_COMPANY_NAME,
       },
       {
         key: 'contactName',
@@ -61,8 +67,24 @@ export const AddCustomerScreen: React.FC<
         key: 'customerCode',
         label: `${Strings.CUSTOMER_CODE} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired],
         placeholder: Strings.ENTER_CUSTOMER_CODE,
+        validationRules: [valueRequired],
+      },
+      {
+        key: 'email',
+        label: `${Strings.EMAIL_ID}`,
+        keyboardType: InputKeyboardType.EMAIL,
+        validationRules: [emailValidate],
+        placeholder: 'Enter Email Id',
+      },
+      {
+        key: 'address',
+        label: `${Strings.ADDRESS}`,
+        keyboardType: InputKeyboardType.TEXT,
+        placeholder: 'Enter Address',
+        requireCount: true,
+        maxLength: 255,
+        multiline: true,
       },
     ],
     []
@@ -78,15 +100,31 @@ export const AddCustomerScreen: React.FC<
     isLoading,
   } = useAddCustomer();
 
+  const validateCustomerForm = (): boolean => {
+    const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
+
+    return (
+      !contactName ||
+      contactName.length < 3 ||
+      !companyName ||
+      companyName.length < 3 ||
+      !mobile ||
+      mobile.length < 10 ||
+      !customerCode
+    );
+  };
+
   return (
     <ScreenWrapper
-      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
     >
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
         subHeaderText={subHeaderText}
+        truncateText={false}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
         <Text
@@ -103,7 +141,8 @@ export const AddCustomerScreen: React.FC<
         <View
           style={[
             globalStyles.pH12,
-            globalStyles.pV20,
+            globalStyles.pT20,
+            globalStyles.pB20,
             globalStyles.borderRd12,
             globalStyles.mB24,
             { backgroundColor: colors['lightTheme'].white },
@@ -114,7 +153,7 @@ export const AddCustomerScreen: React.FC<
               key={item.key}
               ref={inputRef}
               value={newCustomerInfo[item.key as keyof typeof newCustomerInfo]}
-              label={` ${item.label} `}
+              label={`${item.label}`}
               onChangeText={(text) => {
                 onChangeText(text, item.key);
               }}
@@ -125,12 +164,13 @@ export const AddCustomerScreen: React.FC<
               }}
               placeholder={item?.placeholder}
               placeholderTextColor={colors['lightTheme'].ashGray}
-              textInputheight={50}
+              textInputheight={isIos() ? 28 : 50}
               maxLength={item?.maxLength}
               containerStyle={[
                 globalStyles.width100,
                 globalStyles.alignSelfCenter,
-                globalStyles.height55,
+                item.multiline ? null : globalStyles.height55,
+                globalStyles.pV0,
                 index !== inputs.length - 1 && globalStyles.mB24,
               ]}
               keyboardType={item.keyboardType}
@@ -149,18 +189,35 @@ export const AddCustomerScreen: React.FC<
               errorTextStyle={[
                 globalStyles.ttHovesMedium12,
                 globalStyles.textAlignLeft,
-                {
-                  color: colors['lightTheme'].danger,
-                },
+                { color: colors['lightTheme'].danger },
               ]}
               needErrorIcon
+              requireCount={item.requireCount}
+              multiline={item.multiline}
             />
           ))}
+          <TouchableEvent
+            onPress={() =>
+              navigation.navigate(ZONOAPPROUTES.ADDRESS_LOCATION_SCREEN)
+            }
+            style={[globalStyles.flexRowAlCenter, globalStyles.mT10]}
+          >
+            <SVGS.CurrentLocationMarker />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                globalStyles.mL4,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {Strings.USE_MY_CURRENT_LOCATION}
+            </Text>
+          </TouchableEvent>
         </View>
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posBottom12,
+            isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
             globalStyles.posLeft16,
             globalStyles.posRight16,
           ]}
@@ -175,12 +232,7 @@ export const AddCustomerScreen: React.FC<
             gradientColor={Object.values(
               colors['lightTheme'].secondaryGradient
             )}
-            disabled={
-              !newCustomerInfo.contactName ||
-              !newCustomerInfo.firmName ||
-              !newCustomerInfo.customerCode ||
-              !newCustomerInfo.mobile
-            }
+            disabled={validateCustomerForm()}
             isLoading={hasBothDefaultCfasAndDivision && isLoading}
           />
         </View>

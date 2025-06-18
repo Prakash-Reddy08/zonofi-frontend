@@ -524,18 +524,18 @@ main.create-campaign-container {
     }
     .edit-campaign-button {
       border-radius: 4px;
-      border: 1px solid  #32A7E8;
+      border: 1px solid #32a7e8;
       width: 117px;
       height: 40px;
       font-size: 14px;
-      color: #32A7E8;
+      color: #32a7e8;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       margin-right: 16px;
     }
-    
+
     .save-campaign-button {
       color: #fff;
       display: flex;
@@ -548,11 +548,10 @@ main.create-campaign-container {
       align-items: center;
       justify-content: center;
       border-radius: 4px;
-      background:  #32A7E8;
+      background: #32a7e8;
       cursor: pointer;
       margin-right: 16px;
     }
-
 
     .continue-button {
       height: 35px;
@@ -581,8 +580,6 @@ main.create-campaign-container {
   width: 100% !important;
 }
 .cropper {
-  min-height: 211px;
-  min-width: 407px;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -597,7 +594,7 @@ main.create-campaign-container {
 .campaign-zoom-container {
   position: absolute;
   top: 40%;
-  left: 88%;
+  left: 88.5%;
   z-index: 1;
   width: 48px;
   height: 24px;
@@ -641,6 +638,13 @@ main.create-campaign-container {
 }
 .input_text__focused {
   color: var(--primary-cyan-prim-p-c6);
+}
+
+.input_label_text_focused {
+  color: #0049b5;
+  background-color: #e6f0ff;
+  padding-top: 4;
+  padding-bottom: 4;
 }
 
 .input_text__asterisk {

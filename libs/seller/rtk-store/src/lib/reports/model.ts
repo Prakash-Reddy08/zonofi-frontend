@@ -7,6 +7,7 @@ export enum BusinessMetricsEnum {
   NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
   TOTAL_OUTSTANDING = 'totalOutstanding',
   TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+  TOTAL_INVOICE_AMOUNT = 'totalInvoiceAmount',
 }
 
 export enum SegmentAnalysisEnum {
@@ -203,6 +204,7 @@ export interface CustomersByOrderValueRequest {
     district?: [];
     pinCode?: [];
     salesTeamMemberId?: [];
+    customerId?: [];
   };
   orderBy?: {
     column: string;
@@ -437,9 +439,8 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
-  cfaIds?: string[];
-  slot?: string[];
   filters?: {
+    inviteIds?: string[];
     cfaIds?: string[];
     customerIds?: string[];
     slot?: string;
@@ -527,7 +528,7 @@ export interface ReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  
+
   isSeller?: boolean;
 
   filters?: {
@@ -786,6 +787,7 @@ export interface SalesLeaderboardReportResponse {
   totalCustomers: string;
   totalOrders: string;
   totalOrderValue: string;
+  totalInvoices: number;
   totalPaymentCollected: string;
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;
@@ -803,6 +805,7 @@ export interface SalesLeaderboardReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
+  noPagination?: boolean;
   orderBy?: {
     column?: string;
     order?: string;
@@ -890,6 +893,7 @@ export interface CustomerReportDownloadRequest {
     pinCode?: [];
     salesTeamMemberId?: [];
   };
+  optionalFields: string[];
 }
 
 export interface PaymentsReportDownloadRequest {
@@ -993,6 +997,10 @@ export interface SalesTeamCheckinsReportFilterResponse {
     customerId: string;
     customerName: string;
   }[];
+  salesTeamMembers: {
+    salesTeamMemberId: string;
+    salesTeamMemberName: string;
+  }[];
 }
 export interface CustomerPerformanceReportFilterRequest {
   body: {
@@ -1076,9 +1084,11 @@ export interface SalesTeamCheckinReportDownloadRequest {
   pageNo?: number;
   pageSize?: number;
   format: string;
+  noPagination?: boolean;
   filters: {
     customerIds: string[];
     teamMemberIds: string[];
+    range: number;
   };
 }
 
@@ -1199,8 +1209,11 @@ export interface SupplyTrackerReportDownloadRequest {
     pageNumber?: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
-    cfaIds: string[];
-    slot: string[];
+    filters?: {
+      inviteIds?: string[];
+      cfaIds?: string[];
+      slot?: string;
+    };
   };
 }
 
@@ -1303,6 +1316,7 @@ export interface SegmentAnalysisRequest {
     district?: string[];
     pincode?: string[];
   };
+  transactionType?: 'order' | 'invoice';
 }
 
 export interface SegmentAnalysisResponse {
@@ -1310,6 +1324,7 @@ export interface SegmentAnalysisResponse {
   id: string;
   currPercent: string;
   percentInc: string;
+  companyName?: string;
 }
 
 export interface AppliedFilterItem {
@@ -1387,7 +1402,7 @@ export interface AppliedDashboardFiltersRequest {
   type: DashboardFilterTypeEnum;
 }
 
-export interface  CampaignCustomersReport {
+export interface CampaignCustomersReport {
   _airbyte_raw_id: string;
   created_at: string;
   updated_at: string;
@@ -1436,9 +1451,9 @@ export interface CampaignCustomersReportRequest {
   searchKey?: string;
   campaignId?: string;
   filters?: {
-      campaignStatus?: string[];
-      segments?: string[];
-      routes?: string[];
+    campaignStatus?: string[];
+    segments?: string[];
+    routes?: string[];
   };
 }
 
@@ -1448,4 +1463,87 @@ export interface salesmenReportDownloadRequest {
   startDate: string;
   endDate: string;
   sellerWorkspaceId: string;
+}
+
+export interface ListDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+  };
+}
+
+export interface DynamicSegments {
+  segmentId: string;
+  segmentName: string;
+  totalCustomers: number;
+  rule: string;
+  segmentDescription: string;
+}
+
+export interface ListDynamicSegmentsResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  segments: DynamicSegments[];
+  updatedAt: string;
+}
+
+export interface GetDynamicSegmentsDetailsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+    segmentIds: string[];
+    searchKey?: string;
+    startDate?: string;
+    endDate?: string;
+  };
+}
+
+export interface DynamicSegmentsCustomers {
+  customerId: string;
+  customerName: string;
+  customerFirmName: string;
+  distributorCode: string;
+  totalOrders: string;
+  totalPaymentsValue: string;
+  mobileNumber: string;
+  totalOrderValue: string;
+  totalPayments: string;
+  totalInvoiceValue: string;
+  outstandingAmount: string;
+  averageItemsPerOrder: string;
+  averageOrderValue: string;
+  averageInvoiceValue: string;
+  routes: null;
+  segments: string;
+}
+
+export interface GetDynamicSegmentsDetailsResponse {
+  totalRecords: number;
+  pageNo: number;
+  pageSize: number;
+  startRecord: number;
+  endRecord: number;
+  customers: DynamicSegmentsCustomers[];
+}
+
+export interface DownloadDynamicSegmentsDetailsRequest {
+  segmentId: string;
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  filters?: {
+    inviteIds?: string[];
+  };
+  format: string;
 }

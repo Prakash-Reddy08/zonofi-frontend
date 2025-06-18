@@ -39,7 +39,6 @@ export const ChatActionsButton: React.FC<ChatActionsButtonProps> = ({
 
   return (
     <TouchableEvent
-      activeOpacity={1}
       onPress={() => setIsRotated(!isRotated)}
       eventType={isRotated ? undefined : TrackEventType.CLICK_PLUS}
     >

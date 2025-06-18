@@ -1,0 +1,175 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.waba-signup {
+  @include flexGap(column, 0px);
+  flex: 1;
+
+  &-container {
+    @include flexGap(column, 32px);
+    padding: 24px;
+    padding-bottom: 8px;
+    background-color: #ffffff;
+    flex: 1;
+    overflow-y: scroll;
+
+    &-header {
+      @include flexGap(column, 16px);
+
+      &-logo {
+        @include flexGap(row, 16px);
+        align-items: center;
+
+        .meta-icon {
+          width: 50px;
+          height: 35px;
+        }
+
+        .refresh-icon {
+          width: 28px;
+          height: 28px;
+        }
+
+        .zotok-icon {
+          width: 43px;
+          height: 43px;
+        }
+      }
+
+      &-text {
+        @include flexGap(column, 2px);
+
+        &-heading {
+          font-size: 18px;
+          color: #262626;
+        }
+
+        &-description {
+          font-size: 14px;
+          line-height: 20px;
+          color: #454545;
+        }
+      }
+    }
+
+    &-body {
+      @include flexGap(column, 16px);
+
+      &-input {
+        @include flexGap(row, 8px);
+        align-items: flex-end;
+
+        &-icon {
+          padding-bottom: 12px;
+        }
+      }
+
+      &-warning,
+      &-validating,
+      &-success {
+        @include flexGap(row, 6px);
+        padding: 7px 8px;
+        border-radius: 6px;
+        align-items: flex-start;
+        margin-left: 28px;
+
+        &-text {
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+
+      &-warning {
+        background-color: #fcebe7;
+
+        &-text {
+          color: #9d2609;
+        }
+      }
+
+      &-validating {
+        background-color: #e6f0ff;
+
+        &-text {
+          color: #0049b5;
+        }
+      }
+
+      &-success {
+        background-color: #ccefe0;
+
+        &-text {
+          color: #186b48;
+        }
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(column, 8px);
+    padding: 12px 16px;
+    border-top: 1px solid #d9d9d9;
+    box-shadow: 0px 0px 6px 0px #00000040;
+    position: sticky;
+    bottom: 0;
+    background-color: #ffffff;
+
+    &-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: #454545;
+      align-self: center;
+    }
+
+    &-buttons {
+      @include flexGap(row, 12px);
+
+      &-back {
+        padding: 12px 16px;
+        width: fit-content;
+        border: 1px solid #32a7e8;
+        background-color: transparent;
+        color: #32a7e8;
+      }
+
+      &-continue {
+        flex: 1;
+        width: auto;
+        border: 0px;
+      }
+    }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .waba-signup {
+    &-container {
+      align-items: center;
+
+      &-header {
+        align-items: center;
+
+        &-text {
+          align-items: center;
+        }
+      }
+
+      &-body {
+        width: 50%;
+      }
+    }
+
+    &-footer {
+      &-buttons {
+        justify-content: space-between;
+
+        &-continue {
+          flex: unset;
+        }
+      }
+    }
+  }
+}

@@ -13,16 +13,10 @@ import {
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ERPDataSyncOrderConfig } from '../configs/orders';
-import {
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataCustomer,
-} from '@zonofi/seller-components';
+import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
-import { getTaskTag } from './getTaskStatus';
 import moment from 'moment';
 
 export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
@@ -171,7 +165,13 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
         netOrderValue: item?.totalOrderValue
           ? getFormattedAmount(item?.totalOrderValue / 100)
           : '-',
-        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
+        tags: item?.tag
+          ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
+            ? 'Morning'
+            : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
+            ? 'Evening'
+            : item?.tag
+          : '-',
       };
     });
   };
@@ -280,37 +280,55 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
   }, [getOrdersPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getOrdersPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? isLastPage
-        ? 'Done'
-        : 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else {
+      if (updateRecordAPIResponse?.isLoading) {
+        return 'Please Wait...';
+      } else {
+        return 'Skip';
+      }
+    }
   }, [
     getOrdersPreviewAPIResponse,
     erpBatchStatus,
     isLastPage,
     updateRecordAPIResponse,
+    isBatchEditable,
   ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getOrdersPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else {
+      if (updateRecordAPIResponse?.isLoading) {
+        return 'Please Wait...';
+      } else {
+        if (isLastPage) {
+          return 'Done';
+        } else {
+          return 'Confirm & Continue';
+        }
+      }
+    }
   }, [
     getOrdersPreviewAPIResponse,
     erpBatchStatus,
     updateRecordAPIResponse,
     isLastPage,
+    isBatchEditable,
   ]);
 
   const progressBar = useMemo(() => {

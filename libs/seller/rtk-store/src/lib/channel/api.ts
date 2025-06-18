@@ -34,6 +34,13 @@ import {
   ChannelByFolder,
   ChannelByFolderRequest,
   GetCampaignCustomTemplatesRequest,
+  ListMessageBotsRequest,
+  ListMessageBotsResponse,
+  UpdateMessageBotSettingRequest,
+  DeleteMessageBotRequest,
+  GetDynamicSegmentsResponse,
+  GetDynamicSegmentsRequest,
+  RedingtonMediaRequest,
 } from './model';
 import {
   commsSlice,
@@ -42,6 +49,7 @@ import {
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
+import { updateShowRoutes } from '../thread';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -647,6 +655,68 @@ export const communicationApi = Api.injectEndpoints({
           cache: 'no-cache',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (request?.folderType === 'routes') {
+            dispatch(updateShowRoutes(response.data.length > 0));
+          }
+        });
+      },
+    }),
+    listMessageBots: builder.query<
+      ListMessageBotsResponse,
+      ListMessageBotsRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/bot/api/v1/typebots',
+          params: arg,
+        };
+      },
+    }),
+
+    deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'DELETE',
+        };
+      },
+    }),
+    updateMessageBotSetting: builder.mutation<
+      any,
+      UpdateMessageBotSettingRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}/settings`,
+          method: 'PATCH',
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+    }),
+    getDynamicSegments: builder.query<
+      GetDynamicSegmentsResponse,
+      GetDynamicSegmentsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/orgs/api/segment`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    getMediaFromRedington: builder.query<
+      { url: string },
+      RedingtonMediaRequest
+    >({
+      query: ({ id, waConfigId, workspaceId }) => ({
+        url: `hub/orgs/api/whatsapp-config/get-media/${id}/${waConfigId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId: workspaceId },
+      }),
     }),
   }),
 });
@@ -682,4 +752,9 @@ export const {
   useLazyGetUserChannelGroupsQuery,
   useLazyGetChannelByFolderQuery,
   useGetCampaignCustomTemplatesMutation,
+  useLazyListMessageBotsQuery,
+  useUpdateMessageBotSettingMutation,
+  useDeleteMessageBotMutation,
+  useLazyGetDynamicSegmentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
 } = communicationApi;

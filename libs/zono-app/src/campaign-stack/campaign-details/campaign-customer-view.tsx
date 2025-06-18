@@ -1,5 +1,6 @@
 import { useState, memo } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';
 import {
@@ -16,10 +17,12 @@ import { CustomerItemView } from '../../buyer-to-seller-stack';
 import { CampaignCustomerLoader } from './campiagn-customer-loader';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { useNavigation } from '@react-navigation/native';
-import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 import { ChipFilter, getSelectedFilterValues } from '../../smart-filter';
 import { CommonSearchCard } from './common-search-card';
 import { getMetricValue } from '../../helpers';
+import { isEmpty } from 'lodash';
+import { SVGS } from '../../assets';
 
 interface CampaignCustomerViewInterface {
   campaignCustomerData: AllContactsData[];
@@ -84,9 +87,9 @@ const CampaignCustomerViewComponent: React.FC<
 
   const onSearchPress = () => setShowSearch(!showSearch);
 
-  const onCustomerPress = (id: string) => {
-    setSelectedCustomer(id);
-    getChannelDetailsByCustomer(id, 'C');
+  const onCustomerPress = (item: AllContactsData) => {
+    setSelectedCustomer(item?.id);
+    getChannelDetailsByCustomer(item?.id, 'C');
   };
 
   const appliedFilters = useAppSelector(
@@ -100,7 +103,7 @@ const CampaignCustomerViewComponent: React.FC<
 
   return (
     <View style={[globalStyles.flex1]}>
-      {!isEdit && (
+      {!isEdit && campaignCustomerData.length > 0 && (
         <ChipFilter
           screen={MobileSiftScreen.CAMPAIGN_CUSTOMERS}
           filterKey={ListFilterKeys.CampaignMetrics}
@@ -133,12 +136,12 @@ const CampaignCustomerViewComponent: React.FC<
             paddingBottom: 10,
             borderTopLeftRadius: 12,
             borderTopRightRadius: 12,
-            backgroundColor: colors['lightTheme'].white,
+            backgroundColor: isEmpty(campaignCustomerData)
+              ? colors['lightTheme'].cloudedPearl
+              : colors['lightTheme'].white,
+            paddingHorizontal: isEmpty(campaignCustomerData) ? 0 : 16,
           }}
-          parentStyle={{
-            borderTopLeftRadius: 12,
-            borderTopRightRadius: 12,
-          }}
+          parentStyle={{ ...globalStyles.borderRdTop12 }}
           onAddPress={onAddPress}
         />
         {pageNo === 1 && isLoading ? (
@@ -155,7 +158,9 @@ const CampaignCustomerViewComponent: React.FC<
                 datalength={campaignCustomerData?.length}
                 showStatus
                 onCustomerPress={
-                  isEdit ? (id) => onCustomerEditPress?.(id) : onCustomerPress
+                  isEdit
+                    ? (item: AllContactsData) => onCustomerEditPress?.(item?.id)
+                    : onCustomerPress
                 }
                 loading={channelDetailsIsLoading}
                 selectedCustomer={selectedCustomer}
@@ -175,16 +180,17 @@ const CampaignCustomerViewComponent: React.FC<
             ListFooterComponent={
               isPaging ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].black}
+                  style={[globalStyles.mT10]}
                 />
               ) : null
             }
             ListEmptyComponent={() => (
               <CampaignEmptyView
-                emptyViewHeight={ACTUAL_HEIGHT * 0.6}
-                needTopRadius={false}
+                icon={<SVGS.NoCustomerColored />}
                 title={Strings.NO_CUSTOMERS_FOUND}
+                textTop={10}
               />
             )}
           />

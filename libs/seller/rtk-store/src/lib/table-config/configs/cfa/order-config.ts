@@ -14,7 +14,8 @@ export const cfaOrderConfig: Record<CfaOrdersColumnKey, ColumnConfig> = {
   cfa: { name: 'CFA Name' },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
+    field: 'component',
+    isComponent: true,
   },
   skuCount: {
     name: 'SKU Count',

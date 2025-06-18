@@ -35,7 +35,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} /> */}
           <img
-            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            src={Z_SVGS.ZonoLogo}
             style={{
               height: 'auto',
               width: isPharmConnect ? '15vw' : '8vw',

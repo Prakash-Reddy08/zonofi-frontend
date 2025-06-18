@@ -42,9 +42,20 @@ import {
   CreateCusomerBlukRequest,
   // NewCustomerRequest,
   NewCreateCustomerResponse,
+  CreateAttributeRequest,
+  CreateAttributeResponse,
+  FetchAllAttributesRequest,
+  FetchAllAttributesResponse,
+  FetchSingleAttributeRequest,
+  FetchSingleAttributeResponse,
+  DeleteAttributeRequest,
+  DeleteAttributeResponse,
+  customersByCode,
+  OutstandingCustomersResponse,
+  OutstandingCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
-import _ from 'lodash';
+import _, { get } from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
@@ -68,7 +79,7 @@ import {
   mapDataToInputItems,
 } from '../filter';
 import { handleConvertToTreeInput } from '../thread/helper';
-import { CustomerThreadTreeTypeFilter } from '../thread';
+import { ThreadFilterChannels } from '../thread';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -145,7 +156,7 @@ export const customersApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             const routesData = handleConvertToTreeInput(
-              data?.routes as CustomerThreadTreeTypeFilter
+              data?.routes as ThreadFilterChannels
             );
 
             dispatch(
@@ -155,7 +166,7 @@ export const customersApi = Api.injectEndpoints({
               })
             );
             const segmentData = handleConvertToTreeInput(
-              data?.customerSegment as CustomerThreadTreeTypeFilter
+              data?.customerSegment as ThreadFilterChannels
             );
             dispatch(
               addTreeInputItems({
@@ -362,6 +373,22 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomersByParams: builder.query<CustomerByIdResponse, customersByCode>({
+      query(params: customersByCode) {
+        const { workspaceId, customerCodeRes } = params;
+        const searchParams = new URLSearchParams();
+        customerCodeRes.forEach((code) => {
+          searchParams.append('customerCodes', code);
+        });
+
+        return {
+          url: `customers/${workspaceId}`,
+          method: 'GET',
+          params: searchParams,
+        };
+      },
+    }),
+
     downloadLedger: builder.query<any, DownloadLedgerRequest>({
       query(params: DownloadLedgerRequest) {
         return {
@@ -421,6 +448,8 @@ export const customersApi = Api.injectEndpoints({
     searchCustomer: builder.query<
       CustomerSearchResponse,
       {
+        includeAttributes?: boolean;
+        includeTeamMembers?: boolean;
         workspaceId: string;
         inviteId: string;
         includeInactive: boolean;
@@ -437,6 +466,8 @@ export const customersApi = Api.injectEndpoints({
             includeInactive: arg.includeInactive,
             includeCFA: arg.includeCFA,
             customerCode: arg?.customerCode,
+            includeTeamMembers: arg?.includeTeamMembers,
+            includeAttributes: arg.includeAttributes,
           },
           method: 'GET',
           ...(arg.isNoCache
@@ -532,6 +563,22 @@ export const customersApi = Api.injectEndpoints({
       query(args) {
         return {
           url: `customer/update/${args.inviteId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
+    orgsUpdateCustomers: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+        inviteId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/customer/update/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
           method: 'POST',
           body: args.body,
         };
@@ -646,6 +693,81 @@ export const customersApi = Api.injectEndpoints({
         body,
       }),
     }),
+    fetchAllAttributes: builder.query<
+      FetchAllAttributesResponse,
+      FetchAllAttributesRequest
+    >({
+      query: (args) => {
+        return {
+          url: '/hub/orgs/api/customer-attributes',
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    fetchSingleAttribute: builder.query<
+      FetchSingleAttributeResponse,
+      FetchSingleAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
+    createAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    updateAttribute: builder.mutation<
+      CreateAttributeResponse,
+      CreateAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.body.id ?? ''}`,
+          method: 'PUT',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
+    deleteAttribute: builder.query<
+      DeleteAttributeResponse,
+      DeleteAttributeRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/orgs/api/customer-attributes/${args.id}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
+    }),
+    getCustomerOutstanding: builder.mutation<
+      OutstandingCustomersResponse[],
+      OutstandingCustomerRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -667,6 +789,7 @@ export const {
   useLazyGetInvoicesTableListQuery,
   useUpdateMobileNumberMutation,
   useGetCustomerByIdQuery,
+  useLazyGetCustomersByParamsQuery,
   useLazyGetCustomerByIdQuery,
   useDownloadLedgerQuery,
   useLazyDownloadLedgerQuery,
@@ -682,6 +805,7 @@ export const {
   useAssignCustomerGroupsMutation,
   useCreateCustomerMutation,
   useUpdateCustomersMutation,
+  useOrgsUpdateCustomersMutation,
   useLazyGetAllAssignedCustomersQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
@@ -691,4 +815,10 @@ export const {
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,
+  useCreateAttributeMutation,
+  useUpdateAttributeMutation,
+  useLazyDeleteAttributeQuery,
+  useLazyFetchAllAttributesQuery,
+  useLazyFetchSingleAttributeQuery,
+  useGetCustomerOutstandingMutation,
 } = customersApi;

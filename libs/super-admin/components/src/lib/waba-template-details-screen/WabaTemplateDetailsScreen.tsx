@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import './waba-templates-details.scss';
-import { CustomHeader, HeaderFeatures } from '@zonofi/shared';
 import {
   AllInclusiveTable,
   LinearGradientCard,

@@ -3,34 +3,68 @@ import {
   Image,
   NativeSyntheticEvent,
   ImageErrorEventData,
-  ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
   Linking,
 } from 'react-native';
 import { Text } from '../text';
-import { chatStyles, ImageViewProps } from '@zonofi/chats-common';
+import {
+  chatStyles,
+  ImageViewProps,
+  isDocumentRequest,
+  useHandleMediaDownload,
+} from '@zonofi/chats-common';
 import { useState } from 'react';
 import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { ActivityIndicator } from 'react-native-paper';
+import { TouchableEvent } from '../touchable-event';
+import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 
 export const ImageView: React.FC<ImageViewProps> = ({
   link = '',
   filename = '',
   templateName,
   onLongPress = () => {},
+  generateLinkParams,
 }) => {
-  const { downloadFile, loading } = useFileDownloader();
+  const { downloadFile, loading, fileExists } = useFileDownloader();
+  const onSuccess = (url: string, action: 'open' | 'download') => {
+    if (action === 'open') {
+      Linking.openURL(url);
+    }
+    if (action === 'download') {
+      downloadFile(url, filename);
+    }
+  };
 
-  if (isEmpty(link)) return null;
+  const onError = () => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Error downloading media',
+        responseStatus: 'Error',
+        type: ErrorVariants.DANGER,
+      })
+    );
+  };
+
+  const { getMedia, isLoading } = useHandleMediaDownload({
+    onSuccess,
+    onError,
+  });
+
+  const onMediaLink = async (action: 'open' | 'download') => {
+    await getMedia(generateLinkParams, action);
+  };
 
   return (
     <TouchableOpacity
       style={[styles.imageWrapper]}
       disabled={isEmpty(filename)}
-      onPress={() => Linking.openURL(link)}
+      onPress={() => onMediaLink('open')}
       onLongPress={onLongPress}
     >
       <ImageWithAlt
@@ -41,24 +75,25 @@ export const ImageView: React.FC<ImageViewProps> = ({
       />
 
       {filename.length > 0 && (
-        <TouchableOpacity
+        <TouchableEvent
           style={[styles.download]}
           onPress={(e) => {
             e.stopPropagation();
-            downloadFile(link, filename);
+            onMediaLink('download');
           }}
         >
-          {loading ? (
-            <ActivityIndicator size={20} color={theme.text.secondary} />
-          ) : (
-            <Icon
-              name="download"
-              type="material-community"
-              size={20}
-              color={theme.text.secondary}
-            />
-          )}
-        </TouchableOpacity>
+          {isDocumentRequest(generateLinkParams) &&
+            (loading || isLoading ? (
+              <ActivityIndicator size={20} color={theme.text.secondary} />
+            ) : !fileExists ? (
+              <Icon
+                name="download"
+                type="material-community"
+                size={20}
+                color={theme.text.secondary}
+              />
+            ) : null)}
+        </TouchableEvent>
       )}
     </TouchableOpacity>
   );

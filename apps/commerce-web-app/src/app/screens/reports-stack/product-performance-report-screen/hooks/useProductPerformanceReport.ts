@@ -1,6 +1,9 @@
 import {
   EpochScreenType,
+  ListInputItemOptions,
+  ListInputItemOptionsWithSearch,
   SiftScreenEnum,
+  getAppliedFilters,
   getAppliedFiltersByScreen,
   getConfigByTableKey,
   getEpochRangeWithScreen,
@@ -31,10 +34,10 @@ export const useProductPerformanceReport = () => {
     getConfigByTableKey('productPerformanceReport')
   );
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS)
   );
-
   const [productPerformanceReportAPI, productPerformanceReportAPIResponse] =
     useTopProductsByQuantitySoldMutation();
   const [
@@ -51,6 +54,21 @@ export const useProductPerformanceReport = () => {
   const fetchReport = (type?: string) => {
     const category = appliedSiftFilters?.category;
     const division = appliedSiftFilters?.division;
+    // const category = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.categories
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const division = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.divisions
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
+    // const customers = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const fetchApi =
       type === 'search'
         ? productPerformanceReportSearchAPI
@@ -179,6 +197,7 @@ export const useProductPerformanceReport = () => {
     isSearchLoading: productPerformanceReportSearchAPIResponse?.isLoading,
     isEnterLoading: productPerformanceReportEnterAPIResponse?.isLoading,
     isDataLoading: productPerformanceReportAPIResponse?.isLoading,
+    isApiUninitialised: productPerformanceReportAPIResponse?.isUninitialized,
   };
 
   const footerData = {
@@ -213,7 +232,16 @@ export const useProductPerformanceReport = () => {
       false,
       -30
     ),
-    quantity: '',
+    quantity: renderFooterContentItem(
+      {
+        title: 'Total Quantity',
+        value:
+          productPerformanceReportAPIResponse?.data?.totalQuantitySold ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     asp: renderFooterContentItem(
       {
         title: 'Avg Selling Price',
@@ -269,6 +297,7 @@ export const useProductPerformanceReport = () => {
   }, [startDate, endDate]);
 
   return {
+    searchText,
     lastUpdatedAt,
     showSearchedResults,
     onEnterPagination,

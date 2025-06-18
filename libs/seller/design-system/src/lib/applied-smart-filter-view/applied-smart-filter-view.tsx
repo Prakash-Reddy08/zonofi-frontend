@@ -18,6 +18,8 @@ import {
   SiftScreenEnum,
   TreeInputItem,
   updateTreeInputItem,
+  ListInputItemOptionsWithSearch,
+  updateListInputItemWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
@@ -49,6 +51,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   extraJSXElements,
 }) => {
   const filterInputs = useAppSelector(getAppliedFilters);
+  console.log('filterInputs', filterInputs);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [dropDown, setDropdown] = useState<DropDown>({ id: '', isOpen: false });
@@ -66,13 +69,29 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     }
     return hasSelectedValues;
   };
+  const getSelectedListItemWithSearchFilters = () => {
+    let hasSelectedValues = false;
+    loopOuter: for (const key in filterInputs.listInputItemWithSearch) {
+      const filter =
+        filterInputs.listInputItemWithSearch[
+          key as ListInputItemOptionsWithSearch
+        ] || [];
+      for (const item of filter) {
+        if (item.selected) {
+          hasSelectedValues = true;
+          break loopOuter;
+        }
+      }
+    }
+    return hasSelectedValues;
+  };
 
   const handleItemsCancellation = (key: string, value: string) => {
     if (value === 'Applied Date') {
       dispatch(
         updateCalendarInputItem({
           value: '',
-          key: '',
+          key: key,
         })
       );
     } else {
@@ -87,6 +106,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
   };
 
   const handleItemCancellation = (key: string, id?: string | number) => {
+    console.log('key in handleItemCancellation : ', key);
     const inputItem = filterInputs.listInputItem
       ? (filterInputs.listInputItem[key as ListInputItemOptions] as InputItem[])
       : [];
@@ -101,10 +121,19 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           : false,
       };
     });
-    if (!inputItem) {
-      const TreeInputITem =
-        filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
-      const treeNewValue = TreeInputITem?.map((item) => {
+
+    if (inputItem) {
+      dispatch(
+        updateListInputItem({
+          value: newValue,
+          key: key,
+        })
+      );
+    }
+    const treeInputITem =
+      filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
+    if (treeInputITem) {
+      const treeNewValue = treeInputITem?.map((item) => {
         const updateTreeDataSelection = (treeData) => {
           return treeData.map((treeItem) => {
             const updatedTreeItem = {
@@ -144,7 +173,6 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
 
         return updatedItem;
       });
-      
 
       dispatch(
         updateTreeInputItem({
@@ -153,10 +181,24 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
         })
       );
     }
-    if (inputItem) {
+    const listInputItemWithSearch =
+      filterInputs?.listInputItemWithSearch?.[
+        key as ListInputItemOptionsWithSearch
+      ] || [];
+    if (listInputItemWithSearch) {
+      const listNewValue = listInputItemWithSearch?.map((item) => {
+        return {
+          ...item,
+          selected: !_.isUndefined(id)
+            ? item.id === id
+              ? false
+              : item.selected
+            : false,
+        };
+      });
       dispatch(
-        updateListInputItem({
-          value: newValue,
+        updateListInputItemWithSearch({
+          value: listNewValue,
           key: key,
         })
       );
@@ -417,6 +459,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                               type="entypo"
                               name="cross"
                               onPress={() => {
+                                // key !== 'calendarInputItem' ? handleItemCancellation(key) : handleItemsCancellation(key, filterInputs.calendarInputItem);
                                 handleItemCancellation(key);
                               }}
                               size={18}
@@ -636,12 +679,20 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     let appliedStringInputItems = false;
     let appliedCalendarInputItems = false;
     let appliedTreeInputItems = false;
+    let appliedListInputItemsWithSearch = false;
     Object.keys(filterInputs).forEach((input) => {
       if (
         filterInputs.listInputItem &&
         isListInputItem(filterInputs[input as never])
       ) {
         appliedListInputItems = getSelectedListItemFilters();
+      }
+      if (
+        filterInputs.listInputItemWithSearch &&
+        isListInputItem(filterInputs[input as never])
+      ) {
+        appliedListInputItemsWithSearch =
+          getSelectedListItemWithSearchFilters();
       }
       if (
         filterInputs.listInputItem &&
@@ -666,7 +717,8 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       appliedListInputItems ||
       appliedStringInputItems ||
       appliedCalendarInputItems ||
-      appliedTreeInputItems;
+      appliedTreeInputItems ||
+      appliedListInputItemsWithSearch;
     return showFilters;
   };
 
@@ -680,6 +732,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       | TreeInputItem
   ) => {
     if (filterInputs && isListInputItem(filterInputs)) {
+      console.log('Reached here for calendarInputItem as well');
       return getPopFilter(filterInputs);
     }
     return null;
@@ -730,7 +783,11 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           {filterInputs &&
             Object.keys(filterInputs)
               .filter((k) => k !== 'sortField')
-              .map((filter) => {
+              .map((filter, idx) => {
+                console.log('new fiter key : ', {
+                  [idx]: filter,
+                  [filter]: filterInputs[filter],
+                });
                 return FilterOptions(filterInputs[filter as never]);
               })}
           <TouchableOpacity

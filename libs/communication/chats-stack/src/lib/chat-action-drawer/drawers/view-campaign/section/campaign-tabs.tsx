@@ -39,7 +39,7 @@ export const CampaignTabs: React.FC<CampaignTabsProps> = ({
               : 'view-campaign-tab-default'
           }
           onClick={() => {
-            setSelectedTab(x?.tabName)
+            setSelectedTab(x?.tabName);
           }}
         >
           <CustomSvg

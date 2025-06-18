@@ -25,6 +25,7 @@ import {
   ErrorScreenV2,
   GstScreen,
   EmbeddedSignupScreen,
+  SurveyFormScreen,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 
@@ -98,6 +99,9 @@ export const AppNavigator = () => {
             path={WEBROUTES.ORDER_SUCCESSFULL}
             element={<OrderSuccessfull />}
           />
+        </Route>
+        <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
+          <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
         <Route
           path={WEBROUTES.UNAUTHORIZED_SCREEN}

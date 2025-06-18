@@ -37,7 +37,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 import { View } from 'react-native';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 
 export const OrdersScreen: React.FC<
@@ -116,7 +116,10 @@ export const OrdersScreen: React.FC<
           });
         },
         icon: isLoading ? (
-          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
+          <ActivityIndicator
+            color={colors['lightTheme'].primaryTextBlack}
+            size={'small'}
+          />
         ) : (
           <Icon
             type="entypo"
@@ -219,7 +222,6 @@ export const OrdersScreen: React.FC<
         listFilterFields={[ListFilterKeys.ImportSource]}
       />
       <MoreOptionTootlip
-        top={50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);

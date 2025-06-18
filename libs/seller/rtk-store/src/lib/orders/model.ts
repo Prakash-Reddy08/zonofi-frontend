@@ -1120,15 +1120,19 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  orderSourceFiles?: {
-    url?: string;
-    filename: string;
-    uploadeddate: string;
-    uploadedby: string;
-    'content-disposition': string;
-    parsedOutput?: string;
-  }[];
+  orderSourceFiles?: OrderSourceFiles[];
   // orderLines?: POLineData[];
+}
+
+export interface OrderSourceFiles {
+  id?: number;
+  url?: string;
+  filename: string;
+  uploadeddate: string;
+  uploadedby: string;
+  'content-disposition': string;
+  parsedOutput?: string;
+  mediaType?: string;
 }
 
 export interface InvoiceData {
@@ -2167,6 +2171,7 @@ export interface ComOrderData {
   cfaId?: string;
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
+  orderDiscount?: OrderDiscount;
 }
 
 export interface OrderDataLine {

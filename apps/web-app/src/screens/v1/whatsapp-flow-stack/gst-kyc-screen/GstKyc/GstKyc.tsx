@@ -148,7 +148,7 @@ export const GstKyc = ({
                       fontSize: '12px',
 
                       marginBottom: '4px',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                     }}
                   >
                     {kycError?.FirmName}
@@ -167,7 +167,7 @@ export const GstKyc = ({
                     padding: '8px',
                     alignItems: 'center',
                     gap: '8px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     fontWeight: 400,
                     lineHeight: '1',
                     borderRadius: '6px',
@@ -350,7 +350,7 @@ export const GstKyc = ({
                       fontSize: '12px',
 
                       marginBottom: '4px',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                     }}
                   >
                     {kycError?.FirmName}
@@ -407,57 +407,57 @@ export const GstKyc = ({
               />
             </div>
             {/* {noGst && ( */}
-              <div className="each-form">
-                <label>Phone Number</label>
-                <Input
-                  disableUnderline
-                  onFocus={(e) => {
-                    e.target.style.borderColor = '#D9D9D9';
-                  }}
-                  style={{
-                    display: 'flex',
-                    height: '36px',
-                    padding: '8px',
-                    alignItems: 'center',
-                    gap: '8px',
-                    borderRadius: '6px',
-                    border: '1px solid #D9D9D9',
-                    background: '#FFF',
-                    width: '100%',
-                  }}
-                  onBlur={(e) => {
-                    const parentElement = e.target.parentNode as HTMLElement;
-                    if (parentElement) {
-                      parentElement.style.borderColor = '#D9D9D9';
-                    }
-                  }}
-                  value={gstFormData?.phoneNo}
-                  onChange={(e) => {
-                    const input = e.target.value.replace(/\D/g, '');
-                    if (input.length <= 10) {
-                      handleInputFiled('phoneNo', input);
-                    }
-                  }}
-                  className="comms-font-size-regular input"
-                  placeholder="Enter "
-                  inputProps={{ style: { height: '32px', padding: 0 } }}
-                  endAdornment={
-                    <InputAdornment
-                      position="end"
-                      style={{ marginRight: 10, cursor: 'pointer' }}
-                    >
-                      <img
-                        src={
-                          gstFormData?.phoneNo
-                            ? SVGS?.ActiveIcon
-                            : SVGS?.InactiveIcon
-                        }
-                        alt="input-status"
-                      />
-                    </InputAdornment>
+            <div className="each-form">
+              <label>Phone Number</label>
+              <Input
+                disableUnderline
+                onFocus={(e) => {
+                  e.target.style.borderColor = '#D9D9D9';
+                }}
+                style={{
+                  display: 'flex',
+                  height: '36px',
+                  padding: '8px',
+                  alignItems: 'center',
+                  gap: '8px',
+                  borderRadius: '6px',
+                  border: '1px solid #D9D9D9',
+                  background: '#FFF',
+                  width: '100%',
+                }}
+                onBlur={(e) => {
+                  const parentElement = e.target.parentNode as HTMLElement;
+                  if (parentElement) {
+                    parentElement.style.borderColor = '#D9D9D9';
                   }
-                />
-              </div>
+                }}
+                value={gstFormData?.phoneNo}
+                onChange={(e) => {
+                  const input = e.target.value.replace(/\D/g, '');
+                  if (input.length <= 10) {
+                    handleInputFiled('phoneNo', input);
+                  }
+                }}
+                className="comms-font-size-regular input"
+                placeholder="Enter "
+                inputProps={{ style: { height: '32px', padding: 0 } }}
+                endAdornment={
+                  <InputAdornment
+                    position="end"
+                    style={{ marginRight: 10, cursor: 'pointer' }}
+                  >
+                    <img
+                      src={
+                        gstFormData?.phoneNo
+                          ? SVGS?.ActiveIcon
+                          : SVGS?.InactiveIcon
+                      }
+                      alt="input-status"
+                    />
+                  </InputAdornment>
+                }
+              />
+            </div>
             {/* )} */}
             {noGst && (
               <div className="each-form">
@@ -572,7 +572,7 @@ export const GstKyc = ({
                     fontSize: '12px',
 
                     marginBottom: '4px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   {kycError?.AadharNo}
@@ -645,7 +645,7 @@ export const GstKyc = ({
                     fontSize: '12px',
 
                     marginBottom: '4px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   {kycError?.PanNo}
@@ -710,7 +710,7 @@ export const GstKyc = ({
                       fontSize: '12px',
 
                       marginBottom: '4px',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                     }}
                   >
                     {errorMsg}

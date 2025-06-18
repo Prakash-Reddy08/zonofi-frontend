@@ -274,11 +274,11 @@ export const globalStyles = StyleSheet.create({
     margin: 16,
   },
   mL0: {
-   marginLeft: 0,
+    marginLeft: 0,
   },
   mR0: {
     marginRight: 0,
-   }, 
+  },
   mL3: {
     marginLeft: 3,
   },
@@ -287,9 +287,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL6: {
     marginLeft: 6,
-  }, 
+  },
   mL8: {
-    marginLeft: 4,
+    marginLeft: 8,
   },
   mL9: {
     marginLeft: 9,
@@ -311,6 +311,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL40: {
     marginLeft: 40,
+  },
+  mR2: {
+    marginRight: 2,
   },
   mR6: {
     marginRight: 6,
@@ -394,6 +397,7 @@ export const globalStyles = StyleSheet.create({
   mT6: { marginTop: 6 },
   mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
+  mL15: { marginLeft: 15 },
   mL16: { marginLeft: 16 },
   mL2: { marginLeft: 2 },
   mL30: { marginLeft: 30 },
@@ -780,7 +784,6 @@ export const globalStyles = StyleSheet.create({
     maxWidth: 205,
   },
 
-
   /* --- font ---- */
   font10: {
     fontSize: 10,
@@ -804,7 +807,6 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
   },
 
-
   /* --- Background --- */
   transparentBG: {
     backgroundColor: 'rgba(0, 0, 0, 0.1)',
@@ -826,24 +828,14 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   shadowEffect: {
+    elevation: 5,
     shadowColor: colors.black.color,
     shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowLight: {
-    shadowColor: colors.eerieBlack.teritiary,
-    shadowOffset: {
-      width: 0,
+      width: 2,
       height: 2,
     },
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
-    elevation: 1,
+    shadowOpacity: 0.5,
+    shadowRadius: 5,
   },
   tooltip: {
     borderRadius: 12,

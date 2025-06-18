@@ -55,6 +55,7 @@ export const SelectedCSVViewComponent: React.FC<
           //@ts-ignore
           width={100}
           height={100}
+          fill={colors['lightTheme'].black}
         />
       </View>
     </View>

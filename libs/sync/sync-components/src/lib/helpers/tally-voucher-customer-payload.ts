@@ -72,3 +72,42 @@ export const getTallyVoucherCustomersWithAlterId = (
 </ENVELOPE>
         `;
 };
+
+export const getTallyVoucherCustomer = (fromDate: string, alterId?: string) => {
+  const alterIdNumber = Number(alterId);
+  const alterIdCondition =
+    alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
+
+  return `
+  <ENVELOPE>
+    <HEADER>
+      <VERSION>1</VERSION>
+      <TALLYREQUEST>EXPORT</TALLYREQUEST>
+      <TYPE>COLLECTION</TYPE>
+      <ID>ActiveDebtors</ID>
+    </HEADER>
+    <BODY>
+      <DESC>
+        <STATICVARIABLES>
+          <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+          <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+        </STATICVARIABLES>
+        <TDL>
+          <TDLMESSAGE>
+            <COLLECTION NAME="ActiveDebtors" ISMODIFY="No" ISFIXED="No">
+              <TYPE>Ledger</TYPE>
+              <CHILDOF>$$GroupSundryDebtors</CHILDOF>
+              <BELONGSTO>Yes</BELONGSTO>
+              <FETCH>GUID,Name,Parent,OpeningBalance,ClosingBalance,PARTYGSTIN,BILLCREDITPERIOD,LEDGERMOBILE,LEDGERPHONE,LEDGERCOUNTRYISCODE,COUNTRYOFRESIDENCE,ISDELETED,ALTERID,EMAIL,PRIORSTATENAME,LEDGSTREGDETAILS.LIST,GSTIN,LEDMAILINGDETAILS.LIST,ADDRESS.LIST,ADDRESS,PINCODE,PRICELEVEL,LastVoucherDate</FETCH>
+              <FILTER>HasTransaction</FILTER>
+            </COLLECTION>
+            <SYSTEM TYPE="Formula" NAME="HasTransaction">
+              NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE
+              ${alterIdCondition}
+            </SYSTEM>
+          </TDLMESSAGE>
+        </TDL>
+      </DESC>
+    </BODY>
+  </ENVELOPE>`;
+};

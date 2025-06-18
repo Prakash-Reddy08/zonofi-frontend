@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
-  updateLastVisitTimetoken,
   useCreateIssueThread,
+  useGetChannelDetails,
   useGetCurrentChannelData,
+  useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
@@ -36,7 +37,6 @@ import {
 } from '@zonofi/zono-app';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
@@ -46,7 +46,11 @@ export const ConversationScreen: React.FC<
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
-  const pubnub = usePubNub();
+  const { updateLastVisit } = useUpdateLastVisitedTime();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {},
+    onError: () => {},
+  });
 
   // Hooks
   const {
@@ -129,11 +133,14 @@ export const ConversationScreen: React.FC<
         );
       }
       dispatch(closeChatActionDrawer());
-      updateLastVisitTimetoken(pubnub, channelId);
+      updateLastVisit({ channelId, isCustomerThread });
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
-      navigation.canGoBack() && navigation.goBack();
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
       return true;
     }
   }, [
@@ -214,20 +221,10 @@ export const ConversationScreen: React.FC<
           params: { id: entityId },
         });
         break;
-      case ChatActionType.SEND_PRICE_LIST:
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
-        });
-        break;
       case ChatActionType.SEND_INVOICES:
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.LIST_SCREEN,
-          params: {
-            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
-            type: Strings.INVOICE,
-          },
         });
         break;
       case ChatActionType.SEND_PAYMENT_REQUEST:
@@ -251,8 +248,14 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
+
       case ChatActionType.UPLOAD_PAYMENT:
-        checkCheckinForAction(() => ref?.current?.onCollectPayment());
+        checkCheckinForAction(() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          });
+        });
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -308,6 +311,24 @@ export const ConversationScreen: React.FC<
             customerId: customerId,
             invoiceIds: suggestions,
           },
+        });
+        break;
+      case ChatActionType.SEND_ORDER_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+        });
+        break;
+      case ChatActionType.SEND_PAYMENT_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEN,
+        });
+        break;
+      case ChatActionType.SEND_DISPATCH_NOTES:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_DISPATCH_NOTE_SCREEN,
         });
         break;
       default:
@@ -390,6 +411,12 @@ export const ConversationScreen: React.FC<
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
+  useEffect(() => {
+    if (route.params?.fromNotification) {
+      getChannelDetails(String(route.params?.id));
+    }
+  }, [route.params]);
+
   useFocusEffect(
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
@@ -408,6 +435,7 @@ export const ConversationScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
     >
       <Conversation
         onGoBack={onGoBack}

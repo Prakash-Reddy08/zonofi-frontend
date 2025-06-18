@@ -79,15 +79,41 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_ORDER);
     },
     navigateToUploadCustomers: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
-
+    navigateToBeatPlans: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN);
+    },
+    navigateToSyncCustomers: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);
+    },
+    navigateToCustomers: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    },
+    navigateToSegmentDetails: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS);
+    },
+    navigateToCreateSegment: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE);
+    },
+    navigateToSegments: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST);
+    },
     navigateToUploadProducts: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
+    },
+    navigateToGroups: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.GROUPS);
     },
 
+    navigateToUploadProductsHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+    },
+    navigateToUploadCustomersHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
+    },
     navigateToUploadDivisions: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path);
     },
 
     navigateToUploadHeadDivisions: () => {
@@ -103,7 +129,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadCfa: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path);
     },
 
     navigateToCreateManualReturn: () => {

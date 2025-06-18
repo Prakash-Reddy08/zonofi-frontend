@@ -1,6 +1,5 @@
 import {
   dispatch,
-  getAllChannelsAndThreads,
   getChannelMessages,
   getAllIssueThreads,
   store,
@@ -12,6 +11,8 @@ import {
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
   updateWaGroupMessageData,
+  getChannelById,
+  RedingtonMediaRequest,
 } from '@zonofi/seller-rtk-store';
 import {
   ActionData,
@@ -36,6 +37,7 @@ import {
 } from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
+  generateMediaParams,
   getCampaignStatus,
   getMessageActionsData,
   getValidUnifiedId,
@@ -59,7 +61,7 @@ const getMessageVariant = (
 ): MessageVariant => {
   let isOwn = false;
   if (channelId) {
-    const channel = getAllChannelsAndThreads(store.getState())?.[channelId];
+    const channel = getChannelById(channelId)(store.getState());
     isOwn = isOwnMessage(uuid, channel);
   } else {
     isOwn = isOwnMessage(uuid);
@@ -156,6 +158,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     intent,
     waConfig,
     waGroup,
+    media = [],
   } = message || {};
 
   const type =
@@ -231,7 +234,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   let failedToSend = null;
   if (isPlainObject(actions?.['failure'])) {
     const errorKey = Object.keys(actions?.['failure'])?.[0];
-    failedToSend = errorKey;
+    if (!errorKey.includes('Skipped sending message for mock customer'))
+      failedToSend = errorKey;
   }
   const acceptCustomer = !isUndefined(actions?.['acceptCustomer']);
 
@@ -384,6 +388,17 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ); // Ensure we never return "0"
   }
 
+  const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+    if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
+      return {
+        id: media?.[0]?._id,
+        waConfigId: media?.[0]?.waConfigId || waConfig?.id,
+      } as RedingtonMediaRequest;
+    }
+    const payload = generateMediaParams(msgType, data, mimeType);
+    return payload;
+  };
+
   return {
     deleted,
     variant,
@@ -428,5 +443,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     updateLastActionTimetoken,
     reactions: reactionList,
     channelId: channel,
+    generateFileUrlPayload,
   };
 };

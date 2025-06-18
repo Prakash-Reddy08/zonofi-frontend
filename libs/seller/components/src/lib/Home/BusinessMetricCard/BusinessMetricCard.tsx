@@ -21,10 +21,12 @@ import {
   Tooltip,
   ReferenceLine,
   ResponsiveContainer,
+  YAxis,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { isNull, isUndefined } from 'lodash';
+import { capitalize, isNull, isUndefined } from 'lodash';
 import { currencyFormat } from '@zonofi/common';
+import { ZoSelect } from '@zonofi/zo-components';
 
 const getAmountFormatted = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
@@ -53,6 +55,9 @@ interface BusinessMetricsCardProps {
   selectedDate: SelectedDateRange;
   compare: boolean;
   showHr?: boolean;
+  onChangeDropdownValue?: (type: any) => void;
+  dropdownOptions?: { label: string; value: string }[];
+  selectedDropdownValue?: string;
 }
 
 export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
@@ -60,6 +65,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   selectedDate,
   compare,
   showHr = true,
+  onChangeDropdownValue,
+  dropdownOptions,
+  selectedDropdownValue,
 }) => {
   const { theme } = useContext(ThemeContext);
   const data = useBusinessMetricCard({
@@ -76,7 +84,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   );
   const tickStyles = {
     fill: '#6A6A6A',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     fontWeight: '400',
     fontSize: 14,
     dy: 8,
@@ -90,7 +98,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         x={x}
         y={y + 10}
         fontWeight={'400'}
-        fontFamily="Segoe-UI"
+        fontFamily="Segoe-UI-VF"
         fontSize={12}
         fill="#6A6A6A"
         dy={8}
@@ -126,7 +134,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     }, [payload]);
 
     if (active && payload && payload?.length) {
-      return (
+      return compare ? (
         <div className="custom-tooltip" style={customTooltipStyles}>
           <span className="primary-font-regular comms-font-size-regular">
             {payload?.[0].payload?.tooltipValue}
@@ -148,6 +156,20 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               : payload?.[0]?.value
           }`}</span>
         </div>
+      ) : (
+        <div className="custom-tooltip" style={customTooltipStyles}>
+          <span className="primary-font-regular comms-font-size-regular">
+            {payload?.[0].payload?.tooltipValue}
+          </span>
+          <span
+            className="primary-font-regular font comms-font-size-regular"
+            style={{ color: payload?.[0]?.fill }}
+          >{`${payload?.[0].payload.tooltipValueFor}: ${
+            isCurrency
+              ? getAmountFormatted(payload?.[0]?.value)
+              : payload?.[0]?.value
+          }`}</span>
+        </div>
       );
     }
     return null;
@@ -164,7 +186,47 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           className="bussiness-metric-card-header  seller-font-size-medium"
           style={theme.fontConfig.regular}
         >
-          {metricsData?.title}
+          <div className="bussiness-metric-card-header-text">
+            {metricsData?.title}
+          </div>
+          {[
+            BusinessMetricsEnum.TOTAL_REVENUE,
+            BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+          ].includes(metricsData.type) && (
+            <ZoSelect
+              options={dropdownOptions}
+              value={selectedDropdownValue}
+              onSelectValue={(val) => {
+                onChangeDropdownValue(val as any);
+              }}
+              placeholder={'Select'}
+              renderValue={(val) => {
+                return (
+                  <div className="primary-font-regular">{capitalize(val)}</div>
+                );
+              }}
+              customZoContainerStyle={{
+                width: 'max-content',
+              }}
+              selectInputStyle={{
+                color: '#6a6a6a !important',
+                textDecoration: 'underline',
+              }}
+              customInputStyle={
+                {
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                } as any
+              }
+            />
+          )}
         </div>
         {metricsData?.isLoading ? (
           <Skeleton animation="wave" variant="text" width={100} height={25} />
@@ -210,38 +272,41 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 />
               )}
 
-              <span className="tooltip-container">
-                <span>
-                  <span
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      color: isAbs ? '#DD360C' : '#2ABB7F',
-                    }}
-                    className="seller-font-size-small"
-                  >
-                    {Math.abs(
-                      Math.round(
-                        (metricsData?.data?.percentageIncrease
-                          ? metricsData?.data?.percentageIncrease
-                          : 0 + Number.EPSILON) * 100
-                      ) / 100
-                    )}
-                    {'% '}
+              {compare && (
+                <span className="tooltip-container">
+                  <span>
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: isAbs ? '#DD360C' : '#2ABB7F',
+                      }}
+                      className="seller-font-size-small"
+                    >
+                      {Math.abs(
+                        Math.round(
+                          (metricsData?.data?.percentageIncrease
+                            ? metricsData?.data?.percentageIncrease
+                            : 0 + Number.EPSILON) * 100
+                        ) / 100
+                      )}
+                      {'% '}
+                    </span>
+                  </span>
+                  <span className="business-metric-card-tooltip">
+                    <div className="business-metric-card-tooltip-title primary-font-semibold comms-font-size-regular">
+                      Previous {metricsData?.title}
+                    </div>
+                    <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
+                      {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                        ? getAmountFormatted(
+                            metricsData?.data?.prevTotal / 100
+                          ) ?? '0'
+                        : getAmountFormatted(metricsData?.data?.prevTotal) ??
+                          '0'}
+                    </div>
                   </span>
                 </span>
-                <span className="business-metric-card-tooltip">
-                  <div className="business-metric-card-tooltip-title primary-font-semibold comms-font-size-regular">
-                    Previous {metricsData?.title}
-                  </div>
-                  <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
-                    {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                      ? getAmountFormatted(
-                          metricsData?.data?.prevTotal / 100
-                        ) ?? '0'
-                      : getAmountFormatted(metricsData?.data?.prevTotal) ?? '0'}
-                  </div>
-                </span>
-              </span>
+              )}
             </div>
           </div>
         )}
@@ -269,13 +334,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 stroke="#C9CCD680"
                 tick={{
                   fill: '#6A6A6A',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   fontWeight: '400',
                   fontSize: 14,
                   dy: 8,
                 }}
               />
-
+              <YAxis yAxisId="left" hide />
               <Tooltip
                 content={<CustomTooltip />}
                 cursor={{ fill: 'transparent' }}
@@ -285,19 +350,19 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   yAxisId="left"
                   dataKey="prevValue"
                   fill="#92BEFF"
-                  fontFamily="Segoe-UI"
+                  fontFamily="Segoe-UI-VF"
                   cursor="pointer"
                 />
               )}
               <Bar
-                yAxisId="right"
+                yAxisId="left"
                 dataKey="currValue"
                 fill="#0067FF"
-                fontFamily="Segoe-UI"
+                fontFamily="Segoe-UI-VF"
                 cursor="pointer"
               />
               <ReferenceLine
-                yAxisId="right"
+                yAxisId="left"
                 y={
                   metricsData?.data?.avgTotal
                     ? metricsData?.data?.avgTotal?.toFixed(2)

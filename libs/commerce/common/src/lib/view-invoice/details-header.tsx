@@ -6,9 +6,9 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import InvoiceDownloadAction from './invoice-download-action';
 import { Avatar } from '@zonofi/chats-web';
+import InvoiceStatusTags from '../invoice-status-tags/invoice-status-tags';
 
 interface DetailsHeaderProps {
   data: Invoice | undefined;

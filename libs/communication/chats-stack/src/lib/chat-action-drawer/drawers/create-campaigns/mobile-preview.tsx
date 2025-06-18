@@ -1,4 +1,3 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
 import {
   CampaignMessage,
   CampaignTemplate,
@@ -19,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import './mobile-preview.scss';
 import { getFileNameFromUrl } from '@zonofi/common';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 
 interface MobilePreviewProps {
   campaignName: string;
@@ -232,7 +232,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     );
   };
 
-
   return (
     <div className="campaign-mobile-preview">
       <ChatMobileLayout
@@ -321,7 +320,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               _.isEmpty(error) ? (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: fileUploaded ? '0px' : '',  minHeight: 130 }}
+                  style={{ padding: fileUploaded ? '0px' : '', minHeight: 130 }}
                 >
                   <img
                     src={fileData?.uri}
@@ -355,8 +354,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 
             {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
             'VIDEO' ? (
-              ( fileUploaded &&
-                _.isEmpty(error)) ? (
+              fileUploaded && _.isEmpty(error) ? (
                 <div
                   className="campaign-mobile-preview-img"
                   style={{
@@ -394,8 +392,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 
             {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
             'DOCUMENT' ? (
-              ( fileUploaded &&
-                _.isEmpty(error)) ? (
+              fileUploaded && _.isEmpty(error) ? (
                 <div className="campaign-document-mobile-preview-box">
                   <div
                     style={{

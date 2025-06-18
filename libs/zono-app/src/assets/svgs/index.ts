@@ -9,6 +9,7 @@ import Calendar from './calendar.svg';
 import Bell from './bell.svg';
 import FreeOffer from './free-offer.svg';
 import DiscountOffer from './discount-offer.svg';
+import DiscountOfferGreen from './discount_offer_green.svg';
 import NoProduct from './no-product.svg';
 import Verified from './verified.svg';
 import Warning from './warning.svg';
@@ -235,16 +236,81 @@ import LocationBlack from './location_black.svg';
 import Pincode from './pincode.svg';
 import InfoRedIcon from './info_red.svg';
 import CurrentLocationIcon from './current_location.svg';
+import CurrentLocationMarker from './current_location_marker.svg';
 import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
 import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
+import UploadFile from './upload_file.svg';
+import ImageFrame from './image_frame.svg';
 import CrashError from './crash_error.svg';
+import Add from './Add.svg';
+import Location from './Location.svg';
+import NoRoutes from './no-routes.svg';
+import NoSegments from './no-segments.svg';
+import ViewImage from './view_image.svg';
+import ParseImage from './parse_image.svg';
+import SureDeletion from './sure_deletion.svg';
+import InvoicesBlack from './invoices_black.svg';
+import Logo from './logo.svg';
+import UpiIcon from './upi-icon.svg';
+import Document from './document.svg';
+import CreateOrder from './create_order.svg';
+import SmallCross from './small-close.svg';
+import DispatchNote from './dispatch-note.svg';
+
+import DispatchAddress from './dispatch-note/dispatch-address.svg';
+import DispatchBox from './dispatch-note/dispatch-box.svg';
+import DispatchCalendar from './dispatch-note/dispatch-calendar.svg';
+import DispatchDriver from './dispatch-note/dispatch-driver.svg';
+import DispatchInvoice from './dispatch-note/dispatch-invoice.svg';
+import DispatchMap from './dispatch-note/dispatch-map.svg';
+import DispatchNumber from './dispatch-note/dispatch-number.svg';
+import DispatchOrder from './dispatch-note/dispatch-order.svg';
+import DispatchPhone from './dispatch-note/dispatch-phone.svg';
+import DispatchPincode from './dispatch-note/dispatch-pincode.svg';
+import DispatchTransit from './dispatch-note/dispatch-transit.svg';
+import DispatchUser from './dispatch-note/dispatch-user.svg';
+import DispatchWeight from './dispatch-note/dispatch-weight.svg';
+import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
+import NoProductColored from './no_product_colored.svg';
+import NoCustomerColored from './no_customer_colored.svg';
 
 export const SVGS = {
+  NoCustomerColored,
+  NoProductColored,
+  DispatchAddress,
+  DispatchBox,
+  DispatchCalendar,
+  DispatchDriver,
+  DispatchInvoice,
+  DispatchMap,
+  DispatchNumber,
+  DispatchOrder,
+  DispatchPhone,
+  DispatchPincode,
+  DispatchTransit,
+  DispatchUser,
+  DispatchWeight,
+  DispatchWheel,
+  DispatchNote,
+  SmallCross,
+  CreateOrder,
+  Document,
+  NoSegments,
+  NoRoutes,
+  Location,
+  Add,
+  InvoicesBlack,
+  SureDeletion,
+  ViewImage,
+  ParseImage,
+  ImageFrame,
+  UploadFile,
   CrashError,
+  UpiIcon,
   BankIcon,
   CFAsBlack,
   AddBlackBackground,
@@ -307,6 +373,7 @@ export const SVGS = {
   Bell,
   FreeOffer,
   DiscountOffer,
+  DiscountOfferGreen,
   NoProduct,
   HorizontalLogo: ZoTokLogo,
   Verified,
@@ -486,8 +553,10 @@ export const SVGS = {
   CityLocation,
   InfoRedIcon,
   CurrentLocationIcon,
+  CurrentLocationMarker,
   CheckinSuccessBlack,
   CheckinFailed,
   TripStockIssue,
   CustomerGroup,
+  Logo,
 };

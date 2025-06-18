@@ -13,23 +13,21 @@ import {
   Keyboard,
   StyleSheet,
   TextInput as RNTextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
-import { Tag, Text, TextInput } from '../../common';
+import { Tag, Text, TextInput, TouchableEvent } from '../../common';
 import { Strings } from '../../constants';
 import { useGetIsUserPermitted } from '../../hooks';
 import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
 import { AddToOrder } from './add-to-order';
 import { LineDiscountDetails } from './line-discount-details';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, isIos } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 
-const IMAGE_WIDTH = 84;
-const IMAGE_HEIGHT = 96;
+const size = 46;
 interface Props {
   // data
   data: ComOrderDataLine;
@@ -143,32 +141,31 @@ export const ProductEditCard: React.FC<Props> = ({
       ]}
     >
       {isShowImage && (
-        <Image
+        <View
           style={[
-            globalStyles.borderRd6,
+            globalStyles.p6,
+            globalStyles.borderRd4,
             globalStyles.borderWidth1,
-            {
-              width: IMAGE_WIDTH,
-              height: IMAGE_HEIGHT,
-              borderColor: colors['lightTheme'].snowColor,
-            },
+            globalStyles.alignSelfFlexStart,
+            { borderColor: colors['lightTheme'].snowColor },
           ]}
-          source={
-            data?.assetUrl
-              ? {
-                  uri: `${data.assetUrl}`,
-                }
-              : (PNGS.DefaultProductImg as ImageSourcePropType)
-          }
-          resizeMode="cover"
-        />
+        >
+          <Image
+            style={{ width: size, height: size }}
+            source={
+              data?.assetUrl
+                ? { uri: `${data.assetUrl}` }
+                : (PNGS.DefaultProductImg as ImageSourcePropType)
+            }
+            resizeMode="contain"
+          />
+        </View>
       )}
       <ThreeVerticalSectionsCard
         border={true}
         isShowDefaultContainerStyle={false}
         containerStyles={[
           { marginVertical: 0, marginHorizontal: 0 },
-          // globalStyles.borderWidth1,
           globalStyles.flex1,
         ]}
         firstSection={
@@ -176,7 +173,7 @@ export const ProductEditCard: React.FC<Props> = ({
             <View style={[globalStyles.flexColumn]}>
               <View
                 style={[
-                  globalStyles.flexRow,
+                  globalStyles.flexRowAlCenter,
                   globalStyles.flexWrap,
                   {
                     rowGap: 0,
@@ -196,17 +193,16 @@ export const ProductEditCard: React.FC<Props> = ({
                 >
                   {data?.productVariantId
                     ? startCase(camelCase(data.title))
-                    : 'Unmapped'}
+                    : Strings.UNMAPPED}
                 </Text>
                 {isRemapable && (
-                  <TouchableOpacity
-                    style={globalStyles.mT4}
+                  <TouchableEvent
                     onPress={() => {
                       onRemap?.(data);
                     }}
                   >
                     <SVGS.Replace />
-                  </TouchableOpacity>
+                  </TouchableEvent>
                 )}
               </View>
               {Boolean(data.uploadedProductName) && (
@@ -227,7 +223,7 @@ export const ProductEditCard: React.FC<Props> = ({
                 ]}
               >
                 {promotions?.map((promotionName, index) => (
-                  <View style={globalStyles.flexRow}>
+                  <View style={globalStyles.flexRowAlCenter}>
                     <Tag
                       containerStyle={[
                         globalStyles.alignSelfFlexStart,
@@ -246,9 +242,7 @@ export const ProductEditCard: React.FC<Props> = ({
                         style={[
                           globalStyles.ttHovesMedium12,
                           globalStyles.mH2,
-                          {
-                            color: colors['lightTheme'].black,
-                          },
+                          { color: colors['lightTheme'].black },
                         ]}
                       >
                         {Strings.DOT_SEPERATOR_M}
@@ -257,18 +251,16 @@ export const ProductEditCard: React.FC<Props> = ({
                   </View>
                 ))}
                 {isPriceOrDiscountEdit && !data?.lineDiscount?.discount && (
-                  <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
+                  <TouchableEvent onPress={() => onOpenDiscountModal?.(data)}>
                     <Text
                       style={[
                         globalStyles.ttHovesMedium12,
-                        {
-                          color: colors['lightTheme'].brandiesBlue,
-                        },
+                        { color: colors['lightTheme'].brandiesBlue },
                       ]}
                     >
                       {Strings.PLUS_DISCOUNT}
                     </Text>
-                  </TouchableOpacity>
+                  </TouchableEvent>
                 )}
               </View>
 
@@ -390,12 +382,11 @@ const styles = StyleSheet.create({
     ...globalStyles.ttHovesDemiBold16,
     paddingVertical: 0,
     color: colors['lightTheme'].textPrimary,
-    maxWidth: 70,
-    minWidth: 70,
-    maxHeight: 35,
+    width: 75,
+    height: 30,
   },
   rupeeIcon: {
-    marginRight: -2,
+    marginRight: isIos() ? 2 : 0,
     marginTop: 2,
   },
 });

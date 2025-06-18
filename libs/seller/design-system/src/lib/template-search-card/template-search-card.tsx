@@ -5,6 +5,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { GetStatus } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 export interface TemplateSearchCardProps {
   templateName: string;
@@ -24,6 +25,9 @@ export interface TemplateSearchCardProps {
     item: any
   ) => void;
   updatedDate: any;
+  pageNo?: string;
+  pageSize?: string;
+  id?: string;
 }
 
 export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
@@ -39,6 +43,9 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
   navigateToWhatsapp,
   updatedDate,
   item,
+  pageNo,
+  pageSize,
+  id,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,6 +55,8 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
   useEffect(() => {
     setInitialJson(templateDetails);
   }, [templateDetails]);
+
+  const navigate = useNavigate();
 
   return (
     <SearchCard
@@ -121,11 +130,12 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             onClick={() => {
-              navigateToWhatsapp(
-                templateDetails,
-                selectedTabBool,
-                updatedDate,
-                item
+              navigate(
+                `template-manager?templateId=${item?.id}&wabaId=${
+                  id || ''
+                }&pageNo=${pageNo}&pageSize=${pageSize}&screen=${
+                  selectedTab === 1 ? 'edit' : 'view'
+                }&platformFlag=${selectedTab === 1 ? '1' : '0'}`
               );
             }}
           >

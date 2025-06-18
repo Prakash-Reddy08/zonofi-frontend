@@ -22,6 +22,8 @@ import {
   teamsSearchRequest,
   GetTeamMemberDetailRequest,
   GetTeamMemberDetailResponse,
+  AddPrincipalUserRequest,
+  AddPrincipalUserResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -38,7 +40,10 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
             ? args.includePendingInvites
             : true
         }`,
-        params: { ...(args.searchKey ? { searchKey: args.searchKey } : {}), sellerWorkspaceId: args.workspaceId },
+        params: {
+          ...(args.searchKey ? { searchKey: args.searchKey } : {}),
+          sellerWorkspaceId: args.workspaceId,
+        },
         method: 'GET',
       }),
       providesTags: ['TeamInvites', 'teamMemberList'],
@@ -228,6 +233,18 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    cretePrincipalUser: builder.mutation<
+      AddPrincipalUserResponse,
+      AddPrincipalUserRequest
+    >({
+      query(args) {
+        return {
+          url: 'seller/admin/self-onboarding',
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -251,4 +268,5 @@ export const {
   useUpdateTeamMobileMutation,
   useLazyTeamsSearchQuery,
   useLazyGetTeamMemberDetailQuery,
+  useCretePrincipalUserMutation,
 } = sentTeamsInvitesApi;

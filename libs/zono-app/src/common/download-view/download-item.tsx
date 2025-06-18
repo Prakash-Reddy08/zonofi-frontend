@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH } from '../../constants';
 import Icon from 'react-native-easy-icon';
@@ -29,13 +30,10 @@ export const DownloadItem: React.FC<Props> = ({
   generateDownloadPayload,
   downloadFormat = 'csv',
 }) => {
-  const saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
-
   const downloadPayload = generateDownloadPayload(itemId, itemName);
 
   const { checkFileExists, downloadFile, isFileExists, isLoading } =
     useDownloadFile({
-      saveFilePath,
       downloadFormat,
       onClose,
     });
@@ -87,6 +85,7 @@ export const DownloadItem: React.FC<Props> = ({
         disabled={isLoading}
         style={[globalStyles.pH4]}
         activeOpacity={0.7}
+        hitSlop={globalStyles.hitSlopStyle}
       >
         {isLoading ? (
           <ActivityIndicator

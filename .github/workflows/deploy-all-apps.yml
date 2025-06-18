@@ -20,12 +20,16 @@ on:
       zono-digital-seller:
         type: boolean
         required: true
-        default: false 
+        default: false
       zono-digital-super-admin:
         type: boolean
         required: true
         default: false
       zono-digital-support:
+        type: boolean
+        required: true
+        default: false
+      zono-digital-zono-money:
         type: boolean
         required: true
         default: false

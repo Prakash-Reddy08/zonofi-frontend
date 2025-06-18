@@ -18,6 +18,7 @@ import {
   getActiveVisitId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { isNull } from 'lodash';
 
 interface SalesHomeProps {
   dateRange: DateRangeInString;
@@ -46,7 +47,7 @@ const SalesHome: React.FC<SalesHomeProps> = ({
   } = useSalesHomeData(dateRange, isRefetch);
 
   const showClockinModal = () => {
-    if (currentVisitId) showActiveCheckinModal();
+    if (currentVisitId && !isNull(currentVisitId)) showActiveCheckinModal();
     else openClockInModal();
   };
 

@@ -10,8 +10,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
-  getAllChannelsAndThreads,
   getUserPermissions,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -43,7 +43,7 @@ import {
   TemplateParameters,
 } from '@zonofi/common';
 import moment from 'moment';
-import { isArray, isEmpty, isUndefined } from 'lodash';
+import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import { TemplateButtonKeys, TemplateKeys } from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
@@ -238,21 +238,25 @@ const getNoIntentTemplate = (
 
 const getMediaTemplateFromObject = (
   media: Media[],
-  text: string
+  text: string,
+  fileUrl?: string
 ): MsgTemplate => {
   const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
     parameters: [
-      cntType.includes('image') || ImageFileExtentions.includes(cntType)
-        ? { type: 'image', image: { link: path || cUrl, filename: name } }
+      cntType?.includes('image') || ImageFileExtentions.includes(cntType)
+        ? {
+            type: 'image',
+            image: { link: path || cUrl || fileUrl, filename: name },
+          }
         : {
             type: 'document',
-            document: { link: path || cUrl, filename: name },
+            document: { link: path || cUrl || fileUrl, filename: name },
           },
     ],
   })) as TemplateParams;
   const mediaComponents = media.map(({ cntType }) =>
-    cntType.includes('image')
+    cntType?.includes('image')
       ? {
           type: 'HEADER',
           format: 'IMAGE',
@@ -765,12 +769,13 @@ export const useGetTemplateFromData = (
     inviteId,
     sType,
     intent,
+    fileUrl,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const channel = getChannelById(channelId)(store.getState());
   const userPermissions = useAppSelector(getUserPermissions);
   const { channelName, customerId } = channel || {};
 
@@ -809,11 +814,11 @@ export const useGetTemplateFromData = (
     },
     view_invoice: {
       customerId: msgCustomerId,
-      entityId: msgData?.invoiceId,
+      entityId: msgData?.invoiceId || msgData?.id,
     },
     view_campaign: {
       customerId: msgCustomerId,
-      entityId: msgData?.id,
+      entityId: msgData?.id || msgData?.campaignId,
     },
     create_order: {
       customerId: msgCustomerId,
@@ -822,7 +827,7 @@ export const useGetTemplateFromData = (
     download_invoice: envelope,
     accept_payment: {
       customerId: msgCustomerId,
-      entityId: msgData?.paymentTransactionId,
+      entityId: msgData?.paymentTransactionId || msgData?.id,
     },
     reject_payment: envelope,
     review_invoice: {
@@ -879,7 +884,9 @@ export const useGetTemplateFromData = (
     return [];
   };
 
-  const msgType = !isUndefined(msgData)
+  const hasMsgData = !isUndefined(msgData) && !isNull(msgData);
+
+  const msgType = hasMsgData
     ? msgData.isModified && msgData.status?.toLowerCase()?.includes('submitted')
       ? 'Modified'
       : msgData.status === 'sendPaymentRequest'
@@ -896,7 +903,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  // console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
+  // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -918,10 +925,8 @@ export const useGetTemplateFromData = (
       const temp = getNoIntentTemplate(url, type, caption, filename);
       return { template: temp, buttons: [] };
     }
-    const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink,
       templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
@@ -951,7 +956,7 @@ export const useGetTemplateFromData = (
       };
     }
   }
-  if (!isUndefined(msgData)) {
+  if (hasMsgData) {
     const orderTemplates = getOrderTemplateParams(
       data as OrderMessage,
       sellerName
@@ -983,7 +988,10 @@ export const useGetTemplateFromData = (
     } as Record<TemplateKeys, TemplateParams>;
 
     if (templateName === 'media') {
-      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+      return {
+        template: getMediaTemplateFromObject(media, text, fileUrl),
+        buttons: [],
+      };
     } else if (templateName === 'unknown' && !isEmpty(text)) {
       return { template: getUnknownTemplate(text), buttons: [] };
     }
@@ -1002,7 +1010,10 @@ export const useGetTemplateFromData = (
     }
   }
   if (media.length > 0) {
-    return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+    return {
+      template: getMediaTemplateFromObject(media, text, fileUrl),
+      buttons: [],
+    };
   }
   return { template: getUnknownTemplate(text), buttons: [] };
 };

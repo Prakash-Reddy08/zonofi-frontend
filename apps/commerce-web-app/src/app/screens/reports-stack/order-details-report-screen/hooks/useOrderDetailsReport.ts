@@ -9,6 +9,15 @@ import {
   useOrderDetailsReportFilterMutation,
   SiftScreenEnum,
   getAppliedFiltersByScreen,
+  useGetLoggedInUserType,
+  getPrincipalWorkspaceDetails,
+  getAppliedFilters,
+  dispatch,
+  updateSearchKey,
+  updateSearchActive,
+  updateHeaderVisible,
+  ListInputItemOptionsWithSearch,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import {
   reportSummaryCurrencyValue,
@@ -17,12 +26,19 @@ import {
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import React, { useContext, useEffect } from 'react';
-import { ThemeContext, renderFooterContentItem } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  ThemeContext,
+  renderFooterContentItem,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import { convertUTCToIST } from '@zonofi/common';
+import { useNavigate } from 'react-router-dom';
 
 export const useOrderDetailsReport = () => {
   const { theme } = useContext(ThemeContext);
+  const navigate = useNavigate();
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
@@ -34,20 +50,38 @@ export const useOrderDetailsReport = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.ORDER_DETAILS_REPORT)
   );
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal.spaceName;
+  const appliedFilters = useAppSelector(getAppliedFilters);
   const [orderReportReq, orderReportResponse] = useOrderDetailsReportMutation();
   const [orderReportSearchReq, orderReportSearchResponse] =
     useOrderDetailsReportMutation();
   const [orderReportEnterReq, orderReportEnterResponse] =
     useOrderDetailsReportMutation();
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] = React.useState(false);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    React.useState(false);
   const [selectedId, setSelectedId] = React.useState('');
 
   const [orderReportFilterAPI] = useOrderDetailsReportFilterMutation();
 
   const fetchReport = (type?: string) => {
+    // const customer = appliedFilters?.listInputItemWithSearch?.[
+    //   ListInputItemOptionsWithSearch.customers
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const customer = appliedSiftFilters?.customer;
+    // const cfa = appliedFilters?.listInputItem?.[ListInputItemOptions.cfa]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
+    // const salesmen = appliedFilters?.listInputItem?.[
+    //   ListInputItemOptions.salesmen
+    // ]
+    //   ?.filter((item) => item.selected)
+    //   ?.map((item) => item.value);
     const salesmen = appliedSiftFilters?.salesmen;
     const checkinIds = appliedSiftFilters?.checkinIds;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
@@ -82,7 +116,7 @@ export const useOrderDetailsReport = () => {
         : orderReportReq;
     apiRequest && apiRequest(payload);
   };
-
+  console.log('orderFilters', appliedSiftFilters);
   const {
     showSearchedResults,
     showSearchCard,
@@ -185,7 +219,7 @@ export const useOrderDetailsReport = () => {
     created_at: '',
     updated_at: '',
     ordersaving: '',
-    customername: renderFooterContentItem(
+    customerName: renderFooterContentItem(
       {
         title: 'Total Customers',
         value: orderReportResponse?.data?.totalCustomers ?? 0,
@@ -254,11 +288,54 @@ export const useOrderDetailsReport = () => {
     isSearchLoading: orderReportSearchResponse?.isLoading,
     isEnterLoading: orderReportEnterResponse?.isLoading,
     isDataLoading: orderReportResponse?.isLoading,
+    isApiUninitialised: orderReportResponse?.isUninitialized,
   };
 
   const filters = [];
 
+  const handleNavigate = (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          id,
+          selectedPrincipalName
+        ),
+        {
+          state: {
+            pageNo,
+            pageSize,
+            appliedFilters,
+            importSource,
+          },
+        }
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+          id
+        )}?customerId=${customerId}`,
+        {
+          state: {
+            pageNo,
+            pageSize,
+            appliedFilters,
+            importSource,
+          },
+        }
+      );
+    }
+
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updateHeaderVisible(false));
+  };
+
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,
@@ -296,5 +373,6 @@ export const useOrderDetailsReport = () => {
     isCustomerDetailsDrawerOpen,
     selectedId,
     setSelectedId,
+    handleNavigate,
   };
 };

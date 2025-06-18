@@ -25,6 +25,7 @@ interface Action {
   valueType: string;
   list: (OrderNumbers | InvoiceNumbers)[];
   key: keyof UploadDispatchFrom;
+  label?: string;
 }
 interface Props {
   uploadForm: UploadDispatchFrom;
@@ -49,12 +50,14 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
       valueType: 'orderId',
       list: orderList,
       key: 'orderIds',
+      label: 'Select Order',
     },
     {
       labelType: 'docNumber',
       valueType: 'id',
       list: invoicelist,
       key: 'invoiceIds',
+      label: 'Select Invoice',
     },
   ];
 
@@ -63,6 +66,7 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
       workspaceId,
       inviteId: selectedPrincipal?.inviteId || '',
     });
+
     fetchOrdersList({
       params: { workspaceId },
       body: {
@@ -73,13 +77,20 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
         skip: 1,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
-        startDate: moment(new Date()).format(),
-        endDate: moment(new Date()).subtract(1, 'M').format(),
+        startDate: moment().subtract(1, 'year').startOf('year').format(),
+        endDate: moment().endOf('day').format(),
+        searchKeyword: '',
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
         filterModel: {
           headDivisionIds: [],
           divisionIds: [],
           cfaIds: [],
-          status: ['Approved', 'Billed'],
+          status: ['Approved', 'Billed', 'WaitingForCNF', 'APPROVED BY CFA'],
           customerIds: selectedPrincipal?.inviteId
             ? [selectedPrincipal.inviteId]
             : [],
@@ -173,9 +184,7 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
-                  {
-                    color: colors['lightTheme'].phantomBlack,
-                  },
+                  { color: colors['lightTheme'].phantomBlack },
                 ]}
               >
                 {input.title}
@@ -183,8 +192,7 @@ export const DispatchReferenceEditSection: React.FC<Props> = ({
             )}
             <AnimatedPicker
               dataList={input.list}
-              mode={'dropdown'}
-              label=""
+              label={` ${input?.label} `}
               labelType={input.labelType}
               valueType={input.valueType}
               selectedValue={(uploadForm[input.key] as Array<string>)?.[0]}

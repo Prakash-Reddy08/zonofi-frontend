@@ -1,25 +1,62 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Typography } from '@mui/material';
-import { EmptyView, Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { WhatsAppAccountManagerProps } from '../whatsapp-account-manager-screen';
-import { Spinner } from '@zonofi/commerce-common';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ConnectedUsersStatusEnum,
+  dispatch,
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
   GetConnectedUsersApiResponse,
+  getIsTourActive,
+  getToken,
+  getTourDataFromFirbase,
+  getUserId,
+  getWorkspaceId,
+  updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
+  useAppSelector,
+  getUserData,
+  Api,
+  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
+import { WabaSetupDrawer } from '@zonofi/seller-components';
 
 import {
   ALL_ROUTES,
   AllInclusiveTable,
+  CustomBeacon,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
+  finService,
   globalStyles,
 } from '@zonofi/shared';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
 import './waba-connection-status.scss';
 import { Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { WABACreateDropdown } from './waba-create-dropdown';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { getConfigValue } from '@zonofi/common';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
+
+interface ERPEventResponse {
+  sellerWorkspaceId: string;
+  data: Data;
+  eventType: string;
+  entityName: string;
+}
+
+interface Data {
+  fileName: string;
+  workspaceId: string;
+  erpSyncBatchId: string;
+  message: string;
+  requestId: string;
+}
 
 export interface UsageData {
   marketingCentralBalance: number;
@@ -62,28 +99,26 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   disconnectWahaUser,
   updateWahaQrCodeApi,
   setWarningModal,
+  deleteWabaAccountApi,
+  deleteWabaAccountApiResponse,
 }) => {
-  const navigate = useNavigate();
-  const usageData: UsageData = {
-    marketingCentralBalance: 0.0,
-    marketingTemplateCredit: 0.0,
-    utilityCentralBalance: 0.0,
-    utilityTemplateCredit: 0.0,
-    authCentralBalance: 0.0,
-    authTemplateCredit: 0.0,
-    serviceCentralBalance: 0.0,
-    serviceTemplateCredit: 0.0,
-  };
+  const dropdownRef = useRef(null);
+  const [popup, setPopup] = React.useState(false);
+  const [wabaSetupStarted, setWabaSetupStarted] = useState(false);
+  const [wabaSetupDone, setWabaSetupDone] = useState(false);
+  const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
 
-  const UsageCard: React.FC<{ title: string; amount: number }> = ({
-    title,
-    amount,
-  }) => (
-    <div className="whatsapp-manager__usage-card">
-      <Typography variant="subtitle2">{title}</Typography>
-      <Typography className="amount">₹{amount.toFixed(2)}</Typography>
-    </div>
-  );
+  const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const userId = useAppSelector(getUserId);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state;
 
   const getStatus = (status: ConnectedUsersStatusEnum) => {
     switch (status) {
@@ -174,7 +209,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
-  const wabakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+  const wabakebabMenuOptions = (
+    status: ConnectedUsersStatusEnum,
+    id: string
+  ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -184,7 +222,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             {
               text: 'Make As Default',
               icon: SHARED_SVGS.RightBlack,
-              onClick: (id) => {
+              onClick: (sessionId) => {
                 makeWabaAsDefaultApi(id, true);
               },
             },
@@ -194,7 +232,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: isActive ? 'Disconnect' : 'Connect',
         icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.AcceptTick,
         fontColor: isActive ? '#DD360C' : '#262626',
-        onClick: (id) => {
+        onClick: (sessionId) => {
           if (isActive) {
             setWarningModal({
               open: true,
@@ -211,10 +249,38 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           }
         },
       },
+      {
+        text: 'Delete',
+        icon: SHARED_SVGS.DeleteIcon,
+        fontColor: '#DD360C',
+
+        onClick: (sessionId) => {
+          setWarningModal({
+            open: true,
+            heading: `Delete WABA Account`,
+            description: `Are you sure you want to proceed?`,
+
+            onClick: () => {
+              const payload = {
+                params: {
+                  sellerWorkspaceId: workspaceId,
+                  id: id,
+                },
+              };
+              deleteWabaAccountApi(payload);
+            },
+            varient: 'delete',
+          });
+        },
+      },
     ];
   };
 
-  const wahakebabMenuOptions = (status: ConnectedUsersStatusEnum) => {
+  const wahakebabMenuOptions = (
+    status: ConnectedUsersStatusEnum,
+    id: string,
+    phoneNumber: string
+  ) => {
     const isActive =
       status === ConnectedUsersStatusEnum.active ||
       status === ConnectedUsersStatusEnum.WORKING;
@@ -223,7 +289,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         text: isActive ? 'Disconnect' : 'Connect',
         fontColor: isActive ? '#DD360C' : '#262626',
         icon: isActive ? SHARED_SVGS.Minus : SHARED_SVGS.connectIcon,
-        onClick: (id, payload) => {
+        onClick: (sessionId, payload) => {
           if (isActive) {
             setWarningModal({
               open: true,
@@ -236,15 +302,15 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
             });
           } else {
             setIsLinkWhatsappOpen(true);
-            updateWahaQrCodeApi(id, payload);
+            updateWahaQrCodeApi(id, phoneNumber);
           }
         },
       },
       {
         text: 'Remove',
-        icon: SHARED_SVGS.DeleteIconRed,
+        icon: SHARED_SVGS.DeleteIcon,
         fontColor: '#DD360C',
-        onClick: (id) => {
+        onClick: () => {
           setWarningModal({
             open: true,
             heading: `Remove WhatsApp Account`,
@@ -258,85 +324,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       },
     ];
   };
-
-  const dummyData: GetConnectedUsersApiResponse[] = [
-    {
-      id: '1',
-      createdDate: '2024-02-01T10:00:00Z',
-      updatedDate: '2024-02-10T12:00:00Z',
-      workspaceId: 'workspace_123',
-      wabaId: 'waba_001',
-      whatsappPhoneNoId: 'wpn_001',
-      whatsappPhoneNo: '+1234567890',
-      namespaceId: 'namespace_001',
-      provider: 'redington',
-      sid: 'sid_001',
-      qualityRating: 'HIGH',
-      messageLimit: '1000',
-      isDefault: true,
-      status: ConnectedUsersStatusEnum.WORKING, // ✅ Correct Enum Usage
-      displayName: 'John Doe',
-      profilePic: 'https://example.com/john_doe.jpg',
-      projectId: 'project_001',
-    },
-    {
-      id: '2',
-      createdDate: '2024-01-15T09:30:00Z',
-      updatedDate: '2024-02-08T11:45:00Z',
-      workspaceId: 'workspace_456',
-      wabaId: 'waba_002',
-      whatsappPhoneNoId: null,
-      whatsappPhoneNo: '+1987654321',
-      namespaceId: null,
-      provider: 'redington',
-      sid: null,
-      qualityRating: 'MEDIUM',
-      messageLimit: '500',
-      isDefault: false,
-      status: ConnectedUsersStatusEnum.FAILED, // ✅ Correct Enum Usage
-      displayName: 'Jane Smith',
-      profilePic: 'https://example.com/jane_smith.jpg',
-      projectId: 'project_002',
-    },
-    {
-      id: '3',
-      createdDate: '2024-02-05T14:20:00Z',
-      updatedDate: '2024-02-11T16:10:00Z',
-      workspaceId: 'workspace_789',
-      wabaId: 'waba_003',
-      whatsappPhoneNoId: 'wpn_003',
-      whatsappPhoneNo: '+1122334455',
-      namespaceId: 'namespace_003',
-      provider: 'redington',
-      sid: 'sid_003',
-      qualityRating: 'LOW',
-      messageLimit: '250',
-      isDefault: false,
-      status: ConnectedUsersStatusEnum.SCAN_QR_CODE, // ✅ Correct Enum Usage
-      displayName: 'Michael Johnson',
-      profilePic: 'https://example.com/michael_johnson.jpg',
-      projectId: 'project_003',
-    },
-    {
-      id: '4',
-      createdDate: '2024-01-20T08:00:00Z',
-      updatedDate: '2024-02-09T10:30:00Z',
-      workspaceId: 'workspace_999',
-      wabaId: 'waba_004',
-      whatsappPhoneNoId: 'wpn_004',
-      whatsappPhoneNo: '+1223344556',
-      namespaceId: 'namespace_004',
-      provider: 'WhatsApp',
-      sid: 'sid_004',
-      qualityRating: 'HIGH',
-      messageLimit: '2000',
-      isDefault: true,
-      status: ConnectedUsersStatusEnum.STOPPED, // ✅ Correct Enum Usage
-      displayName: 'Emily Davis',
-      profilePic: 'https://example.com/emily_davis.jpg',
-      projectId: 'project_004',
-    },
-  ];
 
   const getWabaData = (data: GetConnectedUsersApiResponse[]) => {
     return (
@@ -366,7 +353,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wabakebabMenuOptions(item?.status)}
+              options={wabakebabMenuOptions(item?.status, item?.id)}
               CamId={item?.id}
             />
           </div>
@@ -384,7 +371,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu
-              options={wahakebabMenuOptions(item?.status)}
+              options={wahakebabMenuOptions(
+                item?.status,
+                item?.id,
+                item?.whatsappPhoneNo
+              )}
               CamId={item?.id}
               payload={item?.whatsappPhoneNo}
             />
@@ -394,13 +385,391 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     );
   };
 
+  React.useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setPopup(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
+  const accessToken = useAppSelector(getToken);
+
+  useEffect(() => {
+    // Don't set up connection if essential data is missing
+    if (!workspaceId || !userId || !accessToken) {
+      console.log('Missing required data for EventSource connection');
+      return () => {}; // Return empty cleanup function
+    }
+
+    console.log('Setting up EventSource connection');
+    let ctrl = new AbortController();
+    let isActive = true;
+    let isConnecting = false; // Prevent multiple simultaneous connections
+    let retryCount = 0;
+    let retryTimeout: ReturnType<typeof setTimeout> | null = null;
+    let keepAliveInterval: number | null = null;
+    const maxRetryDelay = 30000; // Max 30 seconds between retries
+    const connectionId = Math.random().toString(36).substr(2, 9); // Unique ID for debugging
+
+    console.log(`🆔 Connection ID: ${connectionId}`);
+
+    const getRetryDelay = (attempt: number) => {
+      // Exponential backoff with jitter: 1s, 2s, 4s, 8s, up to 30s
+      const baseDelay = Math.min(1000 * Math.pow(2, attempt), maxRetryDelay);
+      const jitter = Math.random() * 1000; // Add up to 1s jitter
+      return baseDelay + jitter;
+    };
+
+    const cleanupConnection = () => {
+      console.log(`🧹 [${connectionId}] Cleaning up existing connection`);
+      isConnecting = false;
+      if (retryTimeout) {
+        clearTimeout(retryTimeout);
+        retryTimeout = null;
+      }
+      if (keepAliveInterval) {
+        clearInterval(keepAliveInterval);
+        keepAliveInterval = null;
+      }
+      ctrl.abort();
+    };
+
+    // Keep the tab "active" to prevent browser throttling
+    const startKeepAlive = () => {
+      // Send a small network request every 25 seconds to keep connection alive
+      keepAliveInterval = window.setInterval(() => {
+        if (isActive && !document.hidden) {
+          // Only log when tab is visible to avoid console spam
+          console.log(`💓 [${connectionId}] Keep-alive ping (tab visible)`);
+        }
+
+        // Make a lightweight request to keep the connection active
+        // This prevents browser from throttling the EventSource
+        fetch(`${getConfigValue('API_ENDPOINT')}health`, {
+          method: 'HEAD',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }).catch(() => {
+          // Ignore errors - this is just a keep-alive
+        });
+      }, 25000); // Every 25 seconds
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        console.log(
+          `👁️ [${connectionId}] Tab became hidden - but keeping EventSource active`
+        );
+      } else {
+        console.log(
+          `👁️ [${connectionId}] Tab became visible - EventSource should still be active`
+        );
+      }
+    };
+
+    const setupEventSource = async () => {
+      // Prevent multiple simultaneous connections
+      if (!isActive || isConnecting) {
+        console.log(
+          `⚠️ [${connectionId}] Skipping connection - isActive: ${isActive}, isConnecting: ${isConnecting}`
+        );
+        return;
+      }
+
+      isConnecting = true;
+      console.log(
+        `🔄 [${connectionId}] Attempting EventSource connection (attempt ${
+          retryCount + 1
+        })`
+      );
+
+      try {
+        await fetchEventSource(
+          `${getConfigValue(
+            'API_ENDPOINT'
+          )}communication-v2/api/sse/listen?sellerWorkspaceId=${workspaceId}&userId=${userId}`,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: `Bearer ${accessToken}`,
+              'Cache-Control': 'no-cache',
+              Connection: 'keep-alive',
+            },
+            signal: ctrl.signal,
+
+            // Configuration to help prevent throttling
+            openWhenHidden: true, // Keep connection open when tab is hidden
+
+            onopen: async (res) => {
+              if (!isActive) {
+                console.log(
+                  `⚠️ [${connectionId}] Connection opened but component is inactive`
+                );
+                return;
+              }
+
+              console.log(
+                `✅ [${connectionId}] EventSource connection established`
+              );
+              console.log(
+                `📊 [${connectionId}] Response status: ${res.status}`
+              );
+              const contentType = res.headers.get('content-type');
+              console.log(`📋 [${connectionId}] Content-Type: ${contentType}`);
+
+              if (res.ok && contentType?.includes('text/event-stream')) {
+                console.log(
+                  `✅ [${connectionId}] Valid event stream connection`
+                );
+                retryCount = 0; // Reset retry count on successful connection
+                isConnecting = false; // Mark as successfully connected
+              } else {
+                console.error(
+                  `❌ [${connectionId}] Invalid response for event stream`
+                );
+                isConnecting = false;
+                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+              }
+            },
+
+            onmessage(event) {
+              if (!isActive) {
+                console.log(
+                  `⚠️ [${connectionId}] Message received but component is inactive`
+                );
+                return;
+              }
+
+              // Log events differently based on tab visibility
+              if (document.hidden) {
+                console.log(
+                  `📨🔇 [${connectionId}] Event received in background tab:`,
+                  event?.data
+                );
+              } else {
+                console.log(
+                  `📨 [${connectionId}] Event received:`,
+                  event?.data
+                );
+              }
+
+              // Use the same check as CustomerScreen for consistency
+              if (event?.data === '' || !event?.data) {
+                console.log(`⚠️ [${connectionId}] Empty event data, skipping`);
+                return;
+              }
+
+              try {
+                const eventResponse: ERPEventResponse = JSON.parse(event.data);
+                console.log(
+                  `📋 [${connectionId}] Parsed event response:`,
+                  eventResponse
+                );
+                console.log(
+                  `📋 [${connectionId}] Event type:`,
+                  eventResponse?.eventType
+                );
+
+                // Handle different event types
+                switch (eventResponse?.eventType) {
+                  case 'START':
+                    console.log(
+                      `🟢 [${connectionId}] START event received${
+                        document.hidden ? ' (background)' : ''
+                      }`
+                    );
+                    setWabaSetupStarted(true);
+                    break;
+
+                  case 'FINISH':
+                  case 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING':
+                    console.log(
+                      `✅ [${connectionId}] FINISH event received${
+                        document.hidden ? ' (background)' : ''
+                      }`
+                    );
+                    setWabaSetupDone(true);
+                    finService.trackEvent('waba-signed-up');
+                    dispatch(Api.util.invalidateTags(['wabaUserData']));
+
+                    if (isTourActive) {
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (tour) => tour.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(updateShowChecklistCompletionModal(3));
+                    }
+
+                    finService.trackEvent('waba-signed-up', {
+                      user_id: userData?.id,
+                      email: userData?.email,
+                      name: userData?.firstName + ' ' + userData?.lastName,
+                      sellerWorkspaceId: workspaceId,
+                    });
+                    break;
+
+                  case 'FAILED':
+                  case 'ERROR':
+                  case 'CANCEL':
+                    console.log(
+                      `❌ [${connectionId}] Error/Cancel event received${
+                        document.hidden ? ' (background)' : ''
+                      }:`,
+                      eventResponse?.eventType
+                    );
+                    setWabaSetupFailed(true);
+                    dispatch(Api.util.invalidateTags(['wabaUserData']));
+
+                    break;
+
+                  default:
+                    console.log(
+                      `ℹ️ [${connectionId}] Unhandled event type:`,
+                      eventResponse?.eventType
+                    );
+                }
+              } catch (parseError) {
+                console.error(
+                  `❌ [${connectionId}] Error parsing event data:`,
+                  parseError
+                );
+                console.error(
+                  `📄 [${connectionId}] Raw event data:`,
+                  event.data
+                );
+              }
+            },
+
+            onclose() {
+              console.log(
+                `🔴 [${connectionId}] EventSource connection closed by server`
+              );
+              isConnecting = false;
+
+              if (isActive && !ctrl.signal.aborted) {
+                const delay = getRetryDelay(retryCount);
+                console.log(
+                  `⏰ [${connectionId}] Will retry connection in ${Math.round(
+                    delay / 1000
+                  )}s`
+                );
+                retryCount++;
+
+                retryTimeout = setTimeout(() => {
+                  if (isActive && !ctrl.signal.aborted) {
+                    console.log(
+                      `🔄 [${connectionId}] Retrying EventSource connection after close...`
+                    );
+                    ctrl = new AbortController();
+                    setupEventSource();
+                  }
+                }, delay);
+              }
+            },
+
+            onerror(err) {
+              console.error(`❌ [${connectionId}] EventSource error:`, err);
+              isConnecting = false;
+
+              if (isActive && !ctrl.signal.aborted) {
+                const delay = getRetryDelay(retryCount);
+                console.log(
+                  `⏰ [${connectionId}] Will retry connection in ${Math.round(
+                    delay / 1000
+                  )}s after error`
+                );
+                retryCount++;
+
+                retryTimeout = setTimeout(() => {
+                  if (isActive && !ctrl.signal.aborted) {
+                    console.log(
+                      `🔄 [${connectionId}] Retrying EventSource connection after error...`
+                    );
+                    ctrl = new AbortController();
+                    setupEventSource();
+                  }
+                }, delay);
+              }
+            },
+          }
+        );
+      } catch (error) {
+        console.error(
+          `❌ [${connectionId}] Failed to setup EventSource:`,
+          error
+        );
+        isConnecting = false;
+
+        if (isActive && !ctrl.signal.aborted) {
+          const delay = getRetryDelay(retryCount);
+          console.log(
+            `⏰ [${connectionId}] Will retry connection in ${Math.round(
+              delay / 1000
+            )}s after setup failure`
+          );
+          retryCount++;
+
+          retryTimeout = setTimeout(() => {
+            if (isActive && !ctrl.signal.aborted) {
+              console.log(`🔄 [${connectionId}] Retrying EventSource setup...`);
+              ctrl = new AbortController();
+              setupEventSource();
+            }
+          }, delay);
+        }
+      }
+    };
+
+    // Start the connection and keep-alive mechanisms
+    setupEventSource();
+    startKeepAlive();
+
+    // Listen for visibility changes for logging purposes
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Cleanup function
+    return () => {
+      console.log(`🧹 [${connectionId}] Cleaning up EventSource connection`);
+      isActive = false;
+      cleanupConnection();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [
+    workspaceId,
+    userId,
+    accessToken,
+    isTourActive,
+    activeChecklistItemIndex,
+    tourDataFromFirebase,
+    userData,
+  ]);
+
+  useEffect(() => {
+    if (isTourActive && locationState?.params === 'add') {
+      setIsWabaSetupDrawerOpen(true);
+      navigate(ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path, {
+        state: {
+          params: null,
+        },
+      });
+      dispatch(updateActiveTourTooltipIndex(2));
+    }
+  }, [location]);
+
   return (
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
         className="whatsapp-manager__title primary-font-semibold"
         sx={{
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontWeight: 600,
           marginLeft: '8px',
           fontSize: '20px',
@@ -451,28 +820,52 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
           <span className="primary-font-semibold">WABA Accounts</span>
-          <div
+          <div style={{ position: 'relative' }}>
+            <WABACreateDropdown
+              setIsWabaSetupDrawerOpen={setIsWabaSetupDrawerOpen}
+              setIsWabaOpen={setIsWabaOpen}
+              dropdownRef={dropdownRef}
+              setPopup={setPopup}
+              popup={popup}
+            />
+            {activeTourTooltipIndex === 0 && isTourActive && (
+              <CustomBeacon style={{ top: '25%', left: '70%' }} />
+            )}
+          </div>
+          {/* <div
             className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" height={20} width={20} />
+            <img src={SHARED_SVGS.RefreshIconCampaign} alt="add" height={20} width={20} />
             <GetString
-              text={'Connect/Create WABA'}
+              text={'Add WABA'}
               fontSize="16px"
               fontColor="#32A7E8"
               fontStyle="semibold"
             />
-          </div>
+          </div> */}
+          <WabaSetupDrawer
+            isOpen={isWabaSetupDrawerOpen}
+            onClose={() => {
+              setIsWabaSetupDrawerOpen(false);
+            }}
+            setWabaSetupStarted={setWabaSetupStarted}
+            wabaSetupStarted={wabaSetupStarted}
+            wabaSetupDone={wabaSetupDone}
+            wabaSetupFailed={wabaSetupFailed}
+            setWabaSetupFailed={setWabaSetupFailed}
+            setWabaSetupDone={setWabaSetupDone}
+          />
         </div>
         <div
           className="whatsapp-manager__accounts-table"
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'redington')
               ?.length === 0
-              ? { minHeight: '216px' }
-              : { maxHeight: '216px' }),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -497,17 +890,35 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'redington')
                   ?.length === 0) && (
-                <EmptyView
-                  image={null}
-                  header={'No WABA is linked yet'}
-                  subHeader={''}
-                  minHeight="150px"
-                  EmptyViewHeaderStyle={{
-                    fontSize: 14,
-                    fontWeight: '400',
-                    lineHeight: 20,
-                    color: '#595959',
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoWabaImage}
+                  heading={'No WABA Linked'}
+                  text={
+                    'No WABA account linked. Connect your WhatsApp Business API account to start managing automated campaigns and messages'
+                  }
+                  textContainerStyles={{
+                    width: '570px',
                   }}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        setIsWabaOpen(true);
+                      }}
+                      label={'Add Waba'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        width: '130px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                      }}
+                    />
+                  }
                 />
               )}
             </>
@@ -541,8 +952,8 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
           style={{
             ...(connectedUserData?.filter((x) => x?.provider === 'WAHA')
               ?.length === 0
-              ? { minHeight: '216px' }
-              : {}),
+              ? { height: '300px' }
+              : { height: '300px' }),
           }}
         >
           {isDataLoading ? (
@@ -567,17 +978,35 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'WAHA')
                   ?.length === 0) && (
-                <EmptyView
-                  image={null}
-                  header={'No personal WhatsApp account is linked yet'}
-                  subHeader={''}
-                  minHeight="150px"
-                  EmptyViewHeaderStyle={{
-                    fontSize: 14,
-                    fontWeight: '400',
-                    lineHeight: 20,
-                    color: '#595959',
+                <EmptyViewNew
+                  imageUrl={SHARED_PNGS.NoWabaImage}
+                  heading={'No personal WhatsApp account linked'}
+                  text={
+                    'No personal WhatsApp account linked. Connect it to enable manual follow-ups and personalized messaging'
+                  }
+                  textContainerStyles={{
+                    width: '570px',
                   }}
+                  button={
+                    <ZoButton
+                      onClick={() => {
+                        setIsLinkWhatsappOpen(true);
+                      }}
+                      label={'Link Existing Whatsapp'}
+                      startIcon={
+                        <img
+                          src={SHARED_SVGS.IconPlus}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        width: '210px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                      }}
+                    />
+                  }
                 />
               )}
             </>

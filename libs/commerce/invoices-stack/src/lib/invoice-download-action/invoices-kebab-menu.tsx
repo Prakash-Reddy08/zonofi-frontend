@@ -39,7 +39,8 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
         {options
           .filter((item) =>
             item.text === 'Send Payment Request'
-              ? individualInvoiceStatus !== 'PD'
+              ? individualInvoiceStatus !== 'PD' &&
+                individualInvoiceStatus !== 'C'
               : true
           )
           .map((item) => (

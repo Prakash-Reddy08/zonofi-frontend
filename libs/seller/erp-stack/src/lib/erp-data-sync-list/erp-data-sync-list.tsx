@@ -2,13 +2,16 @@ import React, { useContext } from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  EmptyViewNew,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { EmptyView } from '@zonofi/seller-design-system';
 import { useErpDataSyncList } from './hooks/use-erp-data-sync-list';
-import { ErpSyncConfigDrawer } from '@zonofi/seller-erp-stack';
+import { ZoButton } from '@zonofi/zo-components';
+import { ERPDataSyncListTable } from './erp-data-sync-list-table';
+import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
 
 interface ERPDataSyncListProps {
   goToSetup: () => any;
@@ -29,6 +32,9 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
     onRefreshList,
     openConfigModal,
     toggleConfigModal,
+    getStatusTag,
+    onDownloadFile,
+    downloadFileAPIResponse,
   } = useErpDataSyncList();
 
   const NewSyncBtn = () => {
@@ -52,6 +58,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
   const ReloadBtn = () => {
     return (
       <div className="erp-refresh-btn">
+        <img src={SHARED_SVGS.RefreshIconBlue} />
         <span
           style={theme.fontConfig.semiBold}
           className="erp-refresh-text"
@@ -84,7 +91,7 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              listErpUploadsAPIResponse?.data?.totalRecords / pageSize
+              (listErpUploadsAPIResponse?.data?.totalRecords ?? 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: setPageSize,
@@ -95,30 +102,52 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
             <ConfigSettingBtn />,
           ]}
           heading={{
-            text: 'ERP Data Sync',
+            text: 'Data Sync',
           }}
         />
       </div>
-      {listErpUploadsAPIResponse?.isLoading ? (
+      {listErpUploadsAPIResponse?.isLoading ||
+      listErpUploadsAPIResponse?.isUninitialized ? (
         <TableSkeleton columnCount={5} />
       ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ||
         listErpUploadsAPIResponse?.isError ? (
-        <EmptyView
-          header="No records found"
-          image={SHARED_SVGS.InfoIcon}
-          subHeader={
-            <>
-              No data sync has been initiated yet. Click on the settings icon to
-              set up automatic data sync from your ERP.
-              <br /> To create a manual sync, click on the “New Data Sync”
-              button.
-            </>
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoSyncImage}
+          heading="No Sync’s Available"
+          text={
+            'No data syncs yet. Connect with your ERP to automatically fetch and sync business data like orders, invoices, and payments'
+          }
+          textContainerStyles={{
+            width: '570px',
+          }}
+          button={
+            <ZoButton
+              onClick={() => {
+                goToSetup();
+              }}
+              label={'New Data Sync'}
+              startIcon={
+                <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+              }
+              style={{
+                width: '156px',
+                color: '#ffffff',
+                fontSize: '14px',
+              }}
+            />
           }
         />
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getData(listErpUploadsAPIResponse?.data) || []}
+        // <AllInclusiveTable
+        //   columns={columns}
+        //   data={getData(listErpUploadsAPIResponse?.data) || []}
+        // />
+
+        <ERPDataSyncListTable
+          data={listErpUploadsAPIResponse?.data}
+          getStatusTag={getStatusTag}
+          onDownloadFile={onDownloadFile}
+          downloadFileAPIResponse={downloadFileAPIResponse}
         />
       )}
       {openConfigModal && (

@@ -41,7 +41,7 @@ let ctx;
 const measureText12SegoeUI = (text) => {
   if (!ctx) {
     ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = "12px 'Segoe-UI";
+    ctx.font = "12px 'Segoe-UI-VF";
   }
 
   return ctx.measureText(text).width;

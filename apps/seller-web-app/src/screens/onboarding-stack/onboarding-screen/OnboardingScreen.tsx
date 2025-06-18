@@ -68,7 +68,6 @@ export const OnboardingScreen: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const onContactsVerified = (isLogin: boolean, workspaceId: string) => {
-    
     if (inviteDetails?.inviteDetails?.gstin) {
       getWorkspaceByGST({
         gstNumber: inviteDetails?.inviteDetails?.gstin,
@@ -283,7 +282,7 @@ export const OnboardingScreen: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path, {
+      navigate(ALL_ROUTES.HOME_PAGE.path, {
         state: { runTour: true },
       });
     }

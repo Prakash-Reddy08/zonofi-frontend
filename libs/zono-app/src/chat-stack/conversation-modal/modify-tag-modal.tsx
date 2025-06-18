@@ -1,10 +1,6 @@
 import React, { forwardRef, useEffect, useState } from 'react';
-import {
-  Pressable,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-} from 'react-native';
+import { Pressable, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { globalStyles, colors } from '../../styles';
 import {

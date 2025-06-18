@@ -15,7 +15,6 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 
-
 interface InvoiceDetailsProps {
   filteredData: InvoiceLine[];
   setFilteredData: (val: InvoiceLine[]) => void;
@@ -245,7 +244,11 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
       </div>
       {!showTable ? (
         <div
-          style={{ fontFamily: 'Segoe-UI', marginTop: 20, textAlign: 'center' }}
+          style={{
+            fontFamily: 'Segoe-UI-VF',
+            marginTop: 20,
+            textAlign: 'center',
+          }}
         >
           No Invoice Items Found
         </div>

@@ -77,10 +77,14 @@ export const getStatusTag = (status) => {
       text: 'EXISTING',
       bgColor: '#DBE9FF',
       textColor: '#0067FF',
-    }
+    },
   };
 
-  const statusData = statusMap[status] || { text: '-', bgColor: '#ccc', textColor: '#000' };
+  const statusData = statusMap[status] || {
+    text: '-',
+    bgColor: '#ccc',
+    textColor: '#000',
+  };
 
   return (
     <span

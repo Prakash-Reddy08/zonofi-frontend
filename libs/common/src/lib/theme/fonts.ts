@@ -7,7 +7,7 @@ const fontsWeb: FontConfig = {
     fontWeight: '700' as const,
   },
   regular: {
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     fontWeight: '500' as const,
   },
   semiBold: {
@@ -19,7 +19,7 @@ const fontsWeb: FontConfig = {
     fontWeight: '400' as const,
   },
   light: {
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     fontWeight: '300' as const,
   },
   black: {

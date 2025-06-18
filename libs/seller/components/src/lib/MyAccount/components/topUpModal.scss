@@ -1,0 +1,72 @@
+// TopUp Modal.scss
+.topup-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.topup-modal-container {
+  background-color: #fff;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  padding: 32px;
+  gap: 40px;
+  position: relative;
+  max-width: 697px;
+}
+
+.topup-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  cursor: pointer;
+
+  .topup-modal-title {
+    font-size: 16px;
+    color: #262626;
+  }
+}
+
+.topup-modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #f0f0f0;
+    color: #333;
+  }
+}
+
+.topup-modal-content {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.topup-modal-footer {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}

@@ -10,7 +10,7 @@ import {
   ChannelTypeEnum,
   dispatch,
   ErrorVariants,
-  getAllChannelsAndThreads,
+  getChannelById,
   getWorkspaceId,
   MultiToastType,
   showToast,
@@ -94,9 +94,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   } = envelope || {};
   const { text, type, sType, sId, media = [], fileUrl } = message || {};
   const messageType = type === MessageType.ISSUE ? sType || type : type;
-  const currentChannel = getAllChannelsAndThreads(store.getState())?.[
-    channel || ''
-  ];
+  const currentChannel = getChannelById(channel)(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
 
   const {
@@ -120,7 +118,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
 
   const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
   const contentType = media[0]?.cntType
-    ? media[0]?.cntType.includes('/')
+    ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
       ? 'application/pdf'
@@ -224,8 +222,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         isArray(media) &&
         media.some(
           (x) =>
-            x.cntType.includes('image') ||
-            x.cntType.includes('pdf') ||
+            x.cntType?.includes('image') ||
+            x.cntType?.includes('pdf') ||
             ImageFileExtentions.includes(x.cntType)
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),

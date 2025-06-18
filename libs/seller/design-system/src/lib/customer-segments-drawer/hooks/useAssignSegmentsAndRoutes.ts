@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   actionToastContent,
   AssignRouterCustomer,
+  Channel,
   CustomerData,
   dispatch,
   Folder,
@@ -19,11 +20,21 @@ interface UseAssignSegmentsAndRoutes {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
   tab: number;
+  onClose: () => void;
+  onSave?: ({
+    selectedRoutes,
+    selectedSegments,
+  }: {
+    selectedSegments: Channel[];
+    selectedRoutes: Channel[];
+  }) => void;
 }
 export const useAssignSegmentsAndRoutes = ({
   selectedCustomers,
   refreshCustomerScreen,
   tab,
+  onClose,
+  onSave,
 }: UseAssignSegmentsAndRoutes) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const user = useAppSelector(getUserData);
@@ -166,7 +177,46 @@ export const useAssignSegmentsAndRoutes = ({
       })
     );
   };
+
+  const triggerOnSave = () => {
+    if (onSave) {
+      const findChannelById = (
+        folder: Folder | undefined,
+        channelId: string
+      ): Channel | null => {
+        if (!folder) return null;
+
+        const channel = folder.channels?.find((ch) => ch.id === channelId);
+        if (channel) {
+          return channel;
+        }
+
+        if (folder.subFolders) {
+          for (const subFolder of folder.subFolders) {
+            const found = findChannelById(subFolder, channelId);
+            if (found) return found;
+          }
+        }
+
+        return null;
+      };
+
+      const customerSegmentRoutes = selectedCustomerSegments
+        .map((id) => findChannelById(customerSegments, id))
+        .filter((item) => item !== null);
+      const routeSegments = selectedRouteSegments
+        .map((id) => findChannelById(routes, id))
+        .filter((item) => item !== null);
+
+      onSave?.({
+        selectedRoutes: routeSegments,
+        selectedSegments: customerSegmentRoutes,
+      });
+    }
+  };
   const addCustomersToChannels = async () => {
+    triggerOnSave();
+    if (selectedCustomerSegments.length === 0) return onClose();
     const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
     try {
       setIsAssigningCustomers(true);
@@ -176,11 +226,12 @@ export const useAssignSegmentsAndRoutes = ({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
       });
+
       dispatch(
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully assigned ${channelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          description: `Successfully assigned ${selectedRouteSegments.length} new segments to ${selectedCustomerSegments.length} customers.`,
           type: MultiToastType.SUCCESS,
         })
       );
@@ -190,6 +241,7 @@ export const useAssignSegmentsAndRoutes = ({
     } finally {
       setIsAssigningCustomers(false);
     }
+    onClose();
   };
   const toggleSelectedSegments = (
     type: 'routes' | 'segments',

@@ -10,7 +10,7 @@ import {
   BankDetailsScreenHeader,
   BankDetailsUpiIds,
   SettingsTag,
-} from '@zonofi/seller-components';
+} from '@zonofi/bank-details-stack';
 import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export const BankDetailsScreen: React.FC = () => {

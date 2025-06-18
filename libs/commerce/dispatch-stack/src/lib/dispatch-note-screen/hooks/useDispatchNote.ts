@@ -167,6 +167,7 @@ const useDispatchNote = () => {
   }, [getDocumentsRes]);
 
   return {
+    searchKey,
     selectedId,
     isOpenDeatilsDrawer,
     columns,

@@ -1,31 +1,40 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazySearchCustomerQuery,
   getWorkspaceId,
+  AssignedTeamMemberAction,
+  dispatch,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
+  getTourDataFromFirbase,
+  getActiveChecklistItemIndex,
+  getIsTourActive,
+  InputCfa,
+  OutputCfa,
 } from '@zonofi/seller-rtk-store';
 import {
-  colors,
   CustomerListStatusTag,
-  LoadingSpinner,
   ThemeContext,
   DrawerTab,
   TabNavigator,
-  Environment,
   SHARED_SVGS,
-  globalStyles,
+  CustomBeacon,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import Drawer from 'react-modern-drawer';
-import { View, Text, Modal } from 'react-native';
+import { Drawer } from '@mui/material';
+import { View } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
-import CustomerDetails from '../customer-details/customer-details';
+import { CustomerDetails } from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
-import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
-
+import './customer-details-drawer.scss';
+import { CustomFieldsView } from './common';
+import { TailSpin } from 'react-loader-spinner';
+import { updateTourProgress } from '@zonofi/seller-tour-stack';
 export interface CustomerDetailsDrawer {
   open: boolean;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
   closeDrawer: () => void;
   editableView?: boolean;
   selectedId: string;
@@ -40,6 +49,7 @@ export interface CustomerDetailsDrawer {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  ellipsisEnabled?: boolean;
 }
 
 export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
@@ -53,103 +63,37 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   setIsCustomerDetailsDrawerOpen,
   setSegmentDrawerType,
   setTab,
+  ellipsisEnabled = true,
+  assignActionHandler,
 }) => {
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isLoading, setIsLoading] = useState(true);
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [openDrawer, setOpenDrawer] = useState(false);
-  const [teamMembers, setTeamMembers] = useState<any>([]);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
 
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-
-  const [isHovered, setIsHovered] = useState(false);
+  // const [updateCustomerAPI, updateCustomerAPIResponse] =
+  //   useAddCustomersMutation();
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
 
-  useEffect(() => {
-    (window as any).closeCustomerDetailsDrawer = () => {
-      setOpenDrawer(false);
-    };
-    (window as any).openCustomerDetailsDrawer = () => {
-      setOpenDrawer(true);
-    };
-    return () => {
-      delete (window as any).closeCustomerDetailsDrawer;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (open) {
-      setOpenDrawer(open);
-    }
-  }, [open]);
-
-  const tabs = [
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.DetailsGreen} />
-          //     ) : (
-          //       <img src={SVGS.DetailsBlue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.Details} />
-          //   )
-          // }
-        />
-      ),
-      tabView: (
-        <CustomerDetails
-          customerDetails={customerDetails}
-          setSegmentDrawerType={setSegmentDrawerType}
-          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
-          setTab={setTab}
-          closeDrawer={closeDrawer}
-          // enableIcon={enableIcon}
-        />
-        /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="CFA's/Divisions"
-          icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.CFAGreen} />
-          //     ) : (
-          //       <img src={SVGS.CFAblue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.CFA} />
-          //   )
-          // }
-        />
-      ),
-      tabView: (
-        <CustomerCfaList
-          data={customerDetails?.cfaDetails}
-          isLoading={false}
-          type={'Customer'}
-        />
-      ),
-    },
-  ];
+  const transform = (input: InputCfa[]): OutputCfa[] => {
+    return input.map(({ salesOrg, cfaCode, divisions }) => ({
+      salesOrg,
+      cfaCode,
+      divisionCodes: divisions.map((d) => ({ code: d.code })),
+    }));
+  };
 
   const handleGetCustomerDetails = async () => {
     setIsLoading(true);
@@ -159,12 +103,15 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       includeInactive: true,
       includeCFA: true,
       customerCode,
+      includeTeamMembers: true,
+      includeAttributes: true,
     };
     const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
       let data = response.data;
       setCustomerDetails({
         customerCode: data?.distributorCode,
+        companyName: data?.companyName,
         phoneNumber: data?.invite?.phone,
         phoneNumber2: data?.invite?.phone2,
         telephone: data?.telephone,
@@ -174,6 +121,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         dlNumber: data?.dlNumber,
         dlExpiryDate: data?.dlExpiry,
         name: data?.name,
+        inviteId: data?.inviteId,
         group:
           data?.['customerGroups']?.length !== 0
             ? data?.['customerGroups']
@@ -186,7 +134,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         isActive: data?.invite?.isActive,
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
+        customerCfaDivisionCodes: transform(data?.cfa),
         creditLimitPeriod: data?.creditLimitPeriod,
+        creditLimit: data?.grossCreditLimit,
         language: data?.languageCode
           ? data.languageCode === 'en'
             ? 'English'
@@ -196,25 +146,72 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         segments: data?.segments,
         routes: data?.routes,
         teamMembers: data?.teamMembers,
+        shippingAddress: data?.shippingAddress?.shippingAddress1,
+        shippingCityName: data?.cityName,
+        ShippingState: data?.stateDetails?.name,
+        shippingPincode: data?.shippingAddress?.pincode,
+        attributeValues: data?.attributeValues || {},
+        importSource: data?.importSource,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);
     }
   };
 
-  const handlePressIn = () => {
-    setIsHovered(true);
-  };
-
-  const handlePressOut = () => {
-    setIsHovered(false);
-  };
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab focused={focus} text="Details" />
+      ),
+      tabView: (
+        <CustomerDetails
+          customerDetails={customerDetails}
+          setSegmentDrawerType={setSegmentDrawerType}
+          setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+          setTab={setTab}
+          closeDrawer={closeDrawer}
+          assignActionHandler={assignActionHandler}
+          handleGetCustomerDetails={handleGetCustomerDetails}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
+        />
+      ),
+      tabView: (
+        <CustomerCfaList
+          data={customerDetails?.cfaDetails}
+          isLoading={false}
+          type={'Customer'}
+          customerDetails={customerDetails}
+          handleGetCustomerDetails={handleGetCustomerDetails}
+        />
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab focused={focus} text={'Custom Fields'} />
+      ),
+      tabView: (
+        <CustomFieldsView
+          attributeValues={customerDetails?.attributeValues || {}}
+          editCustomer={() => {
+            onClickEdit && onClickEdit(selectedId, customerCode ?? '');
+          }}
+        />
+      ),
+    },
+  ];
 
   useEffect(() => {
-    if (openDrawer) {
+    if (open) {
       handleGetCustomerDetails();
     }
-  }, [open, openDrawer]);
+  }, [open]);
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -261,287 +258,182 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
+  const truncateText = (
+    text: string,
+    maxLength: number,
+    ellipsisEnabled: boolean
+  ) => {
+    if (ellipsisEnabled && text.length > maxLength) {
+      return text.substring(0, maxLength) + '...';
+    }
+    return text;
+  };
+
   return (
-    <Modal visible={openDrawer} transparent animationType="fade">
-      <Drawer
-        open={openDrawer}
-        onClose={() => {
-          setOpenDrawer(false);
-          setCustomerDetails({});
-          closeDrawer();
-        }}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={() => {
+        setCustomerDetails({});
+        closeDrawer();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
           backgroundColor: theme.drawer.background,
           width: '35%',
+          overflowX: 'hidden',
           zIndex: 999999,
-        }}
-        className="customer-details-drawer-container"
-        overlayOpacity={0.2}
-      >
-        {isLoading ? (
-          <View
-            // @ts-ignore
-            style={{ height: '100vh' }}
+        },
+      }}
+    >
+      {isLoading ? (
+        <div className="customer-add-drawer-spinner">
+          <TailSpin height={26} width={26} color={'#0000FF'} />
+        </div>
+      ) : (
+        <div className="customer-details-drawer-container tour-customer-details-drawer">
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              padding: 20,
+              paddingBottom: 0,
+              // backgroundColor: theme.drawer.header,
+              backgroundColor: 'white',
+              alignItems: 'flex-start',
+            }}
           >
-            <LoadingSpinner size={'large'} />
-          </View>
-        ) : (
-          <>
-            <View
+            <View>
+              <View
+                style={[
+                  {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                  },
+                ]}
+              >
+                <div
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 16,
+                    textTransform: 'capitalize',
+                  }}
+                  title={
+                    ellipsisEnabled &&
+                    customerDetails?.customerName?.length > 15
+                      ? customerDetails?.customerName
+                      : undefined
+                  }
+                >
+                  {truncateText(
+                    customerDetails?.customerName || '',
+                    15,
+                    ellipsisEnabled
+                  )}
+                </div>
+                <CustomerListStatusTag isActive={customerDetails.isActive} />
+              </View>
+            </View>
+            <div
               style={{
                 display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                padding: 20,
-                paddingBottom: 0,
-                // backgroundColor: theme.drawer.header,
-                backgroundColor: 'white',
-                alignItems: 'flex-start',
+                gap: '8px',
+                alignItems: 'center',
+                boxSizing: 'border-box',
               }}
             >
-              <View>
-                <View
-                  style={[
-                    {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    },
-                  ]}
-                >
-                  <span className="avatar_icon">
-                    {customerDetails?.customerName ? (
-                      <ZoAvatar
-                        title={customerDetails.customerName}
-                        shape="round"
-                        variant={AvatarSizeVariants.LARGE}
-                      />
-                    ) : (
-                      <ZoAvatar
-                        title="Unknown"
-                        shape="round"
-                        variant={AvatarSizeVariants.LARGE}
-                      />
-                    )}
-                  </span>
-
-                  <Text
-                    style={{
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      fontSize: 16,
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {customerDetails.customerName}
-                  </Text>
-                  <CustomerListStatusTag isActive={customerDetails.isActive} />
-                  {/* <span className='headStatus'>
-                    {customerDetails.invitationNotSent && (
-                      <span title={'WhatsApp Disabled'}>
-                        <span className="icon">
-                          <img
-                            src={SHARED_SVGS.WhatsAppDisableIcon}
-                            alt={'WhatsApp Disabled'}
-                          />
-                        </span>
-                      </span>
-                    )}
-                    {customerDetails.invitationNotSent && (
-                      <span className="notsent">Not Sent</span>
-                    )}
-                    {customerDetails.invitationSent && (
-                      <span className="invitesent">Invite Sent</span>
-                    )}
-                    {customerDetails.newEntry && (
-                      <span className="new-entry">New Entry</span>
-                    )}
-                  </span> */}
-                  <span title={'WhatsApp Disabled'}>
-                    <span
-                      className="icon"
-                      style={{ display: 'flex', alignItems: 'center' }}
-                    >
-                      <img
-                        width={24}
-                        src={SHARED_SVGS.WhatsAppDisableIcon}
-                        alt={'WhatsApp Disabled'}
-                      />
-                    </span>
-                  </span>
-                </View>
-                {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
-              </View>
               {onClickEdit ? (
-                <img
-                  src={SHARED_SVGS.EditPencilIcon}
-                  className="customer-details-drawer-edit-icon"
-                  style={{
-                    alignSelf: 'center',
-                    height: 20,
-                    cursor: 'pointer',
-                    ...globalStyles.mL10,
-                  }}
+                <div
+                  className={`customer-details-drawer-edit-icon ${
+                    [2, 5].includes(currentTourStepIndex) && isTourActive
+                      ? 'customer-details-drawer-edit-icon-disabled'
+                      : ''
+                  }`}
                   onClick={() => {
-                    setOpenDrawer(false);
-                    closeDrawer();
-                    onClickEdit && onClickEdit(selectedId, customerCode ?? '');
+                    if (isTourActive) {
+                      if (![2, 5].includes(currentTourStepIndex)) {
+                        currentTourStepIndex === 3 &&
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              currentTourStepIndex + 1
+                            )
+                          );
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                      }
+                    } else {
+                      onClickEdit &&
+                        onClickEdit(selectedId, customerCode ?? '');
+                    }
                   }}
-                />
+                >
+                  <SHARED_SVGS.EditIcon
+                    color={
+                      isTourActive && currentTourStepIndex === 2
+                        ? '#8c8c8c'
+                        : 'black'
+                    }
+                  />
+                  {currentTourStepIndex === 3 && isTourActive && (
+                    <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
+                  )}
+                </div>
               ) : null}
 
-              <div className="customer-details-drawer-close-icon">
-                <img
-                  src={SHARED_SVGS.CloseIconNew}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => {
+              <div
+                className={`customer-details-drawer-close-icon ${
+                  [2, 3].includes(currentTourStepIndex) && isTourActive
+                    ? 'customer-details-drawer-close-icon-disabled'
+                    : ''
+                } tour-customer-drawer-close-icon`}
+                onClick={() => {
+                  if (isTourActive) {
+                    if (![2, 3].includes(currentTourStepIndex)) {
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                      if (currentTourStepIndex === 5) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
+                        const checklistItemId = tourDataFromFirebase?.find(
+                          (tour) => tour.order === currentChecklistItemIndex
+                        )?.id;
+                        checklistItemId && updateTourProgress(checklistItemId);
+                      }
+                    }
+                  } else {
+                    setIsCustomerDetailsDrawerOpen?.(false);
                     closeDrawer();
-                    setOpenDrawer(false);
-                  }}
-                  style={{
-                    cursor: 'pointer',
+                  }
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.CloseIconNewComp}
+                  colors={{
+                    fill:
+                      isTourActive && [2, 3].includes(currentTourStepIndex)
+                        ? '#8c8c8c'
+                        : '#000',
                   }}
                 />
+                {isTourActive && currentTourStepIndex === 5 && (
+                  <CustomBeacon style={{ top: '70%', left: '25%' }} />
+                )}
               </div>
-            </View>
-            <TabNavigator
-              TabList={salesView ? tabs : tabs.slice(0, 2)}
-              setSelectedTab={setSelectedTab}
-              backgroundColor="white"
-            />
-          </>
-        )}
-      </Drawer>
-    </Modal>
+            </div>
+          </div>
+          <TabNavigator
+            TabList={salesView ? tabs : tabs.slice(0, 2)}
+            setSelectedTab={setSelectedTab}
+            backgroundColor="white"
+          />
+        </div>
+      )}
+    </Drawer>
   );
 };
 
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
-
-const styles = EStyleSheet.create({
-  text: {
-    fontSize: 13,
-    color: colors.manatee.color,
-    lineHeight: 18,
-  },
-  container: {
-    height: '78%',
-    width: '100%',
-  },
-  drawer: {
-    width: '35%',
-    zIndex: 999999,
-    paddingHorizontal: '3%',
-  },
-  productName: {
-    marginLeft: '6.5%',
-    marginRight: '5%',
-    marginBottom: '3%',
-    marginTop: '1.5%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  regular: {
-    fontSize: 20,
-  },
-  divider: {
-    height: 2,
-    backgroundColor: colors.manatee.opacity20,
-    marginHorizontal: '3.5%',
-  },
-  rowStyle: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    width: '31vw',
-  },
-  flex: { flex: 2 },
-  span2: {
-    borderLeftWidth: 1,
-    borderColor: colors.white.color,
-    color: colors.white.color,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 24,
-  },
-  toggleStyle: {
-    borderRadius: 3,
-    backgroundColor: '#2D2F39',
-    height: 19,
-    width: 24,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  rowStyle2: {
-    display: 'flex',
-    flexDirection: 'row',
-    marginBottom: 20,
-  },
-  borderStyle: {
-    borderRadius: 8,
-    width: '15vw',
-    height: 'auto',
-    minHeight: 50,
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    padding: 6,
-    marginRight: 12,
-    borderWidth: 1,
-    borderColor: '#34353E',
-    paddingLeft: '3%',
-  },
-  borderStyle2: {
-    borderRadius: 8,
-    minWidth: '15vw',
-    minHeight: 50,
-    height: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    padding: 6,
-    flexWrap: 'wrap',
-    borderWidth: 1,
-    borderColor: '#34353E',
-    paddingLeft: '3%',
-  },
-  text2: {
-    color: colors.white.color,
-    fontSize: 18,
-  },
-  facetValue: {
-    width: 'auto',
-    maxWidth: '100%',
-    height: 19,
-    borderRadius: 3,
-    backgroundColor: colors.tealBlue.color,
-    marginRight: 8,
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  span1: {
-    color: colors.white.color,
-    fontSize: 13,
-  },
-  white: { color: colors.white.color },
-  margin: { marginTop: '3%', marginLeft: '1%' },
-  dropDown: { marginTop: '1%', width: '15vw' },
-  icon: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
-    backgroundColor: '#9295A51A',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-  },
-  subContainer: { justifyContent: 'space-between', marginLeft: 10 },
-});
 export default CustomerDetailsDrawer;

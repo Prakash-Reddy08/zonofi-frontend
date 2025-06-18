@@ -11,6 +11,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   DrillDownText,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   ColumnConfig,
@@ -21,10 +22,16 @@ import {
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { isNaN } from 'lodash';
-import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
+import {
+  InvoiceStatusTags,
+  OrderStatusTags,
+  PaymentStatusTags,
+} from '@zonofi/commerce-common';
 import _ from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { ReportType } from '../../model';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import './styles.scss';
 
 interface ReportListProps {
   reportsData: any[];
@@ -37,6 +44,12 @@ interface ReportListProps {
   startRecord: number;
   reportType?: ReportType;
   setSelectedId?: React.Dispatch<React.SetStateAction<string>>;
+  handleNavigate?: (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => void;
+  isLastColumnFixed?: boolean;
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
@@ -83,6 +96,8 @@ export const ReportList: React.FC<ReportListProps> = ({
   startRecord,
   reportType,
   setSelectedId,
+  handleNavigate,
+  isLastColumnFixed = true,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -103,6 +118,19 @@ export const ReportList: React.FC<ReportListProps> = ({
     unavailable: { text: 'New Location', color: '#8C3CFF' },
   };
 
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status;
+    }
+  };
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
@@ -114,50 +142,85 @@ export const ReportList: React.FC<ReportListProps> = ({
           truncateValue={25}
         />
       ),
-      checkInStatus:
-        (
-          <span
-            style={{
-              color: checkInStatusMap[item?.checkinStatus]?.color,
-            }}
-          >
-            {checkInStatusMap[item?.checkinStatus]?.text}
-          </span>
-        ) ?? '-',
+      checkInStatus: (
+        <span>{checkInStatusMap[item?.checkinStatus]?.text ?? '-'}</span>
+      ),
       checkInTime: item?.isFooter
         ? ''
         : moment(item?.checkInDate).format('hh:mm A') ?? '-',
-      customerName:
-        typeof item?.customerfirmname === 'string' ||
-        typeof item?.companyName === 'string' ||
-        typeof item?.customername === 'string' ||
-        typeof item?.customerName === 'string' ? (
-          <div>
-            <TexWithTruncate
-              title={
-                item?.customerfirmname ||
-                item?.companyName ||
-                item?.customername ||
-                item?.customerName
-              }
-              color={colors.vividSkyBlue.color}
-              textWithHyperLink={!item?.isFooter && true}
-              onClickAction={() => {
-                setSelectedId &&
-                  setSelectedId(item?.customerId || item?.inviteid);
-              }}
-              truncateValue={20}
-            />
-            <p style={{ margin: 0, fontFamily: 'Segoe-UI' }}>
-              {item?.customerName || item?.customername}
-            </p>
+      orderStatus: item?.isFooter ? null : (
+        <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+      ),
+      customerName: item?.isFooter ? (
+        item?.customerName
+      ) : (
+        <div
+          className="customer-cell"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+          }}
+        >
+          <span
+            className="customer-cell-firm-name primary-font-regular"
+            style={{
+              ...(!item?.isFooter
+                ? {
+                    color: '#32A7E8',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }
+                : {}),
+            }}
+            onClick={() => {
+              setSelectedId &&
+                setSelectedId(item?.customerId || item?.inviteid);
+            }}
+          >
+            {item?.customerfirmname ??
+              item?.customerFirmName ??
+              item?.companyName ??
+              '-'}
+          </span>
+          <span
+            className="customer-cell-name primary-font-regular"
+            style={{
+              fontSize: '12px',
+              color: '#8c8c8c',
+            }}
+          >
+            {item?.customername ?? item?.customerName ?? '-'}
+          </span>
+        </div>
+      ),
+      customerNameWithAvatar: (
+        <div className="customer-details-cell">
+          <ZoAvatar
+            title={
+              typeof item?.customerFirmName === 'string'
+                ? item?.customerFirmName
+                : 'Default Title'
+            }
+            shape="round"
+            variant={AvatarSizeVariants.LARGE}
+          />
+          <div className="customer-details-cell-data">
+            <span className="primary-font-regular customer-details-cell-data-heading">
+              {item?.customerFirmName ?? '-'}
+            </span>
+            <div className="customer-details-cell-data-subheading">
+              <span className="primary-font-regular">
+                {item?.customerName ?? '-'}
+              </span>
+              <span className="pointer">•</span>
+              <span className="primary-font-regular">
+                {item?.mobileNumber || '+91 XXXXX XXXXX'}
+              </span>
+            </div>
           </div>
-        ) : (
-          item?.customerfirmname ||
-          item?.companyName ||
-          item?.customername ||
-          item?.customerName
-        ),
+        </div>
+      ),
       cfa: <TexWithTruncate title={item?.cfaname} truncateValue={20} />,
       tags: getReportTag(item?.slot, theme),
       skuCode: (
@@ -172,11 +235,11 @@ export const ReportList: React.FC<ReportListProps> = ({
             setSelectedId && setSelectedId(item?.productvariantid);
           }}
         >
-          {item?.sku}
+          <Tooltip title={item?.sku}>{item?.sku?.toString()}</Tooltip>
         </div>
       ),
       productTitle: (
-        <TexWithTruncate title={item?.productname} truncateValue={20} />
+        <span className="primary-font-regular">{item?.productname}</span>
       ),
       orderDate:
         item?.orderdate && !_.isEmpty(item?.orderdate)
@@ -224,10 +287,13 @@ export const ReportList: React.FC<ReportListProps> = ({
         : item?.skucount
         ? Math.trunc(item?.skucount)
         : '-',
-      totalOrderValue:
-        typeof item?.netordervalue === 'string'
+      totalOrderValue: item?.netordervalue
+        ? typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
-          : item?.netordervalue ?? '-',
+          : item?.netordervalue ?? '-'
+        : typeof item?.totalOrderValue === 'string'
+        ? getFormattedAmount(Number(item?.totalOrderValue))
+        : item?.totalOrderValue ?? '-',
       salespersonName:
         typeof item?.name === 'string' ? (
           <TexWithTruncate
@@ -246,7 +312,21 @@ export const ReportList: React.FC<ReportListProps> = ({
             }}
           />
         ) : (
-          item?.salesPersonsName ?? '-'
+          <TexWithTruncate
+            title={item?.salesPersonsName?.toString()}
+            truncateValue={20}
+            textWithHyperLink={!item?.isFooter && true}
+            color={colors.vividSkyBlue.color}
+            onClickAction={() => {
+              index - 1 !== reportsData.length &&
+                navigate(
+                  `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+                );
+
+              // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+              // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+            }}
+          />
         ),
       customers:
         reportType === ReportType.SALES_LEADERBOARD_REPORT && false ? (
@@ -277,12 +357,12 @@ export const ReportList: React.FC<ReportListProps> = ({
             onClickAction={() => {
               index - 1 !== reportsData.length &&
                 navigate(
-                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?teamMemberIds=${item?.salesTeamMemberId}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.SALES_TEAM_CHECKIN_REPORTS}?salesTeamMembers=${item?.salesTeamMemberId}`
                 );
               dispatch(
                 updateAppliedFiltersByScreenAndValue({
                   screen: SiftScreenEnum?.SALES_TEAM_CHECKINS_REPORT,
-                  value: { teamMemberIds: [item?.salesTeamMemberId] },
+                  value: { salesTeamMembers: [item?.salesTeamMemberId] },
                 })
               );
             }}
@@ -409,15 +489,15 @@ export const ReportList: React.FC<ReportListProps> = ({
                 (item?.salesTeamMemberId || item?.id)
               ) {
                 navigate(
-                  `${
-                    PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS
-                  }?salesmenIds=${item?.salesTeamMemberId || item?.id}`
+                  `${PRINCIPAL_COMMERCE_APP_ROUTES?.ORDER_REPORTS}?salesmen=${
+                    item?.salesTeamMemberId || item?.id
+                  }`
                 );
                 dispatch(
                   updateAppliedFiltersByScreenAndValue({
                     screen: SiftScreenEnum?.ORDER_DETAILS_REPORT,
                     value: {
-                      salesmenIds: [item?.salesTeamMemberId || item?.id],
+                      salesmen: [item?.salesTeamMemberId || item?.id],
                     },
                   })
                 );
@@ -439,7 +519,7 @@ export const ReportList: React.FC<ReportListProps> = ({
             truncateValue={20}
           />
         ) : (
-          item?.totalOrders ?? item?.noOfOrders ?? '-'
+          item?.totalOrders ?? item?.noOfOrders ?? item?.totalorders ?? '-'
         ),
       noOfInvoices:
         reportType === ReportType.CUSTOMER_PERFORMANCE_REPORT ? (
@@ -510,24 +590,31 @@ export const ReportList: React.FC<ReportListProps> = ({
           ? getFormattedAmount(Number(item?.outstandingAmount ?? 0) / 100)
           : item?.outstandingAmount
         : '-',
+      outstandingAmount:
+        getFormattedAmount(Number(item?.outstandingAmount)) ?? '-',
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-      sku:
-        typeof item?.sku === 'string' ? (
-          <TexWithTruncate title={item?.sku} truncateValue={20} />
-        ) : (
-          item?.sku
-        ),
-      productName:
-        typeof item?.productname === 'string' ? (
-          <TexWithTruncate title={item?.productname} truncateValue={20} />
-        ) : (
-          item?.productname
-        ),
+      sku: item?.sku,
+      productName: item?.productname,
       category: item?.Category,
       division: item?.Division ?? '-',
       totalQty: item?.quantity,
+      avgOrderValue:
+        typeof item?.averageOrderValue === 'string'
+          ? getFormattedAmount(Number(item?.averageOrderValue ?? 0))
+          : item?.averageOrderValue ?? '-',
+      avgItemsPerOrder: item?.averageItemsPerOrder ?? '-',
+      totalInvoiceValue:
+        typeof item?.totalInvoiceValue === 'string'
+          ? getFormattedAmount(Number(item?.totalInvoiceValue ?? 0))
+          : item?.totalInvoiceValue ?? 0,
+      avgInvoiceValue:
+        typeof item?.averageInvoiceValue === 'string'
+          ? getFormattedAmount(Number(item?.averageInvoiceValue ?? 0))
+          : item?.averageInvoiceValue ?? 0,
+      noOfSkus: item?.noOfSkus ?? '-',
+      dispatchDate: item?.dispatchDate ?? '-',
       avgSellingPrice: item?.asp
         ? typeof item?.asp === 'string'
           ? getFormattedAmount(
@@ -536,6 +623,13 @@ export const ReportList: React.FC<ReportListProps> = ({
           : item?.asp
         : '-',
       totalOrders: item?.totalOrders,
+      totalPayments: item?.totalPayments ?? '-',
+      totalPaymentsValue: item?.totalPaymentValue
+        ? getFormattedAmount(Number(item?.totalPaymentValue ?? ''))
+        : '-',
+      noOrdersSince: item?.daysSinceLastOrder
+        ? `${item?.daysSinceLastOrder} days`
+        : '-',
       totalValue: item?.totalValue
         ? typeof item?.totalValue === 'string'
           ? getFormattedAmount(
@@ -616,7 +710,23 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       collectedBy: item?.collectedBy ?? '-',
       noOfCheckins: item?.checkins ?? '-',
-      salesPersonName: item?.salesPersonsName ?? '-',
+      salesPersonName: (
+        <TexWithTruncate
+          title={item?.salesPersonsName?.toString()}
+          truncateValue={20}
+          textWithHyperLink={!item?.isFooter && true}
+          color={colors.vividSkyBlue.color}
+          onClickAction={() => {
+            index - 1 !== reportsData.length &&
+              navigate(
+                `${ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}?id=${item.salesTeamMemberId}&name=${item.salesPersonsName}`
+              );
+
+            // fetchTeamMember && fetchTeamMember(item?.salesTeamMemberId ?? '');
+            // setOpenTeamDetailsDrawer && setOpenTeamDetailsDrawer(true);
+          }}
+        />
+      ),
       style: {
         ...(item?.isFooter
           ? {
@@ -627,12 +737,11 @@ export const ReportList: React.FC<ReportListProps> = ({
       },
     }));
   };
-
   return (
     <AllInclusiveTable
       columns={columns}
       data={getTableData(reportsData ?? [])}
-      isLastColumnFixed={true}
+      isLastColumnFixed={isLastColumnFixed}
       wrapperClassName={'fixLastRow'}
     />
   );

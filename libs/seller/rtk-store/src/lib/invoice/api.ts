@@ -22,7 +22,6 @@ import {
   GraphDataRequest,
   InvoiceReportsGraphDataResponse,
   InvoiceDetailsRequest,
-  CreateInvoiceRequest,
   InvoiceParsedDataRequest,
   InvoiceParsedDataResponse,
   createDispatchNoteReq,
@@ -32,6 +31,13 @@ import {
   DispatchListDetailsRes,
   DispatchNoteParsedDataRequest,
   DispatchNoteParsedDataResponse,
+  ScheduleInvoiceReminderReq,
+  ScheduleInvoiceReminderRes,
+  DeleteInvoiceReminderReq,
+  GetInvoiceRemindersReq,
+  DeleteInvoiceReminderRes,
+  SendInvoiceRequest,
+  SendInvoiceResponse,
 } from './model';
 import {
   addAccountDetails,
@@ -171,12 +177,19 @@ export const invoiceApi = Api.injectEndpoints({
                   },
                 ];
                 const listFilter = createListFiltersData(data, mapping) || {};
-                const invoiceStatues = data.summary.invoiceStatus;
+                let invoiceStatues = data.summary.invoiceStatus;
+                if (request.filterPending) {
+                  invoiceStatues = invoiceStatues?.filter(
+                    (status) => status !== 'PD'
+                  );
+                }
+
                 const invoiceStatus = getStatusFilters(invoiceStatues);
                 listFilter[ListFilterKeys.InvoiceStatus] = {
                   multiSelect: false,
                   value: invoiceStatus,
                 };
+
                 dispatch(
                   updateMobileFiltersByScreen({
                     screen: MobileSiftScreen.INVOICES,
@@ -338,7 +351,7 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/dispatch-parser`,
           method: 'POST',
-          params: {workspaceId: params.workspaceId},
+          params: { workspaceId: params.workspaceId },
           body: params.body,
         };
       },
@@ -368,19 +381,62 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          const customerList = mapDataToInputItems(
-            response.data.customers,
-            'customerId',
-            'name'
-          )?.filter((x: any) => x.value);
+        if (request.dispatchFilter)
           dispatch(
-            addListInputItems({
-              inputItems: customerList,
-              key: ListInputItemOptions.customers,
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.DISPATCH,
+              filter: {},
+              loading: true,
             })
           );
-        });
+        queryFulfilled
+          .then((response) => {
+            if (isWeb()) {
+              const customerList = mapDataToInputItems(
+                response.data.customers,
+                'customerId',
+                'name'
+              )?.filter((x: any) => x.value);
+              dispatch(
+                addListInputItems({
+                  inputItems: customerList,
+                  key: ListInputItemOptions.customers,
+                })
+              );
+            } else {
+              if (request.dispatchFilter) {
+                const mapping: Mappings<DispatchListResponse>[] = [
+                  {
+                    dataKey: 'customers',
+                    idKey: 'customerId',
+                    valueKey: 'name',
+                    filterKey: ListFilterKeys.Customers,
+                    multiSelect: false,
+                  },
+                ];
+                const listFilter =
+                  createListFiltersData(response.data, mapping) || {};
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    screen: MobileSiftScreen.DISPATCH,
+                    loading: false,
+                    filter: { listFilter },
+                  })
+                );
+              }
+            }
+          })
+          .finally(() => {
+            if (request.dispatchFilter)
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.DISPATCH,
+                  filter: {},
+                  loading: false,
+                })
+              );
+          });
+
         const statsArray = [
           { id: '0', name: 'Delivered' },
           { id: '1', name: 'Dispatched' },
@@ -405,6 +461,53 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `/invoiceservice/dispatch/details/${args.dispatchId}/${args.workspaceId}`,
           method: 'get',
+        };
+      },
+    }),
+    scheduleInvoceReminder: builder.mutation<
+      ScheduleInvoiceReminderRes,
+      ScheduleInvoiceReminderReq
+    >({
+      query(args) {
+        const { sellerWorkspaceId } = args?.params;
+        return {
+          url: `hub/reports/api/v2/invoice-reminder/scheduler/create/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: args?.body,
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+    deleteInvoiceReminder: builder.query<
+      DeleteInvoiceReminderRes,
+      DeleteInvoiceReminderReq
+    >({
+      query(args) {
+        const { sellerWorkspaceId } = args.params;
+        return {
+          url: `hub/reports/api/v2/invoice-reminder/scheduler/delete/${sellerWorkspaceId}/${args.body.paymentReminderId}`,
+          method: 'DELETE',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+    getInvoiceReminders: builder.query<any, GetInvoiceRemindersReq>({
+      query(args) {
+        const { sellerWorkspaceId } = args.params;
+        return {
+          url: `hub/reports/api/v2/invoice-reminder/scheduler/getAll/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+    sendInvoice: builder.mutation<SendInvoiceResponse, SendInvoiceRequest>({
+      query(args) {
+        return {
+          url: '/hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: args.body,
+          params: args.params,
         };
       },
     }),
@@ -434,5 +537,9 @@ export const {
   useCreateDispatchNoteMutation,
   useLazyGetDispatchNoteListQuery,
   useLazyGetDispatchNoteDetailsQuery,
-  useLazyGetDispatchNoteParsedDataQuery
+  useLazyGetDispatchNoteParsedDataQuery,
+  useScheduleInvoceReminderMutation,
+  useLazyGetInvoiceRemindersQuery,
+  useLazyDeleteInvoiceReminderQuery,
+  useSendInvoiceMutation,
 } = invoiceApi;

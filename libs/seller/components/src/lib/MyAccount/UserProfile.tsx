@@ -47,7 +47,6 @@ interface UserProfileProps {
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
   userDetails: UserDetails;
   setUserDetails: React.Dispatch<React.SetStateAction<UserDetails>>;
-  setModal: React.Dispatch<React.SetStateAction<boolean>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
   screenWidth: number;
@@ -57,7 +56,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   setIsSaveActive,
   userDetails,
   setUserDetails,
-  setModal,
   addressErrorMsg,
   setAddressErrorMsg,
   screenWidth,
@@ -118,7 +116,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           },
         ]}
       >
-        Personal Details
+        Contact Details
       </Text>
       <View style={styles.modalContent}>
         <Profile
@@ -126,7 +124,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           setDetails={setUserDetails}
           details={userDetails}
           setIsSaveActive={setIsSaveActive}
-          setModal={setModal}
         />
         <View
           style={{

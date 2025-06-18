@@ -23,7 +23,7 @@ export const CampaignLatestInfoToast: React.FC<
         fontStyle="semibold"
         fontSize="14px"
         fontColor="#fff"
-        style={{marginRight: 4}}
+        style={{ marginRight: 4 }}
       />
       <DualButton
         primary={{
@@ -35,8 +35,8 @@ export const CampaignLatestInfoToast: React.FC<
           fontColor: '#1D1D22',
           height: '24px',
           styles: {
-            marginLeft: 8
-          }
+            marginLeft: 8,
+          },
         }}
       />
     </div>

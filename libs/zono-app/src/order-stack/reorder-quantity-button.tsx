@@ -6,7 +6,8 @@ import {
   ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
@@ -112,7 +113,7 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
             borderWidth: 1.5,
             borderBottomWidth: 3,
             borderRadius: 50,
-            borderColor: 'black',
+            borderColor: colors['lightTheme'].black,
           },
         ]}
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}

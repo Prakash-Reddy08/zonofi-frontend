@@ -212,10 +212,10 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             }
             return i;
           })
-          .map((val) => {
+          .map((val, index) => {
             const SVG = SVGS[val?.iconName];
             return (
-              <View>
+              <View key={index}>
                 <IconTextBox
                   Icon={<SVG width={68} height={64} />}
                   text={val.name}

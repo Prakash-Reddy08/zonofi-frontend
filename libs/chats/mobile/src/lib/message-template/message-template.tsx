@@ -66,6 +66,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     tagValue,
     subTagValue,
     channelId,
+    generateFileUrlPayload,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -84,7 +85,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   const renderedComponents = useRenderComponent(
     template,
     bannerData,
-    TemplateComponents(variant, onLongPress)
+    TemplateComponents(variant, onLongPress),
+    generateFileUrlPayload
   );
 
   return (
@@ -225,14 +227,13 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           </View>
         )}
         {buttons.map(
-          ({
-            text,
-            onPress,
-            color = theme.text.highlight,
-            disabled = false,
-          }) => {
+          (
+            { text, onPress, color = theme.text.highlight, disabled = false },
+            index
+          ) => {
             return (
               <TouchableEvent
+                key={index}
                 style={[
                   conversationStyles.flexRowAlCenterJcCenter,
                   styles.actionButton,
@@ -320,12 +321,13 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ link, filename, generateLinkParams }, index) => (
         <ImageView
           key={index}
           link={link}
           filename={filename}
           templateName={templateName}
+          generateLinkParams={generateLinkParams}
           onLongPress={onLongPress}
         />
       ))}
@@ -346,12 +348,12 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ filename, generateLinkParams }, index) => (
         <DocumentView
           key={index}
-          link={link}
           filename={filename || templateName}
           onLongPress={onLongPress}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </View>

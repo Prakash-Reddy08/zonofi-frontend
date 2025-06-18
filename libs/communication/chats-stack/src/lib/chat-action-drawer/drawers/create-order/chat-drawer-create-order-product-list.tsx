@@ -550,9 +550,10 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
                           : 'Discount'
                       }
                       text={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                        item?.name
+                        // item?.promotionType === SchemeTypes.BUYXGETY
+                        //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                        //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
                       }
                       promotionId={item?.id}
                     />

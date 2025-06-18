@@ -4,6 +4,7 @@ import {
   ScreenWrapper,
   Strings,
   Text,
+  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -49,12 +50,12 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
 }) => {
   const cardData = [
     {
-      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_PHONE_LINK),
+      onPress: () => Linking.openURL(Strings.SUPPORT_PHONE_LINK),
       Icon: <SVGS.CALL />,
       text: Strings.CALL_SUPPORT,
     },
     {
-      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_MAIL_LINK),
+      onPress: () => Linking.openURL(Strings.SUPPORT_MAIL_LINK),
       Icon: <SVGS.MAIL />,
       text: Strings.EMAIL_US,
     },
@@ -63,13 +64,19 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].tertiary }]}
     >
+      <TopHeader
+        headerText={Strings.HELP}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+      />
       <View
         style={[
           globalStyles.m16,
           globalStyles.p16,
           globalStyles.borderRd6,
           { backgroundColor: colors['lightTheme'].secondary },
-          globalStyles.shadowGrey90Effect,
+          globalStyles.shadowEffect,
         ]}
       >
         <Text

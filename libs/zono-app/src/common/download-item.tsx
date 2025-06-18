@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   Alert,
   PermissionsAndroid,
-  Platform,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -11,7 +10,7 @@ import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import _ from 'lodash';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isAndroid } from '@zonofi/common';
 import { getToken, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Text } from './text';
@@ -49,7 +48,7 @@ const reqNotificationObj = {
 const requestPermission = async () => {
   try {
     let granted;
-    if (Platform.OS === 'android') {
+    if (isAndroid()) {
       granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
         reqNotificationObj
@@ -99,7 +98,14 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
 
   const onPressViewDocument = async () => {
     if (isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeMap[format]);
+      if (isAndroid()) {
+        await ReactNativeBlobUtil.android.actionViewIntent(
+          filePath,
+          mimeMap[format]
+        );
+      } else {
+        await ReactNativeBlobUtil.ios.openDocument(filePath);
+      }
     } else {
       await shareFile(
         isUrl ? apiEndPoint : `${getConfigValue('API_ENDPOINT')}${apiEndPoint}`,

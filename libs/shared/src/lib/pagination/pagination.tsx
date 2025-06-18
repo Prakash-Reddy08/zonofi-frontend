@@ -1,11 +1,11 @@
 import React, { useContext, useState, useMemo, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import PaginationDropDown from '../pagination-drop-down/pagination-drop-down';
+import { Tooltip } from '../tool-tip/tool-tip';
+import ArrowForwardIos from '@mui/icons-material/ArrowForwardIos';
+import ArrowBackIos from '@mui/icons-material/ArrowBackIos';
 
-/* eslint-disable-next-line */
 export interface PaginationProps {
   startRecord: number;
   endRecord: number;
@@ -19,34 +19,13 @@ export interface PaginationProps {
 }
 
 const perPage = [
-  {
-    id: '10',
-    mainText: '10 / page',
-  },
-  {
-    id: '15',
-    mainText: '15 / page',
-  },
-  {
-    id: '20',
-    mainText: '20 / page',
-  },
-  {
-    id: '25',
-    mainText: '25 / page',
-  },
-  {
-    id: '30',
-    mainText: '30 / page',
-  },
-  {
-    id: '35',
-    mainText: '35 / page',
-  },
-  {
-    id: '40',
-    mainText: '40 / page',
-  },
+  { id: '10', mainText: '10 / page' },
+  { id: '15', mainText: '15 / page' },
+  { id: '20', mainText: '20 / page' },
+  { id: '25', mainText: '25 / page' },
+  { id: '30', mainText: '30 / page' },
+  { id: '35', mainText: '35 / page' },
+  { id: '40', mainText: '40 / page' },
 ];
 
 export const Pagination: React.FC<PaginationProps> = ({
@@ -78,106 +57,130 @@ export const Pagination: React.FC<PaginationProps> = ({
   }, [currentPerPage]);
 
   return (
-    <View
-      style={enable ? [styles.container, styles.enable] : [styles.container]}
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        minWidth: 250,
+        justifyContent: enable ? 'space-around' : undefined,
+        borderRadius: enable ? 6 : undefined,
+      }}
     >
-      <View
+      <div
         style={{
+          display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
+          gap: 8,
         }}
       >
-        <TouchableOpacity
-          onPress={() => setPageNo && setPageNo(pageNo - 1)}
-          disabled={pageNo === 1}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}
         >
-          <Icon
-            type="entypo"
-            name="chevron-thin-left"
-            color={
-              pageNo === 1
-                ? theme.enableEdit
-                  ? theme.input.placeHolder
-                  : colors.gray.primary
-                : theme.enableEdit
-                ? colors.white.color
-                : colors.eerieBlack.teritiary
-            }
-            size={16}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => setPageNo && setPageNo(pageNo + 1)}
-          disabled={pageNo === lastPage}
+          <Tooltip title="Previous Page">
+            <button
+              onClick={() => setPageNo && setPageNo(pageNo - 1)}
+              disabled={pageNo === 1}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: pageNo === 1 ? 'not-allowed' : 'pointer',
+                padding: 0,
+                outline: 'none',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+              aria-label="Previous Page"
+            >
+              <span
+                style={{
+                  color:
+                    pageNo === 1
+                      ? colors.gray.primary
+                      : colors.eerieBlack.teritiary,
+                  fontSize: 18,
+                  userSelect: 'none',
+                }}
+              >
+                <ArrowBackIos fontSize="small" />
+              </span>
+            </button>
+          </Tooltip>
+          <Tooltip title="Next Page">
+            <button
+              onClick={() => setPageNo && setPageNo(pageNo + 1)}
+              disabled={pageNo === lastPage}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: pageNo === lastPage ? 'not-allowed' : 'pointer',
+                padding: 0,
+                outline: 'none',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+              aria-label="Next Page"
+            >
+              <span
+                style={{
+                  color:
+                    pageNo === lastPage
+                      ? colors.gray.primary
+                      : colors.eerieBlack.teritiary,
+                  fontSize: 18,
+                  userSelect: 'none',
+                }}
+              >
+                <ArrowForwardIos fontSize="small" />
+              </span>
+            </button>
+          </Tooltip>
+        </div>
+        <div
+          style={{
+            justifyContent: 'center',
+            textAlign: 'center',
+            display: 'flex',
+            alignItems: 'center',
+          }}
         >
-          <Icon
-            type="entypo"
-            name="chevron-thin-right"
-            color={
-              pageNo === lastPage
-                ? theme.enableEdit
-                  ? theme.input.placeHolder
-                  : colors.gray.primary
-                : theme.enableEdit
-                ? colors.white.color
-                : colors.eerieBlack.teritiary
-            }
-            size={16}
-          />
-        </TouchableOpacity>
-        <View style={styles.pageOfPages}>
-          <Text
-            style={[
-              {
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-            nativeID="custom-header-pagination"
+          <span
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 14,
+            }}
+            id="custom-header-pagination"
           >
             {totalRecords !== 0
               ? `${startRecord} - ${endRecord} of ${totalRecords}`
               : `0 - 0 of 0`}
-          </Text>
-        </View>
-      </View>
+          </span>
+        </div>
+      </div>
       {enable && (
-        <View
-          style={{
-            justifyContent: 'center',
-            marginLeft: 'auto',
-          }}
-        >
-          <PaginationDropDown
-            optionList={perPage}
-            onSelect={onSelectPage}
-            initialValue={[value]}
-            totalRecords={totalRecords}
-          />
-        </View>
+        <Tooltip title="Select Page Size">
+          <div
+            style={{
+              justifyContent: 'center',
+            }}
+          >
+            <PaginationDropDown
+              optionList={perPage}
+              onSelect={onSelectPage}
+              initialValue={[value]}
+              totalRecords={totalRecords}
+            />
+          </div>
+        </Tooltip>
       )}
-    </View>
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minWidth: 250,
-  },
-  enable: {
-    justifyContent: 'space-around',
-    borderRadius: 6,
-  },
-  text: {
-    fontSize: 14,
-  },
-  pageOfPages: {
-    minWidth: 125,
-    justifyContent: 'center',
-    textAlign: 'center',
-  },
-});
 
 export default Pagination;

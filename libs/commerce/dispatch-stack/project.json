@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/commerce-dispatch-stack",
+  "name": "commerce-dispatch-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/commerce/dispatch-stack/src",
   "projectType": "library",

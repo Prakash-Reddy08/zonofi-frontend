@@ -46,6 +46,7 @@ import {
   store,
   TreeInputItem,
   Folder,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
 import {
@@ -68,10 +69,11 @@ import { useDummySmartFilter } from './use-dummy-smart-filter';
 import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
-
+import { ListItemWithSearchFilter } from './list-item-with-search-filter';
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
+  listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
   stringInputItemOptions?: StringInputItemOptions[];
   treeInputItemOptions?: TreeInputItemOptions[];
   booleanInputItemOptions?: BooleanInputItemOptions[];
@@ -89,6 +91,7 @@ interface SmartFilterProps {
 
 export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   listInputItemOptions,
+  listInputItemOptionsWithSearch,
   booleanInputItemOptions,
   stringInputItemOptions,
   treeInputItemOptions,
@@ -100,7 +103,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
-  iconSize = 30,
+  iconSize = 24,
   SiftScreenType,
 }) => {
   const navigate = useNavigate();
@@ -129,6 +132,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     arithmeticInputItemOptions,
     listInputItemOptions,
     treeInputItemOptions,
+    listInputItemOptionsWithSearch,
   });
   console.log(selectedFilterTab, 'selectedFilterTab');
   const importSource = [
@@ -408,24 +412,24 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  {
-                    id: 'NotInvited',
-                    value: 'Not Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Invited',
-                    value: 'Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Accepted',
-                    value: 'Accepted',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  // {
+                  //   id: 'NotInvited',
+                  //   value: 'Not Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Invited',
+                  //   value: 'Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Accepted',
+                  //   value: 'Accepted',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
                   {
                     id: 'New Entry',
                     value: 'New Entry',
@@ -816,7 +820,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           type: 'listinput',
           contents: !isEmpty(filterArr) ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {filterArr.map((item) => {
+              {filterArr.map((item, i) => {
+                console.log(item, i, 'return the item');
                 return (
                   <div>
                     <DummySmartFilterCheckListItem
@@ -1016,6 +1021,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     );
                   }
                 }}
+                placeholder={`Enter ${key}`}
                 style={[
                   styles.lightText,
                   {
@@ -1124,14 +1130,31 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   onChange={(e) => {
                     setLocalSearchkey(e.target.value);
                   }}
+                  placeholder={`Search ${key}`}
                   style={{
                     display: 'flex',
                     justifyContent: 'center',
                     flex: 1,
-                    margin: '10px 12px 10px 4px',
+                    margin: '4px 12px 0px 4px',
                     width: '230px',
                     border: '1px solid #D9D9D9',
                     borderRadius: 6,
+                  }}
+                  inputProps={{
+                    style: {
+                      fontSize: '14px',
+                      color: '#000', // Actual input text color
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
+                  }}
+                  sx={{
+                    '& input::placeholder': {
+                      color: '#595959',
+                      fontSize: '14px',
+                      height: '24px',
+                      fontFamily: 'Segoe-UI-VF',
+                    },
                   }}
                   disableUnderline={true}
                   startAdornment={
@@ -1144,7 +1167,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       }}
                     >
                       <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
-                      
                     </InputAdornment>
                   }
                   endAdornment={
@@ -1161,13 +1183,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     >
                       {localSearchKey?.length !== 0 ? (
                         <CustomSvg
-                        svg={SHARED_SVGS?.CloseCross}
-                        height={13}
-                        width={13}
-                        colors={{
-                          fill: '#808285',
-                        }}
-                      />
+                          svg={SHARED_SVGS?.CloseCross}
+                          height={13}
+                          width={13}
+                          colors={{
+                            fill: '#808285',
+                          }}
+                        />
                       ) : null}
                     </InputAdornment>
                   }
@@ -1192,20 +1214,75 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     );
   };
 
+  const getListInputItemWithSearch = () => {
+    return (
+      listInputItemOptionsWithSearch
+        ?.filter((key) => key === selectedFilterTab)
+        .map((key) => {
+          return {
+            title: key,
+            type: 'listInputWithSearch',
+            contents: (
+              <ListItemWithSearchFilter
+                type={key}
+                siftScreenType={SiftScreenType}
+              />
+            ),
+          };
+        }) || []
+    );
+  };
+
   const accordionList = () => {
     const stringArray = getStringInputItem();
 
     const operationArray = getArithmaticInputItem();
     const treeArray = getTreeInputItem();
-
+    const listInputItemWithSearch = getListInputItemWithSearch();
     if (selectedFilterTab === 'Others') {
       return [...stringArray].length > 0 ? [...stringArray] : [];
     } else if (
       listInputItemOptions?.includes(selectedFilterTab as ListInputItemOptions)
     ) {
-      const listArray = getListInputItem()?.filter(
-        (item) => !_.isNull(item?.contents)
-      );
+      let listArray = [];
+      if (
+        SiftScreenType &&
+        [
+          SiftScreenEnum.INVOICE_REPORTS,
+          SiftScreenEnum.PAYMENTS_REPORT,
+          SiftScreenEnum.ORDER_DETAILS_REPORT,
+          SiftScreenEnum.CAMPAIGN_CUSTOMER_REPORTS,
+          SiftScreenEnum.SALES_LEADERBOARD_REPORT,
+          SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+          SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+          SiftScreenEnum.SUPPLY_TRACKER,
+        ].includes(SiftScreenType)
+      ) {
+        listArray = getListInputItem()?.filter((item) => {
+          console.log(
+            ListInputItemOptions[
+              item?.title as keyof typeof ListInputItemOptions
+            ] === selectedFilterTab,
+            selectedFilterTab,
+            ListInputItemOptions[
+              item?.title as keyof typeof ListInputItemOptions
+            ],
+            item,
+            'item?.title === selectedFilterTab'
+          );
+          return (
+            !_.isNull(item?.contents) &&
+            selectedFilterTab ===
+              ListInputItemOptions[
+                item?.title as keyof typeof ListInputItemOptions
+              ]
+          );
+        });
+      } else {
+        listArray = getListInputItem()?.filter(
+          (item) => !_.isNull(item?.contents)
+        );
+      }
       return [...listArray].length > 0 ? [...listArray] : [];
     } else if (
       arithmeticInputItemOptions?.includes(
@@ -1217,6 +1294,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
       treeInputItemOptions?.includes(selectedFilterTab as TreeInputItemOptions)
     ) {
       return [...treeArray].length > 0 ? [...treeArray] : [];
+    } else if (
+      listInputItemOptionsWithSearch?.includes(
+        selectedFilterTab as ListInputItemOptionsWithSearch
+      )
+    ) {
+      return listInputItemWithSearch.length > 0
+        ? [...listInputItemWithSearch]
+        : [];
     }
     return [...operationArray].length > 0 ? [...operationArray] : [];
   };
@@ -1242,15 +1327,19 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 : baseColor
                 ? { backgroundColor: baseColor, borderColor: baseColor }
                 : theme.filterButton.unselected),
+              paddingLeft: '5px',
+              paddingRight: '5px',
+              paddingTop: '5px',
+              paddingBottom: '0px',
             }}
           >
             {icon || (
               <CustomSvg
-                svg={Z_SVGS.FilterNew} // Replace this with your SVG name
-                height={iconSize}
-                width={iconSize}
+                svg={Z_SVGS.FilterNewIcon} // Replace this with your SVG name
+                height={24}
+                width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}
@@ -1282,12 +1371,22 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
           >
             <span className="filter-header-name">Filters</span>
             <span className="filter-clear">
-              <img
-                src={SHARED_SVGS?.CrossIcon}
-                alt="close Icon"
-                width={16}
-                height={16}
-              />
+              <span
+                className="closeFilter"
+                onClick={() => {
+                  ref?.current?.close();
+                  setOpen && setOpen(false);
+                  setHighlight && setHighlight(false);
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <img
+                  src={SHARED_SVGS?.CrossIcon}
+                  alt="close Icon"
+                  width={16}
+                  height={16}
+                />
+              </span>
             </span>
           </div>
           <div className="tabs-and-filters">
@@ -1392,16 +1491,17 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    borderRadius: 6,
+    borderRadius: 4,
     borderWidth: 1,
+    padding: 2,
   },
   lightText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   lightTextGrey: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
   },
   container: {
@@ -1422,7 +1522,7 @@ const styles = StyleSheet.create({
   },
   paymentIncludeText: {
     fontSize: 12,
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
     color: colors.manatee.color,
     fontWeight: '300',
     paddingTop: 10,

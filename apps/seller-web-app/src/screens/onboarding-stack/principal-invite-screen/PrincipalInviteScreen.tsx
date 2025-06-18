@@ -37,8 +37,8 @@ export const PrincipalInviteScreen: React.FC = () => {
 
   const onConnectNow = () => {
     const address = [
-      customerDetails?.customerDetails?.physicalAddress.address1,
-      customerDetails?.customerDetails?.physicalAddress.address2,
+      customerDetails?.customerDetails?.physicalAddress?.address1,
+      customerDetails?.customerDetails?.physicalAddress?.address2,
     ]
       .filter(Boolean)
       .join(', ');

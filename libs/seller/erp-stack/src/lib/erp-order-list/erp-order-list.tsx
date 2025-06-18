@@ -1,7 +1,8 @@
-import { AllInclusiveTable, CustomHeader, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import './erp-order-list.scss';
+import { ErpCustomHeader } from '@zonofi/seller-design-system';
 interface ErpOrderCustomersListProps {
   columns: any;
   fetchRecordsAPIResponse: any;
@@ -27,7 +28,7 @@ export const ErpOrderCustomersList: React.FC<ErpOrderCustomersListProps> = ({
   const { theme } = useContext(ThemeContext);
   return (
     <div className="erp-order-list-container">
-      <CustomHeader
+      <ErpCustomHeader
         left={['heading']}
         right={['filter', 'break', 'pagination']}
         headingStyle={{

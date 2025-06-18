@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
 import { useContext } from 'react';
 import { Image, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';

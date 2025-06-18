@@ -16,6 +16,7 @@ import {
   DaybookModalGroup,
   DaybookRoutes,
   DaybookScreenModalRef,
+  DispatchView,
   FilterSelectionItemOptions,
   InviteUserType,
   InvoiceView,
@@ -44,6 +45,7 @@ const NON_SALES_ROUTES: DaybookRoutes[] = [
   'invoices',
   'payments',
   'checkins',
+  'dispatch',
 ];
 
 const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
@@ -51,6 +53,7 @@ const FilterScreenMap: Record<DaybookRoutes, MobileSiftScreen | undefined> = {
   invoices: MobileSiftScreen.INVOICES,
   payments: MobileSiftScreen.PAYMENTS,
   checkins: undefined,
+  dispatch: MobileSiftScreen.DISPATCH,
 };
 
 const TabTitleMap: Record<
@@ -72,6 +75,10 @@ const TabTitleMap: Record<
   checkins: {
     title: Strings.CHECKINS,
     eventType: TrackEventType.CLICK_CHECKINS,
+  },
+  dispatch: {
+    title: Strings.DISPATCH_NOTE,
+    eventType: TrackEventType.CLICK_DISPATCH,
   },
 };
 
@@ -116,10 +123,11 @@ export const DayBookScreen: React.FC<
           <Icon
             type="feather"
             name={'download'}
-            size={20}
+            size={18}
             color={colors['lightTheme'].primaryTextBlack}
           />
         ),
+        viewStyle: { marginTop: 6, marginBottom: 4 },
       },
       ...(daybookRoute === 'orders'
         ? [
@@ -162,6 +170,7 @@ export const DayBookScreen: React.FC<
             customerName: '',
             id: '',
             workspaceId: '',
+            spaceName: '',
           })
         );
       };
@@ -198,7 +207,15 @@ export const DayBookScreen: React.FC<
     []
   );
 
-  const routeKeys = useMemo(() => ['first', 'second', 'third', 'fourth'], []);
+  const DispatchRoute = React.useCallback(
+    () => <DispatchView requiredSelection={false} />,
+    []
+  );
+
+  const routeKeys = useMemo(
+    () => ['first', 'second', 'third', 'fourth', 'fifth'],
+    []
+  );
   const RouteComponentMap: Record<
     DaybookRoutes,
     (props: { absoluteHeaderHeight: number }) => JSX.Element
@@ -208,9 +225,11 @@ export const DayBookScreen: React.FC<
       invoices: InvoicesRoute,
       payments: PaymentsRoute,
       checkins: CheckInsRoute,
+      dispatch: DispatchRoute,
     }),
-    [CheckInsRoute, InvoicesRoute, OrdersRoute, PaymentsRoute]
+    [CheckInsRoute, InvoicesRoute, OrdersRoute, PaymentsRoute, DispatchRoute]
   );
+
   const scenelist: Route[] = useMemo(() => {
     const routeList: Route[] = [];
     RoutesArray.forEach((value, index) => {
@@ -282,7 +301,6 @@ export const DayBookScreen: React.FC<
         filterScreen={currentFilterScreen}
       />
       <MoreOptionTootlip
-        top={50}
         showToolTip={moreOptionsOpen}
         onClose={() => {
           setMoreOptionsOpen(false);

@@ -67,6 +67,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
           <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
             {!!primaryBtn && (
               <TouchableOpacity
+                activeOpacity={0.7}
                 onPress={() => {
                   primaryBtn.onPress();
                   onClose();
@@ -95,6 +96,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
             )}
             {!!secondaryBtn && (
               <TouchableOpacity
+                activeOpacity={0.7}
                 onPress={() => {
                   secondaryBtn.onPress();
                   onClose();

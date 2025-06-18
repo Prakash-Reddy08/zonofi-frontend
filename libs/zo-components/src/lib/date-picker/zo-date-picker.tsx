@@ -1,8 +1,8 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+
 import dayjs from 'dayjs';
 import './zo-date-picker.scss';
 
@@ -63,6 +63,7 @@ interface DatePickerProps {
    * Additional HTML attributes to be spread onto the input element.
    */
   inputFieldProps?: React.CSSProperties;
+  height?: number;
 }
 
 export const ZoDatePicker = (props: DatePickerProps) => {
@@ -81,15 +82,12 @@ export const ZoDatePicker = (props: DatePickerProps) => {
     endAdornment,
     dateFeildStyleProps,
     inputFieldProps,
+    height = 42,
   } = props;
   const [open, setOpen] = useState(false);
-
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [isFocused, setIsFocused] = useState(false);
 
   const inputFeildStyleContainer = {
-    ...theme.fontConfig.regular,
     fontSize: '14px',
     color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
@@ -111,15 +109,15 @@ export const ZoDatePicker = (props: DatePickerProps) => {
       }}
     >
       <div
+        className="primary-font-semibold"
         onClick={handleClearDate}
         style={{
-          color: theme.secondary,
+          color: '#4481B4',
           fontSize: 14,
           textAlign: 'center',
           textDecorationLine: 'underline',
-          ...theme.fontConfig.semiBold,
           cursor: 'pointer',
-          lineHeight: '30px'
+          lineHeight: '30px',
         }}
       >
         Clear
@@ -128,6 +126,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
       <div>
         <button
           onClick={onCancel}
+          className="primary-font-semibold"
           style={{
             marginRight: 12,
             width: 62,
@@ -136,7 +135,6 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             fontSize: 14,
             background: 'none',
             border: 'none',
-            ...theme.fontConfig.semiBold,
             cursor: 'pointer',
             color: '#82807f',
           }}
@@ -144,6 +142,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           Cancel
         </button>
         <button
+          className="primary-font-semibold"
           onClick={onAccept}
           style={{
             background: '#32A7E8',
@@ -154,7 +153,6 @@ export const ZoDatePicker = (props: DatePickerProps) => {
             width: 62,
             height: 32,
             borderRadius: 3,
-            ...theme.fontConfig.semiBold,
           }}
         >
           Done
@@ -166,17 +164,17 @@ export const ZoDatePicker = (props: DatePickerProps) => {
   // Helper function to parse and validate date value
   const parseDate = (dateValue: string | dayjs.Dayjs | null) => {
     if (!dateValue) return null;
-    
+
     // If it's already a dayjs object, return it
     if (dayjs.isDayjs(dateValue)) return dateValue;
-    
+
     // Try parsing the string date in multiple formats
     const formats = ['DD/MM/YYYY', 'DD-MM-YYYY', 'YYYY-MM-DD'];
     for (const format of formats) {
       const parsed = dayjs(dateValue, format);
       if (parsed.isValid()) return parsed;
     }
-    
+
     // Fallback to regular parsing
     const parsed = dayjs(dateValue);
     return parsed.isValid() ? parsed : null;
@@ -201,20 +199,22 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           </span>
         )} */}
         {title && (
-  <span
-    className={`datepicker_title ${error
-      ? 'datepicker_title__error'
-      : open || value
-        ? 'datepicker_title__active'
-        : ''
-      }`}
-    style={{
-      color: open || value ? '#32a7e8' : '#000000', // Active/selected color: #32a7e8, default: black
-    }}
-  >
-    {title}
-  </span>
-)}
+          <span
+            className={`datepicker_title ${
+              error
+                ? 'datepicker_title__error'
+                : open
+                ? 'datepicker_title__active'
+                : ''
+            }`}
+            style={{
+              color: open ? '#32a7e8' : '#000000', // Active/selected color: #32a7e8, default: black
+            }}
+          >
+            {title}
+            {isRequired && <span className="input_text__asterisk">*</span>}
+          </span>
+        )}
 
         <DatePicker
           label={label}
@@ -226,8 +226,13 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           onClose={() => setOpen(false)}
           sx={{
             '& .MuiOutlinedInput-root': {
+              height: `${height}px`,
               '& fieldset': {
-                borderColor: isFocused ? '#32a7e8' : '#dcdcdc',
+                borderColor: isFocused
+                  ? '#32a7e8'
+                  : disabled
+                  ? '#f0f0f0'
+                  : '#dcdcdc',
                 borderWidth: '1px',
                 borderRadius: '6px',
               },
@@ -236,11 +241,13 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 borderWidth: '1px',
                 borderRadius: '6px',
               },
+              '&.Mui-disabled': {
+                ...(disabled ? { backgroundColor: '#f0f0f0f0' } : {}),
+              },
             },
           }}
           onChange={(value) => onChange(value)}
           value={parseDate(value)}
-
           slotProps={{
             textField: {
               onClick: () => {
@@ -250,19 +257,20 @@ export const ZoDatePicker = (props: DatePickerProps) => {
               disabled: disabled,
               required: isRequired,
               InputLabelProps: {
+                className: 'primary-font-regular',
                 style: {
-                  ...theme.fontConfig.regular,
                   color: `${value || open ? '#091E42' : '#BFC0C2'}`,
-                  ...(value || open ? {} : { marginTop: -10 })
+                  ...(value || open ? {} : { marginTop: -10 }),
                 },
               },
               inputProps: {
+                className: 'primary-font-regular',
                 sx: {
                   '&::placeholder': {
                     color: `${open ? '#091E42' : '#BFC0C2'}`,
                     opacity: 1,
                     fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     display: 'block !important',
                   },
                 },
@@ -274,7 +282,6 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 placeholder: placeholder,
                 error: error,
                 sx: {
-                  height: '38px',
                   ...dateFeildStyleProps,
                 },
               },

@@ -18,7 +18,7 @@ export const BodyPreview = ({
     <>
       <Typography
         fontSize={'14px'}
-        fontFamily={'Segoe UI'}
+        fontFamily={'Seogoe-UI-VF'}
         fontStyle={'normal'}
         fontWeight={'400'}
         style={titleStyle}

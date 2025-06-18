@@ -31,6 +31,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const searchKey = useAppSelector(getSearchKey);
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const columnConfig = UseTableConfigSelector('TeamInvites');
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
@@ -137,7 +138,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   );
 
   useEffect(() => {
-    if (searchKey !== '') {
+    if (searchKey !== '' && !openAddActionModal) {
       debounceSearch(searchKey);
     }
 
@@ -235,6 +236,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           fetchTeams={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}
+          openAddActionModal={openAddActionModal}
+          setOpenAddActionModal={setOpenAddActionModal}
         />
       )}
     </LinearGradientCard>

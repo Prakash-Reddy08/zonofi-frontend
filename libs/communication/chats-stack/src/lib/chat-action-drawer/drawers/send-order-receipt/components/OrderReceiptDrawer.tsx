@@ -180,7 +180,7 @@ export const OrderReceiptDrawer: React.FC<ChatDrawerForOrderReceiptProps> = ({
                 columnConfig={chatActionOrderConfig}
               />
             ) : (
-              <div style={{ fontFamily: 'Segoe-UI', textAlign: 'center' }}>
+              <div style={{ fontFamily: 'Segoe-UI-VF', textAlign: 'center' }}>
                 No Data Found{' '}
               </div>
             )}

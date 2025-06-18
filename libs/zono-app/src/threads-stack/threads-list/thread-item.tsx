@@ -1,6 +1,11 @@
 import React from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, updateLastVisitTimetoken } from '@zonofi/chats-common';
+import {
+  ChatSVGS,
+  useGetChannelDetails,
+  useUpdateLastVisitedTime,
+} from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -18,7 +23,6 @@ import {
   getFieldAutomationConfig,
   getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
-import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
@@ -44,6 +48,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
+  const { getChannelDetails } = useGetChannelDetails({});
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const {
     id: channelId,
@@ -63,7 +69,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
   const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
-  const channelTitle = channelName || description;
+  const channelTitle = channelName || description || channelId;
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
   const activeCheckinCustomer = useAppSelector(getActiveVisitCustomer);
@@ -87,6 +93,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const onPress = () => {
     // Update the current channel ID
+    getChannelDetails(channelId);
     dispatch(updateCurrentChannel(channelId));
 
     if (isCustomerThread) {
@@ -111,7 +118,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
     // Update unread count to 0 and navigate to conversation screen
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-    updateLastVisitTimetoken(pubnub, channelId);
+    updateLastVisit({ channelId, isCustomerThread });
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
       ZONOAPPROUTES.CONVERSATION_SCREEN
@@ -133,7 +140,8 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
           <IssueThreadAvatar type={transactionType} />
         ) : (
           <Avatar
-            title={channelTitle}
+            id={channelId}
+            title={channelTitle || '#'}
             profileUrl={profilePic}
             styles={[globalStyles.mL16, globalStyles.alignSelfCenter]}
           />
@@ -153,9 +161,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
                     { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
-                  {titleTruncate(channelTitle, 20)}
+                  {titleTruncate(channelTitle || '-', 20)}
                 </Text>
-                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+                {optedOut && (
+                  <ChatSVGS.Unsubscribe
+                    color={colors['lightTheme'].red70Opacity}
+                  />
+                )}
               </View>
               {isIssueThread && !!companyName && (
                 <Text
@@ -191,9 +203,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
               style={[
                 globalStyles.ttHovesRegular14,
                 globalStyles.lineHeight24,
+                globalStyles.overflowHidden,
                 {
                   color: colors['lightTheme'].darkGrey,
-                  overflow: 'hidden',
                   maxWidth: ACTUAL_WIDTH * 0.5,
                 },
               ]}

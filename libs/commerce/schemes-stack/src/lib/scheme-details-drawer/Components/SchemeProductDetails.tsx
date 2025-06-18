@@ -1,0 +1,84 @@
+import { GetScheme } from '@zonofi/seller-rtk-store';
+import { ProductImage, SHARED_SVGS } from '@zonofi/shared';
+import React from 'react';
+
+interface SchemeProductDetailsProps {
+  schemeDetails: GetScheme | undefined;
+}
+
+export const SchemeProductDetails: React.FC<SchemeProductDetailsProps> = ({
+  schemeDetails,
+}) => {
+  const schemeProductDetailsList: any[] = [
+    {
+      label: 'Price',
+      amount: schemeDetails?.ptr
+        ? `₹ ${(Number(schemeDetails?.ptr) / 100).toFixed(2)}`
+        : '-',
+    },
+    {
+      label: 'Price with Margin',
+      amount: schemeDetails?.pts
+        ? `₹ ${(
+            (Number(schemeDetails?.pts) - Number(schemeDetails?.ptr)) /
+            100
+          ).toFixed(2)}`
+        : '',
+    },
+    {
+      label: 'MRP',
+      amount: schemeDetails?.mrp
+        ? `₹ ${(Number(schemeDetails?.mrp) / 100).toFixed(2)}`
+        : '',
+    },
+  ];
+
+  return (
+    <div className="scheme-details-container">
+      <span className="scheme-details-container-title">Product Details</span>
+      <div className="scheme-product-details-container">
+        <ProductImage productImage={schemeDetails?.productImageLink ?? ''} />
+
+        <div className="scheme-product-details-container-desc">
+          <span className="scheme-product-details-container-desc-sku">
+            SKU:{schemeDetails?.sku}
+          </span>
+          <span className="scheme-product-details-container-desc-text">
+            {schemeDetails?.name}
+          </span>
+          {schemeDetails?.category && (
+            <span className="scheme-product-details-container-desc-tag">
+              {schemeDetails?.category}
+            </span>
+          )}
+        </div>
+      </div>
+      <div>
+        <div className="scheme-product-description">
+          {schemeProductDetailsList?.map((eachScheme) => {
+            return (
+              <div className="scheme-product-description-each">
+                <span className="scheme-product-description-each-label">
+                  {eachScheme?.label}
+                </span>
+                <span className="scheme-product-description-each-amount">
+                  {eachScheme?.amount}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ marginTop: 16 }}>
+          <div className="scheme-product-description">
+            <div className="scheme-product-description-each">
+              <span className="scheme-product-description-each-label">UPC</span>
+              <span className="scheme-product-description-each-amount">
+                {schemeDetails?.upc}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

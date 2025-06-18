@@ -1,5 +1,10 @@
 import { IssueTransactionType, IssueStatus } from '@zonofi/seller-rtk-store';
-import { OrderSubTag, PaymentSubTag, SupportSubTag } from './enum';
+import {
+  ChannelCustomType,
+  OrderSubTag,
+  PaymentSubTag,
+  SupportSubTag,
+} from './enum';
 
 export interface ChannelMetaData {
   id: string;
@@ -11,7 +16,7 @@ export interface ChannelMetaData {
   latestMessageTimeToken: string;
   title: string;
   transactionType?: IssueTransactionType;
-  type: ThreadType;
+  type: ChannelCustomType;
   latestMessage?: string;
   latestWaMessageTimeToken?: string;
   phone?: string;

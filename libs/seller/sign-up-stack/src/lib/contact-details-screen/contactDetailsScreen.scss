@@ -15,15 +15,22 @@
     line-height: 22px;
   }
 
+  &-header {
+    font-size: 14px;
+    color: #595959;
+  }
+
   .contact-details-section {
     margin: 32px 0;
-    border: 1px solid #d9d9d9;
     border-radius: 12px;
-    padding: 20px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    min-width: 550px;
+    gap: 24px;
+    min-width: 700px;
+
+    .input-field {
+      width: 402px;
+    }
 
     h3 {
       padding: 0;
@@ -51,7 +58,7 @@
       }
 
       label {
-        color: #8C8C8C;
+        color: #8c8c8c;
         font-size: 14px;
       }
     }
@@ -59,11 +66,11 @@
     .input_sec {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 24px;
       max-width: 350px;
 
       .contactErrorMsg {
-        color: #DD360C;
+        color: #dd360c;
         font-size: 12px;
         display: flex;
         margin-top: 2px;
@@ -81,8 +88,8 @@
       text-transform: capitalize;
       font-size: 14px;
       font-weight: 600;
-      color: #32A7E8;
-      font-family: "Segoe-UI-semiBold";
+      color: #32a7e8;
+      font-family: 'Segoe-UI-semiBold';
       display: flex;
       align-items: center;
       gap: 8px;
@@ -99,5 +106,36 @@
       font-size: 14px;
     }
   }
+}
 
+@media screen and (max-width: 600px) {
+  .contact-details-screen {
+    .contact-details-section {
+      min-width: auto;
+
+      .input-field {
+        width: auto;
+        flex: 1;
+      }
+
+      .input_sec {
+        max-width: auto;
+      }
+    }
+
+    .details_bottomSec {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      box-shadow: 0px -2px 4px 0px #00000052;
+      border-top: 1px solid #d9d9d9;
+      padding: 8px 16px;
+      background-color: #ffffff;
+
+      .sign-up-now-btn {
+        max-width: auto;
+      }
+    }
+  }
 }

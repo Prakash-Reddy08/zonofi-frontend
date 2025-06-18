@@ -32,6 +32,9 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     setAppliedFiltersData,
     onToggleFilter,
     isFilterOptionsLoading,
+    dropDownOptions,
+    onToggleTransactionType,
+    transactionType,
   } = useBusinessMetrics({
     selectedDate,
     compare,
@@ -119,6 +122,9 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
               selectedDate={selectedDate}
               compare={compare}
               showHr={index === businesMetricsData?.length - 1 ? false : true}
+              onChangeDropdownValue={onToggleTransactionType}
+              dropdownOptions={dropDownOptions}
+              selectedDropdownValue={transactionType}
             />
             {businesMetricsData?.length !== index + 1 && (
               <div className="bussiness-metric-card-divider" />

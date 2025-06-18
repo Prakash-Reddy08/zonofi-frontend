@@ -17,21 +17,54 @@ import { useChannelDetails } from '../useChannelDetails';
 import { CustomerActionsInfoScroll } from './customer-actions-info-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { isIos } from '@zonofi/common';
 
 interface CustomerHeaderComponentInterface {
   isShowLoader: boolean;
 }
+
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
 export const CustomerHeaderComponent: React.FC<
   CustomerHeaderComponentInterface
 > = ({ isShowLoader }) => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const { channel } = useChannelDetails();
 
-  const { customerName, customerInfo } = channel || {};
-  const address = JSON.parse(customerInfo?.physicalAddress || '{}');
+  const { customerInfo, channelName } = channel || {};
+
+  // Safely parse address with fallback
+  const address = customerInfo?.physicalAddress;
+
+  const formattedPhone = React.useMemo(() => {
+    if (!customerInfo?.telephone) return '';
+    try {
+      const cleanedPhone = customerInfo.telephone.replace(/\D/g, '');
+      const phoneDigits = cleanedPhone.slice(-10);
+      return phoneDigits.length === 10 ? `+91 ${phoneDigits}` : '';
+    } catch {
+      return '';
+    }
+  }, [customerInfo?.telephone]);
+
+  const addressText = React.useMemo(() => {
+    try {
+      if (!address) return '';
+      const hasAddress = address.address1 || address.address2;
+      return hasAddress ? formatAddress(address) : '';
+    } catch {
+      return '';
+    }
+  }, [address]);
+
+  const infoText = React.useMemo(() => {
+    const parts = [];
+    if (formattedPhone) parts.push(formattedPhone);
+    if (formattedPhone && addressText) parts.push(Strings.DOT_SEPERATOR_M);
+    if (addressText) parts.push(addressText);
+    return parts.join(' ');
+  }, [formattedPhone, addressText]);
 
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -45,7 +78,11 @@ export const CustomerHeaderComponent: React.FC<
   };
 
   const onCallPress = () => {
-    Linking.openURL(`tel:${`+91 ${customerInfo?.phone?.slice(3)}` || ''}`);
+    if (!formattedPhone) return;
+    const telUrl = `tel:${formattedPhone.replace(/\s/g, '')}`;
+    Linking.canOpenURL(telUrl)
+      .then((supported) => supported && Linking.openURL(telUrl))
+      .catch(() => {});
   };
 
   return (
@@ -56,9 +93,10 @@ export const CustomerHeaderComponent: React.FC<
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pL10,
           globalStyles.pR16,
-          globalStyles.pV16,
+          isIos() ? globalStyles.pT6 : globalStyles.pT12,
+          globalStyles.pB16,
           {
-            marginTop: insets.top,
+            marginTop: isIos() ? 0 : insets.top,
             backgroundColor: colors['lightTheme'].grayishblue,
           },
         ]}
@@ -70,7 +108,7 @@ export const CustomerHeaderComponent: React.FC<
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
-            globalStyles.pL24,
+            globalStyles.mL45,
             { color: colors['lightTheme'].richBlack },
           ]}
         >
@@ -82,13 +120,20 @@ export const CustomerHeaderComponent: React.FC<
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={onCallPress}
+            disabled={!formattedPhone}
             style={[
               globalStyles.WH32,
               globalStyles.borderRd100,
               globalStyles.alCentJcCenter,
               globalStyles.mL10,
-              { backgroundColor: '#B3B9C4' },
+              {
+                backgroundColor: formattedPhone
+                  ? colors['lightTheme'].midGrey
+                  : colors['lightTheme'].chineseWhite,
+                opacity: formattedPhone ? 1 : 0.5,
+              },
             ]}
+            hitSlop={globalStyles.hitSlopStyle}
           >
             <SVGS.PhoneBlack />
           </TouchableOpacity>
@@ -109,7 +154,8 @@ export const CustomerHeaderComponent: React.FC<
             globalStyles.pH16,
             globalStyles.pT16,
             globalStyles.borderRd20,
-            { backgroundColor: colors['lightTheme'].white, elevation: 3 },
+            globalStyles.shadowEffect,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           <View
@@ -121,33 +167,38 @@ export const CustomerHeaderComponent: React.FC<
                   globalStyles.ttHovesDemiBold20,
                   { color: colors['lightTheme'].black },
                 ]}
+                numberOfLines={1}
+                ellipsizeMode="tail"
               >
-                {customerName}
+                {customerInfo?.companyName ?? channelName}
               </Text>
-              <ShimmerView
-                visible={!isShowLoader}
-                height={ACTUAL_HEIGHT * 0.02}
-                width={ACTUAL_WIDTH * 0.3}
-                shimmerStyle={[globalStyles.mT6,globalStyles.borderRd6]}
-              >
+              {isShowLoader ? (
+                <ShimmerView
+                  visible={false}
+                  height={ACTUAL_HEIGHT * 0.02}
+                  width={ACTUAL_WIDTH * 0.3}
+                  shimmerStyle={[globalStyles.mT6, globalStyles.borderRd6]}
+                />
+              ) : infoText ? (
                 <Text
                   style={[
                     globalStyles.ttHovesRegular14,
                     globalStyles.mT6,
                     { color: colors['lightTheme'].black },
                   ]}
+                  numberOfLines={2}
+                  ellipsizeMode="tail"
                 >
-                  {`+91 ${customerInfo?.phone?.slice(3) ?? ''}`}{' '}
-                  {address?.address1 || address?.address2
-                    ? `${Strings.DOT_SEPERATOR_M} ${formatAddress(address)}`
-                    : ''}
+                  {infoText}
                 </Text>
-              </ShimmerView>
+              ) : (
+                <></>
+              )}
             </View>
 
             <Avatar
               size={40}
-              title={customerName}
+              title={customerInfo?.companyName ?? channelName}
               styles={{ marginHorizontal: 0 }}
             />
           </View>

@@ -6,6 +6,7 @@ import { hash, getNameInitials } from '@zonofi/common';
 
 export interface AvatarProps {
   profileUrl?: string;
+  id?: string;
   title?: string;
   styles?: StyleProp<ViewStyle>;
   labelStyles?: StyleProp<TextStyle>;
@@ -22,9 +23,10 @@ export const Avatar: React.FC<AvatarProps> = ({
   labelStyles,
   icon,
   iconColor = colors['lightTheme'].secondaryBlack,
+  id,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
-  const bgColor = backGrounds[hash(title, backGrounds.length)];
+  const bgColor = backGrounds[hash(id || title, backGrounds.length)];
 
   return profileUrl ? (
     <RNPAvatar.Image
@@ -46,7 +48,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       label={getNameInitials(title || '') || '#'}
       size={size}
       labelStyle={[
-        globalStyles.ttHovesMedium16,
+        globalStyles.ttHovesMedium14,
         { color: colors['lightTheme'].avatarText },
         labelStyles,
       ]}

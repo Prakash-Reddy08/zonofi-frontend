@@ -2,6 +2,7 @@ import { triggerToast } from '@zonofi/seller-design-system';
 import {
   ChannelTypeEnum,
   NotificationTypeEnum,
+  OrderImportSourceEnum,
   dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
@@ -110,6 +111,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         name: newMemberDetails.customerName,
         companyName: newMemberDetails.firmName,
         customerCode: newMemberDetails.customerCode,
+        importSource: OrderImportSourceEnum.MANUAL,
       },
     });
   };
@@ -124,25 +126,26 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
     }
 
     if (createCustomerThreadApiRes.isSuccess) {
-      const customerCompanyName = createCustomerThreadApiRes?.data?.data?.customerDetails?.companyName
+      const customerCompanyName =
+        createCustomerThreadApiRes?.data?.data?.customerDetails?.companyName;
       // let customerNameRes = '';
       // if (
-      //   createCustomerThreadApiRes?.data?.message 
+      //   createCustomerThreadApiRes?.data?.message
       // ) {
       //   const customerGroup = data?.createdCustomers || data?.updatedCustomers;
 
       //   customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
-        onClose();
-        triggerToast({
-          title: 'New Customer Added',
-          body: `New customer ${customerCompanyName} has been added to the customer and a new thread has been created.`,
-          orderId: '',
-          inviteId: '',
-          notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
-          channelId: '',
-          poFileId: '',
-          orderType: '',
-        });
+      onClose();
+      triggerToast({
+        title: 'New Customer Added',
+        body: `New customer ${customerCompanyName} has been added to the customer and a new thread has been created.`,
+        orderId: '',
+        inviteId: '',
+        notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
+        channelId: '',
+        poFileId: '',
+        orderType: '',
+      });
       // } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
       //   setErrorModal({
       //     show: true,

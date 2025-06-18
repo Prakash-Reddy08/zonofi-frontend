@@ -182,6 +182,7 @@ export const useERPDataSyncSetup = (goToList) => {
         syncType: 'Manual',
         erpSystemCode: selectedErp === 'tally' ? 'TALLY' : 'CUSTOM',
         companyCode: workspaceCode,
+        isBulkUpload: false,
       },
       body: formData,
     });

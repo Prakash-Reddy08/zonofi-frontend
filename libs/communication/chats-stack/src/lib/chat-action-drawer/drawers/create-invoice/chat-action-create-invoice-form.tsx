@@ -557,7 +557,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                           height: 10,
                           padding: '6px',
                           fontSize: 14,
-                          fontFamily: 'Segoe-UI',
+                          fontFamily: 'Segoe-UI-VF',
                           fontWeight: 500,
                           color: `rgb(${9}, ${30}, ${66})`,
                           borderRadius: 8,
@@ -674,7 +674,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                           opacity: 1,
                           textTransform: 'capitalize',
                           fontSize: '14px',
-                          fontFamily: 'Segoe-UI',
+                          fontFamily: 'Segoe-UI-VF',
                           fontWeight: '400',
                         },
                       },
@@ -695,14 +695,14 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                       height: 28,
                       padding: '6px 12px',
                       fontSize: 14,
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                       fontWeight: 500,
                       color: `rgb(${9}, ${30}, ${66})`,
                       borderRadius: 8,
                     },
                   }}
                   InputLabelProps={{
-                    style: { fontSize: 13, fontFamily: 'Segoe-UI' },
+                    style: { fontSize: 13, fontFamily: 'Segoe-UI-VF' },
                   }}
                   InputProps={{
                     sx: { borderRadius: '8px' },
@@ -733,14 +733,14 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                       height: 28,
                       padding: '6px',
                       fontSize: 14,
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                       fontWeight: 500,
                       color: `rgb(${9}, ${30}, ${66})`,
                       borderRadius: 8,
                     },
                   }}
                   InputLabelProps={{
-                    style: { fontSize: 13, fontFamily: 'Segoe-UI' },
+                    style: { fontSize: 13, fontFamily: 'Segoe-UI-VF' },
                   }}
                   InputProps={{
                     sx: { borderRadius: '8px' },
@@ -806,7 +806,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                         height: 42,
                         padding: '6px',
                         fontSize: 14,
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF-VF',
                         fontWeight: 500,
                         color: `rgb(${9}, ${30}, ${66})`,
                         borderRadius: '8px',
@@ -849,7 +849,7 @@ export const ChatActionCreateInvoiceForm: React.FC<{
                           height: 42,
                           padding: '6px',
                           fontSize: 14,
-                          fontFamily: 'Segoe-UI',
+                          fontFamily: 'Segoe-UI-VF-VF',
                           fontWeight: 500,
                           color: `rgb(${9}, ${30}, ${66})`,
                           borderRadius: '8px',

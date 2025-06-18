@@ -2,15 +2,15 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   CampaignMobilePreview,
   processText,
-} from '../../create-campaigns-drawer/views';
+} from '../../create-campaigns/views';
 import dayjs from 'dayjs';
-import { CampaignDataProps } from '../../create-campaigns-drawer/CreateCampaignsDrawer';
 import _ from 'lodash';
 import {
   globalStyles,
@@ -275,9 +275,16 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 ? data?.data?.productView === 'LIST'
                   ? '#8C3CFF'
                   : data?.data?.productView === 'CUSTOM'
-                  ? '#0067FF'
+                  ? '#d9d9d9'
                   : '#D99100'
                 : '-',
+              color: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#fff'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#000'
+                  : '#fff'
+                : '#fff',
             }}
           >
             {data?.data?.productView
@@ -393,17 +400,16 @@ const MobilePreview = ({
             alt="Uploaded"
             style={{
               width: '100%',
-              borderRadius: 16,
+              borderRadius: 8,
             }}
           />
         ) : (
           <img
-            src={SHARED_SVGS.Image}
+            src={SHARED_SVGS.PhotoIcon}
             alt="Uploaded"
             style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 16,
+              width: 50,
+              height: 50,
             }}
           />
         )}
@@ -460,7 +466,7 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                borderRadius: 16,
+                borderRadius: 8,
               }}
             />
           </div>
@@ -470,11 +476,12 @@ const MobilePreview = ({
             style={{ padding: campaignData.uploadFile ? '0px' : '' }}
           >
             <img
-              src={SHARED_SVGS.Image}
+              src={SHARED_SVGS.PhotoIcon}
               alt="Uploaded"
               style={{
-                width: '100%',
-                borderRadius: 16,
+                width: 50,
+                maxWidth: 50,
+                height: 50,
               }}
             />
           </div>
@@ -629,7 +636,10 @@ const MobilePreview = ({
       ))}
     </div>
   ) : (
-    <div>
+    <div
+      className="campaign-mobile-preview-msg-template"
+      style={{ backgroundColor: 'transparent' }}
+    >
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(
@@ -641,7 +651,6 @@ const MobilePreview = ({
           )}
         </div>
       </div>
-
       <div className="campaign-mobile-preview-carousel-container">
         {campaignData?.productList && campaignData?.productList?.length > 0
           ? campaignData?.productList?.map((product) =>

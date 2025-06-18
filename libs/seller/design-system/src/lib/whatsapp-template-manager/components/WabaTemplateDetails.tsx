@@ -5,7 +5,6 @@ import {
   SHARED_SVGS,
   TemplatePreview,
   NewSwitchTabs,
-  TemplateForm,
   ToggleSwitch,
   SHARED_PNGS,
   WarningModal,
@@ -32,6 +31,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Spinner } from '../../loading-spinner/loading-spinner';
 import { FileUploadOutput } from '@zonofi/common';
+import { TemplateForm } from '../../template-form/template-form';
 
 interface WabaTemplateDetailsProps {
   // whatsappTemplateDrawer?: {

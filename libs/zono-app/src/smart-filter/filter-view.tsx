@@ -68,6 +68,16 @@ export const FilterView: React.FC<FilterViewProps> = ({
       );
     }
 
+    Object.entries(treeFilter).forEach(([filterKey, item]) =>
+      filterPages.push(
+        <TreeFilter
+          {...item}
+          filterKey={filterKey as TreeFilterKeys}
+          onItemPress={onItemPress}
+        />
+      )
+    );
+
     Object.entries(listFilter).forEach(([filterKey, item]) =>
       filterPages.push(
         <ListFilter
@@ -83,16 +93,6 @@ export const FilterView: React.FC<FilterViewProps> = ({
         <SectionListFilter
           {...item}
           filterKey={filterKey as SectionFilterKeys}
-          onItemPress={onItemPress}
-        />
-      )
-    );
-
-    Object.entries(treeFilter).forEach(([filterKey, item]) =>
-      filterPages.push(
-        <TreeFilter
-          {...item}
-          filterKey={filterKey as TreeFilterKeys}
           onItemPress={onItemPress}
         />
       )

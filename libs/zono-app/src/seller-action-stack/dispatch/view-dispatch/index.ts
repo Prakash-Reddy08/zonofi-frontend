@@ -1,3 +1,1 @@
-export * from './dispatch-card';
-export * from './dispatch-document-card';
-export * from './dispatch-transport-card';
+export * from './dispatch-section-card';

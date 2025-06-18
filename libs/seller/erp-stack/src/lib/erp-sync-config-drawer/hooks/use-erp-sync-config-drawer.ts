@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/seller-components';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useState } from 'react';
 
 export const useErpSyncConfigDrawer = () => {
@@ -7,22 +7,22 @@ export const useErpSyncConfigDrawer = () => {
   const tabContent = [
     // {
     //   label: 'Configure',
-    //   Icon: SVGS.ERPConfigTabIcon1,
+    //   Icon: Z_SVGS.ERPConfigTabIcon1,
     //   value: 'configure',
     // },
     {
       label: 'Column Mapping',
-      Icon: SVGS.ERPConfigTabIcon2,
+      Icon: Z_SVGS.ERPConfigTabIcon2,
       value: 'columnMapping',
     },
     {
       label: 'Config Setting',
-      Icon: SVGS.ERPConfigTabIcon1,
+      Icon: Z_SVGS.ERPConfigTabIcon1,
       value: 'configSetting',
     },
     // {
     //   label: 'Download Setup',
-    //   Icon: SVGS.ERPConfigTabIcon3,
+    //   Icon: Z_SVGS.ERPConfigTabIcon3,
     //   value: 'download',
     // },
   ];

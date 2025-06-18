@@ -18,6 +18,7 @@ import {
   useLazyGetDocumentsQuery,
   useLazyDeleteDocumentQuery,
   User,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { UserDetails } from './UserProfile';
 import { UploadToS3, RemoveFromS3 } from '@zonofi/common';
@@ -31,7 +32,6 @@ interface ProfileProps {
   details: UserDetails;
   setDetails: React.Dispatch<React.SetStateAction<UserDetails>>;
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
-  setModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const Profile: React.FC<ProfileProps> = ({
@@ -39,7 +39,6 @@ export const Profile: React.FC<ProfileProps> = ({
   details,
   setDetails,
   setIsSaveActive,
-  setModal,
 }) => {
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const [deleteProfile, deleteProfileResponse] = useLazyDeleteDocumentQuery();
@@ -50,13 +49,13 @@ export const Profile: React.FC<ProfileProps> = ({
   const { fonts } = theme2;
   const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   const [images, setImages] = useState([]);
-  const [isActionSheet, setIsActionSheet] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [percentCompleted, setPercentCompleted] = useState(0);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
+  const workspace = useAppSelector(getWorkspace);
 
   const pickImage = async () => {
     const media = await imagePicker();
@@ -131,11 +130,9 @@ export const Profile: React.FC<ProfileProps> = ({
         position={['bottom left']}
         open={profileModal}
         onOpen={() => {
-          setModal(true);
           setProfileModal(true);
         }}
         onClose={() => {
-          setModal(false);
           setProfileModal(false);
         }}
         content={
@@ -168,9 +165,6 @@ export const Profile: React.FC<ProfileProps> = ({
                   setWarningMessage('Are you sure, want to Re Upload');
                 } else {
                   pickImage();
-                }
-                if (!isWeb()) {
-                  setIsActionSheet(true);
                 }
                 setProfileModal(false);
               }}
@@ -281,7 +275,8 @@ export const Profile: React.FC<ProfileProps> = ({
                 },
               ]}
               source={{
-                uri: images[0]?.path ?? images[0]?.uri,
+                // uri: images[0]?.path ?? images[0]?.uri,
+                uri: workspace?.profilePic,
               }}
               resizeMode="cover"
             />
@@ -360,19 +355,6 @@ export const Profile: React.FC<ProfileProps> = ({
           </View>
         )
       )}
-
-      {/* {isActionSheet && (
-        <ActionSheetForMobile
-          isModalVisible={isActionSheet}
-          onPressGallery={() => {
-            setIsActionSheet(false);
-          }}
-          onPressCamera={() => {
-            setIsActionSheet(false);
-          }}
-          onModalClose={() => setIsActionSheet(false)}
-        />
-      )} */}
       <WarningModal
         open={openWarningModal}
         warningText={actionType === ActionType.UPDATE ? '' : undefined}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { ChipFilter } from './chip-filter';
 import { AppliedFilters } from './applied-filters';
 import { MobileSiftScreen } from '@zonofi/seller-rtk-store';
@@ -27,7 +27,7 @@ export const ChipWithAppliedFilters: React.FC<ChipWithAppliedFiltersProps> = ({
         screen={screen}
         filterKey={filterKey}
         containerStyle={[
-          { backgroundColor: 'transparent' },
+          { backgroundColor: colors['lightTheme'].transparent },
           globalStyles.pH0,
           globalStyles.pV0,
           globalStyles.pT0,

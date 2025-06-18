@@ -35,7 +35,7 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
   stepped,
   d,
   disabledColor = colors['lightTheme'].grey,
-  disabledBackgroundColor = '#F1F1F2',
+  disabledBackgroundColor = colors['lightTheme'].antiFlashWhite,
   enabledBackgroundColor,
   enabledColor,
   height = 24,
@@ -128,7 +128,13 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
           </Animated.View>
           {showBar && (
             <View
-              style={[{ width: 2, height: HEIGHT, backgroundColor: '#F1F1F2' }]}
+              style={[
+                {
+                  width: 2,
+                  height: HEIGHT,
+                  backgroundColor: colors['lightTheme'].antiFlashWhite,
+                },
+              ]}
             >
               <Animated.View
                 style={[

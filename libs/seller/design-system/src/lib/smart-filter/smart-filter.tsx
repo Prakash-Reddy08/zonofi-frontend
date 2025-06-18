@@ -81,7 +81,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
-  iconSize = 30,
+  iconSize = 24,
   SiftScreenType,
 }) => {
   const navigate = useNavigate();
@@ -97,6 +97,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const scrollViewRef = useRef() as any;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const storeFilterInputs = useAppSelector(getFilters);
 
   let filtersToRenderFromSift: any;
   if (SiftScreenType) {
@@ -135,8 +136,21 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   ];
 
   useEffect(() => {
+    console.log('changes listInputItemOptions : ', listInputItemOptions);
+
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.listInputItem &&
+          storeFilterInputs.listInputItem[x] &&
+          storeFilterInputs.listInputItem[x].length > 0;
+
+        if (filterExists) {
+          console.log(
+            `ListInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         switch (x) {
           case ListInputItemOptions.ledgerTransactionType:
             dispatch(
@@ -407,24 +421,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  {
-                    id: 'NotInvited',
-                    value: 'Not Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Invited',
-                    value: 'Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Accepted',
-                    value: 'Accepted',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  // {
+                  //   id: 'NotInvited',
+                  //   value: 'Not Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Invited',
+                  //   value: 'Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Accepted',
+                  //   value: 'Accepted',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
                   {
                     id: 'New Entry',
                     value: 'New Entry',
@@ -785,6 +799,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
     booleanInputItemOptions &&
       booleanInputItemOptions.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.booleanInputItem &&
+          storeFilterInputs.booleanInputItem[x];
+
+        if (filterExists) {
+          console.log(
+            `BooleanInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         dispatch(
           addBooleanInputItem({
             key: x,
@@ -794,6 +818,17 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
     stringInputItemOptions &&
       stringInputItemOptions?.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.stringInputItem &&
+          storeFilterInputs.stringInputItem[x] &&
+          storeFilterInputs.stringInputItem[x].length > 0;
+
+        if (filterExists) {
+          console.log(
+            `StringInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         dispatch(
           addStringInputItems({
             key: x,
@@ -803,6 +838,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
     arithmeticInputItemOptions &&
       arithmeticInputItemOptions?.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.arithmeticOperatorInputItem &&
+          storeFilterInputs.arithmeticOperatorInputItem[x];
+
+        if (filterExists) {
+          console.log(
+            `ArithmaticInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         dispatch(
           addOperationInputItem({
             key: x,
@@ -811,9 +856,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, [salesPage, selectedPrincipal, workspaceId, listInputItemOptions]);
-
-  const storeFilterInputs = useAppSelector(getFilters);
+  }, [salesPage, selectedPrincipal, workspaceId]);
 
   const getBooleanInputItem = () => {
     return booleanInputItemOptions?.map((key) => {
@@ -1116,6 +1159,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           <View
             style={[
               styles.filterButton,
+
               highlight
                 ? theme.filterButton.selected
                 : baseColor
@@ -1125,11 +1169,11 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             {icon ?? (
               <CustomSvg
-                svg={Z_SVGS.FilterNew}
-                height={iconSize}
-                width={iconSize}
+                svg={Z_SVGS.FilterNewIcon}
+                height={24}
+                width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}
@@ -1268,8 +1312,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 4,
+    borderWidth: 0,
+    padding: 5,
+    paddingBottom: 3,
   },
   lightText: {
     fontSize: 12,

@@ -1,17 +1,17 @@
 import { ThemeContext, colors } from '@zonofi/shared';
 import * as React from 'react';
-import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
+
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 
 export interface ThreadSearchItemProps {
-  icon: ReactJSXElement;
+  icon: any;
   firstDesc: string;
   secondDesc?: string;
   thirdDesc?: string;
   firstDescColor?: string;
   secondDescColor?: string;
   thridDescColor?: string;
-  onClick?: ()=>void;
+  onClick?: () => void;
 }
 
 export const ThreadSearchItem = (props: ThreadSearchItemProps) => {
@@ -26,7 +26,10 @@ export const ThreadSearchItem = (props: ThreadSearchItemProps) => {
   } = props;
   const { theme } = React.useContext(ThemeContext);
   return (
-    <div className="thread-item-main-container" onClick={()=> onClick && onClick()}>
+    <div
+      className="thread-item-main-container"
+      onClick={() => onClick && onClick()}
+    >
       {props?.icon}
       <div
         style={{

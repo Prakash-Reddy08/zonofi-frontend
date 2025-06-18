@@ -1,0 +1,146 @@
+.top-up-modal-content {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .head_sec {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 24px;
+
+    h2 {
+      font-size: 28px;
+      line-height: 36px;
+      color: #262626;
+      font-weight: 700;
+      padding: 0;
+      margin: 0;
+    }
+  }
+
+  .topupordercredits {
+    background-color: #ecf0f5;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    border-radius: 8px;
+
+    .top_sec {
+      display: flex;
+      justify-content: space-between;
+
+      .left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .title {
+          font-size: 16px;
+          line-height: 22px;
+          color: #262626;
+        }
+
+        .desc {
+          font-size: 12px;
+          line-height: 16px;
+          color: #595959;
+        }
+      }
+
+      .right {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: end;
+
+        .amount {
+          font-size: 16px;
+          line-height: 22px;
+          color: #0067ff;
+          font-weight: 700;
+        }
+
+        .desc {
+          font-size: 12px;
+          line-height: 16px;
+          color: #595959;
+        }
+      }
+    }
+
+    .amount_btn_sec {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 96.5px;
+        // height: 40px;
+        border: 1px solid #d9d9d9;
+        border-radius: 6px;
+        padding: 10px 12px;
+        // box-sizing: border-box;
+        background-color: #fff;
+        cursor: pointer;
+
+        &.active {
+          background-color: #32a7e8;
+          color: #fff;
+          font-weight: 600;
+
+          .price {
+            color: #fff;
+            &.active {
+              color: white;
+            }
+          }
+        }
+
+        .price {
+          font-size: 14px;
+          line-height: 20px;
+          color: #000;
+        }
+
+        .icon {
+          display: flex;
+          align-items: center;
+        }
+      }
+
+      .increment_amount-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        align-self: flex-start;
+        justify-content: flex-start;
+        gap: 6px;
+
+        &-options {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #d9d9d9;
+          border-radius: 4px;
+          padding: 4px 8px;
+          box-sizing: border-box;
+          background-color: #fff;
+          cursor: pointer;
+          color: #32a7e8;
+          font-size: 12px;
+          line-height: 16px;
+        }
+      }
+    }
+  }
+}

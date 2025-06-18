@@ -28,9 +28,9 @@ export const useThreadsSpotlightSearch = (
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
-  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
-    ChannelCustomType.CustomerThread
-  );
+  // const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
+  //   ChannelCustomType.CustomerThread
+  // );
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
@@ -146,7 +146,7 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // await fetchChannelMetadataByIds([channelId]);
       }
       await dispatch(updateCurrentChannel(channelId));
       await dispatch(
@@ -167,7 +167,7 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // await fetchChannelMetadataByIds([channelId]);
       }
       await dispatch(updateCurrentChannel(channelId));
       await dispatch(
@@ -188,7 +188,7 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // await fetchChannelMetadataByIds([channelId]);
       }
       await dispatch(updateCurrentChannel(channelId));
       await dispatch(
@@ -276,8 +276,7 @@ export const useThreadsSpotlightSearch = (
         focusedBtnIndex !== -1 &&
         event.key === 'Enter'
       ) {
-        const foundChannel =
-          customerThreadsItems?.[focusedIndex];
+        const foundChannel = customerThreadsItems?.[focusedIndex];
         if (focusedBtnIndex === 0) {
           handleCustomerClick(foundChannel?.channelId || '');
         }

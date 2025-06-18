@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  height: 100vh;
+  flex: 1;
+  overflow: hidden;
   margin: 12px;
   .erp-order-upload-navigation-header {
     background-color: #ffffff;

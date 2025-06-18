@@ -17,6 +17,15 @@ import {
   GetWaGroupMessagesResponse,
   GenerateEmbeddedSignupLinkRequest,
   GenerateEmbeddedSignupLinkResponse,
+  GetWahaGroupsResponse,
+  GetWahaGroupsRequest,
+  GetWahaGroupMembersResponse,
+  GetWahaGroupMembersRequest,
+  CreateBulkWAHACustomersResponse,
+  CreateBulkWAHACustomersRequest,
+  DeleteWabaAccountRequest,
+  EmbeddedSignupCallbackResponse,
+  EmbeddedSignupCallbackRequest,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -32,8 +41,7 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           params: args,
         };
       },
-
-      
+      providesTags: ['wabaUserData'],
     }),
     createLinkUserApi: builder.mutation<
       CreateLinkApiResponse,
@@ -130,6 +138,69 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getWahaGroups: builder.query<GetWahaGroupsResponse, GetWahaGroupsRequest>({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/whatsapp-config/waha-groups',
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+
+    getWahaGroupMembers: builder.mutation<
+      GetWahaGroupMembersResponse,
+      GetWahaGroupMembersRequest
+    >({
+      query(arg) {
+        const { body, ...otherparams } = arg;
+        return {
+          url: '/hub/orgs/api/whatsapp-config/waha-groups-members',
+          method: 'POST',
+          params: otherparams,
+          body: body,
+        };
+      },
+    }),
+
+    createBulkWAHACustomers: builder.mutation<
+      CreateBulkWAHACustomersResponse,
+      CreateBulkWAHACustomersRequest
+    >({
+      query(arg) {
+        const { body, ...otherparams } = arg;
+        return {
+          url: `/hub/orgs/api/waha/customers/create/bulk/${otherparams?.sellerWorkspaceId}`,
+          method: 'POST',
+          params: otherparams,
+          body: body,
+        };
+      },
+    }),
+
+    deleteWabaAccount: builder.mutation<any, DeleteWabaAccountRequest>({
+      query(arg) {
+        return {
+          url: '/hub/orgs/api/whatsapp-config',
+          method: 'DELETE',
+          params: arg.params,
+        };
+      },
+    }),
+    embeddedSignupCallback: builder.mutation<
+      EmbeddedSignupCallbackResponse,
+      EmbeddedSignupCallbackRequest
+    >({
+      query: (args) => ({
+        url: `hub/orgs/api/whatsapp-config/embedded-signup-webhook`,
+        method: 'POST',
+        body: args,
+        params: {
+          sellerWorkspaceId: args.sellerWorkspaceId,
+        },
+      }),
+    }),
   }),
 });
 
@@ -142,4 +213,9 @@ export const {
   useMakeWabaAsDefaultMutation,
   useLazyGetWaGroupMessagesQuery,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  useLazyGetWahaGroupsQuery,
+  useGetWahaGroupMembersMutation,
+  useCreateBulkWAHACustomersMutation,
+  useDeleteWabaAccountMutation,
+  useEmbeddedSignupCallbackMutation,
 } = getConnectedUsersDataApi;

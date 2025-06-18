@@ -466,7 +466,7 @@ export const paymentApi = Api.injectEndpoints({
               });
               const listFilter: Partial<ListFilterInput> = {
                 [ListFilterKeys.PaymentStatus]: {
-                  multiSelect: true,
+                  multiSelect: false,
                   value: status,
                 },
                 [ListFilterKeys.PaymentMode]: {

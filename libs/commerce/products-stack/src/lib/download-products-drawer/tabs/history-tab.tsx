@@ -7,7 +7,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
+  EmptyViewNew,
   LoadingSpinner,
+  SHARED_PNGS,
   ThemeContext,
   downloadFile,
 } from '@zonofi/shared';
@@ -15,6 +17,7 @@ import './history-tab.scss';
 import { Linking } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
+import { isEmpty } from 'lodash';
 
 export const HistoryTab: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -42,8 +45,8 @@ export const HistoryTab: React.FC = () => {
     if (downloadProductsListFileResponse?.isSuccess) {
       const url =
         downloadProductsListFileResponse?.data?.data?.signedUrl?.signedURL;
-  
-   Linking.openURL(url)
+
+      Linking.openURL(url);
       // downloadFile(
       //   url,
       //   downloadProductsListFileResponse?.originalArgs?.key?.split(
@@ -71,6 +74,17 @@ export const HistoryTab: React.FC = () => {
         >
           Something went wrong!
         </span>
+      ) : isEmpty(listDownloadedHistoryResponse?.data) ? (
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoDownloadsImage}
+          text={
+            'You haven’t downloaded any product files yet. Recently downloaded files will appear here for quick access and re-download'
+          }
+          heading={'No Downloads Yet'}
+          textContainerStyles={{
+            width: '335px',
+          }}
+        />
       ) : (
         <>
           {listDownloadedHistoryResponse?.data?.map((item) => {

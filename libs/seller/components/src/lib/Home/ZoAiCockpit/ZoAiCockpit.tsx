@@ -193,7 +193,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                         {'% '}
                       </span>
                     </div>
-                  ) : (
+                  ) : compare ? (
                     <div
                       style={{
                         ...globalStyles.displayFlex,
@@ -218,7 +218,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                         {'% '}
                       </span>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
             );
@@ -229,9 +229,8 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             className="kpi-summary-card align-center kpi-summary-card-add"
             onClick={handleKpiClick}
           >
-            <img
-              src={SHARED_SVGS.AddCircleBlueIcon}
-              alt=""
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               style={{
                 width: '24px',
                 height: '24px',
@@ -246,16 +245,20 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-      <div
-        style={{
-          flex: '1 1 0',
-          borderTop: '1px solid #D9D9D9',
-        }}
-      ></div>
-      <ZoAiAnalysis
-        kpiDetailsList={kpiDetailsList}
-        isKpiLoading={isKpiLoading}
-      />
+      {compare && (
+        <>
+          <div
+            style={{
+              flex: '1 1 0',
+              borderTop: '1px solid #D9D9D9',
+            }}
+          ></div>
+          <ZoAiAnalysis
+            kpiDetailsList={kpiDetailsList}
+            isKpiLoading={isKpiLoading}
+          />
+        </>
+      )}
     </div>
   );
 };

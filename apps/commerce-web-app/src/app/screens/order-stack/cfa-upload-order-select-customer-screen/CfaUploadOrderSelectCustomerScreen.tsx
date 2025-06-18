@@ -5,7 +5,11 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  LinearGradientCard,
+  ThemeContext,
+} from '@zonofi/shared';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -32,7 +36,6 @@ import {
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../../../navigation';
 
 interface SortBy {
   sortBy: string;
@@ -296,7 +299,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC = () => {
   const goBack = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
-    navigate(ROUTES.CFA_ORDER_LIST);
+    navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST);
   };
 
   useEffect(() => {

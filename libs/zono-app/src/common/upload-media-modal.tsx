@@ -3,6 +3,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { ThreadActionModal } from '../threads-stack';
+import { colors } from '../styles';
 
 interface UploadMediaModalProps {
   // itemLevel || orderLevel
@@ -34,12 +35,12 @@ export const UploadMediaModal = React.forwardRef(
         onPress: onDocumentOpen,
       },
       {
-        icon: <SVGS.CameraBlack />,
+        icon: <SVGS.CameraBlack fill={colors['lightTheme'].black} />,
         text: Strings.TAKE_PHOTO,
         onPress: onCameraOpen,
       },
       {
-        icon: <SVGS.PhotoBlack />,
+        icon: <SVGS.PhotoBlack fill={colors['lightTheme'].black} />,
         text: Strings.CHOOSE_FROM_PHOTOS,
         onPress: onGalleryOpen,
       },

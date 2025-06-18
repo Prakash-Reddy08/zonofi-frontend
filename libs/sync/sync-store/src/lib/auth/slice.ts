@@ -31,6 +31,8 @@ export interface UserAuthState {
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
+    invoicedFolderPath: string | undefined;
+    invoicedFolderPathCustom: string | undefined;
     syncType: string | undefined;
     frequency: string | undefined;
     selectedErpType: string | undefined;
@@ -42,6 +44,8 @@ export interface UserAuthState {
     isCustomerMaster: boolean;
     isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
+    isInvoicedDocuments: boolean;
+    isInvoicedDocumentCustom: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
     isSyncProducts: boolean;
@@ -50,12 +54,16 @@ export interface UserAuthState {
     isSyncLedger: boolean;
     isAll: boolean;
     latestAuditLogDate: string | undefined;
-
+    isTallyConnected: boolean;
     customerAlterId: string;
     productAlterId: string;
     voucherProductAlterID: string;
     voucherAlterId: string;
     voucherCustomerAlterId: string;
+    companyName: string;
+    companyNamePrev: string;
+    totalBatches: string;
+    uploadedBatches: string;
   };
 }
 
@@ -92,6 +100,8 @@ export const initialUserAuthState: UserAuthState = {
     salesOrderDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
+    invoicedFolderPath: undefined,
+    invoicedFolderPathCustom: undefined,
     syncType: 'Manual Sync',
     frequency: undefined,
     selectedErpType: undefined,
@@ -103,6 +113,8 @@ export const initialUserAuthState: UserAuthState = {
     isCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
+    isInvoicedDocuments: false,
+    isInvoicedDocumentCustom: false,
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
@@ -111,12 +123,16 @@ export const initialUserAuthState: UserAuthState = {
     isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
-
+    isTallyConnected: false,
     customerAlterId: '0',
     productAlterId: '0',
     voucherProductAlterID: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
+    companyName: '',
+    companyNamePrev: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
   },
 };
 

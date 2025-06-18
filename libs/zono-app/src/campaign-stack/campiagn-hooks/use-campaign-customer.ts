@@ -104,7 +104,7 @@ export const useCampaignCustomer = ({
       fetchCampaignCustomerApiCall(campaignId, statsToSend);
     }
   }, [campaignId, selectedStatsIds, pageNo, searchKey, selectedHeaderOptionId]);
-  
+
   useEffect(() => {
     if (
       !config.loading &&
@@ -278,10 +278,14 @@ export const useCampaignCustomer = ({
   useEffect(() => {
     if (campaignCustomerData.length > 0) {
       const customerDataIds = campaignCustomerData
-        .filter((id) => id != null)
+        .filter((item) => item != null)
         .map((item) => item.id);
 
-      dispatch(updatedBuyerSelectedIds(customerDataIds));
+      dispatch(
+        updatedBuyerSelectedIds({
+          id: customerDataIds,
+        })
+      );
     }
   }, [campaignCustomerData]);
 

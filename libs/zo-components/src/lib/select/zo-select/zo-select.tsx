@@ -4,7 +4,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
 import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
 import { Theme } from '@mui/system';
@@ -95,9 +95,11 @@ interface SingleSelectProps {
   selectInputStyle?: React.CSSProperties;
   optionInputStyle?: React.CSSProperties;
   menuInputStyle?: React.CSSProperties;
+  customMenuStyles?: React.CSSProperties;
   onlySelect?: boolean;
   fontSize?: number;
   renderValue?: (selected: string) => React.JSX.Element;
+  titleClassName?: string;
 }
 
 const uncheckedIcon = (
@@ -175,6 +177,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onSelectValue,
     customInputStyle,
     customMultiSelectStyle,
+    customMenuStyles,
     selectInputStyle,
     setAvatar,
     showAvatar = false,
@@ -190,8 +193,10 @@ export function ZoSelect(props: SingleSelectProps) {
     customZoContainerStyle,
     customMenuItemStyles,
     renderValue,
+    titleClassName,
+    fontSize,
   } = props;
-  const { theme } = useContext(ThemeContext);
+
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
@@ -232,12 +237,18 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle }}
+      style={{ width: '100%', ...customZoContainerStyle }}
     >
       {title && (
         <span
-          className={`select_title ${val ? 'active' : ''}`}
-          style={{ color: open ? '#32a7e8' : '#000000' }}
+          className={
+            titleClassName
+              ? `${titleClassName}`
+              : `select_title ${val ? 'active' : ''}`
+          }
+          style={{
+            color: open ? '#32a7e8' : !titleClassName ? '#000000' : undefined,
+          }}
         >
           {title}
           {required && <span className="select_asterisk">*</span>}
@@ -273,13 +284,23 @@ export function ZoSelect(props: SingleSelectProps) {
             : (selected) => {
                 if (!selected) {
                   return (
-                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                    <span
+                      style={{
+                        color: '#bfbfbf',
+                        ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                      }}
+                    >
                       {placeholder}
                     </span>
                   );
                 }
                 return (
-                  <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                  <span
+                    style={{
+                      color: '#000',
+                      ...(fontSize ? { fontSize } : { fontSize: '16px' }),
+                    }}
+                  >
                     {selected}
                   </span>
                 );
@@ -292,6 +313,11 @@ export function ZoSelect(props: SingleSelectProps) {
           endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
         }
         className="custom-select font-regular"
+        MenuProps={{
+          PaperProps: {
+            sx: { ...customMenuStyles },
+          },
+        }}
         sx={{
           '& .MuiSelect-select': {
             // Additional specific styles for the select text
@@ -318,9 +344,14 @@ export function ZoSelect(props: SingleSelectProps) {
                   justifyContent: 'space-between',
                   gap: '12px',
                   boxSizing: 'border-box',
+                  ...(fontSize ? { fontSize } : {}),
+                  fontFamily: 'Segoe-UI-VF',
                 },
                 ...customMenuItemStyles,
-                // '&.Mui-selected': { backgroundColor: '#EBF6FD' },
+                '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                '&:hover': {
+                  backgroundColor: '#ebf6fd', // Replace with your desired hover color
+                },
               }}
             >
               <div className="option-container">
@@ -381,7 +412,10 @@ export function ZoSelect(props: SingleSelectProps) {
                   >
                     <span
                       className="font-regular"
-                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                      style={{
+                        ...(fontSize ? { fontSize } : { fontSize: '14px' }),
+                        lineHeight: '20px',
+                      }}
                     >
                       {option?.value}
                     </span>

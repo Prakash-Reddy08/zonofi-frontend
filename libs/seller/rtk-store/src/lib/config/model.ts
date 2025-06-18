@@ -24,6 +24,7 @@ export interface ConfigSummaryRequest {
   hierarchy?: Hierarchy;
   entityIds?: string[];
 }
+
 export interface ConfigSummaryResponse {
   workspaceId: string;
   noOfSettings: string;
@@ -172,6 +173,8 @@ export interface WabaTemplateResponse {
   info: any;
   wabaTemplates: EachWabaTemplatesRes[];
   pagination: TemplateDetailsPagination;
+  refreshedMessageLimit: any;
+  refreshedQualityRating: any;
 }
 
 export interface EachWabaTemplatesRes {
@@ -318,13 +321,13 @@ export const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> =
 export const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> =
   {
     [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
-      'https://app.zono.money/{{catalogue_url}}',
+      'https://mobile.zotok.ai/{{catalogue_url}}',
     [ButtonURLSubTypeEnum.VIEW_PRODUCT]:
-      'https://app.zono.money/{{product_url}}',
-    [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://app.zono.money/{{order_url}}',
+      'https://mobile.zotok.ai/{{product_url}}',
+    [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://mobile.zotok.ai/{{order_url}}',
     [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
-      'https://app.zono.money/{{campaign_url}}',
-    [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money/{{reorder_url}}',
+      'https://mobile.zotok.ai/{{campaign_url}}',
+    [ButtonURLSubTypeEnum.REORDER]: 'https://mobile.zotok.ai/{{reorder_url}}',
     [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
   };
 
@@ -385,4 +388,80 @@ export interface TemplateFilterPayload {
 export interface TemplateFilterRequest {
   payload: TemplateFilterPayload;
   sellerWorkspaceId: string;
+}
+
+export interface VariableOptions {
+  name: string;
+  value: string;
+}
+
+export interface consumptionReportRequest {
+  startDate?: string;
+  endDate?: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ConsumptionMetricResponse {
+  data: ConSumptionMetricData[];
+  total_auth_conversation_count: number;
+  total_marketing_conversation_count: number;
+  total_utility_conversation_count: number;
+  total_service_conversation_count: number;
+  total_auth_conversation_charge: string;
+  total_marketing_conversation_charge: string;
+  total_utility_conversation_charge: string;
+  total_service_conversation_charge: string;
+  total_count: number;
+  total_charge: string;
+}
+
+export interface ConSumptionMetricData {
+  workspaceId: string;
+  whatsAppId: string;
+  projectId: string;
+  date: string;
+  auth_conversation_count: number;
+  auth_conversation_charge: string;
+  marketing_conversation_count: number;
+  marketing_conversation_charge: string;
+  utility_conversation_count: number;
+  utility_conversation_charge: string;
+  service_conversation_count: number;
+  service_conversation_charge: string;
+}
+
+export interface RefreshTemplateRequest {
+  sellerWorkspaceId: string;
+  payload: {
+    waConfigId: string;
+  };
+}
+
+export interface RefreshTemplateResponse {
+  message: string;
+  data: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    workspaceId: string;
+    wabaId: string;
+    whatsappPhoneNoId: string;
+    whatsappPhoneNo: string;
+    namespaceId: string;
+    metaBusinessToken: string;
+    provider: string;
+    sid: string;
+    qualityRating: string;
+    messageLimit: number;
+    isDefault: boolean;
+    isShared: boolean;
+    status: string;
+    displayName: string;
+    profilePic: string;
+    projectId: string;
+    branch: string;
+    tag: string;
+    esLinkID: string;
+    info: string;
+  };
 }

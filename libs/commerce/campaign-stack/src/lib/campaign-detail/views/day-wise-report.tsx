@@ -1,4 +1,9 @@
-import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import {
+  ChartSkeleton,
+  EmptyViewNew,
+  SHARED_PNGS,
+  globalStyles,
+} from '@zonofi/shared';
 import React from 'react';
 import {
   BarChart,
@@ -44,7 +49,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
     return (
       <div
         style={{
-          fontFamily: 'Segoe-UI',
+          fontFamily: 'Segoe-UI-VF',
           fontSize: '14px',
           display: 'flex',
           gap: '15px',
@@ -97,22 +102,18 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
       <ChartSkeleton />
     </div>
   ) : isDataEmpty ? (
-    <div
-      style={{
-        height: '100%',
-        width: '100%',
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcCenter,
-      }}
-    >
-      <img
-        src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 88, ...globalStyles.mB10 }}
+    <div>
+      <EmptyViewNew
+        imageUrl={SHARED_PNGS.NoCampaignRevenue}
+        heading="No Campaign Revenue Available"
+        text="Track how much revenue your campaigns are generating over time. Insights appear here once customers begin placing orders from campaigns"
+        textContainerStyles={{
+          width: '400px',
+        }}
       />
-      <GetString text="No data to show" style={{ ...globalStyles.mL16 }} />
     </div>
   ) : (
-    <ResponsiveContainer width="100%" height="90%" maxHeight={280}  >
+    <ResponsiveContainer width="100%" height="90%" maxHeight={280}>
       <ComposedChart
         data={data}
         barSize={20}
@@ -121,14 +122,14 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis
           tickLine={false}
-          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI-VF' }}
           dataKey="date"
           interval={0}
           tickFormatter={(val: string) => `${moment(val).format('D MMM')}`}
         />
         <YAxis
           tickLine={false}
-          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI' }}
+          tick={{ fill: '#000', fontSize: 12, fontFamily: 'Segoe-UI-VF' }}
           tickFormatter={renderYAxisTick}
         />
         <Tooltip
@@ -139,7 +140,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
           verticalAlign="bottom"
           align="center"
           fontSize={14}
-          fontFamily="Segoe-UI"
+          fontFamily="Segoe-UI-VF"
         />
         <Bar dataKey="fieldTeam" stackId="a" fill="#1E90FF" name="Field Team" />
         <Bar
@@ -162,7 +163,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
             dataKey="totalRevenue"
             position="top"
             fontSize={12}
-            fontFamily="Segoe-UI"
+            fontFamily="Segoe-UI-VF"
             formatter={(value: number) =>
               getCalculatedAmount(value?.toString())
             }

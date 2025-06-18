@@ -8,7 +8,7 @@ import {
   chatStyles,
   useGetChatActions,
 } from '@zonofi/chats-common';
-import { FileUploadOutput, colors } from '@zonofi/common';
+import { FileUploadOutput, colors, isIos } from '@zonofi/common';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { useGetMediaActions } from '../hooks';
 import { DocumentPickerResponse } from 'react-native-document-picker';
@@ -16,8 +16,11 @@ import { Image } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
 import {
+  ErrorVariants,
+  dispatch,
   getActiveVisitCustomer,
   getCurrentChannel,
+  showToast,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -52,7 +55,26 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
 
   const onUploadDoc = async (res: DocumentPickerResponse[]) => {
     const file = res?.[0];
-    const fileData = await ReactNativeBlobUtil.fs.readFile(file.uri, 'base64');
+    let fileData = '';
+    try {
+      let filePath = file.uri;
+
+      if (isIos()) {
+        filePath = filePath.replace('file://', '');
+        fileData = await ReactNativeBlobUtil.fs.readFile(filePath, 'base64');
+      } else {
+        fileData = await ReactNativeBlobUtil.fs.readFile(filePath, 'base64');
+      }
+    } catch (error) {
+      dispatch(
+        showToast({
+          message: 'Something went wrong',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
 
     handleFileChange([
       {
@@ -189,8 +211,8 @@ const OptionsList: React.FC<OptionsListProps> = ({ options, onClose }) => {
       ))}
       {Array.from({
         length: ITEM_PER_LINE - (options.length % ITEM_PER_LINE),
-      }).map((_) => (
-        <View />
+      }).map((_, i) => (
+        <View key={i} />
       ))}
     </View>
   );

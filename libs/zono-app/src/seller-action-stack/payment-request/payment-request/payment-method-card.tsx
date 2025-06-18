@@ -4,7 +4,6 @@ import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../assets';
 import { colors, globalStyles } from '../../../styles';
 import { Divider, Text } from '../../../common';
-import { Image } from 'react-native';
 import { ACTUAL_WIDTH, Strings } from '../../../constants';
 import { upperCase } from 'lodash';
 
@@ -24,13 +23,7 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
   const paymentConfig = useMemo(
     () => ({
       upi: {
-        icon: (
-          <Image
-            source={{ uri: item?.qrCodeUrl }}
-            style={{ width: 42, height: 42 }}
-            resizeMode="cover"
-          />
-        ),
+        icon: <SVGS.UpiIcon />,
         title: 'UPI',
         name: item?.upiAccountHolderName,
         subText: item?.upiId,
@@ -63,8 +56,8 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
         {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
         <View
           style={[
-            globalStyles.pV7,
-            isUPI ? globalStyles.pH7 : globalStyles.pH8,
+            globalStyles.pV6,
+            isUPI ? globalStyles.pH6 : globalStyles.pH7,
             globalStyles.borderRd6,
             globalStyles.mL8,
             globalStyles.mR12,

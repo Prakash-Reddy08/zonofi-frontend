@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
 import { isNumber } from 'lodash';
-import { ProductPromotion, ProductVariantCategory, SchemeTypes } from '@zonofi/zono-money-store';
+import {
+  ProductPromotion,
+  ProductVariantCategory,
+  SchemeTypes,
+} from '@zonofi/zono-money-store';
 import './product-details-content.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
 interface ProductDetailsContentProps {
@@ -67,16 +71,18 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
             <div className="product-title font-primary-semibold">
               {productDetails.title}
             </div>
-            {productDetails?.promotions && productDetails?.promotions?.length !== 0 && (
-              <div className="catalog-list-item-promotion">
-                <img src={SVGS.DiscountIcon} alt="discount" />
-                <span className="catalog-list-item-promotion-text font-primary-semibold">
-                  {productDetails?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+            {productDetails?.promotions &&
+              productDetails?.promotions?.length !== 0 && (
+                <div className="catalog-list-item-promotion">
+                  <img src={SVGS.DiscountIcon} alt="discount" />
+                  <span className="catalog-list-item-promotion-text font-primary-semibold">
+                    {productDetails?.promotions?.[0]?.name}
+                    {/* {productDetails?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
                     ? `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.freeQtyASC} free`
-                    : `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.discount} % off`}
-                </span>
-              </div>
-            )}
+                    : `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.discount} % off`} */}
+                  </span>
+                </div>
+              )}
             <div className="product-price font-primary-bold">
               {hidePrice ? '-' : `₹${productDetails.price.toFixed(2)}`}
             </div>

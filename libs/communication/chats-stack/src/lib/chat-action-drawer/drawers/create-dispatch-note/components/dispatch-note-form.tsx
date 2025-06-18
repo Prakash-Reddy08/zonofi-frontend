@@ -34,6 +34,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   const getSkeleton = () => {
     return <Skeleton animation="wave" height={'44px'} />;
   };
+
   const totalBoxWeightButton =
     dispatchNoteData?.totalBox === '' && dispatchNoteData?.totalWeight === '';
 
@@ -44,7 +45,6 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
         dispatchNoteData?.isFileUploaded === false ||
         totalBoxWeightButton
     );
-
   }, [
     dispatchNoteData?.awbLrDocketNumber,
     dispatchNoteData?.dispatchDate,
@@ -126,6 +126,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
               workspaceId: workspaceId,
               dispatchDocNumber: createDispatchNoteRes?.data.dispatchDocNumber,
               dispatchDate: dispatchNoteData.dispatchDate,
+              type: getDispatchNoteEnum(),
               docs: {
                 [getDispatchNoteEnum()]: presignedUrl,
               },

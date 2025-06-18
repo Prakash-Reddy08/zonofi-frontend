@@ -95,6 +95,7 @@ export const WEBROUTES = {
   CART: '/cart',
   PRODUCT_DETAILS: '/product',
   REORDER: '/reorder',
+  SURVEY_FORM: '/survey',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

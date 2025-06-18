@@ -1,9 +1,9 @@
 import React from 'react';
 import { useUploadOrderFlow } from './hooks/use-upload-order-flow';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
-import { UploadOrder } from '@zonofi/shared';
 import './upload-order-flow.scss';
 import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
+import { UploadOrder } from '@zonofi/seller-design-system';
 export const UploadOrderFlow = () => {
   const {
     activeStep,
@@ -56,6 +56,7 @@ export const UploadOrderFlow = () => {
         {activeStep === 'Upload File' ? (
           <div className="upload-order-file">
             <UploadOrder
+              heading="Upload Order Bulk file"
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
             />
@@ -69,7 +70,7 @@ export const UploadOrderFlow = () => {
               columns={columns}
               listData={listData}
               onSelectValue={onSelectValue}
-              activeMaster={activeStep}
+              activeMaster={'Order'}
               options={options}
               headerColumnData={headerColumnData}
               columnData={columnData}

@@ -34,13 +34,21 @@ export const HeaderPreview = ({
                 );
               case 'VIDEO':
                 return (
-                  <video key={item.str} controls className="template-preview-header-component-header-preview">
+                  <video
+                    key={item.str}
+                    controls
+                    className="template-preview-header-component-header-preview"
+                  >
                     <source src={item.str} type="video/mp4" />
                   </video>
                 );
               case 'AUDIO':
                 return (
-                  <audio key={item.str} controls className="template-preview-header-component-header-preview">
+                  <audio
+                    key={item.str}
+                    controls
+                    className="template-preview-header-component-header-preview"
+                  >
                     <source src={item.str} type="audio/mpeg" />
                   </audio>
                 );

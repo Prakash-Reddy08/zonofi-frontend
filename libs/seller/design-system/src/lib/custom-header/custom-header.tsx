@@ -10,10 +10,18 @@ import {
   globalStyles,
   SHARED_SVGS,
   Tooltip,
+  Hoverable,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
@@ -32,6 +40,7 @@ import {
   updateRefreshTemplateList,
   clearAppliedFilter,
   getIsTemplateListLoading,
+  ListInputItemOptionsWithSearch,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -41,7 +50,6 @@ import { CalendarComponent } from '../date-range-calender-view/date-range-calend
 import AddMembersButton from './add-members-button';
 import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
-import { Hoverable } from 'react-native-web-hover';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 import { Spinner } from '../loading-spinner/loading-spinner';
 import { ZoAvatar } from '@zonofi/zo-components';
@@ -69,7 +77,8 @@ export type HeaderFeatures =
   | 'add'
   | 'text'
   | 'download'
-  | 'scheduler';
+  | 'scheduler'
+  | 'newDownload';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -102,11 +111,16 @@ export interface CustomHeaderProps {
     tabHeight?: number;
     selectedDropDown?: string;
     tabStyles?: Record<any, any>;
+    tabButtonStyle?: Record<any, any>;
+    tabButtonContainerStyles?: Record<any, any>;
+    tabTextStyle?: Record<any, any>;
+    changeHoverState?: boolean;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
     treeInputItemOptions?: TreeInputItemOptions[];
+    listInputItemOptionsWithSearch?: ListInputItemOptionsWithSearch[];
     sales?: boolean;
   };
   columnsFilter?: {
@@ -189,7 +203,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   customComponents,
   iconViewColor = colors.transparent.color,
-  iconSize = 30,
+  iconSize = 24,
   headingStyle = {},
   addMembersContent,
   extraMessage,
@@ -370,7 +384,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
-          tabButtonStyle={{ height: tabs.tabHeight }}
+          tabButtonContainerStyles={tabs.tabButtonContainerStyles}
+          tabTextStyle={tabs.tabTextStyle}
+          tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
+          changeHoverState={tabs.changeHoverState || null}
         />
       ) : null,
     },
@@ -380,61 +397,105 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <TouchableOpacity
-            style={[
-              {
-                paddingHorizontal: 5,
-                backgroundColor: iconViewColor,
-                borderColor: iconViewColor,
-              },
-            ]}
-            onPress={() => {
-              dispatch(updateSearchActive(true));
-              if (search?.searchActiveScreen) {
-                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
-              }
-            }}
-          >
-            <Image
-              source={{ uri: Z_SVGS.SearchNew }}
-              style={{ width: iconSize, height: iconSize }}
-            />
-          </TouchableOpacity>
+          <Hoverable>
+            {(isHovered) => (
+              <Tooltip title="Search">
+                <TouchableOpacity
+                  style={[
+                    {
+                      backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
+                      borderColor: iconViewColor,
+                      borderRadius: 4,
+                      padding: 5,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      display: 'flex',
+                    },
+                  ]}
+                  onPress={() => {
+                    dispatch(updateSearchActive(true));
+                    if (search?.searchActiveScreen) {
+                      dispatch(
+                        updateSearchActiveScreen(search?.searchActiveScreen)
+                      );
+                    }
+                  }}
+                >
+                  {/* <CustomSvg
+                    svg={Z_SVGS.SearchNewComp}
+                    width={20}
+                    height={20}
+                    colors={{ fill: hovered ? '#32A7E8' : 'black' }}
+                    style={{ width: 28, height: 28 }}
+                  /> */}
+                  <Image
+                    source={{ uri: Z_SVGS.SearchNewIcon }}
+                    style={{
+                      width: iconSize,
+                      height: iconSize,
+                      tintColor: isHovered ? '#32A7E8' : '#262626',
+                    }}
+                  />
+                </TouchableOpacity>
+              </Tooltip>
+            )}
+          </Hoverable>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
-        <View
-          style={{
-            paddingHorizontal: 5,
-          }}
-        >
-          {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
-            <SmartFilter
-              listInputItemOptions={filter.listInputItemOptions}
-              stringInputItemOptions={filter.stringInputItemOptions}
-              highlight={highlight}
-              setHighlight={setHighlight}
-              salesPage={filter.sales}
-              baseColor={iconViewColor}
-              iconSize={iconSize}
-              SiftScreenType={SiftScreenType}
-            />
-          ) : (
-            <DummySmartFilter
-              listInputItemOptions={filter.listInputItemOptions}
-              stringInputItemOptions={filter.stringInputItemOptions}
-              treeInputItemOptions={filter.treeInputItemOptions}
-              highlight={highlight}
-              setHighlight={setHighlight}
-              salesPage={filter.sales}
-              baseColor={iconViewColor}
-              iconSize={iconSize}
-              SiftScreenType={SiftScreenType}
-            />
+        <Hoverable>
+          {(hovered) => (
+            <Tooltip title="Filter">
+              <View
+                style={{
+                  paddingHorizontal: 8,
+                }}
+              >
+                {![
+                  SiftScreenEnum.CUSTOMER_SCREEN,
+                  SiftScreenEnum.PRODUCTS_SCREEN,
+                  SiftScreenEnum.CUSTOMER_PERFORMANCE_REPORTS,
+                  SiftScreenEnum.ORDER_DETAILS_REPORT,
+                  SiftScreenEnum.ORDER_LINE_SCREEN,
+                  SiftScreenEnum.INVOICE_REPORTS,
+                  SiftScreenEnum.PAYMENTS_REPORT,
+                  SiftScreenEnum.SUPPLY_TRACKER,
+                  SiftScreenEnum.PRODUCT_PERFORMANCE_REPORTS,
+                ].includes(SiftScreenType!) ? (
+                  <SmartFilter
+                    listInputItemOptions={filter.listInputItemOptions}
+                    stringInputItemOptions={filter.stringInputItemOptions}
+                    highlight={hovered}
+                    setHighlight={setHighlight}
+                    salesPage={filter.sales}
+                    baseColor={hovered ? '#EBF6FD' : iconViewColor}
+                    iconSize={iconSize}
+                    SiftScreenType={SiftScreenType}
+                  />
+                ) : (
+                  <DummySmartFilter
+                    listInputItemOptions={filter.listInputItemOptions}
+                    stringInputItemOptions={filter.stringInputItemOptions}
+                    treeInputItemOptions={filter.treeInputItemOptions}
+                    listInputItemOptionsWithSearch={
+                      filter.listInputItemOptionsWithSearch
+                    }
+                    // highlight={highlight}
+                    highlight={hovered}
+                    setHighlight={setHighlight}
+                    salesPage={filter.sales}
+                    // baseColor={iconViewColor}
+                    baseColor={hovered ? '#EBF6FD' : iconViewColor}
+                    iconSize={iconSize}
+                    SiftScreenType={SiftScreenType}
+                  />
+                )}
+              </View>
+            </Tooltip>
           )}
-        </View>
+        </Hoverable>
       ) : null,
     },
     {
@@ -442,7 +503,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: (
         <Tooltip title="Refresh">
           <Hoverable>
-            {({ hovered }) => (
+            {(hovered) => (
               <TouchableOpacity
                 style={[
                   // {
@@ -472,9 +533,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 ) : (
                   <CustomSvg
                     svg={Z_SVGS.Refresh}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
-                    height={20}
-                    width={20}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                    height={24}
+                    width={24}
                   />
                 )}
                 {/* <GetString
@@ -504,7 +565,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
-            iconSize={iconSize}
+            iconSize={20}
           />
         </View>
       ) : null,
@@ -514,7 +575,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: (
         <Tooltip title="View Scheduled Reports">
           <Hoverable>
-            {({ hovered }) => (
+            {(hovered) => (
               <TouchableOpacity
                 onPress={() => {
                   onScheduleOpen && onScheduleOpen();
@@ -536,9 +597,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 >
                   <CustomSvg
                     svg={SHARED_SVGS.SchedulerIcon}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
-                    height={32}
-                    width={32}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                    height={24}
+                    width={24}
                   />
                 </View>
               </TouchableOpacity>
@@ -547,22 +608,90 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </Tooltip>
       ),
     },
+    // {
+    //   id: 'download',
+    //   content: (
+    //     <Tooltip title="Download History">
+    //       <div
+    //         onClick={download?.onClick}
+    //         style={{
+    //           display: 'flex',
+    //           padding: 8,
+    //           alignItems: 'center',
+    //           justifyContent: 'center',
+    //         }}
+    //       >
+    //         <CustomSvg
+    //           svg={Z_SVGS.DownloadHistoryIcon}
+    //           colors={{}}
+    //           height={24}
+    //           width={24}
+    //         />
+    //       </div>
+    //     </Tooltip>
+    //   ),
+    // },
     {
       id: 'download',
       content: (
-        <Tooltip title="Download History">
-          <div
-            onClick={download?.onClick}
-            style={{ paddingRight: 5, paddingLeft: 5 }}
-          >
-            <CustomSvg
-              svg={Z_SVGS.DownloadFile}
-              colors={{}}
-              height={32}
-              width={32}
-            />
-          </div>
-        </Tooltip>
+        <Hoverable>
+          {(hovered) => (
+            <Tooltip title="Download History">
+              <div
+                onClick={download?.onClick}
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                }}
+              >
+                <CustomSvg
+                  svg={Z_SVGS.DownloadHistoryIcon}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                  height={24}
+                  width={24}
+                />
+              </div>
+            </Tooltip>
+          )}
+        </Hoverable>
+      ),
+    },
+    {
+      id: 'newDownload',
+      content: (
+        <Hoverable>
+          {(hovered) => (
+            <Tooltip title="Download">
+              <div
+                onClick={download?.onClick}
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
+                }}
+              >
+                <img
+                  src={SHARED_SVGS.Download}
+                  style={{ width: 24, height: 24 }}
+                  alt="download"
+                />
+                {/* <CustomSvg
+                  svg={SHARED_SVGS.DownloadIcon}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
+                  height={24}
+                  width={24}
+                /> */}
+              </div>
+            </Tooltip>
+          )}
+        </Hoverable>
       ),
     },
     {
@@ -686,13 +815,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'break',
       content: (
-        <View
+        <div
           style={{
             width: 2,
-            height: hp(2.8),
+            height: 20,
             backgroundColor: theme.filter.divider,
-            marginLeft: 14,
-            marginRight: 14,
+            marginLeft: 8,
+            marginRight: 8,
+            display: 'inline-block',
           }}
         />
       ),
@@ -716,9 +846,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
-  useEffect(() => {
-    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
-  }, [tabs?.selectedTab]);
+  //   useEffect(() => {
+  //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  //   }, [tabs?.selectedTab]);
 
   return (
     <View
@@ -726,7 +856,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...styles.container,
         ...{
           height: containerHeight,
-
         },
         ...StyleSheet.flatten(customHeaderStyles),
       }}
@@ -820,7 +949,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginRight: 10,
-    marginLeft:12,
+    marginLeft: 12,
   },
   subHeading: {
     fontSize: 16,
@@ -846,6 +975,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     // @ts-ignore
     cursor: 'pointer',
+    marginLeft: 12,
   },
   margin: {
     marginHorizontal: 6,

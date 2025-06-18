@@ -30,13 +30,17 @@ export const ActivityView = (props: ActivityViewProps) => {
 
   const convertTo12Hour = (timeString) => {
     const date = new Date(timeString);
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    const year = date.getFullYear();
+
     let hours = date.getHours();
     const minutes = date.getMinutes().toString().padStart(2, '0');
     const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12; // Convert to 12-hour format and handle midnight (0 -> 12)
+    hours = hours % 12 || 12;
 
-    return `${hours}:${minutes} ${ampm}`;
-};
+    return `${day}/${month}/${year} ${hours}:${minutes} ${ampm}`;
+  };
 
   return (
     <div className="sales-detail-screen-activity-view">
@@ -116,7 +120,9 @@ export const ActivityView = (props: ActivityViewProps) => {
                   <div className="visited-card-date">
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                      data-date={moment(data?.tripData?. date).format('DD MMM YYYY')}
+                      data-date={moment(data?.tripData?.date).format(
+                        'DD MMM YYYY'
+                      )}
                     />
                     <span
                       style={{
@@ -143,14 +149,16 @@ export const ActivityView = (props: ActivityViewProps) => {
                     clockinTime={
                       isEmpty(data.tripData?.clockintime)
                         ? '-'
-                        : convertTo12Hour(
-                          data.tripData?.clockintime)
+                        : moment(data.tripData?.clockintime).format(
+                            'DD/MM/YYYY hh:mm A'
+                          )
                     }
                     clockOutTime={
                       isEmpty(data.tripData.clockouttime)
                         ? '-'
-                        : convertTo12Hour(
-                          data.tripData?.clockintime)
+                        : moment(data.tripData?.clockouttime).format(
+                            'DD/MM/YYYY hh:mm A'
+                          )
                     }
                     visits={data?.visits}
                     visitId={visitId}

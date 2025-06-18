@@ -9,6 +9,10 @@ import {
   ConfigSchemaRequest,
   ConfigSchema,
   TemplateFilterRequest,
+  consumptionReportRequest,
+  ConsumptionMetricResponse,
+  RefreshTemplateRequest,
+  RefreshTemplateResponse,
 } from './model';
 
 export const configApi = Api.injectEndpoints({
@@ -96,6 +100,19 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
+    TemplatListRefresh: builder.mutation<
+      RefreshTemplateResponse,
+      RefreshTemplateRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, payload } = arg;
+        return {
+          url: `hub/orgs/api/whatsapp-config/waba/refresh?sellerWorkspaceId=${sellerWorkspaceId}`,
+          body: payload,
+          method: 'POST',
+        };
+      },
+    }),
     searchTemplate: builder.mutation<any, any>({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
@@ -151,6 +168,18 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
+    getConsumptionReport: builder.query<
+      ConsumptionMetricResponse,
+      consumptionReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/reports/api/v1/consumption-report/${arg?.sellerWorkspaceId}`,
+          params: arg,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -165,4 +194,6 @@ export const {
   useSearchTemplateMutation,
   useLazyTemplateRefreshQuery,
   useLazyGetTemplateWithIdQuery,
+  useLazyGetConsumptionReportQuery,
+  useTemplatListRefreshMutation,
 } = configApi;

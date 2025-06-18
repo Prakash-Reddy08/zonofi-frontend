@@ -1,11 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import {
-  dispatch,
   getAllSelectedItems,
-  updateAllSelectedItem,
   useAppSelector,
   Invoice,
 } from '@zonofi/seller-rtk-store';
@@ -13,6 +11,7 @@ import { isEmpty } from 'lodash';
 import { AnimatedSearchBar, GradientButton, Text } from '../../../common';
 import { colors, globalStyles } from '../../../styles';
 import { Strings } from '../../../constants';
+import { isIos } from '@zonofi/common';
 
 interface FromInvoicesRequestViewProps {
   handleContinuePress: (items: Invoice[]) => void;
@@ -22,11 +21,6 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
   props
 ) => {
   const { handleContinuePress } = props;
-  useEffect(() => {
-    return () => {
-      dispatch(updateAllSelectedItem({}));
-    };
-  }, []);
 
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
@@ -46,10 +40,12 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
           showSearchIcon
           placeholderTextColor={colors['lightTheme'].textSecondary}
           placeHolderStyle={[
-            globalStyles.ttHovesMedium16,
+            globalStyles.height40,
             globalStyles.pL10,
             { color: colors['lightTheme'].textSecondaryGRey },
           ]}
+          hideVerticalSpace
+          needBottomSpace
         />
       </View>
 
@@ -57,21 +53,23 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
         <Text
           style={[
             globalStyles.ttHovesRegular12,
-            {
-              color: colors['lightTheme'].darkGrey,
-            },
+            { color: colors['lightTheme'].darkGrey },
           ]}
         >
           {Strings.SELECT_BELOW_PENDING_INVOICES}
         </Text>
       </View>
-      <PaymentInvoiceView dateRange={dateRange} screen={'payment'} />
+      <PaymentInvoiceView
+        dateRange={dateRange}
+        screen={'payment'}
+        filterPending
+      />
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
-          globalStyles.posLeft10,
-          globalStyles.posRight10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
         ]}
       >
         <GradientButton

@@ -7,7 +7,6 @@ import {
   Tooltip,
   CustomSvg,
 } from '@zonofi/shared';
-import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
@@ -53,8 +52,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [createCustomerDrawerOpen, setCreateCustomerDrawerOpen] =
     useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
-  const [generateShortUrlAPI, generateShortUrlAPIResponse] =
-    useGenerateShortUrlMutation();
+  // const [generateShortUrlAPI, generateShortUrlAPIResponse] =
+  //   useGenerateShortUrlMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -97,9 +96,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     useState(false);
 
   const [trackEventAPI] = useTrackEventMutation();
-  const { fetchChannelMetadata } = useGetPaginatedThreadsList(
-    ChannelCustomType.Zoai
-  );
+  // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
+  //   ChannelCustomType.Zoai
+  // );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -108,13 +107,19 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const defaultWabaAccountNumber = connectedWabaAccounts.find(
     (account: GetConnectedUsersApiResponse) => account.isDefault
   )?.whatsappPhoneNo;
-  console.log(defaultWabaAccountNumber, 'defaultWabaAccountNumber', connectedWabaAccounts);
+  console.log(
+    defaultWabaAccountNumber,
+    'defaultWabaAccountNumber',
+    connectedWabaAccounts
+  );
   const invite_url = `https://api.whatsapp.com/send/?phone=${
-    defaultWabaAccountNumber ?? connectedWabaAccounts?.[0]?.whatsappPhoneNo ?? ''
+    defaultWabaAccountNumber ??
+    connectedWabaAccounts?.[0]?.whatsappPhoneNo ??
+    ''
   }&text=hi`;
 
   const onClick = () => {
-    fetchChannelMetadata();
+    // fetchChannelMetadata();
     dispatch(openZoeyDrawer());
   };
 
@@ -134,12 +139,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     prevOpen.current = open;
   }, [open]);
 
-  React.useEffect(() => {
-    generateShortUrlAPI({
-      body: { type: 'CUSTOMER_INVITE', url: invite_url },
-      sellerWorkspaceId: workspaceId,
-    });
-  }, [invite_url]);
+  // React.useEffect(() => {
+  //   generateShortUrlAPI({
+  //     body: { type: 'CUSTOMER_INVITE', url: invite_url },
+  //     sellerWorkspaceId: workspaceId,
+  //   });
+  // }, [invite_url]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -165,8 +170,6 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         justifyContent: 'space-between',
       }}
     >
-      {/* {<ThreadsSidePanelSearch />} */}
-
       <span
         className="primary-font-semibold comms-font-size-sub-heading"
         style={{ padding: '25px' }}
@@ -309,13 +312,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                         ...theme.fontConfig.regular,
                       }}
                     >
-                      <img
-                        src={SHARED_SVGS.AddMember}
+                      <SHARED_SVGS.AddMember
                         width={27}
                         height={27}
                         style={{ marginRight: 6 }}
-                        alt="assignTeam"
-                      />{' '}
+                        color="#808285"
+                      />
                       Assign Team Members
                     </MenuItem>
                     <MenuItem
@@ -391,9 +393,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                 trackEventAPI({
                   eventType: TrackEventType.WAPP_INVITE_SHARED,
                 });
-                navigator.clipboard.writeText(
-                  generateShortUrlAPIResponse.data?.short_url || ''
-                );
+                // navigator.clipboard.writeText(
+                //   generateShortUrlAPIResponse.data?.short_url || ''
+                // );
                 setCopied(true);
               }}
               onMouseEnter={() => setHovered(true)}
@@ -429,7 +431,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                     className="wapp-invite-modal-description comms-font-size-regular"
                     style={{ ...theme.fontConfig.regular }}
                   >
-                    {generateShortUrlAPIResponse.data?.short_url}
+                    {/* {generateShortUrlAPIResponse.data?.short_url} */}
                   </span>
                 </div>
               </div>

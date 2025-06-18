@@ -22,9 +22,7 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
       style={[
         globalStyles.pT12,
         globalStyles.topBorderR24,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-        },
+        { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
       <View
@@ -34,7 +32,12 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
           globalStyles.flex1,
         ]}
       >
-        <TouchableOpacity style={[globalStyles.flex1]} onPress={onClose}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[globalStyles.flex1]}
+          onPress={onClose}
+          hitSlop={globalStyles.hitSlopStyle}
+        >
           <Icon
             type="antdesign"
             name="close"
@@ -42,18 +45,16 @@ export const DownloadView: React.FC<DownloadViewProps> = (props) => {
             color={colors['lightTheme'].textSecondary}
           />
         </TouchableOpacity>
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold18,
-            {
-              color: colors['lightTheme'].textPrimary,
-              right: ACTUAL_WIDTH / 2 - 126,
-            },
-            globalStyles.flex1,
-          ]}
-        >
-          {title}
-        </Text>
+        <View style={[globalStyles.centerItem]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold18,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {title}
+          </Text>
+        </View>
       </View>
       <Divider style={[globalStyles.divider, globalStyles.mV10]} />
       <FlatList

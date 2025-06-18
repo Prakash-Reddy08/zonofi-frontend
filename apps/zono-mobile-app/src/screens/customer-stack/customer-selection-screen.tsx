@@ -8,6 +8,7 @@ import {
   dispatch,
   getMobileAppliedFilterByScreen,
   getUserData,
+  getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
   useLazyGetCustomerListQuery,
@@ -45,7 +46,8 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 export const CustomerSelectionScreen: React.FC<
   QuickLinksStackNavProps<'CustomerSelectionScreen'>
 > = ({ navigation, route }) => {
-  const { workspaceId, inviteId } = useAppSelector(getUserData);
+  const { inviteId } = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [refreshing, setRefreshing] = useState(false);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchCustomers, fetchCustomersResponse] =
@@ -77,6 +79,7 @@ export const CustomerSelectionScreen: React.FC<
         customerName: '',
         id: '',
         workspaceId: '',
+        spaceName: '',
       })
     );
     navigation.canGoBack() && navigation.goBack();

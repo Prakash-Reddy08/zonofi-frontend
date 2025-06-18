@@ -1,0 +1,93 @@
+{
+  "name": "gandalf",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/gandalf-web-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/gandalf-web-app",
+        "index": "apps/gandalf-web-app/index.html",
+        "entry": "apps/gandalf-web-app/src/main.tsx",
+        "main": "apps/gandalf-web-app/src/main.tsx",
+        "baseHref": "/",
+        "tsConfig": "apps/gandalf-web-app/tsconfig.app.json",
+        "assets": [
+          "apps/gandalf-web-app/src/assets",
+          "apps/gandalf-web-app/src/favicon.ico"
+        ],
+        "progress": true
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "webpackConfig": "apps/gandalf-web-app/webpack.config.ts"
+        },
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/gandalf-web-app/webpack.config.ts"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nx/vite:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "gandalf:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "gandalf:build:development",
+          "hmr": true
+        },
+        "production": {
+          "buildTarget": "gandalf:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "gandalf:build"
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "gandalf:build:development"
+        },
+        "production": {
+          "buildTarget": "gandalf:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/gandalf-web-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js gandalf && node scripts/rename-build-files.js gandalf"
+      }
+    }
+  },
+  "tags": []
+}

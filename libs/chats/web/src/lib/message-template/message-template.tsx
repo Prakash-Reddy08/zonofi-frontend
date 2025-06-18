@@ -76,13 +76,20 @@ const MessageTemplateView = forwardRef(
       tagValue,
       subTagValue,
       channelId,
+      msgType,
+      timetoken,
+      generateFileUrlPayload,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
       template,
       bannerData,
-      TemplateComponents(variant)
+      TemplateComponents(variant),
+      generateFileUrlPayload
     );
+
+    console.log(timetoken, template);
+
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
     const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
@@ -127,7 +134,7 @@ const MessageTemplateView = forwardRef(
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${envelope?.message?.type} ${
+        className={`message-template ${variant} ${msgType} ${
           connectedThread && 'have-reply'
         }`}
         style={{
@@ -464,15 +471,7 @@ const TemplateComponents = (
     </div>
   ),
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div
-      onClick={() => {
-        console.log(
-          `templateType: <image>, fileinfo: ${file?.map(
-            ({ link, filename, caption }, index) => [link, filename, caption]
-          )}`
-        );
-      }}
-    >
+    <div>
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -481,13 +480,14 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption }, index) => (
+      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
         <ImageView
           key={index}
           link={link}
           filename={filename}
           templateName={templateName}
           caption={caption}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </div>
@@ -495,15 +495,7 @@ const TemplateComponents = (
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div
-      onClick={() => {
-        console.log(
-          `templateType: <document>, fileinfo: ${file?.map(
-            ({ link, filename, caption }, index) => [link, filename, caption]
-          )}`
-        );
-      }}
-    >
+    <div>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -512,11 +504,11 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ filename, generateLinkParams }, index) => (
         <DocumentView
           key={index}
-          link={link}
           filename={filename || templateName}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </div>

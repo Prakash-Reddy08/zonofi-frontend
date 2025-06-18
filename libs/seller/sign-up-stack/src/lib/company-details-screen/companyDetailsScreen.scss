@@ -3,24 +3,21 @@
   margin: 0;
   min-width: 600px;
 
-  h2 {
-    padding: 0;
-    margin: 0;
-  }
+  &-header {
+    h2 {
+      padding: 0;
+      margin: 0;
+    }
 
-  p {
-    padding: 0;
-    margin: 0;
-    color: #595959;
-    font-size: 16px;
-    line-height: 22px;
+    span {
+      font-size: 16px;
+      color: #595959;
+    }
   }
 
   .detailsSection {
     margin: 32px 0;
-    border: 1px solid #d9d9d9;
     border-radius: 12px;
-    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -41,13 +38,13 @@
 
     .company-details-grid {
       display: flex;
-      gap: 10px;
-      align-items: center;
+      gap: 12px;
 
       .company-detail-item {
         flex: 1;
         display: flex;
         gap: 8px;
+        min-width: 246px;
 
         .content {
           display: flex;
@@ -58,23 +55,33 @@
             line-height: 20px;
             color: #8c8c8c;
           }
+
+          .company-name {
+            text-transform: capitalize;
+          }
         }
 
-        p {
+        span {
           font-size: 16px;
           color: #000;
           line-height: 22px;
           display: flex;
           gap: 8px;
-          align-items: center;
         }
       }
     }
   }
 
+  .detailsTrade_sec_wrapper {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+  }
+
   .detailsTrade_sec {
     padding: 0;
     margin: 0;
+    flex: 1;
 
     .tradeContent {
       font-size: 12px;
@@ -83,7 +90,6 @@
       display: flex;
       gap: 4px;
       margin-top: 2px;
-      border-bottom: 1px solid #d9d9d9;
       padding-bottom: 20px;
     }
   }
@@ -109,6 +115,12 @@
       }
     }
 
+    .addressSectionWrapper {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+    }
+
     .addressSection {
       display: flex;
       gap: 4px;
@@ -132,6 +144,12 @@
       }
     }
 
+    .editableAddressSectionWrapper {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+    }
+
     .editableAddressSection {
       display: flex;
       flex-direction: column;
@@ -144,13 +162,17 @@
       }
 
       .editaddress_bottom {
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 12px;
         justify-content: space-between;
-        align-items: center;
-
         .zo-select-container {
           width: 100%;
+        }
+        .pincode_sec {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
         }
       }
     }
@@ -183,5 +205,52 @@
       font-weight: 600;
       font-size: 14px;
     }
+  }
+}
+
+.gst-err-msg {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #dd360c;
+  font-size: 12px;
+}
+
+@media screen and (max-width: 600px) {
+  .company-details-screen {
+    min-width: auto;
+    flex: 1;
+    scrollbar-width: none;
+    overflow-y: scroll;
+  }
+
+  .company-details-grid {
+    flex-direction: column;
+  }
+
+  .company-details-screen .detailAddress_sec .editableAddressSection {
+    min-width: auto;
+    flex: 1;
+  }
+
+  .company-details-screen
+    .detailAddress_sec
+    .editableAddressSection
+    .editaddress_bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .company-details-screen .details_bottomSec {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    box-shadow: 0px -2px 4px 0px #00000052;
+    border-top: 1px solid #d9d9d9;
+    padding: 8px 16px;
+    background-color: #ffffff;
+    z-index: 999;
   }
 }

@@ -53,11 +53,12 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
 
     let showStrikeThroughPrice = false;
 
-    showStrikeThroughPrice =
-      !isNaN(disc) &&
-      discType !== 'buy_x_get_y_free' &&
-      item?.isAddedToCart &&
-      item?.addedQty >= item?.minOrderQty;
+    showStrikeThroughPrice = Boolean(
+      item?.pts && item?.mrp && item.mrp > 0 && item.mrp > item.pts
+    );
+
+    console.log('showStrikeThroughPrice : ', showStrikeThroughPrice);
+    console.log('price data : ', item.pts, item?.mrp);
 
     return (
       <div
@@ -106,11 +107,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
 
               {showStrikeThroughPrice ? (
                 <div className="product_item_pts_striked_container">
+                  <span className="product_item_pts">
+                    {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                  </span>
                   <span className="product_item_pts_striked">
                     {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
-                  </span>
-                  <span className="product_item_pts">
-                    {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
                   </span>
                 </div>
               ) : (
@@ -209,9 +210,10 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
           {item?.promotions && item?.promotions?.length !== 0 && (
             <div>
               <span className="product_item_offer_text">
-                {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                {item?.promotions?.[0]?.name}
+                {/* {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
                   ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                  : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                  : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`} */}
               </span>
             </div>
           )}

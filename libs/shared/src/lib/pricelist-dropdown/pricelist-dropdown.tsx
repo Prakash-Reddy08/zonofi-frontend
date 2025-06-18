@@ -58,8 +58,8 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   useEffect(() => {
     if (value?.title) {
       setSearchTerm(value.title);
-    }else{
-      setSearchTerm('')
+    } else {
+      setSearchTerm('');
     }
   }, [value?.title]);
   const debouncedPriceListReq = useMemo(
@@ -84,7 +84,6 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
       }, 500),
     [priceListReq, selectedPrincipal, screen]
   );
-
 
   const filteredOptions = options.filter((option) =>
     option.title.toLowerCase().includes(searchTerm.toLowerCase())
@@ -169,7 +168,9 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
             className={`price-list-dropdown__toggle-icon ${
               isOpen ? 'price-list-dropdown__toggle-icon--open' : ''
             }`}
-            src={SHARED_SVGS.ArrowDown}
+            src={SHARED_SVGS.SelectArrowUp}
+            width={16}
+            height={16}
             alt=""
           />
         </button>

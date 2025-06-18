@@ -34,8 +34,8 @@ import { CustomSvg, SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { CustomerKebabMenu } from '@zonofi/seller-components';
 import moment from 'moment';
+import { CustomerKebabMenu } from '@zonofi/seller-design-system';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<

@@ -34,10 +34,7 @@ import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
-import {
-  CollectPaymentModal,
-  CreateOrderModal,
-} from '../../seller-action-stack';
+import { CreateOrderModal } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
@@ -66,7 +63,6 @@ export const ConversationModalGroup = forwardRef(
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
-    const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
     const modifyTagsModalRef = React.useRef<BottomSheetModal>(null);
 
@@ -76,6 +72,7 @@ export const ConversationModalGroup = forwardRef(
     const [uploadActionType, setUploadActionType] =
       React.useState<UploadActionType>(UploadActionType.INVOICE);
     const [directCheckIn, setDirectCheckIn] = React.useState(false);
+
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
@@ -142,14 +139,14 @@ export const ConversationModalGroup = forwardRef(
           uri: media?.path,
           type: media?.mime,
           size: media?.size,
-          name: media?.filename,
+          name: String(media?.filename),
         }),
       onUploadDoc: (doc) => {
         onUploadNavigate({
           uri: doc?.[0]?.uri,
-          type: doc?.[0]?.type,
-          size: doc[0]?.size,
-          name: doc[0]?.name,
+          type: String(doc?.[0]?.type),
+          size: Number(doc[0]?.size),
+          name: String(doc[0]?.name),
         });
       },
       onClose: () => uploadActionModalRef.current?.dismiss(),
@@ -159,7 +156,7 @@ export const ConversationModalGroup = forwardRef(
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Message deleted successfully',
+          message: Strings.MESSAGE_DELETED_SUCCESS,
           responseStatus: '',
           type: ErrorVariants.SUCCESS,
         })
@@ -171,7 +168,7 @@ export const ConversationModalGroup = forwardRef(
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to delete message',
+          message: Strings.FAILED_TO_DELETE_MESSAGE,
           responseStatus: '',
           type: ErrorVariants.DANGER,
         })
@@ -196,7 +193,7 @@ export const ConversationModalGroup = forwardRef(
         inviteId: customerId || '',
         workspaceId: sellerWorkspaceId,
         text,
-        paymentId: (data as PaymentMessage).paymentTransactionId,
+        paymentId: (data as PaymentMessage).paymentTransactionId || '',
       };
       const onSuccess = () => {
         pubnub.addMessageAction(
@@ -232,7 +229,6 @@ export const ConversationModalGroup = forwardRef(
         setIsOpenImageModal(true);
       },
       onCheckInOrOut: onCheckInOrOut,
-      onCollectPayment: () => collectPaymentModalRef.current?.present(),
       onModifyTags: () => modifyTagsModalRef.current?.present(),
     }));
 
@@ -248,39 +244,17 @@ export const ConversationModalGroup = forwardRef(
       >
     > = {
       delete: {
-        heading: 'Warning',
-        content: 'Do you want to delete this message?',
-        buttonText: 'Yes',
+        heading: Strings.WARNING,
+        content: Strings.DELETE_MESSAGE_PROMPT,
+        buttonText: Strings.YES,
         onPress: onDeleteMessage,
       },
-      accept_payment: {
-        heading: 'Accept Payment',
-        content:
-          'Are you sure, you want to confirm payment? This action cannot be undone.',
-        buttonText: 'Accept Payment',
-        onPress: () => {
-          onPaymentAction('confirm', 'Confirm Payment');
-        },
-      },
       reject_payment: {
-        heading: 'Reject Payment',
-        content:
-          'Are you sure, you want to reject payment? This action cannot be undone.',
-        buttonText: 'Reject Payment',
-        onPress: () => onPaymentAction('reject', 'Reject Payment'),
+        heading: Strings.REJECT_PAYMENT,
+        content: Strings.REJECT_PAYMENT_CONFIRM,
+        buttonText: Strings.REJECT_PAYMENT,
+        onPress: () => onPaymentAction('reject', Strings.REJECT_PAYMENT),
       },
-    };
-
-    const handleUploadPic = (media: { path: string; mime: string }) => {
-      //  @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-        screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
-        params: {
-          fileSource: media?.path,
-          contentType: media?.mime,
-        },
-      });
-      collectPaymentModalRef.current?.close();
     };
 
     const onTripCheckoutSuccess = () => {
@@ -294,19 +268,21 @@ export const ConversationModalGroup = forwardRef(
 
     return (
       <React.Fragment>
-        <WarningModal
-          ref={warningRef}
-          content={MODAL_CONTENT[action]?.content}
-          cancelButtonOnPress={() => {
-            warningRef.current?.close();
-            onCloseModal();
-          }}
-          primaryButtonOnPress={() => {
-            MODAL_CONTENT[action]?.onPress();
-            warningRef.current?.close();
-          }}
-          primaryButtonText={MODAL_CONTENT[action]?.buttonText}
-        />
+        {action && (
+          <WarningModal
+            ref={warningRef}
+            content={MODAL_CONTENT[action]?.content || ''}
+            cancelButtonOnPress={() => {
+              warningRef.current?.close();
+              onCloseModal();
+            }}
+            primaryButtonOnPress={() => {
+              MODAL_CONTENT[action]?.onPress();
+              warningRef.current?.close();
+            }}
+            primaryButtonText={MODAL_CONTENT[action]?.buttonText || ''}
+          />
+        )}
         <ForwardMessageBottomModal
           ref={bottomSheetModalRef}
           closeModal={() => {
@@ -351,15 +327,13 @@ export const ConversationModalGroup = forwardRef(
           }}
           invoices={[
             {
-              invoiceId: (data as InvoiceMessage)?.invoiceId,
-              docNumber: (data as InvoiceMessage)?.invoiceNumber,
+              invoiceId: (data as InvoiceMessage)?.invoiceId || data?.id,
+              docNumber:
+                (data as InvoiceMessage)?.invoiceNumber ||
+                data?.docNumber ||
+                'Invoice',
             },
           ]}
-        />
-        <CollectPaymentModal
-          ref={collectPaymentModalRef}
-          onClose={() => collectPaymentModalRef.current?.close()}
-          onUploadPic={handleUploadPic}
         />
         <TripCheckoutModal
           ref={checkoutModalRef}

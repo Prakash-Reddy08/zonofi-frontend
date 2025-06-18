@@ -7,12 +7,19 @@ import {
 import {
   EpochScreenType,
   SiftScreenEnum,
+  clearAppliedFiltersByScreen,
   dispatch,
+  getAppliedFiltersByScreen,
   getEpochRangeWithScreen,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, globalStyles } from '@zonofi/shared';
+import {
+  EmptyViewNew,
+  SHARED_PNGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
 import {
   ReportHeader,
   ReportsBaseLayout,
@@ -29,6 +36,8 @@ import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
 import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { isEmpty } from 'lodash';
+import { ZoButton } from '@zonofi/zo-components';
 
 interface SalesTeamCheckinReportScreenProps {}
 
@@ -38,7 +47,12 @@ export const SalesTeamCheckinReportScreen: React.FC<
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.SALES_TEAM_CHECKINS_REPORT)
+  );
+
   const {
+    searchText,
     lastUpdatedAt,
     summaryData,
     isSearchShow,
@@ -81,11 +95,16 @@ export const SalesTeamCheckinReportScreen: React.FC<
       <ReportHeader
         lastUpdateAt={lastUpdatedAt ?? '-'}
         reportType={ReportType.SALES_TEAM_CHECKINS_REPORT}
-        reportHeadingLabel={'Sales Team checkin'}
+        reportHeadingLabel={'Sales Team Checkin'}
         sortBy={sortBy}
         sortDirection={sortDirection}
         pageNo={pageNo}
         pageSize={pageSize}
+        totalRecords={
+          isSearchShow
+            ? onEnterPagination?.totalRecords
+            : pagination?.totalRecords ?? 0
+        }
       />
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
@@ -159,12 +178,35 @@ export const SalesTeamCheckinReportScreen: React.FC<
         />
         <div className="sales-team-checkin-report-table-view">
           {isReportFetching?.isDataLoading ||
-          isReportFetching?.isEnterLoading ? (
+          isReportFetching?.isEnterLoading ||
+          isReportFetching?.isApiUnintialised ? (
             <div className="sales-team-checkin-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
           ) : tableData?.length === 0 ? (
-            <EmptyReportScreen />
+            searchText ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any reports matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Reports Available'}
+                text={
+                  'No data available for the selected date range. Track SKUs, customers, CFAs, and order metrics here once activity begins'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
+              />
+            )
           ) : (
             <ReportList
               reportsData={tableData ?? []}

@@ -1,6 +1,7 @@
 import { getFormattedAmount, convertUTCToIST } from '@zonofi/common';
 import {
   EpochScreenType,
+  getAppliedFilters,
   getConfigByTableKey,
   getEpochRangeWithScreen,
   getWorkspaceId,
@@ -26,6 +27,7 @@ export const useSalesLeaderboardReport = () => {
   const reportColumnConfig = useAppSelector(
     getConfigByTableKey('salesLeaderboardReport')
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [inviteId, setInviteId] = useState('');
   const [salesLeaderboardReq, salesLeaderboardResponse] =
@@ -217,7 +219,15 @@ export const useSalesLeaderboardReport = () => {
       false,
       -30
     ),
-    totalInvoices: '',
+    totalInvoices: renderFooterContentItem(
+      {
+        title: 'Total Invoices',
+        value: salesLeaderboardResponse?.data?.totalInvoices ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     paymentCollected: '',
     payments: renderFooterContentItem(
       {
@@ -304,9 +314,11 @@ export const useSalesLeaderboardReport = () => {
     isSearchLoading: salesLeaderboardSearchResponse?.isLoading,
     isEnterLoading: salesLeaderboardEnterResponse?.isLoading,
     isDataLoading: salesLeaderboardResponse?.isLoading,
+    isApiUninitialised: salesLeaderboardResponse?.isUninitialized,
   };
 
   return {
+    searchText,
     lastUpdatedAt,
     summaryData,
     showSearchedResults,
@@ -345,5 +357,6 @@ export const useSalesLeaderboardReport = () => {
     selectedTab,
     theme,
     isSearchShow,
+    appliedFilters,
   };
 };

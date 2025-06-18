@@ -1,5 +1,10 @@
-import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
   useAppSelector,
@@ -9,6 +14,11 @@ import {
   ErrorVariants,
   useRemoveProductFromCampaignMutation,
   getWorkspaceId,
+  MobileSiftScreen,
+  TreeFilterKeys,
+  updateMobileFiltersByScreen,
+  clearMobileAppliedFiltersByScreen,
+  getSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -22,7 +32,6 @@ import {
   EmptyStateView,
   HeaderWithSteps,
   NextActionButton,
-  ProductsInfoCard,
   useGetHeaderText,
   CampaignStackNavProps,
   useAllPaginatedProductList,
@@ -30,24 +39,34 @@ import {
   CampaignProductsView,
   AddCampaignProductsModal,
   useNewCreateCampaignApi,
-  GradientButton,
   ScreenWrapper,
+  ChipFilter,
+  ProductCard,
 } from '@zonofi/zono-app';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
 > = ({ navigation, route }) => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  // Constants and Refs
   const { campaignId = '', isEdit = false } = route?.params ?? {};
-
   const addProductModalRef = useRef<BottomSheetModal>(null);
+
+  // Selectors and Hooks
   const channel = useAppSelector(getCurrentChannel);
   const subHeaderText = useGetHeaderText().subHeaderText;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const productSelectedIds = useAppSelector(getSelectedIds);
   const { channelName } = channel || {};
+
+  // State
+  const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
+  const [localSelectedProductIds, setLocalSelectedProductIds] = useState<
+    number[]
+  >([]);
+
+  // API Hooks
   const { createCampaignViaTemplate, isLoading: addProductLoading } =
     useNewCreateCampaignApi();
   const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
@@ -61,71 +80,102 @@ export const CampaignProductScreen: React.FC<
     fetchCampaignProductApiCall,
     resetPageNo,
   } = useCampaignProduct(campaignId, 1);
-
   const [removeProductFromCampaign, removeProductFromCampaignResponse] =
     useRemoveProductFromCampaignMutation();
 
-  const [isSearchBarVisible, setIsSearchBarVisible] = useState(false);
-  const [localSelectedProductIds, setLocalSelectedProductIds] = useState<
-    number[]
-  >([]);
+  // Handlers
+  const onGoBack = () => navigation.goBack();
 
-  const onGoBack = () => {
-    navigation.goBack();
-  };
-
-  const onContinuePress = () => {
-    channelName
-      ? //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-          screen: ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE,
-          params: { campaignId, isEdit },
-        })
-      : //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
-          screen: ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN,
-          params: { campaignId, isEdit },
-        });
-  };
-
-  const toggleSearchBar = () => {
-    setIsSearchBarVisible((prev) => !prev);
-  };
+  const toggleSearchBar = () => setIsSearchBarVisible((prev) => !prev);
 
   const onAddPress = () => {
     setLocalSelectedProductIds([]);
     addProductModalRef.current?.present();
   };
 
-  const onAddCampaignProductPress = (ids: number[]) => {
-    const payload = {
-      sendNow: false,
-      productIds: ids,
-      campaignId,
-    };
+  const onContinuePress = () => {
+    const routeName = channelName
+      ? ZONOAPPROUTES.CAMPAIGN_REVIEW_VIA_TEMPLATE
+      : ZONOAPPROUTES.CAMPAIGN_CUSTOMER_SCREEN;
+
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CAMPAIGN_STACK, {
+      screen: routeName,
+      params: { campaignId, isEdit },
+    });
+  };
+
+  const handleProductSelection = (id: number | number[]) => {
+    setLocalSelectedProductIds((prev) => {
+      const ids = Array.isArray(id) ? id : [id];
+      return ids.reduce(
+        (acc, productId) =>
+          prev.includes(productId)
+            ? acc.filter((pId) => pId !== productId)
+            : [...acc, productId],
+        [...prev]
+      );
+    });
+  };
+
+  const handleProductRemoval = async (id: number | number[]) => {
+    const productVariantIds = Array.isArray(id) ? id : [id];
+
+    try {
+      const { message } = await removeProductFromCampaign({
+        campaignId,
+        sellerWorkspaceId: workspaceId,
+        productVariantIds,
+      }).unwrap();
+
+      resetPageNo();
+      fetchCampaignProductApiCall(campaignId);
+      handleProductSelection(id);
+      dispatch(updateSelectedIds(id));
+
+      dispatch(
+        showToast({
+          type: ErrorVariants.SUCCESS,
+          message,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } catch {
+      showErrorToast();
+    }
+  };
+
+  const handleAddProducts = (ids: number[]) => {
     createCampaignViaTemplate(
-      payload,
-      (response) => onSuccess(ids),
-      (error) => onError()
+      {
+        sendNow: false,
+        productIds: ids,
+        campaignId,
+      },
+      () => {
+        resetPageNo();
+        addProductModalRef.current?.close();
+        fetchCampaignProductApiCall(campaignId);
+        setLocalSelectedProductIds([]);
+        showSuccessToast(`${getMetricValue(ids.length)} Products Added`);
+      },
+      showErrorToast
     );
   };
 
-  const onSuccess = (ids: number[]) => {
-    resetPageNo();
-    addProductModalRef.current?.close();
-    fetchCampaignProductApiCall(campaignId);
-    setLocalSelectedProductIds([]);
+  const showSuccessToast = (message: string) => {
     dispatch(
       showToast({
         type: ErrorVariants.SUCCESS,
-        message: `${getMetricValue(ids.length)} Products Added`,
+        message,
         canDisplay: true,
         responseStatus: 'Success',
       })
     );
   };
 
-  const onError = () => {
+  const showErrorToast = () => {
     dispatch(
       showToast({
         type: ErrorVariants.DANGER,
@@ -136,64 +186,86 @@ export const CampaignProductScreen: React.FC<
     );
   };
 
-  const onProductPressFromModal = (id: number | number[]) => {
-    if (Array.isArray(id)) {
-      setLocalSelectedProductIds((prevSelectedIds) => {
-        const newSelectedIds = [...prevSelectedIds];
-        id.forEach((productId) => {
-          if (newSelectedIds.includes(productId)) {
-            newSelectedIds.splice(newSelectedIds.indexOf(productId), 1);
-          } else {
-            newSelectedIds.push(productId);
-          }
-        });
-        return newSelectedIds;
-      });
-    } else {
-      setLocalSelectedProductIds((prevSelectedIds) => {
-        if (prevSelectedIds.includes(id)) {
-          return prevSelectedIds.filter((productId) => productId !== id);
-        } else {
-          return [...prevSelectedIds, id];
-        }
-      });
-    }
-  };
-
-  const onRemovePress = (id: number | number[]) => {
-    const productVariantIds = Array.isArray(id) ? id : [id];
-
-    removeProductFromCampaign({
-      campaignId,
-      sellerWorkspaceId: workspaceId,
-      productVariantIds: productVariantIds,
-    })
-      .unwrap()
-      .then(({ message }) => {
-        resetPageNo();
-        fetchCampaignProductApiCall(campaignId);
-        onProductPressFromModal(id);
-        dispatch(updateSelectedIds(id));
+  // Effects
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
         dispatch(
-          showToast({
-            type: ErrorVariants.SUCCESS,
-            message: message,
-            canDisplay: true,
-            responseStatus: 'Success',
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.PRODUCTS,
+            filter: {
+              treeFilter: {
+                [TreeFilterKeys.Categories]: {
+                  applyParent: false,
+                  value: [],
+                },
+              },
+            },
           })
         );
-      })
-      .catch(() => {
-        onError();
-      });
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.PRODUCTS,
+          })
+        );
+      };
+    }, [])
+  );
+
+  // Render Helpers
+  const renderShimmerLoader = () =>
+    Array(8)
+      .fill(0)
+      .map((_, index) => (
+        <ShimmerView
+          key={index}
+          height={ACTUAL_HEIGHT * 0.13}
+          width={ACTUAL_WIDTH * 0.92}
+          visible={false}
+          shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+        />
+      ));
+
+  const renderFooterButton = () => {
+    const selectedIds =
+      localSelectedProductIds?.length > 0
+        ? localSelectedProductIds
+        : productSelectedIds;
+
+    const count = selectedIds.length;
+    const isMultiple = count > 1;
+    const text = `${getMetricValue(count)} ${
+      isMultiple ? Strings.PRODUCTS_SELECTED : Strings.PRODUCT_SELECTED
+    }`;
+
+    return (
+      <View style={[globalStyles.pB16]}>
+        <NextActionButton
+          rightActionText={
+            localSelectedProductIds?.length > 0 ? Strings.DELETE : Strings.NEXT
+          }
+          leftText={text}
+          onNextActionPress={
+            localSelectedProductIds?.length > 0
+              ? () => handleProductRemoval(localSelectedProductIds)
+              : onContinuePress
+          }
+          showLoader={
+            localSelectedProductIds?.length > 0
+              ? removeProductFromCampaignResponse.isLoading
+              : false
+          }
+        />
+      </View>
+    );
   };
 
   return (
     <ScreenWrapper
-      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <HeaderWithSteps
-        headerText={Strings.CREATE_CAMPAIGN}
+        headerText={isEdit ? Strings.EDIT_CAMPAIGN : Strings.CREATE_CAMPAIGN}
         currentStep={3}
         onGoBack={onGoBack}
         onSearchClick={!isSearchBarVisible && toggleSearchBar}
@@ -205,7 +277,13 @@ export const CampaignProductScreen: React.FC<
           channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
         }
       />
+
       <View style={[globalStyles.flex1]}>
+        <ChipFilter
+          screen={MobileSiftScreen.PRODUCTS}
+          filterKey={TreeFilterKeys.Categories}
+        />
+
         {isEdit ? (
           <CampaignProductsView
             productVariantsData={productVariantsData}
@@ -217,61 +295,49 @@ export const CampaignProductScreen: React.FC<
             needSearchIcon={false}
             onAddPress={onAddPress}
             isEdit={isEdit}
-            onRemovePress={onRemovePress}
-            removeLoader={removeProductFromCampaignResponse.isLoading}
-            screen={'product'}
-            onProductItemPress={(id) => onProductPressFromModal(id)}
-            checkMode={'both'}
-            selectedProductIds={localSelectedProductIds}
+            onRemovePress={handleProductRemoval}
+            onProductItemPress={handleProductSelection}
+            checkMode="toggle"
+            toggleProductIds={localSelectedProductIds}
           />
         ) : (
-          <View style={[globalStyles.mT14, globalStyles.mH16]}>
+          <View style={[globalStyles.mH16]}>
             {isLoading ? (
-              Array(8)
-                .fill(0)
-                .map((_, index) => (
-                  <ShimmerView
-                    key={index}
-                    height={ACTUAL_HEIGHT * 0.13}
-                    width={ACTUAL_WIDTH * 0.92}
-                    visible={false}
-                    shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
-                  />
-                ))
+              renderShimmerLoader()
             ) : (
               <FlatList
                 data={productsList}
                 keyExtractor={(item) => item?.id?.toString()}
-                renderItem={({ item, index }) => (
-                  <ProductsInfoCard
+                renderItem={({ item }) => (
+                  <ProductCard
                     item={item}
-                    key={index}
-                    isHideAddToCartOrOrder
-                    showPriceText
-                    screen={'product'}
-                    onProductItemPress={() => {
+                    onProductCardPress={() =>
                       dispatch(
                         updateSelectedIds(Number(item?.productVariantId))
-                      );
-                    }}
+                      )
+                    }
+                    showCheckBox
+                    isHideAddToCartOrOrder
                   />
                 )}
                 showsVerticalScrollIndicator={false}
                 ListFooterComponent={
                   isPaginatedLoading ? (
                     <ActivityIndicator
-                      size={'large'}
+                      size={'small'}
                       color={colors['lightTheme'].secondaryBlack}
                     />
                   ) : null
                 }
-                contentContainerStyle={[globalStyles.pB100]}
-                ListEmptyComponent={() => (
-                  <EmptyStateView
-                    icon={<SVGS.NoProduct />}
-                    headerText={Strings.NO_PRODUCT}
-                  />
-                )}
+                contentContainerStyle={[globalStyles.pB200]}
+                ListEmptyComponent={
+                  !isLoading && (
+                    <EmptyStateView
+                      icon={<SVGS.NoProduct />}
+                      headerText={Strings.NO_PRODUCT}
+                    />
+                  )
+                }
                 onEndReachedThreshold={0.3}
                 onEndReached={handleEndReached}
                 keyboardShouldPersistTaps="handled"
@@ -281,37 +347,7 @@ export const CampaignProductScreen: React.FC<
         )}
       </View>
 
-      {localSelectedProductIds?.length > 0 ? (
-        <View style={[globalStyles.pB16]}>
-          <NextActionButton
-            rightActionText={Strings.DELETE}
-            leftText={`${getMetricValue(localSelectedProductIds?.length)} ${
-              localSelectedProductIds?.length > 1
-                ? 'Products Selected'
-                : 'Product Selected'
-            }`}
-            onNextActionPress={() => onRemovePress(localSelectedProductIds)}
-            showLoader={removeProductFromCampaignResponse.isLoading}
-          />
-        </View>
-      ) : (
-        <View
-          style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft16,
-            globalStyles.posRight16,
-            globalStyles.posBottom12,
-          ]}
-        >
-          <GradientButton
-            onPress={onContinuePress}
-            text={Strings.NEXT}
-            gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={false}
-            isLoading={false}
-          />
-        </View>
-      )}
+      {renderFooterButton()}
 
       <AddCampaignProductsModal
         ref={addProductModalRef}
@@ -319,10 +355,10 @@ export const CampaignProductScreen: React.FC<
           setLocalSelectedProductIds([]);
           addProductModalRef?.current?.close();
         }}
-        onAddCampaignProuducts={(ids) => onAddCampaignProductPress(ids)}
+        onAddCampaignProuducts={handleAddProducts}
         showLoader={addProductLoading}
-        selectedProductIds={localSelectedProductIds}
-        onProductPress={(id) => onProductPressFromModal(id)}
+        toggleProductIds={localSelectedProductIds}
+        onProductPress={handleProductSelection}
         onClearAllPress={() => setLocalSelectedProductIds([])}
       />
     </ScreenWrapper>
