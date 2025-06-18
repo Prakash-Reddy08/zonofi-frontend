@@ -24,8 +24,9 @@ import {
   YAxis,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { isNull, isUndefined } from 'lodash';
+import { capitalize, isNull, isUndefined } from 'lodash';
 import { currencyFormat } from '@zonofi/common';
+import { ZoSelect } from '@zonofi/zo-components';
 
 const getAmountFormatted = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
@@ -54,6 +55,9 @@ interface BusinessMetricsCardProps {
   selectedDate: SelectedDateRange;
   compare: boolean;
   showHr?: boolean;
+  onChangeDropdownValue?: (type: any) => void;
+  dropdownOptions?: { label: string; value: string }[];
+  selectedDropdownValue?: string;
 }
 
 export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
@@ -61,6 +65,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   selectedDate,
   compare,
   showHr = true,
+  onChangeDropdownValue,
+  dropdownOptions,
+  selectedDropdownValue,
 }) => {
   const { theme } = useContext(ThemeContext);
   const data = useBusinessMetricCard({
@@ -179,7 +186,47 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           className="bussiness-metric-card-header  seller-font-size-medium"
           style={theme.fontConfig.regular}
         >
-          {metricsData?.title}
+          <div className="bussiness-metric-card-header-text">
+            {metricsData?.title}
+          </div>
+          {[
+            BusinessMetricsEnum.TOTAL_REVENUE,
+            BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+          ].includes(metricsData.type) && (
+            <ZoSelect
+              options={dropdownOptions}
+              value={selectedDropdownValue}
+              onSelectValue={(val) => {
+                onChangeDropdownValue(val as any);
+              }}
+              placeholder={'Select'}
+              renderValue={(val) => {
+                return (
+                  <div className="primary-font-regular">{capitalize(val)}</div>
+                );
+              }}
+              customZoContainerStyle={{
+                width: 'max-content',
+              }}
+              selectInputStyle={{
+                color: '#6a6a6a !important',
+                textDecoration: 'underline',
+              }}
+              customInputStyle={
+                {
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                } as any
+              }
+            />
+          )}
         </div>
         {metricsData?.isLoading ? (
           <Skeleton animation="wave" variant="text" width={100} height={25} />

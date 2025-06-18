@@ -11,6 +11,8 @@ import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardApp
 import './SegmentAnalysis.scss';
 import { Box, Button, ButtonGroup } from '@mui/material';
 import { styled } from '@mui/system';
+import { ZoSelect } from '@zonofi/zo-components';
+import { capitalize } from 'lodash';
 interface SegmentAnalysisProps {
   selectedDate: SelectedDateRange;
   compare: boolean;
@@ -117,6 +119,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     setDefaultDrillDown,
     setTransactionType,
     transactionType,
+    dropDownOptions,
   } = useSegmentAnalysis({ selectedDate, compare });
 
   return (
@@ -126,8 +129,10 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           className="segment-analysis-heading seller-font-size-heading"
           style={theme.fontConfig.semiBold}
         >
-          Segment Analysis
-          <ToggleSwitch
+          <div className="segment-analysis-heading-text">
+            Segment Analysis By
+          </div>
+          {/* <ToggleSwitch
             options={[
               {
                 value: 'order',
@@ -142,6 +147,42 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             onChange={(val) => {
               setTransactionType(val as any);
             }}
+          /> */}
+          <ZoSelect
+            options={dropDownOptions}
+            value={transactionType}
+            onSelectValue={(val) => {
+              setTransactionType(val as any);
+            }}
+            placeholder={'Select'}
+            renderValue={(val) => {
+              return (
+                <div className="primary-font-regular">{capitalize(val)}</div>
+              );
+            }}
+            customZoContainerStyle={{
+              width: 'max-content',
+            }}
+            selectInputStyle={{
+              textDecoration: 'underline',
+              fontWeight: '600 !important',
+              fontSize: '20px !important',
+              display: 'flex !important',
+              alignItems: 'center',
+            }}
+            customInputStyle={
+              {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  border: 'none',
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  border: 'none',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  border: 'none',
+                },
+              } as any
+            }
           />
         </div>
         <div className="segment-analysis-filters">
