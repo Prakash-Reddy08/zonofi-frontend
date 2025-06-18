@@ -38,11 +38,13 @@ const isZonoMoney = () => {
 };
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('API_ENDPOINT'),
+  // baseUrl: getConfigValue('API_ENDPOINT'),
+  baseUrl: 'https://api-qa.zono.digital',
   prepareHeaders: (headers) => {
     const accessToken = isZonoMoney()
       ? getToken(store.getState())
-      : getFCToken(store.getState());
+      : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiNGI5MjE0MzItYjAyNy00ZGMyLWE5YjctNDkzZDIzMmUyZjYzIiwid29ya3NwYWNlSWQiOiI2ZjNjODFmMS0xM2EzLTRlMGYtYmZkZS1hMmI3MWYyNjM2YmYiLCJ3b3Jrc3BhY2VSb2xlcyI6WyJhZG0iXX0sImlhdCI6MTc1MDE1Nzc3MCwiZXhwIjoxNzUyNTc2OTcwfQ.136DGzIWkYezzp1y3A3pQ5l2m-Ct721DYbTs6VXoGfA';
+    // getFCToken(store.getState());
 
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);

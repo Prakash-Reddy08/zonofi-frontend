@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -7,6 +7,7 @@ import {
   ScreenWrapper,
   SortDirection,
   SVGS,
+  TouchableOpacity,
   View,
 } from '@zonofi/zotok-app';
 import {
@@ -15,8 +16,13 @@ import {
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { uniqBy } from 'lodash';
+import { useLocation } from 'react-router-dom';
 
 export const OrderListScreen: React.FC = () => {
+  const path = useLocation();
+  const { pathname } = path;
+  const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+
   const [showCalender, setShowCalender] = useState<boolean>(false);
   const [ordersData, setOrdersData] = useState<OrderDataResponse[]>([]);
 
@@ -81,7 +87,8 @@ export const OrderListScreen: React.FC = () => {
               .startOf('day')
               .format(),
         filterModel: {
-          status: ['SubmittedByCustomer'],
+          status:
+            lastPath === 'accept' ? ['SubmittedByCustomer'] : ['AddingItems'],
         },
       },
     });
@@ -104,7 +111,7 @@ export const OrderListScreen: React.FC = () => {
     <React.Fragment>
       <ScreenWrapper>
         <Header
-          title={'Accept Orders'}
+          title={lastPath === 'accept' ? 'Accept Orders' : 'Draft Orders'}
           subtitle={moment(dateState[0].startDate).format('DD MMM YYYY')}
           onLeftPress={() => {}}
           rightIcons={[SVGS.CalenderIcon]}
@@ -114,7 +121,18 @@ export const OrderListScreen: React.FC = () => {
             }
           }}
         />
-        <View className="order-list-content"></View>
+        <View className="order-list-content">
+          {ordersData.map((order, index) => {
+            return (
+              <View key={index}>
+                <TouchableOpacity>
+                  <View flexDirection="row"></View>
+                </TouchableOpacity>
+              </View>
+            );
+          })}
+        </View>
+
         {showCalender && (
           <CommonModal
             title={'Date Selection'}
