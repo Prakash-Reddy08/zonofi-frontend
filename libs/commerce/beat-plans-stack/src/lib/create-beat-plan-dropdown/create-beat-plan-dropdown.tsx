@@ -133,7 +133,7 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
               }}
             >
               <div
-                className="sub-pop-up-item"
+                className="create-customer-pop-up-item sub-pop-up-item"
                 onClick={handleByRoutes}
                 style={{
                   display: 'flex',
