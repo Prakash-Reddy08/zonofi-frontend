@@ -4,17 +4,15 @@ import './file-card.scss';
 
 interface FileCardProps {
   deleteFile: () => void;
-  file: File;
+  downloadFile: () => void;
   fileName: string;
-  fileSize: string;
-  viewFile: (file: File) => void;
+  viewFile: () => void;
 }
 
 export const FileCard: React.FC<FileCardProps> = ({
   deleteFile,
-  file,
+  downloadFile,
   fileName,
-  fileSize,
   viewFile,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
@@ -43,9 +41,6 @@ export const FileCard: React.FC<FileCardProps> = ({
         <span className="file-card-data-heading primary-font-bold">
           {fileName}
         </span>
-        <span className="file-card-data-subheading primary-font-regular">
-          {fileSize}
-        </span>
       </div>
       <div className="file-card-more">
         <img
@@ -63,7 +58,7 @@ export const FileCard: React.FC<FileCardProps> = ({
             <div
               className="file-card-more-menu-item view-option primary-font-regular"
               onClick={() => {
-                viewFile(file);
+                viewFile();
                 setOpenMenu(false);
               }}
             >
@@ -75,11 +70,24 @@ export const FileCard: React.FC<FileCardProps> = ({
               <span className="file-card-more-menu-item-text">View</span>
             </div>
             <div
+              className="file-card-more-menu-item download-option primary-font-regular"
+              onClick={() => {
+                downloadFile();
+                setOpenMenu(false);
+              }}
+            >
+              <img
+                src={SVGS.EyeIcon}
+                alt=""
+                className="file-card-more-menu-item-icon"
+              />
+              <span className="file-card-more-menu-item-text">Download</span>
+            </div>
+            <div
               className="file-card-more-menu-item delete-option primary-font-regular"
               onClick={() => {
                 deleteFile();
-                // setOpenMenu(false);
-                console.log('test: delete clicked');
+                setOpenMenu(false);
               }}
             >
               <img

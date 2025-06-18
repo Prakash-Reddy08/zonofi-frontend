@@ -18,14 +18,15 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
   upgradeKnowledge = false,
 }) => {
   const {
-    deleteFile,
+    deleteKnowledgeFile,
+    downloadKnowledgeFile,
     files,
-    filesUploading,
     handleFileChange,
     handleSelect,
     inputRef,
-    uploadFilesToS3,
-    viewFile,
+    knowledgeFiles,
+    startAgentTraining,
+    viewKnowledgeFile,
   } = useUploadKnowledge({ upgradeKnowledge, updateS3Keys });
   return (
     <div className="upload-knowledge">
@@ -78,18 +79,12 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
             style={{ display: 'none' }}
           />
         </div>
-        {!isEmpty(files) && (
+        {!isEmpty(knowledgeFiles) && (
           <div className="upload-knowledge-files">
             <span className="upload-knowledge-files-heading primary-font-bold">
               Uploaded Files
             </span>
-            {files.map((file, index) => {
-              const formatFileSize = (bytes: number): string => {
-                if (bytes < 1024) return `${bytes} B`;
-                else if (bytes < 1024 * 1024)
-                  return `${(bytes / 1024).toFixed(2)} KB`;
-                else return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-              };
+            {knowledgeFiles.map((file, index) => {
               const truncateFileName = (
                 name: string,
                 maxLength = 15
@@ -108,11 +103,10 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
               };
               return (
                 <FileCard
-                  deleteFile={() => deleteFile(index)}
-                  file={file}
+                  deleteFile={() => deleteKnowledgeFile(file?.id)}
+                  downloadFile={() => downloadKnowledgeFile(file?.id)}
                   fileName={truncateFileName(file.name)}
-                  fileSize={formatFileSize(file.size)}
-                  viewFile={viewFile}
+                  viewFile={() => viewKnowledgeFile(file?.id)}
                 />
               );
             })}
@@ -127,8 +121,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
           className="upload-knowledge-footer-back"
         />
         <ZoButton
-          isLoading={filesUploading}
-          onClick={uploadFilesToS3}
+          onClick={startAgentTraining}
           disabled={isEmpty(files)}
           label={'Continue'}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
