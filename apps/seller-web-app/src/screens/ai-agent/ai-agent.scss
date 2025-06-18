@@ -46,27 +46,9 @@
       flex-direction: column;
       gap: 8px;
     }
-
-    &-placeholder {
-      display: flex;
-      flex-direction: row;
-      gap: 12px;
-      padding: 8px;
-      border-radius: 8px;
-      align-items: center;
-
-      .placeholder-content {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        line-height: 16px;
-        letter-spacing: 0%;
-        color: #595959;
-      }
-    }
   }
 
-  .agent-guidance {
+  .agent-section-view {
     display: flex;
     flex-direction: row;
     gap: 12px;
@@ -77,146 +59,191 @@
       padding: 16px;
       border-radius: 8px;
       border: 1px solid #d9d9d9;
-    }
 
-    .guidance {
-      display: flex;
-      flex-direction: column;
-      flex: 0.6;
-      background: #ffffff;
-      overflow: scroll;
-      gap: 16px;
+      &.left-panel {
+        display: flex;
+        flex-direction: column;
+        flex: 0.6;
+        background: #ffffff;
+        overflow: scroll;
+        gap: 16px;
+      }
 
-      &-item {
-        border-radius: 8px;
-        border: 1px solid #d9d9d9;
+      &.chat-preview {
+        flex: 0.4;
+        background: linear-gradient(342.02deg, #ffffff 56.19%, #ebf6fd 113.18%);
+        gap: 16px;
+        display: flex;
+        flex-direction: column;
 
-        &-header {
+        .preview-header {
           display: flex;
           flex-direction: row;
           align-items: center;
           justify-content: space-between;
+
+          &-heading {
+            color: #000000;
+          }
+
+          &-impersonate {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            color: #8c8c8c;
+            gap: 4px;
+
+            &-loader {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+
+              &-spinner {
+                width: 20px;
+                height: 20px;
+                border: 2px solid #ccc;
+                border-top: 2px solid #1976d2;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                display: inline-block;
+              }
+            }
+          }
         }
 
-        &-section {
-          padding: 8px 16px;
-        }
-
-        &-divider {
-          background: #d9d9d9;
-          height: 1px;
+        .chat-iframe {
+          border: 1px solid #d9d9d9;
+          border-radius: 4px;
         }
       }
+    }
+  }
 
-      &-prompt {
+  .guidance {
+    &-item {
+      border-radius: 8px;
+      border: 1px solid #d9d9d9;
+
+      &-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      &-section {
+        padding: 8px 16px;
+      }
+
+      &-divider {
+        background: #d9d9d9;
+        height: 1px;
+      }
+    }
+
+    &-prompt {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid #d9d9d9;
+      gap: 8px;
+
+      &-item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      &-content {
         display: flex;
         flex-direction: column;
-        border-bottom: 1px solid #d9d9d9;
+        gap: 8px;
+        flex: 1;
+      }
+
+      &-actions {
+        display: flex;
+        align-items: center;
         gap: 8px;
 
         &-item {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          justify-content: space-between;
-        }
-
-        &-content {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          flex: 1;
-        }
-
-        &-actions {
+          padding: 6px;
+          border-radius: 4px;
+          cursor: pointer;
           display: flex;
           align-items: center;
-          gap: 8px;
 
-          &-item {
-            padding: 6px;
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
+          &.delete {
+            background: #fcebe7;
+            color: #dd360c;
+          }
 
-            &.delete {
-              background: #fcebe7;
-              color: #dd360c;
-            }
+          &.edit {
+            background: #ebf6fd;
+            color: #32a7e8;
+          }
 
-            &.edit {
+          &-button {
+            &.enable {
               background: #ebf6fd;
               color: #32a7e8;
             }
 
-            &-button {
-              &.enable {
-                background: #ebf6fd;
-                color: #32a7e8;
-              }
-
-              &.disable {
-                background: #fcebe7;
-                color: #dd360c;
-              }
+            &.disable {
+              background: #fcebe7;
+              color: #dd360c;
             }
           }
         }
+      }
 
-        &-header {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          justify-content: space-between;
+      &-header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      &-footer {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex: 1;
+      }
+
+      &-title {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+
+      &-status {
+        padding: 4px 8px;
+        border-radius: 4px;
+
+        &.enabled {
+          background: #ccefe0;
+          color: #1e855a;
         }
 
-        &-footer {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          justify-content: space-between;
-          flex: 1;
-        }
-
-        &-title {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          gap: 8px;
-        }
-
-        &-status {
-          padding: 4px 8px;
-          border-radius: 4px;
-
-          &.enabled {
-            background: #ccefe0;
-            color: #1e855a;
-          }
-
-          &.diabled {
-            background: #f0f0f0;
-            color: #595959;
-          }
-        }
-
-        &-audiance {
+        &.diabled {
           background: #f0f0f0;
-          color: #454545;
-          margin: 8px 16px;
+          color: #595959;
         }
       }
 
-      .add-prompt-button {
-        background: #ebf6fd;
-        color: #32a7e8;
+      &-audiance {
+        background: #f0f0f0;
+        color: #454545;
+        margin: 8px 16px;
       }
     }
 
-    .preview {
-      flex: 0.4;
-      background: linear-gradient(342.02deg, #ffffff 56.19%, #ebf6fd 113.18%);
+    .add-prompt-button {
+      background: #ebf6fd;
+      color: #32a7e8;
     }
   }
 
@@ -283,6 +310,79 @@
       }
     }
   }
+
+  .info {
+    &-placeholder {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      padding: 8px;
+      border-radius: 8px;
+      align-items: center;
+
+      .placeholder-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        line-height: 16px;
+        letter-spacing: 0%;
+        color: #595959;
+      }
+    }
+  }
+
+  .knowledge {
+    &-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+
+      &-carousel {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+
+        &-card {
+          flex: 1;
+          min-height: 115px;
+          background: #f5f5f5;
+        }
+
+        &-arrow {
+          width: 36px;
+          height: 36px;
+          border-radius: 18px;
+          padding: 8px;
+          align-items: center;
+          justify-content: center;
+          display: flex;
+          background: #ebf6fd;
+          z-index: 10;
+          cursor: pointer;
+        }
+      }
+
+      &-dots {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+
+        .dot {
+          height: 4px;
+          width: 4px;
+          background: #dae2ec;
+
+          &-active {
+            background: #000000;
+          }
+        }
+      }
+    }
+  }
 }
 
 .add-guidance {
@@ -322,4 +422,13 @@
   height: 20px;
   background-color: #bfbfbf;
   margin: 0 8px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }

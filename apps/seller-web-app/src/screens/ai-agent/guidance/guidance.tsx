@@ -13,6 +13,7 @@ import { GuidanceItem } from './guidance-item';
 import Popup from 'reactjs-popup';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { ChatPreview } from '../chat-preview/chat-preview';
 
 export const Guidance: React.FC = () => {
   const {
@@ -89,8 +90,8 @@ export const Guidance: React.FC = () => {
   };
 
   return (
-    <div className="agent-guidance">
-      <div className="container guidance">
+    <div className="agent-section-view">
+      <div className="container left-panel">
         {guidance.map((item, index) => (
           <GuidanceItem
             {...item}
@@ -133,7 +134,7 @@ export const Guidance: React.FC = () => {
           </Popup>
         )}
       </div>
-      <div className="container preview"></div>
+      <ChatPreview />
     </div>
   );
 };

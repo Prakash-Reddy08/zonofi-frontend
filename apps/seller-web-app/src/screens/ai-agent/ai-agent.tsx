@@ -7,11 +7,12 @@ import { AgentSettings } from './agent-settings/agent-settings';
 import { AgentTasks } from './agent-tasks/agent-tasks';
 import { Guidance } from './guidance/guidance';
 import { Audience } from './audience/audience';
+import { Knowledge } from './knowledge/knowledge';
 
 const Tabs = [
   { tabName: 'Workflows', Component: <MessageBots /> },
   { tabName: 'Tasks', Component: <AgentTasks /> },
-  { tabName: 'Knowledge', disabled: true, Component: null },
+  { tabName: 'Knowledge', Component: <Knowledge /> },
   { tabName: 'Guidance', Component: <Guidance /> },
   { tabName: 'Audience', Component: <Audience /> },
   { tabName: 'Settings', Component: <AgentSettings /> },
