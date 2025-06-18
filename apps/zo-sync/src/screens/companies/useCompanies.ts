@@ -55,12 +55,14 @@ export const useCompanies = () => {
       // @ts-ignore
       const latestPref = await window.electron?.getPreferences();
       if (latestPref?.settings?.port) {
-        fetchCompaniesData(latestPref);
+        fetchCompaniesData();
       }
     })();
   }, []);
 
-  const fetchCompaniesData = async (latestPref: any) => {
+  const fetchCompaniesData = async () => {
+    // @ts-ignore
+    const latestPref = await window.electron?.getPreferences();
     const config = latestPref?.settings;
     setRefreshing(true);
     if (config?.port) {
