@@ -564,6 +564,7 @@ import AgentTasksPlaceholder from './pngs/agent-tasks-placeholder.png';
 import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
 import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
 import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
+import PdfIcon from './svgs/pdf.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1138,6 +1139,7 @@ export const SHARED_SVGS = {
   FolderClosed,
   TickDoneCheckGreen,
   FolderIcon,
+  PdfIcon,
 };
 
 export * from './svgs/sidebar-icons';

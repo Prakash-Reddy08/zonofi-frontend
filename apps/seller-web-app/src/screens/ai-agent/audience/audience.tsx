@@ -112,17 +112,28 @@ export const Audience: React.FC = () => {
           customerCode: (
             <span className="primary-font-regular">{distributorCode}</span>
           ),
-          routes: <Chips tags={routeChips} />,
-          segments: <Chips tags={segmentsChips} />,
+          routes: <Chips tags={routeChips} fontSize="12px" />,
+          segments: <Chips tags={segmentsChips} fontSize="12px" />,
           status: (
             <Chips
-              tags={[
-                {
-                  text: 'Active',
-                  color: '#1E855A',
-                  backgroundColor: '#CCEFE0',
-                },
-              ]}
+              tags={
+                excludedAudience
+                  ? [
+                      {
+                        text: 'Excluded',
+                        color: '#DD360C',
+                        backgroundColor: '#FCEBE7',
+                      },
+                    ]
+                  : [
+                      {
+                        text: 'Active',
+                        color: '#1E855A',
+                        backgroundColor: '#CCEFE0',
+                      },
+                    ]
+              }
+              fontSize="12px"
             />
           ),
         };
