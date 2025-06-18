@@ -8,6 +8,8 @@ import {
   getWorkspaceId,
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  useTrackEventMutation,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
 
@@ -27,6 +29,7 @@ export const useWabaSetupScreen = () => {
     useEmbeddedSignupCallbackMutation();
   const [generateEmbeddedSignupLinkReq, generateEmbeddedSignupLinkRes] =
     useLazyGenerateEmbeddedSignupLinkQuery();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
@@ -91,6 +94,9 @@ export const useWabaSetupScreen = () => {
   };
 
   const launchWhatsAppSignup = () => {
+    trackEventApi({
+      eventType: TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED,
+    });
     console.log('test: launch function triggered');
     if (facebookSDKLoadedRef.current && typeof window.FB !== 'undefined') {
       window.fbq('trackCustom', 'WhatsAppOnboardingStart', {
@@ -113,6 +119,9 @@ export const useWabaSetupScreen = () => {
               },
             });
             navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
+            trackEventApi({
+              eventType: TrackEventType.SIGNUP_WABA_SETUP_COMPLETE,
+            });
 
             console.log('User cancelled login or did not fully authorize.');
           }
