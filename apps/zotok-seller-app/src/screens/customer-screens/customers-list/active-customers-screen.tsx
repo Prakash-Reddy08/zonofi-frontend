@@ -58,7 +58,7 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   useEffect(() => {
     getActiveCustomers();
-  }, [pageNo]);
+  }, [pageNo, dateState[0].startDate, dateState[0].endDate]);
 
   const getActiveCustomers = () => {
     getActiveCustomersApi({
