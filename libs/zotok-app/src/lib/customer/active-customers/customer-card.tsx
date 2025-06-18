@@ -8,19 +8,14 @@ import {
   Divider,
   TouchableOpacity,
 } from '@zonofi/zotok-app';
-
-interface CustomerCard {
-  id: number;
-  name: string;
-  mobile: string;
-}
+import { ActiveCustomer } from '@zonofi/zono-money-store';
 
 interface CustomerCardProps {
-  customer: CustomerCard;
-  onCustomerSelect?: (customer: CustomerCard) => void;
-  onCheckboxToggle?: (customer: CustomerCard) => void;
+  customer: ActiveCustomer;
+  onCustomerSelect?: (customer: ActiveCustomer) => void;
+  onCheckboxToggle?: (customer: ActiveCustomer) => void;
   dividerStyle?: React.CSSProperties;
-  selectedIds?: number[];
+  selectedIds?: string[];
   isFirst?: boolean;
   isLast?: boolean;
 }
@@ -38,10 +33,10 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   isFirst = false,
   isLast = false,
 }) => {
-  const isSelected = selectedIds.includes(customer.id);
+  const isSelected = selectedIds.includes(customer.inviteId);
 
   return (
-    <View key={customer.id}>
+    <View key={customer.inviteId}>
       <View
         className="active-customer-card"
         style={{
@@ -68,7 +63,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             />
             <Avatar
               profileUrl=""
-              title={customer.name}
+              title={customer?.spaceName ?? 'N/A'}
               size={36}
               style={{ marginLeft: '12px', marginRight: '12px' }}
             />
@@ -81,20 +76,20 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             <View>
               <View flexDirection="row">
                 <Text className="customer-details-name font-medium">
-                  {customer.name}
+                  {customer?.spaceName ?? 'N/A'}
                 </Text>
                 {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
               </View>
 
               <Text className="customer-details-phone font-regular">
-                {customer.mobile}
+                {customer?.phone?.slice(3)}
               </Text>
             </View>
             <img src={SVGS.ArrowLeft} width={20} height={20} alt="arrow" />
           </TouchableOpacity>
         </View>
 
-        {!isLast && <Divider style={dividerStyle} dividerColor="#F0F0F0" />}
+        {!isLast && <Divider style={dividerStyle} dividerColor="#f0f0f0" />}
       </View>
     </View>
   );
