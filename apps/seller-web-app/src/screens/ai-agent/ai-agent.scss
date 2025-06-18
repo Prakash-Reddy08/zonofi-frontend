@@ -6,6 +6,10 @@
   gap: 8px;
 
   .agent-tab-bar {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px 16px;
     background-color: #ffffff;
     border-radius: 8px;
   }
@@ -115,6 +119,23 @@
           border: 1px solid #d9d9d9;
           border-radius: 4px;
         }
+      }
+
+      .fixActionColumn.agent-list-view .generic-table.table tr td {
+        background-color: white !important;
+        border-bottom: 1px solid #f0f0f0 !important;
+      }
+      .fixActionColumn.agent-list-view .generic-table.table tr th {
+        border-top: 1px solid #d9d9d9 !important;
+        border-bottom: 1px solid #d9d9d9 !important;
+      }
+      .fixActionColumn.agent-list-view .generic-table.table tr:hover td {
+        background: #ebf6fd !important;
+      }
+      .fixActionColumn.agent-list-view
+        #generic-table-cell-text
+        .css-view-175oi2r.r-display-xoduu5.r-alignItems-1awozwy.r-flexDirection-18u37iz.r-marginHorizontal-4amgru {
+        padding: 4px 8px !important;
       }
     }
   }

@@ -99,11 +99,25 @@ export const Knowledge: React.FC = () => {
     <div className="agent-section-view">
       <div className="container left-panel">
         <KnowledgeInfoCarousel />
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(documentsResponse?.data?.data || [])}
-          overrideCellWidth
-        />
+
+        <div
+          style={{
+            flex: 1,
+            overflow: 'auto',
+            position: 'relative',
+            flexDirection: 'column',
+            zIndex: -1,
+            display: 'flex',
+          }}
+          className="agent-knowledege-list-view"
+        >
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(documentsResponse?.data?.data || [])}
+            overrideCellWidth
+            wrapperClassName={'fixActionColumn agent-list-view'}
+          />
+        </div>
       </div>
       <ChatPreview />
     </div>

@@ -1,4 +1,4 @@
-import { NewSwitchTabs } from '@zonofi/shared';
+import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
 import React, { useState } from 'react';
 import './ai-agent.scss';
@@ -8,6 +8,7 @@ import { AgentTasks } from './agent-tasks/agent-tasks';
 import { Guidance } from './guidance/guidance';
 import { Audience } from './audience/audience';
 import { Knowledge } from './knowledge/knowledge';
+import { Button } from '@mui/material';
 
 const Tabs = [
   { tabName: 'Workflows', Component: <MessageBots /> },
@@ -29,6 +30,37 @@ export const AiAgentScreen: React.FC = () => {
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
         />
+        <Button
+          variant="outlined"
+          startIcon={
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
+              width={18}
+              height={18}
+            />
+          }
+          // test change
+          sx={{
+            color: '#33A7E8',
+            textTransform: 'none',
+            backgroundColor: '#e8f4fb',
+            borderColor: 'transparent',
+            paddding: '6px 12px',
+            '&:hover': {
+              backgroundColor: '#e0f2fe',
+              borderColor: '#33A7E8',
+            },
+            fontSize: {
+              xs: 14, // Default for extra small screens
+              sm: 14, // Small screens
+              md: 14, // Medium screens
+              lg: 14, // Large screens (up to 1440px)
+              xl: 16, // Extra large screens (1441px and above)
+            },
+          }}
+        >
+          <span className="primary-font-semibold">Add New Content</span>
+        </Button>
       </div>
       {Tabs[selectedTab].Component}
     </Backdrop>
