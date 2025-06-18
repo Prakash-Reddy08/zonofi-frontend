@@ -1065,6 +1065,10 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           name: selected.title,
                         })
                       }
+                      value={{
+                        id: selectedSurveyFormsInWelcomeMenu?.id,
+                        title: selectedSurveyFormsInWelcomeMenu?.name,
+                      }}
                       placeholder="Select Survey Form"
                     />
                   )}
@@ -1134,6 +1138,10 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                           name: selected.title,
                         })
                       }
+                      value={{
+                        id: selectedSurveyFormsInSupportMenu?.id,
+                        title: selectedSurveyFormsInSupportMenu?.name,
+                      }}
                       placeholder="Select Survey Form"
                     />
                   )}

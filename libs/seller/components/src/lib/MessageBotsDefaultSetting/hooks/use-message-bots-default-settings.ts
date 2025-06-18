@@ -11,13 +11,14 @@ import {
   showToast,
   UpdateMessageBotSettingRequest,
   useAppSelector,
+  useLazyGetConnectedUsersDataApiQuery,
   useLazyListMessageBotsQuery,
   useLazyListSurveyFormsQuery,
   useUpdateMessageBotSettingMutation,
 } from '@zonofi/seller-rtk-store';
 import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 // Updated types with Dayjs | string | null support
@@ -49,7 +50,8 @@ export const useMessageBotsDefaultSettings = () => {
   const [updateBotDetailsAPI, updateBotDetailsAPIResponse] =
     useUpdateMessageBotSettingMutation();
   const [surveyFormsListAPI] = useLazyListSurveyFormsQuery();
-
+  const [getConnectedUsersData, getConnectedUsersDataResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
   const [settingsOptions, setSettingsOptions] = useState<
     DefaultBotSettingsOptionInfo[]
   >([]);
@@ -112,7 +114,12 @@ export const useMessageBotsDefaultSettings = () => {
     triggerOnDay: '',
     triggerOnWeekDay: '',
   });
-
+  const configId = useMemo(() => {
+    return (
+      getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
+        ?.id || ''
+    );
+  }, [getConnectedUsersDataResponse]);
   const formatDateTime = (
     value: Dayjs | string | null,
     format: string
@@ -308,6 +315,7 @@ export const useMessageBotsDefaultSettings = () => {
       body['additionalSettings'] = [
         {
           type: 'sales-welcome',
+          waConfigId: configId,
           settings: {
             salesParentMenuOptions: [
               {
@@ -332,7 +340,8 @@ export const useMessageBotsDefaultSettings = () => {
                   hi: 'अपनी आवश्यकताओं के लिए कोटेशन प्राप्त करें',
                 },
               },
-              ...(selectedSurveyFormsInWelcomeMenu
+              ...(enableSurveyFormInWelcomeMenu &&
+              selectedSurveyFormsInWelcomeMenu
                 ? [
                     {
                       id: 'survey_form',
@@ -416,7 +425,8 @@ export const useMessageBotsDefaultSettings = () => {
                   hi: 'Clock out',
                 },
               },
-              ...(selectedSurveyFormsInSupportMenu
+              ...(enableSurveyFormInSupportMenu &&
+              selectedSurveyFormsInSupportMenu
                 ? [
                     {
                       id: 'survey_form',
@@ -433,12 +443,14 @@ export const useMessageBotsDefaultSettings = () => {
                   ]
                 : []),
             ],
-            ...(selectedSurveyFormsInWelcomeMenu
+            ...(enableSurveyFormInWelcomeMenu &&
+            selectedSurveyFormsInWelcomeMenu
               ? {
                   salesParentFormId: selectedSurveyFormsInWelcomeMenu.id,
                 }
               : {}),
-            ...(selectedSurveyFormsInSupportMenu
+            ...(enableSurveyFormInSupportMenu &&
+            selectedSurveyFormsInSupportMenu
               ? {
                   salesCheckInFormId: selectedSurveyFormsInWelcomeMenu.id,
                 }
@@ -527,6 +539,7 @@ export const useMessageBotsDefaultSettings = () => {
         sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 20,
+        searchKey: search,
       },
     }).unwrap();
 
@@ -543,7 +556,11 @@ export const useMessageBotsDefaultSettings = () => {
       includeScheduleOptions: true,
     });
   }, [botId]);
-
+  useEffect(() => {
+    getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
   useEffect(() => {
     if (!addedAudienceToastState.displayToast) return () => {};
     const timeout = setTimeout(() => {
@@ -652,15 +669,17 @@ export const useMessageBotsDefaultSettings = () => {
               id: surveyFormWelcome.id,
               name: surveyFormWelcome?.name || '',
             });
+            setEnableSurveyFormInWelcomeMenu(true);
           }
           const surveyFormSupport = settings?.salesCheckInMenuOptions?.find(
             (item) => item.id === 'survey_form'
           );
-          if (surveyFormWelcome) {
-            setSelectedSurveyFormsInWelcomeMenu({
+          if (surveyFormSupport) {
+            setSelectedSurveyFormsInSupportMenu({
               id: surveyFormSupport.id,
               name: surveyFormSupport?.name || '',
             });
+            setEnableSurveyFormInSupportMenu(true);
           }
         }
       }
