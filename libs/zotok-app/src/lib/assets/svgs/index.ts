@@ -11,6 +11,7 @@ import FirmIcon from './firm-icon.svg';
 import Location from './location.svg';
 import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
+import OrderWhatsAppSource from './whatsapp-source.svg';
 
 export const SVGS = {
   CodeIcon,
@@ -26,4 +27,5 @@ export const SVGS = {
   ArrowLeft,
   ExcludeIcon,
   BackArrow,
+  OrderWhatsAppSource,
 };

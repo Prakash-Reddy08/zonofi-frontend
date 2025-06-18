@@ -4,3 +4,45 @@
   background-color: var(--gray-100);
   padding: 12px 16px;
 }
+
+.order-card {
+  display: flex;
+  padding: 16px;
+  background-color: var(--white);
+  margin-bottom: 8px;
+  border-radius: 12px;
+
+  &-content {
+    flex: 1;
+  }
+
+  &-header {
+    justify-content: space-between;
+    align-items: flex-start;
+
+    &-first-view {
+      margin-left: 16px;
+    }
+  }
+
+  &-customer-name {
+    font-size: 16px;
+    color: var(--black);
+    flex-shrink: 1;
+  }
+
+  &-ref-number {
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+
+  &-status-view {
+    padding: 4px 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+
+    &-text {
+      font-size: 14px;
+    }
+  }
+}

@@ -9,13 +9,17 @@ import {
   SVGS,
   TouchableOpacity,
   View,
+  Text,
+  getOrderStatus,
+  getOrderStatusStyle,
+  Divider,
 } from '@zonofi/zotok-app';
 import {
   OrderDataResponse,
   useListOrdersMutation,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
-import { uniqBy } from 'lodash';
+import { camelCase, startCase, uniqBy } from 'lodash';
 import { useLocation } from 'react-router-dom';
 
 export const OrderListScreen: React.FC = () => {
@@ -75,6 +79,7 @@ export const OrderListScreen: React.FC = () => {
         includeDivision: true,
         includeStatus: true,
         startDate: moment(dateState[0].startDate?.toString())
+          .subtract(7, 'days')
           .startOf('day')
           .format(),
         endDate: dateState[0].endDate
@@ -105,7 +110,7 @@ export const OrderListScreen: React.FC = () => {
         return uniqBy(mergedOrders, 'id');
       });
     }
-  }, []);
+  }, [ordersApiResponse]);
 
   return (
     <React.Fragment>
@@ -122,11 +127,52 @@ export const OrderListScreen: React.FC = () => {
           }}
         />
         <View className="order-list-content">
-          {ordersData.map((order, index) => {
+          {ordersData.map((orderItem, index) => {
+            const orderStyle = getOrderStatusStyle(orderItem?.status || '');
+
             return (
               <View key={index}>
-                <TouchableOpacity>
-                  <View flexDirection="row"></View>
+                <TouchableOpacity className="order-card">
+                  <View className="order-card-content">
+                    <View className="order-card-header" flexDirection="row">
+                      <View flexDirection="row">
+                        <img src={SVGS.OrderWhatsAppSource} />
+                        <View className="order-card-header-first-view">
+                          <Text className="order-card-customer-name font-medium">
+                            {startCase(
+                              camelCase(
+                                orderItem?.customerFirmName ||
+                                  orderItem?.customerName ||
+                                  '<Not Available>'
+                              )
+                            )}
+                          </Text>
+                          <Text className="order-card-ref-number font-medium">
+                            {`Order ${
+                              orderItem?.orderMetaData?.refOrderNumber || 'N/A'
+                            }`}
+                          </Text>
+                        </View>
+                      </View>
+                      <View
+                        className="order-card-status-view"
+                        style={{
+                          backgroundColor: orderStyle.backgroundColor,
+                        }}
+                      >
+                        <Text
+                          style={{ color: orderStyle.text }}
+                          className="order-card-status-view-text font-medium"
+                        >
+                          {getOrderStatus(orderItem?.status as string)}
+                        </Text>
+                      </View>
+                    </View>
+                    <Divider
+                      dividerColor="#D9D9D9"
+                      style={{ margin: '12px 0' }}
+                    />
+                  </View>
                 </TouchableOpacity>
               </View>
             );
