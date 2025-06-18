@@ -52,7 +52,20 @@ export const useSegmentAnalysis = ({
   const [districtLineDrillDown, setDistrictLineDrillDown] = useState(false);
   const [customerLineDrillDown, setCustomerLineDrillDown] = useState(false);
   const [transactionType, setTransactionType] =
-    useState<SegmentAnalysisRequest['transactionType']>('order');
+    useState<SegmentAnalysisRequest['transactionType']>('invoice');
+  const dropDownOptions = useMemo(
+    () => [
+      {
+        label: 'Order',
+        value: 'order',
+      },
+      {
+        label: 'Invoice',
+        value: 'invoice',
+      },
+    ],
+    []
+  );
   const fetchSegmentAnalysis = (
     segmentDimention: SegmentDimension,
     type: SegmentAnalysisEnum,
@@ -433,5 +446,6 @@ export const useSegmentAnalysis = ({
     appliedDrilldownDataByLevel,
     setTransactionType,
     transactionType,
+    dropDownOptions,
   };
 };
