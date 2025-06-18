@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.89",
+  "version": "0.0.90",
   "license": "MIT",
   "author": {
     "name": "ZoTok"
@@ -326,6 +326,8 @@
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",
     "vite-plugin-commonjs-externals": "^0.1.4",
+    "vite-plugin-pwa": "^1.0.0",
+    "vite-tsconfig-paths": "^5.1.4",
     "webpack-obfuscator": "^3.5.1",
     "xlsx": "^0.18.5",
     "xml2js": "^0.6.2",
@@ -406,6 +408,7 @@
     "@typescript-eslint/eslint-plugin": "6.21.0",
     "@typescript-eslint/parser": "6.21.0",
     "@vitejs/plugin-react": "~4.0.0",
+    "@vitest/coverage-v8": "~0.34.6",
     "@vitest/ui": "~0.34.6",
     "babel-jest": "29.4.3",
     "babel-loader": "^9.1.0",
@@ -475,7 +478,8 @@
     "vite-plugin-svgr": "^4.3.0",
     "vitest": "~0.34.6",
     "webpack": "5.75.0",
-    "webpack-bundle-analyzer": "^4.9.1"
+    "webpack-bundle-analyzer": "^4.9.1",
+    "http-server": "^14.1.1"
   },
   "resolutions": {
     "react-native-gesture-handler": "2.9.0",

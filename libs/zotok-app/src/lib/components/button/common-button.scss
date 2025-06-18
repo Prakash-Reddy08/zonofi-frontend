@@ -1,0 +1,13 @@
+.button-view {
+  background-color: var(--black);
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+  border-radius: 12px;
+
+  &-text {
+    font-size: 16px;
+    color: var(--white);
+    text-align: center;
+  }
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   getWorkspaceId,
   useAppSelector,
@@ -6,6 +6,7 @@ import {
   useBusinessSummaryReportMutation,
   DashboardFilterTypeEnum,
   DashboardAppliedFilter,
+  SegmentAnalysisRequest,
 } from '@zonofi/seller-rtk-store';
 import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
@@ -30,10 +31,24 @@ export const useBusinessMetrics = ({
     useBusinessSummaryReportMutation();
   const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
     useBusinessSummaryReportMutation();
-
+  const [transactionType, setTransactionType] = useState<'order' | 'invoice'>(
+    'order'
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
-
+  const dropDownOptions = useMemo(
+    () => [
+      {
+        label: 'Order',
+        value: 'order',
+      },
+      {
+        label: 'Invoice',
+        value: 'invoice',
+      },
+    ],
+    []
+  );
   const fetchBusinessReportApi = (
     fetchBusinessReport,
     reportType: BusinessMetricsEnum,
@@ -69,7 +84,9 @@ export const useBusinessMetrics = ({
     appliedFiltersData: DashboardAppliedFilter[]
   ) => {
     fetchBusinessReportApi(
-      fetchTotalRevenue,
+      transactionType === 'order'
+        ? fetchTotalRevenue
+        : fetchTotalInvoicesAmountAPI,
       BusinessMetricsEnum.TOTAL_REVENUE,
       appliedFiltersData
     );
@@ -118,11 +135,23 @@ export const useBusinessMetrics = ({
   const businesMetricsData = useMemo(() => {
     return [
       {
-        title: 'Total Revenue',
-        type: BusinessMetricsEnum.TOTAL_REVENUE,
-        data: fetchTotalRevenueResponse?.data,
-        isLoading: fetchTotalRevenueResponse?.isLoading,
-        isError: fetchTotalRevenueResponse?.isError,
+        title: 'Total Revenue By',
+        type:
+          transactionType === 'order'
+            ? BusinessMetricsEnum.TOTAL_REVENUE
+            : BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+        data:
+          transactionType === 'order'
+            ? fetchTotalRevenueResponse?.data
+            : totalInvoicesAmountResponse?.data,
+        isLoading:
+          transactionType === 'order'
+            ? fetchTotalRevenueResponse?.isLoading
+            : totalInvoicesAmountResponse?.isLoading,
+        isError:
+          transactionType === 'order'
+            ? fetchTotalRevenueResponse?.isError
+            : totalInvoicesAmountResponse?.isError,
       },
       {
         title: 'No of Invoices Sent',
@@ -131,13 +160,13 @@ export const useBusinessMetrics = ({
         isLoading: noOfInvoicesSentResponse?.isLoading,
         isError: noOfInvoicesSentResponse?.isError,
       },
-      {
-        title: 'Total Invoice Amount',
-        type: BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
-        data: totalInvoicesAmountResponse?.data,
-        isLoading: totalInvoicesAmountResponse?.isLoading,
-        isError: totalInvoicesAmountResponse?.isError,
-      },
+      //   {
+      //     title: 'Total Invoice Amount',
+      //     type: BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+      //     data: totalInvoicesAmountResponse?.data,
+      //     isLoading: totalInvoicesAmountResponse?.isLoading,
+      //     isError: totalInvoicesAmountResponse?.isError,
+      //   },
       {
         title: 'Total Outstanding',
         type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
@@ -156,9 +185,10 @@ export const useBusinessMetrics = ({
   }, [
     fetchTotalRevenueResponse,
     noOfInvoicesSentResponse,
-    totalInvoicesAmountResponse,
     totalOutstandingResponse,
     totalPaymentsReceivedResponse,
+    totalInvoicesAmountResponse,
+    transactionType,
   ]);
 
   useEffect(() => {
@@ -176,9 +206,16 @@ export const useBusinessMetrics = ({
     dateRange?.endDate?.toString(),
     compare,
   ]);
-
-  // console.log('appliedFiltersData: ', appliedFiltersData);
-  // console.log('dashboardFiltersData: ', dashboardFiltersData);
+  const onToggleTransactionType = (val: 'order' | 'invoice') => {
+    fetchBusinessReportApi(
+      val === 'order' ? fetchTotalRevenue : fetchTotalInvoicesAmountAPI,
+      val === 'order'
+        ? BusinessMetricsEnum.TOTAL_REVENUE
+        : BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+      appliedFiltersData
+    );
+    setTransactionType(val);
+  };
 
   return {
     businesMetricsData: businesMetricsData,
@@ -192,5 +229,8 @@ export const useBusinessMetrics = ({
     setAppliedFiltersData,
     onToggleFilter,
     isFilterOptionsLoading: isListLoading,
+    onToggleTransactionType,
+    dropDownOptions,
+    transactionType,
   };
 };

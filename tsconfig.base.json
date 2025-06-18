@@ -136,6 +136,7 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
+      "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"],
       "@zonofi/beat-plans-stack": [
         "libs/commerce/beat-plans-stack/src/index.ts"
       ],

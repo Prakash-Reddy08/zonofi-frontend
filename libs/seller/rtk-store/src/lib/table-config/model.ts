@@ -1357,7 +1357,8 @@ export type TableKey =
   | 'dynamicSegmentsReportConfig'
   | 'customerSegmentsReportConfig'
   | 'productCFATableKey'
-  | 'agentAudienceConfig';
+  | 'agentAudienceConfig'
+  | 'agentKnowledgeConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1463,7 +1464,8 @@ export type AgentAudienceKey =
   | 'routes'
   | 'segments'
   | 'status';
-// | 'actions';
+
+export type AgentKnowledgeKey = 'docName' | 'status' | 'tags' | 'actions';
 
 export interface ColumnConfig {
   name: string;
