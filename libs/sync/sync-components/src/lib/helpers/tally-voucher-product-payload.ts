@@ -1,4 +1,7 @@
-export const getTallyVoucherProductsWithDateRange = (fromDate: string) => {
+export const getTallyVoucherProductsWithDateRange = (
+  fromDate: string,
+  companyName?: string
+) => {
   return `
      <ENVELOPE>
     <HEADER>
@@ -12,6 +15,11 @@ export const getTallyVoucherProductsWithDateRange = (fromDate: string) => {
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -31,7 +39,10 @@ export const getTallyVoucherProductsWithDateRange = (fromDate: string) => {
 </ENVELOPE>`;
 };
 
-export const getTallyVoucherProductsWithAlterId = (alterId: string) => {
+export const getTallyVoucherProductsWithAlterId = (
+  alterId: string,
+  companyName?: string
+) => {
   return `
       <ENVELOPE>
     <HEADER>
@@ -44,6 +55,11 @@ export const getTallyVoucherProductsWithAlterId = (alterId: string) => {
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -63,7 +79,11 @@ export const getTallyVoucherProductsWithAlterId = (alterId: string) => {
 </ENVELOPE>`;
 };
 
-export const getTallyVoucherProducts = (fromDate: string, alterId?: string) => {
+export const getTallyVoucherProducts = (
+  fromDate: string,
+  alterId?: string,
+  companyName?: string
+) => {
   const alterIdNumber = Number(alterId);
   const alterIdCondition =
     alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
@@ -81,6 +101,11 @@ export const getTallyVoucherProducts = (fromDate: string, alterId?: string) => {
         <STATICVARIABLES>
           <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
           <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
+           ${
+             companyName
+               ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+               : ''
+           }
         </STATICVARIABLES>
         <TDL>
           <TDLMESSAGE>
