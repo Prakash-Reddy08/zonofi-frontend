@@ -8,7 +8,7 @@ import {
   useAppSelector,
   useListZoFilePrefixesMutation,
 } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import { AllInclusiveTable, Chips, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { KebabMenu } from '@zonofi/zo-components';
 
@@ -47,22 +47,49 @@ export const Knowledge: React.FC = () => {
     return data.map(({ name, tags }) => {
       const splitedName = name.split('.');
       const ext = splitedName.slice(-1)[0];
-      // const name =
+      const filename = splitedName.slice(0, -1).join('.');
       return {
         docName: (
           <div className="knowledge-document">
             <img src={getDocumentIcon(ext)} alt={ext} />
+            <div className="primary-font-regular">{filename}</div>
           </div>
         ),
-        status: tags.some(
-          ({ Key, Value }) => Key === 'indexed' && Value === 'true'
-        )
-          ? 'indexed'
-          : 'not indexed',
-        tags: tags
-          .filter(({ Key }) => Key !== 'indexed')
-          .map(({ Key }) => Key)
-          .join(','),
+        status: (
+          <Chips
+            tags={
+              tags.some(
+                ({ Key, Value }) => Key === 'indexed' && Value === 'true'
+              )
+                ? [
+                    {
+                      text: 'Indexed',
+                      color: '#1E855A',
+                      backgroundColor: '#CCEFE0',
+                    },
+                  ]
+                : [
+                    {
+                      text: 'Not Indexed',
+                      color: '#DD360C',
+                      backgroundColor: '#FCEBE7',
+                    },
+                  ]
+            }
+            fontSize="12px"
+          />
+        ),
+        tags: (
+          <Chips
+            tags={tags
+              .filter(({ Key }) => Key !== 'indexed')
+              .map(({ Key }) => ({
+                backgroundColor: '#F5F5F5',
+                color: '#000',
+                text: Key,
+              }))}
+          />
+        ),
         actions: <KebabMenu options={[]} />,
       };
     });
