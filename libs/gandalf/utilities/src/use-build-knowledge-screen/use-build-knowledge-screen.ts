@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AGENT_SETUP_ROUTE, BUILD_KNOWLEDGE_ROUTES } from '../navigation';
+import {
+  AGENT_SETUP_ROUTE,
+  BUILD_KNOWLEDGE_ROUTES,
+  TEST_AGENT_ROUTES,
+} from '../navigation';
+import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
 
 export const useBuildKnowledgeScreen = () => {
   const navigate = useNavigate();
@@ -37,16 +42,20 @@ export const useBuildKnowledgeScreen = () => {
     setS3Keys(keys);
   };
 
-  const navigateToHome = () => {
+  const navigateToHome = async () => {
     navigate(AGENT_SETUP_ROUTE.path);
+    if (stepFromPath === '/agentReady') {
+      await updateAgentFlowProgress(1);
+    }
   };
 
   const onAgentSuccess = () => {
     navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_READY.path);
   };
 
-  const navigateToTestAgent = () => {
-    navigate('/testAgent');
+  const navigateToTestAgent = async () => {
+    navigate(TEST_AGENT_ROUTES.TEST_AGENT.path);
+    await updateAgentFlowProgress(1);
   };
 
   return {

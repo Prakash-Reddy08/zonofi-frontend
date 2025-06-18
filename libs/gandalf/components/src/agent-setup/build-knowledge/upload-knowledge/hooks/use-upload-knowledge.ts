@@ -146,7 +146,6 @@ export const useUploadKnowledge = ({
     const uploadFiles = async () => {
       if (uploadFilesRes?.isSuccess && uploadFilesRes?.data) {
         const data = uploadFilesRes?.data?.data || [];
-        const request: updateObj[] = [];
         const keys: string[] = [];
         const extractedObjects: embedFiles[] = [];
         await Promise.all(
@@ -167,15 +166,6 @@ export const useUploadKnowledge = ({
 
               if (!uploadToS3Response.ok) {
                 throw new Error('Failed to upload file to S3');
-              } else {
-                await updateAgentFlowProgress(1);
-                request.push({
-                  action: 'assign_tag',
-                  type: 'file',
-                  suffix: file.name,
-                  documentType: 'knowledge',
-                  tags: ['knowledge'],
-                });
               }
             } catch (e) {
               //do something
@@ -212,7 +202,6 @@ export const useUploadKnowledge = ({
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
       setKnowledgeFiles(fetchFilesRes?.data?.data?.slice(1));
-      console.log('test: files: ', fetchFilesRes?.data?.data);
     }
   }, [fetchFilesRes]);
 
@@ -240,7 +229,6 @@ export const useUploadKnowledge = ({
   return {
     deleteKnowledgeFile,
     downloadKnowledgeFile,
-    files,
     handleFileChange,
     handleSelect,
     inputRef,
