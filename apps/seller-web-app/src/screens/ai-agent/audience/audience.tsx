@@ -1,18 +1,4 @@
-import {
-  AudienceCustomer,
-  getConfigByTableKey,
-  getSearchActive,
-  getSearchKey,
-  getWorkspaceId,
-  ScreenNameEnums,
-  useAppSelector,
-  useLazyGetAgentAudienceQuery,
-  useUpdateAgentAudienceMutation,
-} from '@zonofi/seller-rtk-store';
-import {
-  useUserViewPreferenceUtils,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { AudienceCustomer } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Chips,
@@ -21,70 +7,29 @@ import {
   TableSkeleton,
 } from '@zonofi/shared';
 import { ZoCustomerDetails, ZoSwitch } from '@zonofi/zo-components';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AudienceFooter } from './audience-footer';
+import { useAudience } from './use-audience';
 
 export const Audience: React.FC = () => {
-  const initialColumnConfig = useAppSelector(
-    getConfigByTableKey('agentAudienceConfig')
-  );
-  const { userViewPreference, updatePreferences } = useUserViewPreferenceUtils(
-    ScreenNameEnums.AGENT_AUDIENCE
-  );
-
-  const { pageNo = 1, pageSize = 20 } = userViewPreference;
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchAudience, audienceResponse] = useLazyGetAgentAudienceQuery();
-  const [updateAudience, updateResponse] = useUpdateAgentAudienceMutation();
-  const [excludedAudience, setExcludedAudience] = useState(false);
-  const [selectionView, setSelectionView] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [columnConfig, setColumnConfig] = useState(initialColumnConfig);
-  const searchText = useAppSelector(getSearchKey);
-  const isSearchActive = useAppSelector(getSearchActive);
-
-  const getAudience = ({ searchText }: { searchText?: string }) => {
-    fetchAudience({
-      sellerWorkspaceId: workspaceId,
-      excludedAudience,
-      pageNo,
-      pageSize,
-      searchKey: searchText,
-    });
-  };
-
-  const handleKeyEnter = () => {
-    updatePreferences({ pageNo: 1 });
-    getAudience({ searchText });
-  };
-
-  useEffect(() => {
-    if (updateResponse.isUninitialized || !isSearchActive) getAudience({});
-  }, [
+  const {
+    selectedIds,
+    selectionView,
+    handleSelect,
+    audienceResponse,
+    setPageNo,
     pageNo,
     pageSize,
+    onSelectPage,
+    handleKeyEnter,
+    onSetSelection,
     excludedAudience,
-    updateResponse.isUninitialized,
-    isSearchActive,
-  ]);
-
-  useEffect(() => {
-    if (updateResponse.isSuccess) {
-      setSelectionView(false);
-      setSelectedIds([]);
-      updateResponse.reset();
-    }
-  }, [updateResponse.isSuccess]);
-
-  const handleSelect = (id: string) => {
-    if (selectedIds.includes(id)) {
-      setSelectedIds(selectedIds.filter((x) => x !== id));
-    } else {
-      setSelectedIds([...selectedIds, id]);
-    }
-  };
+    switchView,
+    columns,
+    setSelectedIds,
+    onExcludeAction,
+  } = useAudience();
 
   const getRowCellDataMap = (data: AudienceCustomer[]) => {
     return data.map(
@@ -148,7 +93,7 @@ export const Audience: React.FC = () => {
           ) : null,
           sno: (
             <span className="primary-font-regular">
-              {(pageNo - 1) * pageSize + index + 1}
+              {audienceResponse?.data?.startRecord + index}
             </span>
           ),
           customer: (
@@ -180,68 +125,10 @@ export const Audience: React.FC = () => {
               ]}
             />
           ),
-          // actions: <KebabMenu options={[]} />,
         };
       }
     );
   };
-
-  const onSelectPage = (pageSize: number) => {
-    updatePreferences({ pageSize, pageNo: 1 });
-  };
-
-  const onSetSelection = () => {
-    setSelectionView(!selectionView);
-    setColumnConfig((prev) => ({
-      ...prev,
-      checkBox: {
-        ...prev?.checkBox,
-        isCheckboxField: !selectionView,
-      },
-    }));
-  };
-
-  const onExcludeAction = () => {
-    updateAudience({
-      sellerWorkspaceId: workspaceId,
-      exclude: !excludedAudience,
-      inviteIds: selectedIds,
-    });
-  };
-
-  const switchView = () => {
-    setExcludedAudience(!excludedAudience);
-    setSelectionView(false);
-    setSelectedIds([]);
-  };
-
-  const checkboxData = {
-    checkboxIcon:
-      selectedIds?.length === audienceResponse?.data?.customers?.length
-        ? SHARED_SVGS.CheckBoxBlueSVG
-        : selectedIds?.length > 0
-        ? SHARED_SVGS.Neutral
-        : SHARED_SVGS.CheckBoxDefault,
-    handleCheckboxClick: () => {
-      if (selectedIds?.length > 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(
-          audienceResponse?.data?.customers?.map(({ id }) => id) || []
-        );
-      }
-    },
-  };
-
-  const columns = useReactTableCell(
-    columnConfig,
-    () => {},
-    '',
-    () => {},
-    undefined,
-    () => {},
-    checkboxData
-  );
 
   return (
     <div className="agent-audience">
@@ -252,9 +139,7 @@ export const Audience: React.FC = () => {
           startRecord: audienceResponse?.data?.startRecord,
           endRecord: audienceResponse?.data?.endRecord,
           totalRecords: audienceResponse?.data?.totalCount,
-          setPageNo: (number) => {
-            updatePreferences({ pageNo: number });
-          },
+          setPageNo: setPageNo,
           pageNo: pageNo,
           lastPage: Math.ceil(audienceResponse?.data?.totalCount / pageSize),
           pageSize: pageSize,
