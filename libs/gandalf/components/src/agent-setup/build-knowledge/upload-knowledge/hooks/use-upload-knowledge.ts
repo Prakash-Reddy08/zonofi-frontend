@@ -35,7 +35,6 @@ export const useUploadKnowledge = ({
   );
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
-  const [assignTagReq, assignTagRes] = useUpdateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
@@ -180,20 +179,14 @@ export const useUploadKnowledge = ({
               }
             } catch (e) {
               //do something
+            } finally {
+              fetchFiles();
             }
           })
         );
 
         setEmbedFilesObj(extractedObjects);
         setS3Keys(keys);
-        assignTagReq({
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-          body: {
-            request: request,
-          },
-        });
       }
     };
     uploadFiles();
@@ -211,10 +204,6 @@ export const useUploadKnowledge = ({
         : navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_TRAINING.path);
     }
   }, [embedFilesRes, navigate]);
-
-  useEffect(() => {
-    fetchFiles();
-  }, [assignTagRes]);
 
   useEffect(() => {
     if (!isEmpty(files)) uploadFilesToS3();
