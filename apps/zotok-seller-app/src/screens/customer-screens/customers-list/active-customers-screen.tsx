@@ -10,6 +10,7 @@ import {
   SELLER_WEBAPP_ROUTES,
   ScreenWrapper,
   CustomerCard,
+  SpinnerLoader,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +19,6 @@ import {
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
 import { uniqBy } from 'lodash';
-import CircularProgress from '@mui/material/CircularProgress';
 
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -173,9 +173,7 @@ export const ActiveCustomersScreen: React.FC = () => {
           })}
           <View ref={lastItemRef} className="last-item-ref" />
           {activeCustomersApiResponse?.isLoading && pageNo !== 1 && (
-            <View className="active-customer-list-loading">
-              <CircularProgress color="inherit" size={24} />
-            </View>
+            <SpinnerLoader />
           )}
         </View>
 

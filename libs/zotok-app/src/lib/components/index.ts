@@ -7,3 +7,4 @@ export * from './button';
 export * from './wrapper';
 export * from './switch';
 export * from './key-value';
+export * from './spinner';
