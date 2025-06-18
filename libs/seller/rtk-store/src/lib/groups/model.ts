@@ -1,6 +1,6 @@
 export type CustomerGroupType = 'ROUTE' | 'SEGMENT';
 
-interface CustomerGroup {
+export interface CustomerGroupListItem {
   id: string;
   name: string;
   description: string;
@@ -24,7 +24,7 @@ interface CustomerGroupItem {
 export interface FolderItem {
   id: string;
   name: string;
-  customerGroups: CustomerGroup[];
+  customerGroups: CustomerGroupListItem[];
   subFolders: FolderItem[];
 }
 
@@ -48,11 +48,12 @@ interface CustomerGroupMemberItem {
 
 export interface GetAllGroupsResponse {
   folders: FolderItem[];
-  rootCustomerGroups: CustomerGroup[];
+  rootCustomerGroups: CustomerGroupListItem[];
 }
 
 export interface GetAllGroupsRequest {
   sellerWorkspaceId: string;
+  customerGroupType?: CustomerGroupType;
 }
 
 export interface CreateGroupsResponse {

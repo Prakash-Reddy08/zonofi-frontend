@@ -54,7 +54,9 @@ import {
   DynamicSegmentsReportDetails,
   SegmentsScreen,
   SegmentDetailsScreen,
+  CustomerBeatPlanRoute,
   GroupsScreen,
+  BeatPlanScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -322,6 +324,16 @@ export const AppNavigator = () => {
         [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY].map((path) => ({
           path,
           element: permissionWrapper([], ProductsUploadHistory),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN,
+          // PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], BeatPlanScreen),
         }))
       )}
 

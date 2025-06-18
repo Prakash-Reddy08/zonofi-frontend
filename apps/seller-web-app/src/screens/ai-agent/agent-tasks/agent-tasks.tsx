@@ -43,14 +43,14 @@ export const AgentTasks: React.FC = () => {
   return (
     <div className="agent-settings">
       <div className="agent-settings-item width-80">
-        <Backdrop className="agent-settings-placeholder">
+        <Backdrop className="info-placeholder">
           <img
             src={SHARED_PNGS.AgentTasksPlaceholder}
             height={80}
             width={80}
             alt=""
           />
-          <div className="placeholder-content">
+          <div className="info-placeholder-content">
             <div className="primary-font-semibold seller-font-size-sub-heading">
               Configure ZÖAI Knowledge Responses
             </div>

@@ -4,12 +4,13 @@ import {
   SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
 import './SegmentAnalysis.scss';
-
+import { Box, Button, ButtonGroup } from '@mui/material';
+import { styled } from '@mui/system';
 interface SegmentAnalysisProps {
   selectedDate: SelectedDateRange;
   compare: boolean;
@@ -21,7 +22,77 @@ const MemoizedSegmentAnalysisCard = React.memo(
     return JSON.stringify(oldProps) === JSON.stringify(newProps);
   }
 );
+interface ToggleOption {
+  value: string;
+  label: string;
+}
 
+interface ToggleSwitchProps {
+  options?: ToggleOption[];
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+}
+
+const StyledButtonGroup = styled(ButtonGroup)(({ theme }) => ({
+  borderRadius: '50px',
+  overflow: 'hidden',
+  boxShadow: 'none',
+  border: 'none',
+  backgroundColor: '#F5F5F5',
+  padding: '4px',
+  '& .MuiButton-root': {
+    border: 'none !important',
+    borderRadius: '50px',
+    textTransform: 'none',
+    transition: 'all 0.3s ease',
+    '&:hover': {
+      border: 'none !important',
+    },
+  },
+}));
+
+const StyledButton = styled(Button)<{ selected?: boolean }>(({ selected }) => ({
+  fontFamily: 'segoe-ui-vf',
+  backgroundColor: selected ? '#32a7e8' : 'transparent',
+  color: selected ? '#FFFFFF' : '#595959',
+  '&:hover': {
+    backgroundColor: selected ? '#32a7e8' : 'transparent',
+    color: selected ? '#FFFFFF' : '#000000',
+  },
+}));
+
+const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
+  options,
+  defaultValue,
+  onChange,
+}) => {
+  const [selectedValue, setSelectedValue] = useState<string>(defaultValue);
+
+  const handleChange = (value: string) => {
+    setSelectedValue(value);
+    onChange?.(value);
+  };
+
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+      <StyledButtonGroup
+        variant="contained"
+        disableElevation
+        className="primary-font-regular"
+      >
+        {options.map((option) => (
+          <StyledButton
+            key={option.value}
+            selected={selectedValue === option.value}
+            onClick={() => handleChange(option.value)}
+          >
+            {option.label}
+          </StyledButton>
+        ))}
+      </StyledButtonGroup>
+    </Box>
+  );
+};
 export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
   selectedDate,
   compare,
@@ -44,6 +115,8 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     setAppliedFiltersData,
     isFilterOptionsLoading,
     setDefaultDrillDown,
+    setTransactionType,
+    transactionType,
   } = useSegmentAnalysis({ selectedDate, compare });
 
   return (
@@ -54,6 +127,22 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           style={theme.fontConfig.semiBold}
         >
           Segment Analysis
+          <ToggleSwitch
+            options={[
+              {
+                value: 'order',
+                label: 'Order',
+              },
+              {
+                value: 'invoice',
+                label: 'Invoice',
+              },
+            ]}
+            defaultValue={'order'}
+            onChange={(val) => {
+              setTransactionType(val as any);
+            }}
+          />
         </div>
         <div className="segment-analysis-filters">
           <div
@@ -139,6 +228,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             appliedFiltersData={appliedFiltersData}
             metric={metric}
             compare={compare}
+            transactionType={transactionType}
           />
         ))}
       </div>

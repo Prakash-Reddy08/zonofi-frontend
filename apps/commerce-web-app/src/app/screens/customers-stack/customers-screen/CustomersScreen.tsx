@@ -800,6 +800,10 @@ const Customers: React.FC = () => {
     navigateFunctions.navigateToGroups();
   };
 
+  const goToBeatPlans = () => {
+    navigateFunctions.navigateToBeatPlans();
+  };
+
   const tabs = [
     {
       tabName: 'Customers',
@@ -1321,6 +1325,7 @@ const Customers: React.FC = () => {
                       onClickDownloadHistory={() => {
                         setIsOpenDownloads(true);
                       }}
+                      navigateToBeatPlans={goToBeatPlans}
                     />,
                   ]
                 : loggedInUser !== 'distributor'

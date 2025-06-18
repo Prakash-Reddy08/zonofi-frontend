@@ -1,6 +1,15 @@
 .active-customers-content {
   flex: 1;
   overflow-y: auto;
+  background-color: var(--gray-100);
+
+  &.with-padding-bottom {
+    padding-bottom: 70px;
+  }
+
+  &.no-padding-bottom {
+    padding-bottom: 0;
+  }
 }
 
 .active-customers-overlay {
