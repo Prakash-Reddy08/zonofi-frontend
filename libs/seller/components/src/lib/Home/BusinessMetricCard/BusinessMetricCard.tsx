@@ -184,7 +184,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       <div className="bussiness-metric-card-info">
         <div
           className="bussiness-metric-card-header  seller-font-size-medium"
-          style={theme.fontConfig.regular}
+          style={theme.fontConfig.semiBold}
         >
           <div className="bussiness-metric-card-header-text">
             {metricsData?.title}
@@ -211,6 +211,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               selectInputStyle={{
                 color: '#6a6a6a !important',
                 textDecoration: 'underline',
+                fontWeight: '600 !important',
               }}
               customInputStyle={
                 {
@@ -301,6 +302,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                         ? getAmountFormatted(
                             metricsData?.data?.prevTotal / 100
                           ) ?? '0'
+                        : metricsData?.type ===
+                          BusinessMetricsEnum.NO_OF_INVOICES_SENT
+                        ? metricsData?.data?.prevTotal
                         : getAmountFormatted(metricsData?.data?.prevTotal) ??
                           '0'}
                     </div>
@@ -361,7 +365,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 fontFamily="Segoe-UI-VF"
                 cursor="pointer"
               />
-              <ReferenceLine
+              {/* <ReferenceLine
                 yAxisId="left"
                 y={
                   metricsData?.data?.avgTotal
@@ -370,7 +374,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 }
                 stroke="#249F6C"
                 strokeDasharray="3 3"
-              />
+              /> */}
             </BarChart>
           </ResponsiveContainer>
         </div>
