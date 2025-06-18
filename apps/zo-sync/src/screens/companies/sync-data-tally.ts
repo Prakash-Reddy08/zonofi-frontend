@@ -437,7 +437,7 @@ export const useSyncData = () => {
 
         setActiveCompanyGUID(activeCompanyGUID);
         setActiveCompanyName(activeCompanyName);
-        setShowSyncConfirmation({ open: true, type: 'importData' });
+        setShowSyncConfirmation({ open: true, type: 'order' });
 
         return;
       }
