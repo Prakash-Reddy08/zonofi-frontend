@@ -53,8 +53,6 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
   setOpenCalendar,
   isLoading,
 }) => {
-  const [isOpenDownloads, setIsOpenDownloads] = useState(false);
-
   const currentTheme = React.useContext(ThemeContext);
 
   const { theme } = currentTheme;
@@ -82,6 +80,7 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
     SPENT_ON_WHATSAPP: 'Spent On Whatsapp',
     PAID_FOR_SERVICE: 'Paid For Service',
     PAID_FOR_PLATFORM: 'Paid For Platform',
+    SPENT_ON_DAU: 'Spent on Daily Active Users',
   };
 
   const renderTableHeader = () => {
@@ -178,6 +177,8 @@ export const CreditsTable: React.FunctionComponent<ICreditsTableProps> = ({
           item?.transactionType === 'SPENT_ON_WHATSAPP'
             ? item?.additionalTransactionDetails?.total_conversation_count ??
               '-'
+            : item?.transactionType === 'SPENT_ON_DAU'
+            ? item?.additionalTransactionDetails?.count ?? '-'
             : item?.additionalTransactionDetails?.ordersCount ?? '-',
         credit: (
           <div

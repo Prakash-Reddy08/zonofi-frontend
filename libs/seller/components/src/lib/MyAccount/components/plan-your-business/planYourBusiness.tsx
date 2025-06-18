@@ -385,7 +385,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                                     }
                                   : {
                                       background: '#f0f0f0',
-                                      color: '#d9d9d9',
+                                      color: '#454545',
                                     }),
                               }
                             : {

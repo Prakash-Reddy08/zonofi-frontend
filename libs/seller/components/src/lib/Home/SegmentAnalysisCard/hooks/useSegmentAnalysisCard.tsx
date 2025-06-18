@@ -14,6 +14,7 @@ import {
   DashboardAppliedFilter,
   useAppSelector,
   getWorkspaceId,
+  SegmentAnalysisRequest,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { EChartsOption } from 'echarts';
@@ -29,6 +30,7 @@ interface SegmentAnalysisCardHookProps {
   compare: boolean;
   defaultDrillDown?: boolean;
   appliedDrilldownDataByLevel?: AppliedDrilldownDataByLevel;
+  transactionType: SegmentAnalysisRequest['transactionType'];
 }
 
 export const useSegmentAnalysisCard = ({
@@ -41,6 +43,7 @@ export const useSegmentAnalysisCard = ({
   defaultDrillDown,
   initialData,
   appliedDrilldownDataByLevel,
+  transactionType,
 }: SegmentAnalysisCardHookProps) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -271,6 +274,7 @@ export const useSegmentAnalysisCard = ({
         filters: {
           ...filteredData,
         },
+        transactionType,
         ...(drilldownBy ? { drilldownBy } : {}),
       };
 
@@ -283,6 +287,7 @@ export const useSegmentAnalysisCard = ({
       metric,
       selectedDate,
       workspaceId,
+      transactionType,
     ]
   );
   console.log(selectedIndex, 'selectedIndex');

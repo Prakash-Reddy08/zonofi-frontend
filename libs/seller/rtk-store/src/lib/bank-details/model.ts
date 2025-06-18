@@ -184,6 +184,7 @@ export interface AdditionalTransactionDetails {
   utility_conversation_charge: number;
   utility_conversation_count: number;
   whatsAppId: string;
+  count: number;
 }
 
 export interface ConsumptionReport {

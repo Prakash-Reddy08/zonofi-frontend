@@ -24,7 +24,7 @@ export const useBusinessMetrics = ({
     useBusinessSummaryReportMutation();
   const [fetchNoOfInvoicesSent, noOfInvoicesSentResponse] =
     useBusinessSummaryReportMutation();
-  const [fetchNoOfOrdersConfirmed, noOfOrdersConfirmedResponse] =
+  const [fetchTotalInvoicesAmountAPI, totalInvoicesAmountResponse] =
     useBusinessSummaryReportMutation();
   const [fetchTotalOutstanding, totalOutstandingResponse] =
     useBusinessSummaryReportMutation();
@@ -79,6 +79,11 @@ export const useBusinessMetrics = ({
       appliedFiltersData
     );
     fetchBusinessReportApi(
+      fetchTotalInvoicesAmountAPI,
+      BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+      appliedFiltersData
+    );
+    fetchBusinessReportApi(
       fetchTotalOutstanding,
       BusinessMetricsEnum.TOTAL_OUTSTANDING,
       appliedFiltersData
@@ -126,13 +131,13 @@ export const useBusinessMetrics = ({
         isLoading: noOfInvoicesSentResponse?.isLoading,
         isError: noOfInvoicesSentResponse?.isError,
       },
-      // {
-      //   title: 'No of Orders Confirmed',
-      //   type: BusinessMetricsEnum.NO_OF_ORDERS_CONFIRMED,
-      //   data: noOfOrdersConfirmedResponse?.data,
-      //   isLoading: noOfOrdersConfirmedResponse?.isLoading,
-      //   isError: noOfOrdersConfirmedResponse?.isError,
-      // },
+      {
+        title: 'Total Invoice Amount',
+        type: BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+        data: totalInvoicesAmountResponse?.data,
+        isLoading: totalInvoicesAmountResponse?.isLoading,
+        isError: totalInvoicesAmountResponse?.isError,
+      },
       {
         title: 'Total Outstanding',
         type: BusinessMetricsEnum.TOTAL_OUTSTANDING,
@@ -151,7 +156,7 @@ export const useBusinessMetrics = ({
   }, [
     fetchTotalRevenueResponse,
     noOfInvoicesSentResponse,
-    noOfOrdersConfirmedResponse,
+    totalInvoicesAmountResponse,
     totalOutstandingResponse,
     totalPaymentsReceivedResponse,
   ]);

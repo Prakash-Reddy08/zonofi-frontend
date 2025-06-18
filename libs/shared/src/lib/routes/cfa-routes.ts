@@ -60,6 +60,9 @@ export const CFA_COMMERCE_APP_ROUTES = {
   SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
   // CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
   LEDGER_BULK_FILE_UPLOAD: '/admin/ledger/bulk/upload',
+  CUSTOMER_BEAT_PLAN_SCREEN: '/admin/beat-plan',
+  CUSTOMER_BEAT_PLAN_ROUTE: '/admin/beat-plan/create/route',
+  CUSTOMER_BEAT_PLAN_CUSTOMER: '/admin/beat-plan/create/customer',
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
