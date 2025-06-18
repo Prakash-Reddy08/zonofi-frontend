@@ -153,9 +153,8 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                     color: '#FFFFFF',
                   }}
                   endIcon={
-                    <CustomSvg
-                      svg={SHARED_SVGS.EditPencilIconWhiteComp}
-                      colors={{ fill: 'white' }}
+                    <SHARED_SVGS.EditIcon
+                      color="white"
                       width={20}
                       height={20}
                     />

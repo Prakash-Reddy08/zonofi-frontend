@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { usePushNotificationService } from '@zonofi/seller-utilities';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import {
   dispatch,
   getIsAuthenticated,
@@ -27,6 +28,7 @@ import {
 import {
   getTourProgress,
   initializeUserChecklist,
+  initializeUserWorkspace,
 } from '@zonofi/seller-tour-stack';
 
 declare global {
@@ -133,6 +135,7 @@ export const HomeLayout: React.FC = () => {
       const fetchData = async () => {
         try {
           await initializeUserChecklist(userId);
+          await initializeUserWorkspace(userId);
           setIsLoading(false);
           getTourProgress();
         } catch (error) {

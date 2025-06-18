@@ -23,7 +23,6 @@ const LoginSignupScreen: React.FC = () => {
     stepFromPath,
     onUpdateValue,
     sellerDetails,
-    goToStep,
     gstError,
     setGstError,
     validateGST,
@@ -34,7 +33,6 @@ const LoginSignupScreen: React.FC = () => {
     isRegistering,
     errorObj,
     closeErrorToast,
-    step,
     handleLaunchApp,
     isLaunching,
   } = useLoginSignupScreen();

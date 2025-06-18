@@ -32,16 +32,6 @@ interface BankSelectionProps {
   setSelectedBank: React.Dispatch<React.SetStateAction<string>>;
   selectedUPI: string;
   selectedBank: string;
-  upiActions: {
-    text: string;
-    icon: string;
-    onClick: (id: any) => void;
-  }[];
-  bankActions: {
-    text: string;
-    icon: string;
-    onClick: (id: any) => void;
-  }[];
   getAccountsLoading: boolean;
   onOpenDrawer: () => void;
 }
@@ -53,8 +43,6 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
   setSelectedBank,
   selectedUPI,
   selectedBank,
-  upiActions,
-  bankActions,
   getAccountsLoading,
   onOpenDrawer,
 }) => {
@@ -126,14 +114,6 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
                     >
                       <img src={SHARED_PNGS.QRAvatar} alt="" />
                     </div>
-                    {/* <div className="upiHeader">
-                            {upi.default && (
-                              <GetString text="Default" className="defaultBadge" />
-                            )}
-                            {upi.verified && (
-                              <GetString text="Verified" className="verifiedBadge" />
-                            )}
-                          </div> */}
                     <GetString text="UPI" fontSize="12px" />
                     <GetString
                       text={upi.name}
@@ -147,7 +127,6 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
                     />
                   </div>
                   <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
-                    {/* <KebabMenu options={upiActions} CamId={upi.id} /> */}
                     {selectedUPI === upi.id ? (
                       <img
                         src={SHARED_SVGS.BulletIcon}
@@ -227,31 +206,6 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
           )}
         </div>
       </div>
-
-      {/* Bank Account Section */}
-      {/* <div className="section">
-        <GetString text="BANK ACCOUNT" fontSize="12px" className="title" />
-        <div
-          style={{
-            height: '98%',
-            overflow: 'scroll',
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexColumn,
-          }}
-        >
-           {
-            getAccountsLoading ? (
-              <TableSkeleton columnCount={2} />
-            ) : (
-              bankAccounts?.length > 0 ? (
-            
-              ) : (
-                <BankAccountsEmptyState />
-              )
-            )}
-         
-        </div>
-      </div> */}
     </div>
   );
 };

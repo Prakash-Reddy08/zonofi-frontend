@@ -149,9 +149,8 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
                   className="payment-reminders-body-item-delete"
                   onClick={() => onDeleteReminderClick(index)}
                 >
-                  <img
-                    src={SHARED_SVGS.DeleteIconRed}
-                    alt=""
+                  <SHARED_SVGS.DeleteIcon
+                    color="#DD360C"
                     className="payment-reminders-body-item-delete-icon"
                     style={{
                       position: 'relative',

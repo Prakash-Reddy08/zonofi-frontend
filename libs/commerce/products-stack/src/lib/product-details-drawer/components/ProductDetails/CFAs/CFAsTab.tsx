@@ -391,7 +391,7 @@ const CFAsTab: React.FC<{
           <KebabMenu
             options={[
               {
-                icon: SHARED_SVGS.EditPencilBlack,
+                icon: SHARED_SVGS.EditIcon,
                 text: 'Edit',
                 onClick: () => {
                   setSelectedCfaId(cfa?.cfaCode);

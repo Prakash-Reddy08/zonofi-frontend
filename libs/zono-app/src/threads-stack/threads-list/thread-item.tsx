@@ -1,4 +1,5 @@
 import React from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
   ChatSVGS,
@@ -22,7 +23,6 @@ import {
   getFieldAutomationConfig,
   getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
-import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';

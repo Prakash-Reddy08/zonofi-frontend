@@ -36,9 +36,8 @@ export const AudienceContainer: React.FC<AudienceContainerProps> = ({
               className="audience-action-button"
               size="small"
               startIcon={
-                <img
-                  src={SHARED_SVGS.DeleteIconRed}
-                  alt=""
+                <SHARED_SVGS.DeleteIcon
+                  color="#DD360C"
                   height={16}
                   width={16}
                 />
