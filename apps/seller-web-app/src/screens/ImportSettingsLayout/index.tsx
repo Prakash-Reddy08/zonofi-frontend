@@ -104,11 +104,7 @@ export const ImportSettingsLayout: React.FC = () => {
             version: apiData?.attributes?.version || '-',
             isInstalled: apiData?.isSubscribed || false,
             isVisible: Boolean(apiData),
-            isAvailable:
-              (integration?.isAvailable &&
-                appsListAPTResponse?.data?.zotokSubscriptionName ===
-                  'Prepro001') ||
-              appsListAPTResponse?.data?.zotokSubscriptionName === 'EP001',
+            isAvailable: apiData?.isSubscribed,
           };
         });
         setIntegrations(integrations);
