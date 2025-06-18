@@ -1,6 +1,6 @@
 export const getTallyVoucherCustomerWithDateRange = (
   fromDate: string,
-  toDate: string
+  companyName?: string
 ) => {
   return `
       <ENVELOPE>
@@ -15,6 +15,11 @@ export const getTallyVoucherCustomerWithDateRange = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                  <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -37,7 +42,8 @@ export const getTallyVoucherCustomerWithDateRange = (
 
 export const getTallyVoucherCustomersWithAlterId = (
   fromDate: string,
-  alterId: string
+  alterId: string,
+  companyName?: string
 ) => {
   return `
          <ENVELOPE>
@@ -52,6 +58,11 @@ export const getTallyVoucherCustomersWithAlterId = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
+                 ${
+                   companyName
+                     ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                     : ''
+                 }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -73,7 +84,11 @@ export const getTallyVoucherCustomersWithAlterId = (
         `;
 };
 
-export const getTallyVoucherCustomer = (fromDate: string, alterId?: string) => {
+export const getTallyVoucherCustomer = (
+  fromDate: string,
+  alterId?: string,
+  companyName?: string
+) => {
   const alterIdNumber = Number(alterId);
   const alterIdCondition =
     alterIdNumber > 0 ? `OR ($ALTERID > ${alterIdNumber})` : '';
@@ -91,6 +106,11 @@ export const getTallyVoucherCustomer = (fromDate: string, alterId?: string) => {
         <STATICVARIABLES>
           <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
           <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+           ${
+             companyName
+               ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+               : ''
+           }
         </STATICVARIABLES>
         <TDL>
           <TDLMESSAGE>
