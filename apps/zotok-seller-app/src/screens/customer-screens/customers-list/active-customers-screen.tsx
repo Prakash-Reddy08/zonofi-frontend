@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './active-customers-screen.scss';
 import {
   View,
@@ -13,6 +13,7 @@ import {
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { useLazyGetActiveCustomersQuery } from '@zonofi/zono-money-store';
 
 interface ActiveCustomer {
   id: number;
@@ -55,9 +56,12 @@ const demoUsers: ActiveCustomer[] = [
 
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
+  const pageNo = 1;
 
   const [showCalender, setShowCalender] = useState<boolean>(false);
   const [customerIds, setCustomerIds] = useState<number[]>([]);
+  const [getActiveCustomersApi, activeCustomersApiResponse] =
+    useLazyGetActiveCustomersQuery();
 
   const defaultInitialDates = {
     startDate: moment(),
@@ -79,6 +83,33 @@ export const ActiveCustomersScreen: React.FC = () => {
         key: 'selection',
       },
     ]);
+  };
+
+  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+
+  useEffect(() => {
+    getActiveCustomers();
+  }, []);
+
+  const getActiveCustomers = () => {
+    getActiveCustomersApi({
+      sellerWorkspaceId: sellerWorkspaceId,
+      pageNo: pageNo,
+      pageSize: 20,
+      startDate: moment(dateState[0].startDate?.toString())
+        .subtract(7, 'days')
+        .startOf('day')
+        .format('YYYY-MM-DD'),
+      endDate: dateState[0].endDate
+        ? moment(dateState[0].endDate?.toString())
+            .add(1, 'days')
+            .startOf('day')
+            .format('YYYY-MM-DD')
+        : moment(dateState[0].startDate?.toString())
+            .add(1, 'days')
+            .startOf('day')
+            .format('YYYY-MM-DD'),
+    });
   };
 
   const onCustomerCheckBox = (customer: ActiveCustomer) => {
