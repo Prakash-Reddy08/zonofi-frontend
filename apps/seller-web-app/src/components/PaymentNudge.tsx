@@ -31,7 +31,7 @@ export const PaymentNudge: React.FC = () => {
 
   const lowBalance = useMemo(() => {
     return planDetails && planDetails?.planId === 'OND001'
-      ? true
+      ? Number(planDetailsApiRes?.data?.accountBalance?.balance) < 190
       : workspaces &&
         workspaces?.find((workspace) => workspace.id === workspaceId)?.balance <
           1000
