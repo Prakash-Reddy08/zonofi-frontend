@@ -15,6 +15,7 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 export interface ImpersonatedCustomer {
   id: string;
@@ -42,21 +43,15 @@ export const ImpersonateCustomerDropdown: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
-    fetchCustomers({
-      workspaceId,
-      pageNo: 1,
-      pageSize: 25,
-    });
-  }, []);
-
-  useEffect(() => {
-    fetchCustomers({
-      workspaceId,
-      pageNo: 1,
-      pageSize: 25,
-      searchKey: searchTerm,
-    });
-  }, [searchTerm]);
+    if (open)
+      fetchCustomers({
+        workspaceId,
+        pageNo: 1,
+        pageSize: 25,
+        ...(!isEmpty(searchTerm) ? { searchKey: searchTerm } : {}),
+      });
+    else setSearchTerm('');
+  }, [searchTerm, open]);
 
   useEffect(() => {
     if (customersResponse.isSuccess && customersResponse.data) {
