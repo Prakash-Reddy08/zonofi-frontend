@@ -382,6 +382,17 @@
         }
       }
     }
+
+    &-document {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+
+      img {
+        height: 20px;
+        width: 20px;
+      }
+    }
   }
 }
 
