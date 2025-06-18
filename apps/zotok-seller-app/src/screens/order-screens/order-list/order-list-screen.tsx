@@ -137,7 +137,7 @@ export const OrderListScreen: React.FC = () => {
                     <View className="order-card-header" flexDirection="row">
                       <View flexDirection="row">
                         <img src={SVGS.OrderWhatsAppSource} />
-                        <View className="order-card-header-first-view">
+                        <View className="order-card-customer-details">
                           <Text className="order-card-customer-name font-medium">
                             {startCase(
                               camelCase(
@@ -147,7 +147,7 @@ export const OrderListScreen: React.FC = () => {
                               )
                             )}
                           </Text>
-                          <Text className="order-card-ref-number font-medium">
+                          <Text className="order-card-reference-number font-medium">
                             {`Order ${
                               orderItem?.orderMetaData?.refOrderNumber || 'N/A'
                             }`}
@@ -155,23 +155,20 @@ export const OrderListScreen: React.FC = () => {
                         </View>
                       </View>
                       <View
-                        className="order-card-status-view"
+                        className="order-card-status"
                         style={{
                           backgroundColor: orderStyle.backgroundColor,
                         }}
                       >
                         <Text
                           style={{ color: orderStyle.text }}
-                          className="order-card-status-view-text font-medium"
+                          className="order-card-status-text font-medium"
                         >
                           {getOrderStatus(orderItem?.status as string)}
                         </Text>
                       </View>
                     </View>
-                    <Divider
-                      dividerColor="#D9D9D9"
-                      style={{ margin: '12px 0' }}
-                    />
+                    <Divider style={{ margin: '12px 0' }} />
                   </View>
                 </TouchableOpacity>
               </View>
