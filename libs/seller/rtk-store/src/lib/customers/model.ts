@@ -366,6 +366,7 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
   SyncFromWhatApp = 'Sync from WhatsApp',

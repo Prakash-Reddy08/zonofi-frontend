@@ -105,6 +105,8 @@ import Minus from './svgs/minus.svg';
 import { ReactComponent as AddMember } from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import { ReactComponent as InfoIconButton } from './svgs/info.svg';
+import { ReactComponent as ListViewNew } from './svgs/info.svg';
+import { ReactComponent as CalendarIconComponent } from './svgs/calendarIcon.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
@@ -272,6 +274,7 @@ import RightBlue from './svgs/right-blue.svg';
 import { ReactComponent as Right } from './svgs/right.svg';
 import Roi from './svgs/roi.svg';
 import ViewIcon from './svgs/view.svg';
+import BeatPlanIcon from './svgs/beat-plan.svg';
 import { ReactComponent as CustomersIcon } from './svgs/customersTabIcon.svg';
 import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
@@ -548,6 +551,7 @@ import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
 import { ReactComponent as FolderClosed } from './svgs/folder-closed.svg';
 import BusinessContact from './pngs/business-contact.png';
+import AssignLocation from './pngs/assign-location.png';
 import PersonalContact from './pngs/personal-contact.png';
 import TickDoneCheckGreen from './svgs/tick-done-check-green.svg';
 import FolderIcon from './svgs/folder-icon.svg';
@@ -654,6 +658,7 @@ export const SHARED_PNGS = {
   customersPng,
   locationPng,
   BusinessContact,
+  AssignLocation,
   PersonalContact,
   NoRoutes,
   NoCustomers,
@@ -681,6 +686,7 @@ export const SHARED_SVGS = {
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
+  BeatPlanIcon: BeatPlanIcon,
   GroupsTabIcon,
   RoiIcon: RoiIcon,
   NotificationFilled: NotificationFilled,
@@ -699,6 +705,8 @@ export const SHARED_SVGS = {
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
+  CalendarIconComponent,
+  ListViewNew,
   HomeComp,
   ManageCatalogueComp,
   PublishCampaignComp,

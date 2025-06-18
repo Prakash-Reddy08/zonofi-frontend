@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.90",
+  "version": "0.0.89",
   "license": "MIT",
   "author": {
     "name": "ZoTok"
@@ -215,6 +215,7 @@
     "rc-datepicker": "^5.0.16",
     "react": "^18.3.0",
     "react-beautiful-dnd": "^13.1.1",
+    "react-big-calendar": "^1.19.4",
     "react-bootstrap": "^2.6.0",
     "react-circular-progressbar": "^2.2.0",
     "react-color": "^2.19.3",

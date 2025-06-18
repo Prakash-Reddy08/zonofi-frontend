@@ -95,6 +95,7 @@ interface SingleSelectProps {
   selectInputStyle?: React.CSSProperties;
   optionInputStyle?: React.CSSProperties;
   menuInputStyle?: React.CSSProperties;
+  customMenuStyles?: React.CSSProperties;
   onlySelect?: boolean;
   fontSize?: number;
   renderValue?: (selected: string) => React.JSX.Element;
@@ -176,6 +177,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onSelectValue,
     customInputStyle,
     customMultiSelectStyle,
+    customMenuStyles,
     selectInputStyle,
     setAvatar,
     showAvatar = false,
@@ -311,6 +313,11 @@ export function ZoSelect(props: SingleSelectProps) {
           endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
         }
         className="custom-select font-regular"
+        MenuProps={{
+          PaperProps: {
+            sx: { ...customMenuStyles },
+          },
+        }}
         sx={{
           '& .MuiSelect-select': {
             // Additional specific styles for the select text
@@ -337,6 +344,7 @@ export function ZoSelect(props: SingleSelectProps) {
                   justifyContent: 'space-between',
                   gap: '12px',
                   boxSizing: 'border-box',
+                  ...(fontSize ? { fontSize } : {}),
                   fontFamily: 'Segoe-UI-VF',
                 },
                 ...customMenuItemStyles,
