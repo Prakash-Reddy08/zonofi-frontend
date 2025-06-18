@@ -1,13 +1,8 @@
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { beatRouteDetailsConfig } from './beatRouteDeatilsConfig';
 import { ZoSelect } from '@zonofi/zo-components';
-import {
-  BeatCustomerDetails,
-  BeatPlanRouteList,
-} from '../beat-plans-interface';
-import { ColumnConfig } from '@zonofi/seller-rtk-store';
+import { BeatCustomerDetails, ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const useBeatRouteDetails = (
   beatRouteListEachDetails: BeatCustomerDetails[],
@@ -188,5 +183,6 @@ export const useBeatRouteDetails = (
   return {
     columns,
     getColumnData,
+    isRoute: lastPath === 'route',
   };
 };

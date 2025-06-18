@@ -1,66 +1,59 @@
 import { ZoSelect } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 
-import { useBeatRoutePlnning } from './useBeatRoutePlnning';
-import { BeatPlanRouteList } from '../beat-plans-interface';
 import Switch from 'react-js-switch';
-// import DatePickerWithDefinedRange from './DatePickerWithDefinedRange';
 import { DatePickerWithDefinedRange } from '@zonofi/seller-design-system';
+
 import {
-  EpochScreenType,
-  getEpochRangeWithScreen,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  CustomSvg,
-  DateFilter,
-  getDateFilter,
-  SelectedDateRange,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+  ListInputItem,
+  BeatPlanningState,
+} from '../beat-plan-container/hooks/use-beat-plan-container-hook';
+import { CustomSvg, SelectedDateRange, SHARED_SVGS } from '@zonofi/shared';
+import { StaticRange } from 'react-date-range';
 
 interface BeatPropsPalanning {
-  BeatRouteList: BeatPlanRouteList;
+  teamMembersList: ListInputItem[];
+  frequencyList: {
+    label: string;
+    value: string;
+  }[];
   onChange: (key: string, value: any) => void;
   setActivePerodic: React.Dispatch<boolean>;
   activePerodic: boolean;
+  customStaticRanges: StaticRange[];
+  setSelectedDate: React.Dispatch<React.SetStateAction<SelectedDateRange>>;
+  selectedDate: SelectedDateRange;
+  selectedDateRange: {
+    startDate: Date;
+    endDate: Date;
+  };
+  beatPlanningState: BeatPlanningState;
+  setIsDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isDropdownOpen: boolean;
 }
 
-export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
-  BeatRouteList,
+export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   onChange,
   setActivePerodic,
   activePerodic,
+  teamMembersList,
+  frequencyList,
+  customStaticRanges,
+  setSelectedDate,
+  selectedDate,
+  beatPlanningState,
+  setIsDropdownOpen,
+  isDropdownOpen,
 }) => {
-  const { teamMembersList, frequencyList, customStaticRanges } =
-    useBeatRoutePlnning();
-  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
-
-  const selectedDateRange = useAppSelector(
-    getEpochRangeWithScreen(EpochScreenType.HOME)
-  );
-  const [selectedDate, setSelectedDate] = useState<SelectedDateRange>({
-    label: getDateFilter(
-      selectedDateRange.startDate,
-      selectedDateRange.endDate
-    ),
-    range: () => ({
-      startDate: selectedDateRange.startDate,
-      endDate: selectedDateRange.endDate,
-      key: 'selection',
-      label: DateFilter.This_Week,
-    }),
-  });
-
   return (
-    <div className="beat-route-planning">
-      <div className="beat-route-planning-header-container">
-        <span className="beat-route-planning-header-container-title primary-font-regular">
+    <div className="beat-planning">
+      <div className="beat-planning-header-container">
+        <span className="beat-planning-header-container-title primary-font-regular">
           Route Planning
         </span>
 
-        <div className="beat-route-planning-header-container-periodic primary-font-regular">
-          <span className="beat-route-planning-header-container-periodic-text primary-font-regular">
+        <div className="beat-planning-header-container-periodic primary-font-regular">
+          <span className="beat-planning-header-container-periodic-text primary-font-regular">
             Non Periodic
           </span>
           <Switch
@@ -73,21 +66,21 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
               setActivePerodic(!activePerodic);
             }}
           />
-          <span className="beat-route-planning-header-container-periodic-text primary-font-semibold">
+          <span className="beat-planning-header-container-periodic-text primary-font-semibold">
             Periodic
           </span>
         </div>
       </div>
 
-      <div className="beat-route-planning-select-container ">
+      <div className="beat-planning-select-container ">
         <ZoSelect
           title="Team Member"
           options={teamMembersList?.map((x) => ({
-            label: x?.label,
-            value: x?.value,
+            label: x?.label ?? '',
+            value: x?.value ?? '',
           }))}
           required={true}
-          value={BeatRouteList?.teamMember?.name}
+          value={beatPlanningState?.teamMember?.value}
           onSelectValue={(value) => {
             const findSelectedId = teamMembersList?.find(
               (eachTeam) => eachTeam?.value === value
@@ -111,9 +104,9 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
               value: x?.value,
             }))}
             required={true}
-            value={BeatRouteList?.frequency}
+            value={beatPlanningState?.frequency}
             onSelectValue={(value) => {
-              onChange('Frequency', value);
+              onChange('frequency', value);
             }}
             placeholder={'Select'}
           />
@@ -131,7 +124,7 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
                   setIsDropdownOpen(true);
                 }}
               >
-                12/05/2025-21/05/2025
+                {selectedDate?.label}
               </button>
               <CustomSvg
                 svg={SHARED_SVGS?.FieldTypeDateIconComponent}
@@ -149,7 +142,7 @@ export const BeatRoutePlanning: React.FC<BeatPropsPalanning> = ({
         )}
       </div>
       {isDropdownOpen && (
-        <div className="beat-route-date">
+        <div className="beat-date">
           <div>
             <DatePickerWithDefinedRange
               customStaticRanges={customStaticRanges}

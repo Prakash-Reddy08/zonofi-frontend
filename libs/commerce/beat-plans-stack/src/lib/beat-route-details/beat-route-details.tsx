@@ -1,11 +1,14 @@
-import { AllInclusiveTable, SHARED_PNGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_PNGS,
+  SelectedDateRange,
+} from '@zonofi/shared';
 import React from 'react';
-import { useBeatRouteDetails } from './useBeatRouteDetails';
-import { BeatCustomerDetails } from '../beat-plans-interface';
-import { height } from '@mui/system';
+import { useBeatRouteDetails } from './hooks/useBeatRouteDetails';
+import { BeatCustomerDetails } from '@zonofi/seller-rtk-store';
 
 interface BeatRouteDetailsProps {
-  beatRouteListEachDetails: BeatCustomerDetails[];
+  beatListEachDetails: BeatCustomerDetails[];
   beatChangesList: (
     index: number,
     updatedKey: string,
@@ -15,31 +18,34 @@ interface BeatRouteDetailsProps {
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
   activePerodic: boolean;
   miscellaneousList: BeatCustomerDetails[];
+  selectedDate: SelectedDateRange;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
-  beatRouteListEachDetails,
+  beatListEachDetails,
   beatChangesList,
   AddDeleteRow,
   activePerodic,
   miscellaneousList,
+  selectedDate,
 }) => {
-  const { columns, getColumnData } = useBeatRouteDetails(
-    beatRouteListEachDetails,
+  const { columns, getColumnData, isRoute } = useBeatRouteDetails(
+    beatListEachDetails,
     beatChangesList,
     AddDeleteRow,
     activePerodic,
     miscellaneousList
   );
-  console.log(miscellaneousList, 'miscellaneousList');
+
   return (
     <div className="beat-route-details-container">
       <span className="beat-route-details-container-header primary-font-regular">
         {activePerodic
-          ? 'Weekly (12/05/2025 - 18/05/2025) - 7 Days'
-          : 'Add Rotes'}
+          ? selectedDate?.label
+          : `Add ${isRoute ? 'Route' : 'Customer'}`}
+        {/* {'Weekly (12/05/2025 - 18/05/2025) - 7 Days'} */}
       </span>
-      {beatRouteListEachDetails?.length < 1 ? (
+      {beatListEachDetails?.length < 1 ? (
         <div className="beat-route-details-container-emtpy">
           <img
             src={SHARED_PNGS?.AssignLocation}
@@ -56,7 +62,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getColumnData(beatRouteListEachDetails) || []}
+          data={getColumnData(beatListEachDetails) || []}
           overrideCellWidth={true}
           headerPaddingLeft={28}
           customStyles={{

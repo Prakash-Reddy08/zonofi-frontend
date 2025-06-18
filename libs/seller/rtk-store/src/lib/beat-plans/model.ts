@@ -43,6 +43,35 @@ export enum BeatPlanViewType {
   LIST_VIEW = 'List View',
 }
 
+export enum BeatPlanType {
+  Scheduled = 'Scheduled',
+  Leave = 'Leave',
+  Holiday = 'Holiday',
+  Week_Off = 'Week Off',
+}
+
+interface BeatPlanListItem {
+  id: string;
+  name: string;
+}
+
+interface EachBeatPlan {
+  customers?: BeatPlanListItem;
+  routes?: BeatPlanListItem;
+  type: BeatPlanListItem;
+}
+
+export interface BeatCustomerDetails {
+  date: string;
+  day: string;
+  eachBeatPlanList: EachBeatPlan[];
+}
+
+export interface BeatPlanList {
+  beatDetailsList: BeatCustomerDetails[];
+  miscellaneousList: BeatCustomerDetails[];
+}
+
 export interface BeatPlanRoute {
   customerCount: number;
   id: string;
