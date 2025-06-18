@@ -71,7 +71,7 @@ export const BeatUpload: React.FC = () => {
             totalValue={totalValue}
             percentage={percentage}
           />
-        ) : activeStep === 'Customers' ? (
+        ) : activeStep === 'Preview' ? (
           <ERPCustomersPreview erpBatchId={uploadFileResponse?.data?.id} />
         ) : isScreenLoading ? (
           <TableSkeleton columnCount={5} />
