@@ -1,5 +1,5 @@
 import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SVGS } from '../../../assets';
 import './chat-with-agent.scss';
 import { AgentPerformance } from '../agent-performance/agent-performance';
@@ -12,37 +12,24 @@ import {
 interface ChatWithAgentProps {
   onBackClick: () => void;
   onContinueClick: () => void;
-  showPerfomanceDialogue: boolean;
 }
 
 export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
   onBackClick,
   onContinueClick,
-  showPerfomanceDialogue,
 }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const token = useAppSelector(getToken);
+
+  const [showPerfomanceDialogue, setShowPerfomanceDialogue] =
+    useState<boolean>(false);
+
   const src = useMemo(
     () =>
       `https://playground-qa.zotok.ai/?workspaceId=${workspaceId}&token=${token}`,
     [workspaceId, token]
   );
-
-  const sendDataToStreamlit = () => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        {
-          type: 'sellerData',
-          payload: {
-            workspaceId: workspaceId,
-            token: token,
-          },
-        },
-        src
-      );
-    }
-  };
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -50,22 +37,22 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
       const allowedOrigins = ['https://playground-qa.zotok.ai'];
       if (!allowedOrigins.includes(event.origin)) return;
 
-      const { type, data, source, origin } = event.data || {};
+      const { type, data } = event.data || {};
 
-      console.log('source: ', event);
-      console.log('test: type: ', type);
+      console.log('event?.data: ', event?.data);
+      console.log('event?.type: ', type);
 
-      if (origin === 'https://playground-qa.zotok.ai') {
-        console.log('test: origin: ');
+      if (event.origin === 'https://playground-qa.zotok.ai') {
         console.log('📨 Message received from Streamlit iframe:', {
           type,
           data,
         });
 
         // Now handle the message types
-        if (type === 'some-event') {
+        if (type === 'agentResponse') {
           // e.g., handle a specific event from Streamlit
           console.log('Handling some-event with data:', data);
+          setShowPerfomanceDialogue(true);
         }
       }
     };
@@ -77,9 +64,7 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
     };
   }, []);
 
-  useEffect(() => {
-    sendDataToStreamlit();
-  }, []);
+  console.log('showPerfomanceDialogue: ', showPerfomanceDialogue);
 
   return (
     <div className="chat-with-agent">

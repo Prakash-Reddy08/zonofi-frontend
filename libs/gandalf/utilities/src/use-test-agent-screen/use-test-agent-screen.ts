@@ -7,9 +7,6 @@ export const useTestAgentScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
-  const [showPerfomanceDialogue, setShowPerfomanceDialogue] =
-    useState<boolean>(false);
-
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   const calculateCompletionPercentage = useCallback(() => {
@@ -62,7 +59,6 @@ export const useTestAgentScreen = () => {
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
-    showPerfomanceDialogue,
     stepFromPath,
   };
 };
