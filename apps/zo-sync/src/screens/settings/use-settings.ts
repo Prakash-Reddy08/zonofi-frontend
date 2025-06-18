@@ -68,6 +68,8 @@ export const useSettings = () => {
     isSyncPriceList: false,
     isSyncInvoices: false,
     isSyncLedger: false,
+    isSyncCfa: false,
+    isSyncDivisions: false,
     isAll: false,
     latestAuditLogDate: null,
     productAlterId: '0',
@@ -112,6 +114,8 @@ export const useSettings = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isCfaMapped, setIsCfaMapped] = useState(false);
+  const [isDivisionMapped, setIsDivisionMapped] = useState(false);
 
   const getDataFromPrefAndUpdateStore = () => {
     // @ts-ignore
@@ -170,6 +174,8 @@ export const useSettings = () => {
           isSyncPriceList: pref?.settings?.isSyncPriceList,
           isSyncInvoices: pref?.settings?.isSyncInvoices,
           isSyncLedger: pref?.settings?.isSyncLedger,
+          isSyncDivisions: pref?.settings?.isSyncDivisions,
+          isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
           companyName: pref?.settings?.companyName,
           companyNamePrev: pref?.settings?.companyNamePrev,
@@ -288,6 +294,8 @@ export const useSettings = () => {
             isSyncPriceList: config?.isSyncPriceList,
             isSyncInvoices: config?.isSyncInvoices,
             isSyncLedger: config?.isSyncLedger,
+            isSyncDivisions: config?.isSyncDivisions,
+            isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
             companyName: config?.companyName,
@@ -396,6 +404,8 @@ export const useSettings = () => {
     !isPriceListMapped && 'Price List',
     !isCustomerMapped && 'Customers',
     !isLedgerMapped && 'Ledgers',
+    !isCfaMapped && 'CFA',
+    // !isDivisionMapped && 'Divisions',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -511,6 +521,8 @@ export const useSettings = () => {
       isSyncPriceList: getSettingsConfig?.isSyncPriceList,
       isSyncInvoices: getSettingsConfig?.isSyncInvoices,
       isSyncLedger: getSettingsConfig?.isSyncLedger,
+      isSyncDivisions: getSettingsConfig?.isSyncDivisions,
+      isSyncCfa: getSettingsConfig?.isSyncCfa,
       isAll: getSettingsConfig?.isAll,
       customerAlterId: getSettingsConfig?.customerAlterId,
       productAlterId: getSettingsConfig?.productAlterId,
@@ -715,6 +727,8 @@ export const useSettings = () => {
     isLedgerMapped,
     isInvoiceMapped,
     isPriceListMapped,
+    isCfaMapped,
+    isDivisionMapped,
     getDataFromPrefAndUpdateStore,
     saveChangesNavigation,
     handleSubmit,
