@@ -64,10 +64,8 @@ export const ImpersonateCustomerDropdown: React.FC<
         customersResponse.data.customers.map(
           ({ id, name, companyName, phone }) => ({
             id,
-            name,
-            details: `${companyName} • +${phone?.slice(0, 3)} ${phone?.slice(
-              3
-            )}`,
+            name: companyName || name || '-',
+            details: `${name} • +${phone?.slice(0, 3)} ${phone?.slice(3)}`,
           })
         );
       customers.unshift(TestCustomer);
@@ -135,7 +133,7 @@ export const ImpersonateCustomerDropdown: React.FC<
               sx={{ minHeight: 36, py: 0.5 }}
             >
               <ListItemAvatar>
-                <ZoAvatar title={customer?.name} />
+                <ZoAvatar title={customer?.name || '-'} />
               </ListItemAvatar>
               <ListItemText
                 primary={customer.name}
