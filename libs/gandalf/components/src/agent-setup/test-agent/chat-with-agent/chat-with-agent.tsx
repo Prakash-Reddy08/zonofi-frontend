@@ -8,6 +8,7 @@ import {
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { getConfigValue } from '@zonofi/common';
 
 interface ChatWithAgentProps {
   onBackClick: () => void;
@@ -23,9 +24,9 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const token = useAppSelector(getToken);
+  const playgroundUrl = getConfigValue('PLAYGROUND_URL');
   const src = useMemo(
-    () =>
-      `https://playground-qa.zotok.ai/?workspaceId=${workspaceId}&token=${token}`,
+    () => `${playgroundUrl}/?workspaceId=${workspaceId}&token=${token}`,
     [workspaceId, token]
   );
 
@@ -47,7 +48,7 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       // Only accept messages from your trusted iframe origin
-      const allowedOrigins = ['https://playground-qa.zotok.ai'];
+      const allowedOrigins = [playgroundUrl];
       if (!allowedOrigins.includes(event.origin)) return;
 
       const { type, data, source, origin } = event.data || {};
@@ -55,7 +56,7 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
       console.log('source: ', event);
       console.log('test: type: ', type);
 
-      if (origin === 'https://playground-qa.zotok.ai') {
+      if (origin === playgroundUrl) {
         console.log('test: origin: ');
         console.log('📨 Message received from Streamlit iframe:', {
           type,

@@ -35,7 +35,6 @@ export const useUploadKnowledge = ({
   );
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
-  const [assignTagReq, assignTagRes] = useUpdateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
@@ -147,7 +146,6 @@ export const useUploadKnowledge = ({
     const uploadFiles = async () => {
       if (uploadFilesRes?.isSuccess && uploadFilesRes?.data) {
         const data = uploadFilesRes?.data?.data || [];
-        const request: updateObj[] = [];
         const keys: string[] = [];
         const extractedObjects: embedFiles[] = [];
         await Promise.all(
@@ -168,32 +166,17 @@ export const useUploadKnowledge = ({
 
               if (!uploadToS3Response.ok) {
                 throw new Error('Failed to upload file to S3');
-              } else {
-                await updateAgentFlowProgress(1);
-                request.push({
-                  action: 'assign_tag',
-                  type: 'file',
-                  suffix: file.name,
-                  documentType: 'knowledge',
-                  tags: ['knowledge'],
-                });
               }
             } catch (e) {
               //do something
+            } finally {
+              fetchFiles();
             }
           })
         );
 
         setEmbedFilesObj(extractedObjects);
         setS3Keys(keys);
-        assignTagReq({
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-          body: {
-            request: request,
-          },
-        });
       }
     };
     uploadFiles();
@@ -213,17 +196,12 @@ export const useUploadKnowledge = ({
   }, [embedFilesRes, navigate]);
 
   useEffect(() => {
-    fetchFiles();
-  }, [assignTagRes]);
-
-  useEffect(() => {
     if (!isEmpty(files)) uploadFilesToS3();
   }, [files]);
 
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
       setKnowledgeFiles(fetchFilesRes?.data?.data?.slice(1));
-      console.log('test: files: ', fetchFilesRes?.data?.data);
     }
   }, [fetchFilesRes]);
 
@@ -251,7 +229,6 @@ export const useUploadKnowledge = ({
   return {
     deleteKnowledgeFile,
     downloadKnowledgeFile,
-    files,
     handleFileChange,
     handleSelect,
     inputRef,
