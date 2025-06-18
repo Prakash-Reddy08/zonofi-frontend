@@ -120,11 +120,9 @@ export const ActiveCustomersScreen: React.FC = () => {
         />
 
         <View
-          className="active-customers-content"
-          style={{
-            paddingBottom: customerIds.length > 0 ? '70px' : 0,
-            backgroundColor: '#f0f0f0',
-          }}
+          className={`active-customers-content ${
+            customerIds.length > 0 ? 'with-padding-bottom' : 'no-padding-bottom'
+          }`}
         >
           <ActiveCustomerList
             customers={demoUsers}
