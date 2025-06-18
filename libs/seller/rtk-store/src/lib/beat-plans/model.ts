@@ -138,6 +138,7 @@ export interface GetBeatPlanByFilterRequest {
   endDate: string;
   pageNo: number;
   pageSize: number;
+  isPeriodic?: boolean;
 }
 
 export interface BeatPlanSchedule {

@@ -17,5 +17,6 @@ export const beataPlanConfig: Record<any, ColumnConfig> = {
   },
   actions: {
     name: 'Actions',
+    alignment: 'flex-end',
   },
 };

@@ -68,6 +68,7 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     height: -webkit-fill-available;
+    min-height: 80vh;
     .day-name {
       text-align: center;
       font-size: 12px;

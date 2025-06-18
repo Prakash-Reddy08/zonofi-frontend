@@ -30,7 +30,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
           text={'Beat Plans'}
           fontSize="16px"
           fontStyle="semibold"
-          style={{ ...globalStyles.mL8 }}
+          style={{ ...globalStyles.mL8, ...globalStyles.mB4 }}
         />
       </div>
       <div
@@ -62,12 +62,13 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             backgroundColor: '#BFBFBF',
           }}
         />
-        <div style={{ width: 144, height: 36 }}>
+        <div style={{ width: 144, height: 36, ...globalStyles.displayFlex }}>
           <div
             style={{
               width: '50%',
               height: '100%',
               borderRadius: '6px 0px 0px 6px',
+              cursor: 'pointer',
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcCenter,
               border: '1px solid #D9D9D9',
@@ -93,6 +94,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
               width: '50%',
               height: '100%',
               borderRadius: '0px 6px 6px 0px',
+              cursor: 'pointer',
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcCenter,
               border: '1px solid #D9D9D9',
@@ -104,7 +106,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             onClick={() => setBeatPlanViewType(BeatPlanViewType.LIST_VIEW)}
           >
             <CustomSvg
-              svg={SHARED_SVGS.ListViewNew}
+              svg={SHARED_SVGS.ListViewComp}
               colors={{
                 fill:
                   beatPlanViewType === BeatPlanViewType.LIST_VIEW

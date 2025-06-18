@@ -53,11 +53,14 @@ export const BeatPlanScreen: React.FC = () => {
     prevMonth,
     nextMonth,
     getRange,
+    goToCustomers,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
     return (
-      <div style={globalStyles.displayFlex}>
+      <div
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+      >
         {['Periodic', 'Non Periodic']?.map((option) => (
           <div
             className={`beat-plan-periodic-button primary-font-regular ${
@@ -79,7 +82,7 @@ export const BeatPlanScreen: React.FC = () => {
         ))}
         <div
           style={{
-            height: 36,
+            height: 24,
             width: 1,
             ...globalStyles.mL12,
             ...globalStyles.mR12,
@@ -197,7 +200,9 @@ export const BeatPlanScreen: React.FC = () => {
   return (
     <div className="beat-plan-screen">
       <BeatPlanHeader
-        onGoBack={() => {}}
+        onGoBack={() => {
+          goToCustomers();
+        }}
         beatPlanViewType={beatPlanViewType}
         setBeatPlanViewType={setBeatPlanViewType}
       />
@@ -254,8 +259,7 @@ export const BeatPlanScreen: React.FC = () => {
           <AppliedSiftFilterView />
 
           <div className="beat-plan-list-table-view">
-            {beatPlansListViewData?.isLoading ||
-            getUserViewPreferenceResponse?.isLoading ? (
+            {beatPlansListViewData?.isLoading ? (
               <div className="dynamic-segments-table-loading-view">
                 <TableSkeleton columnCount={5} />
               </div>
@@ -348,10 +352,12 @@ export const BeatPlanScreen: React.FC = () => {
                       sx={{
                         color: '#32A7E8',
                         textTransform: 'none',
+                        border: '1px solid #32A7E8',
                         backgroundColor: 'transparent',
                         borderColor: '#32A7E8',
                         padding: '12px 16px',
                         '&:hover': {
+                          color: '#32A7E8',
                           backgroundColor: 'transparent',
                           borderColor: '#32A7E8',
                         },
@@ -368,7 +374,7 @@ export const BeatPlanScreen: React.FC = () => {
                         text="Create by Customers"
                         fontSize="14px"
                         fontStyle="semibold"
-                        fontColor="#fff"
+                        fontColor="#32A7E8"
                       />
                     </Button>
                   </div>

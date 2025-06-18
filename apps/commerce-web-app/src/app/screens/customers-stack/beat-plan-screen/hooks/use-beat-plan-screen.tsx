@@ -14,6 +14,7 @@ import {
   EpochScreenType,
   getEpochRangeWithScreen,
   ScreenNameEnums,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -53,6 +54,7 @@ export const useBeatPlan = () => {
     getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
   );
   const [isPeriodic, setIsPeriodic] = useState(false);
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const prevMonth = () =>
     setCurrentMonth((m) => m.clone().subtract(1, 'month'));
@@ -120,6 +122,7 @@ export const useBeatPlan = () => {
       endDate: monthEnd,
       pageNo: pageNo,
       pageSize: pageSize,
+      isPeriodic: isPeriodic,
     });
   };
 
@@ -148,6 +151,7 @@ export const useBeatPlan = () => {
     pageNo,
     pageSize,
     currentMonth,
+    isPeriodic,
   ]);
 
   useEffect(() => {
@@ -248,6 +252,10 @@ export const useBeatPlan = () => {
     }
   };
 
+  const goToCustomers = () => {
+    navigateFunctions.navigateToCustomers();
+  };
+
   const onClearSearch = () => {
     fetchBeatPlanFilter();
   };
@@ -289,6 +297,7 @@ export const useBeatPlan = () => {
     currentMonth,
     prevMonth,
     nextMonth,
+    goToCustomers,
     isSearchEntered: searchText?.length > 0,
     teamMemberData: teamMemberResponse?.data,
     routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
