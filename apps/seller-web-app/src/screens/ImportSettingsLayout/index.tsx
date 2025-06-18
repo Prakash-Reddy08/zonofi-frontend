@@ -42,7 +42,6 @@ export const ImportSettingsLayout: React.FC = () => {
   const navigateToDataSyncTab = () => {
     setSelectedTab(0);
   };
-  console.log(integrations, 'return the integration');
   useEffect(() => {
     if (selectedTab === 2) {
       appsListAPI({
