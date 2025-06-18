@@ -919,12 +919,12 @@ export interface OrderDataResponse {
   erpOrderNumber: string | null;
   fullFillmentLocationId: string;
   id: number;
-  invoice: Invoice;
+  invoice: OrderInvoice;
   invoiceLines: any[];
   invoicedItem: number;
   totalAmount: string;
   totalQty: number;
-  invoiceSummary: InvoiceSummary;
+  invoiceSummary: OrderInvoiceSummary;
   invoiceCount: number;
   invoices: any[];
   isSpecial: boolean;
@@ -947,18 +947,11 @@ export interface OrderDataResponse {
   userType: string;
 }
 
-export interface Invoice {
+export interface OrderInvoice {
   totalQty: number;
   totalAmount: string;
   invoicedItem: number;
   invoiceLines: any[];
-}
-
-export interface InvoiceSummary {
-  totalQty: number;
-  totalAmount: string;
-  invoiceCount: number;
-  invoices: any[];
 }
 
 export interface OrderMetaData {
