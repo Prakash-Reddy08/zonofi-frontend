@@ -10,7 +10,7 @@
 
   &-content {
     @include flexGap(column, 40px);
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     flex: 1;
     padding: 24px;
