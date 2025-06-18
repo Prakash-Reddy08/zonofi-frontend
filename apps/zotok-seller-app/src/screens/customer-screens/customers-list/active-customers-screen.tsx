@@ -20,135 +20,143 @@ import {
 } from '@zonofi/zono-money-store';
 import { uniqBy } from 'lodash';
 
+const today = moment().startOf('day');
+
+const defaultDateRangeValue = {
+  startDate: today.toDate(),
+  endDate: today.toDate(),
+  key: 'selection',
+};
+
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [pageNo, setPageNo] = useState(1);
-
-  const [showCalender, setShowCalender] = useState<boolean>(false);
+  const [showCalender, setShowCalender] = useState(false);
   const [customerIds, setCustomerIds] = useState<string[]>([]);
   const [activeCustomer, setActiveCustomer] = useState<ActiveCustomer[]>([]);
-
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
 
-  const defaultInitialDates = {
-    startDate: moment(),
-    endDate: moment(),
-  };
-  const [dateState, setDateState] = useState([
-    {
-      startDate: defaultInitialDates.startDate.toDate(),
-      endDate: defaultInitialDates.endDate.toDate(),
-      key: 'selection',
-    },
+  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+
+  const [appliedDateRange, setAppliedDateRange] = useState([
+    defaultDateRangeValue,
+  ]);
+  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
+    defaultDateRangeValue,
   ]);
 
+  const getSubtitleText = () => {
+    const start = moment(appliedDateRange[0].startDate).startOf('day');
+    const end = moment(appliedDateRange[0].endDate).startOf('day');
+
+    const isDefaultRange =
+      start.isSame(today, 'day') && end.isSame(today, 'day');
+
+    if (isDefaultRange || start.isSame(end, 'day')) {
+      return start.format('DD MMM YYYY');
+    }
+
+    return `${start.format('DD MMM YYYY')} - ${end.format('DD MMM YYYY')}`;
+  };
+
+  const fetchedPagesRef = useRef<Set<number>>(new Set());
+  const lastItemRef = useRef<HTMLDivElement | null>(null);
+  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+
   const handleSelect = (ranges: any) => {
-    setDateState([
+    setPendingDateRangeSelection([
       {
         startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
+        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
         key: 'selection',
       },
     ]);
   };
 
-  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+  const getActiveCustomers = async (currentPage: number) => {
+    if (fetchedPagesRef.current.has(currentPage)) return;
 
-  useEffect(() => {
-    getActiveCustomers();
-  }, [pageNo, dateState[0].startDate, dateState[0].endDate]);
+    fetchedPagesRef.current.add(currentPage);
 
-  const getActiveCustomers = () => {
-    getActiveCustomersApi({
-      sellerWorkspaceId: sellerWorkspaceId,
-      pageNo: pageNo,
+    await getActiveCustomersApi({
+      sellerWorkspaceId,
+      pageNo: currentPage,
       pageSize: 20,
-      startDate: moment(dateState[0].startDate?.toString())
+      startDate: moment(appliedDateRange[0].startDate)
         .subtract(7, 'days')
         .startOf('day')
         .format('YYYY-MM-DD'),
-      endDate: dateState[0].endDate
-        ? moment(dateState[0].endDate?.toString())
-            .add(1, 'days')
-            .startOf('day')
-            .format('YYYY-MM-DD')
-        : moment(dateState[0].startDate?.toString())
-            .add(1, 'days')
-            .startOf('day')
-            .format('YYYY-MM-DD'),
+      endDate: moment(appliedDateRange[0].endDate)
+        .add(1, 'days')
+        .startOf('day')
+        .format('YYYY-MM-DD'),
     });
   };
+
+  useEffect(() => {
+    getActiveCustomers(pageNo);
+  }, [pageNo, appliedDateRange[0].startDate, appliedDateRange[0].endDate]);
 
   useEffect(() => {
     if (
       !activeCustomersApiResponse.isLoading &&
       activeCustomersApiResponse?.data
     ) {
-      let activeCustomerData =
+      const responseCustomers =
         activeCustomersApiResponse.data.activeUsers ?? [];
 
       setActiveCustomer((prevData) => {
-        const mergedOrders =
+        const merged =
           pageNo === 1
-            ? activeCustomerData
-            : [...prevData, ...activeCustomerData];
-        return uniqBy(mergedOrders, 'inviteId');
+            ? responseCustomers
+            : [...prevData, ...responseCustomers];
+        return uniqBy(merged, 'inviteId');
       });
+
+      setIsPageLoading(false);
     }
-    setIsPageLoading(false);
-  }, [activeCustomersApiResponse, pageNo]);
+  }, [activeCustomersApiResponse.data]);
 
   const onCustomerCheckBox = (customer: ActiveCustomer) => {
-    setCustomerIds((prevIds) => {
-      if (prevIds.includes(customer.inviteId)) {
-        return prevIds.filter((inviteId) => inviteId !== customer.inviteId);
-      } else {
-        return [...prevIds, customer.inviteId];
-      }
-    });
+    setCustomerIds((prevIds) =>
+      prevIds.includes(customer.inviteId)
+        ? prevIds.filter((id) => id !== customer.inviteId)
+        : [...prevIds, customer.inviteId]
+    );
   };
 
   const onCustomerItemPress = (customer: ActiveCustomer) => {
     navigate(`${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`);
   };
 
-  const lastItemRef = useRef<null | HTMLDivElement>(null);
-
   const onScroll = () => {
-    if (lastItemRef && lastItemRef?.current) {
-      const elementInViewport = (element: HTMLDivElement) => {
-        if (!element) return false;
-        const rect = element.getBoundingClientRect();
-        return rect.bottom - 10 <= window.innerHeight;
-      };
+    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
 
-      const reachedBottom = elementInViewport(lastItemRef?.current);
-
-      if (
-        reachedBottom &&
-        !activeCustomersApiResponse?.isLoading &&
-        !isPageLoading
-      ) {
-        setPageNo(pageNo + 1);
-        setIsPageLoading(true);
+    scrollTimeout.current = setTimeout(() => {
+      const node = lastItemRef.current;
+      if (node && !activeCustomersApiResponse?.isLoading && !isPageLoading) {
+        const rect = node.getBoundingClientRect();
+        const reachedBottom = rect.bottom - 10 <= window.innerHeight;
+        if (reachedBottom) {
+          setPageNo((prev) => prev + 1);
+          setIsPageLoading(true);
+        }
       }
-    }
+    }, 150);
   };
 
   return (
-    <React.Fragment>
+    <>
       <ScreenWrapper>
         <Header
-          title={'Active Customers'}
-          subtitle={moment(dateState[0].startDate).format('DD MMM YYYY')}
+          title="Active Customers"
+          subtitle={getSubtitleText()}
           onLeftPress={() => {}}
           rightIcons={[SVGS.CalenderIcon]}
           onRightPress={(index) => {
-            if (index === 0) {
-              setShowCalender(true);
-            }
+            if (index === 0) setShowCalender(true);
           }}
         />
 
@@ -158,19 +166,18 @@ export const ActiveCustomersScreen: React.FC = () => {
             customerIds.length > 0 ? 'with-padding-bottom' : 'no-padding-bottom'
           }`}
         >
-          {activeCustomer?.map((customer, index) => {
-            return (
-              <CustomerCard
-                key={index}
-                customer={customer}
-                onCheckboxToggle={onCustomerCheckBox}
-                selectedIds={customerIds}
-                onCustomerSelect={onCustomerItemPress}
-                isFirst={index === 0}
-                isLast={index === activeCustomer?.length - 1}
-              />
-            );
-          })}
+          {activeCustomer.map((customer, index) => (
+            <CustomerCard
+              key={index}
+              customer={customer}
+              onCheckboxToggle={onCustomerCheckBox}
+              selectedIds={customerIds}
+              onCustomerSelect={onCustomerItemPress}
+              isFirst={index === 0}
+              isLast={index === activeCustomer.length - 1}
+            />
+          ))}
+
           <View ref={lastItemRef} className="last-item-ref" />
           {activeCustomersApiResponse?.isLoading && pageNo !== 1 && (
             <SpinnerLoader />
@@ -179,29 +186,36 @@ export const ActiveCustomersScreen: React.FC = () => {
 
         {customerIds.length > 0 && (
           <View className="active-customers-button-view">
-            <CommonButton text={'Exclude Customer'} onPress={() => {}} />
+            <CommonButton text="Exclude Customer" onPress={() => {}} />
           </View>
         )}
       </ScreenWrapper>
 
       {showCalender && (
         <CommonModal
-          title={'Date Selection'}
-          leftText={'Close'}
+          title="Date Selection"
+          leftText="Close"
           onLeftAction={() => setShowCalender(false)}
-          rightText={'Reset'}
-          onRightAction={() => {}}
+          rightText="Reset"
+          onRightAction={() => {
+            setPendingDateRangeSelection([defaultDateRangeValue]);
+          }}
           children={
             <DateRangeSelector
-              dateState={dateState}
+              dateState={pendingDateRangeSelection}
               onDateChange={handleSelect}
             />
           }
           showDivider
-          bottomButton={'Apply'}
-          onBottomAction={() => setShowCalender(false)}
+          bottomButton="Apply"
+          onBottomAction={() => {
+            setAppliedDateRange(pendingDateRangeSelection);
+            setPageNo(1);
+            fetchedPagesRef.current?.clear();
+            setShowCalender(false);
+          }}
         />
       )}
-    </React.Fragment>
+    </>
   );
 };
