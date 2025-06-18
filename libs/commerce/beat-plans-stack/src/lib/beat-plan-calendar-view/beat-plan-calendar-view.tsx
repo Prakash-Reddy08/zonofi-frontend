@@ -2,7 +2,12 @@
 import React from 'react';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import { useBeatPlanCalendar } from './hooks/use-beat-plan-calendar';
-import { ChevronLeft, ChevronRight } from '@mui/icons-material';
+import {
+  ArrowBackIos,
+  ArrowForwardIos,
+  ChevronLeft,
+  ChevronRight,
+} from '@mui/icons-material';
 import {
   Popover,
   Typography,
@@ -22,6 +27,7 @@ import {
   CustomerGroupListItem,
 } from '@zonofi/seller-rtk-store';
 import { Avatar, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import moment from 'moment';
 
 export interface ListItemOptions {
   id: string;
@@ -96,13 +102,13 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
     (x) => x?.id === selectedData?.id
   );
   const selectedRoute = routesData?.find((y) => y.id === selectedData?.id);
-  console.log('check47', selectedData);
+
   return (
     <div className="beatplan-calendar">
       <div className="header">
         <div className="nav">
           <button className="nav-arrow" onClick={prevMonth}>
-            <ChevronLeft fontSize="small" />
+            <ArrowBackIos fontSize="small" />
           </button>
 
           <span className="month-year primary-font-regular">
@@ -110,7 +116,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
           </span>
 
           <button className="nav-arrow" onClick={nextMonth}>
-            <ChevronRight fontSize="small" />
+            <ArrowForwardIos fontSize="small" />
           </button>
         </div>
         <div className="filters">
@@ -255,11 +261,11 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
         onClose={() => setAnchorEl(null)}
         anchorOrigin={{
           vertical: 'bottom',
-          horizontal: 'right',
+          horizontal: 'left',
         }}
         transformOrigin={{
           vertical: 'top',
-          horizontal: 'right',
+          horizontal: 'left',
         }}
         classes={{ paper: 'cell-popover' }}
         disableRestoreFocus
@@ -279,7 +285,9 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
           >
             <img src={SHARED_SVGS.CalendarIcon} />
             <GetString
-              text={currentMonth.clone().format('dddd, DD MMM YYYY')}
+              text={moment(hoveredEvents?.[0]?.date).format(
+                'dddd, DD MMM YYYY'
+              )}
               fontColor="#595959"
               style={{ ...globalStyles.mL8 }}
             />
@@ -447,15 +455,15 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                             }}
                           >
                             <GetString
-                              text={
-                                ev.resource?.customer?.companyName ??
-                                '+91 XXXXX XXXXX'
-                              }
+                              text={ev.resource?.customer?.companyName ?? ''}
                               fontColor="#8C8C8C"
                               fontSize="12px"
                             />
                             <GetString
-                              text={`• ${ev.resource?.customer?.phone}`}
+                              text={`• ${
+                                ev.resource?.customer?.phone ??
+                                '+91 XXXXX XXXXX'
+                              }`}
                               fontSize="12px"
                               style={{ ...globalStyles.mL4 }}
                               fontColor="#8C8C8C"
@@ -537,7 +545,12 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                             fontColor="#8C8C8C"
                             fontSize="12px"
                           />
-                          <GetString text={`• ${member?.userType}`} />
+                          <GetString
+                            text={`• ${member?.userType}`}
+                            fontColor="#8C8C8C"
+                            fontSize="12px"
+                            style={{ ...globalStyles.mL4 }}
+                          />
                         </div>
                       </div>
                     </div>

@@ -1,7 +1,26 @@
 import React from 'react';
 import './beat-plan-screen.scss';
 import { useBeatPlan } from './hooks/use-beat-plan-screen';
-import { BeatPlanCalendarView } from '@zonofi/beat-plans-stack';
+import { BeatPlanCalendarView, BeatPlanHeader } from '@zonofi/beat-plans-stack';
+import { BeatPlanViewType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  AllInclusiveTable,
+  CustomSvg,
+  EmptyViewNew,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+  Avatar,
+} from '@zonofi/shared';
+import {
+  AppliedSiftFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import './beat-plan-screen.scss';
+import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
+import { Button } from '@mui/material';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
 
 export const BeatPlanScreen: React.FC = () => {
   const {
@@ -21,18 +40,355 @@ export const BeatPlanScreen: React.FC = () => {
     fetchBeatPlanByTeamMember,
     teamMemberData,
     routesData,
+    startRecord,
+    endRecord,
+    columns,
+    handleKeyEnter,
+    onClearSearch,
+    updatePreferences,
+    isPeriodic,
+    setIsPeriodic,
+    currentMonth,
+    isSearchEntered,
+    prevMonth,
+    nextMonth,
+    getRange,
   } = useBeatPlan();
 
+  const renderHeaderLeftContent = () => {
+    return (
+      <div style={globalStyles.displayFlex}>
+        {['Periodic', 'Non Periodic']?.map((option) => (
+          <div
+            className={`beat-plan-periodic-button primary-font-regular ${
+              (option === 'Periodic' && isPeriodic) ||
+              (option === 'Non Periodic' && !isPeriodic)
+                ? 'beat-plan-periodic-button-selected'
+                : 'beat-plan-periodic-button-default'
+            }`}
+            onClick={() => {
+              if (option === 'Non Periodic') {
+                setIsPeriodic(false);
+              } else {
+                setIsPeriodic(true);
+              }
+            }}
+          >
+            {option}
+          </div>
+        ))}
+        <div
+          style={{
+            height: 36,
+            width: 1,
+            ...globalStyles.mL12,
+            ...globalStyles.mR12,
+            backgroundColor: '#BFBFBF',
+          }}
+        />
+        <div className="beat-plan-date-nav">
+          <button className="beat-plan-date-nav-arrow" onClick={prevMonth}>
+            <ArrowBackIos fontSize="small" />
+          </button>
+
+          <span className="beat-plan-date-month-year primary-font-regular">
+            {currentMonth.format('MMMM YYYY')}
+          </span>
+
+          <button className="nav-arrow" onClick={nextMonth}>
+            <ArrowForwardIos fontSize="small" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const getColumnData = () => {
+    return beatPlansListViewData?.data?.map((item, index) => ({
+      teamMembers: (
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+          }}
+        >
+          <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+              ...globalStyles.mL8,
+            }}
+          >
+            <GetString
+              text={item?.employeeName ?? '<Not-Available>'}
+              fontSize="14px"
+            />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.alignItemsCenter,
+              }}
+            >
+              <GetString
+                text={item?.employeeName ?? '<Not-Available>'}
+                fontColor="#8C8C8C"
+                fontSize="12px"
+              />
+              <GetString
+                text={`• ${item?.userType ?? ''}`}
+                fontSize="12px"
+                style={{ ...globalStyles.mL4 }}
+                fontColor="#8C8C8C"
+              />
+            </div>
+          </div>
+        </div>
+      ),
+      frequency: item?.frequency,
+      dateRange: getRange({
+        startDate: item?.startDate,
+        endDate: item?.endDate,
+      }),
+      routes: item?.routesCount ?? '-',
+      customers: item?.customerCount ?? '-',
+
+      actions: (
+        <KebabMenu
+          options={[
+            {
+              icon: SHARED_SVGS.EditIcon,
+              text: 'Edit',
+              onClick: () => {
+                // navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+              },
+              fontColor: 'black',
+            },
+            {
+              icon: SHARED_SVGS.DeleteIcon,
+              text: 'Delete',
+              onClick: () => {
+                // setWarningModal({
+                //   open: true,
+                //   heading: `Delete Segment`,
+                //   description: `Are you sure you want to proceed delete ${item?.name}?`,
+                //   onClick: () => {
+                //     onDeleteSegment(item?.id);
+                //   },
+                //   varient: 'delete',
+                // });
+              },
+              fontColor: 'black',
+            },
+          ]}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right',
+          }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'right',
+          }}
+        />
+      ),
+    }));
+  };
+
   return (
-    <BeatPlanCalendarView
-      eventsByRoute={beatPlanByRoute?.data}
-      eventsByMember={beatPlanByTeamMember?.data}
-      teamMembersList={teamMembersList}
-      routesList={routesList}
-      onFetchByRoute={fetchBeatPlanByRoute}
-      onFetchByMember={fetchBeatPlanByTeamMember}
-      routesData={routesData}
-      teamMemberData={teamMemberData}
-    />
+    <div className="beat-plan-screen">
+      <BeatPlanHeader
+        onGoBack={() => {}}
+        beatPlanViewType={beatPlanViewType}
+        setBeatPlanViewType={setBeatPlanViewType}
+      />
+      {beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW ? (
+        <BeatPlanCalendarView
+          eventsByRoute={beatPlanByRoute?.data}
+          eventsByMember={beatPlanByTeamMember?.data}
+          teamMembersList={teamMembersList}
+          routesList={routesList}
+          onFetchByRoute={fetchBeatPlanByRoute}
+          onFetchByMember={fetchBeatPlanByTeamMember}
+          routesData={routesData}
+          teamMemberData={teamMemberData}
+        />
+      ) : (
+        <div
+          style={{
+            ...globalStyles.pR12,
+            ...globalStyles.pL12,
+            boxSizing: 'border-box',
+          }}
+        >
+          <CustomHeader
+            left={['other']}
+            right={['search', 'filter', 'break', 'pagination']}
+            pagination={{
+              startRecord: startRecord,
+              endRecord: endRecord,
+              totalRecords: totalCount,
+              setPageNo: (number) => {
+                updatePreferences({ pageNo: number });
+              },
+              pageNo: pageNo,
+              lastPage: Math.ceil(totalCount / pageSize),
+              pageSize: pageSize,
+              setPageSize: onSelectPage,
+            }}
+            filter={{
+              listInputItemOptions: [],
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: () => null,
+              onCancelSearch: onClearSearch,
+              searchData: [],
+              showSearchCard: false,
+              isLoading: false,
+              showEnterIcon: true,
+              placeholderText: 'Search by Segment Name',
+            }}
+            SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}
+            extraJSXElements={[renderHeaderLeftContent()]}
+          />
+          <AppliedSiftFilterView />
+
+          <div className="beat-plan-list-table-view">
+            {beatPlansListViewData?.isLoading ||
+            getUserViewPreferenceResponse?.isLoading ? (
+              <div className="dynamic-segments-table-loading-view">
+                <TableSkeleton columnCount={5} />
+              </div>
+            ) : beatPlansListViewData?.data?.length === 0 && isSearchEntered ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any segments matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '380px',
+                }}
+                button={null}
+              />
+            ) : beatPlansListViewData?.data?.length === 0 ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoReportsImage}
+                heading={'No Beat Plans'}
+                text={'We do not found any beat plans scheduled this month'}
+                textContainerStyles={{
+                  width: '380px',
+                }}
+                button={
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenterJcCenter,
+                    }}
+                  >
+                    <Button
+                      startIcon={
+                        <CustomSvg
+                          svg={SHARED_SVGS.plusIconComponent}
+                          height={14}
+                          width={14}
+                          colors={{
+                            fill: '#fff',
+                          }}
+                        />
+                      }
+                      onClick={() => {}}
+                      sx={{
+                        color: '#fff',
+                        textTransform: 'none',
+                        backgroundColor: '#32A7E8',
+                        borderColor: 'transparent',
+                        padding: '12px 16px',
+                        '&:hover': {
+                          backgroundColor: '#32A7E8',
+                          borderColor: 'transparent',
+                        },
+                        fontSize: {
+                          xs: 14,
+                          sm: 14,
+                          md: 14,
+                          lg: 14,
+                          xl: 16,
+                        },
+                      }}
+                    >
+                      <GetString
+                        text="Create by Routes"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                        fontColor="#fff"
+                      />
+                    </Button>
+                    <GetString
+                      text="or"
+                      fontSize="12px"
+                      fontColor="#8C8C8C"
+                      style={{
+                        ...globalStyles.mL12,
+                        ...globalStyles.mR12,
+                      }}
+                    />
+                    <Button
+                      startIcon={
+                        <CustomSvg
+                          svg={SHARED_SVGS.plusIconComponent}
+                          height={14}
+                          width={14}
+                          colors={{
+                            fill: '#fff',
+                          }}
+                        />
+                      }
+                      onClick={() => {}}
+                      sx={{
+                        color: '#32A7E8',
+                        textTransform: 'none',
+                        backgroundColor: 'transparent',
+                        borderColor: '#32A7E8',
+                        padding: '12px 16px',
+                        '&:hover': {
+                          backgroundColor: 'transparent',
+                          borderColor: '#32A7E8',
+                        },
+                        fontSize: {
+                          xs: 14,
+                          sm: 14,
+                          md: 14,
+                          lg: 14,
+                          xl: 16,
+                        },
+                      }}
+                    >
+                      <GetString
+                        text="Create by Customers"
+                        fontSize="14px"
+                        fontStyle="semibold"
+                        fontColor="#fff"
+                      />
+                    </Button>
+                  </div>
+                }
+              />
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={getColumnData() || []}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+                wrapperClassName={'fixActionColumn customer-data-table'}
+              />
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 };

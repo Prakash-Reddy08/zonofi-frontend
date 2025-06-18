@@ -108,6 +108,8 @@ import Minus from './svgs/minus.svg';
 import { ReactComponent as AddMember } from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
 import { ReactComponent as InfoIconButton } from './svgs/info.svg';
+import { ReactComponent as ListViewNew } from './svgs/info.svg';
+import { ReactComponent as CalendarIconComponent } from './svgs/calendarIcon.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
@@ -297,6 +299,7 @@ import RightBlue from './svgs/right-blue.svg';
 import { ReactComponent as Right } from './svgs/right.svg';
 import Roi from './svgs/roi.svg';
 import ViewIcon from './svgs/view.svg';
+import BeatPlanIcon from './svgs/beat-plan.svg';
 import { ReactComponent as CustomersIcon } from './svgs/customersTabIcon.svg';
 import { ReactComponent as ProductIcon } from './svgs/product-icon.svg';
 import { ReactComponent as GraphIcon } from './svgs/graph.svg';
@@ -602,6 +605,7 @@ export const SHARED_PNGS = {
   InvalidFile: InvalidFile,
   ImageUpload: ImageUpload,
   CheckoutPng: CheckoutPng,
+  BeatPlanIcon: BeatPlanIcon,
   Delete: Delete,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
@@ -720,6 +724,8 @@ export const SHARED_SVGS = {
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
+  CalendarIconComponent,
+  ListViewNew,
   HomeComp,
   ManageCatalogueComp,
   PublishCampaignComp,

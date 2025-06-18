@@ -15,10 +15,14 @@ import {
   getEpochRangeWithScreen,
   ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
-import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
+import {
+  useReactTableCell,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import moment from 'moment';
+import moment, { Moment } from 'moment';
 import { useEffect, useMemo, useState } from 'react';
+import { beataPlanConfig } from '../../config/beat-plan';
 
 export interface ListItemOptions {
   id: string;
@@ -33,13 +37,14 @@ export const useBeatPlan = () => {
     useLazyGetBeatPlanByRouteQuery();
   const [getBeatPlanByTeamMember, beatPlanByTeamMemberRes] =
     useLazyGetBeatPlanByTeamMemberQuery();
-
+  const searchText = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListItemOptions[]>([]);
 
   const [routesList, setRoutesList] = useState<ListItemOptions[]>([]);
+  const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
 
   const [beatPlanViewType, setBeatPlanViewType] = useState<BeatPlanViewType>(
     BeatPlanViewType.CALENDAR_VIEW
@@ -47,8 +52,11 @@ export const useBeatPlan = () => {
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
   );
+  const [isPeriodic, setIsPeriodic] = useState(false);
 
-  const currentMonth = moment();
+  const prevMonth = () =>
+    setCurrentMonth((m) => m.clone().subtract(1, 'month'));
+  const nextMonth = () => setCurrentMonth((m) => m.clone().add(1, 'month'));
 
   const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
   const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
@@ -79,8 +87,6 @@ export const useBeatPlan = () => {
     };
   }, [userViewPreference]);
 
-  const searchKey = useAppSelector(getSearchKey);
-
   const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
 
   const getAllRoutesList = (folders: FolderItem[]): CustomerGroupListItem[] => {
@@ -110,8 +116,8 @@ export const useBeatPlan = () => {
     getBeatPlanByFilter({
       ...(!_.isEmpty(searchKey) ? { searchKey } : {}),
       sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      startDate: monthStart,
+      endDate: monthEnd,
       pageNo: pageNo,
       pageSize: pageSize,
     });
@@ -136,7 +142,13 @@ export const useBeatPlan = () => {
     if (!getUserViewPreferenceResponse.isFetching) {
       fetchBeatPlanFilter();
     }
-  }, [getUserViewPreferenceResponse, dateRange, pageNo, pageSize]);
+  }, [
+    getUserViewPreferenceResponse,
+    dateRange,
+    pageNo,
+    pageSize,
+    currentMonth,
+  ]);
 
   useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
@@ -221,6 +233,35 @@ export const useBeatPlan = () => {
     data: beatPlanByFilterRes?.data?.beatPlans,
   };
 
+  const columns = useReactTableCell(
+    beataPlanConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
+  const handleKeyEnter = () => {
+    if (searchText?.length > 0) {
+      fetchBeatPlanFilter(searchText);
+    }
+  };
+
+  const onClearSearch = () => {
+    fetchBeatPlanFilter();
+  };
+  const getRange = ({ startDate, endDate }): string => {
+    const s = new Date(startDate),
+      e = new Date(endDate);
+    const days = Math.floor((+e - +s) / 86_400_000) + 1;
+    const fmt = (d: Date) =>
+      [d.getDate(), d.getMonth() + 1, d.getFullYear()]
+        .map((n) => String(n).padStart(2, '0'))
+        .join('/');
+    return `(${fmt(s)} - ${fmt(e)}) - ${days} Days`;
+  };
+
   return {
     teamMembersList,
     routesList,
@@ -236,9 +277,21 @@ export const useBeatPlan = () => {
     totalCount,
     fetchBeatPlanByRoute,
     fetchBeatPlanByTeamMember,
+    updatePreferences,
     startRecord,
     endRecord,
+    columns,
+    dateRange,
+    handleKeyEnter,
+    onClearSearch,
+    isPeriodic,
+    setIsPeriodic,
+    currentMonth,
+    prevMonth,
+    nextMonth,
+    isSearchEntered: searchText?.length > 0,
     teamMemberData: teamMemberResponse?.data,
     routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
+    getRange,
   };
 };

@@ -119,6 +119,8 @@ export interface BeatPlanFilter {
   beatType: BeatPlanType;
   teamMemberId: string;
   employeeName: string;
+  customerCount: number;
+  routesCount: number;
   userType: string;
 }
 
