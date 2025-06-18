@@ -552,3 +552,8 @@ export interface ValidateGstInRequest {
   skipWorkspaceCheck?: boolean;
   customerId: string;
 }
+
+export enum CheckOutType {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}
