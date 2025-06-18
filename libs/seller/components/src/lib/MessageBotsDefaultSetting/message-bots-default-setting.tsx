@@ -10,7 +10,12 @@ import {
   ZoSelect,
   ZoTimePicker,
 } from '@zonofi/zo-components';
-import { ALL_ROUTES, globalStyles, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  globalStyles,
+  SearchableDropdown,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { useMessageBotsDefaultSettings } from './hooks/use-message-bots-default-settings';
@@ -27,10 +32,13 @@ import {
   dispatch,
   FrequencyWeekDay,
   FrequencyWeekDays,
+  getWorkspaceId,
   RateUnit,
   TriggerOnWeekDay,
   updateSearchActive,
   updateSearchKey,
+  useAppSelector,
+  useLazyListSurveyFormsQuery,
   WeekDayTriggerOn,
 } from '@zonofi/seller-rtk-store';
 import { CSS } from '@dnd-kit/utilities';
@@ -48,6 +56,7 @@ import { DynamicSegments } from './dynamic-segments';
 import { CustomerSelection } from './customers-selection';
 import { Radio } from '@mui/material';
 import { SurveyFormList } from './survey-form-list';
+import { debounce } from 'lodash';
 
 const DraggableMenuItem = ({
   item,
@@ -141,6 +150,7 @@ const DraggableMenuItem = ({
     </div>
   );
 };
+
 export const MessageBotsDefaultSetting: React.FC = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -192,12 +202,11 @@ export const MessageBotsDefaultSetting: React.FC = () => {
     setEnableSurveyFormInSupportMenu,
     selectedSurveyFormsInWelcomeMenu,
     selectedSurveyFormsInSupportMenu,
-    removeWelcomeMenuSurveyFormItem,
-    removeSupportMenuSurveyFormItem,
     surveyFormModalType,
     setSurveyFormModalType,
     setSelectedSurveyFormsInSupportMenu,
     setSelectedSurveyFormsInWelcomeMenu,
+    fetchData,
   } = useMessageBotsDefaultSettings();
 
   const sensors = useSensors(
@@ -1001,53 +1010,63 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   }
                 >
                   {enableSurveyFormInWelcomeMenu && (
-                    <AudienceContainer
-                      icon={SHARED_SVGS.Filter}
-                      onAdd={() => {
-                        setSurveyFormModalType('welcomeMenu');
-                        setOpenModal({
-                          type: 'surveyForms',
-                          isOpen: true,
-                        });
-                      }}
-                      hideClear={selectedSegments.length === 0}
-                      onClear={() => {
-                        setSelectedSegments([]);
-                      }}
-                      heading={'Survey Form'}
-                    >
-                      {selectedSurveyFormsInWelcomeMenu.length > 0 ? (
-                        <div className="message-bots-default-setting-body-audience-tags">
-                          {selectedSurveyFormsInWelcomeMenu.map(
-                            (item, index) => (
-                              <div
-                                className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                                key={item.id || index}
-                              >
-                                {item.name}
-                                <img
-                                  src={SHARED_SVGS.CloseIconSmallGrey}
-                                  alt=""
-                                  onClick={() =>
-                                    removeWelcomeMenuSurveyFormItem(item.id)
-                                  }
-                                />
-                              </div>
-                            )
-                          )}
-                        </div>
-                      ) : (
-                        <div className="empty-audience-state primary-font-regular seller-font-regular">
-                          <img
-                            src={SHARED_SVGS.InfoIcon}
-                            alt=""
-                            width={16}
-                            height={16}
-                          />{' '}
-                          No survey forms added
-                        </div>
-                      )}
-                    </AudienceContainer>
+                    // <AudienceContainer
+                    //   icon={SHARED_SVGS.Filter}
+                    //   onAdd={() => {
+                    //     setSurveyFormModalType('welcomeMenu');
+                    //     setOpenModal({
+                    //       type: 'surveyForms',
+                    //       isOpen: true,
+                    //     });
+                    //   }}
+                    //   hideClear={selectedSegments.length === 0}
+                    //   onClear={() => {
+                    //     setSelectedSegments([]);
+                    //   }}
+                    //   heading={'Survey Form'}
+                    // >
+                    //   {selectedSurveyFormsInWelcomeMenu.length > 0 ? (
+                    //     <div className="message-bots-default-setting-body-audience-tags">
+                    //       {selectedSurveyFormsInWelcomeMenu.map(
+                    //         (item, index) => (
+                    //           <div
+                    //             className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                    //             key={item.id || index}
+                    //           >
+                    //             {item.name}
+                    //             <img
+                    //               src={SHARED_SVGS.CloseIconSmallGrey}
+                    //               alt=""
+                    //               onClick={() =>
+                    //                 removeWelcomeMenuSurveyFormItem(item.id)
+                    //               }
+                    //             />
+                    //           </div>
+                    //         )
+                    //       )}
+                    //     </div>
+                    //   ) : (
+                    //     <div className="empty-audience-state primary-font-regular seller-font-regular">
+                    //       <img
+                    //         src={SHARED_SVGS.InfoIcon}
+                    //         alt=""
+                    //         width={16}
+                    //         height={16}
+                    //       />{' '}
+                    //       No survey forms added
+                    //     </div>
+                    //   )}
+                    // </AudienceContainer>
+                    <SearchableDropdown
+                      fetchOptions={fetchData}
+                      onChange={(selected) =>
+                        setSelectedSurveyFormsInWelcomeMenu({
+                          id: selected.id,
+                          name: selected.title,
+                        })
+                      }
+                      placeholder="Select Survey Form"
+                    />
                   )}
                 </MessageBotSettingContainer>
                 <MessageBotSettingContainer
@@ -1060,53 +1079,63 @@ export const MessageBotsDefaultSetting: React.FC = () => {
                   }
                 >
                   {enableSurveyFormInSupportMenu && (
-                    <AudienceContainer
-                      icon={SHARED_SVGS.Filter}
-                      onAdd={() => {
-                        setOpenModal({
-                          type: 'surveyForms',
-                          isOpen: true,
-                        });
-                        setSurveyFormModalType('supportMenu');
-                      }}
-                      hideClear={selectedSegments.length === 0}
-                      onClear={() => {
-                        setSelectedSegments([]);
-                      }}
-                      heading={'Survey Form'}
-                    >
-                      {selectedSurveyFormsInSupportMenu.length > 0 ? (
-                        <div className="message-bots-default-setting-body-audience-tags">
-                          {selectedSurveyFormsInSupportMenu.map(
-                            (item, index) => (
-                              <div
-                                className="message-bots-default-setting-body-audience-tag primary-font-regular"
-                                key={item.id || index}
-                              >
-                                {item.name}
-                                <img
-                                  src={SHARED_SVGS.CloseIconSmallGrey}
-                                  alt=""
-                                  onClick={() =>
-                                    removeSupportMenuSurveyFormItem(item.id)
-                                  }
-                                />
-                              </div>
-                            )
-                          )}
-                        </div>
-                      ) : (
-                        <div className="empty-audience-state primary-font-regular seller-font-regular">
-                          <img
-                            src={SHARED_SVGS.InfoIcon}
-                            alt=""
-                            width={16}
-                            height={16}
-                          />{' '}
-                          No survey forms added
-                        </div>
-                      )}
-                    </AudienceContainer>
+                    // <AudienceContainer
+                    //   icon={SHARED_SVGS.Filter}
+                    //   onAdd={() => {
+                    //     setOpenModal({
+                    //       type: 'surveyForms',
+                    //       isOpen: true,
+                    //     });
+                    //     setSurveyFormModalType('supportMenu');
+                    //   }}
+                    //   hideClear={selectedSegments.length === 0}
+                    //   onClear={() => {
+                    //     setSelectedSegments([]);
+                    //   }}
+                    //   heading={'Survey Form'}
+                    // >
+                    //   {selectedSurveyFormsInSupportMenu.length > 0 ? (
+                    //     <div className="message-bots-default-setting-body-audience-tags">
+                    //       {selectedSurveyFormsInSupportMenu.map(
+                    //         (item, index) => (
+                    //           <div
+                    //             className="message-bots-default-setting-body-audience-tag primary-font-regular"
+                    //             key={item.id || index}
+                    //           >
+                    //             {item.name}
+                    //             <img
+                    //               src={SHARED_SVGS.CloseIconSmallGrey}
+                    //               alt=""
+                    //               onClick={() =>
+                    //                 removeSupportMenuSurveyFormItem(item.id)
+                    //               }
+                    //             />
+                    //           </div>
+                    //         )
+                    //       )}
+                    //     </div>
+                    //   ) : (
+                    //     <div className="empty-audience-state primary-font-regular seller-font-regular">
+                    //       <img
+                    //         src={SHARED_SVGS.InfoIcon}
+                    //         alt=""
+                    //         width={16}
+                    //         height={16}
+                    //       />{' '}
+                    //       No survey forms added
+                    //     </div>
+                    //   )}
+                    // </AudienceContainer>
+                    <SearchableDropdown
+                      fetchOptions={fetchData}
+                      onChange={(selected) =>
+                        setSelectedSurveyFormsInSupportMenu({
+                          id: selected.id,
+                          name: selected.title,
+                        })
+                      }
+                      placeholder="Select Survey Form"
+                    />
                   )}
                 </MessageBotSettingContainer>
               </>
@@ -1182,7 +1211,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           />
         </DrawerWrapperNew>
       )}
-      {openModal.type === 'surveyForms' && openModal.isOpen && (
+      {/* {openModal.type === 'surveyForms' && openModal.isOpen && (
         <DrawerWrapperNew
           open={true}
           onClose={() => {
@@ -1221,7 +1250,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
             }}
           />
         </DrawerWrapperNew>
-      )}
+      )} */}
       {openModal.type === 'customers' && openModal.isOpen && (
         <DrawerWrapperNew
           open={true}

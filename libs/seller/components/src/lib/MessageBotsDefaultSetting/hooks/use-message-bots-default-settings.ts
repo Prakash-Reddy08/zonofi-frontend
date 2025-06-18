@@ -12,6 +12,7 @@ import {
   UpdateMessageBotSettingRequest,
   useAppSelector,
   useLazyListMessageBotsQuery,
+  useLazyListSurveyFormsQuery,
   useUpdateMessageBotSettingMutation,
 } from '@zonofi/seller-rtk-store';
 import dayjs, { Dayjs } from 'dayjs';
@@ -47,6 +48,8 @@ export const useMessageBotsDefaultSettings = () => {
     useLazyListMessageBotsQuery();
   const [updateBotDetailsAPI, updateBotDetailsAPIResponse] =
     useUpdateMessageBotSettingMutation();
+  const [surveyFormsListAPI] = useLazyListSurveyFormsQuery();
+
   const [settingsOptions, setSettingsOptions] = useState<
     DefaultBotSettingsOptionInfo[]
   >([]);
@@ -83,11 +86,11 @@ export const useMessageBotsDefaultSettings = () => {
   const [
     selectedSurveyFormsInWelcomeMenu,
     setSelectedSurveyFormsInWelcomeMenu,
-  ] = useState<{ id: string; name: string }[]>([]);
+  ] = useState<{ id: string; name: string } | null>(null);
   const [
     selectedSurveyFormsInSupportMenu,
     setSelectedSurveyFormsInSupportMenu,
-  ] = useState<{ id: string; name: string }[]>([]);
+  ] = useState<{ id: string; name: string } | null>(null);
   const [audienceOperator, setAudienceOperator] =
     useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
@@ -329,7 +332,7 @@ export const useMessageBotsDefaultSettings = () => {
                   hi: 'अपनी आवश्यकताओं के लिए कोटेशन प्राप्त करें',
                 },
               },
-              ...(selectedSurveyFormsInWelcomeMenu?.length > 0
+              ...(selectedSurveyFormsInWelcomeMenu
                 ? [
                     {
                       id: 'survey_form',
@@ -341,7 +344,7 @@ export const useMessageBotsDefaultSettings = () => {
                         en: 'Please fill the form',
                         hi: 'Please fill the form',
                       },
-                      name: selectedSurveyFormsInWelcomeMenu?.[0]?.name,
+                      name: selectedSurveyFormsInWelcomeMenu?.name,
                     },
                   ]
                 : []),
@@ -413,7 +416,7 @@ export const useMessageBotsDefaultSettings = () => {
                   hi: 'Clock out',
                 },
               },
-              ...(selectedSurveyFormsInSupportMenu?.length > 0
+              ...(selectedSurveyFormsInSupportMenu
                 ? [
                     {
                       id: 'survey_form',
@@ -425,19 +428,19 @@ export const useMessageBotsDefaultSettings = () => {
                         en: 'Please fill the form',
                         hi: 'Please fill the form',
                       },
-                      name: selectedSurveyFormsInSupportMenu?.[0]?.name,
+                      name: selectedSurveyFormsInSupportMenu?.name,
                     },
                   ]
                 : []),
             ],
-            ...(selectedSurveyFormsInWelcomeMenu?.length > 0
+            ...(selectedSurveyFormsInWelcomeMenu
               ? {
-                  salesParentFormId: selectedSurveyFormsInWelcomeMenu[0].id,
+                  salesParentFormId: selectedSurveyFormsInWelcomeMenu.id,
                 }
               : {}),
-            ...(selectedSurveyFormsInSupportMenu?.length > 0
+            ...(selectedSurveyFormsInSupportMenu
               ? {
-                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu[0].id,
+                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu.id,
                 }
               : {}),
           },
@@ -506,15 +509,31 @@ export const useMessageBotsDefaultSettings = () => {
     });
   };
 
-  const removeWelcomeMenuSurveyFormItem = (id: string) => {
-    setSelectedSurveyFormsInWelcomeMenu((prev) => {
-      return prev.filter((item) => item.id !== id);
-    });
-  };
-  const removeSupportMenuSurveyFormItem = (id: string) => {
-    setSelectedSurveyFormsInSupportMenu((prev) => {
-      return prev.filter((item) => item.id !== id);
-    });
+  //   const removeWelcomeMenuSurveyFormItem = (id: string) => {
+  //     setSelectedSurveyFormsInWelcomeMenu((prev) => {
+  //       return prev.filter((item) => item.id !== id);
+  //     });
+  //   };
+  //   const removeSupportMenuSurveyFormItem = (id: string) => {
+  //     setSelectedSurveyFormsInSupportMenu((prev) => {
+  //       return prev.filter((item) => item.id !== id);
+  //     });
+  //   };
+
+  const fetchData = async (search: string) => {
+    const response = await surveyFormsListAPI({
+      params: {
+        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 20,
+      },
+    }).unwrap();
+
+    return (response?.data || []).map((form) => ({
+      id: form.id,
+      title: form.title,
+    }));
   };
   useEffect(() => {
     fetchBotDetailsAPI({
@@ -617,6 +636,34 @@ export const useMessageBotsDefaultSettings = () => {
       } else {
         setEnableAudience(false);
       }
+      if (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings &&
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.length
+      ) {
+        const settings =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.[0]
+            ?.settings;
+        if (settings) {
+          const surveyFormWelcome = settings?.salesParentMenuOptions?.find(
+            (item) => item.id === 'survey_form'
+          );
+          if (surveyFormWelcome) {
+            setSelectedSurveyFormsInWelcomeMenu({
+              id: surveyFormWelcome.id,
+              name: surveyFormWelcome?.name || '',
+            });
+          }
+          const surveyFormSupport = settings?.salesCheckInMenuOptions?.find(
+            (item) => item.id === 'survey_form'
+          );
+          if (surveyFormWelcome) {
+            setSelectedSurveyFormsInWelcomeMenu({
+              id: surveyFormSupport.id,
+              name: surveyFormSupport?.name || '',
+            });
+          }
+        }
+      }
     }
   }, [fetchBotDetailsAPIResponse]);
 
@@ -692,9 +739,8 @@ export const useMessageBotsDefaultSettings = () => {
     setSelectedSurveyFormsInWelcomeMenu,
     selectedSurveyFormsInSupportMenu,
     setSelectedSurveyFormsInSupportMenu,
-    removeWelcomeMenuSurveyFormItem,
-    removeSupportMenuSurveyFormItem,
     surveyFormModalType,
     setSurveyFormModalType,
+    fetchData,
   };
 };
