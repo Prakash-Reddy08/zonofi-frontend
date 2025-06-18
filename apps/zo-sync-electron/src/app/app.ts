@@ -1185,6 +1185,8 @@ export default class App {
           isSyncPriceList,
           isSyncInvoices,
           isSyncLedger,
+          isSyncCfa,
+          isSyncDivisions,
         } = savedPreferences?.settings || {};
 
         const masterSyncMap = {
@@ -1193,6 +1195,8 @@ export default class App {
           PRICE_LIST: isSyncPriceList,
           INVOICE_INBOUND: isSyncInvoices,
           LEDGER_DETAILS: isSyncLedger,
+          CFA_MASTER: isSyncCfa,
+          DIVISION_MASTER: isSyncDivisions,
         };
 
         for (const file of allFiles) {
@@ -1204,13 +1208,17 @@ export default class App {
           const isPriceListFile = /pricelist/i.test(file);
           const isInvoiceFile = /invoice/i.test(file);
           const isLedgerFile = /ledger/i.test(file);
+          const isCfaFile = /cfa/i.test(file);
+          const isDivisionFile = /division/i.test(file);
 
           const shouldIncludeFile =
             (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
             (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
             (masterSyncMap['PRICE_LIST'] && isPriceListFile) ||
             (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
-            (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile);
+            (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile) ||
+            (masterSyncMap['CFA_MASTER'] && isCfaFile) ||
+            (masterSyncMap['DIVISION_MASTER'] && isDivisionFile);
 
           if (!shouldIncludeFile) continue;
 
@@ -1281,6 +1289,8 @@ export default class App {
           isSyncPriceList: savedPreferences?.settings?.isSyncPriceList,
           isSyncInvoices: savedPreferences?.settings?.isSyncInvoices,
           isSyncLedger: savedPreferences?.settings?.isSyncLedger,
+          isSyncCfa: savedPreferences?.settings?.isSyncCfa,
+          isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
           isAll: savedPreferences?.settings?.isAll,
         };
 
@@ -1303,6 +1313,8 @@ export default class App {
             isSyncPriceList: ['pricelist', 'pricelists'],
             isSyncInvoices: ['invoice', 'invoices'],
             isSyncLedger: ['ledger', 'ledgers'],
+            isSyncCfa: ['cfa', 'cfas'],
+            isSyncDivisions: ['division', 'divisions'],
           };
 
           files = files.filter((file) => {
