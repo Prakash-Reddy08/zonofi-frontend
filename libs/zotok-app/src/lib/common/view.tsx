@@ -1,27 +1,42 @@
-import React, { ReactNode, CSSProperties } from 'react';
+import {
+  ReactNode,
+  CSSProperties,
+  MouseEventHandler,
+  forwardRef,
+  UIEventHandler,
+} from 'react';
 
 interface ViewProps {
   flexDirection?: 'row' | 'column';
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
-  onPress?: () => void;
+  onPress?: MouseEventHandler<HTMLDivElement>;
+  onScroll?: UIEventHandler<HTMLDivElement>;
 }
 
-export const View: React.FC<ViewProps> = ({
-  flexDirection = 'column',
-  children,
-  className = '',
-  style = {},
-  onPress,
-}) => {
-  return (
-    <div
-      style={{ display: 'flex', flexDirection, ...style }}
-      className={className}
-      onClick={onPress}
-    >
-      {children}
-    </div>
-  );
-};
+export const View = forwardRef<HTMLDivElement, ViewProps>(
+  (
+    {
+      flexDirection = 'column',
+      children,
+      className = '',
+      style = {},
+      onPress,
+      onScroll,
+    },
+    ref
+  ) => {
+    return (
+      <div
+        ref={ref}
+        style={{ display: 'flex', flexDirection, ...style }}
+        className={className}
+        onClick={onPress}
+        onScroll={onScroll}
+      >
+        {children}
+      </div>
+    );
+  }
+);

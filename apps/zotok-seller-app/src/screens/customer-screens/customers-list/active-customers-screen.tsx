@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './active-customers-screen.scss';
 import {
   View,
@@ -18,10 +18,12 @@ import {
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
 import { uniqBy } from 'lodash';
+import CircularProgress from '@mui/material/CircularProgress';
 
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
-  const pageNo = 1;
+  const [isPageLoading, setIsPageLoading] = useState(false);
+  const [pageNo, setPageNo] = useState(1);
 
   const [showCalender, setShowCalender] = useState<boolean>(false);
   const [customerIds, setCustomerIds] = useState<string[]>([]);
@@ -56,7 +58,7 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   useEffect(() => {
     getActiveCustomers();
-  }, []);
+  }, [pageNo]);
 
   const getActiveCustomers = () => {
     getActiveCustomersApi({
@@ -95,7 +97,8 @@ export const ActiveCustomersScreen: React.FC = () => {
         return uniqBy(mergedOrders, 'inviteId');
       });
     }
-  }, [activeCustomersApiResponse]);
+    setIsPageLoading(false);
+  }, [activeCustomersApiResponse, pageNo]);
 
   const onCustomerCheckBox = (customer: ActiveCustomer) => {
     setCustomerIds((prevIds) => {
@@ -109,6 +112,29 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   const onCustomerItemPress = (customer: ActiveCustomer) => {
     navigate(`${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`);
+  };
+
+  const lastItemRef = useRef<null | HTMLDivElement>(null);
+
+  const onScroll = () => {
+    if (lastItemRef && lastItemRef?.current) {
+      const elementInViewport = (element: HTMLDivElement) => {
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        return rect.bottom - 10 <= window.innerHeight;
+      };
+
+      const reachedBottom = elementInViewport(lastItemRef?.current);
+
+      if (
+        reachedBottom &&
+        !activeCustomersApiResponse?.isLoading &&
+        !isPageLoading
+      ) {
+        setPageNo(pageNo + 1);
+        setIsPageLoading(true);
+      }
+    }
   };
 
   return (
@@ -127,6 +153,7 @@ export const ActiveCustomersScreen: React.FC = () => {
         />
 
         <View
+          onScroll={onScroll}
           className={`active-customers-content ${
             customerIds.length > 0 ? 'with-padding-bottom' : 'no-padding-bottom'
           }`}
@@ -134,6 +161,7 @@ export const ActiveCustomersScreen: React.FC = () => {
           {activeCustomer?.map((customer, index) => {
             return (
               <CustomerCard
+                key={index}
                 customer={customer}
                 onCheckboxToggle={onCustomerCheckBox}
                 selectedIds={customerIds}
@@ -143,6 +171,12 @@ export const ActiveCustomersScreen: React.FC = () => {
               />
             );
           })}
+          <View ref={lastItemRef} className="last-item-ref" />
+          {activeCustomersApiResponse?.isLoading && pageNo !== 1 && (
+            <View className="active-customer-list-loading">
+              <CircularProgress color="inherit" size={24} />
+            </View>
+          )}
         </View>
 
         {customerIds.length > 0 && (
