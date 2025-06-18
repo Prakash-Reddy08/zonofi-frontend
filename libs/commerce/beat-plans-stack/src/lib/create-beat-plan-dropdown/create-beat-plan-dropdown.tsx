@@ -1,8 +1,13 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  CustomSvg,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 interface CreateBeatPlanProps {
   popup: boolean;
@@ -13,26 +18,45 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
   popup,
   setPopup,
 }) => {
-  const dropdownRef = useRef(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [showSubPopup, setShowSubPopup] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setPopup(false);
+        setShowSubPopup(false);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [setPopup]);
+
+  const handleCreateClick = () => {
+    setShowSubPopup((prev) => !prev);
+  };
+
+  const handleByRoutes = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE);
+
+    setPopup(false);
+  };
+
+  const handleByCustomers = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER);
+    setPopup(false);
+  };
 
   return (
     <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-customer-button tour-add-customer-selector"
-        onClick={() => {
-          setPopup(!popup);
-        }}
+        onClick={() => setPopup((prev) => !prev)}
       >
         <Button
           variant="outlined"
@@ -56,33 +80,36 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
           sx={{
             color: '#33A7E8',
             textTransform: 'none',
-            backgroundColor: popup ? '#e8f4fb' : '#e8f4fb',
+            backgroundColor: '#e8f4fb',
             borderColor: popup ? '#78c4ef' : 'transparent',
             '&:hover': {
               backgroundColor: '#e0f2fe',
               borderColor: '#33A7E8',
             },
             fontSize: {
-              xs: 14, // Default for extra small screens
-              sm: 14, // Small screens
-              md: 14, // Medium screens
-              lg: 14, // Large screens (up to 1440px)
-              xl: 16, // Extra large screens (1441px and above)
+              xs: 14,
+              sm: 14,
+              md: 14,
+              lg: 14,
+              xl: 16,
             },
           }}
         >
           <span className="primary-font-semibold">Create Beat Plan</span>
         </Button>
       </div>
+
       {popup && (
-        <div className="primary-font-regular create-customer-pop-up">
+        <div
+          className="primary-font-regular create-customer-pop-up"
+          style={{ position: 'absolute', top: '100%', right: 0, zIndex: 10 }}
+        >
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text"
-            onClick={() => {
-              setPopup(false);
-            }}
+            onClick={handleCreateClick}
+            style={{ cursor: 'pointer' }}
           >
-            <img src={SHARED_SVGS.BeatPlanIcon} alt="" />
+            <img src={SHARED_SVGS.BeatPlanIcon} alt="Create Icon" />
             <div
               style={{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }}
             >
@@ -90,7 +117,53 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
             </div>
           </div>
 
-          <div className="create-customer-pop-up-item" onClick={() => {}}>
+          {showSubPopup && (
+            <div
+              className="create-customer-sub-pop-up"
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: '100%',
+                background: '#fff',
+                border: '1px solid #D9D9D9',
+                borderRadius: 4,
+                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+                zIndex: 20,
+                minWidth: 160,
+              }}
+            >
+              <div
+                className="create-customer-pop-up-item sub-pop-up-item"
+                onClick={handleByRoutes}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                }}
+              >
+                <span style={{ marginLeft: 8 }}>By Routes</span>
+              </div>
+              <div
+                className="sub-pop-up-item"
+                onClick={handleByCustomers}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  padding: '8px 12px',
+                  cursor: 'pointer',
+                }}
+              >
+                <span style={{ marginLeft: 8 }}>By Customers</span>
+              </div>
+            </div>
+          )}
+
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {}}
+            style={{ cursor: 'pointer' }}
+          >
             <CustomSvg
               svg={SVGS.BulkUploadIcon}
               width={18}
