@@ -19,4 +19,5 @@ export interface BeatPlanRouteList {
   date: string;
   frequency: string;
   beatDetailsList: BeatCustomerDetails[];
+  miscellaneousList: BeatCustomerDetails[];
 }

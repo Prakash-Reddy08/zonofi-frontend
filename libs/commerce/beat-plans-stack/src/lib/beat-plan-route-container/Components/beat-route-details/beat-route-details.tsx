@@ -2,6 +2,7 @@ import { AllInclusiveTable, SHARED_PNGS } from '@zonofi/shared';
 import React from 'react';
 import { useBeatRouteDetails } from './useBeatRouteDetails';
 import { BeatCustomerDetails } from '../beat-plans-interface';
+import { height } from '@mui/system';
 
 interface BeatRouteDetailsProps {
   beatRouteListEachDetails: BeatCustomerDetails[];
@@ -13,6 +14,7 @@ interface BeatRouteDetailsProps {
   ) => void;
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
   activePerodic: boolean;
+  miscellaneousList: BeatCustomerDetails[];
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -20,18 +22,22 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   beatChangesList,
   AddDeleteRow,
   activePerodic,
+  miscellaneousList,
 }) => {
   const { columns, getColumnData } = useBeatRouteDetails(
     beatRouteListEachDetails,
     beatChangesList,
     AddDeleteRow,
-    activePerodic
+    activePerodic,
+    miscellaneousList
   );
-
+  console.log(miscellaneousList, 'miscellaneousList');
   return (
     <div className="beat-route-details-container">
       <span className="beat-route-details-container-header primary-font-regular">
-        Weekly (12/05/2025 - 18/05/2025) - 7 Days
+        {activePerodic
+          ? 'Weekly (12/05/2025 - 18/05/2025) - 7 Days'
+          : 'Add Rotes'}
       </span>
       {beatRouteListEachDetails?.length < 1 ? (
         <div className="beat-route-details-container-emtpy">
@@ -50,18 +56,42 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getColumnData() || []}
+          data={getColumnData(beatRouteListEachDetails) || []}
           overrideCellWidth={true}
           headerPaddingLeft={28}
           customStyles={{
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
           }}
+          tableContainerStyles={{
+            height: 'auto',
+          }}
           wrapperClassName={
-            'fixActionColumn product-data-table tour-campaign-data-table'
+            'fixActionColumn product-data-table beat-plan-table'
           }
         />
       )}
+      {miscellaneousList?.length > 0 && (
+        <div className="beat-miscellaneous-container">
+          <span className="beat-miscellaneous-container-header primary-font-semibold">
+            Miscalleneous
+          </span>
+          <AllInclusiveTable
+            columns={columns}
+            data={getColumnData(miscellaneousList) || []}
+            overrideCellWidth={true}
+            headerPaddingLeft={28}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+            wrapperClassName={
+              'fixActionColumn product-data-table tour-campaign-data-table'
+            }
+          />
+        </div>
+      )}
+      {}
     </div>
   );
 };
