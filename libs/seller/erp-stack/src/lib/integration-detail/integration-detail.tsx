@@ -5,8 +5,7 @@ import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
-import { ZoButton } from '@zonofi/zo-components';
-import { AppListCodes, GetAppsListResponse } from '@zonofi/seller-rtk-store';
+import { AppListCodes, AppTabList } from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
@@ -50,7 +49,7 @@ interface IntegrationDetailProps {
   appId?: string;
   navigateToDataSyncTab?: () => void;
   navigateToAppsTab?: () => void;
-  appListData?: GetAppsListResponse[];
+  appListData?: AppTabList[];
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
