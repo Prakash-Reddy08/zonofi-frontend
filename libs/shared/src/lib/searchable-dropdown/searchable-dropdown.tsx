@@ -38,7 +38,7 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedOption, setSelectedOption] = useState(value || null);
   const [loading, setLoading] = useState(false);
-
+  const [placeHolder, setPlaceHolder] = useState(value?.title || placeholder);
   const debouncedFetch = useMemo(() => {
     return debounce(async (search: string) => {
       setLoading(true);
@@ -61,7 +61,7 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
 
   useEffect(() => {
     if (value?.title) {
-      setSearchTerm(value.title);
+      setPlaceHolder(value.title);
     }
   }, [value]);
 
@@ -75,20 +75,23 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
     setSelectedOption({ id: option.id, title: option.title });
     onChange(option);
     setIsOpen(false);
-    setSearchTerm(option.title);
+    setSearchTerm('');
+    setPlaceHolder(option.title);
   };
 
-  const filteredOptions = options.filter((opt) =>
-    opt.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  //   const filteredOptions = options.filter((opt) =>
+  //     opt.title.toLowerCase().includes(searchTerm.toLowerCase())
+  //   );
 
   return (
     <div ref={dropdownRef} className={`searchable-dropdown ${className}`}>
       <div className="searchable-dropdown__input-container">
         <input
           type="text"
-          className="searchable-dropdown__input primary-font-regular"
-          placeholder={placeholder}
+          className={`searchable-dropdown__input primary-font-regular ${
+            value?.title ? 'selected' : ''
+          }`}
+          placeholder={placeHolder}
           value={searchTerm}
           onChange={(e) => {
             setSearchTerm(e.target.value);
@@ -119,8 +122,8 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
         <div className="searchable-dropdown__options-container">
           {loading ? (
             <div className="searchable-dropdown__no-options">Loading...</div>
-          ) : filteredOptions.length > 0 ? (
-            filteredOptions.map((option) => (
+          ) : options.length > 0 ? (
+            options.map((option) => (
               <div
                 key={option.id}
                 className={`searchable-dropdown__option ${
