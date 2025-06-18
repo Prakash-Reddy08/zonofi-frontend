@@ -6,10 +6,10 @@ import {
   Header,
   CommonModal,
   DateRangeSelector,
-  ActiveCustomerList,
   CommonButton,
   SELLER_WEBAPP_ROUTES,
   ScreenWrapper,
+  CustomerCard,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -117,7 +117,7 @@ export const ActiveCustomersScreen: React.FC = () => {
         >
           {demoUsers.map((customer, index) => {
             return (
-              <ActiveCustomerList
+              <CustomerCard
                 customer={customer}
                 onCheckboxToggle={onCustomerCheckBox}
                 selectedIds={customerIds}

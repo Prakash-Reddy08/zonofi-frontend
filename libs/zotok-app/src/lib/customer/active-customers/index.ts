@@ -1,1 +1,1 @@
-export * from './active-customer-list';
+export * from './customer-card';

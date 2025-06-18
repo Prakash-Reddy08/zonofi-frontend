@@ -1,5 +1,5 @@
 import React from 'react';
-import './active-customer-list.scss';
+import './customer-card.scss';
 import {
   View,
   SVGS,
@@ -9,23 +9,23 @@ import {
   TouchableOpacity,
 } from '@zonofi/zotok-app';
 
-interface ActiveCustomer {
+interface CustomerCard {
   id: number;
   name: string;
   mobile: string;
 }
 
-interface ActiveCustomerListProps {
-  customer: ActiveCustomer;
-  onCustomerSelect?: (customer: ActiveCustomer) => void;
-  onCheckboxToggle?: (customer: ActiveCustomer) => void;
+interface CustomerCardProps {
+  customer: CustomerCard;
+  onCustomerSelect?: (customer: CustomerCard) => void;
+  onCheckboxToggle?: (customer: CustomerCard) => void;
   dividerStyle?: React.CSSProperties;
   selectedIds?: number[];
   isFirst?: boolean;
   isLast?: boolean;
 }
 
-export const ActiveCustomerList: React.FC<ActiveCustomerListProps> = ({
+export const CustomerCard: React.FC<CustomerCardProps> = ({
   customer,
   onCustomerSelect,
   onCheckboxToggle,
