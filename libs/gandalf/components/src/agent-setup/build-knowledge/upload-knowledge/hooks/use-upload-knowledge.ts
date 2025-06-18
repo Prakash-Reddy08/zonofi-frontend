@@ -7,13 +7,17 @@ import {
   embedFiles,
   getWorkspaceId,
   updateObj,
+  ListZoFileResponse,
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
+  useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export const useUploadKnowledge = ({
   updateS3Keys = () => {},
@@ -26,18 +30,42 @@ export const useUploadKnowledge = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [filesUploading, setFilesUploading] = useState<boolean>(false);
+  const [knowledgeFiles, setKnowledgeFiles] = useState<ListZoFileResponse[]>(
+    []
+  );
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
   const [assignTagReq, assignTagRes] = useUpdateZoFileObjectsMutation();
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
+  const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
+  const [fileActionReq, fileActionRes] = useUpdateZoFileObjectsMutation();
 
-  const deleteFile = (indexToDelete: number) => {
-    setFiles((prevFiles) =>
-      prevFiles.filter((_, index) => index !== indexToDelete)
-    );
-  };
+  const performAction = useCallback((action: string, suffix: string) => {
+    fileActionReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        request: [
+          {
+            action: action,
+            documentType: 'knowledge',
+            suffix: suffix,
+            type: 'file',
+          },
+        ],
+      },
+    });
+  }, []);
+
+  const deleteKnowledgeFile = useCallback((suffix: string) => {
+    performAction('delete', suffix);
+  }, []);
+
+  const downloadKnowledgeFile = useCallback((suffix: string) => {
+    performAction('download', suffix);
+  }, []);
 
   const extractS3Info = (presignedUrl: string) => {
     const url = new URL(presignedUrl);
@@ -51,6 +79,17 @@ export const useUploadKnowledge = ({
 
     return { bucket, key };
   };
+
+  const fetchFiles = useCallback(() => {
+    fetchFilesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -90,7 +129,6 @@ export const useUploadKnowledge = ({
         type: 'file',
       };
     });
-    setFilesUploading(true);
     uploadFilesReq({
       params: {
         sellerWorkspaceId: workspaceId,
@@ -101,9 +139,9 @@ export const useUploadKnowledge = ({
     });
   };
 
-  const viewFile = (file: File) => {
-    window.open(URL.createObjectURL(file), '_blank');
-  };
+  const viewKnowledgeFile = useCallback((suffix: string) => {
+    performAction('view', suffix);
+  }, []);
 
   useEffect(() => {
     const uploadFiles = async () => {
@@ -162,13 +200,6 @@ export const useUploadKnowledge = ({
   }, [uploadFilesRes]);
 
   useEffect(() => {
-    if (assignTagRes?.isSuccess) {
-      setFilesUploading(false);
-      startAgentTraining();
-    }
-  }, [assignTagRes]);
-
-  useEffect(() => {
     if (embedFilesRes?.isSuccess) {
       updateS3Keys(s3Keys);
       upgradeKnowledge
@@ -182,19 +213,51 @@ export const useUploadKnowledge = ({
   }, [embedFilesRes, navigate]);
 
   useEffect(() => {
-    console.log('files: ', files);
-    console.log('test: embedFilesObj: ', embedFilesObj);
-  }, [files, embedFilesObj]);
+    fetchFiles();
+  }, [assignTagRes]);
+
+  useEffect(() => {
+    if (!isEmpty(files)) uploadFilesToS3();
+  }, [files]);
+
+  useEffect(() => {
+    if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
+      setKnowledgeFiles(fetchFilesRes?.data?.data?.slice(1));
+      console.log('test: files: ', fetchFilesRes?.data?.data);
+    }
+  }, [fetchFilesRes]);
+
+  useEffect(() => {
+    if (fileActionRes?.isSuccess) {
+      const data = fileActionRes?.data?.data?.[0];
+      if (data) {
+        const action = fileActionRes?.originalArgs?.body?.request[0]?.action;
+        switch (action) {
+          case 'view':
+          case 'download':
+            window.open(data.presignedUrl, '_blank', 'noopener, noreferrer');
+            break;
+          case 'delete':
+            toast.success('Deleted Successfully');
+            fetchFiles();
+            break;
+          default:
+            break;
+        }
+      }
+    }
+  }, [fileActionRes]);
 
   return {
-    deleteFile,
+    deleteKnowledgeFile,
+    downloadKnowledgeFile,
     files,
-    filesUploading,
     handleFileChange,
     handleSelect,
     inputRef,
+    knowledgeFiles,
     navigateToTestAgent,
-    uploadFilesToS3,
-    viewFile,
+    startAgentTraining,
+    viewKnowledgeFile,
   };
 };
