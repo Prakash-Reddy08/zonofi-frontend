@@ -6,3 +6,4 @@ export * from './divider';
 export * from './button';
 export * from './wrapper';
 export * from './switch';
+export * from './key-value';

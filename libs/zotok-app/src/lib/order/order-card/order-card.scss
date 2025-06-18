@@ -1,0 +1,51 @@
+.order-card {
+  display: flex;
+  padding: 16px;
+  background-color: var(--white);
+  margin-bottom: 8px;
+  border-radius: 12px;
+
+  &-content {
+    flex: 1;
+  }
+
+  &-header {
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  &-customer-details {
+    margin-left: 16px;
+  }
+
+  &-customer-name {
+    font-size: 16px;
+    color: var(--black);
+    flex-shrink: 1;
+  }
+
+  &-reference-number {
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+
+  &-status {
+    padding: 4px 7px;
+    border-radius: 2px;
+    flex-shrink: 0;
+
+    &-text {
+      font-size: 14px;
+    }
+  }
+
+  &-values-card {
+    justify-content: space-between;
+  }
+
+  &-tags-view {
+    margin-top: 12px;
+    column-gap: 4px;
+    flex-wrap: wrap;
+  }
+}

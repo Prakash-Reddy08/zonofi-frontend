@@ -12,8 +12,10 @@ import Location from './location.svg';
 import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
 import OrderWhatsAppSource from './whatsapp-source.svg';
+import TagIcon from './tag-icon.svg';
 
 export const SVGS = {
+  TagIcon,
   CodeIcon,
   Envelope,
   FirmIcon,

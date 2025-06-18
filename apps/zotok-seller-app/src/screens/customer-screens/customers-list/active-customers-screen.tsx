@@ -57,7 +57,6 @@ export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [showCalender, setShowCalender] = useState<boolean>(false);
-  const [showFullRange, setShowFullRange] = useState<boolean>(false);
   const [customerIds, setCustomerIds] = useState<number[]>([]);
 
   const defaultInitialDates = {
@@ -101,15 +100,7 @@ export const ActiveCustomersScreen: React.FC = () => {
       <ScreenWrapper>
         <Header
           title={'Active Customers'}
-          subtitle={
-            moment(dateState[0].startDate).isSame(dateState[0].endDate, 'day')
-              ? moment(dateState[0].startDate).format('DD MMM YYYY')
-              : showFullRange
-              ? `${moment(dateState[0].startDate).format(
-                  'DD MMM YYYY'
-                )} - ${moment(dateState[0].endDate).format('DD MMM YYYY')}`
-              : moment(dateState[0].startDate).format('DD MMM YYYY')
-          }
+          subtitle={moment(dateState[0].startDate).format('DD MMM YYYY')}
           onLeftPress={() => {}}
           rightIcons={[SVGS.CalenderIcon]}
           onRightPress={(index) => {
@@ -124,12 +115,18 @@ export const ActiveCustomersScreen: React.FC = () => {
             customerIds.length > 0 ? 'with-padding-bottom' : 'no-padding-bottom'
           }`}
         >
-          <ActiveCustomerList
-            customers={demoUsers}
-            onCheckboxToggle={onCustomerCheckBox}
-            selectedIds={customerIds}
-            onCustomerSelect={onCustomerItemPress}
-          />
+          {demoUsers.map((customer, index) => {
+            return (
+              <ActiveCustomerList
+                customer={customer}
+                onCheckboxToggle={onCustomerCheckBox}
+                selectedIds={customerIds}
+                onCustomerSelect={onCustomerItemPress}
+                isFirst={index === 0}
+                isLast={index === demoUsers.length - 1}
+              />
+            );
+          })}
         </View>
 
         {customerIds.length > 0 && (
@@ -154,10 +151,7 @@ export const ActiveCustomersScreen: React.FC = () => {
           }
           showDivider
           bottomButton={'Apply'}
-          onBottomAction={() => {
-            setShowCalender(false);
-            setShowFullRange(true);
-          }}
+          onBottomAction={() => setShowCalender(false)}
         />
       )}
     </React.Fragment>

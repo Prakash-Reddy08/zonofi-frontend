@@ -7,19 +7,15 @@ import {
   ScreenWrapper,
   SortDirection,
   SVGS,
-  TouchableOpacity,
   View,
-  Text,
-  getOrderStatus,
-  getOrderStatusStyle,
-  Divider,
+  OrderCard,
 } from '@zonofi/zotok-app';
 import {
   OrderDataResponse,
   useListOrdersMutation,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
-import { camelCase, startCase, uniqBy } from 'lodash';
+import { uniqBy } from 'lodash';
 import { useLocation } from 'react-router-dom';
 
 export const OrderListScreen: React.FC = () => {
@@ -127,53 +123,11 @@ export const OrderListScreen: React.FC = () => {
           }}
         />
         <View className="order-list-content">
-          {ordersData.map((orderItem, index) => {
-            const orderStyle = getOrderStatusStyle(orderItem?.status || '');
-
-            return (
-              <View key={index}>
-                <TouchableOpacity className="order-card">
-                  <View className="order-card-content">
-                    <View className="order-card-header" flexDirection="row">
-                      <View flexDirection="row">
-                        <img src={SVGS.OrderWhatsAppSource} />
-                        <View className="order-card-customer-details">
-                          <Text className="order-card-customer-name font-medium">
-                            {startCase(
-                              camelCase(
-                                orderItem?.customerFirmName ||
-                                  orderItem?.customerName ||
-                                  '<Not Available>'
-                              )
-                            )}
-                          </Text>
-                          <Text className="order-card-reference-number font-medium">
-                            {`Order ${
-                              orderItem?.orderMetaData?.refOrderNumber || 'N/A'
-                            }`}
-                          </Text>
-                        </View>
-                      </View>
-                      <View
-                        className="order-card-status"
-                        style={{
-                          backgroundColor: orderStyle.backgroundColor,
-                        }}
-                      >
-                        <Text
-                          style={{ color: orderStyle.text }}
-                          className="order-card-status-text font-medium"
-                        >
-                          {getOrderStatus(orderItem?.status as string)}
-                        </Text>
-                      </View>
-                    </View>
-                    <Divider style={{ margin: '12px 0' }} />
-                  </View>
-                </TouchableOpacity>
-              </View>
-            );
-          })}
+          {ordersData.map((orderItem, index) => (
+            <View key={index}>
+              <OrderCard orderItem={orderItem} />
+            </View>
+          ))}
         </View>
 
         {showCalender && (
