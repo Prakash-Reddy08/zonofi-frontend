@@ -13,8 +13,14 @@ import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
 import OrderWhatsAppSource from './whatsapp-source.svg';
 import TagIcon from './tag-icon.svg';
+import NoCustomer from './no-customers.svg';
+import NoAcceptOrder from './no-accept-order.svg';
+import NoDraftOrder from './no-draft-order.svg';
 
 export const SVGS = {
+  NoDraftOrder,
+  NoAcceptOrder,
+  NoCustomer,
   TagIcon,
   CodeIcon,
   Envelope,

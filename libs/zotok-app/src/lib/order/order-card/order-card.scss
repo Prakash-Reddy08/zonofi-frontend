@@ -4,6 +4,7 @@
   background-color: var(--white);
   margin-bottom: 8px;
   border-radius: 12px;
+  flex-shrink: 0;
 
   &-content {
     flex: 1;

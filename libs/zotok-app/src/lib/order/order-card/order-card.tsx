@@ -2,17 +2,18 @@ import React from 'react';
 import './order-card.scss';
 import moment from 'moment';
 import { camelCase, startCase } from 'lodash';
-import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
-import { getOrderStatus, getOrderStatusStyle } from '../../helper';
-import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
-import { Divider, KeyValuePair } from '../../components';
 import { TagChip } from '../tag-chip';
+import { Divider, KeyValuePair } from '../../components';
+import { TouchableOpacity, View, Text } from '../../common';
+import { OrderDataResponse } from '@zonofi/zono-money-store';
+import { getOrderStatus, getOrderStatusStyle } from '../../helper';
+import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 
 const TAGS_SHOW_COUNT = 3;
 
 interface OrderCardProps {
-  orderItem: any;
+  orderItem: OrderDataResponse;
   onPress?: () => void;
 }
 

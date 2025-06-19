@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -9,35 +9,33 @@ import {
   SVGS,
   View,
   OrderCard,
+  SpinnerLoader,
   getTextFromRange,
+  usePaginatedList,
 } from '@zonofi/zotok-app';
 import {
   OrderDataResponse,
   useListOrdersMutation,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
-import { uniqBy } from 'lodash';
 import { useLocation } from 'react-router-dom';
 
-const today = moment();
+const today = moment().startOf('day');
 
 const defaultDateRangeValue = {
   startDate: today.toDate(),
   endDate: today.toDate(),
   key: 'selection',
 };
+
 const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
-const pageNo = 1;
 export const OrderListScreen: React.FC = () => {
   const path = useLocation();
   const { pathname } = path;
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
   const [showCalender, setShowCalender] = useState<boolean>(false);
-  const [ordersData, setOrdersData] = useState<OrderDataResponse[]>([]);
-
-  const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
   const [appliedDateRange, setAppliedDateRange] = useState([
     defaultDateRangeValue,
@@ -46,30 +44,24 @@ export const OrderListScreen: React.FC = () => {
     defaultDateRangeValue,
   ]);
 
+  const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
+
   const handleSelect = (ranges: any) => {
     setPendingDateRangeSelection([
       {
         startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
+        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
         key: 'selection',
       },
     ]);
   };
 
-  useEffect(() => {
-    getOrdersApi();
-  }, []);
-
-  const getOrdersApi = () => {
+  const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
     fetchOrdersApi({
-      params: {
-        workspaceId: sellerWorkspaceId,
-      },
+      params: { workspaceId: sellerWorkspaceId },
       body: {
         workspaceId: sellerWorkspaceId,
         customerId: '',
-        pageNo: pageNo,
-        pageSize: 20,
         skip: pageNo,
         sortBy: 'orderPlacedAt',
         sortDirection: SortDirection.ASCENDING,
@@ -90,25 +82,34 @@ export const OrderListScreen: React.FC = () => {
           status:
             lastPath === 'accept' ? ['SubmittedByCustomer'] : ['AddingItems'],
         },
+        ...pageParams,
       },
     });
   };
 
-  useEffect(() => {
-    if (!ordersApiResponse.isLoading && ordersApiResponse?.data) {
-      let ordersData = (ordersApiResponse.data.order ??
-        []) as OrderDataResponse[];
+  const {
+    data: ordersData,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    resetAll,
+    isPageLoading,
+  } = usePaginatedList<OrderDataResponse>({
+    fetchDataApiCall: fetchOrders,
+    apiResponseData: ordersApiResponse?.data?.order ?? [],
+    isLoading: ordersApiResponse.isLoading,
+    uniqueKey: 'id',
+    dependencies: [appliedDateRange[0].startDate, appliedDateRange[0].endDate],
+  });
 
-      setOrdersData((prevData) => {
-        const mergedOrders =
-          pageNo === 1 ? ordersData : [...prevData, ...ordersData];
-        return uniqBy(mergedOrders, 'id');
-      });
-    }
-  }, [ordersApiResponse]);
+  const applyNewDateRange = () => {
+    setAppliedDateRange(pendingDateRangeSelection);
+    resetAll();
+    setShowCalender(false);
+  };
 
   return (
-    <React.Fragment>
+    <>
       <ScreenWrapper>
         <Header
           title={lastPath === 'accept' ? 'Accept Orders' : 'Draft Orders'}
@@ -121,38 +122,38 @@ export const OrderListScreen: React.FC = () => {
             }
           }}
         />
-        <View className="order-list-content">
-          {ordersData.map((orderItem, index) => (
-            <View key={index}>
-              <OrderCard orderItem={orderItem} />
-            </View>
-          ))}
-        </View>
 
-        {showCalender && (
-          <CommonModal
-            title={'Date Selection'}
-            leftText={'Close'}
-            onLeftAction={() => setShowCalender(false)}
-            rightText={'Reset'}
-            onRightAction={() => {
-              setPendingDateRangeSelection([defaultDateRangeValue]);
-            }}
-            children={
-              <DateRangeSelector
-                dateState={pendingDateRangeSelection}
-                onDateChange={handleSelect}
-              />
-            }
-            showDivider
-            bottomButton={'Apply'}
-            onBottomAction={() => {
-              setAppliedDateRange(pendingDateRangeSelection);
-              setShowCalender(false);
-            }}
-          />
-        )}
+        <View className="order-list-content" onScroll={onScroll}>
+          {ordersData.map((orderItem, index) => (
+            <OrderCard key={orderItem.id} orderItem={orderItem} />
+          ))}
+          <View ref={lastItemRef} className="last-item-ref" />
+          {pageNo > 1 && (ordersApiResponse?.isLoading || isPageLoading) && (
+            <SpinnerLoader />
+          )}
+        </View>
       </ScreenWrapper>
-    </React.Fragment>
+
+      {showCalender && (
+        <CommonModal
+          title={'Date Selection'}
+          leftText={'Close'}
+          onLeftAction={() => setShowCalender(false)}
+          rightText={'Reset'}
+          onRightAction={() => {
+            setPendingDateRangeSelection([defaultDateRangeValue]);
+          }}
+          children={
+            <DateRangeSelector
+              dateState={pendingDateRangeSelection}
+              onDateChange={handleSelect}
+            />
+          }
+          showDivider
+          bottomButton={'Apply'}
+          onBottomAction={applyNewDateRange}
+        />
+      )}
+    </>
   );
 };
