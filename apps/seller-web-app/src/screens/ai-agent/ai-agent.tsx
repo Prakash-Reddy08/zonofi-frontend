@@ -1,6 +1,6 @@
 import { ALL_ROUTES, NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './ai-agent.scss';
 import { MessageBots } from './message-bots/message-bots';
 import { AgentSettings } from './agent-settings/agent-settings';
@@ -10,7 +10,7 @@ import { Audience } from './audience/audience';
 import { Knowledge } from './knowledge/knowledge';
 import { Button } from '@mui/material';
 import { AddContentDrawer } from './add-content-drawer';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const Tabs = [
   {
@@ -47,10 +47,21 @@ const Tabs = [
 
 export const AiAgentScreen: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [selectedTab, setSelectedTab] = useState(0);
 
   const [isOpenDrawer, setIsOpenDrawer] = useState<boolean>(false);
   const [showSuccessTooltip, setShowSuccessTooltip] = useState<boolean>(false);
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const currentTab = Tabs.findIndex(({ tabName }) =>
+      currentPath.includes(tabName.toLowerCase())
+    );
+    if (currentTab !== -1) {
+      setSelectedTab(currentTab);
+    } else onSelectTab(0);
+  }, []);
 
   const onCloseDrawer = () => {
     setIsOpenDrawer(false);
