@@ -27,22 +27,15 @@ import { camelCase } from 'lodash';
 
 interface ThreadsListPayload {
   screen: MobileSiftScreen;
-  routeChannelId?: string;
 }
 
 type FiltersPayload = Omit<ThreadsFilterRequest, 'channelType'>;
 
-export const useGetThreadsList = ({
-  screen,
-  routeChannelId = '',
-}: ThreadsListPayload) => {
+export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const { fetchThreads, isLoadingThreads } = useGetThreads();
   const [threads, setThreads] = useState<ChannelDetails[]>([]);
-  const [routes, setRoutes] = useState<ChannelByFolder[]>([]);
-  const [fetchRoutes, routesResponse] = useLazyGetChannelByFolderQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
 
   const { booleanFilter = [], ...restAppliedFilters } = appliedFilters || {};
   const isFilterApplied = hasAppliedFilters(screen, restAppliedFilters);
@@ -75,10 +68,7 @@ export const useGetThreadsList = ({
 
   const fetchThreadsList = useCallback(
     ({ type, ...rest }: Omit<ThreadsPayload, 'filters'>) => {
-      if (routeChannelId) {
-        const filters = { routes: [routeChannelId] };
-        handleRequest({ type, filters, ...rest });
-      } else if (isFilterApplied) {
+      if (isFilterApplied) {
         if (type === ChannelCustomType.CustomerThread) {
           const filters = buildCustomerThreadFilter(restAppliedFilters || {});
           handleRequest({ type, filters, ...rest });
@@ -91,21 +81,14 @@ export const useGetThreadsList = ({
         handleRequest({ type, ...rest });
       }
     },
-    [handleRequest, isFilterApplied, restAppliedFilters, routeChannelId]
+    [handleRequest, isFilterApplied, restAppliedFilters]
   );
-
-  const getRoutes = useCallback(() => {
-    fetchRoutes({ sellerWorkspaceId: workspaceId, folderType: 'routes' })
-      .unwrap()
-      .then((data) => setRoutes(data));
-  }, []);
 
   return {
     threads,
     fetchThreadsList,
-    isLoadingThreads: isLoadingThreads || routesResponse.isLoading,
-    getRoutes,
-    routes,
+    isLoadingThreads:
+      screen === MobileSiftScreen.CUSTOMER_THREADS ? isLoadingThreads : false,
     isFilterApplied,
   };
 };

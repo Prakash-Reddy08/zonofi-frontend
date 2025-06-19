@@ -150,6 +150,7 @@ export const groupsApi = Api.injectEndpoints({
           url: `/hub/orgs/api/customer-group/${groupId}/members`,
           method: 'GET',
           params: params,
+          cache: 'no-cache',
         };
       },
     }),
