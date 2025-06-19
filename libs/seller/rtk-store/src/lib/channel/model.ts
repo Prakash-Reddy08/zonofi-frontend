@@ -652,6 +652,8 @@ export interface Settings {
   type: string;
   menuOptions: MenuOption[];
   welcomeMessage: WelcomeMessage;
+  salesParentMenuOptions?: MenuOption[];
+  salesCheckInMenuOptions?: MenuOption[];
 }
 
 export interface MenuOption {
@@ -664,6 +666,7 @@ export interface MenuOption {
     en: string;
     hi: string;
   };
+  name?: string;
 }
 
 export interface WelcomeMessage {
@@ -721,6 +724,32 @@ export interface UpdateMessageBotSettingRequest {
             hi?: string;
           };
         }[];
+        salesParentMenuOptions?: {
+          id: string;
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+          name?: string;
+        }[];
+        salesCheckInMenuOptions?: {
+          id: string;
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+          name?: string;
+        }[];
+        salesParentFormId?: string;
+        salesCheckInFormId?: string;
       };
     }[];
     scheduleOptions?: {

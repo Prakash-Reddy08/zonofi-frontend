@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Select,
   MenuItem,
@@ -15,6 +15,7 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
+import { debounce, isEmpty } from 'lodash';
 
 export interface ImpersonatedCustomer {
   id: string;
@@ -37,26 +38,35 @@ export const ImpersonateCustomerDropdown: React.FC<
 > = ({ selectedCustomer, setSelectedCustomer }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [open, setOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement | null>(null);
   const [customers, setCustomers] = useState<ImpersonatedCustomer[]>([]);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  useEffect(() => {
-    fetchCustomers({
-      workspaceId,
-      pageNo: 1,
-      pageSize: 25,
-    });
-  }, []);
+  const debouncedFetchCustomers = useMemo(
+    () =>
+      debounce((searchKey: string) => {
+        fetchCustomers({
+          workspaceId,
+          pageNo: 1,
+          pageSize: 25,
+          ...(searchKey ? { searchKey } : {}),
+        });
+      }, 300),
+    [fetchCustomers, workspaceId]
+  );
 
   useEffect(() => {
-    fetchCustomers({
-      workspaceId,
-      pageNo: 1,
-      pageSize: 25,
-      searchKey: searchTerm,
-    });
-  }, [searchTerm]);
+    if (open) {
+      debouncedFetchCustomers(searchTerm);
+    }
+  }, [searchTerm, open, debouncedFetchCustomers]);
+
+  useEffect(() => {
+    return () => {
+      debouncedFetchCustomers.cancel();
+    };
+  }, [debouncedFetchCustomers]);
 
   useEffect(() => {
     if (customersResponse.isSuccess && customersResponse.data) {
@@ -64,10 +74,8 @@ export const ImpersonateCustomerDropdown: React.FC<
         customersResponse.data.customers.map(
           ({ id, name, companyName, phone }) => ({
             id,
-            name,
-            details: `${companyName} • +${phone?.slice(0, 3)} ${phone?.slice(
-              3
-            )}`,
+            name: companyName || name || '-',
+            details: `${name} • +${phone?.slice(0, 3)} ${phone?.slice(3)}`,
           })
         );
       customers.unshift(TestCustomer);
@@ -85,8 +93,16 @@ export const ImpersonateCustomerDropdown: React.FC<
     <FormControl fullWidth variant="outlined" size="small">
       <Select
         open={open}
-        onOpen={() => setOpen(true)}
-        onClose={() => setOpen(false)}
+        onOpen={() => {
+          setOpen(true);
+          setTimeout(() => {
+            searchRef.current?.focus();
+          }, 0);
+        }}
+        onClose={() => {
+          setOpen(false);
+          setSearchTerm('');
+        }}
         value={selectedCustomer.id || ''}
         onChange={handleChange}
         renderValue={() => <span>{selectedCustomer.name}</span>}
@@ -115,6 +131,8 @@ export const ImpersonateCustomerDropdown: React.FC<
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+            inputRef={searchRef}
             sx={{ my: 1 }}
           />
         </MenuItem>
@@ -135,7 +153,7 @@ export const ImpersonateCustomerDropdown: React.FC<
               sx={{ minHeight: 36, py: 0.5 }}
             >
               <ListItemAvatar>
-                <ZoAvatar title={customer?.name} />
+                <ZoAvatar title={customer?.name || '-'} />
               </ListItemAvatar>
               <ListItemText
                 primary={customer.name}
@@ -153,10 +171,3 @@ export const ImpersonateCustomerDropdown: React.FC<
     </FormControl>
   );
 };
-
-/* Add this to your global CSS or in a style tag:
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-*/

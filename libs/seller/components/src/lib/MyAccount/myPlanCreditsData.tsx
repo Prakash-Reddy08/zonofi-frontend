@@ -1,9 +1,8 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { CustomSvg, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
-import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
@@ -19,12 +18,12 @@ interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
-  setIsTopUpModalOpen: (val: boolean) => void;
+  openTopupModal: () => void;
   setSelectedTab: (val: number) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
-  setIsTopUpModalOpen,
+  openTopupModal,
   setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -226,7 +225,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             className="topUp_btn"
             variant="contained"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            onClick={() => setIsTopUpModalOpen(true)}
+            onClick={() => openTopupModal()}
           >
             Top Up
           </Button>
