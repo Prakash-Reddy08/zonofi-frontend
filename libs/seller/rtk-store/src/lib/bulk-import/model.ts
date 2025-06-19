@@ -260,6 +260,11 @@ export interface BulkImportDataRecord {
   tag?: string;
   totalOrderValue?: number;
   order_date?: string;
+  supplierName?: string;
+  fulfillmentLocationCode?: string;
+  email?: string;
+  cityName?: string;
+  postalCode?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -574,6 +579,14 @@ export type BulkRecordMappingStatus =
   | 'MAPPING_NOT_FOUND'
   | 'NEW';
 
+export enum BulkRecordMappingStatusEnum {
+  EXISTING = 'EXISTING',
+  MAPPED_PARTIALLY = 'MAPPED_PARTIALLY',
+  MAPPING_FOUND = 'MAPPING_FOUND',
+  MAPPING_NOT_FOUND = 'MAPPING_NOT_FOUND',
+  MANUALLY_MAPPED = 'MANUALLY_MAPPED',
+  NEW = 'NEW',
+}
 export const BulkRecordMappingStatusTextEnum: Record<
   BulkRecordMappingStatus,
   string
@@ -885,6 +898,7 @@ export const codeToMaster = {
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
   Order: 'CART_INBOUND',
+  Cfa: 'CFA_MASTER',
 };
 
 export const mastersToCode = {
@@ -893,6 +907,7 @@ export const mastersToCode = {
   INVOICE_INBOUND: 'Invoice',
   LEDGER_DETAILS: 'Ledger',
   PRICE_LIST: 'PriceList',
+  CFA_MASTER: 'Cfa',
 };
 
 export interface ListData {
