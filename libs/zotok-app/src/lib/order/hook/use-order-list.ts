@@ -1,0 +1,107 @@
+import { useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import moment from 'moment';
+import {
+  useListOrdersMutation,
+  OrderDataResponse,
+} from '@zonofi/zono-money-store';
+import { defaultDateRangeValue } from '../../helper';
+import { SortDirection } from '../../constants';
+import { usePaginatedList } from '../../hooks';
+
+const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+
+export const useOrderList = () => {
+  const { pathname } = useLocation();
+  const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+
+  const [showCalender, setShowCalender] = useState(false);
+  const [appliedDateRange, setAppliedDateRange] = useState([
+    defaultDateRangeValue,
+  ]);
+  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
+    defaultDateRangeValue,
+  ]);
+
+  const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
+
+  const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
+    fetchOrdersApi({
+      params: { workspaceId: sellerWorkspaceId },
+      body: {
+        workspaceId: sellerWorkspaceId,
+        customerId: '',
+        skip: pageParams.pageNo,
+        sortBy: 'orderPlacedAt',
+        sortDirection: SortDirection.ASCENDING,
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment(appliedDateRange[0].startDate)
+          .startOf('day')
+          .format(),
+        endDate: moment(appliedDateRange[0].endDate)
+          .add(1, 'days')
+          .startOf('day')
+          .format(),
+        filterModel: {
+          status:
+            lastPath === 'submitted'
+              ? ['SubmittedByCustomer']
+              : ['AddingItems'],
+        },
+        ...pageParams,
+      },
+    });
+  };
+
+  const {
+    data: ordersData,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    resetAll,
+    isPageLoading,
+  } = usePaginatedList<OrderDataResponse>({
+    fetchDataApiCall: fetchOrders,
+    apiResponseData: ordersApiResponse?.data?.order ?? [],
+    isLoading: ordersApiResponse.isLoading,
+    uniqueKey: 'id',
+    dependencies: [appliedDateRange[0].startDate, appliedDateRange[0].endDate],
+  });
+
+  const handleSelect = (ranges: any) => {
+    setPendingDateRangeSelection([
+      {
+        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+        key: 'selection',
+      },
+    ]);
+  };
+
+  const applyNewDateRange = () => {
+    setAppliedDateRange(pendingDateRangeSelection);
+    resetAll();
+    setShowCalender(false);
+  };
+
+  return {
+    showCalender,
+    setShowCalender,
+    appliedDateRange,
+    pendingDateRangeSelection,
+    setPendingDateRangeSelection,
+    handleSelect,
+    applyNewDateRange,
+    ordersData,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    isPageLoading,
+    lastPath,
+  };
+};

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './active-customers-screen.scss';
 import {
   View,
@@ -7,152 +7,43 @@ import {
   CommonModal,
   DateRangeSelector,
   CommonButton,
-  SELLER_WEBAPP_ROUTES,
   ScreenWrapper,
   CustomerCard,
   SpinnerLoader,
   getTextFromRange,
-  usePaginatedList,
   EmptyStateView,
+  useActiveCustomersList,
+  useExcludeCustomers,
+  defaultDateRangeValue,
 } from '@zonofi/zotok-app';
-import moment from 'moment';
-import { useNavigate } from 'react-router-dom';
-import {
-  ActiveCustomer,
-  clearSelectedItemIds,
-  dispatch,
-  ErrorVariants,
-  getSelectedItemIds,
-  showToast,
-  updateSelectedItemIds,
-  useAppSelector,
-  useExludeActiveCustomerMutation,
-  useLazyGetActiveCustomersQuery,
-} from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
-const today = moment().startOf('day');
-
-const defaultDateRangeValue = {
-  startDate: today.toDate(),
-  endDate: today.toDate(),
-  key: 'selection',
-};
-const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
-
 export const ActiveCustomersScreen: React.FC = () => {
-  const navigate = useNavigate();
-  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
-
-  useEffect(() => {
-    return () => {
-      dispatch(clearSelectedItemIds());
-    };
-  }, []);
-
-  const [showCalender, setShowCalender] = useState(false);
-  const [appliedDateRange, setAppliedDateRange] = useState([
-    defaultDateRangeValue,
-  ]);
-  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
-    defaultDateRangeValue,
-  ]);
-
-  const [getActiveCustomersApi, activeCustomersApiResponse] =
-    useLazyGetActiveCustomersQuery();
-  const [updateExcludeCustomers, updateExcludeCustomersResponse] =
-    useExludeActiveCustomerMutation();
-
-  useEffect(() => {
-    if (updateExcludeCustomersResponse.isSuccess) {
-      dispatch(
-        showToast({
-          message: `${excludedCustomerIds.length} Customer Excluded`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: false,
-          responseStatus: 'Success',
-        })
-      );
-      fetchActiveCustomers({
-        pageNo: 1,
-        pageSize: 20,
-      });
-      dispatch(clearSelectedItemIds());
-    } else if (updateExcludeCustomersResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Error Occurred',
-          type: ErrorVariants.DANGER,
-          canDisplay: false,
-          responseStatus: 'Danger',
-        })
-      );
-    }
-  }, [updateExcludeCustomersResponse]);
-
-  const fetchActiveCustomers = (params: {
-    pageNo: number;
-    pageSize: number;
-  }) => {
-    getActiveCustomersApi({
-      sellerWorkspaceId,
-      startDate: moment(appliedDateRange[0].startDate)
-        .startOf('day')
-        .format('YYYY-MM-DD'),
-      endDate: moment(appliedDateRange[0].endDate)
-        .add(1, 'days')
-        .startOf('day')
-        .format('YYYY-MM-DD'),
-      ...params,
-    });
-  };
-
   const {
-    data: activeCustomer,
+    showCalender,
+    setShowCalender,
+    appliedDateRange,
+    pendingDateRangeSelection,
+    handleSelect,
+    applyNewDateRange,
+    activeCustomer,
     pageNo,
     lastItemRef,
     onScroll,
-    resetAll,
     isPageLoading,
-  } = usePaginatedList<ActiveCustomer>({
-    fetchDataApiCall: fetchActiveCustomers,
-    apiResponseData: activeCustomersApiResponse?.data?.activeUsers ?? [],
-    isLoading: activeCustomersApiResponse.isLoading,
-    uniqueKey: 'inviteId',
-    dependencies: [appliedDateRange[0].startDate, appliedDateRange[0].endDate],
-  });
+    fetchActiveCustomers,
+    setPendingDateRangeSelection,
+  } = useActiveCustomersList();
 
-  const onCustomerCheckBox = (customer: ActiveCustomer) => {
-    dispatch(updateSelectedItemIds(customer.inviteId));
-  };
-
-  const onCustomerItemPress = (customer: ActiveCustomer) => {
-    navigate(`${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`);
-  };
-
-  const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection([
-      {
-        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-        key: 'selection',
-      },
-    ]);
-  };
-
-  const applyNewDateRange = () => {
-    setAppliedDateRange(pendingDateRangeSelection);
-    resetAll();
-    setShowCalender(false);
-  };
-
-  const onExcludedCustomerPress = () => {
-    updateExcludeCustomers({
-      sellerWorkspaceId: sellerWorkspaceId,
-      exclude: true,
-      inviteIds: excludedCustomerIds,
-    });
-  };
+  const {
+    excludedCustomerIds,
+    onExcludedCustomerPress,
+    isExcludeLoading,
+    onCustomerCheckBox,
+    onCustomerItemPress,
+  } = useExcludeCustomers(() =>
+    fetchActiveCustomers({ pageNo: 1, pageSize: 20 })
+  );
 
   return (
     <>
@@ -193,10 +84,7 @@ export const ActiveCustomersScreen: React.FC = () => {
             />
           ))}
           <View ref={lastItemRef} className="last-item-ref" />
-          {pageNo > 1 &&
-            (activeCustomersApiResponse?.isFetching || isPageLoading) && (
-              <SpinnerLoader />
-            )}
+          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
 
         {excludedCustomerIds?.length > 0 && (
@@ -205,7 +93,7 @@ export const ActiveCustomersScreen: React.FC = () => {
               text="Exclude Customer"
               onPress={onExcludedCustomerPress}
               spinnerStyle="active-customers-button-view-spinner"
-              loading={updateExcludeCustomersResponse.isLoading}
+              loading={isExcludeLoading}
               color={'white'}
             />
           </View>
