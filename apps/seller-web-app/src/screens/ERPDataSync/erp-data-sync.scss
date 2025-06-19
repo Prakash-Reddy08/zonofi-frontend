@@ -254,6 +254,7 @@
 .erp-data-sync-master-list {
   display: flex;
   flex-direction: column;
+  background-color: #ffffff;
   border: 1px solid #dfe0e0;
   border-radius: 8px;
   position: absolute;
@@ -295,6 +296,7 @@
   max-width: 280px;
   gap: 10px;
   justify-content: space-between;
+  background-color: #ffffff;
 }
 
 .erp-data-selected-file-info {

@@ -59,8 +59,8 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
     setExpanded(id, true);
   };
 
-  const onDeletePrompt = (promptId: number) => {
-    deletePrompt(id, promptId);
+  const onDeletePrompt = (promptId: number, isNew: boolean) => {
+    if (!isNew) deletePrompt(id, promptId);
     const temp = promptsData.filter((_, id) => id !== promptId);
     setPromptsData(temp);
   };
@@ -91,7 +91,7 @@ export const GuidanceItem: React.FC<GuidanceItemProps> = ({
               updatePrompt(id, idx, promptKey, value)
             }
             addNewPrompt={(prompt) => addNewPrompt(id, prompt)}
-            deletePrompt={() => onDeletePrompt(idx)}
+            deletePrompt={() => onDeletePrompt(idx, prompt.isNew)}
           />
         ))}
       <div className="guidance-item-section">

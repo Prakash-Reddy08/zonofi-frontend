@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react';
 import { Button } from '@mui/material';
 import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -13,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
 
 export const PaymentNudge: React.FC = () => {
   const navigate = useNavigate();
@@ -27,17 +27,19 @@ export const PaymentNudge: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
-    if (
-      workspacesData &&
-      workspacesData?.find((x) => x.id === workspaceId)?.balance
-    ) {
+    if (workspacesData) {
+      console.log(
+        'setting the account balance',
+        Number(workspacesData?.find((x) => x.id === workspaceId)?.balance)
+      );
       dispatch(
         updateAccountBalance(
-          Number(workspacesData?.find((x) => x.id === workspaceId)?.balance)
+          Number(workspacesData?.find((x) => x.id === workspaceId)?.balance) ||
+            undefined
         )
       );
     }
-  }, [workspaceId]);
+  }, [workspaceId, workspacesData]);
 
   return accountBalance < 150 ? (
     <div className="payment-nudge">
@@ -51,6 +53,10 @@ export const PaymentNudge: React.FC = () => {
         <Button
           className="payment-nudge-container-topup-btn primary-font-regular"
           variant="contained"
+          autoCapitalize="none"
+          sx={{
+            textTransform: 'none !important',
+          }}
           onClick={() => {
             navigate(ALL_ROUTES.FIRM_DETAILS.path);
             trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
