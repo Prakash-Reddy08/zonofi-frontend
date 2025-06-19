@@ -16,6 +16,7 @@ import {
   BeatPlanDayName,
   BeatPlanScheduleStatus,
   getNavigateFunctions,
+  BeatPlanSchedule,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
@@ -120,6 +121,28 @@ export const useBeatPlanRouteContainerHook = () => {
       ...beatPlanList?.beatDetailsList,
       ...beatPlanList.miscellaneousList,
     ];
+    const beatPlanSchedule: BeatPlanSchedule[] = [];
+    planList?.every((item) => {
+      item?.eachBeatPlanList?.map((each, index) => {
+        const obj = {
+          scheduleDate: moment(item?.date).toISOString(),
+          scheduleStatus: getScheduleStatus(item?.type),
+          dayName: item.day as BeatPlanDayName,
+          ...(lastPath === 'route'
+            ? {
+                routeId: each.routes?.id,
+                customerId: null,
+              }
+            : {
+                routeId: null,
+                customerId: each.customers?.id,
+              }),
+          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+          visitOrder: index + 1,
+        };
+        beatPlanSchedule?.push(obj);
+      });
+    });
     const payload = {
       body: {
         planName: beatPlanningState?.teamMember?.value ?? '',
@@ -132,28 +155,13 @@ export const useBeatPlanRouteContainerHook = () => {
             ? BeatPlanTypeEnum.Routes
             : BeatPlanTypeEnum.Customers,
         status: BeatPlanStatus.Active,
-        beatPlanSchedules: planList?.map((x) => ({
-          scheduleDate: moment(x?.date)?.toISOString(),
-          scheduleStatus: getScheduleStatus(x?.type),
-          dayName: x.date as BeatPlanDayName,
-          ...(lastPath === 'route'
-            ? {
-                routeIds:
-                  x?.eachBeatPlanList?.map((y) => y?.routes?.id ?? '') ?? [],
-              }
-            : {
-                customerIds:
-                  x?.eachBeatPlanList?.map((y) => y?.customers?.id ?? '') ?? [],
-              }),
-          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
-        })),
+        beatPlanSchedules: beatPlanSchedule,
       },
       sellerWorkspaceId: workspaceId,
     };
     if (lastPath === 'route') {
       createBeatPlanByRoute(payload);
     } else {
-      //@ts-ignore
       createBeatPlanByCustomer(payload);
     }
   };
