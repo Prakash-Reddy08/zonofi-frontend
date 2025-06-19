@@ -90,6 +90,10 @@ export const useUploadKnowledge = ({
     });
   }, []);
 
+  const goBack = () => {
+    navigate(-1);
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
@@ -233,6 +237,7 @@ export const useUploadKnowledge = ({
   return {
     deleteKnowledgeFile,
     downloadKnowledgeFile,
+    goBack,
     handleFileChange,
     handleSelect,
     inputRef,

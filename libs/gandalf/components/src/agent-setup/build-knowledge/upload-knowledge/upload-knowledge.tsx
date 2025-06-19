@@ -20,6 +20,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
   const {
     deleteKnowledgeFile,
     downloadKnowledgeFile,
+    goBack,
     handleFileChange,
     handleSelect,
     inputRef,
@@ -114,7 +115,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
       </div>
       <div className="upload-knowledge-footer">
         <ZoButton
-          onClick={onBackClick}
+          onClick={upgradeKnowledge ? goBack : onBackClick}
           label={'Back'}
           startIcon={<img src={SVGS.LeftArrowBlue} alt="" />}
           className="upload-knowledge-footer-back"

@@ -2,13 +2,16 @@ import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SVGS } from '../../../assets';
 import './chat-with-agent.scss';
-import { AgentPerformance } from '../agent-performance/agent-performance';
+import { AgentPerformance } from './agent-performance/agent-performance';
 import {
   getToken,
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
+import { TrainBetter } from './train-better/train-better';
+import { useNavigate } from 'react-router-dom';
+import { TEST_AGENT_ROUTES } from '@zonofi/gandalf-utilities';
 
 interface ChatWithAgentProps {
   onBackClick: () => void;
@@ -22,7 +25,11 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const token = useAppSelector(getToken);
-
+  const navigate = useNavigate();
+  const [eventCounter, setEventCounter] = useState<number>(0);
+  const [goodResCounter, setGoodResCounter] = useState<number>(0);
+  const [trainBetterDialogue, setTrainBetterDialogue] =
+    useState<boolean>(false);
   const [showPerfomanceDialogue, setShowPerfomanceDialogue] =
     useState<boolean>(false);
 
@@ -32,28 +39,39 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
     [workspaceId, token]
   );
 
+  const onGoodClick = () => {
+    setEventCounter((prev) => prev + 1);
+    setGoodResCounter((prev) => prev + 1);
+    setShowPerfomanceDialogue(false);
+  };
+
+  const onPoorClick = () => {
+    setEventCounter((prev) => prev + 1);
+    setShowPerfomanceDialogue(false);
+    setTrainBetterDialogue(true);
+  };
+
+  const upgradeKnowledgeClick = () => {
+    setTrainBetterDialogue(false);
+    navigate(TEST_AGENT_ROUTES.UPGRADE_KNOWLEDGE.path);
+  };
+
+  const closeTrainBetterDialogue = () => {
+    setTrainBetterDialogue(false);
+  };
+
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       // Only accept messages from your trusted iframe origin
       const allowedOrigins = [playgroundUrl];
       if (!allowedOrigins.includes(event.origin)) return;
 
-      const { type, data } = event.data || {};
-
-      console.log('event?.data: ', event?.data);
-      console.log('event?.type: ', type);
+      const { data, origin } = event || {};
+      const { type } = data || {};
 
       if (origin === playgroundUrl) {
-        console.log('test: origin: ');
-        console.log('📨 Message received from Streamlit iframe:', {
-          type,
-          data,
-        });
-
-        // Now handle the message types
         if (type === 'agentResponse') {
-          // e.g., handle a specific event from Streamlit
-          console.log('Handling some-event with data:', data);
+          console.log('event received');
           setShowPerfomanceDialogue(true);
         }
       }
@@ -65,8 +83,6 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
       window.removeEventListener('message', handleMessage);
     };
   }, []);
-
-  console.log('showPerfomanceDialogue: ', showPerfomanceDialogue);
 
   return (
     <div className="chat-with-agent">
@@ -89,11 +105,20 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
         <ZoButton
           onClick={onContinueClick}
           label={'Continue'}
+          disabled={eventCounter < 5 && goodResCounter < 3}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="chat-with-agent-footer-continue"
         />
       </div>
-      {showPerfomanceDialogue && <AgentPerformance />}
+      {showPerfomanceDialogue && (
+        <AgentPerformance onGoodClick={onGoodClick} onPoorClick={onPoorClick} />
+      )}
+      {trainBetterDialogue && (
+        <TrainBetter
+          upgradeKnowledgeClick={upgradeKnowledgeClick}
+          closeDialogueClick={closeTrainBetterDialogue}
+        />
+      )}
     </div>
   );
 };
