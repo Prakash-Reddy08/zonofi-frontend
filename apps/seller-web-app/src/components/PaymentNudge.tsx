@@ -9,7 +9,6 @@ import {
   TrackEventType,
   updateAccountBalance,
   useAppSelector,
-  useLazyGetBillingAndPlanDetailsQuery,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
