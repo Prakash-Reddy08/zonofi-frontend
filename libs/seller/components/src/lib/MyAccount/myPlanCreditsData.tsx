@@ -6,6 +6,7 @@ import { SVGS } from '../Assets';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
+  getAccountBalance,
   getWorkspaces,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
@@ -29,11 +30,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const workspaces = useAppSelector(getWorkspaces);
-
-  const lowBalance = useMemo(() => {
-    return workspaces && workspaces?.[0]?.balance < 1000 ? true : false;
-  }, [workspaces]);
+  const accountBalanceFromStore = useAppSelector(getAccountBalance);
 
   const {
     planAndSubscriptionDetails,
@@ -230,14 +227,15 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             Top Up
           </Button>
         </div>
-        {lowBalance && (
+        {accountBalanceFromStore < 150 && (
           <div className="low-balance-nudge">
             <div className="warning-icon-container">
               <Z_SVGS.WarningBlack width={20} height={20} />
             </div>
             <span className="primary-font-regular">
-              You’re low on credits. You won’t be able to place orders or send
-              messages soon. Top up now to keep things running smoothly.
+              Your credit balance is low. Please top up your wallet to ensure
+              uninterrupted automated conversations, campaigns, and order
+              processing
             </span>
           </div>
         )}
