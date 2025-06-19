@@ -443,6 +443,10 @@ export const MyAccount: React.FC = () => {
     }
   }, [updateUserResponse]);
 
+  useEffect(() => {
+    trackEventApi({ eventType: TrackEventType.SETTINGS_VIEW });
+  }, []);
+
   return (
     <Backdrop className="account-page">
       <div className="tabs-wrapper">
