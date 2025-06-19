@@ -168,13 +168,22 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           value: createSchemeData.schemeCode,
                           onChange: (e) =>
                             onChange('schemeCode', e.target.value),
+                          maxLength: 10,
                           type: 'text',
+                          style: {
+                            textTransform: 'uppercase',
+                          },
                         }}
                         disabled={fromSchemeEdit}
                         placeholder="Enter"
                         required={true}
                         onFocus={() => {}}
                         onBlur={() => {}}
+                        endAdornment={
+                          <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                            {createSchemeData.schemeCode?.length || 0}/10
+                          </span>
+                        }
                         extraTitle={
                           <div>
                             <Tooltip title="Unique identifier for your scheme. Use letters and numbers only (no spaces). This code helps track and manage your scheme easily.">
@@ -340,7 +349,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                   <div>
                     <GetString text="Scheme Type" fontStyle="semibold" />
                     <GetString
-                      text="Select one scheme type for you customer"
+                      text="Select one scheme type for your customer"
                       fontStyle="regular"
                       style={{ color: '#8C8C8C' }}
                     />

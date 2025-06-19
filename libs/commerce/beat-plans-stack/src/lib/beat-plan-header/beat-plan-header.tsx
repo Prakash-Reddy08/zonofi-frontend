@@ -93,7 +93,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             style={{
               width: '50%',
               height: '100%',
-              borderRadius: '0px 6px 6px 0px',
+              borderRadius: '[0px 6px 6px 0px',
               cursor: 'pointer',
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcCenter,

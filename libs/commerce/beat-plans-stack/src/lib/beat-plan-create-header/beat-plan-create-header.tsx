@@ -1,0 +1,49 @@
+import React from 'react';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
+import { useLocation } from 'react-router-dom';
+import '../beat-plan-container/beat-plan-container.scss';
+import { getNavigateFunctions, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ArrowBackIos } from '@mui/icons-material';
+
+interface BeatPlanCreateHeaderProps {
+  onCreateBeatPlan: () => void;
+}
+
+export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
+  onCreateBeatPlan,
+}) => {
+  const location = useLocation();
+  const lastSegment = location.pathname.split('/').filter(Boolean).pop();
+
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToBeatPlans = () => {
+    navigateFunctions.navigateToBeatPlans();
+  };
+
+  return (
+    <div className="beat-plan-headers-container">
+      <div className="beat-plan-headers-container-left">
+        <div onClick={goToBeatPlans}>
+          <ArrowBackIos fontSize="small" />
+        </div>
+        <span className="beat-plan-headers-container-left-text primary-font-regular">
+          Create Beat Plan By {lastSegment === 'route' ? 'Route' : 'Customers'}
+        </span>
+      </div>
+      <div className="beat-plan-headers-container-right">
+        <ZoButton
+          onClick={() => {}}
+          label={'Cancel'}
+          className="beat-plan-headers-container-right-cancel  primary-font-regular"
+        />
+        <ZoButton
+          onClick={() => onCreateBeatPlan()}
+          label={'Create'}
+          className="beat-plan-headers-container-right-save primary-font-regular"
+        />
+      </div>
+    </div>
+  );
+};

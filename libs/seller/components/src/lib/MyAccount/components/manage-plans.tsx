@@ -4,8 +4,10 @@ import {
   getWorkspaceId,
   ToastType,
   TostMsg,
+  TrackEventType,
   UpgradePlanRequest,
   useAppSelector,
+  useTrackEventMutation,
   useUpgradePlanMutation,
 } from '@zonofi/seller-rtk-store';
 import { Toast } from '@zonofi/shared';
@@ -22,6 +24,7 @@ export const ManagePlans = () => {
   });
 
   const [upgradePlanAPI, upgradePlanAPIResponse] = useUpgradePlanMutation();
+  const [trackEventApi] = useTrackEventMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const onPlanSelect = async (plan_code: string) => {
     console.log(plan_code);
@@ -36,10 +39,15 @@ export const ManagePlans = () => {
     };
     try {
       await upgradePlanAPI(payload);
+      trackEventApi({ eventType: TrackEventType.PLANS_UPGRADE_INITIATED });
     } catch (err) {
       console.log('Error calling the upgrade plan API:', err);
     }
   };
+
+  useEffect(() => {
+    trackEventApi({ eventType: TrackEventType.PLANS_SUBSCRIPTION_VIEW });
+  }, []);
 
   useEffect(() => {
     if (upgradePlanAPIResponse?.isSuccess) {

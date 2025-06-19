@@ -1,85 +1,64 @@
 import { Button } from '@mui/material';
 import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { TopUpModalDetails } from '@zonofi/seller-components';
-import React, { useEffect, useMemo, useState } from 'react';
 import {
+  dispatch,
+  getAccountBalance,
   getWorkspaceId,
   getWorkspaces,
-  PlanAndSubscriptionDetails,
+  TrackEventType,
+  updateAccountBalance,
   useAppSelector,
-  useLazyGetBillingAndPlanDetailsQuery,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 
 export const PaymentNudge: React.FC = () => {
-  const [isTopUpModalOpen, setIsTopUpModalOpen] = useState<boolean>(false);
-  const [topUpAmount, setTopUpAmount] = useState<string>('0');
-  const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
-    null
-  );
+  const navigate = useNavigate();
 
-  const [planDetailsApi, planDetailsApiRes] =
-    useLazyGetBillingAndPlanDetailsQuery();
+  const accountBalance = useAppSelector(getAccountBalance);
+
+  const [trackEventApi] = useTrackEventMutation();
+
+  const workspacesData = useAppSelector(getWorkspaces);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const workspaces = useAppSelector(getWorkspaces);
-
-  const planDetails: PlanAndSubscriptionDetails = useMemo(() => {
-    return planDetailsApiRes?.data?.planAndSubscriptionDetails;
-  }, [planDetailsApiRes]);
-
-  const lowBalance = useMemo(() => {
-    return planDetails && planDetails?.planId === 'OND001'
-      ? Number(planDetailsApiRes?.data?.accountBalance?.balance) < 190
-      : workspaces &&
-        workspaces?.find((workspace) => workspace.id === workspaceId)?.balance <
-          1000
-      ? true
-      : false;
-  }, [workspaces, workspaceId, planDetails]);
-
   useEffect(() => {
-    planDetailsApi({
-      sellerWorkspaceId: workspaceId,
-    });
+    if (
+      workspacesData &&
+      workspacesData?.find((x) => x.id === workspaceId)?.balance
+    ) {
+      dispatch(
+        updateAccountBalance(
+          Number(workspacesData?.find((x) => x.id === workspaceId)?.balance)
+        )
+      );
+    }
   }, [workspaceId]);
 
-  return lowBalance ? (
-    <>
-      <div className="payment-nudge">
-        <div className="payment-nudge-container">
-          <Z_SVGS.WarningBlack width={20} height={20} />
-          <span className="payment-nudge-container-text primary-font-semibold">
-            You’re low on credits. You won’t be able to place orders or send
-            messages soon. Top up now to keep things running smoothly.
-          </span>
-          <Button
-            className="payment-nudge-container-topup-btn primary-font-regular"
-            variant="contained"
-            onClick={() => setIsTopUpModalOpen(true)}
-          >
-            Top Up
-          </Button>{' '}
-        </div>
+  return accountBalance < 150 ? (
+    <div className="payment-nudge">
+      <div className="payment-nudge-container">
+        <Z_SVGS.WarningBlack width={20} height={20} />
+        <span className="payment-nudge-container-text primary-font-semibold">
+          Your credit balance is low. Please top up your wallet to ensure
+          uninterrupted automated conversations, campaigns, and order processing
+          Button
+        </span>
+        <Button
+          className="payment-nudge-container-topup-btn primary-font-regular"
+          variant="contained"
+          onClick={() => {
+            navigate(ALL_ROUTES.FIRM_DETAILS.path);
+            trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
+          }}
+        >
+          View Account
+        </Button>{' '}
       </div>
-      <TopUpModalDetails
-        isOpen={isTopUpModalOpen}
-        onClose={() => setIsTopUpModalOpen(false)}
-        onConfirm={(amount) => {
-          console.log('Top up with:', amount);
-          setIsTopUpModalOpen(false);
-          // handle actual top-up logic
-        }}
-        amount={topUpAmount}
-        setAmount={setTopUpAmount}
-        totalAvaialbleCredits={
-          workspaces?.find((workspace) => workspace?.id === workspaceId)
-            ?.balance || 0
-        }
-        selectedOrderAmount={selectedOrderAmount}
-        setSelectedOrderAmount={setSelectedOrderAmount}
-      />
-    </>
+    </div>
   ) : null;
 };

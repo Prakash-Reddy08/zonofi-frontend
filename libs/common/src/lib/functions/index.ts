@@ -13,3 +13,4 @@ export * from './element-in-view-port';
 export * from './validation-rules';
 export * from './format-string';
 export * from './convert-utc-to-ist-iso-string';
+export * from './enum-to-object';

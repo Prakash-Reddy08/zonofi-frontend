@@ -387,6 +387,7 @@ const Customers: React.FC = () => {
 
   const openCustomFieldsDrawer = () => {
     setIsCustomFieldsDrawerOpen(true);
+    setPopup(false);
   };
 
   const closeCustomFieldsDrawer = () => {

@@ -533,5 +533,6 @@ export const useGroups = () => {
     warningModal,
     setWarningModal,
     actionToastData,
+    fetchAllGroups,
   };
 };

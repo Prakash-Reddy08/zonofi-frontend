@@ -1,7 +1,8 @@
 // Gives all the alterIds within the given date range
 export const getTallyProductAlterIdsWithinDateRange = (
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ) => {
   return `
     <ENVELOPE>
@@ -17,6 +18,11 @@ export const getTallyProductAlterIdsWithinDateRange = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -33,7 +39,8 @@ export const getTallyProductAlterIdsWithinDateRange = (
 
 export const getTallyProductsWithinAlterIds = (
   alterId1: string,
-  alterId2: string
+  alterId2: string,
+  companyName?: string
 ) => {
   return `
     <ENVELOPE>
@@ -47,6 +54,11 @@ export const getTallyProductsWithinAlterIds = (
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                      ${
+                        companyName
+                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                          : ''
+                      }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -65,7 +77,10 @@ export const getTallyProductsWithinAlterIds = (
 };
 
 // Gives data > given alterId
-export const getTallyProductsWithAlterId = (alterId: string) => {
+export const getTallyProductsWithAlterId = (
+  alterId: string,
+  companyName: string
+) => {
   return `
     <ENVELOPE>
         <HEADER>
@@ -78,6 +93,11 @@ export const getTallyProductsWithAlterId = (alterId: string) => {
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -97,7 +117,8 @@ export const getTallyProductsWithAlterId = (alterId: string) => {
 // Gives data for given date range
 export const getTallyProductsWithDateRange = (
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ) => {
   return `
     <ENVELOPE>
@@ -113,6 +134,11 @@ export const getTallyProductsWithDateRange = (
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>

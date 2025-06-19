@@ -971,20 +971,28 @@ export enum AppListCodes {
   GOOGLESHEETS = 'GOOGLESHEETS',
   ZOTOKAPIS = 'ZOTOKAPIS',
 }
+
 export interface GetAppsListResponse {
+  zotokSubscriptionId: string;
+  zotokSubscriptionName: string;
+  subscriptionStatus: string;
+  apps: AppTabList[];
+}
+
+export interface AppTabList {
   id: string;
-  subscriptionId: string;
+  subscriptionId?: string;
   name: string;
   code: string;
-  subtitle?: string;
+  subtitle: string;
   logo: string;
-  description?: string;
+  description: string;
   landingPage: any;
-  attributes: any;
+  attributes?: any;
   isPlatform: boolean;
   erpSystemStatus: string;
   erpSystemSubscriptionStatus: string;
-  createdBy: string;
+  createdBy?: string;
   isSubscribed: boolean;
 }
 
