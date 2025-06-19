@@ -100,21 +100,6 @@ export const useBeatPlanRouteContainerHook = () => {
     fetchAllGroups();
   }, []);
 
-  const typeOptionList = [
-    { id: BeatPlanScheduleStatus.LEAVE, label: 'Leave', value: 'Leave' },
-    {
-      id: BeatPlanScheduleStatus.PLANNED,
-      label: 'Scheduled',
-      value: 'Scheduled',
-    },
-    { id: BeatPlanScheduleStatus.HOLIDAY, label: 'Holiday', value: 'Holiday' },
-    {
-      id: BeatPlanScheduleStatus.WEEK_OFF,
-      label: 'Week Off',
-      value: 'Week Off',
-    },
-  ];
-
   const getScheduleStatus = (type: string): BeatPlanScheduleStatus => {
     switch (type) {
       case 'Leave':
