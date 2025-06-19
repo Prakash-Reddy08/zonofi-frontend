@@ -173,15 +173,13 @@ export interface GetBeatPlanByFilterRequest {
 }
 
 export interface BeatPlanSchedule {
-  scheduleDate?: string;
+  scheduleDate: string;
   scheduleStatus: BeatPlanScheduleStatus;
   dayName: BeatPlanDayName;
-  teamMemberId?: string;
+  teamMemberId: string;
   customerId?: string | null;
   routeId?: string | null;
-  customerIds?: string[] | null;
-  routeIds?: string[] | null;
-  visitOrder?: number;
+  visitOrder: number;
 }
 
 export interface CreateBeatPlanByRouteRequest {
@@ -240,24 +238,19 @@ export interface CreateBeatPlanByCustomerResponse {
   updatedDate: string;
   beatPlanScheduleCustomers: BeatPlanScheduleCustomer[];
 }
+
 export interface CreateBeatPlanByCustomerRequest {
   body: {
     planName: string;
     startDate: string | null;
     endDate: string | null;
-    teamMemberId: string;
+    isPeriodic: boolean;
     frequency: BeatPlanFrequency;
-    beatType: BeatPlanType;
+    beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
-    beatPlanSchedules: {
-      scheduleDate?: string;
-      scheduleStatus: BeatPlanScheduleStatus;
-      dayName: BeatPlanDayName;
-      teamMemberId: string;
-      customerIds: string[];
-      routeIds: string[];
-    };
+    beatPlanSchedules: BeatPlanSchedule[];
   };
+  sellerWorkspaceId: string;
 }
 
 export interface DeleteBeatPlanResponse {}
