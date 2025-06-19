@@ -20,6 +20,7 @@ import { BottomNavigationStackParamList } from '../../../navigation';
 import { ItemSeparator } from '../list-common/item-separator';
 import { ThreadsListLoader } from '../list-common/threads-list-loader';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
+import { FooterLoader } from '../list-common/footer-loader';
 
 interface CustomersListProps {
   onActiveCheckIn?: () => void;
@@ -138,7 +139,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       ? customerScheduleResponse.isUninitialized ||
         customerScheduleResponse.isFetching ||
         customerScheduleResponse.isLoading
-      : isLoadingThreads
+      : threads.length === 0 && isLoadingThreads
   )
     return <ThreadsListLoader />;
 
@@ -169,6 +170,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       recycleItems
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
+      ListFooterComponent={<FooterLoader isLoading={isLoadingThreads} />}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }

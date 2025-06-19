@@ -24,14 +24,16 @@ import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
 
 interface CustomerSelectProps {
   onChange: (id: string, name: string) => void;
+  selectedValue: string;
   label?: string;
   placeholder?: string;
 }
 
 export const CustomerSelect: React.FC<CustomerSelectProps> = ({
   onChange,
-  label = 'Select Customers',
+  label,
   placeholder = 'Select',
+  selectedValue,
 }) => {
   const [searchText, setSearchText] = useState('');
   const [fetchCustomerSearchList, customerSearchListRes] =
@@ -85,7 +87,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
         <input
           readOnly
           placeholder={placeholder}
-          value={selectedName}
+          value={selectedValue}
           className="cs-input"
           ref={refInput}
         />

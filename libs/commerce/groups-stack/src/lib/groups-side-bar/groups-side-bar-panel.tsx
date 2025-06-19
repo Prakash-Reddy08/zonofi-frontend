@@ -377,7 +377,14 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
 
     return (
       <div key={folder.id} className={`groups-sidebar__folder level-${level}`}>
-        <ListItemButton onClick={() => toggle(folder.id)}>
+        <ListItemButton
+          onClick={() => {
+            toggle(folder.id);
+            if (rootType !== selectedCustomerGroupType) {
+              setSelectedCustomerGroupType(rootType || 'ROUTE');
+            }
+          }}
+        >
           <ListItemIcon
             sx={{
               minWidth: 'unset',
