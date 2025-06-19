@@ -19,7 +19,6 @@ export const TestAgentScreen: React.FC = () => {
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
-    showPerfomanceDialogue,
     stepFromPath,
   } = useTestAgentScreen();
 
@@ -43,7 +42,6 @@ export const TestAgentScreen: React.FC = () => {
           <ChatWithAgent
             onBackClick={navigateToHome}
             onContinueClick={navigateToAgentReady}
-            showPerfomanceDialogue={showPerfomanceDialogue}
           />
         );
     }

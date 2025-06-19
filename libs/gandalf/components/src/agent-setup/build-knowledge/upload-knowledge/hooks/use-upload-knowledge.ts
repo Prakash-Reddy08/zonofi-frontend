@@ -90,6 +90,10 @@ export const useUploadKnowledge = ({
     });
   }, []);
 
+  const goBack = () => {
+    navigate(-1);
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
@@ -196,12 +200,16 @@ export const useUploadKnowledge = ({
   }, [embedFilesRes, navigate]);
 
   useEffect(() => {
+    fetchFiles();
+  }, []);
+
+  useEffect(() => {
     if (!isEmpty(files)) uploadFilesToS3();
   }, [files]);
 
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
-      setKnowledgeFiles(fetchFilesRes?.data?.data?.slice(1));
+      setKnowledgeFiles(fetchFilesRes?.data?.data);
     }
   }, [fetchFilesRes]);
 
@@ -227,8 +235,10 @@ export const useUploadKnowledge = ({
   }, [fileActionRes]);
 
   return {
+    areFilesBeingFetched: fetchFilesRes?.isLoading,
     deleteKnowledgeFile,
     downloadKnowledgeFile,
+    goBack,
     handleFileChange,
     handleSelect,
     inputRef,
