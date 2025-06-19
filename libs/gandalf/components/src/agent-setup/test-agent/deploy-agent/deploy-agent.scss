@@ -56,12 +56,13 @@
 }
 
 @media screen and (min-width: 600px) {
-  .agent-ready {
+  .deploy-agent {
     &-footer {
       justify-content: flex-end;
 
       &-button {
         flex: unset;
+        width: fit-content;
       }
     }
   }

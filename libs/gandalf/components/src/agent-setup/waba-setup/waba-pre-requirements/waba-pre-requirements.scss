@@ -77,3 +77,38 @@
     }
   }
 }
+
+@media screen and (min-width: 600px) {
+  .waba-pre-requirements {
+    &-container {
+      align-items: center;
+
+      &-header {
+        align-items: center;
+
+        &-text {
+          width: 1020px;
+          align-items: center;
+          text-align: center;
+        }
+      }
+
+      &-body {
+        @include flexGap(row, 12px);
+        flex-wrap: wrap;
+        width: 1050px;
+      }
+    }
+
+    &-footer {
+      &-buttons {
+        justify-content: space-between;
+
+        &-continue {
+          width: fit-content;
+          flex: unset;
+        }
+      }
+    }
+  }
+}

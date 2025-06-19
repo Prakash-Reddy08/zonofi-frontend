@@ -8,6 +8,7 @@
   @include flexGap(column, 0px);
   flex: 1;
   padding-bottom: 70px;
+  overflow-y: scroll;
 
   &-container {
     @include flexGap(column, 32px);
@@ -88,9 +89,32 @@
   }
 
   &-files {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    @include flexGap(column, 12px);
+
+    &-empty {
+      @include flexGap(column, 4px);
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+    }
+
+    &-loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+
+      &-loader {
+        border: 6px solid #f3f3f3;
+        border-radius: 50%;
+        border-top: 6px solid #32a7e8;
+        width: 45px;
+        height: 45px;
+        -webkit-animation: spin 2s linear infinite;
+        /* Safari */
+        animation: spin 2s linear infinite;
+      }
+    }
   }
 
   &-footer {
@@ -126,8 +150,11 @@
 
 @media screen and (min-width: 600px) {
   .upload-knowledge {
+    overflow: hidden;
+
     &-container {
       flex-direction: row;
+      overflow: hidden;
     }
 
     &-wrapper {
@@ -145,6 +172,7 @@
       border: 1px solid #d9d9d9;
       background-color: #fcfcfc;
       border-radius: 4px;
+      overflow-y: scroll;
     }
 
     &-footer {
