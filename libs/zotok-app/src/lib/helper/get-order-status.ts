@@ -16,18 +16,18 @@ export const getOrderStatusStyle = (status: string) => {
   switch (status) {
     case OrderStatusEnum.ADDING_ITEMS:
       return {
-        backgroundColor: '#D9D9D9',
-        text: '#595959',
+        backgroundClass: 'status-draft-bg',
+        textClass: 'status-draft-text',
       };
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
       return {
-        backgroundColor: '#FFEBC2',
-        text: '#B57900',
+        backgroundClass: 'status-pending-bg',
+        textClass: 'status-pending-text',
       };
     default:
       return {
-        backgroundColor: '#D9D9D9',
-        text: '#595959',
+        backgroundClass: 'status-default-bg',
+        textClass: 'status-default-text',
       };
   }
 };

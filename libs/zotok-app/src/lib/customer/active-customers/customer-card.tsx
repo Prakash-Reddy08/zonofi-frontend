@@ -7,6 +7,7 @@ import {
   Avatar,
   Divider,
   TouchableOpacity,
+  DividerColorVariant,
 } from '@zonofi/zotok-app';
 import {
   ActiveCustomer,
@@ -18,7 +19,6 @@ interface CustomerCardProps {
   customer: ActiveCustomer;
   onCustomerSelect?: (customer: ActiveCustomer) => void;
   onCheckboxToggle?: (customer: ActiveCustomer) => void;
-  dividerStyle?: React.CSSProperties;
   isFirst?: boolean;
   isLast?: boolean;
 }
@@ -27,11 +27,6 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   customer,
   onCustomerSelect,
   onCheckboxToggle,
-  dividerStyle = {
-    width: '70vw',
-    alignSelf: 'flex-end',
-    marginTop: '12px',
-  },
   isFirst = false,
   isLast = false,
 }) => {
@@ -40,18 +35,14 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
 
   return (
     <View
-      className="active-customer-card"
-      style={{
-        borderTopLeftRadius: isFirst ? '12px' : 0,
-        borderTopRightRadius: isFirst ? '12px' : 0,
-        borderBottomLeftRadius: isLast ? '12px' : 0,
-        borderBottomRightRadius: isLast ? '12px' : 0,
-      }}
+      className={`active-customer-card 
+        ${isFirst ? 'first-card' : ''} 
+        ${isLast ? 'last-card' : ''}`}
     >
       <View
-        className="active-customer-card-content"
-        flexDirection="row"
-        style={{ marginBottom: isLast ? '12px' : 0 }}
+        className={`active-customer-card-content ${
+          isLast ? 'last-card-margin' : ''
+        }`}
       >
         <TouchableOpacity
           className="customer-selection"
@@ -77,7 +68,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           onPress={() => onCustomerSelect?.(customer)}
         >
           <View>
-            <View flexDirection="row">
+            <View className="customer-details-card">
               <Text className="customer-details-name font-medium">
                 {customer?.customerName ?? 'N/A'}
               </Text>
@@ -92,7 +83,12 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
         </TouchableOpacity>
       </View>
 
-      {!isLast && <Divider style={dividerStyle} dividerColor="#f0f0f0" />}
+      {!isLast && (
+        <Divider
+          className="divider-view"
+          colorVariant={DividerColorVariant.PRIMARY}
+        />
+      )}
     </View>
   );
 };

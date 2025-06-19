@@ -1,37 +1,24 @@
 import {
   ReactNode,
-  CSSProperties,
   MouseEventHandler,
   forwardRef,
   UIEventHandler,
 } from 'react';
+import './view.scss';
 
 interface ViewProps {
-  flexDirection?: 'row' | 'column';
   children?: ReactNode;
   className?: string;
-  style?: CSSProperties;
   onPress?: MouseEventHandler<HTMLDivElement>;
   onScroll?: UIEventHandler<HTMLDivElement>;
 }
 
 export const View = forwardRef<HTMLDivElement, ViewProps>(
-  (
-    {
-      flexDirection = 'column',
-      children,
-      className = '',
-      style = {},
-      onPress,
-      onScroll,
-    },
-    ref
-  ) => {
+  ({ children, className = '', onPress, onScroll }, ref) => {
     return (
       <div
         ref={ref}
-        style={{ display: 'flex', flexDirection, ...style }}
-        className={className}
+        className={`view-card ${className}`}
         onClick={onPress}
         onScroll={onScroll}
       >

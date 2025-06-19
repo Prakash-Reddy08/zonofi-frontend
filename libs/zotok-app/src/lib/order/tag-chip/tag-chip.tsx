@@ -9,7 +9,7 @@ interface TagChipProps {
 
 export const TagChip: React.FC<TagChipProps> = ({ tagName = '' }) => {
   return (
-    <View className="tag-chip-card" flexDirection="row">
+    <View className="tag-chip-card">
       <img src={SVGS.TagIcon} />
       <Text className="tag-chip-card-text font-regular">{tagName}</Text>
     </View>

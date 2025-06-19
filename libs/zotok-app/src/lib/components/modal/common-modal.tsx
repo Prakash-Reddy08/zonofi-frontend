@@ -3,14 +3,14 @@ import './common-modal.scss';
 import { TouchableOpacity, View, Text } from '../../common';
 import { Divider } from '../divider';
 import { CommonButton } from '../button';
+import { DividerColorVariant } from '../../constants';
 
 interface CommonModalProps {
   title: string;
   leftText: string;
   onLeftAction: () => void;
   children: React.ReactNode;
-  backgroundColor?: string;
-  dividerColor?: string;
+  dividerColor?: DividerColorVariant;
   rightText?: string;
   showDivider?: boolean;
   onRightAction?: () => void;
@@ -23,21 +23,20 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   leftText = '',
   onLeftAction,
   children,
-  backgroundColor = '#ffffff',
   rightText,
   showDivider = true,
   onRightAction,
-  dividerColor = '#dfe0e0',
+  dividerColor = DividerColorVariant.DEFAULT,
   bottomButton = '',
   onBottomAction,
 }) => {
   return (
     <>
       <View className="modal-overlay" onPress={onLeftAction} />
-      <View className="modal-container" style={{ backgroundColor }}>
+      <View className="modal-container">
         <View className="modal-container-bar" />
         {/* Top Header component */}
-        <View flexDirection="row" className="modal-header-view">
+        <View className="modal-header-view">
           <TouchableOpacity onPress={onLeftAction}>
             <Text className="modal-header-view-text font-semibold">
               {leftText}
@@ -55,7 +54,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
           )}
         </View>
 
-        {showDivider && <Divider dividerColor={dividerColor} />}
+        {showDivider && <Divider colorVariant={dividerColor} />}
 
         {/* Children component */}
         <View className="modal-container-component">{children}</View>

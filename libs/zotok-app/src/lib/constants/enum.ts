@@ -7,3 +7,8 @@ export enum OrderStatusEnum {
   ADDING_ITEMS = 'AddingItems',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
 }
+
+export enum DividerColorVariant {
+  DEFAULT = 'default',
+  PRIMARY = 'primary',
+}

@@ -11,8 +11,13 @@
   }
 
   &-header {
+    flex-direction: row;
     justify-content: space-between;
     align-items: flex-start;
+
+    &-lefview {
+      flex-direction: row;
+    }
   }
 
   &-customer-details {
@@ -41,6 +46,7 @@
   }
 
   &-values-card {
+    flex-direction: row;
     justify-content: space-between;
   }
 
@@ -48,5 +54,35 @@
     margin-top: 12px;
     column-gap: 4px;
     flex-wrap: wrap;
+    flex-direction: row;
   }
+}
+
+.divider-view {
+  margin: 12px 0;
+}
+
+// Status background styles
+.status-draft-bg {
+  background-color: #d9d9d9;
+}
+
+.status-draft-text {
+  color: #595959;
+}
+
+.status-pending-bg {
+  background-color: #ffebc2;
+}
+
+.status-pending-text {
+  color: #b57900;
+}
+
+.status-default-bg {
+  background-color: #d9d9d9;
+}
+
+.status-default-text {
+  color: #595959;
 }

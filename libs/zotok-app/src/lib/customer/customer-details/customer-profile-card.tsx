@@ -18,25 +18,33 @@ export const CustomerProfileCard: React.FC<CustomerProfileCardProps> = ({
 }) => {
   const statusMap: Record<
     string,
-    { label: string; backgroundColor: string; textColor: string }
+    {
+      label: string;
+      className: string;
+      //  backgroundColor: string; textColor: string
+    }
   > = {
     active: {
       label: 'Active',
-      backgroundColor: '#CCEFE0',
-      textColor: '#127954',
+      className: 'status-active',
+
+      // backgroundColor: '#CCEFE0',
+      // textColor: '#127954',
     },
     excluded: {
       label: 'Excluded',
-      backgroundColor: '#F7CFC5',
-      textColor: '#a22704',
+      className: 'status-excluded',
+
+      // backgroundColor: '#F7CFC5',
+      // textColor: '#a22704',
     },
   };
 
   const statusKey = useMemo(() => (enabled ? 'active' : 'excluded'), [enabled]);
 
   return (
-    <View className="profile-card" flexDirection="row">
-      <View className="profile-card-main" flexDirection="row">
+    <View className="profile-card">
+      <View className="profile-card-main">
         <Avatar
           profileUrl=""
           title="Demo user"
@@ -45,16 +53,13 @@ export const CustomerProfileCard: React.FC<CustomerProfileCardProps> = ({
         />
         <View>
           <Text className="profile-card-name font-semibold">{name}</Text>
-          <View className="profile-card-sub-info" flexDirection="row">
+          <View className="profile-card-sub-info">
             <View
-              className="profile-card-status"
-              style={{
-                backgroundColor: statusMap[statusKey]?.backgroundColor,
-              }}
+              className={`profile-card-status ${statusMap[statusKey]?.className}`}
             >
               <Text
                 className="profile-card-status-label font-regular"
-                style={{ color: statusMap[statusKey]?.textColor }}
+                // style={{ color: statusMap[statusKey]?.textColor }}
               >
                 {statusMap[statusKey]?.label}
               </Text>

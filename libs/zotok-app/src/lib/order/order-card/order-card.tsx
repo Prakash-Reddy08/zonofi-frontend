@@ -9,6 +9,7 @@ import { TouchableOpacity, View, Text } from '../../common';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { getOrderStatus, getOrderStatusStyle } from '../../helper';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
+import { DividerColorVariant } from '../../constants';
 
 const TAGS_SHOW_COUNT = 3;
 
@@ -42,8 +43,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
   return (
     <TouchableOpacity className="order-card" onPress={onPress}>
       <View className="order-card-content">
-        <View className="order-card-header" flexDirection="row">
-          <View flexDirection="row">
+        <View className="order-card-header">
+          <View className="order-card-header-lefview">
             <img src={SVGS.OrderWhatsAppSource} />
             <View className="order-card-customer-details">
               <Text className="order-card-customer-name font-medium">
@@ -60,29 +61,28 @@ export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
               </Text>
             </View>
           </View>
-          <View
-            className="order-card-status"
-            style={{ backgroundColor: orderStyle.backgroundColor }}
-          >
+          <View className={`order-card-status ${orderStyle.backgroundClass}`}>
             <Text
-              style={{ color: orderStyle.text }}
-              className="order-card-status-text font-medium"
+              className={`order-card-status-text font-medium ${orderStyle.textClass}`}
             >
               {getOrderStatus(orderItem?.status)}
             </Text>
           </View>
         </View>
 
-        <Divider dividerColor="#d9d9d9" style={{ margin: '12px 0' }} />
+        <Divider
+          colorVariant={DividerColorVariant.PRIMARY}
+          className="divider-view"
+        />
 
-        <View className="order-card-values-card" flexDirection="row">
+        <View className="order-card-values-card">
           {orderValueInfo.map((info) => (
             <KeyValuePair key={info.id} title={info.title} value={info.value} />
           ))}
         </View>
 
         {orderItem?.tags?.length > 0 && (
-          <View flexDirection="row" className="order-card-tags-view">
+          <View className="order-card-tags-view">
             {orderItem.tags.slice(0, TAGS_SHOW_COUNT).map((tag: any) => (
               <TagChip key={tag?.id} tagName={tag?.name} />
             ))}
