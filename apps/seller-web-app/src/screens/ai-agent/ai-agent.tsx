@@ -1,4 +1,4 @@
-import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
 import React, { useState } from 'react';
 import './ai-agent.scss';
@@ -10,17 +10,43 @@ import { Audience } from './audience/audience';
 import { Knowledge } from './knowledge/knowledge';
 import { Button } from '@mui/material';
 import { AddContentDrawer } from './add-content-drawer';
+import { useNavigate } from 'react-router-dom';
 
 const Tabs = [
-  { tabName: 'Workflows', Component: <MessageBots /> },
-  { tabName: 'Tasks', Component: <AgentTasks /> },
-  { tabName: 'Knowledge', Component: <Knowledge /> },
-  { tabName: 'Guidance', Component: <Guidance /> },
-  { tabName: 'Audience', Component: <Audience /> },
-  { tabName: 'Settings', Component: <AgentSettings /> },
+  {
+    tabName: 'Workflows',
+    Component: <MessageBots />,
+    route: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+  },
+  {
+    tabName: 'Tasks',
+    Component: <AgentTasks />,
+    route: ALL_ROUTES.AI_AGENT_TASKS.path,
+  },
+  {
+    tabName: 'Knowledge',
+    Component: <Knowledge />,
+    route: ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
+  },
+  {
+    tabName: 'Guidance',
+    Component: <Guidance />,
+    route: ALL_ROUTES.AI_AGENT_GUIDANCE.path,
+  },
+  {
+    tabName: 'Audience',
+    Component: <Audience />,
+    route: ALL_ROUTES.AI_AGENT_AUDIENCE.path,
+  },
+  {
+    tabName: 'Settings',
+    Component: <AgentSettings />,
+    route: ALL_ROUTES.AI_AGENT_SETTINGS.path,
+  },
 ];
 
 export const AiAgentScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [selectedTab, setSelectedTab] = useState(0);
 
   const [isOpenDrawer, setIsOpenDrawer] = useState<boolean>(false);
@@ -30,13 +56,18 @@ export const AiAgentScreen: React.FC = () => {
     setIsOpenDrawer(false);
   };
 
+  const onSelectTab = (index: number) => {
+    setSelectedTab(index);
+    navigate(Tabs[index].route);
+  };
+
   return (
     <Backdrop className="ai-agent">
       <div className="agent-tab-bar">
         <NewSwitchTabs
           tabs={Tabs}
           selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
+          setSelectedTab={onSelectTab}
         />
         <Button
           variant="outlined"
