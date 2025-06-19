@@ -92,7 +92,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               width={'15px'}
               height={'15px'}
               style={{
-                paddingLeft: '4px',
+                paddingLeft: '6px',
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
@@ -177,15 +177,14 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        width: '100%',
+        flex: 1,
+        marginBottom: '56px',
       }}
     >
       {!_.isUndefined(selectedMember) && (
         <>
           <div
             style={{
-              height: 52,
-              width: '100%',
               borderBottom: '1px solid #d9d9d9',
               padding: '8px 16px',
               ...globalStyles.displayFlex,
@@ -437,9 +436,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           customStyles={{
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
-          }}
-          tableContainerStyles={{
-            marginBottom: '50px',
           }}
           wrapperClassName={'fixActionColumn customer-data-table'}
         />
