@@ -309,6 +309,7 @@ const Customers: React.FC = () => {
     } else if (selectedTab === 2) {
       goToSegments();
     }
+    dispatch(updateActionToastDataVisibility(false));
   }, [selectedTab]);
 
   useEffect(() => {
