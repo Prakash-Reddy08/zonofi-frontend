@@ -81,13 +81,13 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         '-';
       return {
         sNo: {
-          title: startRecord + index,
+          title: (startRecord + index).toString(),
           image: (
             <img
               src={
                 selectedIds?.includes(item?.customerId)
                   ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  : SHARED_SVGS.CheckBoxDefault
               }
               width={'15px'}
               height={'15px'}
@@ -192,7 +192,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               ...globalStyles.flexRowAlCenter,
             }}
           >
-            <GetString text="Assigned Customers to" />
+            <GetString text="Assigned Customers to" fontStyle="semibold" />
 
             <div className="MuiListItemIcon__emoji">
               {selectedMember?.emojiId}

@@ -12,7 +12,8 @@ import {
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersConfig } from '../../configs/customers';
 
 interface CreateGroupDrawerProps {
