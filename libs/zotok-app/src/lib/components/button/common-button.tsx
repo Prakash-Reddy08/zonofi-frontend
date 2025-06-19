@@ -1,6 +1,7 @@
 import React, { CSSProperties } from 'react';
 import './common-button.scss';
 import { TouchableOpacity, Text } from '../../common';
+import { SpinnerLoader } from '../spinner';
 
 interface CommonButtonProps {
   text: string;
@@ -8,6 +9,9 @@ interface CommonButtonProps {
   buttonStyle?: CSSProperties;
   textStyle?: CSSProperties;
   disabled?: boolean;
+  loading?: boolean;
+  spinnerStyle?: string;
+  color?: string;
 }
 
 export const CommonButton: React.FC<CommonButtonProps> = ({
@@ -16,6 +20,9 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
   buttonStyle = {},
   textStyle = {},
   disabled = false,
+  loading = false,
+  spinnerStyle = '',
+  color = '',
 }) => {
   return (
     <TouchableOpacity
@@ -24,9 +31,13 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
       style={buttonStyle}
       disabled={disabled}
     >
-      <Text className="button-view-text font-semibold" style={textStyle}>
-        {text}
-      </Text>
+      {loading ? (
+        <SpinnerLoader className={spinnerStyle} color={color} />
+      ) : (
+        <Text className="button-view-text font-semibold" style={textStyle}>
+          {text}
+        </Text>
+      )}
     </TouchableOpacity>
   );
 };

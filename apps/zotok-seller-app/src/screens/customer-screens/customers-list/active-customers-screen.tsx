@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './active-customers-screen.scss';
 import {
   View,
@@ -19,6 +19,12 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import {
   ActiveCustomer,
+  clearSelectedItemIds,
+  dispatch,
+  getSelectedItemIds,
+  updateSelectedItemIds,
+  useAppSelector,
+  useExludeActiveCustomerMutation,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -34,9 +40,16 @@ const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [showCalender, setShowCalender] = useState(false);
-  const [customerIds, setCustomerIds] = useState<string[]>([]);
 
+  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearSelectedItemIds());
+    };
+  }, []);
+
+  const [showCalender, setShowCalender] = useState(false);
   const [appliedDateRange, setAppliedDateRange] = useState([
     defaultDateRangeValue,
   ]);
@@ -46,6 +59,18 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
+  const [updateExcludeCustomers, updateExcludeCustomersResponse] =
+    useExludeActiveCustomerMutation();
+
+  useEffect(() => {
+    dispatch(clearSelectedItemIds());
+    if (updateExcludeCustomersResponse.isSuccess) {
+      fetchActiveCustomers({
+        pageNo: 1,
+        pageSize: 20,
+      });
+    }
+  }, [updateExcludeCustomersResponse]);
 
   const fetchActiveCustomers = (params: {
     pageNo: number;
@@ -80,11 +105,7 @@ export const ActiveCustomersScreen: React.FC = () => {
   });
 
   const onCustomerCheckBox = (customer: ActiveCustomer) => {
-    setCustomerIds((prevIds) =>
-      prevIds.includes(customer.inviteId)
-        ? prevIds.filter((id) => id !== customer.inviteId)
-        : [...prevIds, customer.inviteId]
-    );
+    dispatch(updateSelectedItemIds(customer.inviteId));
   };
 
   const onCustomerItemPress = (customer: ActiveCustomer) => {
@@ -107,6 +128,14 @@ export const ActiveCustomersScreen: React.FC = () => {
     setShowCalender(false);
   };
 
+  const onExcludedCustomerPress = () => {
+    updateExcludeCustomers({
+      sellerWorkspaceId: sellerWorkspaceId,
+      exclude: true,
+      inviteIds: excludedCustomerIds,
+    });
+  };
+
   return (
     <>
       <ScreenWrapper>
@@ -124,7 +153,7 @@ export const ActiveCustomersScreen: React.FC = () => {
           onScroll={onScroll}
           className={`active-customers-content 
             ${
-              customerIds.length > 0
+              excludedCustomerIds?.length > 0
                 ? 'with-padding-bottom'
                 : 'no-padding-bottom'
             }`}
@@ -140,7 +169,6 @@ export const ActiveCustomersScreen: React.FC = () => {
               key={customer.inviteId}
               customer={customer}
               onCheckboxToggle={onCustomerCheckBox}
-              selectedIds={customerIds}
               onCustomerSelect={onCustomerItemPress}
               isFirst={index === 0}
               isLast={index === activeCustomer.length - 1}
@@ -153,9 +181,15 @@ export const ActiveCustomersScreen: React.FC = () => {
             )}
         </View>
 
-        {customerIds.length > 0 && (
+        {excludedCustomerIds?.length > 0 && (
           <View className="active-customers-button-view">
-            <CommonButton text="Exclude Customer" onPress={() => {}} />
+            <CommonButton
+              text="Exclude Customer"
+              onPress={onExcludedCustomerPress}
+              spinnerStyle="active-customers-button-view-spinner"
+              loading={updateExcludeCustomersResponse.isLoading}
+              color={'white'}
+            />
           </View>
         )}
       </ScreenWrapper>

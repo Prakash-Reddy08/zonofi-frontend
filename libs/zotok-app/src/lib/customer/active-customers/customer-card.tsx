@@ -8,14 +8,17 @@ import {
   Divider,
   TouchableOpacity,
 } from '@zonofi/zotok-app';
-import { ActiveCustomer } from '@zonofi/zono-money-store';
+import {
+  ActiveCustomer,
+  getSelectedItemIds,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 interface CustomerCardProps {
   customer: ActiveCustomer;
   onCustomerSelect?: (customer: ActiveCustomer) => void;
   onCheckboxToggle?: (customer: ActiveCustomer) => void;
   dividerStyle?: React.CSSProperties;
-  selectedIds?: string[];
   isFirst?: boolean;
   isLast?: boolean;
 }
@@ -29,11 +32,11 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     alignSelf: 'flex-end',
     marginTop: '12px',
   },
-  selectedIds = [],
   isFirst = false,
   isLast = false,
 }) => {
-  const isSelected = selectedIds.includes(customer.inviteId);
+  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
+  const isSelected = excludedCustomerIds?.includes(customer.inviteId);
 
   return (
     <View
@@ -62,6 +65,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           />
           <Avatar
             profileUrl=""
+            id={customer?.inviteId}
             title={customer?.customerName ?? 'N/A'}
             size={36}
             style={{ marginLeft: '12px', marginRight: '12px' }}

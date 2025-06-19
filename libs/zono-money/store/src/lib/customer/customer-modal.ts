@@ -1,3 +1,5 @@
+import { store } from '@zonofi/zono-money-store';
+
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;
@@ -35,3 +37,5 @@ export interface ExludeActiveCustomerRequest {
   exclude: boolean;
   inviteIds: string[];
 }
+
+export type ActiveCustRootState = ReturnType<typeof store.getState>;
