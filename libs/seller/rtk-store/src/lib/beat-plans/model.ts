@@ -60,12 +60,12 @@ interface BeatPlanListItem {
 interface EachBeatPlan {
   customers?: BeatPlanListItem;
   routes?: BeatPlanListItem;
-  type: BeatPlanListItem;
 }
 
 export interface BeatCustomerDetails {
   date: string;
   day: string;
+  type: BeatPlanScheduleStatus;
   eachBeatPlanList: EachBeatPlan[];
 }
 
