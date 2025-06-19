@@ -19,7 +19,7 @@ import { ChannelCustomType, sortThreads } from '@zonofi/chats-common';
 import { FlashList } from '@shopify/flash-list/src';
 import { ThreadsListLoader } from './threads-list-loader';
 import { ThreadsScreenTabs } from '../../types';
-import { RouteItem } from './route-item';
+import { RouteItem } from './route-list/route-item';
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import { useGetThreadsList } from '../../hooks';
 import { ActivityIndicator } from 'react-native-paper';

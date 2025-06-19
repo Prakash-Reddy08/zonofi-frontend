@@ -38,6 +38,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
+import { getCurrentBeat } from '@zonofi/seller-rtk-store/beat-plans/slice';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -89,6 +90,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
+  const { beatPlanScheduleCustomerId, beatPlanScheduleRouteId } =
+    useAppSelector(getCurrentBeat);
   const [checkin, checkinResponse] = useTripCheckinMutation();
   const [fetchCustomerDetails, customerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -183,6 +186,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
           pincode: salesmanAddress.pincode,
         },
         tripId: tripId || '',
+        beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId,
       },
     });
   };

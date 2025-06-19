@@ -232,3 +232,55 @@ export interface DeleteBeatPlanRequest {
   id: string;
   sellerWorkspaceId: string;
 }
+
+export interface GetScheduleRequest {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+}
+
+export interface CustomerScheduleResponse {
+  id: string;
+  name: string;
+  isActive: boolean;
+  profile: null;
+  phone: string;
+  physicalAddress: PhysicalAddress;
+  latestOrderDate: null;
+  companyName: string;
+  beatPlanId: string;
+  beatPlanScheduleRouteId: string;
+  beatPlanScheduleCustomerId: string;
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2?: string;
+}
+
+export interface RouteScheduleResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: string;
+  routeId: string;
+  teamMemberId: string;
+  scheduleStatus: string;
+  scheduleTime: null;
+  visitOrder: number;
+  notes: null;
+  route: Route;
+}
+
+interface Route {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  emojiId: string;
+}

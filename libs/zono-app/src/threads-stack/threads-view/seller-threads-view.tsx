@@ -1,17 +1,17 @@
 import React, { useCallback, useMemo } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
-  getShowRoutesState,
   MobileSiftScreen,
-  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
-import { globalStyles } from '../../styles';
+import { colors, globalStyles } from '../../styles';
 import { ThreadsList } from '../threads-list';
 import { ThreadsScreenTabs } from '../../types';
+import { RoutesList } from '../threads-list/route-list/routes-list';
+import { CustomersList } from '../threads-list/customers-list/customers-list';
 
 const MAX_THREAD_TAB_WIDTH = 180;
 
@@ -32,13 +32,11 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   const tabViewRef = React.useRef<ScrollView>(null);
   const loggedInUser = useGetLoggedInUserType();
 
-  const showRoutes = useAppSelector(getShowRoutesState);
-
   const threadTypes = useMemo(() => {
     const tabs = Object.values(ThreadsScreenTabs);
-    if (loggedInUser !== 'sales' || !showRoutes) return tabs.slice(1);
+    if (loggedInUser !== 'sales') return tabs.slice(1);
     return tabs;
-  }, [loggedInUser, showRoutes]);
+  }, [loggedInUser]);
 
   const currentTab = useMemo(
     () => threadTypes[selectedTab],
@@ -82,6 +80,15 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
     [onTabChange]
   );
 
+  const Tabs: Record<ThreadsScreenTabs, JSX.Element> = {
+    [ThreadsScreenTabs.Routes]: <RoutesList />,
+    [ThreadsScreenTabs.Customers]: (
+      <CustomersList onActiveCheckIn={onActiveCheckIn} />
+    ),
+    [ThreadsScreenTabs.Issues]: <View />,
+    [ThreadsScreenTabs.Groups]: <View />,
+  };
+
   return (
     <>
       <ThreadsTabNavigator
@@ -92,21 +99,16 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
       <PagerView
         initialPage={0}
         ref={pagerViewRef}
-        style={globalStyles.flex1}
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
         onPageSelected={(e) => {
           handleTabPress(e.nativeEvent.position);
         }}
         useNext={false}
       >
-        {threadTypes.map((type, index) => (
-          <ThreadsList
-            key={index}
-            type={type}
-            onActiveCheckIn={onActiveCheckIn}
-            currentTab={currentTab}
-            screen={filterScreen as MobileSiftScreen}
-          />
-        ))}
+        {threadTypes.map((type) => Tabs[type])}
       </PagerView>
     </>
   );

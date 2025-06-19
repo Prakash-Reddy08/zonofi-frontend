@@ -15,6 +15,8 @@ export interface TripCheckinRequest {
       pincode: string;
     };
     tripId: string;
+    beatPlanScheduleRouteId?: string;
+    beatPlanScheduleCustomerId?: string;
   };
 }
 

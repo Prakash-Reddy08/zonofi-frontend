@@ -543,6 +543,7 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    name: string;
   };
 };
 
