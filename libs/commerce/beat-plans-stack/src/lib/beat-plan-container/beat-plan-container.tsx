@@ -26,6 +26,9 @@ export const BeatPlanContainer: React.FC = () => {
     beatMiscellaneousChangesList,
     folders,
     onCreateBeatPlan,
+    onBeatChange,
+    onAddmiscellaneousItem,
+    AddDeleteRowMiscellaneous,
   } = useBeatPlanRouteContainerHook();
 
   return (
@@ -54,6 +57,9 @@ export const BeatPlanContainer: React.FC = () => {
         AddDeleteRow={AddDeleteRow}
         activePerodic={activePerodic}
         folders={folders}
+        onBeatChange={onBeatChange}
+        onAddmiscellaneousItem={onAddmiscellaneousItem}
+        AddDeleteRowMiscellaneous={AddDeleteRowMiscellaneous}
       />
     </div>
   );

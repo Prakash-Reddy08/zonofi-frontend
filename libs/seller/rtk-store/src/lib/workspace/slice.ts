@@ -50,7 +50,6 @@ export const initialWorkspaceState: workspaceState = {
     dlNumber: '',
     dlExpiry: '',
   },
-  balance: 0
 };
 
 export const workspaceSlice = createSlice({
@@ -101,8 +100,8 @@ export const workspaceSlice = createSlice({
       state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
     },
     updateAccountBalance(state, action: PayloadAction<number>) {
-      state.balance = action.payload
-    }
+      state.balance = action.payload;
+    },
   },
 });
 
@@ -115,7 +114,7 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
-  updateAccountBalance
+  updateAccountBalance,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>

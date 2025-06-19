@@ -371,13 +371,21 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   const renderFolder = (
     folder: FolderItem,
     level: number,
-    rootType?: CustomerGroupType
+    rootType?: CustomerGroupType,
+    isRoot?: boolean
   ) => {
     const isExpanded = expanded.has(folder.id);
 
     return (
       <div key={folder.id} className={`groups-sidebar__folder level-${level}`}>
-        <ListItemButton onClick={() => toggle(folder.id)}>
+        <ListItemButton
+          onClick={() => {
+            toggle(folder.id);
+            if (rootType !== selectedCustomerGroupType) {
+              setSelectedCustomerGroupType(rootType || 'ROUTE');
+            }
+          }}
+        >
           <ListItemIcon
             sx={{
               minWidth: 'unset',
@@ -421,6 +429,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       : 'Routes'
                     : folder.name
                 }
+                fontStyle={isRoot ? 'semibold' : 'regular'}
               />
             }
           />
@@ -795,7 +804,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
               height: '82vh',
             }}
           >
-            {roots.map((r) => renderFolder(r.node, 0, r.type))}
+            {roots.map((r) => renderFolder(r.node, 0, r.type, true))}
           </List>
           {renderFolderMenu()}
           {renderGroupMenu()}

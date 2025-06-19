@@ -124,6 +124,7 @@ const Customers: React.FC = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CUSTOMER_LIST);
   const location = useLocation();
 
@@ -271,18 +272,15 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-  const {
-    pageNo,
-    pageSize,
-    additionalColumns: selectedAdditionalColumns,
-  } = useMemo(() => {
-    const { pageNo, pageSize, additionalColumns } = userViewPreference;
-    return {
-      pageNo: pageNo || 1,
-      pageSize: pageSize || 10,
-      additionalColumns: additionalColumns || [],
-    };
-  }, [userViewPreference]);
+  const { pageSize, additionalColumns: selectedAdditionalColumns } =
+    useMemo(() => {
+      const { pageNo, pageSize, additionalColumns } = userViewPreference;
+      return {
+        pageNo: pageNo || 1,
+        pageSize: pageSize || 10,
+        additionalColumns: additionalColumns || [],
+      };
+    }, [userViewPreference]);
 
   const updateCustomColumns = (customColumns: ColumnKey) => {
     let newColumns = [...selectedAdditionalColumns];
@@ -309,6 +307,7 @@ const Customers: React.FC = () => {
     } else if (selectedTab === 2) {
       goToSegments();
     }
+    dispatch(updateActionToastDataVisibility(false));
   }, [selectedTab]);
 
   useEffect(() => {

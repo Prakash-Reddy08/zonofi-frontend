@@ -223,7 +223,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div
             className="message-bots-default-setting-header-title"
             onClick={() => {
-              navigate(ALL_ROUTES.AI_AGENT.path);
+              navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
             }}
           >
             <img src={SHARED_SVGS.LeftArrowIcon} />
@@ -234,7 +234,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
           <div className="message-bots-default-setting-header-btns">
             <ZoButton
               onClick={() => {
-                navigate(ALL_ROUTES.AI_AGENT.path);
+                navigate(ALL_ROUTES.AI_AGENT_WORKFLOWS.path);
               }}
               label={'Cancel'}
               variant="secondary"

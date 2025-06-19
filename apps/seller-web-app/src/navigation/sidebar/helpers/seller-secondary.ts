@@ -32,7 +32,7 @@ export const SecondarySidebar: Record<
     },
     {
       key: 'ai-agent',
-      path: ALL_ROUTES.AI_AGENT.path,
+      path: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
       permissions: [],
       displayText: 'AI Agent',
       icon: 'AiAgent',

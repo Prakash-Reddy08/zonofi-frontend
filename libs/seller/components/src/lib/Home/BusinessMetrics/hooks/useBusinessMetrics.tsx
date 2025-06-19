@@ -135,7 +135,7 @@ export const useBusinessMetrics = ({
   const businesMetricsData = useMemo(() => {
     return [
       {
-        title: 'Total Revenue By',
+        title: 'Total Revenue by',
         type:
           transactionType === 'order'
             ? BusinessMetricsEnum.TOTAL_REVENUE

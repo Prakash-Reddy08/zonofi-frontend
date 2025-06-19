@@ -84,9 +84,34 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions,
   },
   {
-    value: ALL_ROUTES.AI_AGENT.path,
+    value: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
     element: AiAgentScreen,
-    permissions: ALL_ROUTES.AI_AGENT.permissions,
+    permissions: ALL_ROUTES.AI_AGENT_WORKFLOWS.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT_TASKS.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT_TASKS.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT_KNOWLEDGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT_GUIDANCE.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT_GUIDANCE.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT_AUDIENCE.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT_AUDIENCE.permissions,
+  },
+  {
+    value: ALL_ROUTES.AI_AGENT_SETTINGS.path,
+    element: AiAgentScreen,
+    permissions: ALL_ROUTES.AI_AGENT_SETTINGS.permissions,
   },
   {
     value: ALL_ROUTES.MESSAGE_BOTS_SETTING.path,

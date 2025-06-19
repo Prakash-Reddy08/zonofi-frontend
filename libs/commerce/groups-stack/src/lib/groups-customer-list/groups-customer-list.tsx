@@ -81,17 +81,18 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         '-';
       return {
         sNo: {
-          title: startRecord + index,
+          title: (startRecord + index).toString(),
           image: (
             <img
               src={
                 selectedIds?.includes(item?.customerId)
                   ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  : SHARED_SVGS.CheckBoxDefault
               }
               width={'15px'}
               height={'15px'}
               style={{
+                paddingLeft: '6px',
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
@@ -190,7 +191,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               ...globalStyles.flexRowAlCenter,
             }}
           >
-            <GetString text="Assigned Customers to" />
+            <GetString text="Assigned Customers to" fontStyle="semibold" />
 
             <div className="MuiListItemIcon__emoji">
               {selectedMember?.emojiId}
@@ -428,24 +429,16 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           />
         )
       ) : (
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            overflowY: 'scroll',
+        <AllInclusiveTable
+          columns={columns}
+          data={getGroupsCustomerData() || []}
+          overrideCellWidth={true}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
           }}
-        >
-          <AllInclusiveTable
-            columns={columns}
-            data={getGroupsCustomerData() || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-            wrapperClassName={'fixActionColumn customer-data-table'}
-          />
-        </div>
+          wrapperClassName={'fixActionColumn customer-data-table'}
+        />
       )}
 
       {selectedIds?.length > 0 ? (

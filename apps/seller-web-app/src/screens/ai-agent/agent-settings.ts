@@ -136,11 +136,8 @@ export const useAgentSettings = () => {
   ): GuidanceContent[] => {
     return guidance.map((item) => ({
       ...item,
-      expanded: isAddNew
-        ? true
-        : id === item.id
-        ? !item.expanded
-        : item.expanded,
+      expanded:
+        id === item.id ? (isAddNew ? true : !item.expanded) : item.expanded,
     }));
   };
 
