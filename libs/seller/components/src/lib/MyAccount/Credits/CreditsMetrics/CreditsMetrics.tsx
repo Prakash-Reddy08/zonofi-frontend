@@ -1,4 +1,4 @@
-import { Button, LinearProgress } from '@mui/material';
+import { Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
 import * as React from 'react';
 import './CreditsMetrics.scss';
@@ -6,7 +6,6 @@ import { GetBillingSummaryResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ZoTooltip } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
-import _ from 'lodash';
 
 interface ICreditsMetricsProps {
   billingSummary: GetBillingSummaryResponse;
@@ -15,10 +14,11 @@ interface ICreditsMetricsProps {
 
 type Metric = {
   title: string;
-  amount: number | string;
-  message: string;
+  amount?: number | string;
+  message?: string;
   count: number;
   color: string;
+  isAmount?: boolean;
 };
 export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
   props
@@ -26,6 +26,21 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
   const { billingSummary, setIsTopUpModalOpen } = props;
   const metricsList = React.useMemo<Metric[]>(
     () => [
+      {
+        title: 'Active Customers',
+        color: '#0067FF',
+        count: 0,
+        isAmount: false,
+      },
+      {
+        title: 'Order Usage',
+        amount:
+          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
+        color: '#FFAB00',
+        message: billingSummary?.perOrderPrice ?? '20',
+        count: 0,
+        isAmount: true,
+      },
       {
         title: 'Utiltiy Usage',
         amount: Number(
@@ -36,6 +51,7 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
         color: '#8C3CFF',
         count:
           billingSummary?.consumptionReport?.total_utility_conversation_count,
+        isAmount: true,
       },
       {
         title: 'Marketing Usage',
@@ -48,26 +64,19 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
 
         count:
           billingSummary?.consumptionReport?.total_marketing_conversation_count,
+        isAmount: true,
       },
-      {
-        title: 'Service Usage',
-        amount: Number(
-          billingSummary?.consumptionReport
-            ?.total_service_conversation_charge ?? '0'
-        ),
-        message: 'No Charge',
-        color: '#0067FF',
-        count:
-          billingSummary?.consumptionReport?.total_marketing_conversation_count,
-      },
-      {
-        title: 'Order Usage',
-        amount:
-          -1 * Number(billingSummary?.orderConsumptionReport?.amountSpent ?? 0),
-        color: '#FFAB00',
-        message: billingSummary?.perOrderPrice ?? '20',
-        count: 0,
-      },
+      // {
+      //   title: 'Service Usage',
+      //   amount: Number(
+      //     billingSummary?.consumptionReport
+      //       ?.total_service_conversation_charge ?? '0'
+      //   ),
+      //   message: 'No Charge',
+      //   color: '#0067FF',
+      //   count:
+      //     billingSummary?.consumptionReport?.total_marketing_conversation_count,
+      // },
       {
         title: 'total',
         amount: Number(billingSummary?.consumptionReport?.total_charge ?? '0'),
@@ -162,15 +171,23 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
                   style={{ backgroundColor: eachMetric?.color }}
                 ></span>
               </span>
-              <span className="each-metrics-container-amount">
-                ₹{eachMetric?.amount}
-              </span>
-              <span className="each-metrics-container-message">
-                {eachMetric?.title === 'Service Usage'
-                  ? eachMetric.message
-                  : getFormattedAmount(Number(eachMetric?.message))}
-                /{eachMetric?.title === 'Order Usage' ? 'order' : 'message'}
-              </span>
+              {eachMetric?.isAmount ? (
+                <div className="each-metrics-container-wrapper">
+                  <span className="each-metrics-container-amount">
+                    ₹{eachMetric?.amount}
+                  </span>
+                  <span className="each-metrics-container-message">
+                    {eachMetric?.title === 'Service Usage'
+                      ? eachMetric.message
+                      : getFormattedAmount(Number(eachMetric?.message))}
+                    /{eachMetric?.title === 'Order Usage' ? 'order' : 'message'}
+                  </span>
+                </div>
+              ) : (
+                <span className="each-metrics-container-amount">
+                  {eachMetric?.count}
+                </span>
+              )}
             </div>
           );
         })}
