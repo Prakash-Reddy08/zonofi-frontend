@@ -1,4 +1,4 @@
-import React, { CSSProperties } from 'react';
+import React from 'react';
 import './common-button.scss';
 import { TouchableOpacity, Text } from '../../common';
 import { SpinnerLoader } from '../spinner';

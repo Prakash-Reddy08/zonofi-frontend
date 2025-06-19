@@ -39,18 +39,18 @@
     }
 
     &.status-active {
-      background-color: #ccefe0;
+      background-color: var(--mint-100);
 
       .profile-card-status-label {
-        color: #127954;
+        color: var(--teal-700);
       }
     }
 
     &.status-excluded {
-      background-color: #f7cfc5;
+      background-color: var(--blush-100);
 
       .profile-card-status-label {
-        color: #a22704;
+        color: var(--brick-red);
       }
     }
   }

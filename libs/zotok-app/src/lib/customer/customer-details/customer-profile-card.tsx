@@ -16,27 +16,14 @@ export const CustomerProfileCard: React.FC<CustomerProfileCardProps> = ({
   enabled,
   onToggleStatus,
 }) => {
-  const statusMap: Record<
-    string,
-    {
-      label: string;
-      className: string;
-      //  backgroundColor: string; textColor: string
-    }
-  > = {
+  const statusMap: Record<string, { label: string; className: string }> = {
     active: {
       label: 'Active',
       className: 'status-active',
-
-      // backgroundColor: '#CCEFE0',
-      // textColor: '#127954',
     },
     excluded: {
       label: 'Excluded',
       className: 'status-excluded',
-
-      // backgroundColor: '#F7CFC5',
-      // textColor: '#a22704',
     },
   };
 
@@ -57,10 +44,7 @@ export const CustomerProfileCard: React.FC<CustomerProfileCardProps> = ({
             <View
               className={`profile-card-status ${statusMap[statusKey]?.className}`}
             >
-              <Text
-                className="profile-card-status-label font-regular"
-                // style={{ color: statusMap[statusKey]?.textColor }}
-              >
+              <Text className="profile-card-status-label font-regular">
                 {statusMap[statusKey]?.label}
               </Text>
             </View>
