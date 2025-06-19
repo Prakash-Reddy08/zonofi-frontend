@@ -7,11 +7,9 @@ import {
 import {
   AppliedFiltersData,
   BooleanFilterKeys,
-  ChannelByFolder,
   ChannelDetails,
   getMobileAppliedFilterByScreen,
   getUnreadMesssageCount,
-  getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
   SectionAppliedItem,
@@ -20,7 +18,6 @@ import {
   ThreadStatusFilterRequest,
   TreeFilterKeys,
   useAppSelector,
-  useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { camelCase } from 'lodash';
