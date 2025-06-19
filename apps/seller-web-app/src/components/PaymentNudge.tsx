@@ -7,8 +7,10 @@ import {
   getWorkspaceId,
   getWorkspaces,
   PlanAndSubscriptionDetails,
+  TrackEventType,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const PaymentNudge: React.FC = () => {
@@ -20,6 +22,7 @@ export const PaymentNudge: React.FC = () => {
 
   const [planDetailsApi, planDetailsApiRes] =
     useLazyGetBillingAndPlanDetailsQuery();
+  const [trackEventApi] = useTrackEventMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -39,6 +42,11 @@ export const PaymentNudge: React.FC = () => {
       : false;
   }, [workspaces, workspaceId, planDetails]);
 
+  const openTopupModal = () => {
+    setIsTopUpModalOpen(true);
+    trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
+  };
+
   useEffect(() => {
     planDetailsApi({
       sellerWorkspaceId: workspaceId,
@@ -57,7 +65,7 @@ export const PaymentNudge: React.FC = () => {
           <Button
             className="payment-nudge-container-topup-btn primary-font-regular"
             variant="contained"
-            onClick={() => setIsTopUpModalOpen(true)}
+            onClick={() => openTopupModal()}
           >
             Top Up
           </Button>{' '}
