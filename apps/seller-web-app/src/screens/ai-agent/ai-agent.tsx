@@ -24,6 +24,7 @@ export const AiAgentScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(0);
 
   const [isOpenDrawer, setIsOpenDrawer] = useState<boolean>(false);
+  const [showSuccessTooltip, setShowSuccessTooltip] = useState<boolean>(false);
 
   const onCloseDrawer = () => {
     setIsOpenDrawer(false);
@@ -75,7 +76,16 @@ export const AiAgentScreen: React.FC = () => {
       <AddContentDrawer
         isOpenDrawer={isOpenDrawer}
         onCloseDrawer={onCloseDrawer}
+        setShowSuccessTooltip={setShowSuccessTooltip}
       />
+      {showSuccessTooltip && (
+        <div className="ai-agent-tooltip">
+          <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
+          <span className="primary-font-regular">
+            Content Added Successfully
+          </span>
+        </div>
+      )}
     </Backdrop>
   );
 };

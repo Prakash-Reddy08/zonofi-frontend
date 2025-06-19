@@ -431,6 +431,24 @@
       }
     }
   }
+
+  .ai-agent-tooltip {
+    position: fixed;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    top: 8%;
+    border-radius: 4px;
+    padding: 16px 32px;
+    gap: 4px;
+    display: flex;
+    align-items: center;
+    background-color: #1f1f1f;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    span {
+      color: #fff;
+      font-size: 16px;
+    }
+  }
 }
 
 .add-guidance {
