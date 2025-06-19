@@ -466,7 +466,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                   width: '100%',
                 },
               }}
-              placeholder="Enter Folder Name"
+              placeholder={createState.placeholder}
               required={true}
               customZoInputContainerTitle={{
                 paddingBottom: 2,
