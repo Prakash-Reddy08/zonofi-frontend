@@ -8,12 +8,14 @@ export interface ChipsListItem {
   color?: string;
   backgroundColor?: string;
   icon?: string;
+  fontSize?: string;
 }
 const ChipTag: React.FC<ChipsListItem> = ({
   text,
   backgroundColor = '#f5f5f5',
   color,
   icon,
+  fontSize = '10px',
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -24,7 +26,7 @@ const ChipTag: React.FC<ChipsListItem> = ({
         ...theme.fontConfig.regular,
         display: 'flex',
         alignItems: 'center',
-        fontSize: '10px',
+        fontSize,
       }}
       className="seller-chip-tag"
     >
@@ -34,7 +36,10 @@ const ChipTag: React.FC<ChipsListItem> = ({
   );
 };
 
-const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
+const MoreChips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
+  tags = [],
+  fontSize = 10,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   if (tags.length === 0) return null;
@@ -45,7 +50,7 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
           className="seller-more-chip-tags-count"
           style={{
             ...theme.fontConfig.regular,
-            fontSize: '10px',
+            fontSize,
             display: 'flex',
             alignItems: 'center',
             marginRight: '4px',
@@ -68,15 +73,20 @@ const MoreChips: React.FC<{ tags: ChipsListItem[] }> = ({ tags = [] }) => {
     </Popup>
   );
 };
-export const Chips: React.FC<{ tags: ChipsListItem[] }> = ({ tags }) => {
+export const Chips: React.FC<{ tags: ChipsListItem[]; fontSize?: string }> = ({
+  tags,
+  fontSize,
+}) => {
   const moreTags = useMemo(() => (tags || [])?.slice(4), [tags]);
 
   return (
     <div className="seller-tags-list">
       {(tags || []).slice(0, 4).map((item, index) => (
-        <ChipTag {...item} key={index} />
+        <ChipTag {...item} key={index} fontSize={fontSize} />
       ))}
-      {moreTags?.length > 0 && <MoreChips tags={moreTags} />}
+      {moreTags?.length > 0 && (
+        <MoreChips tags={moreTags} fontSize={fontSize} />
+      )}
     </div>
   );
 };

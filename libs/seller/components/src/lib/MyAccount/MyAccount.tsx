@@ -12,6 +12,10 @@ import {
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
   useLazyGetHierarchyListQuery,
+  useTrackEventMutation,
+  TrackEventType,
+  useLazyGetBillingAndPlanDetailsQuery,
+  updateAccountBalance,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -31,10 +35,10 @@ import { TopUpPaymentLoader } from './components/top-up-payment-loader';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TopUpStatusModal } from './components/top-up-status-modal';
 import { TopUpModalDetails } from './components/topUpModalDetails';
-import { getFormattedAmount } from '@zonofi/common';
 import { ManageAccount } from '../ManageAccount/manage-account';
 import { Credits } from './Credits/Credits';
 import { ManagePlans } from './components/manage-plans';
+import { Backdrop } from '@zonofi/zo-components/backdrop';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -90,8 +94,11 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
+  const [planDetailsApi, planDetailsApiRes] =
+    useLazyGetBillingAndPlanDetailsQuery();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [trackEventApi] = useTrackEventMutation();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);
@@ -121,6 +128,7 @@ export const MyAccount: React.FC = () => {
       pinCode: '',
     },
     language: '',
+    mobile: '',
   });
   const [userDetails, setUserDetails] = useState({
     username: user?.firstName,
@@ -167,9 +175,10 @@ export const MyAccount: React.FC = () => {
           (physicalAddress?.formatted || workspaceData?.address?.address1) ??
           '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
-        pinCode: physicalAddress?.pincode ?? '',
+        pinCode: physicalAddress?.pinCode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
+      mobile: workspaceData?.businessDetails?.mobile?.substring(3) ?? '',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
@@ -206,6 +215,7 @@ export const MyAccount: React.FC = () => {
         }
         setPaymentProcessing(false);
         setPaymentSuccess(false);
+        trackEventApi({ eventType: TrackEventType.TOPUP_FAILURE });
         setPaymentStatusModal(true);
       }, 60000);
     }
@@ -220,10 +230,24 @@ export const MyAccount: React.FC = () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setPaymentProcessing(false);
+      planDetailsApi({
+        sellerWorkspaceId: workspaceId,
+      });
       setPaymentSuccess(true);
+      trackEventApi({ eventType: TrackEventType.TOPUP_SUCCESS });
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
+
+  useEffect(() => {
+    if (planDetailsApiRes?.data && planDetailsApiRes?.data?.accountBalance) {
+      dispatch(
+        updateAccountBalance(
+          Number(planDetailsApiRes?.data?.accountBalance?.balance)
+        )
+      );
+    }
+  }, [planDetailsApiRes]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -329,6 +353,7 @@ export const MyAccount: React.FC = () => {
         // routeHierarchy: hierarchy.routeHierarchy,
         ...(firmDetails.gstin && { gstin: firmDetails.gstin }),
         isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
+        mobile: firmDetails.mobile ? `091${firmDetails.mobile}` : '',
         // ...(firmDetails?.language
         //   ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
         //   : {}),
@@ -354,6 +379,12 @@ export const MyAccount: React.FC = () => {
       isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
+
+  const openTopupModal = () => {
+    setIsTopUpModalOpen(true);
+    trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
+  };
+
   const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
@@ -413,212 +444,11 @@ export const MyAccount: React.FC = () => {
   }, [updateUserResponse]);
 
   useEffect(() => {
-    console.log('paymentProcessing: ', paymentProcessing);
-    console.log('paymentSuccess: ', paymentSuccess);
-  }, [paymentProcessing, paymentSuccess]);
-
-  const myAccountSection = () => {
-    return (
-      <div className="myAccountSection">
-        <div className="cards-container">
-          <div className="cardstyle_sec">
-            {/* <ScrollView
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="always"
-          contentContainerStyle={[styles.container]}
-          scrollEnabled={
-            (effects.showCurrency && !_.isEmpty(details.currency)) ||
-              (effects.showHierarchy &&
-                !_.isEmpty(hierarchy.communicationHierarchy)) ||
-              (effects.showRoutesHierarchy &&
-                !_.isEmpty(hierarchy.routeHierarchy)) ||
-              (showState && !_.isEmpty(firmDetails.physicalAddress.state)) ||
-              (effects.showTimeZone && !_.isEmpty(details.timeZone)) ||
-              modal
-              ? false
-              : true
-          }
-        > */}
-            <div className="companyDetails_sec">
-              <div className="company-profile">
-                <Profile
-                  userData={userData}
-                  setDetails={setUserDetails}
-                  details={userDetails}
-                  setIsSaveActive={setIsSaveActive}
-                  // setModal={setModal}
-                />
-              </div>
-              {/* <FirmDetails
-              firmDetails={firmDetails}
-              setFirmDetails={setFirmDetails}
-              setIsSaveActive={setIsSaveActive}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-              isGstinDisabled={isGstinDisabled}
-            />
-            <FirmAddress
-              workspaceData={workspaceData}
-              firmDetails={firmDetails}
-              setFirmDetails={setFirmDetails}
-              setEffects={setEffects}
-              setIsSaveActive={setIsSaveActive}
-              setShowState={setShowState}
-              showState={showState}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-            />
-            <FirmLicense
-              workspaceData={workspaceData}
-              screenWidth={screenWidth}
-            /> */}
-              <CompanyDetails
-                companyName={workspaceData?.spaceName}
-                tradeName={workspaceData?.businessDetails?.legalName}
-                gstin={workspaceData?.businessDetails?.gstin}
-                validTill={workspaceData?.gstValidityEndDate ?? '-'}
-                address={
-                  workspaceData?.businessDetails?.physicalAddress?.formatted
-                }
-                email={workspaceData?.businessDetails.companyEmail || '-'}
-                referenceCode={workspaceData?.code || '-'}
-                onEdit={openCompanyEdit}
-              />
-            </div>
-            <div className="contactDetails_sec">
-              {/* <UserProfile
-              setIsSaveActive={setIsSaveActive}
-              userDetails={userDetails}
-              setUserDetails={setUserDetails}
-              setModal={setModal}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-            /> */}
-              <ContactDetails
-                name={userData?.firstName}
-                phoneNumber={`+${userData?.mobile?.slice(
-                  1,
-                  userData?.mobile?.length - 10
-                )} ${userData?.mobile?.slice(3)}`}
-                email={userData?.email}
-                isVerified={true}
-                onEdit={openContactEdit}
-              />
-            </div>
-            <div className="otherDetails_sec">
-              {/* <TimeZoneAndHierarchyDetails
-              workspaceData={workspaceData}
-              setEffects={setEffects}
-              setDetails={setDetails}
-              details={details}
-              setHierarchy_={setHierarchy}
-              setShowState={setShowState}
-              setIsSaveActive={setIsSaveActive}
-              screenWidth={screenWidth}
-            /> */}
-              <OtherDetails
-                onEdit={openOtherDetailsEdit}
-                timeZone={workspaceData?.timeZone}
-                currency={workspaceData?.defaultCurrencyCode}
-                language={workspaceData?.isoLanguageCode}
-              />
-            </div>
-
-            {/* </ScrollView> */}
-            {/* {renderButton()} */}
-          </div>
-          <div className="myPlanCredit_sec">
-            <MyPlanCreditsData
-              setSelectedTab={setSelectedTab}
-              getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
-              setIsTopUpModalOpen={setIsTopUpModalOpen}
-            />
-          </div>
-        </div>
-        {modalState.isOpen &&
-          (modalState.modalType === 'CompanyEdit' ? (
-            <CompanyEditModal
-              firmDetails={firmDetails}
-              setFirmDetails={setFirmDetails}
-              setIsSaveActive={setIsSaveActive}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              screenWidth={screenWidth}
-              isGstinDisabled={isGstinDisabled}
-              isOpen={true}
-              onClose={onCloseModal}
-              onSave={saveFirmDetails}
-              isSaving={updateWorkspaceDetailsResponse?.isLoading}
-            />
-          ) : modalState.modalType === 'ContactEdit' ? (
-            <ContactEditModal
-              setIsSaveActive={setIsSaveActive}
-              userDetails={userDetails}
-              setUserDetails={setUserDetails}
-              // setModal={setModal}
-              addressErrorMsg={addressErrorMsg}
-              setAddressErrorMsg={setAddressErrorMsg}
-              isOpen={true}
-              onClose={onCloseModal}
-              onSave={saveUserProfile}
-              isSaving={updateUserResponse?.isLoading}
-            />
-          ) : modalState.modalType === 'OtherEdit' ? (
-            <OtherDetailsEditModal
-              isOpen={true}
-              onClose={onCloseModal}
-              setDetails={setDetails}
-              details={details}
-              onSave={saveOtherDetails}
-              isSaving={updateWorkspaceDetailsResponse?.isLoading}
-            />
-          ) : null)}
-        <TopUpModalDetails
-          isOpen={isTopUpModalOpen}
-          onClose={() => setIsTopUpModalOpen(false)}
-          onConfirm={(amount) => {
-            console.log('Top up with:', amount);
-            setIsTopUpModalOpen(false);
-            // handle actual top-up logic
-          }}
-          amount={topUpAmount}
-          setAmount={setTopUpAmount}
-          selectedOrderAmount={selectedOrderAmount}
-          setSelectedOrderAmount={setSelectedOrderAmount}
-          totalAvaialbleCredits={accountBalance}
-          perOrderPrice={
-            getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-              ?.perOrderPrice || '20'
-          }
-        />
-        spaceName
-        {paymentProcessing && <TopUpPaymentLoader />}
-        {paymentStatusModal && (
-          <TopUpStatusModal
-            paymentSuccess={paymentSuccess}
-            closeModal={() => {
-              setPaymentStatusModal(false);
-              navigate('/admin/myAccount/firmDetails', { replace: true });
-            }}
-            onClickSuccess={() => {
-              setPaymentStatusModal(false);
-              navigate('/admin/myAccount/firmDetails', { replace: true });
-              getCreditAndBillilngAPICall();
-            }}
-            retryPayment={retryPayment}
-            selectedMessageAmount={selectedMessageAmount}
-            selectedOrderAmount={selectedOrderAmount}
-          />
-        )}
-      </div>
-    );
-  };
+    trackEventApi({ eventType: TrackEventType.SETTINGS_VIEW });
+  }, []);
 
   return (
-    <div className="account-page">
+    <Backdrop className="account-page">
       <div className="tabs-wrapper">
         <NewSwitchTabs
           selectedTab={selectedTab}
@@ -655,6 +485,14 @@ export const MyAccount: React.FC = () => {
                   email={workspaceData?.businessDetails.companyEmail || '-'}
                   referenceCode={workspaceData?.code || '-'}
                   onEdit={openCompanyEdit}
+                  mobile={
+                    workspaceData?.businessDetails?.mobile
+                      ? `+${workspaceData?.businessDetails?.mobile?.slice(
+                          1,
+                          workspaceData?.businessDetails?.mobile?.length - 10
+                        )} ${workspaceData?.businessDetails?.mobile?.slice(3)}`
+                      : ''
+                  }
                 />
               </div>
               <div className="contactDetails_sec">
@@ -683,7 +521,7 @@ export const MyAccount: React.FC = () => {
                 getCreditAndBillilngAPIResponse={
                   getCreditAndBillilngAPIResponse
                 }
-                setIsTopUpModalOpen={setIsTopUpModalOpen}
+                openTopupModal={openTopupModal}
                 setSelectedTab={setSelectedTab}
               />
             </div>
@@ -739,10 +577,6 @@ export const MyAccount: React.FC = () => {
             totalAvaialbleCredits={accountBalance}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
-            perOrderPrice={
-              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-                ?.perOrderPrice || '20'
-            }
           />
           {paymentProcessing && <TopUpPaymentLoader />}
           {paymentStatusModal && (
@@ -781,15 +615,11 @@ export const MyAccount: React.FC = () => {
             setAmount={setTopUpAmount}
             selectedOrderAmount={selectedOrderAmount}
             setSelectedOrderAmount={setSelectedOrderAmount}
-            perOrderPrice={
-              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-                ?.perOrderPrice || '20'
-            }
           />
         </>
       ) : (
         <ManageAccount />
       )}
-    </div>
+    </Backdrop>
   );
 };

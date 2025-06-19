@@ -65,15 +65,27 @@ export const useGetMediaActions = ({
   };
 
   const onDocumentOpen = () => {
+    const commonTypes = [
+      DocumentPicker.types.pdf,
+      DocumentPicker.types.doc,
+      DocumentPicker.types.docx,
+    ];
+
+    const androidTypes = [
+      'text/comma-separated-values',
+      'text/csv',
+      ...commonTypes,
+    ];
+
+    const iosTypes = [DocumentPicker.types.csv, ...commonTypes];
+
     try {
       DocumentPicker.pick({
         presentationStyle: 'fullScreen',
-        type: [
-          DocumentPicker.types.pdf,
-          DocumentPicker.types.doc,
-          DocumentPicker.types.docx,
-          DocumentPicker.types.csv,
-        ],
+        type: Platform.select({
+          ios: iosTypes,
+          android: androidTypes,
+        }),
       }).then(onUploadDoc, onClose);
     } catch (error) {
       onClose();

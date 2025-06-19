@@ -440,7 +440,7 @@ export type CfaOrdersColumnKey =
   | 'cfa';
 
 export type PrincipalSchemesColumnKey =
-  // | 'schemeName'
+  | 'schemeName'
   | 'schemeCode'
   | 'status'
   // | 'skuCode'
@@ -1211,11 +1211,16 @@ export type DynamicSegmentsReportColumnKey =
   | 'segmentsName'
   | 'description'
   | 'totalCustomers'
+  | 'rule'
   | 'actions';
 
 export type CustomerSegmentColumnKey =
   | 'sNo'
   | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
   | 'totalOrderValue'
   | 'avgOrderValue'
   | 'avgItemsPerOrder'
@@ -1224,6 +1229,7 @@ export type CustomerSegmentColumnKey =
   | 'dueDate'
   | 'noOfSkus'
   | 'dispatchDocNumber'
+  | 'noOrdersSince'
   | 'dispatchDate';
 
 export type TableKey =
@@ -1352,7 +1358,9 @@ export type TableKey =
   | 'fileManagerConfig'
   | 'dynamicSegmentsReportConfig'
   | 'customerSegmentsReportConfig'
-  | 'productCFATableKey';
+  | 'productCFATableKey'
+  | 'agentAudienceConfig'
+  | 'agentKnowledgeConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1446,7 +1454,7 @@ export type PaymentRequestKey =
   | 'orderNumber'
   | 'status'
   | 'customerName'
-  | 'dueDate' 
+  | 'dueDate'
   | 'invoiceAmount'
   | 'action';
 
@@ -1456,6 +1464,17 @@ export type FileManagerColumnKey =
   | 'fileType'
   | 'modifiedOn'
   | 'actions';
+
+export type AgentAudienceKey =
+  | 'checkBox'
+  | 'sno'
+  | 'customer'
+  | 'customerCode'
+  | 'routes'
+  | 'segments'
+  | 'status';
+
+export type AgentKnowledgeKey = 'docName' | 'status' | 'tags' | 'actions';
 
 export interface ColumnConfig {
   name: string;

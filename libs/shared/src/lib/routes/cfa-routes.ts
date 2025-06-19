@@ -38,6 +38,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   SEGMENT_CREATE: '/admin/segment/create',
   SEGMENT_VIEW_DETAILS: '/admin/segments/:id',
   SEGMENT_EDIT: '/admin/segment/:id',
+  GROUPS: '/admin/groups',
   SYNC_CUSTOMERS: '/admin/customers/sync',
   // DIVISIONS_LIST: '/admin/divisions',
   PRICE_LIST: '/admin/priceList',
@@ -49,7 +50,6 @@ export const CFA_COMMERCE_APP_ROUTES = {
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
 
-
   PAYMENTS_LIST: '/admin/payments',
   // CFA_LIST:'/admin/cfa','
   PAYMENTS_VIEW_DETAILS: '/admin/payments/details/:id',
@@ -60,6 +60,9 @@ export const CFA_COMMERCE_APP_ROUTES = {
   SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
   // CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
   LEDGER_BULK_FILE_UPLOAD: '/admin/ledger/bulk/upload',
+  CUSTOMER_BEAT_PLAN_SCREEN: '/admin/beat-plan',
+  CUSTOMER_BEAT_PLAN_ROUTE: '/admin/beat-plan/create/route',
+  CUSTOMER_BEAT_PLAN_CUSTOMER: '/admin/beat-plan/create/customer',
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
@@ -78,7 +81,8 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   SEGMENT_VIEW_DETAILS: (id: string) => `/admin/segments/${id}`,
   SEGMENT_EDIT: (id: string) => `/admin/segment/${id}`,
   CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
-  SCHEME_VIEW_DETAILS: (id: number) => `/admin/catalog/schemes/create?schemeId=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) =>
+    `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,

@@ -1,1 +1,1 @@
-export * from './PaymentSettings'
+export * from './PaymentSettings';

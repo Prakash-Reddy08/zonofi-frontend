@@ -3,7 +3,7 @@ import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { BrowserRouter, BrowserRouter as Router } from 'react-router-dom';
+import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
@@ -50,20 +50,6 @@ try {
   console.error('Error initilizing messaging service : ', error);
 }
 
-const InnerApp: React.FC = () => {
-  return (
-    <>
-      <ThemeContextProvider>
-        <Router>
-          <Routes />
-          <TourController />
-        </Router>
-      </ThemeContextProvider>
-      <ToastComponent />
-    </>
-  );
-};
-
 const App: React.FC = () => {
   const [i18nReady, setI18nReady] = useState(false);
 
@@ -101,7 +87,13 @@ const App: React.FC = () => {
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
-            <InnerApp />
+            <ThemeContextProvider>
+              <Router>
+                <Routes />
+                <TourController />
+              </Router>
+            </ThemeContextProvider>
+            <ToastComponent />
             <ToastComponent />
           </PersistGate>
         </ReduxProvider>

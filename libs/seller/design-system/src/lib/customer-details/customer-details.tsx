@@ -9,8 +9,8 @@ import {
   CustomerSegment,
   CustomerTeamMember,
 } from '@zonofi/seller-rtk-store';
-import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { DetailsSection } from '@zonofi/shared';
 import moment from 'moment';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
@@ -52,7 +52,6 @@ export interface CustomerDetailsProps {
     React.SetStateAction<boolean>
   >;
   setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
-  
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({

@@ -36,6 +36,9 @@
       "@zonofi/commerce-customers-stack": [
         "libs/commerce/customers-stack/src/index.ts"
       ],
+      "@zonofi/commerce-groups-stack": [
+        "libs/commerce/groups-stack/src/index.ts"
+      ],
       "@zonofi/commerce-design-system": [
         "libs/commerce/design-system/src/index.ts"
       ],
@@ -76,7 +79,7 @@
         "libs/commerce/schemes-stack/src/index.ts"
       ],
       "@zonofi/common": ["libs/common/src/index.ts"],
-       "@zonofi/common/*": ["libs/common/src/lib/*"],
+      "@zonofi/common/*": ["libs/common/src/lib/*"],
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
@@ -122,8 +125,7 @@
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
-            "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
-
+      "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
       "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
@@ -133,7 +135,13 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ]
+      ],
+      "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"],
+      "@zonofi/beat-plans-stack": [
+        "libs/commerce/beat-plans-stack/src/index.ts"
+      ],
+      "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
+      "groups-stack": ["commerce/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -96,7 +96,7 @@ export const CompanyHome: React.FC = () => {
         flexDirection: 'column',
         paddingInline: 15,
         paddingBlock: 8,
-        backgroundImage: `radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%)`
+        backgroundImage: `radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%)`,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />

@@ -22,7 +22,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
@@ -816,13 +815,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'break',
       content: (
-        <View
+        <div
           style={{
             width: 2,
-            height: hp(2.8),
+            height: 20,
             backgroundColor: theme.filter.divider,
-            marginLeft: 14,
-            marginRight: 14,
+            marginLeft: 8,
+            marginRight: 8,
+            display: 'inline-block',
           }}
         />
       ),
@@ -846,9 +846,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
-  useEffect(() => {
-    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
-  }, [tabs?.selectedTab]);
+  //   useEffect(() => {
+  //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  //   }, [tabs?.selectedTab]);
 
   return (
     <View

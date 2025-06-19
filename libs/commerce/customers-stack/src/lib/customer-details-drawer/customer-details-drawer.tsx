@@ -371,14 +371,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }
                   }}
                 >
-                  <CustomSvg
-                    svg={SHARED_SVGS.EditPencilBlackComp}
-                    colors={{
-                      fill:
-                        isTourActive && currentTourStepIndex === 2
-                          ? '#8c8c8c'
-                          : 'black',
-                    }}
+                  <SHARED_SVGS.EditIcon
+                    color={
+                      isTourActive && currentTourStepIndex === 2
+                        ? '#8c8c8c'
+                        : 'black'
+                    }
                   />
                   {currentTourStepIndex === 3 && isTourActive && (
                     <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
@@ -408,6 +406,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }
                   } else {
                     setIsCustomerDetailsDrawerOpen?.(false);
+                    closeDrawer();
                   }
                 }}
               >

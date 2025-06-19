@@ -31,7 +31,7 @@
 		<key>NSAppTransportSecurity</key>
 		<dict>
 			<key>NSAllowsArbitraryLoads</key>
-			<false/>
+			<true/>
 			<key>NSAllowsLocalNetworking</key>
 			<true/>
 		</dict>
@@ -43,8 +43,17 @@
 		<string>We need access to your location. To provide check in</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>We need access to your photo library to upload and use photo within the app.</string>
+		<key>NSDocumentsFolderUsageDescription</key>
+		<string>We needs access to documents to upload files</string>
+		<key>NSDownloadsFolderUsageDescription</key>
+		<string>We needs access to downloads to upload files</string>
 		<key>UIAppFonts</key>
 		<array>
+			<string>TTHoves-Bold.ttf</string>
+			<string>TTHoves-DemiBold.ttf</string>
+			<string>TTHoves-ExtraBold.ttf</string>
+			<string>TTHoves-Medium.ttf</string>
+			<string>TTHoves-Regular.ttf</string>
 			<string>Entypo.ttf</string>
 			<string>EvilIcons.ttf</string>
 			<string>Feather.ttf</string>
@@ -61,11 +70,6 @@
 			<string>SimpleLineIcons.ttf</string>
 			<string>Zocial.ttf</string>
 			<string>AntDesign.ttf</string>
-			<string>TTHoves-Bold.ttf</string>
-			<string>TTHoves-DemiBold.ttf</string>
-			<string>TTHoves-ExtraBold.ttf</string>
-			<string>TTHoves-Medium.ttf</string>
-			<string>TTHoves-Regular.ttf</string>
 		</array>
 		<key>UIBackgroundModes</key>
 		<array>

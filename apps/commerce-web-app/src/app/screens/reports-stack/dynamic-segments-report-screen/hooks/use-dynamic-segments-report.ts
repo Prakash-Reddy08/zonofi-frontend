@@ -11,13 +11,16 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   useReactTableCell,
 } from '@zonofi/shared';
+import { convertUTCToIST } from '@zonofi/common';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-/**
- * Download Functionality Pending
- */
+interface Countdown {
+  hours: number;
+  minutes: number;
+  expired: boolean;
+}
 
 export const useDynamicSegmentsReport = () => {
   const navigate = useNavigate();
@@ -42,6 +45,12 @@ export const useDynamicSegmentsReport = () => {
     pageNo: 1,
     pageSize: 20,
   });
+  const [updatedAt, setUpdatedAt] = useState<string>('');
+  const [countdown, setCountdown] = useState<Countdown>({
+    hours: 0,
+    minutes: 0,
+    expired: false,
+  });
   const [listDynamicSegmentsReq, listDynamicSegmentsRes] =
     useListDynamicSegmentsMutation();
   const [
@@ -62,6 +71,14 @@ export const useDynamicSegmentsReport = () => {
       pageSize: pageSize,
       pageNo: 1,
     }));
+  };
+
+  const getRulePreview = (rule: string) => {
+    const idx = rule.indexOf(')') + 1;
+    if (idx > 0 && idx < rule.length) {
+      return rule.substring(0, idx) + ' ...';
+    }
+    return rule;
   };
 
   const downloadXLSX = (data: any, name: string) => {
@@ -123,6 +140,7 @@ export const useDynamicSegmentsReport = () => {
         pageSize: data?.pageSize,
         totalRecords: data?.totalRecords,
       };
+      setUpdatedAt(convertUTCToIST(data?.updatedAt));
 
       setPagination(pagination);
     }
@@ -140,12 +158,43 @@ export const useDynamicSegmentsReport = () => {
     }
   }, [dynamicSegmentsReportDetailsDownloadRes]);
 
+  useEffect(() => {
+    const updatedTime = new Date(updatedAt);
+    const nextUpdate = new Date(updatedTime.getTime() + 12 * 60 * 60 * 1000); // +12 hrs
+
+    const updateCountdown = () => {
+      const now = new Date();
+      const diff = nextUpdate.getTime() - now.getTime();
+
+      if (diff <= 0) {
+        setCountdown({ hours: 0, minutes: 0, expired: true });
+        clearInterval(timer);
+        return;
+      }
+
+      const totalMinutes = Math.floor(diff / 1000 / 60);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+
+      setCountdown({ hours, minutes, expired: false });
+    };
+
+    updateCountdown();
+
+    const timer = setInterval(updateCountdown, 60 * 1000);
+
+    return () => clearInterval(timer);
+  }, [updatedAt]);
+
   return {
     columns,
+    countdown,
     data: listDynamicSegmentsRes?.data?.segments || [],
     downloadSegmentClick,
+    getRulePreview,
     isDownloading: dynamicSegmentsReportDetailsDownloadRes?.isLoading,
     isLoading: listDynamicSegmentsRes?.isLoading,
+    lastUpdatedAt: updatedAt,
     onSegmentNameClick,
     onSelectpage,
     pagination,

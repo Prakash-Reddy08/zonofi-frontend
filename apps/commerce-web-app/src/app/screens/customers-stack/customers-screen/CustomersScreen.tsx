@@ -61,14 +61,16 @@ import {
   TreeInputItemOptions,
   getActiveTourTooltipIndex,
   getIsTourActive,
-  updateColumnToggleState,
   useGetCustomerOutstandingMutation,
+  ScreenNameEnums,
+  ColumnKey,
+  updateMultipleColumnsState,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
   EmptyViewNew,
   Environment,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -76,8 +78,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  Tooltip,
-  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -86,10 +86,14 @@ import { isEmpty } from 'lodash';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-customers-stack';
 import { CfaSelectionModal } from '@zonofi/commerce-common';
 import { getConfigValue } from '@zonofi/common';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
+import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -114,7 +118,14 @@ interface TostMsg {
 
 const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
-
+  const [selectedTab, setSelectedTab] = useState(0);
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.CUSTOMER_LIST);
   const location = useLocation();
 
   const parentPath = location.state && location.state.parentPath;
@@ -124,7 +135,6 @@ const Customers: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const actionToastData = useAppSelector(getActionToastData);
   const { theme } = currentTheme;
-  const [pageNo, setPageNo] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
@@ -143,7 +153,6 @@ const Customers: React.FC = () => {
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
-  const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUser = useGetLoggedInUserType();
   const cfaView = ['cfa', 'sales'].includes(loggedInUser);
@@ -180,9 +189,9 @@ const Customers: React.FC = () => {
     getConfigByTableKey('cfaSelectCustomer')
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const accessToken = useAppSelector(getToken);
   const isCfaOrdersToManualOrderFlow =
@@ -206,7 +215,6 @@ const Customers: React.FC = () => {
   const [isCustomFieldsDrawerOpen, setIsCustomFieldsDrawerOpen] =
     useState<boolean>(false);
 
-  const [selectedTab, setSelectedTab] = useState(0);
   const [listData, setListData] = useState<any[]>([]);
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
@@ -264,7 +272,27 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
+  const { pageSize, additionalColumns: selectedAdditionalColumns } =
+    useMemo(() => {
+      const { pageNo, pageSize, additionalColumns } = userViewPreference;
+      return {
+        pageNo: pageNo || 1,
+        pageSize: pageSize || 10,
+        additionalColumns: additionalColumns || [],
+      };
+    }, [userViewPreference]);
 
+  const updateCustomColumns = (customColumns: ColumnKey) => {
+    let newColumns = [...selectedAdditionalColumns];
+    if (newColumns.includes(customColumns)) {
+      newColumns = newColumns.filter((column) => column !== customColumns);
+    } else {
+      newColumns.push(customColumns);
+    }
+    updatePreferences({
+      additionalColumns: newColumns,
+    });
+  };
   useEffect(() => {
     if (location.state) {
       setShowBulkUploadSuccessModal(
@@ -275,9 +303,16 @@ const Customers: React.FC = () => {
 
   useEffect(() => {
     if (selectedTab === 1) {
+      goToGroups();
+    } else if (selectedTab === 2) {
       goToSegments();
     }
+    dispatch(updateActionToastDataVisibility(false));
   }, [selectedTab]);
+
+  useEffect(() => {
+    getPreferences();
+  }, []);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -345,12 +380,13 @@ const Customers: React.FC = () => {
   };
 
   const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
+    console.log('calledUpdatePreferences');
+    updatePreferences({ pageSize, pageNo: 1 });
   };
 
   const openCustomFieldsDrawer = () => {
     setIsCustomFieldsDrawerOpen(true);
+    setPopup(false);
   };
 
   const closeCustomFieldsDrawer = () => {
@@ -358,19 +394,15 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    if (searchText.length === 0) {
+    if (
+      searchText.length === 0 &&
+      !getUserViewPreferenceResponse?.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
       setIsSearchShow(false);
       buildData();
     }
-  }, [searchText]);
-
-  React.useEffect(() => {
-    buildData();
-  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
-
-  React.useEffect(() => {
-    setPageNo(1);
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [searchText, getUserViewPreferenceResponse]);
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
@@ -577,7 +609,7 @@ const Customers: React.FC = () => {
     }
   };
 
-  const getCustomerSearchList = (eventType) => {
+  const getCustomerSearchList = async (eventType) => {
     setIsLoading(true);
     const payloadObj = {
       workspaceId: workspaceId,
@@ -588,7 +620,7 @@ const Customers: React.FC = () => {
       includeTeamCustomersMapping: true,
     };
     if (eventType === 'searchTerm') {
-      fetchCustomerSearchList(payloadObj);
+      await fetchCustomerSearchList(payloadObj);
     } else {
       const res = fetchCustomerSearchEnterList(payloadObj);
       res.then((x) => {
@@ -599,8 +631,11 @@ const Customers: React.FC = () => {
   };
 
   const getCustomerOutstanding = () => {
-    const customerIdList =
-      response?.data?.customers?.map((customer) => customer?.id) || [];
+    const customerIdList = !isSearchShow
+      ? response?.data?.customers?.map((customer) => customer?.id) || []
+      : customerSearchEnterListRes?.data?.customers?.map(
+          (customer) => customer?.id
+        ) || [];
     if (!_.isEmpty(customerIdList)) {
       console.log(
         'calling getCustomerOutstandingAPI with customerIdList',
@@ -616,7 +651,7 @@ const Customers: React.FC = () => {
   };
 
   const handleKeyEnter = () => {
-    setPageNo(1);
+    updatePreferences({ pageNo: 1 });
     getCustomerSearchList('keyEnter');
   };
 
@@ -685,14 +720,9 @@ const Customers: React.FC = () => {
   }, [listData, selectedId]);
 
   const customersColumnConfig = useMemo(() => {
-    if (isZonoDigital) {
-      const { customerName, ...rest } = columnConfig;
-      return rest;
-    } else {
-      const { customerSelection, ...rest } = columnConfig;
-      return rest;
-    }
-  }, [columnConfig, isZonoDigital]);
+    const { customerName, ...rest } = columnConfig;
+    return rest;
+  }, [columnConfig]);
 
   let selectedConfig = customersColumnConfig;
   if (
@@ -766,9 +796,30 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSegments();
   };
 
+  const goToGroups = () => {
+    navigateFunctions.navigateToGroups();
+  };
+
+  const goToBeatPlans = () => {
+    navigateFunctions.navigateToBeatPlans();
+  };
+
   const tabs = [
-    { tabName: 'Customers', tabIcon: SHARED_SVGS.CustomersTabIconComponent },
-    { tabName: 'Dynamic Segments', tabIcon: SHARED_SVGS.dynamicSegment },
+    {
+      tabName: 'Customers',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 145,
+    },
+    {
+      tabName: 'Groups',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 110,
+    },
+    {
+      tabName: 'Dynamic Segments',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 195,
+    },
   ];
 
   const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
@@ -819,7 +870,6 @@ const Customers: React.FC = () => {
     'search',
     'columns',
     'filter',
-    'download',
     'customComponent',
     'break',
     'other',
@@ -1046,6 +1096,51 @@ const Customers: React.FC = () => {
     };
   }, [downloadCustomerListAPIResponse]);
 
+  React.useEffect(() => {
+    if (
+      !getUserViewPreferenceResponse.isUninitialized &&
+      !getUserViewPreferenceResponse?.isFetching
+    ) {
+      buildData();
+    }
+  }, [getUserViewPreferenceResponse, pageNo, pageSize]);
+  useEffect(() => {
+    if (userViewPreference) {
+      const selectedColumns = [
+        ...(userViewPreference?.additionalColumns || []),
+      ];
+
+      const existingColumnsData = Object.entries(selectedConfig)
+        .filter(([key, value]) => value.isAdditional)
+        .map(([key, value]) => {
+          return {
+            key,
+          };
+        });
+      const columnsData = existingColumnsData.map((column) => {
+        return {
+          toggleColumn: column.key as ColumnKey,
+          isVisible: selectedColumns.includes(column.key as ColumnKey),
+        };
+      });
+      dispatch(
+        updateMultipleColumnsState({
+          key:
+            (cfaView || isLedgerFlow) &&
+            (isCfaOrdersToManualOrderFlow ||
+              isCfaReturnsToManualOrUploadReturnFlow ||
+              isLedgerFlow)
+              ? 'cfaSelectCustomer'
+              : cfaView
+              ? 'cfaCustomers'
+              : loggedInUser === 'principal' && isCfaOrdersToManualOrderFlow
+              ? 'cfaSelectCustomer'
+              : 'customers',
+          toggleColumns: columnsData,
+        })
+      );
+    }
+  }, [userViewPreference]);
   useEffect(() => {
     if (isTourActive) {
       if (![2, 3, 5]?.includes(currentTourStepIndex)) {
@@ -1058,15 +1153,24 @@ const Customers: React.FC = () => {
   }, [currentTourStepIndex, isTourActive]);
 
   useEffect(() => {
-    if (response.isSuccess && response?.data?.customers) {
+    if (
+      (response?.isSuccess && response?.data?.customers) ||
+      (isSearchShow &&
+        customerSearchEnterListRes?.isSuccess &&
+        customerSearchEnterListRes?.data?.customers)
+    ) {
       console.log('calling getCustomerOutstanding');
       getCustomerOutstanding();
     }
-  }, [response]);
+  }, [response, customerSearchEnterListRes, isSearchShow]);
 
   useEffect(() => {
     console.log('customerOutstandingResponse', customerOutstandingResponse);
   }, [customerOutstandingResponse]);
+
+  useEffect(() => {
+    updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 1);
+  }, [tourDataFromFirebase]);
 
   const leftContent: HeaderFeatures[] =
     selectedAction ||
@@ -1142,7 +1246,7 @@ const Customers: React.FC = () => {
                 lineHeight: '22px',
               },
               tabButtonStyle: {
-                minWidth: '155px',
+                minWidth: '195px',
                 height: '58px',
               },
               tabHeight: 58,
@@ -1152,7 +1256,9 @@ const Customers: React.FC = () => {
               startRecord: startRecord,
               endRecord: endRecord,
               totalRecords: totalCount,
-              setPageNo: setPageNo,
+              setPageNo: (number) => {
+                updatePreferences({ pageNo: number });
+              },
               pageNo: pageNo,
               lastPage: Math.ceil(totalCount / pageSize),
               pageSize: pageSize,
@@ -1178,12 +1284,7 @@ const Customers: React.FC = () => {
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: 'customers',
-                    toggleColumn: val.key,
-                  })
-                );
+                updateCustomColumns(val.key);
               },
             }}
             search={{
@@ -1199,37 +1300,8 @@ const Customers: React.FC = () => {
             download={{
               onClick: () => setIsOpenDownloads(true),
             }}
-            customComponents={[
-              <Tooltip title="Custom Fields">
-                <div
-                  onClick={openCustomFieldsDrawer}
-                  onMouseEnter={() => setIsSettingsHover(true)}
-                  onMouseLeave={() => setIsSettingsHover(false)}
-                  style={{
-                    padding: '2px',
-                    margin: '0px 8px',
-                    transition: 'filter 0.2s ease',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderRadius: '2px',
-                    ...(isSettingsHover ? { backgroundColor: '#EBF6FD' } : {}),
-                  }}
-                >
-                  <CustomSvg
-                    svg={SHARED_SVGS.SettingsIconComponent}
-                    width={28}
-                    height={28}
-                    colors={{
-                      fill: isSettingsHover ? '#32a7e8' : '#000000',
-                    }}
-                  />
-                </div>
-              </Tooltip>,
-            ]}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
-              isZonoDigital &&
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
@@ -1241,6 +1313,7 @@ const Customers: React.FC = () => {
                       setIsOpenDrawer={setIsOpenDrawer}
                       setSelectedAction={setSelectedAction}
                       selectedAction={selectedAction}
+                      openCustomFieldsDrawer={openCustomFieldsDrawer}
                       goToUploadOrder={goToUploadOrder}
                       goToSyncCustomers={goToSyncCustomers}
                       goToUploadCustomersHistory={goToUploadCustomersHistory}
@@ -1249,9 +1322,13 @@ const Customers: React.FC = () => {
                       setBulkInvite={setBulkInvite}
                       setRemoveSegments={setRemoveSegments}
                       isOpenDrawer={isOpenDrawer}
+                      onClickDownloadHistory={() => {
+                        setIsOpenDownloads(true);
+                      }}
+                      navigateToBeatPlans={goToBeatPlans}
                     />,
                   ]
-                : isZonoDigital && loggedInUser !== 'distributor'
+                : loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
@@ -1312,7 +1389,9 @@ const Customers: React.FC = () => {
         </div>
         {response?.isUninitialized ||
         response?.isFetching ||
-        response?.isLoading ? (
+        response?.isLoading ||
+        getUserViewPreferenceResponse?.isUninitialized ||
+        getUserViewPreferenceResponse?.isFetching ? (
           <View
             // @ts-ignore
             style={{ height: '83vh', zIndex: -1 }}
@@ -1414,7 +1493,7 @@ const Customers: React.FC = () => {
               setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
-              onClickEdit={isZonoDigital ? onClickEdit : undefined}
+              onClickEdit={onClickEdit}
               assignActionHandler={onPressAssignAction}
               refreshCustomerScreen={() => {
                 buildData();

@@ -43,7 +43,7 @@ interface SearchSelectProductsDrawerProps {
   isMappingLoading: boolean;
   isSearchAndAddProductLoading: boolean;
   onSearchSelectEnter: () => void;
-  handleSearchSelectCancelSearch: () => void
+  handleSearchSelectCancelSearch: () => void;
 }
 
 export const SearchSelectProductsDrawer: React.FC<
@@ -64,7 +64,7 @@ export const SearchSelectProductsDrawer: React.FC<
   isMappingLoading,
   onSearchSelectEnter,
   isSearchAndAddProductLoading,
-  handleSearchSelectCancelSearch
+  handleSearchSelectCancelSearch,
 }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
 
@@ -342,7 +342,7 @@ export const SearchSelectProductsDrawer: React.FC<
               placeholderText: 'Search by Product Name',
               searchActiveScreen: 'addCampaignProducts',
               handleKeyEnter: onSearchSelectEnter,
-              onCancelSearch:  handleSearchSelectCancelSearch,
+              onCancelSearch: handleSearchSelectCancelSearch,
             }}
             filter={{
               stringInputItemOptions: [StringInputItemOptions.skuCode],

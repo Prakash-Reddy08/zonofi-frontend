@@ -242,8 +242,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         // skuCode: isBuyXGetY ? item.skusX : isProductDiscount ? item.sku : '-',
         schemeTitle: (
           <ProductTitleWithImage
+            product={item?.product}
             onClick={() => {}}
-            filter={'grayscale(100%)'}
             customStyles={{ padding: '0px', marginBlock: '12px' }}
             schemeItem={item}
           />

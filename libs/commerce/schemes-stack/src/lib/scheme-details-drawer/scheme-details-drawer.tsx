@@ -16,6 +16,8 @@ import {
   useLazyGetSchemeQuery,
   GetScheme,
   useLazyGetCustomersByParamsQuery,
+  ProductVariants,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
@@ -37,18 +39,46 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   onClose,
   onClickEdit,
 }) => {
+  const defaultScheme: GetScheme = {
+    productVariantId: 0,
+    selectedOrder: {} as ProductVariants,
+    startsAt: '',
+    endsAt: '',
+    couponCode: null,
+    perCustomerUsageLimit: null,
+    name: '',
+    enabled: false,
+    promotionType: null,
+    sku: '',
+    id: 0,
+    packSize: 0,
+    baseUom: null,
+    boxQty: '',
+    pts: 0,
+    ptr: 0,
+    mrp: null,
+    upc: null,
+    maximumQty: 0,
+    cfaDetails: [],
+    schemeMinQty: 0,
+    schemeMaxQty: 0,
+    isExclusive: false,
+    customersRes: [],
+    schemeappliedStatus: '',
+    slabs: [],
+    promotionCode: null,
+  };
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsListMutation();
-  const [fetchCustomer, fetchCustomerResponse] =
-    useLazyGetCustomersByParamsQuery();
+  const [fetchCustomerList, fetchCustomerResponse] =
+    useLazyGetCustomerListQuery();
   const currentTheme = useContext(ThemeContext);
-  const [data, setData] = useState<GetScheme>();
+  const [data, setData] = useState<GetScheme>(defaultScheme);
   const { theme } = currentTheme;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   // const cfaView = principalWorkspaceDetails.isCfa;
-  console.log(data?.schemeappliedStatus, 'return the data');
 
   React.useEffect(() => {
     if (!response?.isSuccess || !response.data) return;
@@ -76,16 +106,18 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     // Fetch customer if 'All' is not the only code
     const validCustomerCodes = customerCodes ?? [];
     if (validCustomerCodes[0] !== 'ALL') {
-      fetchCustomer({
-        customerCodeRes: validCustomerCodes,
+      const payloadObj = {
         workspaceId: principalWorkspaceDetails.sellerId,
-      });
+        pageNo: 1,
+        pageSize: 10,
+        customerCodes: validCustomerCodes,
+      };
+      fetchCustomerList(payloadObj);
     }
   }, [response, principalWorkspaceDetails]);
 
   React.useEffect(() => {
     if (fetchCustomerResponse?.isSuccess) {
-      console.log('fetchCustomerREsponse');
       const customers = fetchCustomerResponse?.data?.customers;
       const updateCustomers = customers?.map((each) => {
         return {
@@ -94,13 +126,14 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           mobileNo: each?.phone,
         };
       });
-      setData((prev) => {
-        return {
-          ...prev,
-          customersRes: updateCustomers,
-          schemeappliedStatus: 'SelectedCustomers',
-        };
-      });
+
+      setData(
+        (prev) =>
+          ({
+            ...(prev ?? {}),
+            customersRes: updateCustomers,
+          } as GetScheme)
+      );
     }
   }, [fetchCustomerResponse]);
 
@@ -145,9 +178,13 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           scheme?.slabs?.[0].args.find((x) => x?.name === 'type')?.value ===
           '2',
         slabs: scheme?.slabs,
-        customersRes: [],
+        customersRes: data?.customersRes ? data?.customersRes : [],
         schemeappliedStatus:
-          scheme?.customerCodes?.[0] !== 'ALL' ? 'SelectedCfa' : 'AllCfa',
+          (scheme?.cfaResponse ?? [])?.length > 0
+            ? 'SelectedCfa'
+            : scheme?.customerCodes?.[0] === 'ALL'
+            ? 'AllCustomers'
+            : 'SelectedCustomers',
       });
     }
   }, [response, responseXSKUs]);
@@ -161,7 +198,6 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     }
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
-  
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer

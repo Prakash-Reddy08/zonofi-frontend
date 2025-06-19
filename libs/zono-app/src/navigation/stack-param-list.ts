@@ -543,6 +543,7 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    name: string;
   };
 };
 
@@ -588,7 +589,8 @@ export type CustomerStackParamList = {
   AssignCfaScreen: undefined;
   AssignDivisionScreen: { data: any };
   AssignTeamMemberScreen: { inviteId: string };
-  SegementsScreen: { screen: string };
+  SegmentsScreen: { screen: string };
+  AddressLocationScreen: undefined;
 };
 
 /**

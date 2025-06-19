@@ -1,8 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {
-  BuyerToSellerStackParamList,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
+import { BuyerToSellerStackParamList, ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
   BeginCampaignScreen,
   CampaignStatusScreen,

@@ -14,7 +14,7 @@ const TermsOfDelivery = (props: TermsOfDeliveryProps) => {
   useEffect(() => {
     if (dispatchNoteData.deliveryTerms) {
       setTermsOfDelivery(true);
-    } 
+    }
     // else {
     //   setTermsOfDelivery(false);
     // }

@@ -15,7 +15,7 @@ interface ImageParameter {
 
 export interface GroupMessageTimestampsProps {
   topMessageTimestamp: string;
-  bottomMessageTimestamp : string;
+  bottomMessageTimestamp: string;
 }
 
 interface TextParameter {

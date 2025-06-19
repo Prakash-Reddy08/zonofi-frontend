@@ -23,6 +23,7 @@ import {
   GetSegmentCustomersFiltersRequest,
   GetSegmentCustomerFiltersResponse,
   GetSegmentCustomerFiltersRequest,
+  DeleteSegmentRequest,
 } from './model';
 
 export const segmentsApi = Api.injectEndpoints({
@@ -71,6 +72,17 @@ export const segmentsApi = Api.injectEndpoints({
           method: 'PUT',
           params: { sellerWorkspaceId },
           body,
+        };
+      },
+    }),
+
+    deleteSegment: builder.mutation<any, DeleteSegmentRequest>({
+      query(arg) {
+        const { segmentId, sellerWorkspaceId } = arg;
+        return {
+          url: `/hub/orgs/api/segment/${segmentId}`,
+          method: 'DELETE',
+          params: { sellerWorkspaceId },
         };
       },
     }),
@@ -195,6 +207,7 @@ export const segmentsApi = Api.injectEndpoints({
         }
       },
     }),
+    // /orgs/api/segment/
   }),
 });
 
@@ -208,4 +221,5 @@ export const {
   useGetSegmentFilterdCustomersMutation,
   useGetSegmentCustomersFiltersMutation,
   useGetSegmentCustomerFiltersMutation,
+  useDeleteSegmentMutation,
 } = segmentsApi;

@@ -1,101 +1,123 @@
 import React, { useState } from 'react';
-import { SignUpNow, SignUpGSTDetails, WithoutGstin, CompanyDetailsScreen, ContactDetailsScreen, BusinessCategory, YourIndustry, LoadingScreen, RegistredScreen, ErrorScreen, ContactUsScreen } from '@zonofi/gandalf-components';
+import {
+  SignUpNow,
+  SignUpGSTDetails,
+  WithoutGstin,
+  CompanyDetailsScreen,
+  ContactDetailsScreen,
+  BusinessCategory,
+  YourIndustry,
+  LoadingScreen,
+  RegistredScreen,
+  ErrorScreen,
+  ContactUsScreen,
+} from '@zonofi/gandalf-components';
 import { useLoginSignupScreen } from '@zonofi/gandalf-utilities';
-import './login-signup-screen.scss'
-
+import './login-signup-screen.scss';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const { onUpdateValue, sellerDetails, goToStep, gstError, setGstError, validateGST, validateGSTAPIResponse, resetData, handleGoBackFromCompanyDetails, onRegister, isRegistering, errorObj, closeErrorToast, step, handleLaunchApp , isLaunching } = useLoginSignupScreen();
-  console.log('sellerDetails my precious', sellerDetails)
+  const {
+    navigate,
+    stepFromPath,
+    onUpdateValue,
+    sellerDetails,
+    gstError,
+    setGstError,
+    validateGST,
+    isValidatingGST,
+    resetData,
+    handleGoBackFromCompanyDetails,
+    onRegister,
+    isRegistering,
+    errorObj,
+    closeErrorToast,
+    handleLaunchApp,
+    isLaunching,
+  } = useLoginSignupScreen();
+  console.log('sellerDetails my precious', sellerDetails);
   const renderStep = () => {
-    console.log('i am rendering step')
-    switch (step) {
-      case 'PHONE':
-      case 'OTP':
-            console.log('i am rendering otp step')
+    console.log('i am rendering step');
+    switch (stepFromPath) {
+      case 'signup':
+      case 'login':
+      case 'verifyOtp':
+        console.log('i am rendering otp step');
         return (
           <SignUpNow
             isWorkspaceApiLoading={false}
             onUpdateValue={onUpdateValue}
             sellerDetails={sellerDetails}
-            onOtpVerified={() => { 
-              console.log('i am rendering otp verified')
-              goToStep('GST_DETAILS')}}
+            onOtpVerified={() => {
+              console.log('i am rendering otp verified');
+              navigate('/gstDetails', { replace: true });
+            }}
           />
         );
-      case 'GST_DETAILS':
+      case 'gstDetails':
         return (
           <SignUpGSTDetails
             setShowWithoutGstin={() => {
               setGstError('');
-              goToStep('WITHOUT_GSTIN');
+              navigate('/withoutGstin');
             }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             validateGST={validateGST}
-            isValidatingGST={validateGSTAPIResponse?.isLoading}
+            isValidatingGST={isValidatingGST}
             gstErrorMessage={gstError}
           />
         );
-      case 'WITHOUT_GSTIN':
+      case 'withoutGstin':
         return (
           <WithoutGstin
-            goBack={() => goToStep('GST_DETAILS')}
-            setShowContactDetails={() =>
-              goToStep('CONTACT_DETAILS')
-            }
+            goBack={() => navigate(-1)}
+            setShowContactDetails={() => navigate('/contactDetails')}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case 'COMPANY_DETAILS':
+      case 'companyDetails':
         return (
           <CompanyDetailsScreen
             goBack={handleGoBackFromCompanyDetails}
             setShowContactDetails={() => {
               resetData();
-              goToStep('CONTACT_DETAILS');
+              navigate('/contactDetails');
             }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case 'CONTACT_DETAILS':
+      case 'contactDetails':
         return (
           <ContactDetailsScreen
-            goBack={() =>
-              goToStep(
-                sellerDetails.gstin?.length === 0
-                  ? 'WITHOUT_GSTIN'
-                  : 'COMPANY_DETAILS'
-              )
-            }
+            goBack={() => navigate(-1)}
             setBusinessCategory={() => {
-              goToStep('BUSINESS_CATEGORY');
+              navigate('/businessCategory');
             }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-          case 'BUSINESS_CATEGORY':
+      case 'businessCategory':
         return (
           <BusinessCategory
-            goBack={() => goToStep('CONTACT_DETAILS')}
-            setYourIndustry={() => goToStep('YOUR_INDUSTRY')}
+            goBack={() => navigate(-1)}
+            setYourIndustry={() => navigate('/yourIndustry')}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
           />
         );
-      case 'YOUR_INDUSTRY':
+      case 'yourIndustry':
         return (
           <YourIndustry
-            goBack={() => goToStep('BUSINESS_CATEGORY')}
-            setPlanBusiness={() => goToStep('PLAN_BUSINESS')}
+            goBack={() => navigate(-1)}
+            setPlanBusiness={() => navigate('/planBusiness')}
             onRegister={() => {
               onRegister();
-              goToStep('LOADING');
+              navigate('/loading');
             }}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
@@ -104,10 +126,10 @@ const LoginSignupScreen: React.FC = () => {
             closeErrorToast={closeErrorToast}
           />
         );
-      
-      case 'LOADING':
+
+      case 'loading':
         return <LoadingScreen />;
-      case 'LAUNCH':
+      case 'launch':
         return (
           <RegistredScreen
             sellerDetails={sellerDetails}
@@ -158,9 +180,13 @@ const LoginSignupScreen: React.FC = () => {
           />
         </div>
       )}
-    <img src={`https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg`} alt="" className="sign-up-background" onLoad={() => setImageLoaded(true)} />
+      <img
+        src={`https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/signup-bg.svg`}
+        alt=""
+        className="sign-up-background"
+        onLoad={() => setImageLoaded(true)}
+      />
       {renderStep()}
-       
     </div>
   );
 };

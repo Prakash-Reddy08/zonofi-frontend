@@ -76,3 +76,4 @@ export * from './lib/waba-setup-drawer/wabaSetupDrawer';
 export * from './lib/file-manager';
 export * from './lib/seller-file-manager';
 export * from './lib/slider/slider';
+export * from './lib/MyAccount/components/topUpModalDetails';

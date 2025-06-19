@@ -21,17 +21,15 @@ import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import { useLocation } from 'react-router-dom';
-import Intercom from '@intercom/messenger-js-sdk';
-import mixpanel from "mixpanel-browser";
+import mixpanel from 'mixpanel-browser';
 import { isEmpty } from 'lodash';
+import { PaymentNudge } from '../../components/PaymentNudge';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
   const location = useLocation();
-
-  
 
   const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
@@ -77,30 +75,29 @@ function Routes() {
 
   useEffect(() => {
     if (isAuthenticated) {
-    finService.trackNavigation({ location });
+      finService.trackNavigation({ location });
     }
   }, [location]);
 
   useEffect(() => {
     if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-      finService.init('orq3qg0n', {
-        app_id: 'orq3qg0n',
+      finService.init('j0l85hdq', {
+        app_id: 'j0l85hdq',
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,
       });
-       mixpanel
-        .init(mixPanelToken, {
-          debug: true,
-          track_pageview: true,
-          persistence: 'localStorage',
-        });
-        mixpanel.people.set({
-            user_id: userData?.id,
-            email: userData?.email,
-            name: userData?.firstName + ' ' + userData?.lastName,
-        });
+      mixpanel.init(mixPanelToken, {
+        debug: true,
+        track_pageview: true,
+        persistence: 'localStorage',
+      });
+      mixpanel.people.set({
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+      });
     }
   }, [workspaceId, isAuthenticated]);
 
@@ -110,11 +107,12 @@ function Routes() {
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || 'unknown-web-user',
     suppressLeaveEvents: true,
-    logVerbosity: true,
+    // logVerbosity: true,
   });
 
   return (
     <PubNubProvider client={pubnub}>
+      <PaymentNudge />
       <Navigator />
     </PubNubProvider>
   );

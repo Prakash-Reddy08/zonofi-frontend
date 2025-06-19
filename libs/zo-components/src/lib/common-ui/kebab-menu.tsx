@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -29,7 +29,13 @@ export interface KebabMenuProps {
 export interface KebabMenuCampaignProps {
   options: {
     text: string;
-    icon?: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & {
+            title?: string;
+          }
+        >;
     size?: number;
     fontColor?: string;
     onClick: ([campaignId]?: string, name?: string) => void;
@@ -37,7 +43,13 @@ export interface KebabMenuCampaignProps {
   }[];
   optionsForNotPublished?: {
     text: string;
-    icon?: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & {
+            title?: string;
+          }
+        >;
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   CamId?: string;

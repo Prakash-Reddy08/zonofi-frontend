@@ -50,7 +50,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           style={[
             { backgroundColor: colors['lightTheme'].white },
             globalStyles.bottomBorderR12,
-            globalStyles.pT10,
+            globalStyles.mT10,
           ]}
         >
           <AnimatedSearchBar
@@ -70,7 +70,6 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             showImageSearch={true}
           />
         </View>
-
         {currentTabIndex === 1 ? (
           <SchemesScreenSearchView
             navigation={navigation}

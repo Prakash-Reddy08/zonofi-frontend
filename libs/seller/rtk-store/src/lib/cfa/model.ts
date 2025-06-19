@@ -95,7 +95,7 @@ export interface Location {
   id: string;
   fulfillmentAddress: string;
   physicalAddress?: { address1: string };
- 
+
   GSTNumber?: string;
   PAN?: string;
   state?: string;

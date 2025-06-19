@@ -30,7 +30,10 @@ import {
 import _ from 'lodash';
 import { WarningModal } from '@zonofi/shared';
 import { FieldTypeEnum } from './components/OtherDetails/custom-fields-tab/common/interface';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 interface CustomerAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -466,10 +469,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       newCustomer = cleanObject(newCustomer);
 
       if (isOpenDrawer?.type === 'edit') {
+        const inviteId = formData?.invited || customerDetailsResponse?.id || '';
         await updateCustomerAPI({
           workspaceId: workspaceId,
-          inviteId: formData?.invited || customerDetailsResponse?.id || '',
-          body: newCustomer,
+          inviteId,
+          body: {
+            ...newCustomer,
+            inviteId,
+            ...(customerDetailsResponse?.isArchive ? { isArchive: false } : {}),
+          },
         })
           .unwrap()
           .then((res) => {
@@ -482,13 +490,18 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
                 responseStatus: 'Success',
               })
             );
-            isTourActive &&
-              (() => {
-                const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour.order === activeChecklistItemIndex
-                )?.id;
-                checklistItemId && updateTourProgress(checklistItemId);
-              })();
+            if (isTourActive) {
+              const checklistItemId = tourDataFromFirebase?.find(
+                (tour) => tour.order === activeChecklistItemIndex
+              )?.id;
+              checklistItemId && updateTourProgress(checklistItemId);
+            } else {
+              updateTourItemsThroughNormalFlow(
+                isTourActive,
+                tourDataFromFirebase,
+                2
+              );
+            }
           })
           .catch((err) => {
             console.error(
@@ -525,15 +538,18 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         'customer updated successfully'
       ) {
         setFormEdited?.(true);
-        isTourActive &&
-          (() => {
+        if (isTourActive) {
+          if (activeTourStepIndex === 4) {
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === activeChecklistItemIndex
             )?.id;
             checklistItemId && updateTourProgress(checklistItemId);
-          })();
-        setIsCustomerDetailsDrawerOpen?.(false);
-        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+            setIsCustomerDetailsDrawerOpen?.(false);
+            dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 2));
+          }
+        } else {
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 2);
+        }
         onCloseAddCustomerDrawer(true);
         dispatch(
           showToast({
@@ -570,14 +586,21 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         })
       );
       setFormEdited?.(false);
-      if (isTourActive && activeTourStepIndex === 9) {
-        const checklistItemId = tourDataFromFirebase?.find(
-          (tour) => tour.order === activeChecklistItemIndex
-        )?.id;
-        console.log('checklistItemId : from add customer : ', checklistItemId);
-        checklistItemId && updateTourProgress(checklistItemId);
-        dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
-        dispatch(updateShowChecklistCompletionModal(1));
+      if (isTourActive) {
+        if (activeTourStepIndex === 9) {
+          const checklistItemId = tourDataFromFirebase?.find(
+            (tour) => tour.order === activeChecklistItemIndex
+          )?.id;
+          console.log(
+            'checklistItemId : from add customer : ',
+            checklistItemId
+          );
+          checklistItemId && updateTourProgress(checklistItemId);
+          dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+          dispatch(updateShowChecklistCompletionModal(1));
+        }
+      } else {
+        updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 3);
       }
     }
     if (

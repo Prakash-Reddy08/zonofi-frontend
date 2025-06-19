@@ -17,7 +17,10 @@ import { ProductListDrawer } from '@zonofi/commerce-products-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpProductView } from '../hooks/use-erp-product-view';
-import { BulkImportStatus, ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  BulkImportStatus,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface ProductsProps {
   onContinue: () => any;

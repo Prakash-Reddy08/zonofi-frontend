@@ -38,7 +38,7 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
         className="create-customer-button"
         onClick={() => {
           // setPopup(!popup);
-          goToCreateSegment()
+          goToCreateSegment();
         }}
       >
         <Button
@@ -46,21 +46,11 @@ export const CreateSegmentDropdown: React.FC<CreateSegmentDropdownProps> = ({
           startIcon={
             <SHARED_SVGS.AddCircleUnfilled
               color="#33a7e8"
-              width={18}
-              height={18}
+              width={20}
+              height={20}
             />
           }
-          endIcon={
-            <img
-              src={SHARED_SVGS.ArrowDownBlue}
-              alt=""
-              style={{
-                transition: 'transform 0.3s ease',
-                transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
-              }}
-            />
-          }
-
+          endIcon={null}
           sx={{
             color: '#33A7E8',
             textTransform: 'none',

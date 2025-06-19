@@ -1,7 +1,8 @@
-import {   
+import {
   getWorkspaceId,
   useAppSelector,
-  useUpdateBankDetailsMutation } from '@zonofi/seller-rtk-store';
+  useUpdateBankDetailsMutation,
+} from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import React, { useState, useContext } from 'react';
@@ -29,25 +30,25 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
   const { theme } = currentTheme;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [updateBankAccount, updateBankAccountResponse] =
-  useUpdateBankDetailsMutation();
-  const [errorMessage, setErrorMessage] = useState()
+    useUpdateBankDetailsMutation();
+  const [errorMessage, setErrorMessage] = useState();
   const [accountDetails, setAccountDetails] = useState<AccountDetails>({
     accountHolderName: '',
     accountNumber: '',
     IFSCCode: '',
     bankName: '',
-  }); 
-  const [showbankAccounts, setShowbankAccounts] = useState(false)
-  const bankAccountOptions = ['HDFC Bannk', 'Kotak Bank']
+  });
+  const [showbankAccounts, setShowbankAccounts] = useState(false);
+  const bankAccountOptions = ['HDFC Bannk', 'Kotak Bank'];
 
   const addBankAccount = () => {
     updateBankAccount({
       workspaceId,
       accountNumber: accountDetails.accountNumber,
       IFSCCode: accountDetails.IFSCCode,
-      isUsedForSettlement: false
-    })
-  }
+      isUsedForSettlement: false,
+    });
+  };
 
   return (
     <Modal
@@ -78,38 +79,38 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
             },
           ]}
         >
-           <TouchableOpacity
-              onPress={() => {
-                setOpenModal(false);
-              }}
-              style={styles.iconView}
-            >
-              <Icon
-                type={'antdesign'}
-                name={'close'}
-                color={colors.manatee.color}
-                size={20}
-              />
-            </TouchableOpacity>
-            <Text
-              style={{
-                ...fontConfig.default.regular,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.secondary,
-                fontSize: 26,
-                fontWeight: '600',
-                textAlign: 'center',
-              }}
-            >
-              Add Bank Account
-            </Text>
+          <TouchableOpacity
+            onPress={() => {
+              setOpenModal(false);
+            }}
+            style={styles.iconView}
+          >
+            <Icon
+              type={'antdesign'}
+              name={'close'}
+              color={colors.manatee.color}
+              size={20}
+            />
+          </TouchableOpacity>
+          <Text
+            style={{
+              ...fontConfig.default.regular,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              color: theme.text.secondary,
+              fontSize: 26,
+              fontWeight: '600',
+              textAlign: 'center',
+            }}
+          >
+            Add Bank Account
+          </Text>
           <Text
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               color: theme.text.primary,
               fontSize: 14,
               textAlign: 'center',
-              marginBottom: 20
+              marginBottom: 20,
             }}
           >
             You'll need to link and confirm your bank account before you can
@@ -156,7 +157,7 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
                 { color: theme.text.primary, fontSize: 16 },
               ]}
               title="Account Number"
-              keyboardType='numeric'
+              keyboardType="numeric"
               value={accountDetails.accountNumber}
               onChangeText={(v) =>
                 setAccountDetails({ ...accountDetails, accountNumber: v })
@@ -195,10 +196,10 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
               title="Bank Name*"
               value={accountDetails.bankName}
               onChangeText={(v) =>
-                setAccountDetails({...accountDetails, bankName: v})
+                setAccountDetails({ ...accountDetails, bankName: v })
               }
             />
-            
+
             <TouchableOpacity onPress={() => addBankAccount()} disabled={false}>
               <LinearGradient
                 colors={['#4481B4', '#22415A']}
@@ -216,7 +217,7 @@ export const AddBankAccountModal: React.FC<AddBankAccountModalProps> = ({
                     fontSize: 14,
                     color: '#fff',
                     textAlign: 'center',
-                    fontFamily: theme.fontConfig.medium.fontFamily
+                    fontFamily: theme.fontConfig.medium.fontFamily,
                   }}
                 >
                   Add Account
@@ -245,7 +246,6 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-
   },
   container: {
     width: '40%',
@@ -256,7 +256,7 @@ const styles = StyleSheet.create({
     paddingVertical: 30,
     paddingHorizontal: 40,
     display: 'flex',
-    flexDirection: 'column'
+    flexDirection: 'column',
     // backgroundColor: colors.darkGunmetal.color,
   },
   iconView: {

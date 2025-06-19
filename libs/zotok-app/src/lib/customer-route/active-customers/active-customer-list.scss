@@ -1,0 +1,38 @@
+.active-customer-list {
+  flex: 1;
+  background-color: var(--gray-100);
+  padding: 12px 16px 20px;
+  overflow-y: auto;
+}
+
+.active-customer-card {
+  flex: 1;
+  padding: 12px 14px 0 14px;
+  background-color: var(--white);
+
+  &-content {
+    align-items: center;
+  }
+}
+
+.customer-selection {
+  display: flex;
+  align-items: center;
+}
+
+.customer-details {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  &-name {
+    font-size: 14px;
+    color: var(--black);
+  }
+
+  &-phone {
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+}

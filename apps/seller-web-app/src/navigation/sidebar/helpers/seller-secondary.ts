@@ -31,6 +31,14 @@ export const SecondarySidebar: Record<
       trackFinEvent: 'campaign-list-view',
     },
     {
+      key: 'ai-agent',
+      path: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+      permissions: [],
+      displayText: 'AI Agent',
+      icon: 'AiAgent',
+      section: 'section1',
+    },
+    {
       key: 'customers',
       path: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
       permissions: PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
@@ -211,14 +219,6 @@ export const SecondarySidebar: Record<
       path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     },
     {
-      key: 'bots',
-      section: 'section1',
-      displayText: 'Bots',
-      permissions: [],
-      icon: 'Bots',
-      path: ALL_ROUTES.MESSAGE_BOTS.path,
-    },
-    {
       key: 'import',
       section: 'section1',
       displayText: 'Apps',
@@ -241,14 +241,6 @@ export const SecondarySidebar: Record<
       permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
       icon: 'Divisions',
       path: ALL_ROUTES.DIVISIONS_LIST.path,
-    },
-    {
-      key: 'appsAndConsent',
-      section: 'section2',
-      displayText: 'Apps & Consent',
-      permissions: [],
-      icon: 'AppsConsent',
-      path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
       key: 'notification',

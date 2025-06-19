@@ -1,4 +1,4 @@
-import { CustomerData } from '../customers';
+import { CustomerData, CustomerSchemeSummary } from '../customers';
 import { ProductVariants } from '../products';
 import { Location } from '../cfa';
 
@@ -128,6 +128,20 @@ export interface SchemeDivision {
   divisionId?: string;
 }
 
+export interface SchemeProduct {
+  sku: string;
+  name: string;
+  price: number;
+  MRP: number;
+  PTR: number;
+  id: number;
+  packsize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  assetUrl: string;
+}
+
 export interface Scheme {
   startsAt: string;
   endsAt: string;
@@ -151,7 +165,7 @@ export interface Scheme {
   qtyX?: string;
   qtyY?: string;
   minimumQty: number;
-  product?: ProductVariants;
+  product?: SchemeProduct;
   productVariantIds?: string;
   title: string;
   qtyXFrom?: string;
@@ -319,6 +333,6 @@ export interface CreateSchemeInitialState {
   applySchemeFor: string;
   isSpecific: boolean;
   cfas: Location[];
-  customers: CustomerData[];
+  customers: CustomerSchemeSummary[];
   stateCodes: any[];
 }

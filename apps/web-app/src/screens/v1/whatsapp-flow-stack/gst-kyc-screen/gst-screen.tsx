@@ -19,7 +19,7 @@ export const GstScreen = () => {
     setPageNumber,
     verifyValidGst,
     kycError,
-    noGst
+    noGst,
   } = useGst();
 
   function renderPage() {
@@ -48,7 +48,6 @@ export const GstScreen = () => {
             noGst={noGst}
             verifyValidGst={verifyValidGst}
             kycError={kycError}
-            
           />
         );
 

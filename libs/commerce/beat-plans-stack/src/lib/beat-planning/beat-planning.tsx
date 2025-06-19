@@ -1,0 +1,171 @@
+import { ZoSelect } from '@zonofi/zo-components';
+import React, { useState } from 'react';
+
+import Switch from 'react-js-switch';
+import { DatePickerWithDefinedRange } from '@zonofi/seller-design-system';
+
+import {
+  ListInputItem,
+  BeatPlanningState,
+} from '../beat-plan-container/hooks/use-beat-plan-container-hook';
+import { CustomSvg, SelectedDateRange, SHARED_SVGS } from '@zonofi/shared';
+import { StaticRange } from 'react-date-range';
+import { BeatPlanDatePicker } from '../beat-plan-date-picker/beat-plan-date-picker';
+import { getRange } from '@zonofi/common';
+
+interface BeatPropsPalanning {
+  teamMembersList: ListInputItem[];
+  frequencyList: {
+    label: string;
+    value: string;
+  }[];
+  onChange: (key: string, value: any) => void;
+  setActivePerodic: React.Dispatch<boolean>;
+  activePerodic: boolean;
+  customStaticRanges: StaticRange[];
+  selectedDate: { startDate: string; endDate: string };
+  setSelectedDate: React.Dispatch<
+    React.SetStateAction<{ startDate: string; endDate: string }>
+  >;
+  selectedDateRange: {
+    startDate: Date;
+    endDate: Date;
+  };
+  beatPlanningState: BeatPlanningState;
+  setIsDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isDropdownOpen: boolean;
+}
+
+export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
+  onChange,
+  setActivePerodic,
+  activePerodic,
+  teamMembersList,
+  frequencyList,
+  customStaticRanges,
+  setSelectedDate,
+  selectedDate,
+  beatPlanningState,
+  setIsDropdownOpen,
+  isDropdownOpen,
+}) => {
+  return (
+    <div className="beat-planning">
+      <div className="beat-planning-header-container">
+        <span className="beat-planning-header-container-title primary-font-regular">
+          Route Planning
+        </span>
+
+        <div className="beat-planning-header-container-periodic primary-font-regular">
+          <span className="beat-planning-header-container-periodic-text primary-font-regular">
+            Non Periodic
+          </span>
+          <Switch
+            value={activePerodic}
+            backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+            borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
+            color={activePerodic ? '#FFFFFF' : '#8C8C8C'}
+            size={34}
+            onChange={() => {
+              setActivePerodic(!activePerodic);
+            }}
+          />
+          <span className="beat-planning-header-container-periodic-text primary-font-semibold">
+            Periodic
+          </span>
+        </div>
+      </div>
+
+      <div className="beat-planning-select-container ">
+        <ZoSelect
+          title="Team Member"
+          options={teamMembersList?.map((x) => ({
+            label: x?.label ?? '',
+            value: x?.value ?? '',
+          }))}
+          required={true}
+          value={beatPlanningState?.teamMember?.value}
+          onSelectValue={(value) => {
+            const findSelectedId = teamMembersList?.find(
+              (eachTeam) => eachTeam?.value === value
+            );
+            onChange('teamMember', {
+              id: findSelectedId?.id,
+              name: findSelectedId?.value,
+            });
+          }}
+          customZoContainerStyle={{
+            width: activePerodic ? '100%' : '358px',
+          }}
+          placeholder={'Select'}
+        />
+
+        {activePerodic && (
+          <ZoSelect
+            title="Frequency"
+            options={frequencyList?.map((x) => ({
+              label: x?.label,
+              value: x?.value,
+            }))}
+            required={true}
+            value={beatPlanningState?.frequency}
+            onSelectValue={(value) => {
+              onChange('frequency', value);
+            }}
+            placeholder={'Select'}
+          />
+        )}
+        {activePerodic && (
+          <div className="beat-planning-date-container">
+            <span className="beat-planning-date-container-text primary-font-regular">
+              Date Range
+            </span>
+            <div className="beat-planning-date-container-input">
+              <button
+                type="button"
+                className="beat-planning-date-container-Input-button"
+                onClick={() => {
+                  setIsDropdownOpen(true);
+                }}
+              >
+                {getRange({
+                  startDate: selectedDate?.startDate,
+                  endDate: selectedDate?.endDate,
+                })}
+              </button>
+              <CustomSvg
+                svg={SHARED_SVGS?.FieldTypeDateIconComponent}
+                height={20}
+                width={20}
+                colors={{
+                  fill: '#8C8C8C',
+                }}
+                onClick={() => {
+                  setIsDropdownOpen(true);
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+      {isDropdownOpen && (
+        <div className="beat-date">
+          <div>
+            <BeatPlanDatePicker
+              customStaticRanges={customStaticRanges}
+              setIsDateDropdownOpen={setIsDropdownOpen}
+              selectedDate={selectedDate}
+              applySelection={(date) => {
+                setSelectedDate({
+                  startDate: date.startDate,
+                  endDate: date.endDate,
+                });
+                setIsDropdownOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

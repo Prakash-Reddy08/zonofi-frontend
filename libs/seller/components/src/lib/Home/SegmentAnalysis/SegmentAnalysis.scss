@@ -17,6 +17,11 @@
     .segment-analysis-heading {
       color: #151515;
       line-height: 24px;
+      display: flex;
+      align-items: center;
+      &-text {
+        white-space: nowrap;
+      }
     }
     .segment-analysis-filters {
       display: flex;

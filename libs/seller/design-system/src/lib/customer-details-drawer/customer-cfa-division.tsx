@@ -24,7 +24,9 @@ import {
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { ExpandMore, ExpandLess, MoreVert } from '@mui/icons-material';
+import ExpandMore from '@mui/icons-material/ExpandMore';
+import ExpandLess from '@mui/icons-material/ExpandLess';
+import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
@@ -95,20 +97,30 @@ const DivisionComponent = (props: {
   if (isDeleted) return null; // <-- If deleted, return nothing
 
   return (
-    <div className='details_cfaDivision'>
+    <div className="details_cfaDivision">
       <Accordion
         expanded={isExpanded}
         onChange={() => setExpandedIndex(isExpanded ? null : index)}
-        style={{ width: '100%', boxShadow: 'none', border: '1px solid #ddd', borderRadius: 6, ...theme.fontConfig.regular }}
+        style={{
+          width: '100%',
+          boxShadow: 'none',
+          border: '1px solid #ddd',
+          borderRadius: 6,
+          ...theme.fontConfig.regular,
+        }}
       >
         <AccordionSummary
           // expandIcon={isExpanded ? <ExpandLess /> : <ExpandMore />}
           aria-controls="panel-content"
           id="panel-header"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
         >
           <div style={{ display: 'flex' }}>
-            <div className='avatar-container'>
+            <div className="avatar-container">
               {/* <span
                 style={{
                   textDecoration: 'none',
@@ -121,9 +133,7 @@ const DivisionComponent = (props: {
                   size={32}
                 />
               </span> */}
-              <span
-                className="avatar_icon"
-              >
+              <span className="avatar_icon">
                 <ZoAvatar
                   title={props.data.name}
                   shape="round"
@@ -131,16 +141,16 @@ const DivisionComponent = (props: {
                 />
               </span>
             </div>
-            <div className='details-container'>
-              <div className='cfaDetails'>
-                <span className='name_unlock_sec'>
-                  <span className='name'>{props.data.name}</span>
+            <div className="details-container">
+              <div className="cfaDetails">
+                <span className="name_unlock_sec">
+                  <span className="name">{props.data.name}</span>
                   <span className="unlocked">
                     <img src={SHARED_SVGS.UnLockIconNew} />
                     Unlocked
                   </span>
                 </span>
-                <span className='mobile_divisionNumber'>
+                <span className="mobile_divisionNumber">
                   {/* <span className="mobile">+91 7893541511</span>
                   <span className="pointer">•</span> */}
                   <span className="divisionnumber">
@@ -189,11 +199,12 @@ const DivisionComponent = (props: {
           </div>
         </AccordionSummary>
 
-        <AccordionDetails className='accDetails'>
-          <span className='divisionCount'>
+        <AccordionDetails className="accDetails">
+          <span className="divisionCount">
             Divisions ({props.data.divisions.length})
           </span>
-          <div className='accDetails_Sec'
+          <div
+            className="accDetails_Sec"
             style={{ overflow: 'scroll', maxHeight: '370px' }}
           >
             {divisions.map(
@@ -203,8 +214,8 @@ const DivisionComponent = (props: {
                 isActive: boolean | null | undefined;
               }) => {
                 return (
-                  <div className='detailsSec'>
-                    <span className='name'>{i?.name}</span>
+                  <div className="detailsSec">
+                    <span className="name">{i?.name}</span>
                     {/* <span className='code'>{i?.code}</span> */}
                     {/* <span className='status'>
                       {<CustomerCfaDivisionTag isActive={i.isActive} />}
@@ -214,10 +225,9 @@ const DivisionComponent = (props: {
               }
             )}
           </div>
-
         </AccordionDetails>
       </Accordion>
-      <div className='moreVert_icon'>
+      <div className="moreVert_icon">
         <div ref={menuRef}>
           <Menu
             anchorEl={anchorEl}
@@ -242,11 +252,11 @@ const DivisionComponent = (props: {
             <MenuItem
               onClick={() => {
                 setAnchorEl(null);
-                console.log("Edit clicked");
+                console.log('Edit clicked');
               }}
             >
               <span className="edit-icon">
-                <img src={SHARED_SVGS?.EditPencilIcon} alt="EditIcon" />
+                <SHARED_SVGS.EditIcon color="#8c8c8c" />
               </span>
               Edit
             </MenuItem>
@@ -259,10 +269,10 @@ const DivisionComponent = (props: {
                 handleDeleteCfaDivision();
                 handleMenuClose(); // ⬅ Close menu after deleting
               }}
-              className='delete'
+              className="delete"
             >
               <span className="delete-icon" style={{ display: 'flex' }}>
-                <img src={SHARED_SVGS?.DeleteIconRed} width={18} alt="DeleteIcon" />
+                <SHARED_SVGS.DeleteIcon width={18} color="#DD360C" />
               </span>
               Delete
             </MenuItem>

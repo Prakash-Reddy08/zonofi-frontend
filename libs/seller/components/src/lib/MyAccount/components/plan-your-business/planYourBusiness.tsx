@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { GetString, ZoButton } from '@zonofi/zo-components';
 import './planYourBusiness.scss';
 import {
   getWorkspace,
-  Plan,
   PlanAndSubscriptionDetails,
-  UpgradePlanResponse,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyGetBusinessPlanDetailsQuery,
@@ -14,115 +12,147 @@ import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 import { Slider } from '../../../slider/slider';
 import moment from 'moment';
-// import { ErrorToast } from '../components';
 
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
   updatePlanAPIResponse: any;
-  //   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
-  //   onError: () => void;
-  //   onUpdateValue: (key: string, value: string) => void;
-  //   errorObj: {
-  //     isError: boolean;
-  //     errorMsg: string;
-  //   };
-  //   closeErrorToast: () => void;
 }
 
-const plans = [
-  {
-    id: 'On_Demand',
-    title: 'On Demand',
-    titlePlan: '',
-    price: '₹0',
-    priceText: '/quarter',
-    mrp: '₹10,000',
-    contentBold: 'You only pay when you receive an order.',
-    content:
-      ' Ideal for businesses just starting out or with unpredictable sales volume.',
-    zoButton: 'Activate Now',
-    subTitle: 'Plan Includes',
-    planTextOne: 'Billed @ ₹25 / Order received',
-    planTextTwo: 'Buy your WhatsApp Credits',
-    planTextThree: 'Buy your Services Credits*',
-    planTextFour: 'No upfront cost - pay as you grow',
-    planTextFive: 'Great for small businesses',
-  },
-  {
-    id: 'Prepaid_Basic',
-    title: 'Basic - Prepaid',
-    titlePlan: 'Popular',
-    price: '₹20,000',
-    priceText: '/quarter',
-    mrp: '₹35,000',
-    contentBold: 'Includes 1000 orders per quarter.',
-    content:
-      ' Perfect for growing businesses. Prepay and enjoy reduced per-order rates with added credit benefits.',
-    zoButton: 'Buy Now',
-    subTitle: 'Plan Includes',
-    planTextOne: 'Billed @ ₹20 / Order received',
-    planTextTwo: 'Includes ₹1000 WhatsApp Credits',
-    planTextThree: 'Includes ₹2000 Services Credits*',
-    planTextFour: 'Lower per-order costs',
-    planTextFive: 'Suited for mid-size businesses',
-  },
-  {
-    id: 'Prepaid_Pro',
-    title: 'Pro - Prepaid',
-    price: '₹100,000',
-    priceText: '/quarter',
-    mrp: '₹125,000',
-    contentBold: 'Includes 6600 orders per quarter.',
-    content:
-      ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
-    zoButton: 'Go Pro Now',
-    subTitle: 'Plan Includes',
-    planTextOne: 'Billed @ ₹15 / Order received',
-    planTextTwo: 'Includes ₹2000 WhatsApp Credits',
-    planTextThree: 'Includes ₹5000 Services Credits*',
-    planTextFour: 'Best price per order',
-    planTextFive: 'Recommended for enterprises with steady volume',
-  },
-  {
-    id: 'Custom_Pricing',
-    title: 'Enterprise',
-    price: 'Custom Pricing',
-    content:
-      'For large businesses needing advanced services, personalized solutions, and large-scale execution.',
-    zoButton: 'Contact Us',
-    subTitle: 'Tailored For:',
-    planTextOne: 'High order volumes',
-    planTextTwo: 'End-to-end enterprise support',
-    planTextThree: 'Wide implementation support',
-  },
-];
+enum PlanName {
+  On_Demand = 'On Demand',
+  Prepaid_Basic = 'Basic - Prepaid',
+  Prepaid_Pro = 'Pro - Prepaid',
+  ' Enterprise Plan ' = 'Enterprise',
+}
 
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   updatePlanAPIResponse,
-  //   onError,
-  //   errorObj,
-  //   closeErrorToast,
 }) => {
+  // local states
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
   >(undefined);
+  const [suggestedPlan, setSuggestedPlan] = useState<string | undefined>(
+    undefined
+  );
+  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(800);
 
-  const [suggestedPlan, setSuggestedPlan] = useState<string>('On_Demand');
-
+  // rtk states
   const workspaceData = useAppSelector(getWorkspace);
 
+  // rtk apis
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
-
-  // TODO : Plan Details API integration
-  // const [plans, setPlans] = useState<Plan[]>([]);
-
-  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(800);
 
   const [getBusinessPlanDetailsAPI, getBusinessPlanDetailsAPIResponse] =
     useLazyGetBusinessPlanDetailsQuery();
 
+  // useMemo
+  const plans = useMemo(
+    () => [
+      {
+        id: getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+          (x) => x?.plan_code === 'OND001'
+        )?.name,
+        planId: 'OND001',
+        title:
+          PlanName[
+            getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+              (x) => x?.plan_code === 'OND001'
+            )?.name
+          ],
+        titlePlan: '',
+        price: '₹0',
+        priceText: '/quarter',
+        mrp: '₹10,000',
+        contentBold: 'You only pay when you receive an order.',
+        content:
+          ' Ideal for businesses just starting out or with unpredictable sales volume.',
+        zoButton: 'Buy Now',
+        subTitle: 'Plan Includes',
+        planTextOne: 'Billed @ ₹25 / Order received',
+        planTextTwo: 'Buy your WhatsApp Credits',
+        planTextThree: 'Buy your Services Credits*',
+        planTextFour: 'No upfront cost - pay as you grow',
+        planTextFive: 'Great for small businesses',
+      },
+      {
+        id: getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+          (x) => x?.plan_code === 'Prebase001'
+        )?.name,
+        planId: 'Prebase001',
+        title:
+          PlanName[
+            getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+              (x) => x?.plan_code === 'Prebase001'
+            )?.name
+          ],
+        titlePlan: 'Popular',
+        price: '₹20,000',
+        priceText: '/quarter',
+        mrp: '₹35,000',
+        contentBold: 'Includes 1000 orders per quarter.',
+        content:
+          ' Perfect for growing businesses. Prepay and enjoy reduced per-order rates with added credit benefits.',
+        zoButton: 'Buy Now',
+        subTitle: 'Plan Includes',
+        planTextOne: 'Billed @ ₹20 / Order received',
+        planTextTwo: 'Includes ₹1000 WhatsApp Credits',
+        planTextThree: 'Includes ₹2000 Services Credits*',
+        planTextFour: 'Lower per-order costs',
+        planTextFive: 'Suited for mid-size businesses',
+      },
+      {
+        id: getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+          (x) => x?.plan_code === 'PrePro001'
+        )?.name,
+        planId: 'PrePro001',
+        title:
+          PlanName[
+            getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+              (x) => x?.plan_code === 'PrePro001'
+            )?.name
+          ],
+        price: '₹100,000',
+        priceText: '/quarter',
+        mrp: '₹125,000',
+        contentBold: 'Includes 6600 orders per quarter.',
+        content:
+          ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
+        zoButton: 'Buy Now',
+        subTitle: 'Plan Includes',
+        planTextOne: 'Billed @ ₹15 / Order received',
+        planTextTwo: 'Includes ₹2000 WhatsApp Credits',
+        planTextThree: 'Includes ₹5000 Services Credits*',
+        planTextFour: 'Best price per order',
+        planTextFive: 'Recommended for enterprises with steady volume',
+      },
+      {
+        id: getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+          (x) => x?.plan_code === 'EP001'
+        )?.name,
+        planId: 'EP001',
+        title:
+          PlanName[
+            getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+              (x) => x?.plan_code === 'EP001'
+            )?.name
+          ],
+        price: 'Custom Pricing',
+        content:
+          'For large businesses needing advanced services, personalized solutions, and large-scale execution.',
+        zoButton: 'Contact Us',
+        subTitle: 'Tailored For:',
+        planTextOne: 'High order volumes',
+        planTextTwo: 'End-to-end enterprise support',
+        planTextThree: 'Wide implementation support',
+      },
+    ],
+    [getBusinessPlanDetailsAPIResponse]
+  );
+
+  // functions
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
     if (value > 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -132,17 +162,17 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
 
   const handleSuggestPlan = (ordersPerQuarter: number) => {
     if (ordersPerQuarter < 2_000) {
-      setselectedPlanBusiness('On_Demand');
-      setSuggestedPlan('On_Demand');
+      setselectedPlanBusiness('OND001');
+      setSuggestedPlan('OND001');
     } else if (ordersPerQuarter >= 2_000 && ordersPerQuarter < 6_000) {
-      setselectedPlanBusiness('Prepaid_Basic');
-      setSuggestedPlan('Prepaid_Basic');
+      setselectedPlanBusiness('Prebase001');
+      setSuggestedPlan('Prebase001');
     } else if (ordersPerQuarter >= 6_000 && ordersPerQuarter < 10_000) {
-      setselectedPlanBusiness('Prepaid_Pro');
-      setSuggestedPlan('Prepaid_Pro');
+      setselectedPlanBusiness('PrePro001');
+      setSuggestedPlan('PrePro001');
     } else {
-      setselectedPlanBusiness('Custom_Pricing');
-      setSuggestedPlan('Custom_Pricing');
+      setselectedPlanBusiness('EP001');
+      setSuggestedPlan('EP001');
     }
   };
 
@@ -152,6 +182,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     });
   };
 
+  //useMemos
+  const planDetails: PlanAndSubscriptionDetails = useMemo(() => {
+    return getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails;
+  }, [getCreditAndBillilngAPIResponse]);
+
+  // useEffects
   useEffect(() => {
     getCreditAndBillilngAPICall();
   }, []);
@@ -161,16 +197,13 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   }, []);
 
   useEffect(() => {
-    if (ordersPerQuarter && ordersPerQuarter > 0) {
-      handleSuggestPlan(ordersPerQuarter);
+    if (getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails) {
+      setselectedPlanBusiness(
+        getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
+          ?.planId
+      );
     }
-  }, [ordersPerQuarter]);
-
-  // useEffect(() => {
-  //   if (getBusinessPlanDetailsAPIResponse?.isSuccess && getBusinessPlanDetailsAPIResponse?.data?.plans.length > 0) {
-  //     setPlans(getBusinessPlanDetailsAPIResponse?.data?.plans || []);
-  //   }
-  // }, [getBusinessPlanDetailsAPIResponse]);
+  }, [getCreditAndBillilngAPIResponse]);
 
   return (
     <div className="plan-your-business">
@@ -178,14 +211,17 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
         <div className="plan-details-section">
           <div className="plan-details-section-item">
             <span className="primary-font-regular plan-details-section-item-top">
-              Active plan - Free trial
+              Active plan
             </span>
             <div className="primary-font-semibold plan-details-section-item-bottom">
               <span className="plan-details-section-item-bottom-text">
-                On Demand
+                {
+                  plans?.find((plan) => plan?.planId === planDetails?.planId)
+                    ?.title
+                }
               </span>
               <GetString
-                text="Active"
+                text={planDetails?.subscriptionStatus}
                 className="primary-font-regular plan-details-section-item-bottom-status-active"
               />
             </div>
@@ -195,12 +231,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Plan Valid Till
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              {getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-                ?.subscription?.currentTermEndsAt
+              {planDetails?.subscription?.currentTermEndsAt
                 ? moment(
-                    getCreditAndBillilngAPIResponse?.data
-                      ?.planAndSubscriptionDetails?.subscription
-                      ?.currentTermEndsAt || ''
+                    planDetails?.subscription?.currentTermEndsAt || ''
                   ).format('DD MMM YYYY')
                 : '-'}
             </span>
@@ -210,7 +243,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Billing period
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              Quarterly
+              {planDetails?.subscription.interval}{' '}
+              {planDetails?.subscription.interval_unit}
             </span>
           </div>
           <div className="plan-details-section-item">
@@ -218,10 +252,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               Bill Amount
             </span>
             <span className="primary-font-semibold plan-details-section-item-bottom">
-              {
-                getCreditAndBillilngAPIResponse?.data
-                  ?.planAndSubscriptionDetails?.subscription?.amount
-              }
+              {planDetails?.subscription?.amount}
             </span>
           </div>
           <Button
@@ -267,9 +298,9 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                 <div
                   key={index}
                   className={`plan_card ${
-                    selectedPlanBusiness === plan.id ? 'active' : ''
+                    selectedPlanBusiness === plan?.planId ? 'active' : ''
                   }`}
-                  onClick={() => setselectedPlanBusiness(plan.id)}
+                  onClick={() => setselectedPlanBusiness(plan?.planId)}
                 >
                   <div className="planList">
                     <div className="planListHeader">
@@ -285,18 +316,20 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                           {plan.mrp && <p className="mrp">{plan.mrp}</p>}
                         </div>
                       </div>
-                      {index === 0 && (
+                      {planDetails?.planId === plan?.planId && (
                         <GetString
                           text="Current Plan"
                           className="currentPlan primary-font-semibold"
                         />
                       )}
-                      {index !== 0 && suggestedPlan === plan?.id && (
-                        <GetString
-                          text="Suggested Plan"
-                          className="suggestedPlan primary-font-semibold"
-                        />
-                      )}
+                      {index !== 0 &&
+                        suggestedPlan === plan?.planId &&
+                        planDetails?.planId !== plan?.planId && (
+                          <GetString
+                            text="Suggested Plan"
+                            className="suggestedPlan primary-font-semibold"
+                          />
+                        )}
                     </div>
                     <p className="desc">
                       {plan.contentBold && <strong>{plan.contentBold}</strong>}
@@ -305,24 +338,31 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     {plan.zoButton && (
                       <ZoButton
                         label={
-                          selectedPlanBusiness === plan?.id
-                            ? 'Chosse This Plan'
+                          plan?.planId === planDetails?.planId
+                            ? 'Active Now'
                             : plan?.zoButton
                         }
-                        disabled={selectedPlanBusiness !== plan?.id}
+                        disabled={
+                          selectedPlanBusiness !== plan?.planId ||
+                          plan?.planId === planDetails?.planId
+                        }
                         isLoading={
                           updatePlanAPIResponse?.isLoading &&
-                          selectedPlanBusiness === plan?.id
+                          selectedPlanBusiness === plan?.planId
                         }
                         onClick={async (e) => {
                           // onUpdateValue('selectedPlan', plan.title);
                           // localStorage.setItem('selectedPlan', plan.title);
+                          console.log(
+                            'selected plan id from plan list: ',
+                            plan?.planId
+                          );
                           let planCode =
                             getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                              (item) => item?.name?.trim() === plan.id
+                              (item) => item?.plan_code?.trim() === plan?.planId
                             )?.plan_code;
-                          if (plan.id === 'Custom_Pricing') {
-                            planCode = 'Custom_Pricing';
+                          if (plan?.planId === 'EP001') {
+                            planCode = 'custom';
                           }
                           if (planCode) {
                             //   setSellerDetails((prev) => {
@@ -335,19 +375,23 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                           }
                         }}
                         style={{
-                          ...(selectedPlanBusiness === plan?.id
+                          ...(selectedPlanBusiness === plan?.planId
                             ? {
-                                background:
-                                  'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
+                                ...(plan?.planId !== planDetails?.planId
+                                  ? {
+                                      background:
+                                        'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
+                                      color: '#fff',
+                                    }
+                                  : {
+                                      background: '#f0f0f0',
+                                      color: '#454545',
+                                    }),
+                              }
+                            : {
                                 color: '#fff',
-                              }
-                            : index === 0
-                            ? {
-                                background: 'transparent',
-                                color: '#454545',
-                                border: '1px solid #D9D9D9',
-                              }
-                            : { background: '#32A7E8', color: '#fff' }),
+                                background: '#32A7E8',
+                              }),
                         }}
                         className="sign-up-now-btn planBusiness"
                       />
@@ -451,7 +495,8 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               sliderValueDisplayClassName="slider-value-display-myaccount primary-font-semibold"
               formatLabel={formatLabel}
               setOrdersPerQuarter={setOrdersPerQuarter}
-              defaultValue={800}
+              defaultValue={0}
+              onUpdatePlan={() => handleSuggestPlan(ordersPerQuarter)}
             />
           </div>
         </div>

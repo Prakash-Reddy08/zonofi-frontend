@@ -77,3 +77,18 @@ export const convertUTCToIST = (dateStr: string) => {
 export const areDatesEqual = (date1: Date, date2: Date): boolean => {
   return date1.getTime() === date2.getTime();
 };
+
+interface DateRange {
+  startDate: string;
+  endDate: string;
+}
+export const getRange = ({ startDate, endDate }: DateRange): string => {
+  const s = new Date(startDate),
+    e = new Date(endDate);
+  const days = Math.floor((+e - +s) / 86_400_000) + 1;
+  const fmt = (d: Date) =>
+    [d.getDate(), d.getMonth() + 1, d.getFullYear()]
+      .map((n) => String(n).padStart(2, '0'))
+      .join('/');
+  return `(${fmt(s)} - ${fmt(e)}) - ${days} Days`;
+};

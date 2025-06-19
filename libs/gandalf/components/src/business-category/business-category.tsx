@@ -5,6 +5,8 @@ import { SVGS } from '../assets';
 import './business-category.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
+import { JTBDEventType } from '@zonofi/seller-rtk-store';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
 // import { finService } from '@zonofi/shared';
 
 interface BusinessCategoryProps {
@@ -45,6 +47,7 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
   sellerDetails,
 }) => {
   const [showWarning, setShowWarning] = useState<boolean>(false);
+  const { trackEvent } = useEventTracking();
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
@@ -119,6 +122,9 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
               if (sellerDetails?.category) {
                 setShowWarning(false);
                 setYourIndustry();
+                trackEvent(JTBDEventType.SIGNUP_BUSINESS_CATEGORY_SELECTED, {
+                  ...sellerDetails,
+                });
               } else {
                 setShowWarning(true);
               }

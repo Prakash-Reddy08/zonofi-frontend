@@ -11,15 +11,18 @@ import './dynamic-segments-report-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { DynamicSegments } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoTooltip } from '@zonofi/zo-components';
 
 export const DynamicSegmentsReportScreen: React.FC = () => {
   const {
     columns,
+    countdown,
     data,
     downloadSegmentClick,
+    getRulePreview,
     isDownloading,
     isLoading,
+    lastUpdatedAt,
     onSegmentNameClick,
     onSelectpage,
     pagination,
@@ -39,6 +42,11 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
           >
             {item?.segmentName || '-'}
           </span>
+        ),
+        rule: (
+          <ZoTooltip title={item?.rule}>
+            <span>{getRulePreview(item?.rule)}</span>
+          </ZoTooltip>
         ),
         description: item?.segmentDescription || '-',
         totalCustomers: item?.totalCustomers || 0,
@@ -60,9 +68,22 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
   return (
     <div className="dynamic-segments-report primary-font-regular">
       <div className="dynamic-segments-report-header">
-        <span className="dynamic-segments-report-header-text primary-font-semibold">
-          Dynamic Segments Reports
-        </span>
+        <div className="dynamic-segments-report-header-left">
+          <span className="dynamic-segments-report-header-left-heading primary-font-semibold">
+            Dynamic Segments Reports
+          </span>
+          {!isEmpty(lastUpdatedAt) && (
+            <span className="dynamic-segments-report-header-left-subheading primary-font-regular">
+              The next refresh is scheduled in{' '}
+              {countdown.hours > 0
+                ? `${countdown.hours} hour${
+                    countdown.hours !== 1 ? 's' : ''
+                  } and `
+                : ''}
+              {countdown.minutes} minute{countdown.minutes !== 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
       </div>
       {isEmpty(data) ? (
         <div className="dynamic-segments-report-body">

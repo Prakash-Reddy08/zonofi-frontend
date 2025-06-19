@@ -15,11 +15,12 @@ import {
   CustomerRoute,
   CustomerSegment,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   getWorkspaceId,
   useAppSelector,
   useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
-import { DetailsSection } from '@zonofi/commerce-common';
+import { DetailsSection } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
@@ -73,6 +74,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
@@ -642,11 +644,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         : '#BFBFBF',
                     }}
                     className={`head_sec_icon${
-                      [2, 3].includes(activeTourStepIndex) ? '-disabled' : ''
+                      isTourActive && [2, 3].includes(activeTourStepIndex)
+                        ? '-disabled'
+                        : ''
                     }`}
                     onClick={() => {
-                      ![2, 3].includes(activeTourStepIndex) &&
-                        handleAddSegment();
+                      !isTourActive && handleAddSegment();
                     }}
                   />
                 </Tooltip>
@@ -743,11 +746,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         : '#BFBFBF',
                     }}
                     className={`head_sec_icon${
-                      [2, 3].includes(activeTourStepIndex) ? '-disabled' : ''
+                      isTourActive && [2, 3].includes(activeTourStepIndex)
+                        ? '-disabled'
+                        : ''
                     }`}
                     onClick={() => {
-                      ![2, 3].includes(activeTourStepIndex) &&
-                        handleAddRoutes();
+                      !isTourActive && handleAddRoutes();
                     }}
                   />
                 </Tooltip>
@@ -840,12 +844,13 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               }`}
               svg={SHARED_SVGS.AddCircleComp}
               colors={{
-                fill: ![2, 3].includes(activeTourStepIndex)
-                  ? '#32A7E8'
-                  : '#BFBFBF',
+                fill:
+                  isTourActive && ![2, 3].includes(activeTourStepIndex)
+                    ? '#32A7E8'
+                    : '#BFBFBF',
               }}
               onClick={() =>
-                ![2, 3].includes(activeTourStepIndex) &&
+                !isTourActive &&
                 assignActionHandler &&
                 assignActionHandler({
                   customerId: customerDetails?.inviteId || '',

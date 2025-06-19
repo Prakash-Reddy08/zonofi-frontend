@@ -63,9 +63,19 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
           Select the option that best describes your business type.
         </p>
         {showWarning && (
-          <span className="primary-font-regular" style={{ color: 'red' }}>
-            Please select a business category
-          </span>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: '8px',
+              alignItems: 'center',
+            }}
+          >
+            <SVGS.InfoErrorIconComponent />
+            <span className="primary-font-regular" style={{ color: '#DD360C' }}>
+              Please select a business category
+            </span>
+          </div>
         )}
 
         <div className="businessCategory">

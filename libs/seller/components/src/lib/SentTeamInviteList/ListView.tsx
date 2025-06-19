@@ -43,7 +43,6 @@ export const SwipeListView = (props) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-
   // No Invites
   // if(!teamCount) {
   //   return <Text> No one present in team </Text>

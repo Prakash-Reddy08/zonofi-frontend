@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import React from 'react';
-import { DetailsSection } from '@zonofi/commerce-common';
+import { DetailsSection } from '@zonofi/shared';
 import { CFAPriceList, CfaUpdateRequest } from '@zonofi/seller-rtk-store';
 import { DetailsItem, PriceLists } from '@zonofi/shared';
 

@@ -7,6 +7,11 @@
   .bussiness-metric-card-header {
     color: #6a6a6a;
     line-height: 20px;
+    display: flex;
+    align-items: center;
+    &-text {
+      white-space: nowrap;
+    }
   }
   .bussiness-metric-card-content {
     display: flex;

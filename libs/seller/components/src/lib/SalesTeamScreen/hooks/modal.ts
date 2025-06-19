@@ -1,4 +1,9 @@
-import { ClockInRecord, VisitResponse, VisitsRes, VisitsV2Res } from '@zonofi/seller-rtk-store';
+import {
+  ClockInRecord,
+  VisitResponse,
+  VisitsRes,
+  VisitsV2Res,
+} from '@zonofi/seller-rtk-store';
 
 interface LatLngData {
   id: string;
@@ -43,7 +48,7 @@ export interface UseActivityTabState {
   decrementDate: () => void;
   updateLoaction: (visitId: string) => void;
   setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
-  downloadSalesmenDetailsApi: () => void
+  downloadSalesmenDetailsApi: () => void;
 }
 interface GeoAddressOption {
   id: string;
@@ -62,14 +67,16 @@ export interface UseGoogleMapState {
   };
   mapOptions: google.maps.MapOptions;
   geoAddressOption: GeoAddressOption[];
-  movePin:{
+  movePin: {
     lat: number;
     lng: number;
-  },
-  setMovePin: React.Dispatch<React.SetStateAction<{
-    lat: number;
-    lng: number;
-  }>>;
+  };
+  setMovePin: React.Dispatch<
+    React.SetStateAction<{
+      lat: number;
+      lng: number;
+    }>
+  >;
   getGeoLocation: (lat: number, lng: number) => void;
   onLoad: (map: google.maps.Map) => void;
   onUnmount: (map: google.maps.Map) => void;

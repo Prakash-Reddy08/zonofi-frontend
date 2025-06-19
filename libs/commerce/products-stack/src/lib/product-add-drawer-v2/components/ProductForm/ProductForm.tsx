@@ -34,7 +34,10 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 import { validate } from 'uuid';
 import { getFormattedAmount } from '@zonofi/common';
 import { Spinner } from '@zonofi/commerce-common';
@@ -320,6 +323,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     }
                   }
                 } else {
+                  updateTourItemsThroughNormalFlow(
+                    false,
+                    tourDataFromFirebase,
+                    isEdit ? 5 : 6
+                  );
                   onCancel();
                 }
               }}
@@ -393,6 +401,10 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   value: formData.title,
                   onChange: (e: { target: { value: string } }) => {
                     const input = e.target.value;
+                    handleInputChange('title', input);
+                  },
+                  onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+                    const input = e.target.value;
                     const formatted = input
                       .split(' ')
                       .map(
@@ -434,15 +446,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 title="Description"
                 placeholder="Enter description"
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                // onBlur={(value) => {
-                //   // setIsFocused(false);
-                //   console.log('Description blurred with value:', value);
-                // }}
-                // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
-                //   throw new Error('Function not implemented.');
-                // }}
-                onChange={(e) => {
+                onBlur={(e) => {
+                  setIsFocused(false);
                   const input = e.target.value;
                   const formatted = input
                     .split(' ')
@@ -454,9 +459,22 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     .join(' ');
                   handleInputChange('description', formatted);
                 }}
+                // onBlur={(value) => {
+                //   // setIsFocused(false);
+                //   console.log('Description blurred with value:', value);
+                // }}
+                // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
+                //   throw new Error('Function not implemented.');
+                // }}
+                onChange={(e) => {
+                  const input = e.target.value;
+
+                  handleInputChange('description', input);
+                }}
                 inputFieldProps={{
                   name: 'description',
                   value: formData.description,
+
                   // onChange: (e: { target: { value: string } }) =>
                   //   handleInputChange('description', e.target.value),
                   maxLength: 250,
@@ -686,6 +704,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   checklistItemId && updateTourProgress(checklistItemId);
                 }
               } else {
+                updateTourItemsThroughNormalFlow(
+                  false,
+                  tourDataFromFirebase,
+                  isEdit ? 5 : 6
+                );
                 onCancel();
               }
             }}

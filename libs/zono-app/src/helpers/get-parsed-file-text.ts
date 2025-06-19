@@ -15,17 +15,15 @@ export const getParsedText = async ({
   if (fileSource && contentType) {
     const ext = contentType.split('/')[1];
     try {
-        let filePath = fileSource
-        if (fileSource.startsWith('http')){
-            filePath =
-              `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`
-              console.log('filePath => ', filePath);
-              await ReactNativeBlobUtil.config({
-                fileCache: true,
-                path: filePath,
-              }).fetch('GET', fileSource);
-             
-        }
+      let filePath = fileSource;
+      if (fileSource.startsWith('http')) {
+        filePath = `${ReactNativeBlobUtil.fs.dirs.CacheDir}/temp.${ext}`;
+        console.log('filePath => ', filePath);
+        await ReactNativeBlobUtil.config({
+          fileCache: true,
+          path: filePath,
+        }).fetch('GET', fileSource);
+      }
       const apiUrl = `${getConfigValue(
         'API_ENDPOINT'
       )}hub/bot/api/v1/parse-file?sellerWorkspaceId=${sellerWorkspaceId}`;

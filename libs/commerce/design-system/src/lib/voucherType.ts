@@ -18,6 +18,6 @@ export const voucherType = [
 ];
 
 export const downloadType = [
-  {name: 'Download Pdf', type: 'pdf'},
-  {name: 'Download CSV', type: 'csv'},
-]
+  { name: 'Download Pdf', type: 'pdf' },
+  { name: 'Download CSV', type: 'csv' },
+];

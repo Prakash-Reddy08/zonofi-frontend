@@ -187,7 +187,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     fetchUploadedFiles();
   };
 
-
   const handleDefault = () => {
     setDefaultWarningModel(false);
     const typeRes = getMimeType(fileType);

@@ -1,1 +1,1 @@
-export * from './CustomerKebabMenu'
+export * from './CustomerKebabMenu';

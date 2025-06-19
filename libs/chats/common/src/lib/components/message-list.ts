@@ -135,8 +135,8 @@ export const useMessageListCore = ({
         : message?._id;
       try {
         const filePromises = media.map(async (file) => {
-          const { path, cUrl, cntType, name } = file;
-          if (path || cUrl) return file;
+          const { path, cUrl, cntType, name, provider } = file;
+          if (provider === 'redington' || path || cUrl) return file;
           const presignedUrl = await getPresignedUrl(
             channelId,
             messageId,

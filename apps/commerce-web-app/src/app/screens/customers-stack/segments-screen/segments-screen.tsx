@@ -8,6 +8,7 @@ import {
   EpochScreenType,
   SiftScreenEnum,
   dispatch,
+  updateActionToastDataVisibility,
   updateEpochTimeWithScreen,
 } from '@zonofi/seller-rtk-store';
 import { CreateSegmentDropdown } from '@zonofi/commerce-customers-stack';
@@ -20,14 +21,18 @@ import {
   Hoverable,
   SHARED_PNGS,
   SHARED_SVGS,
+  SuccessModal,
   TableSkeleton,
   TexWithTruncate,
   Tooltip,
+  WarningModal,
+  globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
-import { titleTruncate } from '@zonofi/common';
+import { convertUTCtoISTISOString, titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
+import _ from 'lodash';
 
 export const SegmentsScreen: React.FC = () => {
   const {
@@ -39,7 +44,6 @@ export const SegmentsScreen: React.FC = () => {
     endRecord,
     pageSize,
     pageNo,
-    setPageNo,
     onSelectPage,
     handleKeyEnter,
     loggedInUser,
@@ -53,9 +57,15 @@ export const SegmentsScreen: React.FC = () => {
     isSearchEntered,
     openCalender,
     setOpenCalender,
-    dateSelectionRange,
+    dateRange,
     goToCreateSegment,
     navigate,
+    onDeleteSegment,
+    actionToastData,
+    warningModal,
+    setWarningModal,
+    updatePreferences,
+    getUserViewPreferenceResponse,
   } = useSegments();
 
   const getSegmentTitle = (name: string, id: string) => (
@@ -63,7 +73,7 @@ export const SegmentsScreen: React.FC = () => {
       {(hovered) => (
         <GetString
           text={titleTruncate(name, 35)}
-          fontSize={'16px'}
+          fontSize={'14px'}
           onClick={() => {
             navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_VIEW_DETAILS(id));
           }}
@@ -103,24 +113,57 @@ export const SegmentsScreen: React.FC = () => {
             <TexWithTruncate
               title={item?.description}
               truncateValue={55}
-              fontSize={16}
+              fontSize={14}
             />
           ) : (
-            item?.description ?? '-'
+            <GetString text={item?.description ?? '-'} fontSize={'14px'} />
           )}
         </div>
       ),
 
       totalCustomers: item?.customerCount ?? '-',
-      createdOn: moment(item?.createdDate).format('DD/MM/YYYY').toString(),
+      createdOn: item?.createdDate
+        ? moment(convertUTCtoISTISOString(item?.createdDate))
+            .format('DD/MM/YYYY')
+            .toString()
+        : '-',
+      updatedOn:
+        item?.updatedDate && !_.isNull(item?.updatedDate)
+          ? moment(convertUTCtoISTISOString(item?.updatedDate))
+              .format('DD/MM/YYYY')
+              .toString()
+          : '-',
+      refreshedOn:
+        item?.segmentLastRefreshedAt && !_.isNull(item?.segmentLastRefreshedAt)
+          ? moment(convertUTCtoISTISOString(item?.segmentLastRefreshedAt))
+              ?.format('DD MMM, hh:mm A')
+              .toString()
+          : '-',
       action: (
         <KebabMenu
           options={[
             {
-              icon: SHARED_SVGS.EditPencilBlack,
+              icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
               onClick: () => {
                 navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+              },
+              fontColor: 'black',
+            },
+            {
+              icon: SHARED_SVGS.DeleteIcon,
+              text: 'Delete',
+              onClick: () => {
+                setWarningModal({
+                  open: true,
+                  heading: `Delete Segment`,
+                  description: `Are you sure you want to proceed delete ${item?.name}?`,
+
+                  onClick: () => {
+                    onDeleteSegment(item?.id);
+                  },
+                  varient: 'delete',
+                });
               },
               fontColor: 'black',
             },
@@ -140,7 +183,13 @@ export const SegmentsScreen: React.FC = () => {
 
   return (
     <div className="dynamic-segments-screen">
-      <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
+      <div
+        style={{
+          ...globalStyles.pR12,
+          ...globalStyles.pL12,
+          boxSizing: 'border-box',
+        }}
+      >
         <CustomHeader
           left={['newTabs']}
           right={[
@@ -167,7 +216,7 @@ export const SegmentsScreen: React.FC = () => {
               lineHeight: '22px',
             },
             tabButtonStyle: {
-              minWidth: '155px',
+              minWidth: '195px',
               height: '58px',
             },
             tabHeight: 58,
@@ -177,7 +226,9 @@ export const SegmentsScreen: React.FC = () => {
             startRecord: startRecord,
             endRecord: endRecord,
             totalRecords: totalCount,
-            setPageNo: setPageNo,
+            setPageNo: (number) => {
+              updatePreferences({ pageNo: number });
+            },
             pageNo: pageNo,
             lastPage: Math.ceil(totalCount / pageSize),
             pageSize: pageSize,
@@ -187,15 +238,17 @@ export const SegmentsScreen: React.FC = () => {
             listInputItemOptions: [],
           }}
           calendar={{
-            dateSelectionRange: dateSelectionRange,
+            dateSelectionRange: {
+              startDate: dateRange?.startDate,
+              endDate: dateRange?.endDate,
+            },
             setDateSelectionRange: (val) => {
-              dispatch(
-                updateEpochTimeWithScreen({
-                  startDate: val?.startDate,
-                  endDate: val?.endDate,
-                  screen: EpochScreenType.SEGMENT_LIST,
-                })
-              );
+              updatePreferences({
+                dateRange: {
+                  startDate: val.startDate.toString(),
+                  endDate: val.endDate.toString(),
+                },
+              });
             },
             open: openCalender,
             setOpen: setOpenCalender,
@@ -208,8 +261,7 @@ export const SegmentsScreen: React.FC = () => {
             showSearchCard: false,
             isLoading: false,
             showEnterIcon: true,
-            placeholderText:
-              'Search by Segment Name',
+            placeholderText: 'Search by Segment Name',
           }}
           SiftScreenType={SiftScreenEnum.INVOICE_REPORTS}
           extraJSXElements={
@@ -229,7 +281,8 @@ export const SegmentsScreen: React.FC = () => {
       </div>
       <AppliedSiftFilterView />
       <div className="dynamic-segments-table-view">
-        {segementsData?.isLoading ? (
+        {segementsData?.isLoading ||
+        getUserViewPreferenceResponse?.isLoading ? (
           <div className="dynamic-segments-table-loading-view">
             <TableSkeleton columnCount={5} />
           </div>
@@ -276,6 +329,7 @@ export const SegmentsScreen: React.FC = () => {
                     textTransform: 'none',
                     backgroundColor: '#32A7E8',
                     borderColor: 'transparent',
+                    padding: '12px 16px',
                     '&:hover': {
                       backgroundColor: '#32A7E8',
                       borderColor: 'transparent',
@@ -289,7 +343,12 @@ export const SegmentsScreen: React.FC = () => {
                     },
                   }}
                 >
-                  <span className="primary-font-semibold">Create</span>
+                  <GetString
+                    text="Create"
+                    fontSize="14px"
+                    fontStyle="semibold"
+                    fontColor="#fff"
+                  />
                 </Button>
               </div>
             }
@@ -303,10 +362,44 @@ export const SegmentsScreen: React.FC = () => {
               borderTop: '1px solid #EEEFF2',
               borderBottom: '1px solid #EEEFF2',
             }}
-            wrapperClassName={'fixActionColumn'}
+            wrapperClassName={'fixActionColumn customer-data-table'}
           />
         )}
       </div>
+
+      {actionToastData.visibility && (
+        <SuccessModal
+          open={actionToastData.visibility}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          heading={actionToastData.title}
+          content={actionToastData.description}
+          primaryButton={{
+            text: 'Done',
+            onPress: () => {
+              dispatch(updateActionToastDataVisibility(false));
+            },
+          }}
+        />
+      )}
+
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
     </div>
   );
 };

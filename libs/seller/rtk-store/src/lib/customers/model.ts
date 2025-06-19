@@ -366,6 +366,7 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
   SyncFromWhatApp = 'Sync from WhatsApp',
@@ -440,6 +441,15 @@ export interface CustomerData {
   customer_segment?: CustomerSegment[];
   routes?: Route[];
   teamMemberCount?: number;
+}
+
+export interface CustomerSchemeSummary {
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
+  companyName: string;
+  distributorCode: string;
+  phone?: string;
+  id: string;
 }
 
 export interface Route {
@@ -769,6 +779,8 @@ export interface InvitedCustomerRecord {
   address: null;
   profilePic: null;
   wgstin: null;
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
 }
 export interface InvitedCustomer {
   customers: InvitedCustomerRecord[];
@@ -1020,6 +1032,7 @@ export interface CreateCustomerRequest {
   location?: number[];
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
+  isArchive?: boolean;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1052,7 +1065,6 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
-  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1225,10 +1237,12 @@ interface PhysicalAddress {
 }
 
 export interface NewCustomerData {
-  firmName: string | null;
+  companyName: string | null;
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
+  email: string | null;
+  address: string | null;
 }
 
 export interface NewCustomerDetails {

@@ -54,6 +54,9 @@ import {
   DynamicSegmentsReportDetails,
   SegmentsScreen,
   SegmentDetailsScreen,
+  CustomerBeatPlanRoute,
+  GroupsScreen,
+  BeatPlanScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -269,12 +272,22 @@ export const AppNavigator = () => {
         [
           CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
           CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
-          CFA_COMMERCE_APP_ROUTES.SEGMENT_EDIT
+          CFA_COMMERCE_APP_ROUTES.SEGMENT_EDIT,
         ].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
             SegmentDetailsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.GROUPS].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            GroupsScreen
           ),
         }))
       )}
@@ -311,6 +324,26 @@ export const AppNavigator = () => {
         [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY].map((path) => ({
           path,
           element: permissionWrapper([], ProductsUploadHistory),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN,
+          // PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], BeatPlanScreen),
+        }))
+      )}
+
+      {useRoutes(
+        [
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper([], CustomerBeatPlanRoute),
         }))
       )}
 

@@ -26,7 +26,7 @@ import {
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import { MessageType } from '@zonofi/common';
+import { MessageType, isIos } from '@zonofi/common';
 
 export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   navigation,
@@ -150,7 +150,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft10,
           globalStyles.posRight10,
         ]}

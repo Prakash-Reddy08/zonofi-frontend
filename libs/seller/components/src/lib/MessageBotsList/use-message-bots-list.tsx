@@ -1,6 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
+  ListMessageBotsData,
   ListMessageBotsResponse,
   getToken,
   useAppSelector,
@@ -81,8 +82,12 @@ export const useMessageBotsList = ({
     );
   };
 
-  const onClickSettings = (id: string) => {
-    navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?id=${id}`);
+  const onClickSettings = (item: ListMessageBotsData) => {
+    const params = new URLSearchParams();
+    params.set('id', item.id);
+    params.set('isPlatFormBot', String(item.isPlatForm));
+
+    navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?${params.toString()}`);
   };
 
   const onClickBotEdit = (id: string) => {
@@ -95,6 +100,21 @@ export const useMessageBotsList = ({
 
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item, index) => {
+      const kebabOptions = [
+        {
+          icon: SHARED_SVGS.SettingsBlack,
+          text: 'Settings',
+          onClick: () => onClickSettings(item),
+        },
+        {
+          icon: SHARED_SVGS.DeleteIcon,
+          text: 'Delete',
+          onClick: () => {
+            deleteMessageBot(item?.id);
+          },
+        },
+      ];
+
       return {
         botName: (
           <div
@@ -116,25 +136,7 @@ export const useMessageBotsList = ({
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
-        action: (
-          <KebabMenu
-            styles={{ width: '100%' }}
-            options={[
-              {
-                icon: SHARED_SVGS.SettingsBlack,
-                text: 'Settings',
-                onClick: () => onClickSettings(item?.id),
-              },
-              {
-                icon: SHARED_SVGS.DeleteIconRed,
-                text: 'Delete',
-                onClick: () => {
-                  deleteMessageBot(item?.id);
-                },
-              },
-            ]}
-          />
-        ),
+        action: <KebabMenu styles={{ width: '100%' }} options={kebabOptions} />,
       };
     });
   };

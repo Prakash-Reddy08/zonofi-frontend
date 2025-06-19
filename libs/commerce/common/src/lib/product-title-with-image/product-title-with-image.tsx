@@ -1,16 +1,22 @@
 import React from 'react';
 import './product-title-with-image.scss';
 import { ProductImage, TexWithTruncate, getTagItem } from '@zonofi/shared';
-import { ProductVariants, Scheme, SchemeTypes } from '@zonofi/seller-rtk-store';
+import {
+  ProductVariants,
+  Scheme,
+  SchemeProduct,
+  SchemeTypes,
+} from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 
 interface ProductTitleWithImageProps {
-  product?: ProductVariants;
+  product?: ProductVariants | SchemeProduct;
   onClick: () => any;
   noAction?: boolean;
   filter?: any;
   customStyles?: any;
   schemeItem?: Scheme;
+  titleStyles?: React.CSSProperties;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
@@ -20,8 +26,10 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   filter,
   customStyles,
   schemeItem,
+  titleStyles,
 }) => {
-  const additionalOffers = product?.promotions?.slice(2);
+  const additionalOffers =
+    (product && 'promotions' in product && product.promotions?.slice(2)) || [];
   return (
     <div
       className={
@@ -34,12 +42,18 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
     >
       <div className="proImage">
         <ProductImage
-          productImage={product?.assets?.[0]?.redirectUrl || ''}
+          productImage={
+            (product &&
+              ('assets' in product
+                ? product?.assets?.[0]?.redirectUrl
+                : product?.assetUrl)) ||
+            ''
+          }
           filter={filter}
         />
       </div>
       <div className="product-title-with-image-info">
-        <div className="product-title-with-image-title">
+        <div className="product-title-with-image-title" style={titleStyles}>
           <span className="product-title-with-image-sku  primary-font-regular">
             <TexWithTruncate
               title={`SKU: ${
@@ -53,9 +67,11 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               fontSize={11}
             />
           </span>
-          {product && product?.promotions?.length !== 0 ? (
+          {product &&
+          'promotions' in product &&
+          product?.promotions?.length !== 0 ? (
             <>
-              <div className="dot" />
+              <div className="dot-separator primary-font-regular">•</div>
               {product?.promotions?.slice(0, 2)?.map((item) => {
                 return (
                   <OfferTooltip
@@ -87,12 +103,6 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                   ? 'Free Product'
                   : 'Discount'
               }
-              text={
-                schemeItem?.name
-                // item?.promotionType === SchemeTypes.BUYXGETY
-                //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-              }
               promotionId={schemeItem?.id}
             />
           ) : null}
@@ -106,6 +116,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         </span>
         <span className="product-title-with-image-categories  primary-font-regular">
           {product &&
+            'categories' in product &&
             product?.categories?.map(
               (item: any) =>
                 item &&

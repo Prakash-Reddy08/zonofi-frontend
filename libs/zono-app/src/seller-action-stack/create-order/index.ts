@@ -1,1 +1,1 @@
-export * from './create-order-modal'
+export * from './create-order-modal';

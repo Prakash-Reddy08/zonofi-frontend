@@ -38,7 +38,6 @@ import { CfaAddDrawer } from '@zonofi/commerce-cfa-stack';
 import { isObject, isUndefined } from 'lodash';
 import { getConfigValue } from '@zonofi/common';
 
-
 interface SortBy {
   sortBy: string;
   sortDirection: string;

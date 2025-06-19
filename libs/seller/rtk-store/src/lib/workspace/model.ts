@@ -4,6 +4,7 @@ export interface Workspace {
   id: string;
   spaceName: string;
   location: number[];
+  balance?: number;
   address?: Address;
   userId: string;
   createdDate: string;
@@ -77,7 +78,7 @@ export interface PhysicalAddress {
   formatted?: string;
   address1?: string;
   address2?: string;
-  pincode?: string;
+  pinCode?: string;
 }
 
 export interface WorkspaceMember {
@@ -291,6 +292,7 @@ export interface PlanAndSubscriptionDetails {
   planId: string;
   name: string;
   email: string;
+  subscriptionStatus: string;
   subscription: Subscription;
   addons: BillingPlanAddon[];
   perOrderPrice: string;

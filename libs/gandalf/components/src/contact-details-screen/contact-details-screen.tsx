@@ -6,8 +6,15 @@ import { SVGS } from '../assets';
 import './contact-details-screen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { getUserData, getWorkspaceId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  getWorkspaceId,
+  JTBDEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
+import { useEventTracking } from '@zonofi/gandalf-utilities';
+import { isEmpty } from 'lodash';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
@@ -26,6 +33,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   const [emailIdError, setEmailIdError] = useState('');
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const { trackEvent } = useEventTracking();
 
   const validate = useCallback(() => {
     let isValid = true;
@@ -60,12 +68,9 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
   const handleContinue = () => {
     if (validate()) {
-      // finService.trackEvent('signup-firm-details-provided', {
-      //   user_id: userData?.id,
-      //   email: userData?.email,
-      //   name: userData?.firstName + ' ' + userData?.lastName,
-      //   sellerWorkspaceId: workspaceId,
-      // });
+      trackEvent(JTBDEventType.SIGNUP_CONTACT_DETAILS_PROVIDED, {
+        ...sellerDetails,
+      });
       console.log('Continue with contact details');
       setBusinessCategory();
     }
@@ -352,6 +357,11 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   className="ArrowRight"
                 />
               </span>
+            }
+            disabled={
+              isEmpty(sellerDetails?.contactName) ||
+              isEmpty(sellerDetails?.emailId) ||
+              isEmpty(sellerDetails?.phoneNumber)
             }
             onClick={handleContinue}
             className="sign-up-now-btn"

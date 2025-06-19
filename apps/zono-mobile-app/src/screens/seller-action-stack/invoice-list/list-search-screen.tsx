@@ -14,6 +14,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
+import { isAndroid } from '@zonofi/common';
 
 export const ListSearchScreen: React.FC<
   SellerActionStackNavProps<'ListSearchScreen'>
@@ -29,7 +30,7 @@ export const ListSearchScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper statusColor={colors['lightTheme'].background}>
       <Animated.View
         entering={SlideInRight.duration(300)}
         exiting={SlideOutLeft.duration(300)}
@@ -37,9 +38,8 @@ export const ListSearchScreen: React.FC<
           globalStyles.flex1,
           {
             backgroundColor: colors['lightTheme'].background,
-            marginTop: insets.top,
+            marginTop: isAndroid() ? insets.top : 0,
           },
-          globalStyles.bottomBorderR12,
           globalStyles.pT10,
           globalStyles.pB20,
         ]}

@@ -1,1 +1,1 @@
-export { WabaUserScreen } from "./WabaUserScreen";
+export { WabaUserScreen } from './WabaUserScreen';

@@ -9,7 +9,15 @@ import {
 // eslint-disable-next-line @nx/enforce-module-boundaries
 
 import { store } from '../root/signupStore';
-import { getRefreshToken, getToken, logOut, onRefreshToken, getIsLoggedInOnBehalf, getLoggedInOnBehalfWorkspaceId, getIsInvite} from '../auth/signup-slice';
+import {
+  getRefreshToken,
+  getToken,
+  logOut,
+  onRefreshToken,
+  getIsLoggedInOnBehalf,
+  getLoggedInOnBehalfWorkspaceId,
+  getIsInvite,
+} from '../auth/signup-slice';
 import { getWorkspaceId } from '../workspace/signup-slice';
 
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';

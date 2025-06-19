@@ -108,7 +108,9 @@ import WarningSymbol from './svgs/warning.svg';
 import TourIntro from './pngs/tourIntro.png';
 import PeopleGray from './pngs/people.png';
 import DoubleTick from './svgs/double_tick.svg';
+import { ReactComponent as DoubleTickComp } from './svgs/double_tick.svg';
 import Danger from './svgs/danger.svg';
+import { ReactComponent as DangerComp } from './svgs/danger.svg';
 import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
@@ -216,6 +218,7 @@ import ERP6Blur from './pngs/erp-6-blur.png';
 import RightArrow from './svgs/arrow-right.svg';
 import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
+import { ReactComponent as WarningBlack } from './svgs/WarningBlack.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
 import TickBlueRound from './svgs/tick-blue-small.svg';
 import NewCustomer from './svgs/newCustomer.svg';
@@ -240,6 +243,8 @@ import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg
 import ERPFailed from './svgs/erp-list-status-icons-1.svg';
 import ERPSuccess from './svgs/erp-list-status-icons-2.svg';
 import ERPNotProcessed from './svgs/erp-list-status-icons-3.svg';
+import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
+import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -353,6 +358,7 @@ export const Z_SVGS = {
   Team: Team,
   TeamGrey: TeamGrey,
   Warning: Warning,
+  WarningBlack: WarningBlack,
   PharmarackLogo: PharmarackLogo,
   PharmarackHorizontal: PharmarackHorizontal,
   PharmarackVertical: PharmarackVertical,
@@ -363,7 +369,9 @@ export const Z_SVGS = {
   NoSearchResults: NoSearchResults,
   WarningSymbol: WarningSymbol,
   DoubleTick: DoubleTick,
+  DoubleTickComp,
   Danger: Danger,
+  DangerComp,
   Free: Free,
   Offer: Offer,
   Document: Document,
@@ -467,6 +475,8 @@ export const Z_SVGS = {
   ERPFailed,
   ERPSuccess,
   ERPNotProcessed,
+  FreeProduct,
+  DiscountOffer,
 };
 
 export const Z_PNGS = {

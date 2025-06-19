@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isAndroid } from '@zonofi/common';
 import {
   store,
   getToken,
@@ -20,33 +19,6 @@ const MIMEMAP: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
-};
-
-const REQUEST_PERMISSION_NOTIFICATION = {
-  title: 'Storage Permission',
-  message: 'This app needs access to your storage to download files.',
-  buttonNeutral: 'Ask Me Later',
-  buttonNegative: 'Cancel',
-  buttonPositive: 'OK',
-};
-
-const requestPermission = async () => {
-  try {
-    if (Platform.OS === 'android') {
-      await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-        REQUEST_PERMISSION_NOTIFICATION
-      );
-      await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-        REQUEST_PERMISSION_NOTIFICATION
-      );
-    }
-    return true;
-  } catch (err) {
-    console.warn(err);
-    return false;
-  }
 };
 
 interface DownloadFileProps {
@@ -69,7 +41,9 @@ export interface DownloadFileUrlData {
 
 export const useDownloadFile = (props: DownloadFileProps) => {
   const {
-    saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir,
+    saveFilePath = isAndroid()
+      ? ReactNativeBlobUtil.fs.dirs.DownloadDir
+      : ReactNativeBlobUtil.fs.dirs.DocumentDir,
     downloadFormat,
     onClose,
     onSuccess,
@@ -99,26 +73,23 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     return fileExists;
   };
 
+  const viewFile = async (filePath: string) => {
+    if (isAndroid()) {
+      await ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+    } else {
+      await ReactNativeBlobUtil.ios.openDocument(filePath);
+    }
+  };
+
   const downloadFile = async (props: DownloadFileUrlData) => {
     const { filename, method, url, body, isShare, shareTitle } = props;
     const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 
     if (!isShare && !skipFileCheck && isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+      await viewFile(filePath);
       return;
     }
-
     setLoading(true);
-    const hasPermission = await requestPermission();
-    if (!hasPermission) {
-      setLoading(false);
-      onClose();
-      Alert.alert(
-        'Permission denied',
-        'Storage permission is required to download the file.'
-      );
-      return;
-    }
 
     const isUrl = url.startsWith('http');
     const requestEndPoint = isUrl
@@ -126,9 +97,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       : `${getConfigValue('API_ENDPOINT')}${url}`;
 
     const headers: Record<string, string> = isUrl
-      ? {
-          'Content-Type': 'application/json',
-        }
+      ? { 'Content-Type': 'application/json' }
       : {
           Accept: '*/*',
           'Content-Type': 'application/json',
@@ -141,7 +110,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
         fileCache: true,
         path: filePath,
         appendExt: fileExtention,
-        ...(!requestBody
+        ...(isAndroid() && !requestBody
           ? {
               addAndroidDownloads: {
                 useDownloadManager: true,
@@ -162,8 +131,8 @@ export const useDownloadFile = (props: DownloadFileProps) => {
       if (isShare) {
         const options = {
           title: shareTitle,
-          url: `file://${filePath}`, // You need to prefix file paths with "file://"
-          type: mimeType, // MIME type for PDFs
+          url: `file://${filePath}`,
+          type: mimeType,
           failOnCancel: false,
         };
 

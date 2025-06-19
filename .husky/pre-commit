@@ -1,0 +1,28 @@
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+# === Check 1: remotes-map.json should not contain "localhost" ===
+if git diff --cached --name-only | grep -q "apps/seller-web-app/remotes-map.json"; then
+  if grep -q "localhost" apps/seller-web-app/remotes-map.json; then
+    printf "${RED}❌ Commit rejected: 'apps/seller-web-app/remotes-map.json' contains 'localhost'${NC}\n" >&2
+    exit 1
+  fi
+fi
+
+# === Check 2: project.json -> devRemotes array must be empty ===
+if git diff --cached --name-only | grep -q "apps/seller-web-app/project.json"; then
+  node <<'EOF'
+  const f = require('./apps/seller-web-app/project.json');
+  const arr = f?.targets?.serve?.options?.devRemotes;
+  if (Array.isArray(arr) && arr.length > 0) {
+    console.error("❌ Commit rejected: 'devRemotes' in project.json must be an empty array");
+    process.exit(1);
+  }
+EOF
+  if [ $? -ne 0 ]; then
+    exit 1
+  fi
+fi
+
+# Run lint-staged
+yarn lint-staged

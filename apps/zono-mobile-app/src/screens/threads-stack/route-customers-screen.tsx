@@ -1,91 +1,40 @@
+import React from 'react';
 import {
-  ChannelCustomType,
-  useGetChannelDetails,
-  useGetThreads,
-} from '@zonofi/chats-common';
-import { ChannelDetails } from '@zonofi/seller-rtk-store';
-import {
-  colors,
   globalStyles,
   Strings,
-  SVGS,
-  ThreadsList,
-  ThreadsScreenTabs,
   ThreadsStackNavProps,
   TopHeader,
-  Text,
   ScreenWrapper,
+  RouteCustomersList,
+  ThreadsModalGroup,
+  ThreadScreenModalRef,
+  colors,
 } from '@zonofi/zono-app';
-import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
 
 export const RouteCustomersScreen: React.FC<
   ThreadsStackNavProps<'RouteCustomersScreen'>
 > = ({ route, navigation }) => {
-  const { id: routeChannelId } = route.params;
+  const { name } = route.params;
+  const ref = React.useRef<ThreadScreenModalRef>(null);
 
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
-  const { fetchThreads } = useGetThreads();
-
-  const [routeCustomers, setRouteCustomers] = useState<ChannelDetails[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    getChannelDetails(routeChannelId);
-  }, [routeChannelId]);
-
-  useEffect(() => {
-    setIsLoading(channelDetailsIsLoading);
-  }, [channelDetailsIsLoading]);
-
-  useEffect(() => {
-    fetchThreads({
-      type: ChannelCustomType.CustomerThread,
-      filters: { routes: [routeChannelId] },
-    }).then((data) => setRouteCustomers(data));
-  }, [fetchThreads, routeChannelId]);
+  const handleActiveCheckinModal = () => {
+    ref.current?.onOpenActiveCheckInModal();
+  };
 
   return (
-    <ScreenWrapper containerStyle={[globalStyles.flex1]}>
+    <ScreenWrapper
+      containerStyle={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
       <TopHeader
-        headerText={
-          isLoading ? '...' : `${channelDetails?.channelName} ${Strings.ROUTE}`
-        }
-        subHeaderText={
-          isLoading ? (
-            '...'
-          ) : routeCustomers?.length > 0 ? (
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
-              <SVGS.CustomerGroup />
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular14,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {`${routeCustomers?.length} ${
-                  routeCustomers?.length > 1
-                    ? Strings.CUSTOMERS
-                    : Strings.CUSTOMER
-                }`}
-              </Text>
-            </View>
-          ) : (
-            ''
-          )
-        }
+        headerText={`${name} ${Strings.ROUTE}`}
         onGoBack={() => navigation.goBack()}
         showBorderBottom={true}
       />
-      <ThreadsList
-        data={routeCustomers || []}
-        type={ThreadsScreenTabs.Customers}
-        isLoading={isLoading}
-        filtersApplied={true}
-        onActiveCheckIn={() => {}}
-        currentTab={ThreadsScreenTabs.Routes}
-      />
+      <RouteCustomersList onActiveCheckIn={handleActiveCheckinModal} />
+      <ThreadsModalGroup ref={ref} />
     </ScreenWrapper>
   );
 };
