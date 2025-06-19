@@ -15,7 +15,7 @@
 
   .my-account-section {
     display: flex;
-    overflow: scroll;
+    overflow-y: scroll;
   }
 
   .credits-section {
@@ -30,7 +30,6 @@
     gap: 12px;
     flex: 1;
     overflow-y: auto;
-    margin-bottom: 10px;
   }
 
   .horizontal-line {
