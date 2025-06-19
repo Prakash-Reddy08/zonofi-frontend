@@ -21,7 +21,9 @@ import {
   ActiveCustomer,
   clearSelectedItemIds,
   dispatch,
+  ErrorVariants,
   getSelectedItemIds,
+  showToast,
   updateSelectedItemIds,
   useAppSelector,
   useExludeActiveCustomerMutation,
@@ -40,7 +42,6 @@ const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
-
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
 
   useEffect(() => {
@@ -63,12 +64,29 @@ export const ActiveCustomersScreen: React.FC = () => {
     useExludeActiveCustomerMutation();
 
   useEffect(() => {
-    dispatch(clearSelectedItemIds());
     if (updateExcludeCustomersResponse.isSuccess) {
+      dispatch(
+        showToast({
+          message: `${excludedCustomerIds.length} Customer Excluded`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: false,
+          responseStatus: 'Success',
+        })
+      );
       fetchActiveCustomers({
         pageNo: 1,
         pageSize: 20,
       });
+      dispatch(clearSelectedItemIds());
+    } else if (updateExcludeCustomersResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Error Occurred',
+          type: ErrorVariants.DANGER,
+          canDisplay: false,
+          responseStatus: 'Danger',
+        })
+      );
     }
   }, [updateExcludeCustomersResponse]);
 

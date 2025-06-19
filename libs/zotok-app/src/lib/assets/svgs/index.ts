@@ -16,8 +16,12 @@ import TagIcon from './tag-icon.svg';
 import NoCustomer from './no-customers.svg';
 import NoAcceptOrder from './no-accept-order.svg';
 import NoDraftOrder from './no-draft-order.svg';
+import CheckDone from './check-done.svg';
+import ErrorIcon from './error-icon.svg';
 
 export const SVGS = {
+  ErrorIcon,
+  CheckDone,
   NoDraftOrder,
   NoAcceptOrder,
   NoCustomer,
