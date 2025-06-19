@@ -121,11 +121,11 @@ export const useBeatPlanRouteContainerHook = () => {
       ...beatPlanList?.beatDetailsList,
       ...beatPlanList.miscellaneousList,
     ];
-    const beatPlanSchedule: BeatPlanSchedule[] = [];
-    planList?.every((item) => {
+    let beatPlanSchedule: BeatPlanSchedule[] = [];
+    planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
-        const obj = {
-          scheduleDate: moment(item?.date).toISOString(),
+        const obj: BeatPlanSchedule = {
+          scheduleDate: moment(item?.date, 'DD/MM/YYYY').toISOString(),
           scheduleStatus: getScheduleStatus(item?.type),
           dayName: item.day as BeatPlanDayName,
           ...(lastPath === 'route'
@@ -140,7 +140,7 @@ export const useBeatPlanRouteContainerHook = () => {
           teamMemberId: beatPlanningState?.teamMember?.id ?? '',
           visitOrder: index + 1,
         };
-        beatPlanSchedule?.push(obj);
+        beatPlanSchedule.push(obj);
       });
     });
     const payload = {
@@ -159,6 +159,7 @@ export const useBeatPlanRouteContainerHook = () => {
       },
       sellerWorkspaceId: workspaceId,
     };
+    console.log('payload', payload);
     if (lastPath === 'route') {
       createBeatPlanByRoute(payload);
     } else {
