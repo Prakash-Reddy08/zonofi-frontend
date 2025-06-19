@@ -19,7 +19,7 @@ export interface ActiveCustomer {
   firstMessageOfMonth: string;
   lastMessageOfMonth: string;
   messageCount: number;
-  spaceName: string;
+  customerName: string;
 }
 
 export interface Pagination {

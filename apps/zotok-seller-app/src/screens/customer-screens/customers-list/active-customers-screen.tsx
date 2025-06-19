@@ -11,6 +11,7 @@ import {
   ScreenWrapper,
   CustomerCard,
   SpinnerLoader,
+  getTextFromRange,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -32,9 +33,11 @@ export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
   const [isPageLoading, setIsPageLoading] = useState(false);
   const [pageNo, setPageNo] = useState(1);
+
   const [showCalender, setShowCalender] = useState(false);
   const [customerIds, setCustomerIds] = useState<string[]>([]);
   const [activeCustomer, setActiveCustomer] = useState<ActiveCustomer[]>([]);
+
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
 
@@ -47,23 +50,10 @@ export const ActiveCustomersScreen: React.FC = () => {
     defaultDateRangeValue,
   ]);
 
-  const getSubtitleText = () => {
-    const start = moment(appliedDateRange[0].startDate).startOf('day');
-    const end = moment(appliedDateRange[0].endDate).startOf('day');
-
-    const isDefaultRange =
-      start.isSame(today, 'day') && end.isSame(today, 'day');
-
-    if (isDefaultRange || start.isSame(end, 'day')) {
-      return start.format('DD MMM YYYY');
-    }
-
-    return `${start.format('DD MMM YYYY')} - ${end.format('DD MMM YYYY')}`;
-  };
-
   const fetchedPagesRef = useRef<Set<number>>(new Set());
   const lastItemRef = useRef<HTMLDivElement | null>(null);
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+  const hasMoreDataRef = useRef(true);
 
   const handleSelect = (ranges: any) => {
     setPendingDateRangeSelection([
@@ -76,7 +66,8 @@ export const ActiveCustomersScreen: React.FC = () => {
   };
 
   const getActiveCustomers = async (currentPage: number) => {
-    if (fetchedPagesRef.current.has(currentPage)) return;
+    if (fetchedPagesRef.current.has(currentPage) || !hasMoreDataRef.current)
+      return;
 
     fetchedPagesRef.current.add(currentPage);
 
@@ -85,7 +76,6 @@ export const ActiveCustomersScreen: React.FC = () => {
       pageNo: currentPage,
       pageSize: 20,
       startDate: moment(appliedDateRange[0].startDate)
-        .subtract(7, 'days')
         .startOf('day')
         .format('YYYY-MM-DD'),
       endDate: moment(appliedDateRange[0].endDate)
@@ -115,6 +105,9 @@ export const ActiveCustomersScreen: React.FC = () => {
         return uniqBy(merged, 'inviteId');
       });
 
+      if (responseCustomers.length < 20) {
+        hasMoreDataRef.current = false;
+      }
       setIsPageLoading(false);
     }
   }, [activeCustomersApiResponse.data]);
@@ -136,7 +129,12 @@ export const ActiveCustomersScreen: React.FC = () => {
 
     scrollTimeout.current = setTimeout(() => {
       const node = lastItemRef.current;
-      if (node && !activeCustomersApiResponse?.isLoading && !isPageLoading) {
+      if (
+        node &&
+        !activeCustomersApiResponse?.isLoading &&
+        !isPageLoading &&
+        hasMoreDataRef.current
+      ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 10 <= window.innerHeight;
         if (reachedBottom) {
@@ -144,15 +142,16 @@ export const ActiveCustomersScreen: React.FC = () => {
           setIsPageLoading(true);
         }
       }
-    }, 150);
+    }, 100);
   };
 
+  console.log('isPageLoading--', isPageLoading);
   return (
     <>
       <ScreenWrapper>
         <Header
           title="Active Customers"
-          subtitle={getSubtitleText()}
+          subtitle={getTextFromRange(appliedDateRange[0])}
           onLeftPress={() => {}}
           rightIcons={[SVGS.CalenderIcon]}
           onRightPress={(index) => {
@@ -162,9 +161,13 @@ export const ActiveCustomersScreen: React.FC = () => {
 
         <View
           onScroll={onScroll}
-          className={`active-customers-content ${
-            customerIds.length > 0 ? 'with-padding-bottom' : 'no-padding-bottom'
-          }`}
+          className={`active-customers-content 
+            ${
+              customerIds.length > 0
+                ? 'with-padding-bottom'
+                : 'no-padding-bottom'
+            }
+          `}
         >
           {activeCustomer.map((customer, index) => (
             <CustomerCard
@@ -177,9 +180,8 @@ export const ActiveCustomersScreen: React.FC = () => {
               isLast={index === activeCustomer.length - 1}
             />
           ))}
-
           <View ref={lastItemRef} className="last-item-ref" />
-          {activeCustomersApiResponse?.isLoading && pageNo !== 1 && (
+          {pageNo > 1 && activeCustomersApiResponse?.isFetching && (
             <SpinnerLoader />
           )}
         </View>
@@ -211,6 +213,8 @@ export const ActiveCustomersScreen: React.FC = () => {
           onBottomAction={() => {
             setAppliedDateRange(pendingDateRangeSelection);
             setPageNo(1);
+            setActiveCustomer([]);
+            hasMoreDataRef.current = true;
             fetchedPagesRef.current?.clear();
             setShowCalender(false);
           }}

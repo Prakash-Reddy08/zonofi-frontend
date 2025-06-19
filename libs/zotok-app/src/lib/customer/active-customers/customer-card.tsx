@@ -62,7 +62,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           />
           <Avatar
             profileUrl=""
-            title={customer?.spaceName ?? 'N/A'}
+            title={customer?.customerName ?? 'N/A'}
             size={36}
             style={{ marginLeft: '12px', marginRight: '12px' }}
           />
@@ -75,7 +75,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           <View>
             <View flexDirection="row">
               <Text className="customer-details-name font-medium">
-                {customer?.spaceName ?? 'N/A'}
+                {customer?.customerName ?? 'N/A'}
               </Text>
               {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
             </View>
