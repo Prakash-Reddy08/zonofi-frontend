@@ -225,6 +225,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 color: '#6a6a6a !important',
                 textDecoration: 'underline',
                 fontWeight: '600 !important',
+                paddingLeft: '4px',
               }}
               customInputStyle={
                 {
