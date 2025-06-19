@@ -25,6 +25,7 @@ import { enumToList } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
 import _ from 'lodash';
+import dayjs from 'dayjs';
 
 export interface ListInputItem {
   id?: string;
@@ -125,7 +126,9 @@ export const useBeatPlanRouteContainerHook = () => {
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: BeatPlanSchedule = {
-          scheduleDate: moment(item?.date, 'DD/MM/YYYY').toISOString(),
+          scheduleDate:
+            moment(item?.date, 'DD/MM/YYYY').toISOString() ||
+            dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
           scheduleStatus: getScheduleStatus(item?.type),
           dayName: item.day as BeatPlanDayName,
           ...(lastPath === 'route'
