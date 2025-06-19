@@ -127,7 +127,8 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
               value={sortBy}
               placeholder={'Select'}
               onSelectValue={(v) => {
-                setSortBy(v as BeatPlanTypeEnum);
+                //@ts-ignore
+                setSortBy(v);
                 if (v === BeatPlanTypeEnum.Routes) {
                   setSelectedData(routesList?.[0]);
                 } else {

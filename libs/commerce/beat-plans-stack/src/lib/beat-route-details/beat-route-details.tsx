@@ -34,11 +34,6 @@ interface BeatRouteDetailsProps {
   ) => void;
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
   folders: FolderItem[];
-  customersData: {
-    data: CustomerData[];
-    isLoading: boolean;
-    setSearchText: React.Dispatch<React.SetStateAction<string>>;
-  };
   activePerodic: boolean;
   miscellaneousList: BeatCustomerDetails[];
   selectedDate: {
