@@ -141,7 +141,7 @@ export const useBeatPlanRouteContainerHook = () => {
         startDate: moment(selectedDate?.startDate)?.toISOString(),
         endDate: moment(selectedDate?.endDate)?.toISOString(),
         isPeriodic: activePerodic,
-        frequency: getScheduleStatus(beatPlanningState?.frequency),
+        frequency: beatPlanningState?.frequency,
         beatType:
           lastPath === 'route'
             ? BeatPlanTypeEnum.Routes
@@ -149,7 +149,7 @@ export const useBeatPlanRouteContainerHook = () => {
         status: BeatPlanStatus.Active,
         beatPlanSchedules: planList?.map((x) => ({
           scheduleDate: x?.date,
-          scheduleStatus: x?.type,
+          scheduleStatus: getScheduleStatus(x?.type),
           dayName: x.date as BeatPlanDayName,
           ...(lastPath === 'route'
             ? {
