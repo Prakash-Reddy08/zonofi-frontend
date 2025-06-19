@@ -66,10 +66,12 @@ export const beatPlansApi = Api.injectEndpoints({
       CreateBeatPlanByRouteRequest
     >({
       query(arg) {
+        const { body, ...params } = arg;
         return {
           url: `/hub/orgs/api/beat-plan`,
           method: 'POST',
-          params: arg,
+          params: params,
+          body: body,
         };
       },
     }),

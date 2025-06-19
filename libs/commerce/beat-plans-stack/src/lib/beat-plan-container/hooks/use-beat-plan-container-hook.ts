@@ -101,6 +101,10 @@ export const useBeatPlanRouteContainerHook = () => {
   }, []);
 
   const onCreateBeatPlan = () => {
+    const planList = [
+      ...beatPlanList?.beatDetailsList,
+      ...beatPlanList.miscellaneousList,
+    ];
     const payload = {
       body: {
         planName: beatPlanningState?.teamMember?.value ?? '',
@@ -113,7 +117,7 @@ export const useBeatPlanRouteContainerHook = () => {
             ? BeatPlanTypeEnum.Routes
             : BeatPlanTypeEnum.Customers,
         status: BeatPlanStatus.Active,
-        beatPlanSchedules: beatPlanList?.beatDetailsList?.map((x) => ({
+        beatPlanSchedules: planList?.map((x) => ({
           scheduleDate: x?.date,
           scheduleStatus: x?.type,
           dayName: x.date as BeatPlanDayName,
