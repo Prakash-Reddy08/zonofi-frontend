@@ -1,3 +1,4 @@
+import React, { useEffect } from 'react';
 import { Button } from '@mui/material';
 import './payment-nudge.scss';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -13,7 +14,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
 
 export const PaymentNudge: React.FC = () => {
   const navigate = useNavigate();
