@@ -12,6 +12,7 @@ import {
   SpinnerLoader,
   getTextFromRange,
   usePaginatedList,
+  EmptyStateView,
 } from '@zonofi/zotok-app';
 import {
   OrderDataResponse,
@@ -19,6 +20,7 @@ import {
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { useLocation } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 const today = moment().startOf('day');
 
@@ -124,6 +126,18 @@ export const OrderListScreen: React.FC = () => {
         />
 
         <View className="order-list-content" onScroll={onScroll}>
+          {isEmpty(ordersData) && (
+            <EmptyStateView
+              imageSrc={
+                lastPath === 'accept' ? SVGS.NoAcceptOrder : SVGS.NoDraftOrder
+              }
+              message={
+                lastPath === 'accept'
+                  ? 'No Orders Found'
+                  : 'No Draft Orders Found'
+              }
+            />
+          )}
           {ordersData.map((orderItem, index) => (
             <OrderCard key={orderItem.id} orderItem={orderItem} />
           ))}

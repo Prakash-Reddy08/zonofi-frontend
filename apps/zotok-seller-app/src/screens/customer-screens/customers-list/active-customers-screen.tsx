@@ -13,6 +13,7 @@ import {
   SpinnerLoader,
   getTextFromRange,
   usePaginatedList,
+  EmptyStateView,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +21,7 @@ import {
   ActiveCustomer,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
+import { isEmpty } from 'lodash';
 
 const today = moment().startOf('day');
 
@@ -127,6 +129,12 @@ export const ActiveCustomersScreen: React.FC = () => {
                 : 'no-padding-bottom'
             }`}
         >
+          {isEmpty(activeCustomer) && (
+            <EmptyStateView
+              imageSrc={SVGS.NoCustomer}
+              message="No Active Customers Found"
+            />
+          )}
           {activeCustomer.map((customer, index) => (
             <CustomerCard
               key={customer.inviteId}
