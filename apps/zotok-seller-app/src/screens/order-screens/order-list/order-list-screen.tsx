@@ -9,6 +9,7 @@ import {
   SVGS,
   View,
   OrderCard,
+  getTextFromRange,
 } from '@zonofi/zotok-app';
 import {
   OrderDataResponse,
@@ -18,6 +19,16 @@ import moment from 'moment';
 import { uniqBy } from 'lodash';
 import { useLocation } from 'react-router-dom';
 
+const today = moment();
+
+const defaultDateRangeValue = {
+  startDate: today.toDate(),
+  endDate: today.toDate(),
+  key: 'selection',
+};
+const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+
+const pageNo = 1;
 export const OrderListScreen: React.FC = () => {
   const path = useLocation();
   const { pathname } = path;
@@ -26,23 +37,17 @@ export const OrderListScreen: React.FC = () => {
   const [showCalender, setShowCalender] = useState<boolean>(false);
   const [ordersData, setOrdersData] = useState<OrderDataResponse[]>([]);
 
-  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
-  const pageNo = 1;
-  const defaultInitialDates = {
-    startDate: moment(),
-    endDate: moment(),
-  };
-  const [dateState, setDateState] = useState([
-    {
-      startDate: defaultInitialDates.startDate.toDate(),
-      endDate: defaultInitialDates.endDate.toDate(),
-      key: 'selection',
-    },
+
+  const [appliedDateRange, setAppliedDateRange] = useState([
+    defaultDateRangeValue,
+  ]);
+  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
+    defaultDateRangeValue,
   ]);
 
   const handleSelect = (ranges: any) => {
-    setDateState([
+    setPendingDateRangeSelection([
       {
         startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
         endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
@@ -74,19 +79,13 @@ export const OrderListScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment(dateState[0].startDate?.toString())
-          .subtract(7, 'days')
+        startDate: moment(appliedDateRange[0].startDate)
           .startOf('day')
           .format(),
-        endDate: dateState[0].endDate
-          ? moment(dateState[0].endDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format()
-          : moment(dateState[0].startDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format(),
+        endDate: moment(appliedDateRange[0].endDate)
+          .add(1, 'days')
+          .startOf('day')
+          .format(),
         filterModel: {
           status:
             lastPath === 'accept' ? ['SubmittedByCustomer'] : ['AddingItems'],
@@ -113,7 +112,7 @@ export const OrderListScreen: React.FC = () => {
       <ScreenWrapper>
         <Header
           title={lastPath === 'accept' ? 'Accept Orders' : 'Draft Orders'}
-          subtitle={moment(dateState[0].startDate).format('DD MMM YYYY')}
+          subtitle={getTextFromRange(appliedDateRange[0])}
           onLeftPress={() => {}}
           rightIcons={[SVGS.CalenderIcon]}
           onRightPress={(index) => {
@@ -136,16 +135,19 @@ export const OrderListScreen: React.FC = () => {
             leftText={'Close'}
             onLeftAction={() => setShowCalender(false)}
             rightText={'Reset'}
-            onRightAction={() => {}}
+            onRightAction={() => {
+              setPendingDateRangeSelection([defaultDateRangeValue]);
+            }}
             children={
               <DateRangeSelector
-                dateState={dateState}
+                dateState={pendingDateRangeSelection}
                 onDateChange={handleSelect}
               />
             }
             showDivider
             bottomButton={'Apply'}
             onBottomAction={() => {
+              setAppliedDateRange(pendingDateRangeSelection);
               setShowCalender(false);
             }}
           />
