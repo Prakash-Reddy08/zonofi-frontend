@@ -565,6 +565,8 @@ import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
 import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
 import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 import PdfIcon from './svgs/pdf.svg';
+import CSVIcon from './svgs/CSV.svg';
+import CloseRedIconRounded from './svgs/CloseRed.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -719,6 +721,8 @@ export const SHARED_SVGS = {
   ChecklistDrawerBackground,
   ChecklistCloseComp,
   RightArrowComp,
+  CSVIcon,
+  CloseRedIconRounded: CloseRedIconRounded,
   PlaceholderComp,
   ChecklistCompletedComp,
   ChecklistCompletion: ChecklistCompletion,
