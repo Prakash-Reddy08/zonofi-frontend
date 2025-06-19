@@ -438,6 +438,9 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
           }}
+          tableContainerStyles={{
+            marginBottom: '50px',
+          }}
           wrapperClassName={'fixActionColumn customer-data-table'}
         />
       )}
