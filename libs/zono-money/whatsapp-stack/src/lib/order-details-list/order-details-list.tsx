@@ -97,7 +97,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               )}
               {showPrices && (
                 <span className="order-details-list-item-info-price-container font-primary-semibold">
-                  {getFormattedAmount(item?.price ?? 0) ?? 0}
+                  {getFormattedAmount(item?.newPrice ?? 0) ?? 0}
                 </span>
               )}
               {!showOrderEdit ? (
@@ -111,14 +111,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 </div>
               ) : (
                 <></>
-              )}
-              {item?.promotionIds && item?.promotionIds?.length !== 0 && (
-                <div className="catalog-list-item-promotion">
-                  <img src={SVGS.DiscountIcon} />
-                  <span className="catalog-list-item-promotion-text font-primary-semibold">
-                    Offer Applied
-                  </span>
-                </div>
               )}
             </div>
           </div>
