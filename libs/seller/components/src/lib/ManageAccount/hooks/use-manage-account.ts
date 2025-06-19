@@ -2,6 +2,7 @@ import {
   DataFlushEnum,
   getWorkspace,
   getWorkspaceId,
+  removeCustomerThreads,
   useAppSelector,
   useFlushChannelDataMutation,
   useLazyDataFlushQuery,
@@ -149,6 +150,7 @@ export const useManageAccount = () => {
         startDate: null,
         endDate: null,
       });
+      removeCustomerThreads();
       setSelectedSection(null);
       setToastObj({
         toastMessage: 'Channel Data has been Deleted',
