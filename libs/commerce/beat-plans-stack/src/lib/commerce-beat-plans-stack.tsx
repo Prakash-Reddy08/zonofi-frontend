@@ -1,11 +1,11 @@
 import React from 'react';
-import { BeatPlanRouteContainer } from './beat-plan-route-container/beat-plan-route-container';
+import { BeatPlanContainer } from './beat-plan-container/beat-plan-container';
 
 /* eslint-disable-next-line */
 export interface CommerceBeatPlansStackProps {}
 
 export function CommerceBeatPlansStack(props: CommerceBeatPlansStackProps) {
-  return <BeatPlanRouteContainer />;
+  return <BeatPlanContainer />;
 }
 
 export default CommerceBeatPlansStack;
