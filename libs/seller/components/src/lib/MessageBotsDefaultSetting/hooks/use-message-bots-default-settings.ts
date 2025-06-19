@@ -346,8 +346,8 @@ export const useMessageBotsDefaultSettings = () => {
                     {
                       id: 'survey_form',
                       title: {
-                        en: 'survey form',
-                        hi: 'survey form',
+                        en: selectedSurveyFormsInWelcomeMenu?.name,
+                        hi: selectedSurveyFormsInWelcomeMenu?.name,
                       },
                       description: {
                         en: 'Please fill the form',
@@ -431,8 +431,8 @@ export const useMessageBotsDefaultSettings = () => {
                     {
                       id: 'survey_form',
                       title: {
-                        en: 'Survey form',
-                        hi: 'Survey form',
+                        en: selectedSurveyFormsInSupportMenu?.name,
+                        hi: selectedSurveyFormsInSupportMenu?.name,
                       },
                       description: {
                         en: 'Please fill the form',
@@ -446,13 +446,13 @@ export const useMessageBotsDefaultSettings = () => {
             ...(enableSurveyFormInWelcomeMenu &&
             selectedSurveyFormsInWelcomeMenu
               ? {
-                  salesParentFormId: selectedSurveyFormsInWelcomeMenu.id,
+                  salesParentFormId: selectedSurveyFormsInWelcomeMenu?.id,
                 }
               : {}),
             ...(enableSurveyFormInSupportMenu &&
             selectedSurveyFormsInSupportMenu
               ? {
-                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu.id,
+                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu?.id,
                 }
               : {}),
           },
