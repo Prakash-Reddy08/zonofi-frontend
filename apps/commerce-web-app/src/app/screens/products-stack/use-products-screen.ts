@@ -73,6 +73,7 @@ export const useProductScreen = ({ extraComponents }) => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.PRODUCT_LIST);
 
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
@@ -157,7 +158,7 @@ export const useProductScreen = ({ extraComponents }) => {
   const productsConfig = UseTableConfigSelector('Products');
   const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
 
-  const { pageNo, pageSize } = useMemo(() => {
+  const { pageSize } = useMemo(() => {
     const { pageNo, pageSize } = userViewPreference;
     return {
       pageNo: pageNo || 1,
