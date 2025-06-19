@@ -75,6 +75,14 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
   const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const navigateToConversation = () => {
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipal,
+        inviteId: customerId,
+        principalWorkspaceId: workspaceId,
+        spaceName: companyName,
+      })
+    );
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
@@ -129,19 +137,11 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
       );
     } else {
       getChannelDetails(channelId);
+      dispatch(updateCurrentChannel(channelId));
+      navigateToConversation();
     }
-    dispatch(updateCurrentChannel(channelId));
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipal,
-        inviteId: customerId,
-        principalWorkspaceId: workspaceId,
-        spaceName: companyName,
-      })
-    );
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
     updateLastVisit({ channelId, isCustomerThread: true });
-    navigateToConversation();
   };
 
   return (

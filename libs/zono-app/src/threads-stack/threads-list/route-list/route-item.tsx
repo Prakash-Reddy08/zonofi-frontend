@@ -18,7 +18,7 @@ export const RouteItem: React.FC<RouteItemProps> = ({ id, routeName }) => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.ROUTE_CUSTOMERS_SCREEN,
-      params: { id },
+      params: { id, name: routeName },
     });
   };
 
@@ -27,7 +27,13 @@ export const RouteItem: React.FC<RouteItemProps> = ({ id, routeName }) => {
       onPress={onPress}
       style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p16]}
     >
-      <View style={[globalStyles.gap16, globalStyles.flex1]}>
+      <View
+        style={[
+          globalStyles.gap16,
+          globalStyles.flex1,
+          globalStyles.flexRowAlCenter,
+        ]}
+      >
         <View style={[styles.locationCircle]}>
           <SVGS.LocationBlack />
         </View>

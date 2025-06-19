@@ -9,9 +9,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useState } from 'react';
 import { RefreshControl } from 'react-native';
-import { Divider } from 'react-native-paper';
 import { RouteItem } from './route-item';
-import { globalStyles } from '../../../styles';
+import { ItemSeparator } from '../list-common/item-separator';
+import { ListEmptyComponent } from '../list-common/list-empty-component';
+import { Strings } from '../../../constants';
+import { ThreadsListLoader } from '../list-common/threads-list-loader';
 
 export const RoutesList: React.FC = () => {
   const [fetch, response] = useLazyGetRouteScheduleQuery();
@@ -32,8 +34,11 @@ export const RoutesList: React.FC = () => {
     }, [])
   );
 
+  if (response.isFetching || response.isLoading) return <ThreadsListLoader />;
+
   return (
     <LegendList
+      estimatedItemSize={180}
       data={response.data || []}
       renderItem={({
         item: { routeId, route },
@@ -41,9 +46,10 @@ export const RoutesList: React.FC = () => {
         item: RouteScheduleResponse;
       }) => <RouteItem id={routeId} routeName={route?.name} />}
       keyExtractor={(item) => item.id}
-      ItemSeparatorComponent={() => (
-        <Divider style={[globalStyles.divider, { marginLeft: 65 }]} />
-      )}
+      ItemSeparatorComponent={ItemSeparator}
+      ListEmptyComponent={
+        <ListEmptyComponent message={Strings.NO_ROUTES_FOUND} />
+      }
       recycleItems
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

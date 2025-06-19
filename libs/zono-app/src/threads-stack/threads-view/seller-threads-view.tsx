@@ -12,6 +12,7 @@ import { ThreadsList } from '../threads-list';
 import { ThreadsScreenTabs } from '../../types';
 import { RoutesList } from '../threads-list/route-list/routes-list';
 import { CustomersList } from '../threads-list/customers-list/customers-list';
+import { ChannelCustomType } from '@zonofi/chats-common';
 
 const MAX_THREAD_TAB_WIDTH = 180;
 
@@ -37,11 +38,6 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
     if (loggedInUser !== 'sales') return tabs.slice(1);
     return tabs;
   }, [loggedInUser]);
-
-  const currentTab = useMemo(
-    () => threadTypes[selectedTab],
-    [selectedTab, threadTypes]
-  );
 
   const onTabChange = useCallback(
     (tabIndex: number, isUpdateTabIndex = false) => {
@@ -85,8 +81,18 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
     [ThreadsScreenTabs.Customers]: (
       <CustomersList onActiveCheckIn={onActiveCheckIn} />
     ),
-    [ThreadsScreenTabs.Issues]: <View />,
-    [ThreadsScreenTabs.Groups]: <View />,
+    [ThreadsScreenTabs.Issues]: (
+      <ThreadsList
+        type={ChannelCustomType.IssueThread}
+        screen={MobileSiftScreen.ISSUE_THREADS}
+      />
+    ),
+    [ThreadsScreenTabs.Groups]: (
+      <ThreadsList
+        type={ChannelCustomType.GroupThread}
+        screen={undefined as unknown as MobileSiftScreen}
+      />
+    ),
   };
 
   return (
@@ -108,7 +114,11 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
         }}
         useNext={false}
       >
-        {threadTypes.map((type) => Tabs[type])}
+        {threadTypes.map((type, index) => (
+          <React.Fragment key={type}>
+            {selectedTab === index ? Tabs[type] : <View />}
+          </React.Fragment>
+        ))}
       </PagerView>
     </>
   );

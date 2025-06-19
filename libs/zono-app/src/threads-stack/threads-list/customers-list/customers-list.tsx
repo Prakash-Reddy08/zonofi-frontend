@@ -13,13 +13,13 @@ import {
 import React, { useCallback, useEffect, useState } from 'react';
 import { CustomerItem } from './customer-item';
 import { LegendList } from '@legendapp/list';
-import { Divider } from '../../../common';
-import { globalStyles } from '../../../styles';
 import { useGetThreadsList } from '../../../hooks';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import { RefreshControl } from 'react-native';
 import { BottomNavigationStackParamList } from '../../../navigation';
-import { ThreadsListLoader } from '../threads-list-loader';
+import { ItemSeparator } from '../list-common/item-separator';
+import { ThreadsListLoader } from '../list-common/threads-list-loader';
+import { ListEmptyComponent } from '../list-common/list-empty-component';
 
 interface CustomersListProps {
   onActiveCheckIn?: () => void;
@@ -138,12 +138,12 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   if (isSales)
     return (
       <LegendList
-        data={customerScheduleResponse.data || []}
+        data={customerScheduleResponse.data.data || []}
+        estimatedItemSize={180}
         renderItem={renderCustomerItem}
         keyExtractor={(item) => item.id}
-        ItemSeparatorComponent={() => (
-          <Divider style={[globalStyles.divider, { marginLeft: 65 }]} />
-        )}
+        ItemSeparatorComponent={ItemSeparator}
+        ListEmptyComponent={<ListEmptyComponent />}
         recycleItems
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -154,12 +154,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   return (
     <LegendList
       data={threads || []}
+      estimatedItemSize={180}
       renderItem={renderThreadItem}
       keyExtractor={(item) => item.id}
-      ItemSeparatorComponent={() => (
-        <Divider style={[globalStyles.divider, { marginLeft: 65 }]} />
-      )}
+      ItemSeparatorComponent={ItemSeparator}
+      ListEmptyComponent={<ListEmptyComponent />}
       recycleItems
+      onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
