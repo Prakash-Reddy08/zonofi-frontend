@@ -13,7 +13,7 @@ import {
 import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
 import './root-select.scss';
 import { FolderItem, CustomerGroupListItem } from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface RootSelectProps {
   options: FolderItem[];
@@ -154,10 +154,13 @@ export const RootSelect: React.FC<RootSelectProps> = ({
                 onClick={() => onSelect(group.id, group.name)}
                 sx={{ pl: (level + 1) * 2 }}
               >
-                <ListItemIcon sx={{ minWidth: 'unset', marginRight: '12px' }}>
-                  <span style={{ fontSize: 20 }}>
-                    {String.fromCodePoint(parseInt(group.emojiId, 16))}
-                  </span>
+                <ListItemIcon
+                  sx={{
+                    marginRight: '12px',
+                    minWidth: 'unset',
+                  }}
+                >
+                  <div className="MuiListItemIcon">{group?.emojiId}</div>
                 </ListItemIcon>
                 <ListItemText
                   primary={group.name}
@@ -174,7 +177,7 @@ export const RootSelect: React.FC<RootSelectProps> = ({
   };
 
   return (
-    <Box className="fs-container">
+    <Box className="fs-root-container-select">
       {label && <div className="fs-label input_text__title">{label}</div>}
 
       <Box className="fs-toggle" onClick={toggleDropdown}>

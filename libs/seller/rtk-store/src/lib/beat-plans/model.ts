@@ -21,6 +21,7 @@ export enum BeatPlanType {
 export enum BeatPlanTypeEnum {
   Routes = 'Routes',
   TeamMembers = 'TeamMembers',
+  Customers = 'Customers',
 }
 
 export enum BeatPlanDayName {
@@ -175,20 +176,22 @@ export interface BeatPlanSchedule {
   scheduleDate?: string;
   scheduleStatus: BeatPlanScheduleStatus;
   dayName: BeatPlanDayName;
-  teamMemberId: string;
-  customerId: string | null;
-  routeId: string | null;
-  visitOrder: number;
+  teamMemberId?: string;
+  customerId?: string | null;
+  routeId?: string | null;
+  customerIds?: string[] | null;
+  routeIds?: string[] | null;
+  visitOrder?: number;
 }
 
 export interface CreateBeatPlanByRouteRequest {
   body: {
-    planName: string;
+    planName?: string;
     startDate: string | null;
     endDate: string | null;
     isPeriodic: boolean;
     frequency: BeatPlanFrequency;
-    beatType: BeatPlanType;
+    beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
     beatPlanSchedules: BeatPlanSchedule[];
   };

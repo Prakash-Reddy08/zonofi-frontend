@@ -11,6 +11,11 @@ import {
   useCreateBeatPlanByRouteMutation,
   useLazyGetAllGroupsQuery,
   useLazyGetCustomerListSearchQuery,
+  BeatPlanTypeEnum,
+  BeatPlanStatus,
+  BeatPlanDayName,
+  BeatPlanScheduleStatus,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
@@ -51,14 +56,16 @@ export const useBeatPlanRouteContainerHook = () => {
     beatDetailsList: [],
   });
 
-  const [customerSearchText, setCustomerSearchText] = useState('');
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToBeatPlans = () => {
+    navigateFunctions.navigateToBeatPlans();
+  };
 
   const [createBeatPlanByCustomer, beatPlanByCustomerResponse] =
     useCreateBeatPlanByCustomerMutation();
   const [createBeatPlanByRoute, beatPlanByRouteResponse] =
     useCreateBeatPlanByRouteMutation();
-  const [fetchCustomerSearchList, customerSearchListRes] =
-    useLazyGetCustomerListSearchQuery();
 
   const frequencyList = enumToList(BeatPlanFrequency);
 
@@ -68,7 +75,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListInputItem[]>([]);
-
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedDateRange = useAppSelector(
@@ -84,29 +91,63 @@ export const useBeatPlanRouteContainerHook = () => {
 
   const fetchAllGroups = () => {
     getAllGroups({
+      customerGroupType: 'ROUTE',
       sellerWorkspaceId: workspaceId,
     });
-  };
-
-  const getCustomerSearchList = () => {
-    const payloadObj = {
-      workspaceId: workspaceId,
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      ...(customerSearchText && !_.isEmpty(customerSearchText)
-        ? { searchKey: customerSearchText }
-        : {}),
-    };
-    fetchCustomerSearchList(payloadObj);
   };
 
   useEffect(() => {
     fetchAllGroups();
   }, []);
 
+  const onCreateBeatPlan = () => {
+    const payload = {
+      body: {
+        planName: beatPlanningState?.teamMember?.value ?? '',
+        startDate: moment(selectedDate?.startDate)?.format('MM-DD-YYYY'),
+        endDate: moment(selectedDate?.endDate)?.format('MM-DD-YYYY'),
+        isPeriodic: activePerodic,
+        frequency: beatPlanningState?.frequency,
+        beatType:
+          lastPath === 'route'
+            ? BeatPlanTypeEnum.Routes
+            : BeatPlanTypeEnum.Customers,
+        status: BeatPlanStatus.Active,
+        beatPlanSchedules: beatPlanList?.beatDetailsList?.map((x) => ({
+          scheduleDate: x?.date,
+          scheduleStatus: x?.eachBeatPlanList?.[0]?.type
+            ?.id as BeatPlanScheduleStatus,
+          dayName: x.date as BeatPlanDayName,
+          ...(lastPath === 'route'
+            ? {
+                routeIds:
+                  x?.eachBeatPlanList?.map((y) => y?.routes?.id ?? '') ?? [],
+              }
+            : {
+                customerIds:
+                  x?.eachBeatPlanList?.map((y) => y?.customers?.id ?? '') ?? [],
+              }),
+          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+        })),
+      },
+      sellerWorkspaceId: workspaceId,
+    };
+    if (lastPath === 'route') {
+      createBeatPlanByRoute(payload);
+    } else {
+      //@ts-ignore
+      createBeatPlanByCustomer(payload);
+    }
+  };
+
   useEffect(() => {
-    getCustomerSearchList();
-  }, [customerSearchText]);
+    if (
+      beatPlanByRouteResponse?.isSuccess ||
+      beatPlanByCustomerResponse?.isSuccess
+    ) {
+      goToBeatPlans();
+    }
+  }, [beatPlanByRouteResponse, beatPlanByCustomerResponse]);
 
   useEffect(() => {
     let newBeatPlanData: BeatCustomerDetails[] = [];
@@ -276,13 +317,6 @@ export const useBeatPlanRouteContainerHook = () => {
     });
   }, []);
 
-  const customersData = {
-    data: customerSearchListRes?.data?.customers ?? [],
-    isLoading:
-      customerSearchListRes?.isLoading || customerSearchListRes?.isLoading,
-    setSearchText: setCustomerSearchText,
-  };
-
   return {
     teamMembersList,
     frequencyList,
@@ -303,6 +337,6 @@ export const useBeatPlanRouteContainerHook = () => {
     selectedDateRange,
     setIsDropdownOpen,
     folders: allGroupsResponse?.data?.folders ?? [],
-    customersData,
+    onCreateBeatPlan,
   };
 };

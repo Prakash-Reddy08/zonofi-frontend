@@ -25,12 +25,12 @@ export const BeatPlanContainer: React.FC = () => {
     selectedDateRange,
     beatMiscellaneousChangesList,
     folders,
-    customersData,
+    onCreateBeatPlan,
   } = useBeatPlanRouteContainerHook();
 
   return (
     <div className="beat-plan-container">
-      <BeatPlanCreateHeader />
+      <BeatPlanCreateHeader onCreateBeatPlan={onCreateBeatPlan} />
       <BeatPlanning
         teamMembersList={teamMembersList}
         frequencyList={frequencyList}
@@ -54,7 +54,6 @@ export const BeatPlanContainer: React.FC = () => {
         AddDeleteRow={AddDeleteRow}
         activePerodic={activePerodic}
         folders={folders}
-        customersData={customersData}
       />
     </div>
   );

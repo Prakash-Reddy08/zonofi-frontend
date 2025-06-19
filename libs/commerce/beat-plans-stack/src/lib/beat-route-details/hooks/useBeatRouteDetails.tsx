@@ -7,7 +7,6 @@ import {
   ColumnConfig,
   BeatPlanScheduleStatus,
   FolderItem,
-  CustomerData,
 } from '@zonofi/seller-rtk-store';
 import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
@@ -15,12 +14,7 @@ import { CustomerSelect } from '../../customer-select/customer-select';
 export const useBeatRouteDetails = (
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
   activePerodic: boolean,
-  folders: FolderItem[],
-  customersData: {
-    data: CustomerData[];
-    isLoading: boolean;
-    setSearchText: React.Dispatch<React.SetStateAction<string>>;
-  }
+  folders: FolderItem[]
 ) => {
   const location = useLocation();
   const lastPath = location?.pathname.split('/').filter(Boolean).pop();
@@ -178,7 +172,6 @@ export const useBeatRouteDetails = (
           {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
             return (
               <CustomerSelect
-                customersData={customersData}
                 onChange={(id: string, name: string) => {
                   const updateSlectedValue = { id: id, name: name };
                   changesList(index, 'customers', updateSlectedValue, childKey);

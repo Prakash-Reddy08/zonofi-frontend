@@ -56,13 +56,11 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   miscellaneousList,
   selectedDate,
   folders,
-  customersData,
 }) => {
   const { columns, getColumnData, isRoute } = useBeatRouteDetails(
     AddDeleteRow,
     activePerodic,
-    folders,
-    customersData
+    folders
   );
 
   return (
@@ -75,7 +73,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             })}`
           : `Add ${isRoute ? 'Route' : 'Customer'}`}
       </span>
-      {!activePerodic && (
+      {activePerodic && (
         <GetString
           text={
             'Weekly frequency selected. The chosen routes will repeat for the entire month.'
@@ -146,6 +144,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           />
         </div>
       )}
+
       <Button
         startIcon={
           <CustomSvg
@@ -164,8 +163,11 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           backgroundColor: '#EBF6FD',
           borderColor: 'transparent',
           padding: '12px 16px',
+          width: '182px',
+          height: '36px',
+          margin: '20px',
           '&:hover': {
-            backgroundColor: '#32A7E8',
+            backgroundColor: '#EBF6FD',
             borderColor: 'transparent',
           },
           fontSize: {

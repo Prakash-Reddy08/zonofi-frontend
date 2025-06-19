@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Box,
   InputBase,
@@ -11,26 +11,48 @@ import {
   Avatar,
   Icon,
 } from '@mui/material';
-import { CustomerData } from '@zonofi/seller-rtk-store';
+import { Avatar as Avatar_ } from '@zonofi/shared';
+import {
+  CustomerData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerListSearchQuery,
+} from '@zonofi/seller-rtk-store';
 import './customer-select.scss';
+import _ from 'lodash';
+import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
 
 interface CustomerSelectProps {
-  customersData: {
-    data: CustomerData[];
-    isLoading: boolean;
-    setSearchText: React.Dispatch<React.SetStateAction<string>>;
-  };
   onChange: (id: string, name: string) => void;
   label?: string;
   placeholder?: string;
 }
 
 export const CustomerSelect: React.FC<CustomerSelectProps> = ({
-  customersData,
   onChange,
   label = 'Select Customers',
   placeholder = 'Select',
 }) => {
+  const [searchText, setSearchText] = useState('');
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const getCustomerSearchList = () => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      ...(searchText && !_.isEmpty(searchText)
+        ? { searchKey: searchText }
+        : {}),
+    };
+    fetchCustomerSearchList(payloadObj);
+  };
+
+  useEffect(() => {
+    getCustomerSearchList();
+  }, [searchText]);
+
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [selectedName, setSelectedName] = useState<string>('');
   const refInput = useRef<HTMLInputElement>(null);
@@ -67,9 +89,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
           className="cs-input"
           ref={refInput}
         />
-        <Icon className="cs-caret">
-          {open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
-        </Icon>
+        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
       </Box>
 
       <Popover
@@ -87,18 +107,18 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
           <InputBase
             placeholder="Search customers"
             value={undefined}
-            onChange={(e) => customersData.setSearchText(e.target.value)}
+            onChange={(e) => setSearchText(e.target.value)}
             className="cs-search"
           />
         </Box>
         <Divider />
         <Box className="cs-list-container">
-          {customersData.isLoading ? (
+          {customerSearchListRes?.isLoading ? (
             <Box p={2} textAlign="center">
               <CircularProgress size={24} />
             </Box>
-          ) : (
-            customersData.data.map((cust) => (
+          ) : customerSearchListRes?.data?.customers ? (
+            customerSearchListRes?.data?.customers.map((cust) => (
               <ListItem
                 button
                 key={cust.id}
@@ -109,7 +129,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
                   {cust.profilePic ? (
                     <Avatar src={cust.profilePic} />
                   ) : (
-                    <Avatar>{getInitials(cust.name || '')}</Avatar>
+                    <Avatar_ cfa title={cust.name} />
                   )}
                 </ListItemIcon>
                 <ListItemText
@@ -119,7 +139,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
                 />
               </ListItem>
             ))
-          )}
+          ) : null}
         </Box>
       </Popover>
     </Box>
