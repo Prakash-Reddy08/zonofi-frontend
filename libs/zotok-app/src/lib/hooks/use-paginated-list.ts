@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { uniqBy } from 'lodash';
 
 interface UsePaginatedListProps<T> {
-  fetchData: (params: { pageNo: number; pageSize: number }) => void;
-  data: T[];
+  fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
+  apiResponseData: T[];
   isLoading: boolean;
   uniqueKey: string;
   dependencies?: any[];
@@ -13,14 +13,14 @@ interface UsePaginatedListProps<T> {
 const DEFAULT_PAGE_SIZE = 20;
 
 export const usePaginatedList = <T>({
-  fetchData,
-  data = [],
+  fetchDataApiCall,
+  apiResponseData = [],
   isLoading = false,
   uniqueKey = '',
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
 }: UsePaginatedListProps<T>) => {
-  const [list, setList] = useState<T[]>([]);
+  const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
 
@@ -34,7 +34,15 @@ export const usePaginatedList = <T>({
 
     scrollTimeout.current = setTimeout(() => {
       const node = lastItemRef.current;
-      if (node && !isLoading && !isPageLoading && hasMoreDataRef.current) {
+      const justReset = pageNo === 1 && data.length === 0;
+
+      if (
+        node &&
+        !isLoading &&
+        !isPageLoading &&
+        hasMoreDataRef.current &&
+        !justReset
+      ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 10 <= window.innerHeight;
         if (reachedBottom) {
@@ -48,34 +56,35 @@ export const usePaginatedList = <T>({
   useEffect(() => {
     if (!fetchedPagesRef.current.has(pageNo) && hasMoreDataRef.current) {
       fetchedPagesRef.current.add(pageNo);
-      fetchData({ pageNo, pageSize });
+      fetchDataApiCall({ pageNo, pageSize });
     }
   }, [pageNo, ...dependencies]);
 
   useEffect(() => {
-    if (!isLoading && data) {
-      setList((prevData) => {
-        const merged = pageNo === 1 ? data : [...prevData, ...data];
+    if (!isLoading && apiResponseData) {
+      setData((prevData) => {
+        const merged =
+          pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
         return uniqBy(merged, uniqueKey as string);
       });
 
-      if (data.length < pageSize) {
+      if (apiResponseData.length < pageSize) {
         hasMoreDataRef.current = false;
       }
 
       setIsPageLoading(false);
     }
-  }, [data, isLoading]);
+  }, [apiResponseData, isLoading]);
 
   const resetList = () => {
     setPageNo(1);
-    setList([]);
+    setData([]);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
   };
 
   return {
-    list,
+    data,
     pageNo,
     lastItemRef,
     onScroll,

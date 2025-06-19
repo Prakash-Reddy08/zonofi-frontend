@@ -129,11 +129,14 @@ export const ActiveCustomersScreen: React.FC = () => {
 
     scrollTimeout.current = setTimeout(() => {
       const node = lastItemRef.current;
+      const justReset = pageNo === 1 && activeCustomer.length === 0;
+
       if (
         node &&
         !activeCustomersApiResponse?.isLoading &&
         !isPageLoading &&
-        hasMoreDataRef.current
+        hasMoreDataRef.current &&
+        !justReset
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 10 <= window.innerHeight;
