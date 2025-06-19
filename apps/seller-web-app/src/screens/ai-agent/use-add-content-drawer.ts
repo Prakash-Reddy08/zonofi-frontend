@@ -11,6 +11,7 @@ import {
   updateObj,
   useAppSelector,
   useCreateZoFileObjectsMutation,
+  useEmbedFileMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface UploadProgress {
@@ -43,12 +44,25 @@ export const useAddContentDrawer = (
     Record<string, UploadProgress>
   >({});
   const [isUploading, setIsUploading] = useState(false);
+  const [s3Keys, setS3Keys] = useState<string[]>([]);
+  const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
 
+  const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
 
   // Helper function to create a unique key for each file
   const getFileKey = (file: File, index: number) => {
     return `${file.name}-${file.size}-${index}`;
+  };
+
+  const startAgentTraining = () => {
+    embedFilesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      files: embedFilesObj,
+    });
+    // onAgentSuccess();
   };
 
   // Upload single file to S3 with progress tracking
@@ -317,6 +331,9 @@ export const useAddContentDrawer = (
         } finally {
           setIsUploading(false);
         }
+
+        setEmbedFilesObj(extractedObjects);
+        setS3Keys(keys);
       }
     };
     uploadFiles();
@@ -341,10 +358,11 @@ export const useAddContentDrawer = (
           })
         );
         setShowSuccessTooltip(true);
+        startAgentTraining();
         setTimeout(() => {
           setShowSuccessTooltip(false);
           onCloseDrawer();
-        }, 5000);
+        }, 3000);
       }
     }
   }, [uploadProgress]);
