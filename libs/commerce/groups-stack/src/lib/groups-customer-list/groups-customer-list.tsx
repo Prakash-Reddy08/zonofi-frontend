@@ -176,15 +176,14 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        width: '100%',
+        flex: 1,
+        marginBottom: '56px',
       }}
     >
       {!_.isUndefined(selectedMember) && (
         <>
           <div
             style={{
-              height: 52,
-              width: '100%',
               borderBottom: '1px solid #d9d9d9',
               padding: '8px 16px',
               ...globalStyles.displayFlex,
@@ -429,16 +428,24 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           />
         )
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={getGroupsCustomerData() || []}
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            overflowY: 'scroll',
           }}
-          wrapperClassName={'fixActionColumn customer-data-table'}
-        />
+        >
+          <AllInclusiveTable
+            columns={columns}
+            data={getGroupsCustomerData() || []}
+            overrideCellWidth={true}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+            wrapperClassName={'fixActionColumn customer-data-table'}
+          />
+        </div>
       )}
 
       {selectedIds?.length > 0 ? (
