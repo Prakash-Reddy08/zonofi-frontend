@@ -13,6 +13,7 @@ import {
   getTextFromRange,
   usePaginatedList,
   EmptyStateView,
+  defaultDateRangeValue,
 } from '@zonofi/zotok-app';
 import {
   OrderDataResponse,
@@ -21,14 +22,6 @@ import {
 import moment from 'moment';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
-
-const today = moment().startOf('day');
-
-const defaultDateRangeValue = {
-  startDate: today.toDate(),
-  endDate: today.toDate(),
-  key: 'selection',
-};
 
 const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
@@ -82,7 +75,9 @@ export const OrderListScreen: React.FC = () => {
           .format(),
         filterModel: {
           status:
-            lastPath === 'accept' ? ['SubmittedByCustomer'] : ['AddingItems'],
+            lastPath === 'submitted'
+              ? ['SubmittedByCustomer']
+              : ['AddingItems'],
         },
         ...pageParams,
       },
@@ -114,7 +109,7 @@ export const OrderListScreen: React.FC = () => {
     <>
       <ScreenWrapper>
         <Header
-          title={lastPath === 'accept' ? 'Accept Orders' : 'Draft Orders'}
+          title={lastPath === 'submitted' ? 'Accept Orders' : 'Draft Orders'}
           subtitle={getTextFromRange(appliedDateRange[0])}
           onLeftPress={() => {}}
           rightIcons={[SVGS.CalenderIcon]}
@@ -129,10 +124,12 @@ export const OrderListScreen: React.FC = () => {
           {isEmpty(ordersData) && (
             <EmptyStateView
               imageSrc={
-                lastPath === 'accept' ? SVGS.NoAcceptOrder : SVGS.NoDraftOrder
+                lastPath === 'submitted'
+                  ? SVGS.NoAcceptOrder
+                  : SVGS.NoDraftOrder
               }
               message={
-                lastPath === 'accept'
+                lastPath === 'submitted'
                   ? 'No Orders Found'
                   : 'No Draft Orders Found'
               }
