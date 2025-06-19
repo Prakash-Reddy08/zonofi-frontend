@@ -74,6 +74,7 @@ import LogoutIcon from './svgs/logout.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
 import EyeIcon from './svgs/eye-icon.svg';
 import TickGreenIcon from './svgs/tick-green-icon.svg';
+import NoUploadedFiles from './pngs/no-uploaded-files.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -151,6 +152,7 @@ export const PNGS = {
   AnnounceYourBusiness,
   WabaSetupIcon,
   WhatsappBig,
+  NoUploadedFiles,
 };
 export const GIFS = {
   DeployAgent,

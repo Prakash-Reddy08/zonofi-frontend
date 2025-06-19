@@ -18,6 +18,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
   upgradeKnowledge = false,
 }) => {
   const {
+    areFilesBeingFetched,
     deleteKnowledgeFile,
     downloadKnowledgeFile,
     goBack,
@@ -79,12 +80,27 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
             style={{ display: 'none' }}
           />
         </div>
-        {!isEmpty(knowledgeFiles) && (
-          <div className="upload-knowledge-files">
-            <span className="upload-knowledge-files-heading primary-font-bold">
-              Uploaded Files
-            </span>
-            {knowledgeFiles.map((file, index) => {
+        <div className="upload-knowledge-files">
+          <span className="upload-knowledge-files-heading primary-font-bold">
+            Uploaded Files
+          </span>
+          {areFilesBeingFetched ? (
+            <div className="upload-knowledge-files-loading">
+              <span className="upload-knowledge-files-loading-loader"></span>
+            </div>
+          ) : !isEmpty(knowledgeFiles) ? (
+            <div className="upload-knowledge-files-empty">
+              <img
+                src={PNGS.NoUploadedFiles}
+                alt=""
+                className="upload-knowledge-files-empty-image"
+              />
+              <span className="upload-knowledge-files-empty-text primary-font-regular">
+                No Files Uploaded
+              </span>
+            </div>
+          ) : (
+            knowledgeFiles.map((file, index) => {
               const truncateFileName = (
                 name: string,
                 maxLength = 15
@@ -109,9 +125,9 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
                   viewFile={() => viewKnowledgeFile(file?.id)}
                 />
               );
-            })}
-          </div>
-        )}
+            })
+          )}
+        </div>
       </div>
       <div className="upload-knowledge-footer">
         <ZoButton

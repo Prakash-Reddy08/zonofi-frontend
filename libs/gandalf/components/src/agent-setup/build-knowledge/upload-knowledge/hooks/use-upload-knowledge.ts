@@ -235,6 +235,7 @@ export const useUploadKnowledge = ({
   }, [fileActionRes]);
 
   return {
+    areFilesBeingFetched: fetchFilesRes?.isLoading,
     deleteKnowledgeFile,
     downloadKnowledgeFile,
     goBack,
