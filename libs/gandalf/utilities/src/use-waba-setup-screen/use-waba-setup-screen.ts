@@ -94,9 +94,66 @@ export const useWabaSetupScreen = () => {
   };
 
   const launchWhatsAppSignup = () => {
-    trackEventApi({
+    trackEventAPI({
       eventType: TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED,
     });
+    const redirectUrl = 'https://signup-qa.zotok.ai/facebook-redirect-handler';
+    const state = JSON.stringify({
+      esLinkId: esLinkId,
+      sellerWorkspaceId: sellerWorkspaceId,
+      returnUrl: window.location.href,
+    });
+
+    const facebookUrl = `https://www.facebook.com/dialog/oauth?client_id=603092012610009&config_id=656976636768601&response_type=code&redirect_uri=${encodeURIComponent(
+      redirectUrl
+    )}&state=${encodeURIComponent(state)}&extras=${encodeURIComponent(
+      JSON.stringify({
+        featureType: 'whatsapp_business_app_onboarding',
+        sessionInfoVersion: '3',
+        setup: { solutionID: '973279847657464' },
+      })
+    )}`;
+
+    window.location.href = facebookUrl;
+  };
+
+  // Redirect handler page logic (create a new route/page for this)
+  function handleFacebookRedirect() {
+    const urlParams = new URLSearchParams(
+      window.locationhandleFacebookRedirect.search
+    );
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    const error = urlParams.get('error');
+    const errorDescription = urlParams.get('error_description');
+
+    if (error) {
+      console.log('Facebook auth error:', error, errorDescription);
+
+      // Parse state to get original data
+      let stateData = {};
+      try {
+        stateData = JSON.parse(state);
+      } catch (e) {
+        console.error('Error parsing state:', e);
+      }
+
+      embeddedSignupCallback({
+        event: 'CANCEL',
+        esLinkID: stateData.esLinkId,
+        sellerWorkspaceId: stateData.sellerWorkspaceId,
+        data: {
+          current_step: 'not_started',
+        },
+      });
+
+      // Redirect back to success page or handle error
+      window.location.href = WABA_SETUP_ROUTES.WABA_SUCCESS.path;
+      return;
+    }
+  }
+
+  const launchWhatsAppSignup2 = () => {
     console.log('test: launch function triggered');
     if (facebookSDKLoadedRef.current && typeof window.FB !== 'undefined') {
       window.fbq('trackCustom', 'WhatsAppOnboardingStart', {
@@ -119,7 +176,7 @@ export const useWabaSetupScreen = () => {
               },
             });
             navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
-            trackEventApi({
+            trackEventAPI({
               eventType: TrackEventType.SIGNUP_WABA_SETUP_COMPLETE,
             });
 
@@ -130,6 +187,7 @@ export const useWabaSetupScreen = () => {
           config_id: '656976636768601',
           response_type: 'code',
           override_default_response_type: true,
+          display: 'page',
 
           extras: {
             featureType: 'whatsapp_business_app_onboarding', // set to 'whatsapp_business_app_onboarding'

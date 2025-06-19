@@ -62,6 +62,8 @@ export const WabaSetupScreen: React.FC = () => {
         );
       case 'loader':
         return <WabaLoader />;
+      case 'facebook-redirect-handler':
+        return <WabaLoader />;
       default:
         return null;
     }
