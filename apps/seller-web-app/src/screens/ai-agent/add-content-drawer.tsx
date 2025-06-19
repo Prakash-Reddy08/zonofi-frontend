@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import './add-content-drawer.scss';
 import { Drawer } from '@mui/material';
-import { CustomSvg, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { useAddContentDrawer } from './use-add-content-drawer';
 
 interface AddContentDrawerProps {
   isOpenDrawer: boolean;
@@ -14,75 +14,15 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
   isOpenDrawer,
   onCloseDrawer,
 }) => {
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-  const allowedExtensions = [
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-excel',
-    'text/csv',
-  ];
-
-  const [isDragOver, setIsDragOver] = useState(false);
-
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>();
-
-  const openFileSelector = () => {
-    getDocumentAsync({
-      type: allowedExtensions.join(','),
-      multiple: true,
-      maxFileSize: MAX_FILE_SIZE,
-    })
-      .then(handleFileResult)
-      .catch(console.log);
-  };
-
-  const handleFileResult = (result: any) => {
-    let files = [];
-    for (const uploadedContent of result.output) {
-      const file = uploadedContent?.file;
-
-      if (!file) return;
-
-      if (file.size > MAX_FILE_SIZE) {
-        showErrorToast(`File exceeds the maximum size of 5MB`);
-        return;
-      }
-
-      if (!allowedExtensions.includes(file.type)) {
-        showErrorToast(`Invalid file type uploaded`);
-        return;
-      }
-
-      files.push(file);
-    }
-
-    setUploadedFiles(files);
-  };
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragOver(false);
-
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-
-    handleFileResult({ output: [{ file }] });
-  };
-
-  const showErrorToast = (msg: string) => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message: msg,
-        responseStatus: 'Upload failed!',
-        type: ErrorVariants.DANGER,
-      })
-    );
-  };
-
-  const hadnleUploadFiles = () => {
-    if (!uploadedFiles) return;
-    onCloseDrawer();
-  };
+  const {
+    isDragOver,
+    setIsDragOver,
+    uploadedFiles,
+    setUploadedFiles,
+    openFileSelector,
+    handleDrop,
+    hadnleUploadFiles,
+  } = useAddContentDrawer(onCloseDrawer);
 
   return (
     <Drawer
