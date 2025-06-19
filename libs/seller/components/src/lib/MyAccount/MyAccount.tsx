@@ -12,6 +12,9 @@ import {
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
   useLazyGetHierarchyListQuery,
+  useTrackEventMutation,
+  TrackEventType,
+  useLazyGetBillingAndPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -90,8 +93,11 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
+  const [planDetailsApi, planDetailsApiRes] =
+    useLazyGetBillingAndPlanDetailsQuery();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [trackEventApi] = useTrackEventMutation();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);
@@ -208,6 +214,7 @@ export const MyAccount: React.FC = () => {
         }
         setPaymentProcessing(false);
         setPaymentSuccess(false);
+        trackEventApi({ eventType: TrackEventType.TOPUP_FAILURE });
         setPaymentStatusModal(true);
       }, 60000);
     }
@@ -222,10 +229,24 @@ export const MyAccount: React.FC = () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setPaymentProcessing(false);
+      planDetailsApi({
+        sellerWorkspaceId: workspaceId,
+      });
       setPaymentSuccess(true);
+      trackEventApi({ eventType: TrackEventType.TOPUP_SUCCESS });
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
+
+  useEffect(() => {
+    if (planDetailsApiRes?.data && planDetailsApiRes?.data?.accountBalance) {
+      dispatch(
+        updateAccountBalance(
+          Number(planDetailsApiRes?.data?.accountBalance?.balance)
+        )
+      );
+    }
+  }, [planDetailsApiRes]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -357,6 +378,12 @@ export const MyAccount: React.FC = () => {
       isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
+
+  const openTopupModal = () => {
+    setIsTopUpModalOpen(true);
+    trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
+  };
+
   const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
@@ -489,7 +516,7 @@ export const MyAccount: React.FC = () => {
                 getCreditAndBillilngAPIResponse={
                   getCreditAndBillilngAPIResponse
                 }
-                setIsTopUpModalOpen={setIsTopUpModalOpen}
+                openTopupModal={openTopupModal}
                 setSelectedTab={setSelectedTab}
               />
             </div>

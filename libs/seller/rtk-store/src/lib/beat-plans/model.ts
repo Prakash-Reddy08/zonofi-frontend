@@ -9,6 +9,7 @@ export enum BeatPlanFrequency {
 export enum BeatPlanScheduleStatus {
   PLANNED = 'PLANNED',
   LEAVE = 'LEAVE',
+  WEEK_OFF = 'WEEK_OFF',
   HOLIDAY = 'HOLIDAY',
 }
 
@@ -20,6 +21,7 @@ export enum BeatPlanType {
 export enum BeatPlanTypeEnum {
   Routes = 'Routes',
   TeamMembers = 'TeamMembers',
+  Customers = 'Customers',
 }
 
 export enum BeatPlanDayName {
@@ -41,6 +43,35 @@ export enum BeatPlanStatus {
 export enum BeatPlanViewType {
   CALENDAR_VIEW = 'Calendar View',
   LIST_VIEW = 'List View',
+}
+
+export enum BeatPlanType {
+  Scheduled = 'Scheduled',
+  Leave = 'Leave',
+  Holiday = 'Holiday',
+  Week_Off = 'Week Off',
+}
+
+interface BeatPlanListItem {
+  id: string;
+  name: string;
+}
+
+interface EachBeatPlan {
+  customers?: BeatPlanListItem;
+  routes?: BeatPlanListItem;
+  type: BeatPlanListItem;
+}
+
+export interface BeatCustomerDetails {
+  date: string;
+  day: string;
+  eachBeatPlanList: EachBeatPlan[];
+}
+
+export interface BeatPlanList {
+  beatDetailsList: BeatCustomerDetails[];
+  miscellaneousList: BeatCustomerDetails[];
 }
 
 export interface BeatPlanRoute {
@@ -145,20 +176,22 @@ export interface BeatPlanSchedule {
   scheduleDate?: string;
   scheduleStatus: BeatPlanScheduleStatus;
   dayName: BeatPlanDayName;
-  teamMemberId: string;
-  customerId: string | null;
-  routeId: string | null;
-  visitOrder: number;
+  teamMemberId?: string;
+  customerId?: string | null;
+  routeId?: string | null;
+  customerIds?: string[] | null;
+  routeIds?: string[] | null;
+  visitOrder?: number;
 }
 
 export interface CreateBeatPlanByRouteRequest {
   body: {
-    planName: string;
+    planName?: string;
     startDate: string | null;
     endDate: string | null;
     isPeriodic: boolean;
     frequency: BeatPlanFrequency;
-    beatType: BeatPlanType;
+    beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
     beatPlanSchedules: BeatPlanSchedule[];
   };

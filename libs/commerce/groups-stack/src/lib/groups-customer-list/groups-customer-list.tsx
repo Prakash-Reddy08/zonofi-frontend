@@ -39,6 +39,7 @@ interface GroupsCustomerListProps {
   >;
   setSearchSelectCustomerDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addGroupMemberResponse: any;
+  fetchAllGroups: any;
 }
 
 export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
@@ -48,6 +49,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   setSearchSelectCustomerDrawer,
   selectedMember,
   addGroupMemberResponse,
+  fetchAllGroups,
 }) => {
   const {
     onDeleteGroupMembers,
@@ -68,6 +70,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   } = useGroupCustomerList({
     selectedMember,
     addGroupMemberResponse,
+    fetchAllGroups,
   });
 
   const getGroupsCustomerData = () => {
