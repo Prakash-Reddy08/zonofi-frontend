@@ -133,7 +133,7 @@ export const useBeatPlanRouteContainerHook = () => {
             : BeatPlanTypeEnum.Customers,
         status: BeatPlanStatus.Active,
         beatPlanSchedules: planList?.map((x) => ({
-          scheduleDate: x?.date,
+          scheduleDate: moment(x?.date)?.toISOString(),
           scheduleStatus: getScheduleStatus(x?.type),
           dayName: x.date as BeatPlanDayName,
           ...(lastPath === 'route'
