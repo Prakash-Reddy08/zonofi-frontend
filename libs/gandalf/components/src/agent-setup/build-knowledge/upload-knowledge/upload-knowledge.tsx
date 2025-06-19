@@ -47,7 +47,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
                   Provide a file and we'll fetch all the text data inside.
                 </li>
                 <li className="upload-knowledge-content-text-list-item">
-                  Supported format is text PDF and DOCX up to 45 MB size.
+                  Supported format is text PDF, CSV, XLSX/XLS and DOCX.
                 </li>
                 <li className="upload-knowledge-content-text-list-item">
                   Images and multiple text columns are not supported.
