@@ -92,15 +92,15 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
 
   useEffect(() => {
     if (deleteGroupMembersRes?.isSuccess && deleteGroupMembersRes?.data) {
+      const count =
+        deleteGroupMembersRes?.originalArgs?.body?.customerIds?.length;
       fetchGroupMembers();
       setSelectedIds([]);
       dispatch(
         updateActionToastData({
           visibility: true,
           title: `${
-            selectedIds?.length === 1
-              ? 'customer'
-              : `${selectedIds?.length} customers`
+            count === 1 ? 'customer' : `${count} customers`
           } removed successfully`,
           description: '',
           type: MultiToastType.SUCCESS,

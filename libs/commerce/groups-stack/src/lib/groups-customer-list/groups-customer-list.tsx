@@ -92,7 +92,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               width={'15px'}
               height={'15px'}
               style={{
-                paddingLeft: '4px',
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
