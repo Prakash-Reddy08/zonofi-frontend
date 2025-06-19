@@ -100,6 +100,36 @@ export const useBeatPlanRouteContainerHook = () => {
     fetchAllGroups();
   }, []);
 
+  const typeOptionList = [
+    { id: BeatPlanScheduleStatus.LEAVE, label: 'Leave', value: 'Leave' },
+    {
+      id: BeatPlanScheduleStatus.PLANNED,
+      label: 'Scheduled',
+      value: 'Scheduled',
+    },
+    { id: BeatPlanScheduleStatus.HOLIDAY, label: 'Holiday', value: 'Holiday' },
+    {
+      id: BeatPlanScheduleStatus.WEEK_OFF,
+      label: 'Week Off',
+      value: 'Week Off',
+    },
+  ];
+
+  const getScheduleStatus = (type: string): BeatPlanScheduleStatus => {
+    switch (type) {
+      case 'Leave':
+        return BeatPlanScheduleStatus.LEAVE;
+      case 'Scheduled':
+        return BeatPlanScheduleStatus.PLANNED;
+      case 'Holiday':
+        return BeatPlanScheduleStatus.HOLIDAY;
+      case 'Week Off':
+        return BeatPlanScheduleStatus.WEEK_OFF;
+      default:
+        return BeatPlanScheduleStatus.PLANNED;
+    }
+  };
+
   const onCreateBeatPlan = () => {
     const planList = [
       ...beatPlanList?.beatDetailsList,
@@ -108,10 +138,10 @@ export const useBeatPlanRouteContainerHook = () => {
     const payload = {
       body: {
         planName: beatPlanningState?.teamMember?.value ?? '',
-        startDate: moment(selectedDate?.startDate)?.format('MM-DD-YYYY'),
-        endDate: moment(selectedDate?.endDate)?.format('MM-DD-YYYY'),
+        startDate: moment(selectedDate?.startDate)?.toISOString(),
+        endDate: moment(selectedDate?.endDate)?.toISOString(),
         isPeriodic: activePerodic,
-        frequency: beatPlanningState?.frequency,
+        frequency: getScheduleStatus(beatPlanningState?.frequency),
         beatType:
           lastPath === 'route'
             ? BeatPlanTypeEnum.Routes
