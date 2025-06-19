@@ -516,6 +516,8 @@ export enum TrackEventType {
   PLANS_UPGRADE_INITIATED = 'plan-upgrade-initiated',
   PLANS_UPGRADE_SUCCESS = 'plan-upgrade-success',
   PLANS_UPGRADE_FAILURE = 'plan-upgrade-failure',
+  SETTINGS_VIEW = 'settings-view',
+  SETTINGS_VIEW_EDIT = 'settings-view-edit',
 }
 
 export enum JTBDEventType {
