@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './add-content-drawer.scss';
 import { Drawer } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
@@ -8,11 +8,13 @@ import { useAddContentDrawer } from './use-add-content-drawer';
 interface AddContentDrawerProps {
   isOpenDrawer: boolean;
   onCloseDrawer: () => void;
+  setShowSuccessTooltip: (val: boolean) => void;
 }
 
 export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
   isOpenDrawer,
   onCloseDrawer,
+  setShowSuccessTooltip,
 }) => {
   const {
     isDragOver,
@@ -22,7 +24,16 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
     openFileSelector,
     handleDrop,
     hadnleUploadFiles,
-  } = useAddContentDrawer(onCloseDrawer);
+    getOverallProgress,
+    getUploadStatusSummary,
+    isUploading,
+    uploadProgress,
+    getFileKey,
+  } = useAddContentDrawer(onCloseDrawer, setShowSuccessTooltip);
+
+  useEffect(() => {
+    console.log('isUploading: ', isUploading);
+  }, [isUploading]);
 
   return (
     <Drawer
@@ -108,39 +119,57 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
                   </span>
                 </div>
                 <div className="add-content-drawer-content-uploaded-content">
-                  {uploadedFiles?.map((uploadedFile) => (
-                    <div className="add-content-drawer-content-uploaded-content-file-container">
-                      <div className="add-content-drawer-content-uploaded-content-file-icon">
-                        <img
-                          src={SHARED_SVGS.CSVIcon}
-                          alt=""
-                          width={24}
-                          height={24}
-                        />
-                      </div>
-                      <div className="add-content-drawer-content-uploaded-content-file-info">
-                        <div className="add-content-drawer-content-uploaded-content-file-info-title primary-font-regular">
-                          {uploadedFile?.name || 'Unknown File Name'}
+                  {uploadedFiles?.map((uploadedFile, index) => {
+                    console.log(
+                      `uploadProgess-${1}`,
+                      uploadProgress?.[getFileKey(uploadedFile, index)]
+                    );
+                    return (
+                      <div
+                        className="add-content-drawer-content-uploaded-content-file-container"
+                        key={`${uploadedFile?.name}-${index}`}
+                      >
+                        <div className="add-content-drawer-content-uploaded-content-file-icon">
+                          <img
+                            src={SHARED_SVGS.CSVIcon}
+                            alt=""
+                            width={24}
+                            height={24}
+                          />
                         </div>
-                        <div className="add-content-drawer-content-uploaded-content-file-upload-progress"></div>
+                        <div className="add-content-drawer-content-uploaded-content-file-info">
+                          <div className="add-content-drawer-content-uploaded-content-file-info-title primary-font-regular">
+                            {uploadedFile?.name || 'Unknown File Name'}
+                          </div>
+                          <div
+                            className="add-content-drawer-content-uploaded-content-file-info-upload-progress"
+                            style={{
+                              width: `${
+                                uploadProgress?.[
+                                  getFileKey(uploadedFile, index)
+                                ]?.percentage
+                              }%`,
+                            }}
+                          />
+                        </div>
+                        <div className="add-content-drawer-content-uploaded-content-remove">
+                          <img
+                            src={SHARED_SVGS.CloseRedIconRounded}
+                            width={20}
+                            height={20}
+                            onClick={() =>
+                              setUploadedFiles((prev) => {
+                                return prev?.filter(
+                                  (file) => file?.name !== uploadedFile?.name
+                                );
+                              })
+                            }
+                            alt=""
+                          />
+                        </div>
                       </div>
-                      <div className="add-content-drawer-content-uploaded-content-remove">
-                        <img
-                          src={SHARED_SVGS.CloseRedIconRounded}
-                          width={20}
-                          height={20}
-                          onClick={() =>
-                            setUploadedFiles((prev) => {
-                              return prev?.filter(
-                                (file) => file?.name !== uploadedFile?.name
-                              );
-                            })
-                          }
-                          alt=""
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -151,12 +180,13 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
             label={'Cancel'}
             onClick={() => onCloseDrawer()}
             className="add-content-drawer-footer-cancel"
-            disabled={false}
+            disabled={isUploading}
             variant="secondary"
           />
           <ZoButton
             label={'Save'}
             onClick={hadnleUploadFiles}
+            isLoading={isUploading}
             className="add-content-drawer-footer-save"
             disabled={false}
             variant="primary"
