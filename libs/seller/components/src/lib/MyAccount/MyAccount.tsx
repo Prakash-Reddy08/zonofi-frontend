@@ -14,6 +14,8 @@ import {
   useLazyGetHierarchyListQuery,
   useTrackEventMutation,
   TrackEventType,
+  useLazyGetBillingAndPlanDetailsQuery,
+  updateAccountBalance,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -92,6 +94,8 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
+  const [planDetailsApi, planDetailsApiRes] =
+    useLazyGetBillingAndPlanDetailsQuery();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [trackEventApi] = useTrackEventMutation();
@@ -226,11 +230,24 @@ export const MyAccount: React.FC = () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setPaymentProcessing(false);
+      planDetailsApi({
+        sellerWorkspaceId: workspaceId,
+      });
       setPaymentSuccess(true);
       trackEventApi({ eventType: TrackEventType.TOPUP_SUCCESS });
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
+
+  useEffect(() => {
+    if (planDetailsApiRes?.data && planDetailsApiRes?.data?.accountBalance) {
+      dispatch(
+        updateAccountBalance(
+          Number(planDetailsApiRes?.data?.accountBalance?.balance)
+        )
+      );
+    }
+  }, [planDetailsApiRes]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -425,6 +442,10 @@ export const MyAccount: React.FC = () => {
       );
     }
   }, [updateUserResponse]);
+
+  useEffect(() => {
+    trackEventApi({ eventType: TrackEventType.SETTINGS_VIEW });
+  }, []);
 
   return (
     <Backdrop className="account-page">

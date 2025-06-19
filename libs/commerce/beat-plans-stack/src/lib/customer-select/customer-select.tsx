@@ -1,0 +1,151 @@
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Box,
+  InputBase,
+  Popover,
+  ListItem,
+  ListItemText,
+  ListItemIcon,
+  Divider,
+  CircularProgress,
+  Avatar,
+  Icon,
+} from '@mui/material';
+import { Avatar as Avatar_ } from '@zonofi/shared';
+import {
+  CustomerData,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerListSearchQuery,
+} from '@zonofi/seller-rtk-store';
+import './customer-select.scss';
+import _ from 'lodash';
+import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
+
+interface CustomerSelectProps {
+  onChange: (id: string, name: string) => void;
+  selectedValue: string;
+  label?: string;
+  placeholder?: string;
+}
+
+export const CustomerSelect: React.FC<CustomerSelectProps> = ({
+  onChange,
+  label,
+  placeholder = 'Select',
+  selectedValue,
+}) => {
+  const [searchText, setSearchText] = useState('');
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const getCustomerSearchList = () => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      ...(searchText && !_.isEmpty(searchText)
+        ? { searchKey: searchText }
+        : {}),
+    };
+    fetchCustomerSearchList(payloadObj);
+  };
+
+  useEffect(() => {
+    getCustomerSearchList();
+  }, [searchText]);
+
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [selectedName, setSelectedName] = useState<string>('');
+  const refInput = useRef<HTMLInputElement>(null);
+
+  const open = Boolean(anchor);
+
+  const toggleDropdown = (e: React.MouseEvent<HTMLElement>) => {
+    setAnchor(open ? null : e.currentTarget);
+  };
+
+  const handleSelect = (cust: CustomerData) => {
+    const name = cust.name || '';
+    setSelectedName(name);
+    onChange(cust.id, name);
+    setAnchor(null);
+  };
+
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .map((w) => w[0]?.toUpperCase())
+      .slice(0, 2)
+      .join('');
+
+  return (
+    <Box className="cs-container">
+      {label && <div className="cs-label input_text__title">{label}</div>}
+
+      <Box className="cs-toggle" onClick={toggleDropdown}>
+        <input
+          readOnly
+          placeholder={placeholder}
+          value={selectedValue}
+          className="cs-input"
+          ref={refInput}
+        />
+        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
+      </Box>
+
+      <Popover
+        open={open}
+        anchorEl={anchor}
+        onClose={toggleDropdown}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        classes={{ paper: 'cs-popover' }}
+        slotProps={{
+          paper: { sx: { minWidth: 300, maxHeight: 360, p: 0 } },
+        }}
+      >
+        <Box p={1}>
+          <InputBase
+            placeholder="Search customers"
+            value={undefined}
+            onChange={(e) => setSearchText(e.target.value)}
+            className="cs-search"
+          />
+        </Box>
+        <Divider />
+        <Box className="cs-list-container">
+          {customerSearchListRes?.isLoading ? (
+            <Box p={2} textAlign="center">
+              <CircularProgress size={24} />
+            </Box>
+          ) : customerSearchListRes?.data?.customers ? (
+            customerSearchListRes?.data?.customers.map((cust) => (
+              <ListItem
+                button
+                key={cust.id}
+                onClick={() => handleSelect(cust)}
+                className="cs-list-item"
+              >
+                <ListItemIcon>
+                  {cust.profilePic ? (
+                    <Avatar src={cust.profilePic} />
+                  ) : (
+                    <Avatar_ cfa title={cust.name} />
+                  )}
+                </ListItemIcon>
+                <ListItemText
+                  primary={cust.name}
+                  secondary={`${cust.spaceName} • ${cust.mobile}`}
+                  className="primary-font-regular"
+                />
+              </ListItem>
+            ))
+          ) : null}
+        </Box>
+      </Popover>
+    </Box>
+  );
+};
+
+export default CustomerSelect;

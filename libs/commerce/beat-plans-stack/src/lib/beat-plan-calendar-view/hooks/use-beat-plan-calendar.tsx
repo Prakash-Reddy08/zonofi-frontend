@@ -152,11 +152,11 @@ export function useBeatPlanCalendar({
   };
 
   useEffect(() => {
-    if (currentMonth) {
+    if (currentMonth && selectedData?.id) {
       if (sortBy === BeatPlanTypeEnum.Routes) {
-        onFetchByRoute(selectedData.id, monthStart, monthEnd);
+        onFetchByRoute(selectedData?.id, monthStart, monthEnd);
       } else {
-        onFetchByMember(selectedData.id, monthStart, monthEnd);
+        onFetchByMember(selectedData?.id, monthStart, monthEnd);
       }
     }
   }, [currentMonth]);

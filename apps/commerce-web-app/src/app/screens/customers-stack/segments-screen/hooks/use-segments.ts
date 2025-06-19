@@ -33,6 +33,7 @@ export const useSegments = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.DYNAMIC_SEGMENTS_LIST);
 
   const tabs = [
@@ -79,7 +80,7 @@ export const useSegments = () => {
     onClick: () => {},
     varient: '',
   });
-  const { pageNo, pageSize, dateRange } = useMemo(() => {
+  const { pageSize, dateRange } = useMemo(() => {
     const { pageNo, pageSize, dateRange } = userViewPreference;
     return {
       pageNo: pageNo || 1,
