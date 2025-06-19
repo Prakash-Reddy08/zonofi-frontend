@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { uniqBy } from 'lodash';
 
 interface UsePaginatedListProps<T> {
@@ -76,7 +76,7 @@ export const usePaginatedList = <T>({
     }
   }, [apiResponseData, isLoading]);
 
-  const resetList = () => {
+  const resetAll = () => {
     setPageNo(1);
     setData([]);
     fetchedPagesRef.current.clear();
@@ -88,7 +88,7 @@ export const usePaginatedList = <T>({
     pageNo,
     lastItemRef,
     onScroll,
-    resetList,
+    resetAll,
     isPageLoading,
   };
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import './active-customers-screen.scss';
 import {
   View,
@@ -12,6 +12,7 @@ import {
   CustomerCard,
   SpinnerLoader,
   getTextFromRange,
+  usePaginatedList,
 } from '@zonofi/zotok-app';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
@@ -19,7 +20,6 @@ import {
   ActiveCustomer,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
-import { uniqBy } from 'lodash';
 
 const today = moment().startOf('day');
 
@@ -28,20 +28,12 @@ const defaultDateRangeValue = {
   endDate: today.toDate(),
   key: 'selection',
 };
+const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 export const ActiveCustomersScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [isPageLoading, setIsPageLoading] = useState(false);
-  const [pageNo, setPageNo] = useState(1);
-
   const [showCalender, setShowCalender] = useState(false);
   const [customerIds, setCustomerIds] = useState<string[]>([]);
-  const [activeCustomer, setActiveCustomer] = useState<ActiveCustomer[]>([]);
-
-  const [getActiveCustomersApi, activeCustomersApiResponse] =
-    useLazyGetActiveCustomersQuery();
-
-  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
   const [appliedDateRange, setAppliedDateRange] = useState([
     defaultDateRangeValue,
@@ -50,31 +42,15 @@ export const ActiveCustomersScreen: React.FC = () => {
     defaultDateRangeValue,
   ]);
 
-  const fetchedPagesRef = useRef<Set<number>>(new Set());
-  const lastItemRef = useRef<HTMLDivElement | null>(null);
-  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
-  const hasMoreDataRef = useRef(true);
+  const [getActiveCustomersApi, activeCustomersApiResponse] =
+    useLazyGetActiveCustomersQuery();
 
-  const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection([
-      {
-        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-        key: 'selection',
-      },
-    ]);
-  };
-
-  const getActiveCustomers = async (currentPage: number) => {
-    if (fetchedPagesRef.current.has(currentPage) || !hasMoreDataRef.current)
-      return;
-
-    fetchedPagesRef.current.add(currentPage);
-
-    await getActiveCustomersApi({
+  const fetchActiveCustomers = (params: {
+    pageNo: number;
+    pageSize: number;
+  }) => {
+    getActiveCustomersApi({
       sellerWorkspaceId,
-      pageNo: currentPage,
-      pageSize: 20,
       startDate: moment(appliedDateRange[0].startDate)
         .startOf('day')
         .format('YYYY-MM-DD'),
@@ -82,35 +58,24 @@ export const ActiveCustomersScreen: React.FC = () => {
         .add(1, 'days')
         .startOf('day')
         .format('YYYY-MM-DD'),
+      ...params,
     });
   };
 
-  useEffect(() => {
-    getActiveCustomers(pageNo);
-  }, [pageNo, appliedDateRange[0].startDate, appliedDateRange[0].endDate]);
-
-  useEffect(() => {
-    if (
-      !activeCustomersApiResponse.isLoading &&
-      activeCustomersApiResponse?.data
-    ) {
-      const responseCustomers =
-        activeCustomersApiResponse.data.activeUsers ?? [];
-
-      setActiveCustomer((prevData) => {
-        const merged =
-          pageNo === 1
-            ? responseCustomers
-            : [...prevData, ...responseCustomers];
-        return uniqBy(merged, 'inviteId');
-      });
-
-      if (responseCustomers.length < 20) {
-        hasMoreDataRef.current = false;
-      }
-      setIsPageLoading(false);
-    }
-  }, [activeCustomersApiResponse.data]);
+  const {
+    data: activeCustomer,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    resetAll,
+    isPageLoading,
+  } = usePaginatedList<ActiveCustomer>({
+    fetchDataApiCall: fetchActiveCustomers,
+    apiResponseData: activeCustomersApiResponse?.data?.activeUsers ?? [],
+    isLoading: activeCustomersApiResponse.isLoading,
+    uniqueKey: 'inviteId',
+    dependencies: [appliedDateRange[0].startDate, appliedDateRange[0].endDate],
+  });
 
   const onCustomerCheckBox = (customer: ActiveCustomer) => {
     setCustomerIds((prevIds) =>
@@ -124,31 +89,22 @@ export const ActiveCustomersScreen: React.FC = () => {
     navigate(`${SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}/${customer.inviteId}`);
   };
 
-  const onScroll = () => {
-    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-
-    scrollTimeout.current = setTimeout(() => {
-      const node = lastItemRef.current;
-      const justReset = pageNo === 1 && activeCustomer.length === 0;
-
-      if (
-        node &&
-        !activeCustomersApiResponse?.isLoading &&
-        !isPageLoading &&
-        hasMoreDataRef.current &&
-        !justReset
-      ) {
-        const rect = node.getBoundingClientRect();
-        const reachedBottom = rect.bottom - 10 <= window.innerHeight;
-        if (reachedBottom) {
-          setPageNo((prev) => prev + 1);
-          setIsPageLoading(true);
-        }
-      }
-    }, 100);
+  const handleSelect = (ranges: any) => {
+    setPendingDateRangeSelection([
+      {
+        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+        key: 'selection',
+      },
+    ]);
   };
 
-  console.log('isPageLoading--', isPageLoading);
+  const applyNewDateRange = () => {
+    setAppliedDateRange(pendingDateRangeSelection);
+    resetAll();
+    setShowCalender(false);
+  };
+
   return (
     <>
       <ScreenWrapper>
@@ -169,12 +125,11 @@ export const ActiveCustomersScreen: React.FC = () => {
               customerIds.length > 0
                 ? 'with-padding-bottom'
                 : 'no-padding-bottom'
-            }
-          `}
+            }`}
         >
           {activeCustomer.map((customer, index) => (
             <CustomerCard
-              key={index}
+              key={customer.inviteId}
               customer={customer}
               onCheckboxToggle={onCustomerCheckBox}
               selectedIds={customerIds}
@@ -184,9 +139,10 @@ export const ActiveCustomersScreen: React.FC = () => {
             />
           ))}
           <View ref={lastItemRef} className="last-item-ref" />
-          {pageNo > 1 && activeCustomersApiResponse?.isFetching && (
-            <SpinnerLoader />
-          )}
+          {pageNo > 1 &&
+            (activeCustomersApiResponse?.isFetching || isPageLoading) && (
+              <SpinnerLoader />
+            )}
         </View>
 
         {customerIds.length > 0 && (
@@ -213,14 +169,7 @@ export const ActiveCustomersScreen: React.FC = () => {
           }
           showDivider
           bottomButton="Apply"
-          onBottomAction={() => {
-            setAppliedDateRange(pendingDateRangeSelection);
-            setPageNo(1);
-            setActiveCustomer([]);
-            hasMoreDataRef.current = true;
-            fetchedPagesRef.current?.clear();
-            setShowCalender(false);
-          }}
+          onBottomAction={applyNewDateRange}
         />
       )}
     </>
