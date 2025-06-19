@@ -133,6 +133,7 @@ export interface GetBillingSummaryRequest {
 }
 
 export interface GetBillingSummaryResponse {
+  activeCustomerReport: CustomerReport[];
   Balance: BalanceItem;
   transactionList: Transaction[];
   consumptionReport: ConsumptionReport;
@@ -165,6 +166,11 @@ export interface Transaction {
   expiresOn: string | null;
   transactionDate: string;
   closingBalance: number;
+}
+
+export interface CustomerReport {
+  workspaceId: string;
+  activeCustomersCount: string;
 }
 
 export interface AdditionalTransactionDetails {
