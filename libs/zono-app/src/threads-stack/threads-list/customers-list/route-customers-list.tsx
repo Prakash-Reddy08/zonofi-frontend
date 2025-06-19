@@ -14,6 +14,7 @@ import { LegendList } from '@legendapp/list';
 import { CustomerItem } from './customer-item';
 import { Divider } from 'react-native-paper';
 import { globalStyles } from '../../../styles';
+import { ThreadsListLoader } from '../list-common/threads-list-loader';
 
 interface RouteCustomersListProps {
   onActiveCheckIn?: () => void;
@@ -104,6 +105,9 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
       beatPlanScheduleRouteId={routeId}
     />
   );
+
+  if (routeMembersResponse.isFetching || routeMembersResponse.isLoading)
+    return <ThreadsListLoader />;
 
   return (
     <LegendList

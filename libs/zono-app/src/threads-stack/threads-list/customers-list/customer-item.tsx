@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../../../styles';
 import { formatAddress } from '../../../helpers';
 import Icon from 'react-native-easy-icon';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty, isNull, isUndefined } from 'lodash';
 import {
   useGetChannelDetails,
   useUpdateLastVisitedTime,
@@ -151,6 +151,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH8,
         globalStyles.pV16,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
       disabled={channelDetailsIsLoading}
     >
@@ -165,6 +166,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
             name={companyName}
             primaryText={getNameAndPhone(customerName, mobile)}
             secondary={
+              !isNull(address) &&
               !Object.values(address).every((x) => isEmpty(x)) ? (
                 <View style={[globalStyles.flexRowAlCenter]}>
                   <Icon

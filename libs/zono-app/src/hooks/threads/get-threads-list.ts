@@ -87,7 +87,8 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   return {
     threads,
     fetchThreadsList,
-    isLoadingThreads: isLoadingThreads,
+    isLoadingThreads:
+      screen === MobileSiftScreen.CUSTOMER_THREADS ? isLoadingThreads : false,
     isFilterApplied,
   };
 };

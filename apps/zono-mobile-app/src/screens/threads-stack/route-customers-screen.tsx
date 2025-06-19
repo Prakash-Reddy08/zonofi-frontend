@@ -8,6 +8,7 @@ import {
   RouteCustomersList,
   ThreadsModalGroup,
   ThreadScreenModalRef,
+  colors,
 } from '@zonofi/zono-app';
 
 export const RouteCustomersScreen: React.FC<
@@ -21,7 +22,12 @@ export const RouteCustomersScreen: React.FC<
   };
 
   return (
-    <ScreenWrapper containerStyle={[globalStyles.flex1]}>
+    <ScreenWrapper
+      containerStyle={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
       <TopHeader
         headerText={`${name} ${Strings.ROUTE}`}
         onGoBack={() => navigation.goBack()}

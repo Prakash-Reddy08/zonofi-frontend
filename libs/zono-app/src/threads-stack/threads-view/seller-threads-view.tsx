@@ -105,10 +105,7 @@ const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
       <PagerView
         initialPage={0}
         ref={pagerViewRef}
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
+        style={[globalStyles.flex1]}
         onPageSelected={(e) => {
           handleTabPress(e.nativeEvent.position);
         }}

@@ -133,12 +133,19 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     />
   );
 
-  if (isLoadingThreads && threads.length === 0) return <ThreadsListLoader />;
+  if (
+    isSales
+      ? customerScheduleResponse.isUninitialized ||
+        customerScheduleResponse.isFetching ||
+        customerScheduleResponse.isLoading
+      : isLoadingThreads
+  )
+    return <ThreadsListLoader />;
 
   if (isSales)
     return (
       <LegendList
-        data={customerScheduleResponse.data.data || []}
+        data={customerScheduleResponse.data?.data || []}
         estimatedItemSize={180}
         renderItem={renderCustomerItem}
         keyExtractor={(item) => item.id}

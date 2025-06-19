@@ -96,8 +96,8 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
       recycleItems
       data={threads}
       estimatedItemSize={180}
-      contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
       showsVerticalScrollIndicator={false}
+      keyExtractor={(item) => item.id}
       renderItem={({ item }: { item: ChannelDetails }) => (
         <ThreadItem key={item.id} data={item} />
       )}

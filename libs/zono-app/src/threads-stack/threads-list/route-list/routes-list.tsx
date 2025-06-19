@@ -34,7 +34,8 @@ export const RoutesList: React.FC = () => {
     }, [])
   );
 
-  if (response.isFetching || response.isLoading) return <ThreadsListLoader />;
+  if (response.isUninitialized || response.isFetching || response.isLoading)
+    return <ThreadsListLoader />;
 
   return (
     <LegendList

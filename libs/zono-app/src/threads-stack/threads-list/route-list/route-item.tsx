@@ -25,7 +25,11 @@ export const RouteItem: React.FC<RouteItemProps> = ({ id, routeName }) => {
   return (
     <TouchableOpacity
       onPress={onPress}
-      style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p16]}
+      style={[
+        globalStyles.flexRowAlCenterJcSpaceBetn,
+        globalStyles.p16,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
     >
       <View
         style={[
