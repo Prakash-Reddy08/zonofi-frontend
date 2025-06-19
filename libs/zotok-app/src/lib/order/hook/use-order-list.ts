@@ -70,7 +70,10 @@ export const useOrderList = () => {
     apiResponseData: ordersApiResponse?.data?.order ?? [],
     isLoading: ordersApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [appliedDateRange[0].startDate, appliedDateRange[0].endDate],
+    dependencies: [
+      appliedDateRange[0].startDate.toString(),
+      appliedDateRange[0].endDate.toString(),
+    ],
   });
 
   const handleSelect = (ranges: any) => {

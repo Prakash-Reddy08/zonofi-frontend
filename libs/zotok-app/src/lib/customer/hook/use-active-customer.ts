@@ -50,7 +50,10 @@ export const useActiveCustomersList = () => {
     apiResponseData: activeCustomersApiResponse?.data?.activeUsers ?? [],
     isLoading: activeCustomersApiResponse.isLoading,
     uniqueKey: 'inviteId',
-    dependencies: [appliedDateRange[0].startDate, appliedDateRange[0].endDate],
+    dependencies: [
+      appliedDateRange[0].startDate.toString(),
+      appliedDateRange[0].endDate.toString(),
+    ],
   });
 
   const handleSelect = (ranges: any) => {
