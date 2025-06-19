@@ -10,6 +10,8 @@ import {
 } from '../beat-plan-container/hooks/use-beat-plan-container-hook';
 import { CustomSvg, SelectedDateRange, SHARED_SVGS } from '@zonofi/shared';
 import { StaticRange } from 'react-date-range';
+import { BeatPlanDatePicker } from '../beat-plan-date-picker/beat-plan-date-picker';
+import { getRange } from '@zonofi/common';
 
 interface BeatPropsPalanning {
   teamMembersList: ListInputItem[];
@@ -21,8 +23,10 @@ interface BeatPropsPalanning {
   setActivePerodic: React.Dispatch<boolean>;
   activePerodic: boolean;
   customStaticRanges: StaticRange[];
-  setSelectedDate: React.Dispatch<React.SetStateAction<SelectedDateRange>>;
-  selectedDate: SelectedDateRange;
+  selectedDate: { startDate: string; endDate: string };
+  setSelectedDate: React.Dispatch<
+    React.SetStateAction<{ startDate: string; endDate: string }>
+  >;
   selectedDateRange: {
     startDate: Date;
     endDate: Date;
@@ -124,7 +128,10 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
                   setIsDropdownOpen(true);
                 }}
               >
-                {selectedDate?.label}
+                {getRange({
+                  startDate: selectedDate?.startDate,
+                  endDate: selectedDate?.endDate,
+                })}
               </button>
               <CustomSvg
                 svg={SHARED_SVGS?.FieldTypeDateIconComponent}
@@ -144,12 +151,15 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
       {isDropdownOpen && (
         <div className="beat-date">
           <div>
-            <DatePickerWithDefinedRange
+            <BeatPlanDatePicker
               customStaticRanges={customStaticRanges}
               setIsDateDropdownOpen={setIsDropdownOpen}
               selectedDate={selectedDate}
-              setSelectedDate={setSelectedDate}
-              applySelection={() => {
+              applySelection={(date) => {
+                setSelectedDate({
+                  startDate: date.startDate,
+                  endDate: date.endDate,
+                });
                 setIsDropdownOpen(false);
               }}
             />

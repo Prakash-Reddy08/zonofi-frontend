@@ -9,6 +9,7 @@ export enum BeatPlanFrequency {
 export enum BeatPlanScheduleStatus {
   PLANNED = 'PLANNED',
   LEAVE = 'LEAVE',
+  WEEK_OFF = 'WEEK_OFF',
   HOLIDAY = 'HOLIDAY',
 }
 

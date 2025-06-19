@@ -23,6 +23,9 @@ export const BeatPlanContainer: React.FC = () => {
     beatPlanningState,
     beatPlanList,
     selectedDateRange,
+    beatMiscellaneousChangesList,
+    folders,
+    customersData,
   } = useBeatPlanRouteContainerHook();
 
   return (
@@ -46,9 +49,12 @@ export const BeatPlanContainer: React.FC = () => {
         beatListEachDetails={beatPlanList?.beatDetailsList}
         miscellaneousList={beatPlanList?.miscellaneousList}
         beatChangesList={beatChangesList}
+        beatMiscellaneousChangesList={beatMiscellaneousChangesList}
         selectedDate={selectedDate}
         AddDeleteRow={AddDeleteRow}
         activePerodic={activePerodic}
+        folders={folders}
+        customersData={customersData}
       />
     </div>
   );

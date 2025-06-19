@@ -1,26 +1,32 @@
 import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ZoSelect } from '@zonofi/zo-components';
-import { BeatCustomerDetails, ColumnConfig } from '@zonofi/seller-rtk-store';
+import { ZoDatePicker, ZoSelect } from '@zonofi/zo-components';
+import {
+  BeatCustomerDetails,
+  ColumnConfig,
+  BeatPlanScheduleStatus,
+  FolderItem,
+  CustomerData,
+} from '@zonofi/seller-rtk-store';
+import { RootSelect } from '../../root-select/root-scelect';
+import { CustomerSelect } from '../../customer-select/customer-select';
 
 export const useBeatRouteDetails = (
-  beatRouteListEachDetails: BeatCustomerDetails[],
-  beatChangesList: (
-    index: number,
-    updatedKey: string,
-    updateValue: any,
-    childKey: number
-  ) => void,
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
   activePerodic: boolean,
-  miscellaneousList: BeatCustomerDetails[]
+  folders: FolderItem[],
+  customersData: {
+    data: CustomerData[];
+    isLoading: boolean;
+    setSearchText: React.Dispatch<React.SetStateAction<string>>;
+  }
 ) => {
   const location = useLocation();
   const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
     ...(activePerodic && {
-      date: { name: 'Date' },
+      date: { name: 'Date', isComponent: true },
       day: { name: 'Day' },
     }),
     ...(activePerodic && {
@@ -69,14 +75,64 @@ export const useBeatRouteDetails = (
   );
 
   const typeOptionList = [
-    { label: 'Leave', value: 'Leave' },
-    { label: 'Holiday', value: 'Holiday' },
-    { label: 'Week Off', value: 'Week Off' },
+    { id: BeatPlanScheduleStatus.LEAVE, label: 'Leave', value: 'Leave' },
+    {
+      id: BeatPlanScheduleStatus.PLANNED,
+      label: 'Scheduled',
+      value: 'Scheduled',
+    },
+    { id: BeatPlanScheduleStatus.HOLIDAY, label: 'Holiday', value: 'Holiday' },
+    {
+      id: BeatPlanScheduleStatus.WEEK_OFF,
+      label: 'Week Off',
+      value: 'Week Off',
+    },
   ];
 
-  const getColumnData = (data: BeatCustomerDetails[]) => {
+  const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
+    return (
+      <img
+        alt="icon"
+        src={src}
+        width={size || '20px'}
+        height={size || '20px'}
+        style={{ marginLeft: marginLeft || '8px', cursor: 'pointer' }}
+      />
+    );
+  };
+
+  const getColumnData = (
+    data: BeatCustomerDetails[],
+    changesList: (
+      index: number,
+      updatedKey: string,
+      updateValue: any,
+      childKey: number
+    ) => void,
+    customDate: boolean
+  ) => {
     return data?.map((item, index) => ({
-      date: item?.date,
+      date: customDate ? (
+        <ZoDatePicker
+          label={''}
+          disablePast
+          error={false}
+          onChange={(val) => {
+            const updateSlectedValue = { id: index, name: val };
+            changesList(index, 'date', updateSlectedValue, index);
+          }}
+          isRequired={true}
+          title={''}
+          value={item?.date ?? ''}
+          placeholder="Select Date"
+          endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
+          height={38}
+          inputFieldProps={{ padding: '8px 10px' }}
+          dateFeildStyleProps={{ padding: '8px 10px' }}
+        />
+      ) : (
+        item?.date
+      ),
       day: item?.day,
       type: (
         <div className="each-beat-details-top-container">
@@ -86,8 +142,11 @@ export const useBeatRouteDetails = (
                 options={typeOptionList}
                 value={eachBeatPlan?.type?.name}
                 onSelectValue={(value) => {
-                  const updateSlectedValue = { id: '34323', name: value };
-                  beatChangesList(index, 'type', updateSlectedValue, childKey);
+                  const updateSlectedValue = {
+                    id: typeOptionList?.find((x) => x?.value === value)?.id,
+                    name: value,
+                  };
+                  changesList(index, 'type', updateSlectedValue, childKey);
                 }}
                 placeholder={'Select'}
                 customZoContainerStyle={{ width: '253px' }}
@@ -100,20 +159,13 @@ export const useBeatRouteDetails = (
         <div className="each-beat-details-top-container">
           {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
             return (
-              <ZoSelect
-                options={typeOptionList}
-                value={eachBeatPlan?.customers?.name}
-                onSelectValue={(value) => {
-                  const updateSlectedValue = { id: '34323', name: value };
-                  beatChangesList(
-                    index,
-                    'customers',
-                    updateSlectedValue,
-                    childKey
-                  );
+              <RootSelect
+                options={folders}
+                selectedId={eachBeatPlan?.routes?.id ?? ''}
+                onSelect={(rootId, rootName) => {
+                  const updateSlectedValue = { id: rootId, name: rootName };
+                  changesList(index, 'routes', updateSlectedValue, childKey);
                 }}
-                placeholder={'Select'}
-                customZoContainerStyle={{ width: '253px' }}
               />
             );
           })}
@@ -121,25 +173,16 @@ export const useBeatRouteDetails = (
       ),
       noPeriodicCustomer: <span>12</span>,
       noPeriodicRoute: <span>-</span>,
-
       customers: (
         <div className="each-beat-details-top-container">
           {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
             return (
-              <ZoSelect
-                options={typeOptionList}
-                value={eachBeatPlan?.customers?.name}
-                onSelectValue={(value) => {
-                  const updateSlectedValue = { id: '34323', name: value };
-                  beatChangesList(
-                    index,
-                    'customers',
-                    updateSlectedValue,
-                    childKey
-                  );
+              <CustomerSelect
+                customersData={customersData}
+                onChange={(id: string, name: string) => {
+                  const updateSlectedValue = { id: id, name: name };
+                  changesList(index, 'customers', updateSlectedValue, childKey);
                 }}
-                placeholder={'Select'}
-                customZoContainerStyle={{ width: '253px' }}
               />
             );
           })}

@@ -7,6 +7,10 @@ import {
   BeatPlanFrequency,
   BeatPlanList,
   BeatCustomerDetails,
+  useCreateBeatPlanByCustomerMutation,
+  useCreateBeatPlanByRouteMutation,
+  useLazyGetAllGroupsQuery,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
@@ -14,6 +18,7 @@ import { addDays, addMonths } from 'date-fns';
 import { enumToList } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
+import _ from 'lodash';
 
 export interface ListInputItem {
   id?: string;
@@ -39,11 +44,21 @@ export const useBeatPlanRouteContainerHook = () => {
   const [beatPlanningState, setBeatPlanningState] = useState<BeatPlanningState>(
     beatPlanningInitialState
   );
+  const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
 
   const [beatPlanList, setBeatPlanList] = useState<BeatPlanList>({
     miscellaneousList: [],
     beatDetailsList: [],
   });
+
+  const [customerSearchText, setCustomerSearchText] = useState('');
+
+  const [createBeatPlanByCustomer, beatPlanByCustomerResponse] =
+    useCreateBeatPlanByCustomerMutation();
+  const [createBeatPlanByRoute, beatPlanByRouteResponse] =
+    useCreateBeatPlanByRouteMutation();
+  const [fetchCustomerSearchList, customerSearchListRes] =
+    useLazyGetCustomerListSearchQuery();
 
   const frequencyList = enumToList(BeatPlanFrequency);
 
@@ -59,18 +74,39 @@ export const useBeatPlanRouteContainerHook = () => {
   const selectedDateRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CREATE_BEAT_PLAN)
   );
-  const [selectedDate, setSelectedDate] = useState<SelectedDateRange>({
-    label: getDateFilter(
-      selectedDateRange.startDate,
-      selectedDateRange.endDate
-    ),
-    range: () => ({
-      startDate: selectedDateRange.startDate,
-      endDate: selectedDateRange.endDate,
-      key: 'selection',
-      label: DateFilter.This_Week,
-    }),
+  const [selectedDate, setSelectedDate] = useState<{
+    startDate: any;
+    endDate: any;
+  }>({
+    startDate: selectedDateRange.startDate,
+    endDate: selectedDateRange.endDate,
   });
+
+  const fetchAllGroups = () => {
+    getAllGroups({
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  const getCustomerSearchList = () => {
+    const payloadObj = {
+      workspaceId: workspaceId,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      ...(customerSearchText && !_.isEmpty(customerSearchText)
+        ? { searchKey: customerSearchText }
+        : {}),
+    };
+    fetchCustomerSearchList(payloadObj);
+  };
+
+  useEffect(() => {
+    fetchAllGroups();
+  }, []);
+
+  useEffect(() => {
+    getCustomerSearchList();
+  }, [customerSearchText]);
 
   useEffect(() => {
     let newBeatPlanData: BeatCustomerDetails[] = [];
@@ -117,28 +153,18 @@ export const useBeatPlanRouteContainerHook = () => {
   const beatChangesList = useCallback(
     (index: number, updatedKey: string, updateValue: any, childKey: number) => {
       setBeatPlanList((prevBeatPlanList: BeatPlanList) => {
-        // Step 1: Clone the beatDetailsList
         const updatedBeatDetailsList: BeatCustomerDetails[] = [
           ...(prevBeatPlanList?.beatDetailsList || []),
         ];
-
-        // Step 2: Get the specific BeatCustomerDetails by index
         const selectedBeat = { ...updatedBeatDetailsList[index] };
-
-        // Step 3: Clone and update eachBeatPlanList
         const updatedEachBeatPlanList = [...selectedBeat.eachBeatPlanList];
         updatedEachBeatPlanList[childKey] = {
           ...updatedEachBeatPlanList[childKey],
           [updatedKey]: updateValue,
         };
-
-        // Step 4: Update the selected beat object with the modified list
         selectedBeat.eachBeatPlanList = updatedEachBeatPlanList;
 
-        // Step 5: Update the array with the modified beat object
         updatedBeatDetailsList[index] = selectedBeat;
-
-        // Step 6: Return the updated state
         return {
           ...prevBeatPlanList,
           beatDetailsList: updatedBeatDetailsList,
@@ -147,6 +173,33 @@ export const useBeatPlanRouteContainerHook = () => {
     },
     []
   );
+
+  const beatMiscellaneousChangesList = useCallback(
+    (index: number, updatedKey: string, updateValue: any, childKey: number) => {
+      setBeatPlanList((prevBeatPlanList: BeatPlanList) => {
+        const updatedMiscellaneousList: BeatCustomerDetails[] = [
+          ...(prevBeatPlanList?.miscellaneousList || []),
+        ];
+        const selectedMiscellaneous = { ...updatedMiscellaneousList[index] };
+        const updatedEachMiscellaneousList = [
+          ...selectedMiscellaneous.eachBeatPlanList,
+        ];
+        updatedEachMiscellaneousList[childKey] = {
+          ...updatedEachMiscellaneousList[childKey],
+          [updatedKey]: updateValue,
+        };
+        selectedMiscellaneous.eachBeatPlanList = updatedEachMiscellaneousList;
+
+        updatedMiscellaneousList[index] = selectedMiscellaneous;
+        return {
+          ...prevBeatPlanList,
+          miscellaneousList: updatedMiscellaneousList,
+        };
+      });
+    },
+    []
+  );
+
   const AddDeleteRow = (index: number, action: string, childKey: number) => {
     setBeatPlanList((prevBeatRouteList: any) => {
       const updatedCustomerDetailsList = [
@@ -223,6 +276,13 @@ export const useBeatPlanRouteContainerHook = () => {
     });
   }, []);
 
+  const customersData = {
+    data: customerSearchListRes?.data?.customers ?? [],
+    isLoading:
+      customerSearchListRes?.isLoading || customerSearchListRes?.isLoading,
+    setSearchText: setCustomerSearchText,
+  };
+
   return {
     teamMembersList,
     frequencyList,
@@ -230,16 +290,19 @@ export const useBeatPlanRouteContainerHook = () => {
     selectedDate,
     setSelectedDate,
     isDropdownOpen,
-    setIsDropdownOpen,
     beatPlanningState,
     beatPlanList,
     setBeatPlanList,
     setBeatPlanningState,
     AddDeleteRow,
     beatChangesList,
+    beatMiscellaneousChangesList,
     onChange,
     activePerodic,
     setActivePerodic,
     selectedDateRange,
+    setIsDropdownOpen,
+    folders: allGroupsResponse?.data?.folders ?? [],
+    customersData,
   };
 };

@@ -1,11 +1,22 @@
 import {
   AllInclusiveTable,
+  CustomSvg,
   SHARED_PNGS,
+  SHARED_SVGS,
   SelectedDateRange,
+  globalStyles,
 } from '@zonofi/shared';
 import React from 'react';
 import { useBeatRouteDetails } from './hooks/useBeatRouteDetails';
-import { BeatCustomerDetails } from '@zonofi/seller-rtk-store';
+import {
+  BeatCustomerDetails,
+  CustomerData,
+  FolderItem,
+} from '@zonofi/seller-rtk-store';
+import './beat-route-details.scss';
+import { getRange } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
+import { Button } from '@mui/material';
 
 interface BeatRouteDetailsProps {
   beatListEachDetails: BeatCustomerDetails[];
@@ -15,54 +26,86 @@ interface BeatRouteDetailsProps {
     updateValue: any,
     childKey: number
   ) => void;
+  beatMiscellaneousChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void;
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
+  folders: FolderItem[];
+  customersData: {
+    data: CustomerData[];
+    isLoading: boolean;
+    setSearchText: React.Dispatch<React.SetStateAction<string>>;
+  };
   activePerodic: boolean;
   miscellaneousList: BeatCustomerDetails[];
-  selectedDate: SelectedDateRange;
+  selectedDate: {
+    startDate: any;
+    endDate: any;
+  };
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   beatListEachDetails,
   beatChangesList,
+  beatMiscellaneousChangesList,
   AddDeleteRow,
   activePerodic,
   miscellaneousList,
   selectedDate,
+  folders,
+  customersData,
 }) => {
   const { columns, getColumnData, isRoute } = useBeatRouteDetails(
-    beatListEachDetails,
-    beatChangesList,
     AddDeleteRow,
     activePerodic,
-    miscellaneousList
+    folders,
+    customersData
   );
 
   return (
-    <div className="beat-route-details-container">
-      <span className="beat-route-details-container-header primary-font-regular">
+    <div className="beat-details-container">
+      <span className="beat-details-container-header primary-font-regular">
         {activePerodic
-          ? selectedDate?.label
+          ? `Date Range ${getRange({
+              startDate: selectedDate?.startDate,
+              endDate: selectedDate?.endDate,
+            })}`
           : `Add ${isRoute ? 'Route' : 'Customer'}`}
-        {/* {'Weekly (12/05/2025 - 18/05/2025) - 7 Days'} */}
       </span>
+      {!activePerodic && (
+        <GetString
+          text={
+            'Weekly frequency selected. The chosen routes will repeat for the entire month.'
+          }
+          fontColor="#454545"
+          fontSize="12px"
+          style={{ ...globalStyles.pL16, ...globalStyles.pB8 }}
+        />
+      )}
+
       {beatListEachDetails?.length < 1 ? (
-        <div className="beat-route-details-container-emtpy">
+        <div className="beat-details-container-emtpy">
           <img
             src={SHARED_PNGS?.AssignLocation}
             alt="location"
-            className="beat-route-details-container-emtpy-png"
+            className="beat-details-container-emtpy-png"
           />
-          <span className="beat-route-details-container-emtpy-header primary-font-regular">
+          <span className="beat-details-container-emtpy-header primary-font-regular">
             Beat Plan
           </span>
-          <span className="beat-route-details-container-emtpy-paragraph primary-font-regular">
+          <span className="beat-details-container-emtpy-paragraph primary-font-regular">
             Select team member and scheduler their daily route
           </span>
         </div>
       ) : (
         <AllInclusiveTable
           columns={columns}
-          data={getColumnData(beatListEachDetails) || []}
+          data={
+            getColumnData(beatListEachDetails, beatChangesList, false) || []
+          }
           overrideCellWidth={true}
           headerPaddingLeft={28}
           customStyles={{
@@ -84,7 +127,13 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           </span>
           <AllInclusiveTable
             columns={columns}
-            data={getColumnData(miscellaneousList) || []}
+            data={
+              getColumnData(
+                miscellaneousList,
+                beatMiscellaneousChangesList,
+                true
+              ) || []
+            }
             overrideCellWidth={true}
             headerPaddingLeft={28}
             customStyles={{
@@ -97,7 +146,44 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           />
         </div>
       )}
-      {}
+      <Button
+        startIcon={
+          <CustomSvg
+            svg={SHARED_SVGS.plusIconComponent}
+            height={14}
+            width={14}
+            colors={{
+              fill: '#32A7E8',
+            }}
+          />
+        }
+        onClick={() => {}}
+        sx={{
+          color: '#fff',
+          textTransform: 'none',
+          backgroundColor: '#EBF6FD',
+          borderColor: 'transparent',
+          padding: '12px 16px',
+          '&:hover': {
+            backgroundColor: '#32A7E8',
+            borderColor: 'transparent',
+          },
+          fontSize: {
+            xs: 14,
+            sm: 14,
+            md: 14,
+            lg: 14,
+            xl: 16,
+          },
+        }}
+      >
+        <GetString
+          text="Add Miscellaneous"
+          fontSize="14px"
+          fontStyle="semibold"
+          fontColor="#32A7E8"
+        />
+      </Button>
     </div>
   );
 };
