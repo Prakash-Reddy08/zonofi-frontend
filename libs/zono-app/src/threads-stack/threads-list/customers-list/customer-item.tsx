@@ -24,11 +24,11 @@ import {
   updateSelectedPrincipal,
   updateUnreadMessageCount,
   useAppSelector,
+  updateCurrentBeat,
 } from '@zonofi/seller-rtk-store';
 import { AvatarWithStatus } from './avatar-with-status';
 import { CustomerVariantContents } from './customer-variant-contents';
 import { ThreadVarientContents } from './thread-variant-contents';
-import { updateCurrentBeat } from '@zonofi/seller-rtk-store/beat-plans/slice';
 
 interface CustomerItemProps {
   varient: 'customer' | 'thread';

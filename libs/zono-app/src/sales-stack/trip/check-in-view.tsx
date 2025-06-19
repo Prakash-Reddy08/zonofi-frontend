@@ -29,6 +29,7 @@ import {
   updateOngoingTrip,
   getCurrentChannel,
   getCurrentTripId,
+  getCurrentBeat,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -38,7 +39,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
-import { getCurrentBeat } from '@zonofi/seller-rtk-store/beat-plans/slice';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -458,9 +458,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               globalStyles.mB8,
             ]}
             gradientColor={Array(2).fill(
-              colors['lightTheme'][
-                checkinResponse.isLoading ? 'grey' : colors['lightTheme'].black
-              ]
+              colors['lightTheme'][checkinResponse.isLoading ? 'grey' : 'black']
             )}
             text={Strings.YES_CHECK_IN}
           />
