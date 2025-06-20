@@ -2,14 +2,15 @@ import { useState, useCallback } from 'react';
 import moment from 'moment';
 import {
   ActiveCustomer,
+  getSellerWorkspaceId,
+  useAppSelector,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
 import { usePaginatedList } from '../../hooks';
 import { defaultDateRangeValue } from '../../helper';
 
-const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
-
 export const useActiveCustomersList = () => {
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [showCalender, setShowCalender] = useState(false);
   const [appliedDateRange, setAppliedDateRange] = useState([
     defaultDateRangeValue,

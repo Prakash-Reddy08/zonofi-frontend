@@ -54,6 +54,7 @@ export const BeatPlanScreen: React.FC = () => {
     nextMonth,
     getRange,
     goToCustomers,
+    navigateToBeatPlanDetails,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -163,7 +164,7 @@ export const BeatPlanScreen: React.FC = () => {
               icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
               onClick: () => {
-                // navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+                navigateToBeatPlanDetails(item?.id);
               },
               fontColor: 'black',
             },

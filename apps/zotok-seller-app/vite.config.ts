@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import tsconfigPaths from 'vite-tsconfig-paths';
+import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 
 export const manifestForPlugIn = {
@@ -46,7 +46,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    tsconfigPaths(),
+    nxViteTsPaths(),
     VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
   ],
   resolve: {

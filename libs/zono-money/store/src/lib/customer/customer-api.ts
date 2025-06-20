@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  CustomerDetailRequest,
+  CustomerDetailResponse,
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
   GetActiveCustomersResponse,
@@ -34,6 +36,19 @@ export const customerApi = zonoApi.injectEndpoints({
         body: { inviteIds },
       }),
     }),
+
+    getCustomerDetails: builder.query<
+      CustomerDetailResponse,
+      CustomerDetailRequest
+    >({
+      query: (payload) => {
+        return {
+          url: `/hub/orgs/api/customer/details`,
+          method: 'GET',
+          params: payload,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -41,4 +56,5 @@ export const customerApi = zonoApi.injectEndpoints({
 export const {
   useLazyGetActiveCustomersQuery,
   useExludeActiveCustomerMutation,
+  useLazyGetCustomerDetailsQuery,
 } = customerApi;

@@ -76,13 +76,15 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
     <div className="beat-details-container">
       <span className="beat-details-container-header primary-font-regular">
         {activePerodic
-          ? `Date Range ${getRange({
+          ? selectedDate?.startDate &&
+            selectedDate?.endDate &&
+            `Date Range ${getRange({
               startDate: selectedDate?.startDate,
               endDate: selectedDate?.endDate,
             })}`
           : `Add ${isRoute ? 'Route' : 'Customer'}`}
       </span>
-      {activePerodic && (
+      {activePerodic && selectedDate?.startDate && selectedDate?.endDate && (
         <GetString
           text={
             'Weekly frequency selected. The chosen routes will repeat for the entire month.'
@@ -127,7 +129,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           }
         />
       )}
-      {miscellaneousList?.length > 0 && (
+      {activePerodic && miscellaneousList?.length > 0 && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
             Miscalleneous
@@ -154,49 +156,51 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
         </div>
       )}
 
-      <Button
-        startIcon={
-          <CustomSvg
-            svg={SHARED_SVGS.plusIconComponent}
-            height={14}
-            width={14}
-            colors={{
-              fill: '#32A7E8',
-            }}
-          />
-        }
-        onClick={() => {
-          onAddmiscellaneousItem();
-        }}
-        sx={{
-          color: '#fff',
-          textTransform: 'none',
-          backgroundColor: '#EBF6FD',
-          borderColor: 'transparent',
-          padding: '12px 16px',
-          width: '182px',
-          height: '36px',
-          margin: '20px',
-          '&:hover': {
+      {activePerodic && (
+        <Button
+          startIcon={
+            <CustomSvg
+              svg={SHARED_SVGS.plusIconComponent}
+              height={14}
+              width={14}
+              colors={{
+                fill: '#32A7E8',
+              }}
+            />
+          }
+          onClick={() => {
+            onAddmiscellaneousItem();
+          }}
+          sx={{
+            color: '#fff',
+            textTransform: 'none',
             backgroundColor: '#EBF6FD',
             borderColor: 'transparent',
-          },
-          fontSize: {
-            xs: 14,
-            sm: 14,
-            md: 14,
-            lg: 14,
-            xl: 16,
-          },
-        }}
-      >
-        <GetString
-          text="Add Miscellaneous"
-          fontSize="14px"
-          fontStyle="semibold"
-          fontColor="#32A7E8"
-        />
-      </Button>
+            padding: '12px 16px',
+            width: '182px',
+            height: '36px',
+            margin: '20px',
+            '&:hover': {
+              backgroundColor: '#EBF6FD',
+              borderColor: 'transparent',
+            },
+            fontSize: {
+              xs: 14,
+              sm: 14,
+              md: 14,
+              lg: 14,
+              xl: 16,
+            },
+          }}
+        >
+          <GetString
+            text="Add Miscellaneous"
+            fontSize="14px"
+            fontStyle="semibold"
+            fontColor="#32A7E8"
+          />
+        </Button>
+      )}
     </div>
   );
 };

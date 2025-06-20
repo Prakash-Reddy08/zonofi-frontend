@@ -24,6 +24,8 @@ import _ from 'lodash';
 import moment, { Moment } from 'moment';
 import { useEffect, useMemo, useState } from 'react';
 import { beataPlanConfig } from '../../config/beat-plan';
+import { useNavigate } from 'react-router-dom';
+import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 
 export interface ListItemOptions {
   id: string;
@@ -43,6 +45,7 @@ export const useBeatPlan = () => {
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListItemOptions[]>([]);
+  const navigate = useNavigate();
 
   const [routesList, setRoutesList] = useState<ListItemOptions[]>([]);
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
@@ -53,7 +56,7 @@ export const useBeatPlan = () => {
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
   );
-  const [isPeriodic, setIsPeriodic] = useState(false);
+  const [isPeriodic, setIsPeriodic] = useState(true);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const prevMonth = () =>
@@ -114,6 +117,10 @@ export const useBeatPlan = () => {
       setTeamMemberList(teamsData);
     }
   }, [teamMemberResponse]);
+
+  const navigateToBeatPlanDetails = (id: string) => {
+    navigate(CFA_COMMERCE_ROUTES_VARIABLES.CUSTOMER_BEAT_PLAN_EDIT(id));
+  };
 
   const fetchBeatPlanFilter = (searchKey?: string) => {
     getBeatPlanByFilter({
@@ -303,5 +310,6 @@ export const useBeatPlan = () => {
     teamMemberData: teamMemberResponse?.data,
     routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
     getRange,
+    navigateToBeatPlanDetails,
   };
 };

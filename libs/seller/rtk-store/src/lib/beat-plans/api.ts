@@ -13,9 +13,13 @@ import {
   CreateBeatPlanByCustomerRequest,
   DeleteBeatPlanResponse,
   DeleteBeatPlanRequest,
+  UpdateBeatPlanResponse,
+  UpdateBeatPlanRequest,
   GetScheduleRequest,
   CustomerScheduleResponse,
   RouteScheduleResponse,
+  GetBeatBlanByIdResponse,
+  GetBeatBlanByIdRequest,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -61,6 +65,20 @@ export const beatPlansApi = Api.injectEndpoints({
       },
     }),
 
+    getBeatBlanById: builder.query<
+      GetBeatBlanByIdResponse,
+      GetBeatBlanByIdRequest
+    >({
+      query(arg) {
+        const { beatPlanId, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+
     createBeatPlanByRoute: builder.mutation<
       CreateBeatPlanByRouteResponse,
       CreateBeatPlanByRouteRequest
@@ -84,6 +102,21 @@ export const beatPlansApi = Api.injectEndpoints({
         const { body, ...params } = arg;
         return {
           url: `/hub/orgs/api/beat-plan`,
+          method: 'POST',
+          params: params,
+          body: body,
+        };
+      },
+    }),
+
+    updateBeatPlan: builder.mutation<
+      UpdateBeatPlanResponse,
+      UpdateBeatPlanRequest
+    >({
+      query(arg) {
+        const { beatPlanId, body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
           method: 'POST',
           params: params,
           body: body,
@@ -138,4 +171,6 @@ export const {
   useDeleteBeatPlanMutation,
   useLazyGetCustomerScheduleQuery,
   useLazyGetRouteScheduleQuery,
+  useUpdateBeatPlanMutation,
+  useLazyGetBeatBlanByIdQuery,
 } = beatPlansApi;
