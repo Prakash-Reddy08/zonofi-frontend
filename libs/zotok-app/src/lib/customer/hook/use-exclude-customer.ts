@@ -7,11 +7,11 @@ import {
   updateSelectedItemIds,
   clearSelectedItemIds,
   ActiveCustomer,
+  useAppSelector,
+  getSellerWorkspaceId,
 } from '@zonofi/zono-money-store';
 import { useNavigate } from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
-
-const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 interface UseExcludeCustomersOptions {
   inviteIds: string[];
@@ -33,6 +33,7 @@ export const useExcludeCustomers = ({
   errorMessage = 'Error Occurred',
 }: UseExcludeCustomersOptions) => {
   const navigate = useNavigate();
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const [updateExcludeCustomers, updateExcludeCustomersResponse] =
     useExludeActiveCustomerMutation();

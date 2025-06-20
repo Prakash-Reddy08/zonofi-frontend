@@ -95,7 +95,6 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
       <FormControl
         style={{
           borderBottom: '1px solid #BFC0C2',
-          height: 60,
         }}
       >
         <Input
@@ -148,8 +147,8 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
             ) : null
           }
         />
-        <GroupsSidebarPanel {...options} />
       </FormControl>
+      <GroupsSidebarPanel {...options} />
     </div>
   );
 };
