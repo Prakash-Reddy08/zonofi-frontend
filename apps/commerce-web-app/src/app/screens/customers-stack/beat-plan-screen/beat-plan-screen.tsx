@@ -211,7 +211,7 @@ export const BeatPlanScreen: React.FC = () => {
               onClick: () => {
                 setWarningModal({
                   open: true,
-                  heading: `Delete Segment`,
+                  heading: `Delete Beat Plan`,
                   description: `Are you sure you want to delete ${item?.employeeName} beat plan?`,
                   onClick: () => {
                     onDeleteBeatPlan(item?.id);
