@@ -42,7 +42,7 @@ export interface BeatPlanningState {
 
 const beatPlanningInitialState = {
   teamMember: { id: '', value: '', label: '' },
-  frequency: BeatPlanFrequency.Weekly,
+  frequency: null,
 };
 
 export const useBeatPlanRouteContainerHook = () => {
@@ -231,17 +231,21 @@ export const useBeatPlanRouteContainerHook = () => {
           });
         }
       };
-      if (beatPlanningState?.frequency === BeatPlanFrequency.Weekly) {
-        iterateRange(0, 6);
-      } else if (beatPlanningState?.frequency === BeatPlanFrequency.Bi_Weekly) {
-        iterateRange(0, 14);
-      } else if (beatPlanningState?.frequency === BeatPlanFrequency.Monthly) {
-        iterateRange(0, 30);
+      if (!_.isNull(selectedDate?.startDate)) {
+        if (beatPlanningState?.frequency === BeatPlanFrequency.Weekly) {
+          iterateRange(0, 6);
+        } else if (
+          beatPlanningState?.frequency === BeatPlanFrequency.Bi_Weekly
+        ) {
+          iterateRange(0, 14);
+        } else if (beatPlanningState?.frequency === BeatPlanFrequency.Monthly) {
+          iterateRange(0, 30);
+        }
+        setBeatPlanList({
+          miscellaneousList: beatPlanList?.miscellaneousList,
+          beatDetailsList: newBeatPlanData,
+        });
       }
-      setBeatPlanList({
-        miscellaneousList: beatPlanList?.miscellaneousList,
-        beatDetailsList: newBeatPlanData,
-      });
     }
   }, [beatPlanningState?.frequency, selectedDate]);
 
