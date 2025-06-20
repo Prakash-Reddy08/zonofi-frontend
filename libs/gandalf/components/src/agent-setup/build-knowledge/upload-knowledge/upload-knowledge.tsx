@@ -88,7 +88,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
             <div className="upload-knowledge-files-loading">
               <span className="upload-knowledge-files-loading-loader"></span>
             </div>
-          ) : !isEmpty(knowledgeFiles) ? (
+          ) : isEmpty(knowledgeFiles) ? (
             <div className="upload-knowledge-files-empty">
               <img
                 src={PNGS.NoUploadedFiles}
