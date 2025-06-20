@@ -13,6 +13,8 @@ import {
   CreateBeatPlanByCustomerRequest,
   DeleteBeatPlanResponse,
   DeleteBeatPlanRequest,
+  UpdateBeatPlanResponse,
+  UpdateBeatPlanRequest,
   GetScheduleRequest,
   CustomerScheduleResponse,
   RouteScheduleResponse,
@@ -91,6 +93,21 @@ export const beatPlansApi = Api.injectEndpoints({
       },
     }),
 
+    updateBeatPlan: builder.mutation<
+      UpdateBeatPlanResponse,
+      UpdateBeatPlanRequest
+    >({
+      query(arg) {
+        const { beatPlanId, body, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
+          method: 'POST',
+          params: params,
+          body: body,
+        };
+      },
+    }),
+
     deleteBeatPlan: builder.mutation<
       DeleteBeatPlanResponse,
       DeleteBeatPlanRequest
@@ -138,4 +155,5 @@ export const {
   useDeleteBeatPlanMutation,
   useLazyGetCustomerScheduleQuery,
   useLazyGetRouteScheduleQuery,
+  useUpdateBeatPlanMutation,
 } = beatPlansApi;
