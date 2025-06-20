@@ -188,7 +188,7 @@ export interface CreateBeatPlanByRouteRequest {
     startDate: string | null;
     endDate: string | null;
     isPeriodic: boolean;
-    frequency: BeatPlanFrequency;
+    frequency: BeatPlanFrequency | null;
     beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
     beatPlanSchedules: BeatPlanSchedule[];
@@ -245,7 +245,7 @@ export interface CreateBeatPlanByCustomerRequest {
     startDate: string | null;
     endDate: string | null;
     isPeriodic: boolean;
-    frequency: BeatPlanFrequency;
+    frequency: BeatPlanFrequency | null;
     beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
     beatPlanSchedules: BeatPlanSchedule[];

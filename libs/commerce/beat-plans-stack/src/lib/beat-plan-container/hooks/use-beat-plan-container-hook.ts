@@ -37,8 +37,6 @@ export interface ListInputItem {
 
 export interface BeatPlanningState {
   teamMember: ListInputItem;
-  startDate: string;
-  endDate: string;
   frequency: BeatPlanFrequency | null;
 }
 
