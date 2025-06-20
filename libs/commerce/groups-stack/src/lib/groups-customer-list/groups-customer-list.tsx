@@ -81,18 +81,18 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         '-';
       return {
         sNo: {
-          title: startRecord + index,
+          title: (startRecord + index).toString(),
           image: (
             <img
               src={
                 selectedIds?.includes(item?.customerId)
                   ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  : SHARED_SVGS.CheckBoxDefault
               }
               width={'15px'}
               height={'15px'}
               style={{
-                paddingLeft: '4px',
+                paddingLeft: '6px',
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
@@ -177,22 +177,21 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        width: '100%',
+        flex: 1,
+        marginBottom: '56px',
       }}
     >
       {!_.isUndefined(selectedMember) && (
         <>
           <div
             style={{
-              height: 52,
-              width: '100%',
               borderBottom: '1px solid #d9d9d9',
               padding: '8px 16px',
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
             }}
           >
-            <GetString text="Assigned Customers to" />
+            <GetString text="Assigned Customers to" fontStyle="semibold" />
 
             <div className="MuiListItemIcon__emoji">
               {selectedMember?.emojiId}
@@ -437,9 +436,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           customStyles={{
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
-          }}
-          tableContainerStyles={{
-            marginBottom: '50px',
           }}
           wrapperClassName={'fixActionColumn customer-data-table'}
         />

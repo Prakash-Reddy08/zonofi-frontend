@@ -98,9 +98,7 @@ export const Knowledge: React.FC = () => {
   return (
     <div className="agent-section-view">
       <div className="container left-panel">
-        <div className="left-panel-knowledge-info-corousel">
-          <KnowledgeInfoCarousel />
-        </div>
+        <KnowledgeInfoCarousel />
         <div className="agent-knowledege-list-view">
           <AllInclusiveTable
             columns={columns}

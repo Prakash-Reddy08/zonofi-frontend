@@ -112,14 +112,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               ) : (
                 <></>
               )}
-              {item?.promotionIds && item?.promotionIds?.length !== 0 && (
-                <div className="catalog-list-item-promotion">
-                  <img src={SVGS.DiscountIcon} />
-                  <span className="catalog-list-item-promotion-text font-primary-semibold">
-                    Offer Applied
-                  </span>
-                </div>
-              )}
             </div>
           </div>
           <div className="order-details-list-item-qty-root">

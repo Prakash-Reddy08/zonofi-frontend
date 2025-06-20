@@ -383,11 +383,12 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/template/template-manager', // Relative to parent route
     permissions: [],
   },
-  AI_AGENT: { path: '/admin/ai-agent', permissions: [] },
-  MESSAGE_BOTS: {
-    path: '/admin/bots',
-    permissions: [],
-  },
+  AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_TASKS: { path: '/admin/ai-agent/tasks', permissions: [] },
+  AI_AGENT_KNOWLEDGE: { path: '/admin/ai-agent/knowledge', permissions: [] },
+  AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
+  AI_AGENT_AUDIENCE: { path: '/admin/ai-agent/audience', permissions: [] },
+  AI_AGENT_SETTINGS: { path: '/admin/ai-agent/settings', permissions: [] },
   MESSAGE_BOTS_SETTING: {
     path: '/admin/bots/setting',
     permissions: [],

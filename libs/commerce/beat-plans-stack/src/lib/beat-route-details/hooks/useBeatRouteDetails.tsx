@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
+import dayjs from 'dayjs';
 
 export const useBeatRouteDetails = (
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
@@ -120,13 +121,14 @@ export const useBeatRouteDetails = (
           disablePast
           error={false}
           onChange={(val) => {
+            const dayName = dayjs(val, 'DD/MM/YYYY HH:mm:ss').format('dddd');
             const newData = miscellaneousList?.map(
               (miscellaneous, minIndex) => {
                 if (index === minIndex) {
                   return {
                     ...miscellaneous,
                     date: val,
-                    day: val?.toLocaleDateString('en-US', { weekday: 'long' }),
+                    day: dayName,
                   };
                 } else {
                   return miscellaneous;
@@ -185,12 +187,6 @@ export const useBeatRouteDetails = (
 
               onBeatChange('beatDetailsList', newData);
             }
-
-            const updateSlectedValue = {
-              id: typeOptionList?.find((x) => x?.value === value)?.id,
-              name: value,
-            };
-            changesList(index, 'type', updateSlectedValue, index);
           }}
           placeholder={'Select'}
           customZoContainerStyle={{ width: '253px' }}

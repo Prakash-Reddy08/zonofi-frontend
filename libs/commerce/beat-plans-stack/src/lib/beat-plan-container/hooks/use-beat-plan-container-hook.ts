@@ -16,6 +16,7 @@ import {
   BeatPlanDayName,
   BeatPlanScheduleStatus,
   getNavigateFunctions,
+  BeatPlanSchedule,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
@@ -24,6 +25,7 @@ import { enumToList } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
 import _ from 'lodash';
+import dayjs from 'dayjs';
 
 export interface ListInputItem {
   id?: string;
@@ -120,6 +122,30 @@ export const useBeatPlanRouteContainerHook = () => {
       ...beatPlanList?.beatDetailsList,
       ...beatPlanList.miscellaneousList,
     ];
+    let beatPlanSchedule: BeatPlanSchedule[] = [];
+    planList?.forEach((item) => {
+      item?.eachBeatPlanList?.map((each, index) => {
+        const obj: BeatPlanSchedule = {
+          scheduleDate:
+            moment(item?.date, 'DD/MM/YYYY').toISOString() ||
+            dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+          scheduleStatus: getScheduleStatus(item?.type),
+          dayName: item.day as BeatPlanDayName,
+          ...(lastPath === 'route'
+            ? {
+                routeId: each.routes?.id,
+                customerId: null,
+              }
+            : {
+                routeId: null,
+                customerId: each.customers?.id,
+              }),
+          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+          visitOrder: index + 1,
+        };
+        beatPlanSchedule.push(obj);
+      });
+    });
     const payload = {
       body: {
         planName: beatPlanningState?.teamMember?.value ?? '',
@@ -132,28 +158,14 @@ export const useBeatPlanRouteContainerHook = () => {
             ? BeatPlanTypeEnum.Routes
             : BeatPlanTypeEnum.Customers,
         status: BeatPlanStatus.Active,
-        beatPlanSchedules: planList?.map((x) => ({
-          scheduleDate: moment(x?.date)?.toISOString(),
-          scheduleStatus: getScheduleStatus(x?.type),
-          dayName: x.date as BeatPlanDayName,
-          ...(lastPath === 'route'
-            ? {
-                routeIds:
-                  x?.eachBeatPlanList?.map((y) => y?.routes?.id ?? '') ?? [],
-              }
-            : {
-                customerIds:
-                  x?.eachBeatPlanList?.map((y) => y?.customers?.id ?? '') ?? [],
-              }),
-          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
-        })),
+        beatPlanSchedules: beatPlanSchedule,
       },
       sellerWorkspaceId: workspaceId,
     };
+    console.log('payload', payload);
     if (lastPath === 'route') {
       createBeatPlanByRoute(payload);
     } else {
-      //@ts-ignore
       createBeatPlanByCustomer(payload);
     }
   };
