@@ -132,6 +132,8 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
   if (segRoot) roots.push({ node: segRoot, type: 'SEGMENT' });
   if (routeRoot) roots.push({ node: routeRoot, type: 'ROUTE' });
   const seeded = useRef(false);
+  const [processedData, setProcessedData] = useState(null);
+  const hasUpdatedRef = useRef(false);
 
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -465,6 +467,14 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
     isRoot?: boolean
   ) => {
     const isExpanded = expanded.has(folder.id);
+    if (!hasUpdatedRef.current && folder?.customerGroups?.length > 0) {
+      hasUpdatedRef.current = true;
+      setSelectedMember({
+        id: folder?.customerGroups[0]?.id,
+        emojiId: folder?.customerGroups[0]?.emojiId,
+        name: folder?.customerGroups[0]?.name,
+      });
+    }
 
     return (
       <div key={folder.id} className={`groups-sidebar__folder level-${level}`}>
