@@ -132,7 +132,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
       {activePerodic && miscellaneousList?.length > 0 && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
-            Miscalleneous
+            Miscellaneous
           </span>
           <AllInclusiveTable
             columns={columns}
