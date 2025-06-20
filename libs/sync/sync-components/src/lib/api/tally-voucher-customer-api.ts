@@ -39,7 +39,7 @@ export const TallyVoucherCustomersAPI = async ({
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
       xmlReqData: tallyCustomersGroupRequestPayload(
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyName
       ),
       workspaceId,
       companyGuid,
@@ -56,7 +56,7 @@ export const TallyVoucherCustomersAPI = async ({
       getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyName
       )
     );
 
@@ -66,7 +66,7 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyName
       ),
       workspaceId,
       companyGuid,

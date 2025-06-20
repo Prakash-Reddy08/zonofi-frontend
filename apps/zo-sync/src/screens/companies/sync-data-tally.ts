@@ -101,8 +101,8 @@ export const useSyncData = () => {
         ...preference,
         settings: {
           ...preference?.settings,
-          currentSyncCompany: selectedCompany?.name || selectedCompany,
-          currentSyncCompanyGuid: selectedCompany?.guid,
+          companyName: selectedCompany?.name || selectedCompany,
+          companyGuid: selectedCompany?.guid,
         },
       });
       // @ts-ignore
@@ -111,10 +111,9 @@ export const useSyncData = () => {
       let isDifferentCompany = false;
 
       if (
-        !isEmpty(prefs?.settings?.previousSyncCompany) &&
-        !isUndefined(prefs?.settings?.previousSyncCompany) &&
-        prefs?.settings?.currentSyncCompany !==
-          prefs?.settings?.previousSyncCompany
+        !isEmpty(prefs?.settings?.companyNamePrev) &&
+        !isUndefined(prefs?.settings?.companyNamePrev) &&
+        prefs?.settings?.companyName !== prefs?.settings?.companyNamePrev
       ) {
         isDifferentCompany = true;
       }
@@ -136,23 +135,20 @@ export const useSyncData = () => {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
 
-      if (preferences?.settings?.currentSyncCompany && isManual) {
+      if (preferences?.settings?.companyName && isManual) {
         //@ts-ignore
 
         await window.electron?.setPreferences({
           ...preferences,
           settings: {
             ...preferences?.settings,
-            previousSyncCompany: preferences?.settings?.currentSyncCompany,
+            companyNamePrev: preferences?.settings?.companyName,
           },
         });
-        console.log(
-          'previousSyncCompany',
-          preferences?.settings?.currentSyncCompany
-        );
+        console.log('companyNamePrev', preferences?.settings?.companyName);
       } else {
         console.log(
-          'Skipped updating previousSyncCompany because currentSyncCompany is empty'
+          'Skipped updating companyNamePrev because companyName is empty'
         );
       }
 
@@ -167,7 +163,7 @@ export const useSyncData = () => {
           config,
           selectedCompany: selectedCompany?.name,
           selectedCompanyGuid:
-            selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
+            selectedCompany?.guid || pref?.settings?.companyGuid,
         });
 
       if (
@@ -203,20 +199,20 @@ export const useSyncData = () => {
             // @ts-ignore
             window.electron.setAlterId1({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId2({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId3({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
           });
       }
@@ -245,20 +241,20 @@ export const useSyncData = () => {
             // @ts-ignore
             window.electron.setAlterId1({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId2({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId3({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
           });
       };
@@ -269,7 +265,7 @@ export const useSyncData = () => {
           config,
           selectedCompany: selectedCompany?.name,
           selectedCompanyGuid:
-            selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
+            selectedCompany?.guid || pref?.settings?.companyGuid,
         });
       if (
         (!isNull(combinedXmlDataVouchersProductsCustomers) &&
@@ -308,14 +304,14 @@ export const useSyncData = () => {
             // @ts-ignore
             window.electron.setAlterId4({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId5({
               workspaceId: pref?.userData?.workspaceId,
-              previousSyncCompany: pref?.settings?.previousSyncCompany,
-              previousSyncCompanyGuid: pref?.settings?.previousSyncCompanyGuid,
+              companyNamePrev: pref?.settings?.companyNamePrev,
+              companyGuidPrev: pref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setDate();
@@ -329,7 +325,7 @@ export const useSyncData = () => {
         config,
         selectedCompany: selectedCompany?.name,
         selectedCompanyGuid:
-          selectedCompany?.guid || pref?.settings?.currentSyncCompanyGuid,
+          selectedCompany?.guid || pref?.settings?.companyGuid,
         uploadVoucherDataCallback,
       });
       if (isManual) {
@@ -340,9 +336,8 @@ export const useSyncData = () => {
           ...latestPref,
           settings: {
             ...latestPref?.settings,
-            previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
-            previousSyncCompanyGuid:
-              latestPref?.settings?.currentSyncCompanyGuid || '',
+            companyNamePrev: latestPref?.settings?.companyName || '',
+            companyGuidPrev: latestPref?.settings?.companyGuid || '',
           },
         });
       }
@@ -412,7 +407,7 @@ export const useSyncData = () => {
         ...configOrder,
         settings: {
           ...configOrder?.settings,
-          currentSyncCompany: selectedCompany?.name,
+          companyName: selectedCompany?.name,
         },
       });
       // @ts-ignore
@@ -421,10 +416,9 @@ export const useSyncData = () => {
       let isDifferentCompany = false;
 
       if (
-        !isEmpty(prefs?.settings?.previousSyncCompany) &&
-        !isUndefined(prefs?.settings?.previousSyncCompany) &&
-        prefs?.settings?.currentSyncCompany !==
-          prefs?.settings?.previousSyncCompany
+        !isEmpty(prefs?.settings?.companyNamePrev) &&
+        !isUndefined(prefs?.settings?.companyNamePrev) &&
+        prefs?.settings?.companyName !== prefs?.settings?.companyNamePrev
       ) {
         isDifferentCompany = true;
       }
@@ -446,23 +440,20 @@ export const useSyncData = () => {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
 
-      if (preferences?.settings?.currentSyncCompany && isManual) {
+      if (preferences?.settings?.companyName && isManual) {
         //@ts-ignore
 
         await window.electron?.setPreferences({
           ...preferences,
           settings: {
             ...preferences?.settings,
-            previousSyncCompany: preferences?.settings?.currentSyncCompany,
+            companyNamePrev: preferences?.settings?.companyName,
           },
         });
-        console.log(
-          'previousSyncCompany',
-          preferences?.settings?.currentSyncCompany
-        );
+        console.log('companyNamePrev', preferences?.settings?.companyNameprev);
       } else {
         console.log(
-          'Skipped updating previousSyncCompany because currentSyncCompany is empty'
+          'Skipped updating companyNamePrev because companyName is empty'
         );
       }
 
@@ -608,7 +599,7 @@ export const useSyncData = () => {
           ...latestPref,
           settings: {
             ...latestPref?.settings,
-            previousSyncCompany: latestPref?.settings?.currentSyncCompany || '',
+            companyNamePrev: latestPref?.settings?.companyName || '',
           },
         });
       }
@@ -665,7 +656,7 @@ export const useSyncData = () => {
       ...pref,
       settings: {
         ...pref?.settings,
-        currentSyncCompany: pref?.settings?.previousSyncCompany,
+        companyName: pref?.settings?.companyNamePrev,
       },
     });
 

@@ -35,12 +35,10 @@ export const Companies: React.FC = () => {
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
   const [totalBatches, setTotalBatches] = useState(0);
-  const [currentSyncCompany, setCurrentSyncCompany] = useState<string>('');
-  const [previousSyncCompany, setPreviousSyncCompany] = useState<string>('');
-  const [currentSyncCompanyGuid, setCurrentSyncCompanyGuid] =
-    useState<string>('');
-  const [previousSyncCompanyGuid, setPreviousSyncCompanyGuid] =
-    useState<string>('');
+  const [companyName, setCompanyName] = useState<string>('');
+  const [companyNamePrev, setcompanyNamePrev] = useState<string>('');
+  const [companyGuid, setCompanyGuid] = useState<string>('');
+  const [companyGuidPrev, setCompanyGuidPrev] = useState<string>('');
   const [selectedCompany, setSelectedCompany] = useState(null);
 
   useEffect(() => {
@@ -51,16 +49,10 @@ export const Companies: React.FC = () => {
         if (preferences?.settings) {
           setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
           setTotalBatches(Number(preferences.settings.totalBatches) || 0);
-          setCurrentSyncCompany(preferences.settings.currentSyncCompany || '');
-          setPreviousSyncCompany(
-            preferences.settings.previousSyncCompany || ''
-          );
-          setCurrentSyncCompanyGuid(
-            preferences.settings.currentSyncCompanyGuid || ''
-          );
-          setPreviousSyncCompanyGuid(
-            preferences.settings.previousSyncCompanyGuid || ''
-          );
+          setCompanyName(preferences.settings.companyName || '');
+          setcompanyNamePrev(preferences.settings.companyNamePrev || '');
+          setCompanyGuid(preferences.settings.companyGuid || '');
+          setCompanyGuidPrev(preferences.settings.companyGuidPrev || '');
         }
       } catch (error) {
         console.error('Error fetching preferences:', error);
@@ -77,7 +69,7 @@ export const Companies: React.FC = () => {
     <div className="companies">
       {showSyncConfirmation.open && (
         <WarningModal
-          message={`You're switching from ${previousSyncCompany} to ${currentSyncCompany}. Would you like to continue with the sync?`}
+          message={`You're switching from ${companyNamePrev} to ${companyName}. Would you like to continue with the sync?`}
           onConfirm={() =>
             confirmCompany(checkCompanyGUID, checkCompanyName, selectedCompany)
           }
@@ -224,7 +216,7 @@ export const Companies: React.FC = () => {
                             ? company?.name
                             : ''}
                         </h2>
-                        {company.name === previousSyncCompany && (
+                        {company.name === companyNamePrev && (
                           <div className="sync-warning">
                             <h3 className="infoCompany">Last Synced.</h3>
                           </div>
@@ -267,7 +259,7 @@ export const Companies: React.FC = () => {
                       </div>
                     </div>
 
-                    {Syncing && company.name === currentSyncCompany && (
+                    {Syncing && company.name === companyName && (
                       <span className="sync-status">
                         {company.name} Syncing...
                       </span>

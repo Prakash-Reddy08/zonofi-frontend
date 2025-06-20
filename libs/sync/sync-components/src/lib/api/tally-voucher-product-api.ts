@@ -37,7 +37,7 @@ export const TallyAPIVoucherProducts = async ({
     getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyName
     )
   );
 
@@ -47,7 +47,7 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyName
     ),
     workspaceId,
     companyGuid,
