@@ -310,5 +310,6 @@ export const useBeatPlan = () => {
     teamMemberData: teamMemberResponse?.data,
     routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
     getRange,
+    navigateToBeatPlanDetails,
   };
 };
