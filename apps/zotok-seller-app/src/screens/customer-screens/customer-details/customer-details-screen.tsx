@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './customer-details-screen.scss';
 import {
   Header,
@@ -11,6 +11,9 @@ import {
   DividerColorVariant,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useLazyGetCustomerDetailsQuery } from '@zonofi/zono-money-store';
+
+const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 export const CustomerDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -18,6 +21,19 @@ export const CustomerDetailsScreen: React.FC = () => {
   const { customerId } = params;
 
   const [enabled, setEnabled] = useState<boolean>(true);
+  const [getCustomerDetailsApi, customerDetailsApiResponse] =
+    useLazyGetCustomerDetailsQuery();
+
+  useEffect(() => {
+    if (customerId) {
+      getCustomerDetailsApi({
+        sellerWorkspaceId: sellerWorkspaceId,
+        inviteId: customerId,
+        includeInactive: true,
+        includeCFA: true,
+      });
+    }
+  }, [customerId]);
 
   const customerInfo = [
     {
