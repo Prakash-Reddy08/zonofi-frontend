@@ -168,9 +168,9 @@ export const MoveFolderPopover: React.FC<MoveFolderPopoverProps> = ({
         {filtered.length > 0 ? (
           filtered.map((root) => renderNode(root))
         ) : (
-          <Box p={2} textAlign="center">
-            <CircularProgress size={24} />
-          </Box>
+          <div className="no-folder-found primary-font-regular">
+            No Folder Found
+          </div>
         )}
       </Box>
 

@@ -15,6 +15,9 @@ import {
   DeleteBeatPlanRequest,
   UpdateBeatPlanResponse,
   UpdateBeatPlanRequest,
+  GetScheduleRequest,
+  CustomerScheduleResponse,
+  RouteScheduleResponse,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -118,6 +121,28 @@ export const beatPlansApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerSchedule: builder.query<
+      { data: CustomerScheduleResponse[] },
+      GetScheduleRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/beat-plan/team/customers/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+        cache: 'no-cache',
+      }),
+    }),
+    getRouteSchedule: builder.query<
+      RouteScheduleResponse[],
+      GetScheduleRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/beat-plan/team/routes/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+        cache: 'no-cache',
+      }),
+    }),
   }),
 });
 
@@ -128,5 +153,7 @@ export const {
   useLazyGetBeatPlanByRouteQuery,
   useLazyGetBeatPlanByTeamMemberQuery,
   useDeleteBeatPlanMutation,
+  useLazyGetCustomerScheduleQuery,
+  useLazyGetRouteScheduleQuery,
   useUpdateBeatPlanMutation,
 } = beatPlansApi;

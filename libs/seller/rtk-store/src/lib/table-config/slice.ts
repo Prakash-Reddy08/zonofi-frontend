@@ -121,6 +121,7 @@ import {
   productCFATabConfig,
   creditsConfig,
   agentAudienceConfig,
+  agentKnowledgeConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -272,6 +273,7 @@ export const initialTableConfigState: TableConfig = {
     dynamicSegmentsReportConfig: DynamicSegmentsReportConfig,
     customerSegmentsReportConfig: CustomerSegmentsReportConfig,
     agentAudienceConfig: agentAudienceConfig,
+    agentKnowledgeConfig: agentKnowledgeConfig,
   },
 };
 

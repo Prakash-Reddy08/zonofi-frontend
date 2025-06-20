@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.89",
+  "version": "0.0.90",
   "license": "MIT",
   "author": {
     "name": "ZoTok"
@@ -118,6 +118,7 @@
     "@firebase/messaging": "^0.12.10",
     "@gorhom/bottom-sheet": "^4",
     "@intercom/messenger-js-sdk": "^0.0.14",
+    "@legendapp/list": "^1.1.0",
     "@lottiefiles/react-lottie-player": "^3.6.0",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@mui/base": "^5.0.0-beta.60",
@@ -326,6 +327,8 @@
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",
     "vite-plugin-commonjs-externals": "^0.1.4",
+    "vite-plugin-pwa": "^1.0.0",
+    "vite-tsconfig-paths": "^5.1.4",
     "webpack-obfuscator": "^3.5.1",
     "xlsx": "^0.18.5",
     "xml2js": "^0.6.2",
@@ -406,6 +409,7 @@
     "@typescript-eslint/eslint-plugin": "6.21.0",
     "@typescript-eslint/parser": "6.21.0",
     "@vitejs/plugin-react": "~4.0.0",
+    "@vitest/coverage-v8": "~0.34.6",
     "@vitest/ui": "~0.34.6",
     "babel-jest": "29.4.3",
     "babel-loader": "^9.1.0",
@@ -427,6 +431,7 @@
     "eslint-plugin-storybook": "^0.6.13",
     "ffmpeg-static": "^5.2.0",
     "html-webpack-plugin": "^5.6.3",
+    "http-server": "^14.1.1",
     "husky": "^9.1.7",
     "javascript-obfuscator": "^4.1.0",
     "jest": "29.4.3",

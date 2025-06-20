@@ -13,6 +13,8 @@ import { GuidanceItem } from './guidance-item';
 import Popup from 'reactjs-popup';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { PopupActions } from 'reactjs-popup/dist/types';
+import { ChatPreview } from '../chat-preview/chat-preview';
+import Skeleton from '@mui/material/Skeleton';
 
 export const Guidance: React.FC = () => {
   const {
@@ -89,18 +91,29 @@ export const Guidance: React.FC = () => {
   };
 
   return (
-    <div className="agent-guidance">
-      <div className="container guidance">
-        {guidance.map((item, index) => (
-          <GuidanceItem
-            {...item}
-            key={index}
-            setExpanded={setExpanded}
-            updatePrompt={updatePrompt}
-            addNewPrompt={addNewPrompt}
-            deletePrompt={deletePrompt}
-          />
-        ))}
+    <div className="agent-section-view">
+      <div className="container left-panel guidance">
+        {settingsResponse?.isLoading
+          ? [...Array.from({ length: 6 })].map((_, idx) => (
+              <Skeleton
+                key={idx}
+                animation="wave"
+                variant="rounded"
+                height={100}
+                width={'80%'}
+                style={{ borderRadius: 8 }}
+              />
+            ))
+          : guidance.map((item, index) => (
+              <GuidanceItem
+                {...item}
+                key={index}
+                setExpanded={setExpanded}
+                updatePrompt={updatePrompt}
+                addNewPrompt={addNewPrompt}
+                deletePrompt={deletePrompt}
+              />
+            ))}
         {newGuidance.length !== 0 && (
           <Popup
             ref={popupRef}
@@ -133,7 +146,7 @@ export const Guidance: React.FC = () => {
           </Popup>
         )}
       </div>
-      <div className="container preview"></div>
+      <ChatPreview />
     </div>
   );
 };

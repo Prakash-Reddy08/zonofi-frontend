@@ -68,12 +68,13 @@ export const useBeatPlan = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.BEAT_PLANS);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
 
-  const { pageNo, pageSize, dateRange } = useMemo(() => {
+  const { pageSize, dateRange } = useMemo(() => {
     const { pageNo, pageSize, dateRange } = userViewPreference;
     return {
       pageNo: pageNo || 1,

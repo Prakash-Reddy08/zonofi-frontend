@@ -46,6 +46,8 @@ export const useBusinessMetricCard = ({
     const tooltipValueFor =
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? 'Revenue'
+        : type === BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT
+        ? 'Revenue'
         : type === BusinessMetricsEnum.NO_OF_INVOICES_SENT
         ? 'Invoices'
         : type === BusinessMetricsEnum.TOTAL_OUTSTANDING

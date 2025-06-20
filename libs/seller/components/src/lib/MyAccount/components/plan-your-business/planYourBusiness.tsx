@@ -342,7 +342,10 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                             ? 'Active Now'
                             : plan?.zoButton
                         }
-                        disabled={selectedPlanBusiness !== plan?.planId}
+                        disabled={
+                          selectedPlanBusiness !== plan?.planId ||
+                          plan?.planId === planDetails?.planId
+                        }
                         isLoading={
                           updatePlanAPIResponse?.isLoading &&
                           selectedPlanBusiness === plan?.planId
@@ -374,11 +377,21 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                         style={{
                           ...(selectedPlanBusiness === plan?.planId
                             ? {
-                                background:
-                                  'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
-                                color: '#fff',
+                                ...(plan?.planId !== planDetails?.planId
+                                  ? {
+                                      background:
+                                        'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
+                                      color: '#fff',
+                                    }
+                                  : {
+                                      background: '#f0f0f0',
+                                      color: '#454545',
+                                    }),
                               }
-                            : { background: '#32A7E8', color: '#fff' }),
+                            : {
+                                color: '#fff',
+                                background: '#32A7E8',
+                              }),
                         }}
                         className="sign-up-now-btn planBusiness"
                       />
@@ -482,7 +495,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
               sliderValueDisplayClassName="slider-value-display-myaccount primary-font-semibold"
               formatLabel={formatLabel}
               setOrdersPerQuarter={setOrdersPerQuarter}
-              defaultValue={800}
+              defaultValue={0}
               onUpdatePlan={() => handleSuggestPlan(ordersPerQuarter)}
             />
           </div>

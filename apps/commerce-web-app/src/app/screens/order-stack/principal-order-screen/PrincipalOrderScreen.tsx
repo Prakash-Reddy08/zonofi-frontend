@@ -100,6 +100,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(
     selectedTab === 0
       ? ScreenNameEnums.ORDER_LIST
@@ -144,7 +145,6 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   console.log('pageState', location?.state);
   const {
-    pageNo,
     pageSize,
     additionalColumns: selectedAdditionalColumns,
     dateRange,
