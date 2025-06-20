@@ -312,7 +312,16 @@ export const useBeatPlan = () => {
           type: MultiToastType.SUCCESS,
         })
       );
+      fetchBeatPlanFilter();
     } else if (deleteBeatPlanRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to delete Beat plan`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [deleteBeatPlanRes]);
 
