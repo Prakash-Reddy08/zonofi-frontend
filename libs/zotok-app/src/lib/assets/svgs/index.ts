@@ -11,8 +11,21 @@ import FirmIcon from './firm-icon.svg';
 import Location from './location.svg';
 import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
+import OrderWhatsAppSource from './whatsapp-source.svg';
+import TagIcon from './tag-icon.svg';
+import NoCustomer from './no-customers.svg';
+import NoAcceptOrder from './no-accept-order.svg';
+import NoDraftOrder from './no-draft-order.svg';
+import CheckDone from './check-done.svg';
+import ErrorIcon from './error-icon.svg';
 
 export const SVGS = {
+  ErrorIcon,
+  CheckDone,
+  NoDraftOrder,
+  NoAcceptOrder,
+  NoCustomer,
+  TagIcon,
   CodeIcon,
   Envelope,
   FirmIcon,
@@ -26,4 +39,5 @@ export const SVGS = {
   ArrowLeft,
   ExcludeIcon,
   BackArrow,
+  OrderWhatsAppSource,
 };
