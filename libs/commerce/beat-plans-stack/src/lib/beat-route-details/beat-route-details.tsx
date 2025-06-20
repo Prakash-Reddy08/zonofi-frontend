@@ -47,6 +47,7 @@ interface BeatRouteDetailsProps {
   };
   onBeatChange: (key: string, value: any) => void;
   onAddmiscellaneousItem: () => void;
+  beatPlanType: string;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -61,15 +62,17 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   onBeatChange,
   onAddmiscellaneousItem,
   AddDeleteRowMiscellaneous,
+  beatPlanType,
 }) => {
-  const { columns, getColumnData, isRoute } = useBeatRouteDetails(
+  const { columns, getColumnData } = useBeatRouteDetails(
     AddDeleteRow,
     activePerodic,
     folders,
     onBeatChange,
     miscellaneousList,
     beatListEachDetails,
-    AddDeleteRowMiscellaneous
+    AddDeleteRowMiscellaneous,
+    beatPlanType
   );
 
   return (
@@ -82,7 +85,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
               startDate: selectedDate?.startDate,
               endDate: selectedDate?.endDate,
             })}`
-          : `Add ${isRoute ? 'Route' : 'Customer'}`}
+          : `Add ${beatPlanType === 'route' ? 'Route' : 'Customer'}`}
       </span>
       {activePerodic && selectedDate?.startDate && selectedDate?.endDate && (
         <GetString

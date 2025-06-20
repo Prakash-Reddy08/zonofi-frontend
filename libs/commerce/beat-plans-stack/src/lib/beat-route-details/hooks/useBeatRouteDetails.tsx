@@ -23,10 +23,9 @@ export const useBeatRouteDetails = (
     index: number,
     action: string,
     childKey: number
-  ) => void
+  ) => void,
+  beatPlanType: string
 ) => {
-  const location = useLocation();
-  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
     ...(activePerodic && {
       date: { name: 'Date', isComponent: true },
@@ -38,7 +37,7 @@ export const useBeatRouteDetails = (
       },
     }),
 
-    ...(lastPath === 'route'
+    ...(beatPlanType === 'route'
       ? {
           route: {
             name: 'route',
@@ -51,14 +50,14 @@ export const useBeatRouteDetails = (
         }),
 
     ...(!activePerodic &&
-      lastPath === 'route' && {
+      beatPlanType === 'route' && {
         noPeriodicCustomer: {
           name: 'Customers',
         },
       }),
 
     ...(!activePerodic &&
-      lastPath === 'customer' && {
+      beatPlanType === 'customer' && {
         noPeriodicRoute: {
           name: 'Routes',
         },
@@ -268,6 +267,5 @@ export const useBeatRouteDetails = (
   return {
     columns,
     getColumnData,
-    isRoute: lastPath === 'route',
   };
 };
