@@ -377,7 +377,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
     isRoot?: boolean
   ) => {
     const isExpanded = expanded.has(folder.id);
-    console.log(folder, 'return the folders');
     if (!hasUpdatedRef.current && folder?.customerGroups?.length > 0) {
       hasUpdatedRef.current = true;
       setSelectedMember({
