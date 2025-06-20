@@ -24,7 +24,6 @@ import './groups-side-bar.scss';
 import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
-  CustomerGroups,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
