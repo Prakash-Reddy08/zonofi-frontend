@@ -128,6 +128,20 @@ export const useBeatPlanRouteContainerHook = () => {
         return BeatPlanScheduleStatus.PLANNED;
     }
   };
+  const getScheduleString = (status: BeatPlanScheduleStatus): string => {
+    switch (status) {
+      case BeatPlanScheduleStatus.LEAVE:
+        return 'Leave';
+      case BeatPlanScheduleStatus.PLANNED:
+        return 'Scheduled';
+      case BeatPlanScheduleStatus.HOLIDAY:
+        return 'Holiday';
+      case BeatPlanScheduleStatus.WEEK_OFF:
+        return 'Week Off';
+      default:
+        return 'Scheduled';
+    }
+  };
 
   const onCreateBeatPlan = () => {
     const planList = [
@@ -407,15 +421,15 @@ export const useBeatPlanRouteContainerHook = () => {
   ]);
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const deserveTeamData = teamMemberResponse?.data?.map(
-        (eachTeamMember) => {
+      const deserveTeamData = teamMemberResponse?.data
+        ?.filter((item) => item?.userType === 'Sales')
+        ?.map((eachTeamMember) => {
           return {
             id: eachTeamMember?.id,
             value: eachTeamMember?.name,
             label: eachTeamMember?.name,
           };
-        }
-      );
+        });
       setTeamMemberList(deserveTeamData);
     }
   }, [teamMemberResponse]);
@@ -432,8 +446,8 @@ export const useBeatPlanRouteContainerHook = () => {
   const groupByScheduleDate = (
     data: GetBeatPlanScheduleItem[]
   ): GroupedByDate => {
-    const map = data.reduce((acc, item) => {
-      const date = item.scheduleDate;
+    const map = data?.reduce((acc, item) => {
+      const date = item?.scheduleDate;
       if (!acc[date]) {
         acc[date] = [];
       }
@@ -462,6 +476,15 @@ export const useBeatPlanRouteContainerHook = () => {
         getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes
       );
 
+      setSelectedDate({
+        startDate: getBeatPlanByIdResponse?.data?.startDate
+          ? dayjs(getBeatPlanByIdResponse?.data?.startDate)
+          : '',
+        endDate: getBeatPlanByIdResponse?.data?.endDate
+          ? dayjs(getBeatPlanByIdResponse?.data?.endDate)
+          : '',
+      });
+
       let newBeatPlanData: BeatCustomerDetails[] = [];
 
       beatPlanData?.forEach((plan) => {
@@ -469,7 +492,9 @@ export const useBeatPlanRouteContainerHook = () => {
         const obj = {
           date: items?.[0]?.scheduleDate,
           day: items?.[0]?.dayName,
-          type: items?.[0]?.scheduleStatus as BeatPlanScheduleStatus,
+          type: getScheduleString(
+            items?.[0]?.scheduleStatus as BeatPlanScheduleStatus
+          ) as BeatPlanScheduleStatus,
           eachBeatPlanList: items?.map((scheduleItem) => {
             return getBeatPlanByIdResponse?.data?.beatType === 'Routes'
               ? {
