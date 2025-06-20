@@ -152,7 +152,7 @@ export interface BeatPlanFilter {
   teamMemberId: string;
   employeeName: string;
   customerCount: number;
-  routesCount: number;
+  routeCount: number;
   userType: string;
 }
 

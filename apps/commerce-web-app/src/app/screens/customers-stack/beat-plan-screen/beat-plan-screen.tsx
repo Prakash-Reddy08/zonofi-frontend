@@ -180,7 +180,7 @@ export const BeatPlanScreen: React.FC = () => {
         startDate: item?.startDate,
         endDate: item?.endDate,
       }),
-      routes: item?.routesCount ?? '-',
+      routes: item?.routeCount ?? '-',
       customers: item?.customerCount ?? '-',
 
       actions: (
