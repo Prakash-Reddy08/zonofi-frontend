@@ -285,6 +285,7 @@ export const useSegmentAnalysis = ({
     dateRange?.endDate?.toString(),
     dateRange?.startDate?.toString(),
     transactionType,
+    workspaceId,
   ]);
 
   const segmentAnalysisData = [
