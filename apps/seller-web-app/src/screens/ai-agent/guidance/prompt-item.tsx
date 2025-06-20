@@ -71,7 +71,7 @@ export const PromptItem: React.FC<PromptItemProps> = ({
                 height: 'auto',
                 minHeight: '60px',
                 overflow: 'scroll',
-                fontSize: 12,
+                fontSize: '14px',
               }}
             />
           ) : (
@@ -130,8 +130,8 @@ export const PromptItem: React.FC<PromptItemProps> = ({
                   deletePrompt();
                 } else {
                   setDescription(prompt);
+                  setIsEdit(false);
                 }
-                setIsEdit(false);
               }}
               label={'Cancel'}
               className="primary-font-semibold seller-font-size-regular"

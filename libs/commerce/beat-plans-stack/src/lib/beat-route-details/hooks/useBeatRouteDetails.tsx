@@ -10,11 +10,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
+import dayjs from 'dayjs';
 
 export const useBeatRouteDetails = (
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
   activePerodic: boolean,
-  folders: FolderItem[]
+  folders: FolderItem[],
+  onBeatChange: (key: string, value: any) => void,
+  miscellaneousList: BeatCustomerDetails[],
+  beatDetailsList: BeatCustomerDetails[],
+  AddDeleteRowMiscellaneous: (
+    index: number,
+    action: string,
+    childKey: number
+  ) => void
 ) => {
   const location = useLocation();
   const lastPath = location?.pathname.split('/').filter(Boolean).pop();
@@ -112,8 +121,21 @@ export const useBeatRouteDetails = (
           disablePast
           error={false}
           onChange={(val) => {
-            const updateSlectedValue = { id: index, name: val };
-            changesList(index, 'date', updateSlectedValue, index);
+            const dayName = dayjs(val, 'DD/MM/YYYY HH:mm:ss').format('dddd');
+            const newData = miscellaneousList?.map(
+              (miscellaneous, minIndex) => {
+                if (index === minIndex) {
+                  return {
+                    ...miscellaneous,
+                    date: val,
+                    day: dayName,
+                  };
+                } else {
+                  return miscellaneous;
+                }
+              }
+            );
+            onBeatChange('miscellaneousList', newData);
           }}
           isRequired={true}
           title={''}
@@ -129,25 +151,46 @@ export const useBeatRouteDetails = (
       ),
       day: item?.day,
       type: (
-        <div className="each-beat-details-top-container">
-          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
-            return (
-              <ZoSelect
-                options={typeOptionList}
-                value={eachBeatPlan?.type?.name}
-                onSelectValue={(value) => {
-                  const updateSlectedValue = {
-                    id: typeOptionList?.find((x) => x?.value === value)?.id,
-                    name: value,
+        <ZoSelect
+          options={typeOptionList?.map((x) => ({
+            label: x?.label,
+            value: x?.value,
+          }))}
+          value={item?.type}
+          onSelectValue={(value) => {
+            if (customDate) {
+              const newData = miscellaneousList?.map(
+                (miscellaneous, minIndex) => {
+                  if (index === minIndex) {
+                    return {
+                      ...miscellaneous,
+                      type: value,
+                    };
+                  } else {
+                    return miscellaneous;
+                  }
+                }
+              );
+
+              onBeatChange('miscellaneousList', newData);
+            } else {
+              const newData = beatDetailsList?.map((beatDetails, minIndex) => {
+                if (index === minIndex) {
+                  return {
+                    ...beatDetails,
+                    type: value,
                   };
-                  changesList(index, 'type', updateSlectedValue, childKey);
-                }}
-                placeholder={'Select'}
-                customZoContainerStyle={{ width: '253px' }}
-              />
-            );
-          })}
-        </div>
+                } else {
+                  return beatDetails;
+                }
+              });
+
+              onBeatChange('beatDetailsList', newData);
+            }
+          }}
+          placeholder={'Select'}
+          customZoContainerStyle={{ width: '253px' }}
+        />
       ),
       route: (
         <div className="each-beat-details-top-container">
@@ -170,8 +213,10 @@ export const useBeatRouteDetails = (
       customers: (
         <div className="each-beat-details-top-container">
           {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+            console.log('check47', eachBeatPlan?.routes?.name);
             return (
               <CustomerSelect
+                selectedValue={eachBeatPlan?.customers?.name ?? ''}
                 onChange={(id: string, name: string) => {
                   const updateSlectedValue = { id: id, name: name };
                   changesList(index, 'customers', updateSlectedValue, childKey);
@@ -190,7 +235,9 @@ export const useBeatRouteDetails = (
                   src={SHARED_SVGS?.TrashIcon}
                   alt="deleteIcon"
                   onClick={() => {
-                    AddDeleteRow(index, 'Delete', childKey);
+                    customDate
+                      ? AddDeleteRowMiscellaneous(index, 'Delete', childKey)
+                      : AddDeleteRow(index, 'Delete', childKey);
                   }}
                   width={20}
                   height={20}
@@ -204,7 +251,9 @@ export const useBeatRouteDetails = (
                     width={20}
                     height={20}
                     onClick={() => {
-                      AddDeleteRow(index, 'Add', childKey);
+                      customDate
+                        ? AddDeleteRowMiscellaneous(index, 'Add', childKey)
+                        : AddDeleteRow(index, 'Add', childKey);
                     }}
                   />
                 )}

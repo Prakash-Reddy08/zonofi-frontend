@@ -18,3 +18,4 @@ export * from './lib/campaign';
 export * from './lib/price-list';
 export * from './lib/config';
 export * from './lib/survey-forms';
+export * from './lib/customer';

@@ -10,12 +10,14 @@ import {
   useCreateBeatPlanByCustomerMutation,
   useCreateBeatPlanByRouteMutation,
   useLazyGetAllGroupsQuery,
-  useLazyGetCustomerListSearchQuery,
+  useLazyGetBeatBlanByIdQuery,
   BeatPlanTypeEnum,
   BeatPlanStatus,
   BeatPlanDayName,
   BeatPlanScheduleStatus,
   getNavigateFunctions,
+  BeatPlanSchedule,
+  useUpdateBeatPlanMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
@@ -24,6 +26,7 @@ import { enumToList } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
 import _ from 'lodash';
+import dayjs from 'dayjs';
 
 export interface ListInputItem {
   id?: string;
@@ -55,6 +58,11 @@ export const useBeatPlanRouteContainerHook = () => {
     miscellaneousList: [],
     beatDetailsList: [],
   });
+
+  const [updateBeatPlan, updateBeatPlanResponse] = useUpdateBeatPlanMutation();
+
+  const [getBeatPlanById, getBeatPlanByIdResponse] =
+    useLazyGetBeatBlanByIdQuery();
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -100,12 +108,55 @@ export const useBeatPlanRouteContainerHook = () => {
     fetchAllGroups();
   }, []);
 
+  const getScheduleStatus = (type: string): BeatPlanScheduleStatus => {
+    switch (type) {
+      case 'Leave':
+        return BeatPlanScheduleStatus.LEAVE;
+      case 'Scheduled':
+        return BeatPlanScheduleStatus.PLANNED;
+      case 'Holiday':
+        return BeatPlanScheduleStatus.HOLIDAY;
+      case 'Week Off':
+        return BeatPlanScheduleStatus.WEEK_OFF;
+      default:
+        return BeatPlanScheduleStatus.PLANNED;
+    }
+  };
+
   const onCreateBeatPlan = () => {
+    const planList = [
+      ...beatPlanList?.beatDetailsList,
+      ...beatPlanList.miscellaneousList,
+    ];
+    let beatPlanSchedule: BeatPlanSchedule[] = [];
+    planList?.forEach((item) => {
+      item?.eachBeatPlanList?.map((each, index) => {
+        const obj: BeatPlanSchedule = {
+          scheduleDate:
+            moment(item?.date, 'DD/MM/YYYY').toISOString() ||
+            dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+          scheduleStatus: getScheduleStatus(item?.type),
+          dayName: item.day as BeatPlanDayName,
+          ...(lastPath === 'route'
+            ? {
+                routeId: each.routes?.id,
+                customerId: null,
+              }
+            : {
+                routeId: null,
+                customerId: each.customers?.id,
+              }),
+          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+          visitOrder: index + 1,
+        };
+        beatPlanSchedule.push(obj);
+      });
+    });
     const payload = {
       body: {
         planName: beatPlanningState?.teamMember?.value ?? '',
-        startDate: moment(selectedDate?.startDate)?.format('MM-DD-YYYY'),
-        endDate: moment(selectedDate?.endDate)?.format('MM-DD-YYYY'),
+        startDate: moment(selectedDate?.startDate)?.toISOString(),
+        endDate: moment(selectedDate?.endDate)?.toISOString(),
         isPeriodic: activePerodic,
         frequency: beatPlanningState?.frequency,
         beatType:
@@ -113,29 +164,13 @@ export const useBeatPlanRouteContainerHook = () => {
             ? BeatPlanTypeEnum.Routes
             : BeatPlanTypeEnum.Customers,
         status: BeatPlanStatus.Active,
-        beatPlanSchedules: beatPlanList?.beatDetailsList?.map((x) => ({
-          scheduleDate: x?.date,
-          scheduleStatus: x?.eachBeatPlanList?.[0]?.type
-            ?.id as BeatPlanScheduleStatus,
-          dayName: x.date as BeatPlanDayName,
-          ...(lastPath === 'route'
-            ? {
-                routeIds:
-                  x?.eachBeatPlanList?.map((y) => y?.routes?.id ?? '') ?? [],
-              }
-            : {
-                customerIds:
-                  x?.eachBeatPlanList?.map((y) => y?.customers?.id ?? '') ?? [],
-              }),
-          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
-        })),
+        beatPlanSchedules: beatPlanSchedule,
       },
       sellerWorkspaceId: workspaceId,
     };
     if (lastPath === 'route') {
       createBeatPlanByRoute(payload);
     } else {
-      //@ts-ignore
       createBeatPlanByCustomer(payload);
     }
   };
@@ -159,13 +194,14 @@ export const useBeatPlanRouteContainerHook = () => {
         newBeatPlanData.push({
           date: formattedDate,
           day: fullDay,
+          type: 'Scheduled' as BeatPlanScheduleStatus,
           eachBeatPlanList: [
             {
               customers: {
                 id: '',
                 name: '',
               },
-              type: {
+              routes: {
                 id: '',
                 name: '',
               },
@@ -191,6 +227,42 @@ export const useBeatPlanRouteContainerHook = () => {
     setBeatPlanningState({ ...beatPlanningState, [key]: value });
   }, []);
 
+  const onBeatChange = (key: string, value: any) => {
+    console.log('beatDetailsList', key, value);
+    setBeatPlanList({
+      ...beatPlanList,
+      [key]: value,
+    });
+  };
+
+  const onAddmiscellaneousItem = () => {
+    const date = new Date();
+    const fullDay = date.toLocaleDateString('en-US', { weekday: 'long' });
+    const formattedDate = moment(date).format('DD/MM/YYYY');
+    const newData = {
+      date: formattedDate,
+      day: fullDay,
+      type: 'Scheduled' as BeatPlanScheduleStatus,
+      eachBeatPlanList: [
+        {
+          customers: {
+            id: '',
+            name: '',
+          },
+          routes: {
+            id: '',
+            name: '',
+          },
+        },
+      ],
+    };
+    const newMiscellaneousList = [...beatPlanList?.miscellaneousList, newData];
+    setBeatPlanList({
+      ...beatPlanList,
+      miscellaneousList: newMiscellaneousList,
+    });
+  };
+
   const beatChangesList = useCallback(
     (index: number, updatedKey: string, updateValue: any, childKey: number) => {
       setBeatPlanList((prevBeatPlanList: BeatPlanList) => {
@@ -206,6 +278,7 @@ export const useBeatPlanRouteContainerHook = () => {
         selectedBeat.eachBeatPlanList = updatedEachBeatPlanList;
 
         updatedBeatDetailsList[index] = selectedBeat;
+        console.log('updatedBeatDetailsList', updatedBeatDetailsList);
         return {
           ...prevBeatPlanList,
           beatDetailsList: updatedBeatDetailsList,
@@ -262,6 +335,35 @@ export const useBeatPlanRouteContainerHook = () => {
       return {
         ...prevBeatRouteList,
         beatDetailsList: updatedCustomerDetailsList,
+      };
+    });
+  };
+
+  const AddDeleteRowMiscellaneous = (
+    index: number,
+    action: string,
+    childKey: number
+  ) => {
+    setBeatPlanList((prevMiscellaneousList: any) => {
+      const updatedCustomerDetailsList = [
+        ...(prevMiscellaneousList?.miscellaneousList || []),
+      ];
+      const target = { ...updatedCustomerDetailsList[index] };
+      const eachBeatPlanList = [...target.eachBeatPlanList];
+      if (action === 'Add') {
+        eachBeatPlanList.push({
+          customers: { id: '', name: '' },
+          type: { id: '', name: '' },
+        });
+      } else {
+        eachBeatPlanList.splice(childKey, 1);
+      }
+      target.eachBeatPlanList = eachBeatPlanList;
+      updatedCustomerDetailsList[index] = target;
+
+      return {
+        ...prevMiscellaneousList,
+        miscellaneousList: updatedCustomerDetailsList,
       };
     });
   };
@@ -338,5 +440,8 @@ export const useBeatPlanRouteContainerHook = () => {
     setIsDropdownOpen,
     folders: allGroupsResponse?.data?.folders ?? [],
     onCreateBeatPlan,
+    onBeatChange,
+    onAddmiscellaneousItem,
+    AddDeleteRowMiscellaneous,
   };
 };

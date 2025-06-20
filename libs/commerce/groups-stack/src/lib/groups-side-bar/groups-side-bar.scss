@@ -21,7 +21,7 @@
 }
 
 .groups-side-bar {
-  width: 400px;
+  width: 350px;
   padding: 16px 0px;
   display: flex;
   gap: 8px;
@@ -31,7 +31,7 @@
 
 @media screen and (min-width: 1441px) {
   .groups-side-bar {
-    width: 400px;
+    width: 350px;
   }
 }
 
@@ -104,7 +104,7 @@
   /* Inline create row */
   &__create-row {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     background-color: #ebf6fd;
     border-radius: 4px;
     border: 1px solid #32a7e8;
@@ -112,6 +112,7 @@
     padding: 8px;
     height: 58px;
     width: inherit;
+    gap: 12px;
     .groups-sidebar__create-input {
       flex: 1;
     }

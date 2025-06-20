@@ -29,11 +29,10 @@ export const useAudience = () => {
   const searchText = useAppSelector(getSearchKey);
   const isSearchActive = useAppSelector(getSearchActive);
 
-  const { userViewPreference, updatePreferences } = useUserViewPreferenceUtils(
-    ScreenNameEnums.AGENT_AUDIENCE
-  );
+  const { userViewPreference, updatePreferences, pageNo } =
+    useUserViewPreferenceUtils(ScreenNameEnums.AGENT_AUDIENCE);
 
-  const { pageNo = 1, pageSize = 20 } = userViewPreference;
+  const { pageSize = 20 } = userViewPreference;
 
   const getAudience = ({ searchText }: { searchText?: string }) => {
     fetchAudience({

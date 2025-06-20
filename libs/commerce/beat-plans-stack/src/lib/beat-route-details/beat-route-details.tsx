@@ -33,6 +33,11 @@ interface BeatRouteDetailsProps {
     childKey: number
   ) => void;
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
+  AddDeleteRowMiscellaneous: (
+    index: number,
+    action: string,
+    childKey: number
+  ) => void;
   folders: FolderItem[];
   activePerodic: boolean;
   miscellaneousList: BeatCustomerDetails[];
@@ -40,6 +45,8 @@ interface BeatRouteDetailsProps {
     startDate: any;
     endDate: any;
   };
+  onBeatChange: (key: string, value: any) => void;
+  onAddmiscellaneousItem: () => void;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -51,11 +58,18 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   miscellaneousList,
   selectedDate,
   folders,
+  onBeatChange,
+  onAddmiscellaneousItem,
+  AddDeleteRowMiscellaneous,
 }) => {
   const { columns, getColumnData, isRoute } = useBeatRouteDetails(
     AddDeleteRow,
     activePerodic,
-    folders
+    folders,
+    onBeatChange,
+    miscellaneousList,
+    beatListEachDetails,
+    AddDeleteRowMiscellaneous
   );
 
   return (
@@ -151,7 +165,9 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             }}
           />
         }
-        onClick={() => {}}
+        onClick={() => {
+          onAddmiscellaneousItem();
+        }}
         sx={{
           color: '#fff',
           textTransform: 'none',

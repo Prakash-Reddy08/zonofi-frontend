@@ -12,14 +12,8 @@ import {
   Tooltip,
   CircularProgress,
 } from '@mui/material';
-import {
-  ExpandLess,
-  ExpandMore,
-  Add as AddIcon,
-  Close as CloseIcon,
-  Check as CheckIcon,
-  ArrowDropDown as ArrowDropDownIcon,
-} from '@mui/icons-material';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
+import Add from '@mui/icons-material/Add';
 import './folder-select.scss';
 import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
@@ -166,7 +160,7 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
                 setNewName('');
               }}
             >
-              <AddIcon fontSize="small" />
+              <Add fontSize="small" />
             </IconButton>
           </Tooltip>
         </ListItem>
@@ -279,7 +273,7 @@ export const FolderSelect: React.FC<FolderSelectProps> = ({
           style={{ fontSize: 16 }}
           className="fs-input primary-font-regular"
         />
-        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
+        <KeyboardArrowDown className={`fs-caret ${open ? 'open' : ''}`} />
       </Box>
 
       <Popover
