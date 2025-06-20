@@ -4,6 +4,10 @@ export const ERPDataSyncCfasConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.No',
   },
+  updateData: {
+    name: 'Update Data',
+    field: 'component',
+  },
   cfaName: {
     name: 'Cfa Name',
   },

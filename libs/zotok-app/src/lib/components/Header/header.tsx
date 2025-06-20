@@ -21,8 +21,8 @@ export const Header: React.FC<HeaderProps> = ({
   onRightPress,
 }) => {
   return (
-    <View className="header-container" flexDirection="row">
-      <View className="header-container-left" flexDirection="row">
+    <View className="header-container">
+      <View className="header-container-left">
         <TouchableOpacity onPress={onLeftPress}>
           <img src={leftIcon} />
         </TouchableOpacity>
@@ -35,7 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
       </View>
 
       {rightIcons.length > 0 && (
-        <View className="header-container-right" flexDirection="row">
+        <View className="header-container-right">
           {rightIcons.map((icon, index) => (
             <TouchableOpacity key={index} onPress={() => onRightPress?.(index)}>
               <img src={icon} />

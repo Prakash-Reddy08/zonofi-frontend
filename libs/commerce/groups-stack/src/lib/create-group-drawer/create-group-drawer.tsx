@@ -58,9 +58,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     setEmojiPickerShown,
     emoji,
     pickerRef,
-  } = useCreateGroup();
+  } = useCreateGroup({ createGroupDrawerState });
 
-  console.log('emoji', emoji, emojiPickerShown);
   return (
     <Drawer
       open={createGroupDrawerState.open}

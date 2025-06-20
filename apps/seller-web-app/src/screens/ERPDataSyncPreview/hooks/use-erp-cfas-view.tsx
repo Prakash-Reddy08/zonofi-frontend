@@ -177,6 +177,7 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
 
       return {
         sNo: sNo,
+        updateData: renderCheckbox(item),
         cfaName: item?.supplierName ?? '-',
         cfaCode: item?.fulfillmentLocationCode ?? '-',
         email: item?.email ?? '-',

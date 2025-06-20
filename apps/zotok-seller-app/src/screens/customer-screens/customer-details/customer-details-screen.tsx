@@ -8,6 +8,7 @@ import {
   Text,
   CustomerProfileCard,
   Divider,
+  DividerColorVariant,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -78,7 +79,7 @@ export const CustomerDetailsScreen: React.FC = () => {
             {customerInfo.map((customer, index) => {
               return (
                 <View key={index}>
-                  <View flexDirection="row">
+                  <View className="customer-info-container-view">
                     <img src={customer.icon} />
                     <View className="customer-info-card">
                       <Text className="customer-info-card-title font-medium">
@@ -91,12 +92,8 @@ export const CustomerDetailsScreen: React.FC = () => {
                   </View>
                   {index !== customerInfo.length - 1 && (
                     <Divider
-                      style={{
-                        width: '70vw',
-                        margin: '12px 0',
-                        alignSelf: 'flex-end',
-                      }}
-                      dividerColor="#f0f0f0"
+                      className="divider-view"
+                      colorVariant={DividerColorVariant.PRIMARY}
                     />
                   )}
                 </View>

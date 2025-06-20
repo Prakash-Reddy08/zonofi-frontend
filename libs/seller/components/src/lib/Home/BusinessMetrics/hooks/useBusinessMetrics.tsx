@@ -32,7 +32,7 @@ export const useBusinessMetrics = ({
   const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
     useBusinessSummaryReportMutation();
   const [transactionType, setTransactionType] = useState<'order' | 'invoice'>(
-    'order'
+    'invoice'
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
