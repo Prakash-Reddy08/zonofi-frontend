@@ -15,10 +15,13 @@ const TAGS_SHOW_COUNT = 3;
 
 interface OrderCardProps {
   orderItem: OrderDataResponse;
-  onPress?: () => void;
+  onOrderItemPress?: (orderItem: OrderDataResponse) => void;
 }
 
-export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
+export const OrderCard: React.FC<OrderCardProps> = ({
+  orderItem,
+  onOrderItemPress,
+}) => {
   const orderStyle = getOrderStatusStyle(orderItem?.status || '');
   const extraTagsCount = orderItem?.tags?.length - TAGS_SHOW_COUNT;
 
@@ -41,7 +44,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
   ];
 
   return (
-    <TouchableOpacity className="order-card" onPress={onPress}>
+    <TouchableOpacity
+      className="order-card"
+      onPress={() => onOrderItemPress?.(orderItem)}
+    >
       <View className="order-card-content">
         <View className="order-card-header">
           <View className="order-card-header-lefview">

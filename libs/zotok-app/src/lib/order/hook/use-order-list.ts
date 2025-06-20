@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
   OrderDataResponse,
 } from '@zonofi/zono-money-store';
 import { defaultDateRangeValue } from '../../helper';
-import { SortDirection } from '../../constants';
+import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 
 const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 export const useOrderList = () => {
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
@@ -92,6 +93,10 @@ export const useOrderList = () => {
     setShowCalender(false);
   };
 
+  const onOrderItemPress = (order: OrderDataResponse) => {
+    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.id}`);
+  };
+
   return {
     showCalender,
     setShowCalender,
@@ -106,5 +111,6 @@ export const useOrderList = () => {
     onScroll,
     isPageLoading,
     lastPath,
+    onOrderItemPress,
   };
 };
