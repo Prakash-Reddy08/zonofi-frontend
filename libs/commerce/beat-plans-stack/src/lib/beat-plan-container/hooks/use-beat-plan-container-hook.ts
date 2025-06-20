@@ -241,6 +241,7 @@ export const useBeatPlanRouteContainerHook = () => {
                 customerId: each.customers?.id ?? '',
               }),
           beatPlanId: beatPlanId,
+          notes: null,
           teamMemberId: beatPlanningState?.teamMember?.id ?? '',
           visitOrder: index + 1,
         };
