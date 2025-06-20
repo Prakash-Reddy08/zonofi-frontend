@@ -90,6 +90,7 @@ export const useCreateGroup = ({
   React.useEffect(() => {
     setRouteName('');
     setSegmentName('');
+    setEmoji('👉');
   }, [createGroupDrawerState]);
 
   const handleEmojiInsertion = useCallback((emoji: { native: string }) => {

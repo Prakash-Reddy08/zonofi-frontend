@@ -30,7 +30,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
         <GetString
           text={`${newCustomerIds?.length} Customers Selected`}
           fontColor="#fff"
-          fontSize="12px"
+          fontSize="14px"
         />
         {selectedIds?.length > 0 ? (
           <div

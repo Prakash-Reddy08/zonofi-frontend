@@ -1,6 +1,7 @@
 import React from 'react';
 import './erp-data-sync-table.scss';
 import {
+  BulkImportStatus,
   ListErpUploadsResponse,
   ListErpUploadsResponseUploadBatch,
   ListErpUploadsStatus,
@@ -235,55 +236,55 @@ export const getUploadBatchStatusTag = (
   batch: ListErpUploadsResponseUploadBatch
 ) => {
   const statusMap = {
-    [ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND]: {
-      text: 'COLUMN MAPPING NOT FOUND',
-      bgColor: '#5100C61A',
-      textColor: '#5100C6',
-    },
-    [ListErpUploadsStatus.COLUMN_MAPPING_FOUND]: {
-      text: 'COLUMN MAPPING FOUND',
-      bgColor: '#4F9E521A',
-      textColor: '#4F9E52',
-    },
-    [ListErpUploadsStatus.ANALYSED]: {
+    [BulkImportStatus.ANALYSED]: {
       text: 'ANALYSED',
-      bgColor: '#4F9E521A',
-      textColor: '#4F9E52',
-    },
-    [ListErpUploadsStatus.PREPARING]: {
-      text: 'PREPARING',
       bgColor: '#5100C61A',
       textColor: '#5100C6',
     },
-    [ListErpUploadsStatus.PROCESSING]: {
+    [BulkImportStatus.PROCESSING]: {
       text: 'PROCESSING',
       bgColor: '#5100C61A',
       textColor: '#5100C6',
     },
-    [ListErpUploadsStatus.READY_TO_PROCESS]: {
-      text: 'READY TO PROCESS',
-      bgColor: '#4F9E521A',
-      textColor: '#4F9E52',
-    },
-    [ListErpUploadsStatus.TRANSFORMED]: {
+    [BulkImportStatus.TRANSFORMED]: {
       text: 'TRANSFORMED',
       bgColor: '#5100C61A',
       textColor: '#5100C6',
     },
-    [ListErpUploadsStatus.COMPLETED]: {
+    [BulkImportStatus.COMPLETED]: {
       text: 'COMPLETED',
       bgColor: '#4F9E521A',
       textColor: '#4F9E52',
     },
-    [ListErpUploadsStatus.CONFIRMED]: {
+    [BulkImportStatus.CONFIRMED]: {
       text: 'CONFIRMED',
       bgColor: '#5100C61A',
       textColor: '#5100C6',
     },
-    [ListErpUploadsStatus.FAILED]: {
+    [BulkImportStatus.FAILED]: {
       text: 'FAILED',
       bgColor: '#c936311a',
       textColor: '#c93631',
+    },
+    [BulkImportStatus.SKIPPED]: {
+      text: 'FAILED',
+      bgColor: '#FFF3DC',
+      textColor: '#B27800',
+    },
+    [BulkImportStatus.EXTRACTED]: {
+      text: 'EXTRACTED',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [BulkImportStatus.SENT_TO_QUEUE]: {
+      text: 'SENT TO QUEUE',
+      bgColor: '#5100C61A',
+      textColor: '#5100C6',
+    },
+    [BulkImportStatus.SUCCESSFUL]: {
+      text: 'SUCCESSFUL',
+      bgColor: '#4F9E521A',
+      textColor: '#4F9E52',
     },
   };
 

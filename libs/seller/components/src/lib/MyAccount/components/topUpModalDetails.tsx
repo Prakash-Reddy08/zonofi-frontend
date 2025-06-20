@@ -107,7 +107,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   return (
     <TopUpModal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        setAmount('');
+      }}
       header=""
       // primaryBtnText="Pay"
       // secondaryBtnText="Cancel"

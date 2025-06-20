@@ -10,6 +10,7 @@ interface BeatPlanDatePickerProps {
   setIsDateDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
   /** now in ISO format */
   selectedDate: { startDate: string; endDate: string };
+  selectedDateRange: { startDate: Date; endDate: Date };
   /** parent should store ISO strings */
   applySelection: (range: { startDate: string; endDate: string }) => void;
 }
@@ -24,24 +25,31 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
   customStaticRanges,
   setIsDateDropdownOpen,
   selectedDate,
+  selectedDateRange,
   applySelection,
 }) => {
   const today = new Date();
 
   // 1) internal state in Date form
   const [range, setRange] = React.useState<SelectionRange>({
-    startDate: new Date(selectedDate.startDate),
-    endDate: new Date(selectedDate.endDate),
+    startDate: selectedDate.startDate
+      ? new Date(selectedDate.startDate)
+      : selectedDateRange.startDate,
+    endDate: selectedDate.endDate
+      ? new Date(selectedDate.endDate)
+      : selectedDateRange.endDate,
     key: 'selection',
   });
 
   // 2) whenever the parent updates selectedDate, re-sync our range
   useEffect(() => {
-    setRange({
-      startDate: new Date(selectedDate.startDate),
-      endDate: new Date(selectedDate.endDate),
-      key: 'selection',
-    });
+    if (selectedDate?.startDate && selectedDate?.endDate) {
+      setRange({
+        startDate: new Date(selectedDate.startDate),
+        endDate: new Date(selectedDate.endDate),
+        key: 'selection',
+      });
+    }
   }, [selectedDate]);
 
   const handleSelect = (ranges: RangeKeyDict) => {

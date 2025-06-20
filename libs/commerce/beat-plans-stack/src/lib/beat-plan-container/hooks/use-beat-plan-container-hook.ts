@@ -37,7 +37,9 @@ export interface ListInputItem {
 
 export interface BeatPlanningState {
   teamMember: ListInputItem;
-  frequency: BeatPlanFrequency;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency | null;
 }
 
 const beatPlanningInitialState = {
@@ -90,8 +92,8 @@ export const useBeatPlanRouteContainerHook = () => {
     startDate: any;
     endDate: any;
   }>({
-    startDate: selectedDateRange.startDate,
-    endDate: selectedDateRange.endDate,
+    startDate: null,
+    endDate: null,
   });
 
   const isUpdate = lastPath !== 'route' && lastPath !== 'customer';
@@ -195,7 +197,7 @@ export const useBeatPlanRouteContainerHook = () => {
       let newBeatPlanData: BeatCustomerDetails[] = [];
       const iterateRange = (start: number, end: number) => {
         for (let i = start; i <= end; i++) {
-          const date = addDays(new Date(), i);
+          const date = addDays(new Date(selectedDate?.startDate), i);
           const fullDay = date.toLocaleDateString('en-US', { weekday: 'long' });
           const formattedDate = moment(date).format('DD/MM/YYYY');
           newBeatPlanData.push({
@@ -232,7 +234,7 @@ export const useBeatPlanRouteContainerHook = () => {
   }, [beatPlanningState?.frequency]);
 
   const onChange = useCallback((key: string, value: string) => {
-    setBeatPlanningState({ ...beatPlanningState, [key]: value });
+    setBeatPlanningState((prev) => ({ ...prev, [key]: value }));
   }, []);
 
   const onBeatChange = (key: string, value: any) => {
