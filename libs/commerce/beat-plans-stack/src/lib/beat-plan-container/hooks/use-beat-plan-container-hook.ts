@@ -89,6 +89,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const selectedDateRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CREATE_BEAT_PLAN)
   );
+
   const [selectedDate, setSelectedDate] = useState<{
     startDate: any;
     endDate: any;
