@@ -10,13 +10,14 @@ import {
   useCreateBeatPlanByCustomerMutation,
   useCreateBeatPlanByRouteMutation,
   useLazyGetAllGroupsQuery,
-  useLazyGetCustomerListSearchQuery,
+  useLazyGetBeatBlanByIdQuery,
   BeatPlanTypeEnum,
   BeatPlanStatus,
   BeatPlanDayName,
   BeatPlanScheduleStatus,
   getNavigateFunctions,
   BeatPlanSchedule,
+  useUpdateBeatPlanMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
@@ -57,6 +58,11 @@ export const useBeatPlanRouteContainerHook = () => {
     miscellaneousList: [],
     beatDetailsList: [],
   });
+
+  const [updateBeatPlan, updateBeatPlanResponse] = useUpdateBeatPlanMutation();
+
+  const [getBeatPlanById, getBeatPlanByIdResponse] =
+    useLazyGetBeatBlanByIdQuery();
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -162,7 +168,6 @@ export const useBeatPlanRouteContainerHook = () => {
       },
       sellerWorkspaceId: workspaceId,
     };
-    console.log('payload', payload);
     if (lastPath === 'route') {
       createBeatPlanByRoute(payload);
     } else {
