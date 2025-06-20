@@ -41,7 +41,7 @@ const CustomDropdownIcon = () => (
     src={SHARED_SVGS.SelectArrowDown}
     width={16}
     height={16}
-    style={{ marginRight: '8px' }}
+    style={{ marginRight: '8px', position: 'absolute', right: 0 }}
     alt=""
   />
 );
@@ -749,7 +749,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoSelect
                   title="State"
-                  value={formData?.state || 'Select'}
+                  value={formData?.state || ''}
                   options={stateOptions.map((state) => ({
                     value: state.label,
                     label: state.label,
@@ -774,6 +774,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onSelectValue={(value) => handleInputChange('country', value)}
                   required={false} // Set `true` if the field is required
                   disabled={true}
+                  endAdornment={<></>}
                 />
               </div>
             </div>
@@ -852,7 +853,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <div className="form-field">
                     <ZoSelect
                       title="State"
-                      value={formData.shippingState || 'Select'}
+                      value={formData.shippingState || ''}
                       options={stateOptions.map((state) => ({
                         value: state.label,
                         label: state.label,
@@ -879,6 +880,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       }
                       required={false} // Set `true` if the field is required
                       disabled={true}
+                      endAdornment={<></>}
                     />
                   </div>
                 </div>

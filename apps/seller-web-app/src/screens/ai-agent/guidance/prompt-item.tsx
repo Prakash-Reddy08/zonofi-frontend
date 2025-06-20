@@ -1,6 +1,7 @@
 import { GuidancePrompt } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoInputTextArea } from '@zonofi/zo-components';
+import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 
 interface PromptItemProps extends GuidancePrompt {
@@ -123,6 +124,7 @@ export const PromptItem: React.FC<PromptItemProps> = ({
               className="primary-font-semibold seller-font-size-regular"
               size="small"
               variant="primary"
+              disabled={isEmpty(description)}
             />
             <ZoButton
               onClick={() => {

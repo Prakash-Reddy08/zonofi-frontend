@@ -725,6 +725,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                     sx={{
                       marginRight: '16px',
                       minWidth: 'unset',
+                      color: 'inherit',
                     }}
                   >
                     <div className="MuiListItemIcon">{cg?.emojiId}</div>

@@ -301,7 +301,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               paddingBottom: 0,
               // backgroundColor: theme.drawer.header,
               backgroundColor: 'white',
-              alignItems: 'flex-start',
+              alignItems: 'center',
             }}
           >
             <View>
@@ -340,7 +340,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             <div
               style={{
                 display: 'flex',
-                gap: '8px',
+                gap: '4px',
                 alignItems: 'center',
                 boxSizing: 'border-box',
               }}

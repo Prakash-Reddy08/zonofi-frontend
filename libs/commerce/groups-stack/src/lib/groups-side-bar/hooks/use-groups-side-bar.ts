@@ -58,7 +58,22 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-    });
+    })
+      .unwrap()
+      .then((res) => {
+        if (res?.folders?.length === 0) {
+          onCreateFolder({
+            name: 'Routes',
+            parentId: null,
+            type: 'ROUTE',
+          });
+          onCreateFolder({
+            name: 'Segments',
+            parentId: null,
+            type: 'SEGMENT',
+          });
+        }
+      });
   };
 
   useEffect(() => {
@@ -281,23 +296,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       fetchAllGroups();
     }
   }, [createGroupResponse]);
-
-  useEffect(() => {
-    if (allGroupsResponse?.data && allGroupsResponse?.isSuccess) {
-      if (allGroupsResponse?.data?.folders?.length === 0) {
-        onCreateFolder({
-          name: 'Routes',
-          parentId: null,
-          type: 'ROUTE',
-        });
-        onCreateFolder({
-          name: 'Segments',
-          parentId: null,
-          type: 'SEGMENT',
-        });
-      }
-    }
-  }, [allGroupsResponse]);
 
   const filterFolderTree = (
     nodes: FolderItem[],

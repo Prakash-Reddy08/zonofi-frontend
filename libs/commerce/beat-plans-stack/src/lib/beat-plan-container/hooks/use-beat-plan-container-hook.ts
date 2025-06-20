@@ -22,7 +22,7 @@ import {
   BeatPlanScheduleCustomer,
   UpdateBeatPlanSchedules,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
 import { addDays, addMonths } from 'date-fns';
 import { enumToList } from '@zonofi/common';
@@ -96,6 +96,14 @@ export const useBeatPlanRouteContainerHook = () => {
     startDate: null,
     endDate: null,
   });
+
+  const isMiscellaneousAllowed = useMemo(
+    () =>
+      beatPlanningState?.frequency &&
+      selectedDate?.startDate &&
+      selectedDate?.endDate,
+    [beatPlanningState?.frequency, selectedDate]
+  );
 
   const isUpdate = lastPath !== 'route' && lastPath !== 'customer';
 
@@ -607,6 +615,7 @@ export const useBeatPlanRouteContainerHook = () => {
     beatPlanList,
     setBeatPlanList,
     setBeatPlanningState,
+    isMiscellaneousAllowed,
     AddDeleteRow,
     beatChangesList,
     beatMiscellaneousChangesList,
