@@ -18,6 +18,8 @@ import {
   GetScheduleRequest,
   CustomerScheduleResponse,
   RouteScheduleResponse,
+  GetBeatBlanByIdResponse,
+  GetBeatBlanByIdRequest,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -59,6 +61,20 @@ export const beatPlansApi = Api.injectEndpoints({
           url: `/hub/orgs/api/beat-plan`,
           method: 'GET',
           params: arg,
+        };
+      },
+    }),
+
+    getBeatBlanById: builder.query<
+      GetBeatBlanByIdResponse,
+      GetBeatBlanByIdRequest
+    >({
+      query(arg) {
+        const { beatPlanId, ...params } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
+          method: 'GET',
+          params: params,
         };
       },
     }),
@@ -156,4 +172,5 @@ export const {
   useLazyGetCustomerScheduleQuery,
   useLazyGetRouteScheduleQuery,
   useUpdateBeatPlanMutation,
+  useLazyGetBeatBlanByIdQuery,
 } = beatPlansApi;
