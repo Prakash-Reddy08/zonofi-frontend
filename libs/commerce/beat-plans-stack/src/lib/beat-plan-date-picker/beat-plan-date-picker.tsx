@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, CSSProperties } from 'react';
 import { DateRangePicker, RangeKeyDict } from 'react-date-range';
 import './beat-plan-date-picker.scss';
 import 'react-date-range/dist/styles.css';
@@ -8,11 +8,10 @@ import { ZoButton } from '@zonofi/zo-components';
 interface BeatPlanDatePickerProps {
   customStaticRanges: any;
   setIsDateDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  /** now in ISO format */
   selectedDate: { startDate: string; endDate: string };
   selectedDateRange: { startDate: Date; endDate: Date };
-  /** parent should store ISO strings */
   applySelection: (range: { startDate: string; endDate: string }) => void;
+  disabled?: boolean;
 }
 
 type SelectionRange = {
@@ -27,11 +26,11 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
   selectedDate,
   selectedDateRange,
   applySelection,
+  disabled = false,
 }) => {
   const today = new Date();
 
-  // 1) internal state in Date form
-  const [range, setRange] = React.useState<SelectionRange>({
+  const [range, setRange] = useState<SelectionRange>({
     startDate: selectedDate.startDate
       ? new Date(selectedDate.startDate)
       : selectedDateRange.startDate,
@@ -41,7 +40,6 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
     key: 'selection',
   });
 
-  // 2) whenever the parent updates selectedDate, re-sync our range
   useEffect(() => {
     if (selectedDate?.startDate && selectedDate?.endDate) {
       setRange({
@@ -53,6 +51,7 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
   }, [selectedDate]);
 
   const handleSelect = (ranges: RangeKeyDict) => {
+    if (disabled) return;
     const sel = ranges.selection;
     if (sel.startDate && sel.endDate) {
       setRange({
@@ -64,18 +63,24 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
   };
 
   const handleApply = () => {
-    const payload = {
+    if (disabled) return;
+    applySelection({
       startDate: range.startDate.toISOString(),
       endDate: range.endDate.toISOString(),
-    };
-    applySelection(payload);
+    });
     setIsDateDropdownOpen(false);
+  };
+
+  const containerStyle: CSSProperties = {
+    pointerEvents: disabled ? 'none' : 'auto',
+    opacity: disabled ? 0.5 : 1,
   };
 
   return (
     <div
       className="date-picker-with-defined-range"
       style={{
+        ...containerStyle,
         backgroundColor: '#fff',
         display: 'flex',
         flexDirection: 'column',
@@ -86,12 +91,17 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
       <DateRangePicker
         ranges={[range]}
         onChange={handleSelect}
-        minDate={today} // disable all dates _before_ today
+        minDate={today}
         direction="vertical"
         staticRanges={customStaticRanges}
         inputRanges={[]}
       />
-      <ZoButton label="Apply" size="small" onClick={handleApply} />
+      <ZoButton
+        label="Apply"
+        size="small"
+        onClick={handleApply}
+        disabled={disabled}
+      />
     </div>
   );
 };
