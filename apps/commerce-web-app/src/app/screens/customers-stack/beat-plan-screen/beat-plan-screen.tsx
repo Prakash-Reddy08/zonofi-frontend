@@ -12,6 +12,7 @@ import {
   TableSkeleton,
   globalStyles,
   Avatar,
+  Hoverable,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -21,6 +22,8 @@ import './beat-plan-screen.scss';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { titleTruncate } from '@zonofi/common';
+import _ from 'lodash';
 
 export const BeatPlanScreen: React.FC = () => {
   const {
@@ -114,6 +117,7 @@ export const BeatPlanScreen: React.FC = () => {
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenter,
+            cursor: 'pointer',
           }}
         >
           <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} />
@@ -124,10 +128,32 @@ export const BeatPlanScreen: React.FC = () => {
               ...globalStyles.mL8,
             }}
           >
-            <GetString
-              text={item?.employeeName ?? '<Not-Available>'}
-              fontSize="14px"
-            />
+            <Hoverable>
+              {(hovered) => (
+                <GetString
+                  onClick={() => {
+                    navigateToBeatPlanDetails(item?.id);
+                  }}
+                  text={
+                    item?.employeeName && !_.isEmpty(item?.employeeName)
+                      ? titleTruncate(item?.employeeName, 35)
+                      : '<Not-Available>'
+                  }
+                  fontSize="14px"
+                  style={{
+                    cursor: 'pointer',
+                    ...(hovered
+                      ? {
+                          color: '#32A7E8',
+                          textDecoration: 'underline',
+                          textDecorationColor: '#32A7E8',
+                        }
+                      : {}),
+                  }}
+                />
+              )}
+            </Hoverable>
+
             <div
               style={{
                 ...globalStyles.displayFlex,
