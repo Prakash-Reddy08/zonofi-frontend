@@ -33,6 +33,7 @@ import {
   People as PeopleIcon,
 } from '@mui/icons-material';
 import { useOuterClick } from './use-outer-click';
+import { CustomerGroupType } from '@zonofi/seller-rtk-store';
 
 const CATEGORY_ICONS: Record<Category, JSX.Element> = {
   smileys: <EmojiEmotionsIcon />,
@@ -51,7 +52,16 @@ const CATEGORY_ICONS: Record<Category, JSX.Element> = {
 const getUnifiedCode = (ch: string): string =>
   ch.codePointAt(0)!.toString(16).toUpperCase();
 
-export const useCreateGroup = () => {
+interface UseCreateGroupType {
+  createGroupDrawerState: {
+    open: boolean;
+    type: CustomerGroupType;
+  };
+}
+
+export const useCreateGroup = ({
+  createGroupDrawerState,
+}: UseCreateGroupType) => {
   const [routeName, setRouteName] = useState('');
   const [segmentName, setSegmentName] = useState('');
 
@@ -76,6 +86,12 @@ export const useCreateGroup = () => {
     if ((event.target as Element).closest('.create__group-emoji')) return;
     setEmojiPickerShown(false);
   });
+
+  React.useEffect(() => {
+    setRouteName('');
+    setSegmentName('');
+    setEmoji('👉');
+  }, [createGroupDrawerState]);
 
   const handleEmojiInsertion = useCallback((emoji: { native: string }) => {
     try {

@@ -60,12 +60,12 @@ interface BeatPlanListItem {
 interface EachBeatPlan {
   customers?: BeatPlanListItem;
   routes?: BeatPlanListItem;
-  type: BeatPlanListItem;
 }
 
 export interface BeatCustomerDetails {
   date: string;
   day: string;
+  type: BeatPlanScheduleStatus;
   eachBeatPlanList: EachBeatPlan[];
 }
 
@@ -173,15 +173,13 @@ export interface GetBeatPlanByFilterRequest {
 }
 
 export interface BeatPlanSchedule {
-  scheduleDate?: string;
+  scheduleDate: string;
   scheduleStatus: BeatPlanScheduleStatus;
   dayName: BeatPlanDayName;
-  teamMemberId?: string;
+  teamMemberId: string;
   customerId?: string | null;
   routeId?: string | null;
-  customerIds?: string[] | null;
-  routeIds?: string[] | null;
-  visitOrder?: number;
+  visitOrder: number;
 }
 
 export interface CreateBeatPlanByRouteRequest {
@@ -190,7 +188,7 @@ export interface CreateBeatPlanByRouteRequest {
     startDate: string | null;
     endDate: string | null;
     isPeriodic: boolean;
-    frequency: BeatPlanFrequency;
+    frequency: BeatPlanFrequency | null;
     beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
     beatPlanSchedules: BeatPlanSchedule[];
@@ -240,35 +238,80 @@ export interface CreateBeatPlanByCustomerResponse {
   updatedDate: string;
   beatPlanScheduleCustomers: BeatPlanScheduleCustomer[];
 }
+
 export interface CreateBeatPlanByCustomerRequest {
   body: {
     planName: string;
     startDate: string | null;
     endDate: string | null;
-    teamMemberId: string;
-    frequency: BeatPlanFrequency;
-    beatType: BeatPlanType;
+    isPeriodic: boolean;
+    frequency: BeatPlanFrequency | null;
+    beatType: BeatPlanTypeEnum;
     status: BeatPlanStatus;
-    beatPlanSchedules: {
-      scheduleDate?: string;
-      scheduleStatus: BeatPlanScheduleStatus;
-      dayName: BeatPlanDayName;
-      teamMemberId: string;
-      customerIds: string[];
-      routeIds: string[];
-    };
+    beatPlanSchedules: BeatPlanSchedule[];
   };
+  sellerWorkspaceId: string;
 }
 
-export interface DeleteBeatPlanResponse {}
+export interface DeleteBeatPlanResponse {
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency;
+  beatType: BeatPlanType;
+  status: BeatPlanStatus;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanScheduleRoutes?: BeatPlanScheduleCustomer[];
+  beatPlanScheduleCustomers?: BeatPlanScheduleCustomer[];
+}
 export interface DeleteBeatPlanRequest {
   id: string;
   sellerWorkspaceId: string;
 }
 
+export interface UpdateBeatPlanSchedules {
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: string;
+  teamMemberId: string;
+  scheduleStatus: string;
+  visitOrder: number;
+  notes?: any;
+  routeId: string;
+  id: string;
+}
+
+export interface UpdateBeatPlanResponse {
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency;
+  beatType: BeatPlanType;
+  status: BeatPlanStatus;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanScheduleRoutes?: BeatPlanScheduleCustomer[];
+  beatPlanScheduleCustomers?: BeatPlanScheduleCustomer[];
+}
+export interface UpdateBeatPlanRequest {
+  sellerWorkspaceId: string;
+  beatPlanId: string;
+  body: UpdateBeatPlanSchedules[];
+}
+
 export interface GetScheduleRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
+}
+
+interface PhysicalAddress {
+  address1: string;
+  address2?: string;
 }
 
 export interface CustomerScheduleResponse {
@@ -283,11 +326,6 @@ export interface CustomerScheduleResponse {
   beatPlanId: string;
   beatPlanScheduleRouteId: string;
   beatPlanScheduleCustomerId: string;
-}
-
-interface PhysicalAddress {
-  address1: string;
-  address2?: string;
 }
 
 export interface RouteScheduleResponse {
@@ -316,4 +354,126 @@ interface Route {
   customerGroupType: string;
   parentId: string;
   emojiId: string;
+}
+
+interface InviteDetails {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: PhysicalAddress;
+  shippingAddress: {
+    shippingAddress1: string;
+    shippingAddress2: string;
+  };
+  distributorChannel: string;
+  CSTNumber: string;
+  telephone: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: string;
+  tags: string;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+  location: string;
+  languageCode: string;
+  importSource: string;
+}
+
+interface Customer {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  phone: string;
+  phone2: string;
+  inviteType: string;
+  userType: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  email: string;
+  customerCode: string;
+  gstin: string;
+  status: string;
+  inviteDetails: InviteDetails;
+}
+
+export interface GetBeatPlanScheduleItem {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: string;
+  routeId: string;
+  teamMemberId: string;
+  scheduleStatus: string;
+  scheduleTime: string;
+  visitOrder: number;
+  notes: any;
+  route?: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    name: string;
+    description: string;
+    workspaceId: string;
+    customerGroupType: string;
+    parentId: string;
+    emojiId: string;
+  };
+  customer?: Customer;
+  teamMember: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    phone: string;
+    phone2: string;
+    inviteType: string;
+    userType: string;
+    isActive: boolean;
+    isArchive: boolean;
+    senderUserId: string;
+    invitedUserId: string;
+    senderWorkspaceId: string;
+    invitedWorkspaceId: string;
+    email: string;
+    customerCode: string;
+    gstin: string;
+    status: string;
+  };
+}
+
+export interface GetBeatBlanByIdResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: string;
+  beatType: string;
+  status: string;
+  isPeriodic: boolean;
+  beatPlanScheduleRoutes: GetBeatPlanScheduleItem[];
+}
+
+export interface GetBeatBlanByIdRequest {
+  beatPlanId: string;
+  sellerWorkspaceId: string;
 }

@@ -341,6 +341,7 @@ export const AppNavigator = () => {
         [
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE,
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
+          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_EDIT,
         ].map((path) => ({
           path,
           element: permissionWrapper([], CustomerBeatPlanRoute),

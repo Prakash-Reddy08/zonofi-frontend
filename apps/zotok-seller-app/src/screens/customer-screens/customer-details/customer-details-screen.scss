@@ -9,6 +9,10 @@
   padding: 16px 12px;
   background-color: var(--white);
   border-radius: 12px;
+
+  &-view {
+    flex-direction: row;
+  }
 }
 
 .customer-info-card {
@@ -17,11 +21,17 @@
 
   &-title {
     font-size: 12px;
-    color: var(--grey-500);
+    color: var(--gray-500);
   }
 
   &-value {
     font-size: 14px;
     color: var(--gray-charcoal);
   }
+}
+
+.divider-view {
+  width: 70vw;
+  margin: 12px 0;
+  align-self: flex-end;
 }

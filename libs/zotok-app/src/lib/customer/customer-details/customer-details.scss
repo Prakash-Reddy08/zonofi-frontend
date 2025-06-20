@@ -1,0 +1,57 @@
+.profile-card {
+  padding: 20px 12px;
+  background-color: var(--white);
+  border-radius: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+
+  &-main {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &-name {
+    font-size: 16px;
+    color: var(--black);
+  }
+
+  &-mobile {
+    font-size: 14px;
+    color: var(--black);
+  }
+
+  &-sub-info {
+    margin-top: 5px;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &-status {
+    padding: 5px;
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+
+    &-label {
+      font-size: 10px;
+    }
+
+    &.status-active {
+      background-color: var(--mint-100);
+
+      .profile-card-status-label {
+        color: var(--teal-700);
+      }
+    }
+
+    &.status-excluded {
+      background-color: var(--blush-100);
+
+      .profile-card-status-label {
+        color: var(--brick-red);
+      }
+    }
+  }
+}

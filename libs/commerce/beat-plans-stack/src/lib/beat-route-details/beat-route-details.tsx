@@ -33,6 +33,11 @@ interface BeatRouteDetailsProps {
     childKey: number
   ) => void;
   AddDeleteRow: (index: number, action: string, childKey: number) => void;
+  AddDeleteRowMiscellaneous: (
+    index: number,
+    action: string,
+    childKey: number
+  ) => void;
   folders: FolderItem[];
   activePerodic: boolean;
   miscellaneousList: BeatCustomerDetails[];
@@ -40,6 +45,8 @@ interface BeatRouteDetailsProps {
     startDate: any;
     endDate: any;
   };
+  onBeatChange: (key: string, value: any) => void;
+  onAddmiscellaneousItem: () => void;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -51,24 +58,33 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   miscellaneousList,
   selectedDate,
   folders,
+  onBeatChange,
+  onAddmiscellaneousItem,
+  AddDeleteRowMiscellaneous,
 }) => {
   const { columns, getColumnData, isRoute } = useBeatRouteDetails(
     AddDeleteRow,
     activePerodic,
-    folders
+    folders,
+    onBeatChange,
+    miscellaneousList,
+    beatListEachDetails,
+    AddDeleteRowMiscellaneous
   );
 
   return (
     <div className="beat-details-container">
       <span className="beat-details-container-header primary-font-regular">
         {activePerodic
-          ? `Date Range ${getRange({
+          ? selectedDate?.startDate &&
+            selectedDate?.endDate &&
+            `Date Range ${getRange({
               startDate: selectedDate?.startDate,
               endDate: selectedDate?.endDate,
             })}`
           : `Add ${isRoute ? 'Route' : 'Customer'}`}
       </span>
-      {activePerodic && (
+      {activePerodic && selectedDate?.startDate && selectedDate?.endDate && (
         <GetString
           text={
             'Weekly frequency selected. The chosen routes will repeat for the entire month.'
@@ -113,7 +129,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           }
         />
       )}
-      {miscellaneousList?.length > 0 && (
+      {miscellaneousList?.length > 0 && activePerodic && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
             Miscalleneous
@@ -151,7 +167,9 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             }}
           />
         }
-        onClick={() => {}}
+        onClick={() => {
+          onAddmiscellaneousItem();
+        }}
         sx={{
           color: '#fff',
           textTransform: 'none',

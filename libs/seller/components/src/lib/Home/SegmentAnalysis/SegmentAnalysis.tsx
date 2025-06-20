@@ -130,7 +130,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           style={theme.fontConfig.semiBold}
         >
           <div className="segment-analysis-heading-text">
-            Segment Analysis By
+            Segment Analysis by
           </div>
           {/* <ToggleSwitch
             options={[
@@ -168,6 +168,8 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
               fontWeight: '600 !important',
               fontSize: '20px !important',
               display: 'flex !important',
+              paddingLeft: '6px',
+              paddingBottom: '12px',
               alignItems: 'center',
             }}
             customInputStyle={

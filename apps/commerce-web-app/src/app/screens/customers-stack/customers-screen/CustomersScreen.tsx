@@ -124,6 +124,7 @@ const Customers: React.FC = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CUSTOMER_LIST);
   const location = useLocation();
 
@@ -271,18 +272,15 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-  const {
-    pageNo,
-    pageSize,
-    additionalColumns: selectedAdditionalColumns,
-  } = useMemo(() => {
-    const { pageNo, pageSize, additionalColumns } = userViewPreference;
-    return {
-      pageNo: pageNo || 1,
-      pageSize: pageSize || 10,
-      additionalColumns: additionalColumns || [],
-    };
-  }, [userViewPreference]);
+  const { pageSize, additionalColumns: selectedAdditionalColumns } =
+    useMemo(() => {
+      const { pageNo, pageSize, additionalColumns } = userViewPreference;
+      return {
+        pageNo: pageNo || 1,
+        pageSize: pageSize || 10,
+        additionalColumns: additionalColumns || [],
+      };
+    }, [userViewPreference]);
 
   const updateCustomColumns = (customColumns: ColumnKey) => {
     let newColumns = [...selectedAdditionalColumns];
@@ -304,12 +302,17 @@ const Customers: React.FC = () => {
   }, [location.state]);
 
   useEffect(() => {
-    if (selectedTab === 1) {
-      goToGroups();
-    } else if (selectedTab === 2) {
-      goToSegments();
+    switch (selectedTab) {
+      case 1:
+        goToGroups();
+        break;
+      case 2:
+        goToSegments();
+        break;
     }
     dispatch(updateActionToastDataVisibility(false));
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   }, [selectedTab]);
 
   useEffect(() => {
@@ -432,6 +435,7 @@ const Customers: React.FC = () => {
     customerFilter(params);
 
     return () => {
+      console.log('customerUseEffect');
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));

@@ -7,6 +7,7 @@ import {
   useLazyGetUserViewPreferenceQuery,
   useUpdateUserViewPreferenceMutation,
 } from '@zonofi/seller-rtk-store';
+import { useState } from 'react';
 
 export const useUserViewPreferenceUtils = (screenName: ScreenNameEnums) => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -17,14 +18,17 @@ export const useUserViewPreferenceUtils = (screenName: ScreenNameEnums) => {
     useUpdateUserViewPreferenceMutation();
   const [getUserViewPreference, getUserViewPreferenceResponse] =
     useLazyGetUserViewPreferenceQuery();
+  const [pageNo, setPageNo] = useState(1);
   console.log(screenName);
   const updatePreferences = (preferences: Partial<UserPreferenceDetail>) => {
+    const { pageNo, ...rest } = preferences;
+    if (pageNo) setPageNo(pageNo);
     updateUserViewPreference({
       sellerWorkspaceId: workspaceId,
       preference: [
         {
           ...userViewPreference,
-          ...preferences,
+          ...rest,
           screenName,
         },
       ],
@@ -39,6 +43,7 @@ export const useUserViewPreferenceUtils = (screenName: ScreenNameEnums) => {
 
   return {
     userViewPreference,
+    pageNo,
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,

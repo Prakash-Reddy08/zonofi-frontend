@@ -92,7 +92,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               width={'15px'}
               height={'15px'}
               style={{
-                paddingLeft: '4px',
+                paddingLeft: '6px',
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
@@ -184,8 +184,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         <>
           <div
             style={{
-              height: 52,
-              width: '100%',
               borderBottom: '1px solid #d9d9d9',
               padding: '8px 16px',
               ...globalStyles.displayFlex,

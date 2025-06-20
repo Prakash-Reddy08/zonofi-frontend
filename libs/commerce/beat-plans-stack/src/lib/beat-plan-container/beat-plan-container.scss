@@ -127,10 +127,12 @@
     &-delete {
       width: 20px;
       height: 20px;
+      cursor: pointer;
     }
     &-plusIcon {
       width: 20px;
       height: 20px;
+      cursor: pointer;
     }
   }
   
@@ -205,6 +207,8 @@
       height: 23px;
       width: 350px;
       justify-content: space-between;
+      cursor: pointer;
+      
       &-button {
         font-size: 14px;
         line-height: 20px;
@@ -224,6 +228,7 @@
     margin-top: 12px;
     flex-direction: column;
     gap: 12px;
+    max-height: 220px;
     &-header {
       font-size: 14px;
       line-height: 20px;

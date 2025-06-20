@@ -170,7 +170,6 @@ export const SearchSelectCustomersDrawer: React.FC<
               width={'15px'}
               height={'15px'}
               style={{
-                paddingLeft: '4px',
                 paddingRight: '12px',
                 cursor:
                   customerIds?.includes(item.id) || item?.isActive === 0
