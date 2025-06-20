@@ -48,6 +48,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   beatPlanningState,
   setIsDropdownOpen,
   isDropdownOpen,
+  selectedDateRange,
 }) => {
   const dateButtonRef = useRef<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -137,22 +138,36 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           />
         )}
         {activePerodic && (
-          <div className="beat-planning-date-container" ref={dateButtonRef}>
+          <div className="beat-planning-date-container">
             <span className="beat-planning-date-container-text primary-font-regular">
               Date Range
             </span>
-            <div className="beat-planning-date-container-input">
+            <div
+              className="beat-planning-date-container-input"
+              onClick={() => {
+                setIsDropdownOpen(!isDropdownOpen);
+              }}
+            >
               <button
                 type="button"
                 className="beat-planning-date-container-Input-button"
-                onClick={() => {
-                  setIsDropdownOpen(!isDropdownOpen);
-                }}
+                onClick={(e) => {}}
               >
-                {getRange({
-                  startDate: selectedDate?.startDate,
-                  endDate: selectedDate?.endDate,
-                })}
+                {selectedDate?.startDate && selectedDate?.endDate ? (
+                  getRange({
+                    startDate: selectedDate?.startDate,
+                    endDate: selectedDate?.endDate,
+                  })
+                ) : (
+                  <span
+                    style={{
+                      color: '#bfbfbf',
+                      fontSize: '16px',
+                    }}
+                  >
+                    Select
+                  </span>
+                )}
               </button>
               <CustomSvg
                 svg={SHARED_SVGS?.FieldTypeDateIconComponent}
@@ -176,6 +191,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
               customStaticRanges={customStaticRanges}
               setIsDateDropdownOpen={setIsDropdownOpen}
               selectedDate={selectedDate}
+              selectedDateRange={selectedDateRange}
               applySelection={(date) => {
                 setSelectedDate({
                   startDate: date.startDate,

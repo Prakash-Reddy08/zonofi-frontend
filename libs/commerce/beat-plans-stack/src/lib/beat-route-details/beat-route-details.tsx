@@ -76,13 +76,15 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
     <div className="beat-details-container">
       <span className="beat-details-container-header primary-font-regular">
         {activePerodic
-          ? `Date Range ${getRange({
+          ? selectedDate?.startDate &&
+            selectedDate?.endDate &&
+            `Date Range ${getRange({
               startDate: selectedDate?.startDate,
               endDate: selectedDate?.endDate,
             })}`
           : `Add ${isRoute ? 'Route' : 'Customer'}`}
       </span>
-      {activePerodic && (
+      {activePerodic && selectedDate?.startDate && selectedDate?.endDate && (
         <GetString
           text={
             'Weekly frequency selected. The chosen routes will repeat for the entire month.'

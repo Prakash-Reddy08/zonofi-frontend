@@ -93,8 +93,8 @@ export const useBeatPlanRouteContainerHook = () => {
     startDate: any;
     endDate: any;
   }>({
-    startDate: selectedDateRange.startDate,
-    endDate: selectedDateRange.endDate,
+    startDate: null,
+    endDate: null,
   });
 
   const fetchAllGroups = () => {
