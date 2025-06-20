@@ -1,13 +1,12 @@
 import React from 'react';
 import './file-manager.scss';
 import {
-  CustomSvg,
   EmptyViewNew,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
-import { ZoButton, ZoToast } from '@zonofi/zo-components';
+import { ZoToast } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import { isEmpty } from 'lodash';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -15,24 +14,34 @@ import {
   CreateFolderPopup,
   DragAndDrop,
   FileListView,
+  AddTagsDrawer,
+  AddNewDropdown,
 } from '@zonofi/seller-components';
 import { useZoFileManager } from './hooks/use-file-manager';
 
 export const FileManager: React.FC = () => {
   const {
-    baseFolderPrefix,
+    addTagsApiLoading,
+    addTagsDrawerOpen,
     baseFoldersContent,
     breadCrumbs,
     createFolderOpen,
     dragActive,
     folderName,
+    folderPath,
     foldersContent,
+    handleAddTags,
+    handleCloseAddTags,
     handleCreateFolder,
     handleCrumbClick,
+    handleDelete,
+    handleDownloadFile,
     handleFolderClick,
     handleItemClick,
+    handleOpenAddTags,
     handleUploadFile,
     handleUploadFolder,
+    handleViewFile,
     isBaseLoading,
     isCreatingFolder,
     isDataLoading,
@@ -44,10 +53,11 @@ export const FileManager: React.FC = () => {
     onPopupClose,
     onPopupOpen,
     selectedIds,
-    setBaseFolderPrefix,
+    selectedTags,
     setBreadCrumbs,
     setFolderName,
-    setFolderPrefix,
+    setFolderPath,
+    setSelectedTags,
     toastObj,
   } = useZoFileManager();
 
@@ -120,7 +130,12 @@ export const FileManager: React.FC = () => {
                 );
               })
             : [
-                { id: 'drive/', name: 'Home', isDir: true },
+                {
+                  id: 'drive/',
+                  name: 'drive',
+                  documentType: 'drive',
+                  isDir: true,
+                },
                 ...(baseFoldersContent || []),
               ].map((item) => {
                 const cleanId = item?.id.replace(/^\/+|\/+$/g, '');
@@ -128,15 +143,13 @@ export const FileManager: React.FC = () => {
                 return (
                   item?.isDir && (
                     <div
-                      className={`file-manager-body-left-section-item ${
-                        folderId === baseFolderPrefix ? 'selected-item' : ''
-                      }`}
+                      className={`file-manager-body-left-section-item ${'selected-item'}`}
                       onClick={() => {
-                        setBaseFolderPrefix(folderId);
-                        setFolderPrefix(folderId);
+                        // setBaseFolderPrefix(folderId);
+                        // setFolderPrefix(folderId);
                         console.log('breadCrumbs: click ', breadCrumbs);
-                        setBreadCrumbs([{ name: item?.name, path: folderId }]);
-                        handleFolderClick(item?.name, folderId);
+                        // setBreadCrumbs([{ name: item?.name, path: folderId }]);
+                        // handleFolderClick(item?.name, folderId);
                       }}
                     >
                       <SHARED_SVGS.FileIconComponent className="file-manager-body-left-section-item-icon" />
@@ -154,15 +167,7 @@ export const FileManager: React.FC = () => {
           <div className="file-manager-body-right-section-header">
             <CustomHeader
               left={['other']}
-              right={[
-                'search',
-                'filter',
-                'calendar',
-                'break',
-                'other',
-                'break',
-                'pagination',
-              ]}
+              right={['search', 'filter', 'calendar', 'break', 'other']}
               customHeading={
                 <div className="breadcrumb">
                   {breadCrumbs.map((crumb, index) => {
@@ -193,53 +198,53 @@ export const FileManager: React.FC = () => {
                 </div>
               }
               extraJSXElements={[
-                // <AddNewDropdown
-                //   uploadFileClick={handleUploadFile}
-                //   uploadFolderClick={handleUploadFolder}
-                //   createFolderClick={onPopupOpen}
+                <AddNewDropdown
+                  uploadFileClick={handleUploadFile}
+                  uploadFolderClick={handleUploadFolder}
+                  createFolderClick={onPopupOpen}
+                />,
+                // <ZoButton
+                //   startIcon={
+                //     <img
+                //       src={SHARED_SVGS.UploadBlueIcon}
+                //       alt=""
+                //       width={20}
+                //       height={20}
+                //     />
+                //   }
+                //   label="Upload File"
+                //   onClick={handleUploadFile}
+                //   size="small"
+                //   className="header-btn"
                 // />,
-                <ZoButton
-                  startIcon={
-                    <img
-                      src={SHARED_SVGS.UploadBlueIcon}
-                      alt=""
-                      width={20}
-                      height={20}
-                    />
-                  }
-                  label="Upload File"
-                  onClick={handleUploadFile}
-                  size="small"
-                  className="header-btn"
-                />,
-                <ZoButton
-                  startIcon={
-                    <img
-                      src={SHARED_SVGS.UploadBlueIcon}
-                      alt=""
-                      width={20}
-                      height={20}
-                    />
-                  }
-                  label="Upload Folder"
-                  onClick={handleUploadFolder}
-                  size="small"
-                  className="header-btn"
-                />,
-                <ZoButton
-                  startIcon={
-                    <CustomSvg
-                      svg={SHARED_SVGS.FolderBlackComponent}
-                      colors={{
-                        fill: '#32A7E8',
-                      }}
-                    />
-                  }
-                  label="Create Folder"
-                  onClick={onPopupOpen}
-                  size="small"
-                  className="header-btn"
-                />,
+                // <ZoButton
+                //   startIcon={
+                //     <img
+                //       src={SHARED_SVGS.UploadBlueIcon}
+                //       alt=""
+                //       width={20}
+                //       height={20}
+                //     />
+                //   }
+                //   label="Upload Folder"
+                //   onClick={handleUploadFolder}
+                //   size="small"
+                //   className="header-btn"
+                // />,
+                // <ZoButton
+                //   startIcon={
+                //     <CustomSvg
+                //       svg={SHARED_SVGS.FolderBlackComponent}
+                //       colors={{
+                //         fill: '#32A7E8',
+                //       }}
+                //     />
+                //   }
+                //   label="Create Folder"
+                //   onClick={onPopupOpen}
+                //   size="small"
+                //   className="header-btn"
+                // />,
               ]}
             />
           </div>
@@ -248,11 +253,15 @@ export const FileManager: React.FC = () => {
             {!isDataLoading && (
               <FileListView
                 data={foldersContent}
-                setFolderPrefix={setFolderPrefix}
-                handleFolderClick={handleFolderClick}
-                selectedIds={selectedIds}
+                handleDelete={handleDelete}
+                handleDownloadFile={handleDownloadFile}
+                handleFolderClick={() => {}}
                 handleItemClick={handleItemClick}
+                handleOpenAddTags={handleOpenAddTags}
+                handleViewFile={handleViewFile}
                 listRef={listRef}
+                selectedIds={selectedIds}
+                setFolderPrefix={() => {}}
               />
             )}
             {isDataLoading ? (
@@ -284,6 +293,14 @@ export const FileManager: React.FC = () => {
         toastMessage={toastObj?.toastMessage}
         startAdornment={<SHARED_SVGS.VerificationSuccess />}
       />
+      {/* <AddTagsDrawer
+        open={addTagsDrawerOpen}
+        selectedTags={selectedTags}
+        onClose={handleCloseAddTags}
+        setSelectedTags={setSelectedTags}
+        onSave={handleAddTags}
+        isLoading={addTagsApiLoading}
+      /> */}
     </div>
   );
 };

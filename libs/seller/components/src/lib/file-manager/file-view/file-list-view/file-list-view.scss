@@ -69,6 +69,11 @@ $btnHover: #dff1fc;
         padding: 12px 16px;
         @include flexGap(row, 4px);
         align-items: center;
+
+        .item-icon {
+          width: 20px;
+          height: 20px;
+        }
       }
 
       .folder-name,

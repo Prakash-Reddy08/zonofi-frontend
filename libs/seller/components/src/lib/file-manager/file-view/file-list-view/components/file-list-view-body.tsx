@@ -9,12 +9,16 @@ interface FileStructure {
 
 interface FileListViewBodyProps {
   data: FileStructure[];
+  handleDelete: (id: string, type: 'folder' | 'file') => void;
+  handleDownloadFile: (id: string) => void;
   handleFolderClick: (name: string, id: string) => void;
   handleItemClick: (
     e: React.MouseEvent,
     clickedIndex: number,
     clickedId: string
   ) => void;
+  handleOpenAddTags: () => void;
+  handleViewFile: (id: string) => void;
   listRef: React.MutableRefObject<HTMLDivElement>;
   selectedIds: Set<string>;
   setFolderPrefix: (val: string) => void;
@@ -22,8 +26,12 @@ interface FileListViewBodyProps {
 
 export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
   data,
+  handleDelete,
+  handleDownloadFile,
   handleFolderClick,
   handleItemClick,
+  handleOpenAddTags,
+  handleViewFile,
   listRef,
   selectedIds,
   setFolderPrefix,
@@ -38,8 +46,12 @@ export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
         return (
           <FileListViewBodyItem
             folderId={folderId}
+            handleDelete={handleDelete}
+            handleDownloadFile={handleDownloadFile}
             handleFolderClick={handleFolderClick}
             handleItemClick={handleItemClick}
+            handleOpenAddTags={handleOpenAddTags}
+            handleViewFile={handleViewFile}
             index={index}
             isSelected={isSelected}
             item={item}

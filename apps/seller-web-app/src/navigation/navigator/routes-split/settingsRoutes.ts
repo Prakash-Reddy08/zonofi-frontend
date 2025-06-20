@@ -46,6 +46,11 @@ const ZoFileManager = lazy(() =>
 const AiAgentScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
 );
+const FileManager = lazy(() =>
+  import('../../../screens/file-manager/file-manager').then((m) => ({
+    default: m.FileManager,
+  }))
+);
 
 const settingsRoutes = [
   {

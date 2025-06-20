@@ -10,12 +10,16 @@ interface FileStructure {
 
 interface FileListViewBodyItemProps {
   folderId: string;
+  handleDelete: (id: string, type: 'folder' | 'file') => void;
+  handleDownloadFile: (id: string) => void;
   handleFolderClick: (name: string, id: string) => void;
   handleItemClick: (
     e: React.MouseEvent,
     clickedIndex: number,
     clickedId: string
   ) => void;
+  handleOpenAddTags: () => void;
+  handleViewFile: (id: string) => void;
   index: number;
   isSelected: boolean;
   item: FileStructure;
@@ -25,8 +29,12 @@ interface FileListViewBodyItemProps {
 
 export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
   folderId,
+  handleDelete,
+  handleDownloadFile,
   handleFolderClick,
   handleItemClick,
+  handleOpenAddTags,
+  handleViewFile,
   index,
   isSelected,
   item,
@@ -40,8 +48,12 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
       }`}
       onClick={(e) => handleItemClick(e, index, item.id)}
       onDoubleClick={() => {
-        setFolderPrefix(folderId);
-        handleFolderClick(item?.name, folderId);
+        if (item?.isDir) {
+          setFolderPrefix(folderId);
+          handleFolderClick(item?.name, folderId);
+        } else {
+          handleViewFile(item.id);
+        }
       }}
     >
       <div className="file-list-view-body-item-column file-large-item">
@@ -69,6 +81,7 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
         <ZoButton
           onClick={(e) => {
             e.stopPropagation();
+            handleOpenAddTags();
           }}
           startIcon={<img src={SHARED_SVGS.Plus} alt="" />}
           label={'Add'}
@@ -81,7 +94,17 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
       <div className="file-list-view-body-item-column file-normal-item">
         <span className="modified-on">10/07/2025</span>
       </div>
-      <div className="file-list-view-body-item-column file-small-item"></div>
+      <div className="file-list-view-body-item-column file-small-item">
+        <img
+          src={SHARED_SVGS.DownloadIcon}
+          alt=""
+          className="item-icon"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDownloadFile(item?.id);
+          }}
+        />
+      </div>
     </div>
   );
 };

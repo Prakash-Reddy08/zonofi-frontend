@@ -40,6 +40,7 @@ export interface createObj {
   name: string;
   suffix?: string;
   documentType: string;
+  subType?: string;
   type: string;
 }
 
@@ -115,4 +116,13 @@ export interface IndexedFileObj {
   bucket: string;
   s3Key: string;
   tags: { Key: string; Value: string }[];
+}
+
+export interface FileObject {
+  id: string;
+  documentType: string;
+  subType?: string;
+  type: 'folder' | 'file';
+  name: string;
+  suffix?: string;
 }
