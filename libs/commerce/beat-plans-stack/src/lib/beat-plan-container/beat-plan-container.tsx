@@ -29,11 +29,15 @@ export const BeatPlanContainer: React.FC = () => {
     onBeatChange,
     onAddmiscellaneousItem,
     AddDeleteRowMiscellaneous,
+    isUpdate,
   } = useBeatPlanRouteContainerHook();
 
   return (
     <div className="beat-plan-container">
-      <BeatPlanCreateHeader onCreateBeatPlan={onCreateBeatPlan} />
+      <BeatPlanCreateHeader
+        onCreateBeatPlan={onCreateBeatPlan}
+        isUpdate={isUpdate}
+      />
       <BeatPlanning
         teamMembersList={teamMembersList}
         frequencyList={frequencyList}
@@ -47,6 +51,7 @@ export const BeatPlanContainer: React.FC = () => {
         isDropdownOpen={isDropdownOpen}
         selectedDateRange={selectedDateRange}
         setIsDropdownOpen={setIsDropdownOpen}
+        isUpdate={isUpdate}
       />
       <BeatRouteDetails
         beatListEachDetails={beatPlanList?.beatDetailsList}
