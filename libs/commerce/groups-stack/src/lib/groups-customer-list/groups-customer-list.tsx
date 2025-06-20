@@ -177,8 +177,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        flex: 1,
-        marginBottom: '56px',
+        ...globalStyles.flex1,
       }}
     >
       {!_.isUndefined(selectedMember) && (
