@@ -219,6 +219,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
           {isRoot ? (
             <>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={() => {
                   setCreateState({
                     parentId: id,
@@ -231,6 +240,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 <GetString text="Create New Folder" />
               </MenuItem>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={() => {
                   setCreateGroupDrawerState({
                     open: true,
@@ -250,6 +268,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
           ) : (
             <>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={() => {
                   setCreateGroupDrawerState({
                     open: true,
@@ -264,6 +291,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 />
               </MenuItem>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={() => {
                   setCreateState({
                     parentId: id,
@@ -277,6 +313,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 <GetString text="Create Sub Folder" />
               </MenuItem>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={() => {
                   setNewName(name);
                   setRenameState({
@@ -292,6 +337,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 <GetString text="Rename Folder" />
               </MenuItem>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={(e) => {
                   setOnMove({ isFolder: true, id: id });
                   setSelectedCustomerGroupType(rootType);
@@ -301,6 +355,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 <GetString text="Move Folder" />
               </MenuItem>
               <MenuItem
+                sx={{
+                  backgroundColor: 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                  '&:focus': {
+                    backgroundColor: '#EBF6FD',
+                  },
+                }}
                 onClick={() => {
                   onDeleteFolder({ folderId: id, type: rootType });
                   closeMenu();
@@ -331,6 +394,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       >
         <MenuList>
           <MenuItem
+            sx={{
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
+              '&:focus': {
+                backgroundColor: '#EBF6FD',
+              },
+            }}
             onClick={() => {
               setNewName(name.trim());
               setRenameState({
@@ -346,6 +418,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             <GetString text={`Rename ${type_}`} />
           </MenuItem>
           <MenuItem
+            sx={{
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
+              '&:focus': {
+                backgroundColor: '#EBF6FD',
+              },
+            }}
             onClick={(e) => {
               setSelectedCustomerGroupType(type);
               setOnMove({ isFolder: false, id: id });
@@ -356,6 +437,15 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             <GetString text={`Move ${type_}`} />
           </MenuItem>
           <MenuItem
+            sx={{
+              backgroundColor: 'transparent',
+              '&:hover': {
+                backgroundColor: '#EBF6FD',
+              },
+              '&:focus': {
+                backgroundColor: '#EBF6FD',
+              },
+            }}
             onClick={() => {
               onDeleteGroup({ groupId: id, type: type });
               closeMenu();
@@ -484,13 +574,11 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 setNewName('');
               }}
               style={{
-                height: 30,
-                width: 30,
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenterJcCenter,
-                ...globalStyles.mL12,
                 backgroundColor: '#FCEBE7',
                 cursor: 'pointer',
+                ...globalStyles.p10,
               }}
             >
               <CustomSvg
@@ -498,20 +586,16 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 colors={{
                   fill: '#DD360C',
                 }}
-                height={14}
-                width={14}
               />
             </div>
 
             <div
               style={{
-                height: 30,
-                width: 30,
                 backgroundColor: '#DAEEFB',
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenterJcCenter,
                 cursor: 'pointer',
-                ...globalStyles.mL8,
+                ...globalStyles.p10,
               }}
               onClick={() => {
                 if (newName.trim()) {
@@ -563,13 +647,11 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 setNewName('');
               }}
               style={{
-                height: 30,
-                width: 30,
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenterJcCenter,
-                ...globalStyles.mL12,
                 backgroundColor: '#FCEBE7',
                 cursor: 'pointer',
+                ...globalStyles.p10,
               }}
             >
               <CustomSvg
@@ -577,20 +659,16 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                 colors={{
                   fill: '#DD360C',
                 }}
-                height={14}
-                width={14}
               />
             </div>
 
             <div
               style={{
-                height: 30,
-                width: 30,
                 backgroundColor: '#DAEEFB',
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenterJcCenter,
                 cursor: 'pointer',
-                ...globalStyles.mL8,
+                ...globalStyles.p10,
               }}
               onClick={() => {
                 if (newName.trim()) {
@@ -702,9 +780,9 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                         width: 30,
                         ...globalStyles.displayFlex,
                         ...globalStyles.flexRowAlCenterJcCenter,
-                        ...globalStyles.mL12,
                         backgroundColor: '#FCEBE7',
                         cursor: 'pointer',
+                        ...globalStyles.p10,
                       }}
                     >
                       <CustomSvg
@@ -712,8 +790,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                         colors={{
                           fill: '#DD360C',
                         }}
-                        height={14}
-                        width={14}
                       />
                     </div>
 
@@ -725,7 +801,7 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                         ...globalStyles.displayFlex,
                         ...globalStyles.flexRowAlCenterJcCenter,
                         cursor: 'pointer',
-                        ...globalStyles.mL8,
+                        ...globalStyles.p10,
                       }}
                       onClick={() => {
                         if (newName.trim()) {
