@@ -3,7 +3,7 @@ import {
   availableIntegrationApps,
   IntegrationCardProps,
 } from '@zonofi/seller-erp-stack';
-import { AppListCodes, GetAppsListResponse } from '@zonofi/seller-rtk-store';
+import { AppListCodes, AppTabList } from '@zonofi/seller-rtk-store';
 import { NewSwitchTabsProps } from '@zonofi/shared';
 
 export const useIntegrations = ({
@@ -12,7 +12,7 @@ export const useIntegrations = ({
   setSelectedTab,
   integrations,
 }: {
-  appListData: GetAppsListResponse[];
+  appListData: AppTabList[];
   tabs: NewSwitchTabsProps['tabs'];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   integrations: Omit<IntegrationCardProps, 'onInstall' | 'onViewDetails'>[];

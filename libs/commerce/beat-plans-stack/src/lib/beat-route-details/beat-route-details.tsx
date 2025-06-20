@@ -1,0 +1,204 @@
+import {
+  AllInclusiveTable,
+  CustomSvg,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  SelectedDateRange,
+  globalStyles,
+} from '@zonofi/shared';
+import React from 'react';
+import { useBeatRouteDetails } from './hooks/useBeatRouteDetails';
+import {
+  BeatCustomerDetails,
+  CustomerData,
+  FolderItem,
+} from '@zonofi/seller-rtk-store';
+import './beat-route-details.scss';
+import { getRange } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
+import { Button } from '@mui/material';
+
+interface BeatRouteDetailsProps {
+  beatListEachDetails: BeatCustomerDetails[];
+  beatChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void;
+  beatMiscellaneousChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void;
+  AddDeleteRow: (index: number, action: string, childKey: number) => void;
+  AddDeleteRowMiscellaneous: (
+    index: number,
+    action: string,
+    childKey: number
+  ) => void;
+  folders: FolderItem[];
+  activePerodic: boolean;
+  miscellaneousList: BeatCustomerDetails[];
+  selectedDate: {
+    startDate: any;
+    endDate: any;
+  };
+  onBeatChange: (key: string, value: any) => void;
+  onAddmiscellaneousItem: () => void;
+}
+
+const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
+  beatListEachDetails,
+  beatChangesList,
+  beatMiscellaneousChangesList,
+  AddDeleteRow,
+  activePerodic,
+  miscellaneousList,
+  selectedDate,
+  folders,
+  onBeatChange,
+  onAddmiscellaneousItem,
+  AddDeleteRowMiscellaneous,
+}) => {
+  const { columns, getColumnData, isRoute } = useBeatRouteDetails(
+    AddDeleteRow,
+    activePerodic,
+    folders,
+    onBeatChange,
+    miscellaneousList,
+    beatListEachDetails,
+    AddDeleteRowMiscellaneous
+  );
+
+  return (
+    <div className="beat-details-container">
+      <span className="beat-details-container-header primary-font-regular">
+        {activePerodic
+          ? `Date Range ${getRange({
+              startDate: selectedDate?.startDate,
+              endDate: selectedDate?.endDate,
+            })}`
+          : `Add ${isRoute ? 'Route' : 'Customer'}`}
+      </span>
+      {activePerodic && (
+        <GetString
+          text={
+            'Weekly frequency selected. The chosen routes will repeat for the entire month.'
+          }
+          fontColor="#454545"
+          fontSize="12px"
+          style={{ ...globalStyles.pL16, ...globalStyles.pB8 }}
+        />
+      )}
+
+      {beatListEachDetails?.length < 1 ? (
+        <div className="beat-details-container-emtpy">
+          <img
+            src={SHARED_PNGS?.AssignLocation}
+            alt="location"
+            className="beat-details-container-emtpy-png"
+          />
+          <span className="beat-details-container-emtpy-header primary-font-regular">
+            Beat Plan
+          </span>
+          <span className="beat-details-container-emtpy-paragraph primary-font-regular">
+            Select team member and scheduler their daily route
+          </span>
+        </div>
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={
+            getColumnData(beatListEachDetails, beatChangesList, false) || []
+          }
+          overrideCellWidth={true}
+          headerPaddingLeft={28}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+          tableContainerStyles={{
+            height: 'auto',
+          }}
+          wrapperClassName={
+            'fixActionColumn product-data-table beat-plan-table'
+          }
+        />
+      )}
+      {miscellaneousList?.length > 0 && (
+        <div className="beat-miscellaneous-container">
+          <span className="beat-miscellaneous-container-header primary-font-semibold">
+            Miscalleneous
+          </span>
+          <AllInclusiveTable
+            columns={columns}
+            data={
+              getColumnData(
+                miscellaneousList,
+                beatMiscellaneousChangesList,
+                true
+              ) || []
+            }
+            overrideCellWidth={true}
+            headerPaddingLeft={28}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+            wrapperClassName={
+              'fixActionColumn product-data-table tour-campaign-data-table'
+            }
+          />
+        </div>
+      )}
+
+      <Button
+        startIcon={
+          <CustomSvg
+            svg={SHARED_SVGS.plusIconComponent}
+            height={14}
+            width={14}
+            colors={{
+              fill: '#32A7E8',
+            }}
+          />
+        }
+        onClick={() => {
+          onAddmiscellaneousItem();
+        }}
+        sx={{
+          color: '#fff',
+          textTransform: 'none',
+          backgroundColor: '#EBF6FD',
+          borderColor: 'transparent',
+          padding: '12px 16px',
+          width: '182px',
+          height: '36px',
+          margin: '20px',
+          '&:hover': {
+            backgroundColor: '#EBF6FD',
+            borderColor: 'transparent',
+          },
+          fontSize: {
+            xs: 14,
+            sm: 14,
+            md: 14,
+            lg: 14,
+            xl: 16,
+          },
+        }}
+      >
+        <GetString
+          text="Add Miscellaneous"
+          fontSize="14px"
+          fontStyle="semibold"
+          fontColor="#32A7E8"
+        />
+      </Button>
+    </div>
+  );
+};
+
+export const BeatRouteDetails = React.memo(BeatRouteDetailsComponent);

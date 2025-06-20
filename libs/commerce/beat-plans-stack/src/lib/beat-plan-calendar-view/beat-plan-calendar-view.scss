@@ -2,7 +2,11 @@
     font-family: 'Segoe-UI-VF';
     background-color: transparent;
     height: -webkit-fill-available;
-  .header {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -67,7 +71,7 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    height: -webkit-fill-available;
+     overflow: hidden;
     .day-name {
       text-align: center;
       font-size: 12px;
@@ -105,7 +109,7 @@
         align-items: center;
         font-size: 13px;
         font-weight: 500;
-        padding: 4px 10px;
+        padding: 10px;
         border-radius: 4px;
         background: #EBF6FD;
         border: 1px solid #164B68;

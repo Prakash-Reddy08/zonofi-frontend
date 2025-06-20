@@ -6,6 +6,7 @@ import { invoiceSlice } from '../invoice/invoice-slice';
 import { paymentSlice } from '../payment/payment-slice';
 import { toastSlice } from '../toast/toast.slice';
 import { userAuthSlice } from '../user-auth/userAuth.slice';
+import { activeCustomerSlice } from '../customer/customer-slice';
 
 const appReducer = combineReducers({
   [zonoApi.reducerPath]: zonoApi.reducer,
@@ -15,6 +16,7 @@ const appReducer = combineReducers({
   [invoiceSlice.name]: invoiceSlice.reducer,
   [toastSlice.name]: toastSlice.reducer,
   [fieldCollectionUserAuthSlice.name]: fieldCollectionUserAuthSlice.reducer,
+  [activeCustomerSlice.name]: activeCustomerSlice.reducer,
 });
 
 export default appReducer;

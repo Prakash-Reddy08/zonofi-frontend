@@ -199,20 +199,22 @@ export interface GroupCustomer {
 }
 
 export interface GetGroupMembersResponse {
-  customerGroupMembers: {
-    id: string;
-    name: string;
-    companyName: string;
-    phone: string;
-    address: string;
-    customerId: string;
-    divisionIds: string[];
-    cfaIds: string[];
-  }[];
+  customerGroupMembers: CustomerGroupMember[];
   totalCount: number;
   startRecord: number;
   endRecord: number;
   totalPages: number;
+}
+
+export interface CustomerGroupMember {
+  id: string;
+  name: string;
+  companyName: string;
+  phone: string;
+  address: string;
+  customerId: string;
+  divisionIds: string[];
+  cfaIds: string[];
 }
 export interface GetGroupMembersRequest {
   groupId: string;

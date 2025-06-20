@@ -22,6 +22,7 @@ import {
   ReferenceLine,
   ResponsiveContainer,
   YAxis,
+  Cell,
 } from 'recharts';
 import './BusinessMetricCard.scss';
 import { capitalize, isNull, isUndefined } from 'lodash';
@@ -120,6 +121,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   };
   const divsionBy = metricsData?.data?.currTotal / 100;
 
+  const getBarColor = (value: number, isComparison: boolean = false) => {
+    if (value < 0) {
+      return isComparison ? '#FF6B6B' : '#E53E3E';
+    }
+    return isComparison ? '#92BEFF' : '#0067FF';
+  };
+
   const CustomTooltip: React.FC<{ active?: boolean; payload?: any[] }> = ({
     active,
     payload,
@@ -127,12 +135,17 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     const isCurrency =
       metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
       metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+      metricsData?.type === BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT ||
       metricsData?.type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED;
 
     useEffect(() => {
       console.log(payload);
     }, [payload]);
-
+    const dataPoint = payload?.[0]?.payload;
+    const currentValue = dataPoint?.currValue;
+    const previousValue = dataPoint?.prevValue;
+    const currentColor = getBarColor(currentValue);
+    const previousColor = getBarColor(previousValue, true);
     if (active && payload && payload?.length) {
       return compare ? (
         <div className="custom-tooltip" style={customTooltipStyles}>
@@ -141,7 +154,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           </span>
           <span
             className="primary-font-regular font comms-font-size-regular"
-            style={{ color: payload?.[1]?.fill }}
+            style={{ color: currentColor }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
               ? getAmountFormatted(payload?.[1]?.value)
@@ -149,7 +162,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           }`}</span>
           <span
             className="primary-font-regular comms-font-size-regular"
-            style={{ color: payload?.[0].fill }}
+            style={{ color: previousColor }}
           >{`Before: ${
             isCurrency
               ? getAmountFormatted(payload?.[0]?.value)
@@ -163,7 +176,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
           </span>
           <span
             className="primary-font-regular font comms-font-size-regular"
-            style={{ color: payload?.[0]?.fill }}
+            style={{ color: currentColor }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
               ? getAmountFormatted(payload?.[0]?.value)
@@ -184,7 +197,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       <div className="bussiness-metric-card-info">
         <div
           className="bussiness-metric-card-header  seller-font-size-medium"
-          style={theme.fontConfig.regular}
+          style={theme.fontConfig.semiBold}
         >
           <div className="bussiness-metric-card-header-text">
             {metricsData?.title}
@@ -211,6 +224,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               selectInputStyle={{
                 color: '#6a6a6a !important',
                 textDecoration: 'underline',
+                fontWeight: '600 !important',
+                paddingLeft: '4px',
               }}
               customInputStyle={
                 {
@@ -233,12 +248,15 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
+            BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT ||
             metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
             metricsData?.type ===
               BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
               <SummaryCurrencyValue
                 value={
-                  metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                  [BusinessMetricsEnum.TOTAL_REVENUE].includes(
+                    metricsData?.type
+                  )
                     ? metricsData?.data?.currTotal
                       ? metricsData?.data?.currTotal / 100
                       : 0
@@ -301,6 +319,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                         ? getAmountFormatted(
                             metricsData?.data?.prevTotal / 100
                           ) ?? '0'
+                        : metricsData?.type ===
+                          BusinessMetricsEnum.NO_OF_INVOICES_SENT
+                        ? metricsData?.data?.prevTotal
                         : getAmountFormatted(metricsData?.data?.prevTotal) ??
                           '0'}
                     </div>
@@ -349,28 +370,30 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 <Bar
                   yAxisId="left"
                   dataKey="prevValue"
-                  fill="#92BEFF"
                   fontFamily="Segoe-UI-VF"
                   cursor="pointer"
-                />
+                >
+                  {data?.map((entry, index) => (
+                    <Cell
+                      key={`prev-cell-${index}`}
+                      fill={getBarColor(entry.prevValue, true)}
+                    />
+                  ))}
+                </Bar>
               )}
               <Bar
                 yAxisId="left"
                 dataKey="currValue"
-                fill="#0067FF"
                 fontFamily="Segoe-UI-VF"
                 cursor="pointer"
-              />
-              <ReferenceLine
-                yAxisId="left"
-                y={
-                  metricsData?.data?.avgTotal
-                    ? metricsData?.data?.avgTotal?.toFixed(2)
-                    : 0
-                }
-                stroke="#249F6C"
-                strokeDasharray="3 3"
-              />
+              >
+                {data?.map((entry, index) => (
+                  <Cell
+                    key={`curr-cell-${index}`}
+                    fill={getBarColor(entry.currValue)}
+                  />
+                ))}
+              </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>

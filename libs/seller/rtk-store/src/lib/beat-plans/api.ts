@@ -13,6 +13,9 @@ import {
   CreateBeatPlanByCustomerRequest,
   DeleteBeatPlanResponse,
   DeleteBeatPlanRequest,
+  GetScheduleRequest,
+  CustomerScheduleResponse,
+  RouteScheduleResponse,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -63,10 +66,12 @@ export const beatPlansApi = Api.injectEndpoints({
       CreateBeatPlanByRouteRequest
     >({
       query(arg) {
+        const { body, ...params } = arg;
         return {
           url: `/hub/orgs/api/beat-plan`,
           method: 'POST',
-          params: arg,
+          params: params,
+          body: body,
         };
       },
     }),
@@ -76,10 +81,12 @@ export const beatPlansApi = Api.injectEndpoints({
       CreateBeatPlanByCustomerRequest
     >({
       query(arg) {
+        const { body, ...params } = arg;
         return {
           url: `/hub/orgs/api/beat-plan`,
           method: 'POST',
-          params: arg,
+          params: params,
+          body: body,
         };
       },
     }),
@@ -97,6 +104,28 @@ export const beatPlansApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerSchedule: builder.query<
+      { data: CustomerScheduleResponse[] },
+      GetScheduleRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/beat-plan/team/customers/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+        cache: 'no-cache',
+      }),
+    }),
+    getRouteSchedule: builder.query<
+      RouteScheduleResponse[],
+      GetScheduleRequest
+    >({
+      query: (args) => ({
+        url: `/hub/orgs/api/beat-plan/team/routes/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+        cache: 'no-cache',
+      }),
+    }),
   }),
 });
 
@@ -107,4 +136,6 @@ export const {
   useLazyGetBeatPlanByRouteQuery,
   useLazyGetBeatPlanByTeamMemberQuery,
   useDeleteBeatPlanMutation,
+  useLazyGetCustomerScheduleQuery,
+  useLazyGetRouteScheduleQuery,
 } = beatPlansApi;

@@ -1,6 +1,7 @@
 import React from 'react';
 import './screen-wrapper.scss';
 import { View } from '../../common';
+import { Toast } from '../toast';
 
 interface ScreenWrapperProps {
   className?: string;
@@ -11,5 +12,10 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   className = '',
   children,
 }) => {
-  return <View className={`screen-container ${className}`}>{children}</View>;
+  return (
+    <View className={`screen-container ${className}`}>
+      {children}
+      <Toast />
+    </View>
+  );
 };

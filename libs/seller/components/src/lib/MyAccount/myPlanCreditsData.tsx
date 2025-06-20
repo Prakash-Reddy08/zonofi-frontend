@@ -1,12 +1,12 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
-import { CustomSvg, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
-import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
+  getAccountBalance,
   getWorkspaces,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
@@ -19,22 +19,18 @@ interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
-  setIsTopUpModalOpen: (val: boolean) => void;
+  openTopupModal: () => void;
   setSelectedTab: (val: number) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
-  setIsTopUpModalOpen,
+  openTopupModal,
   setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const workspaces = useAppSelector(getWorkspaces);
-
-  const lowBalance = useMemo(() => {
-    return workspaces && workspaces?.[0]?.balance < 1000 ? true : false;
-  }, [workspaces]);
+  const accountBalanceFromStore = useAppSelector(getAccountBalance);
 
   const {
     planAndSubscriptionDetails,
@@ -226,19 +222,20 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             className="topUp_btn"
             variant="contained"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            onClick={() => setIsTopUpModalOpen(true)}
+            onClick={() => openTopupModal()}
           >
             Top Up
           </Button>
         </div>
-        {lowBalance && (
+        {accountBalanceFromStore < 150 && (
           <div className="low-balance-nudge">
             <div className="warning-icon-container">
               <Z_SVGS.WarningBlack width={20} height={20} />
             </div>
             <span className="primary-font-regular">
-              You’re low on credits. You won’t be able to place orders or send
-              messages soon. Top up now to keep things running smoothly.
+              Your credit balance is low. Please top up your wallet to ensure
+              uninterrupted automated conversations, campaigns, and order
+              processing
             </span>
           </div>
         )}
