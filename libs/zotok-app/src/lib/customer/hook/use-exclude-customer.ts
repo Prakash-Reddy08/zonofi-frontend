@@ -1,32 +1,47 @@
 import { useEffect } from 'react';
 import {
-  getSelectedItemIds,
-  useAppSelector,
   useExludeActiveCustomerMutation,
-  updateSelectedItemIds,
-  clearSelectedItemIds,
   showToast,
   ErrorVariants,
   dispatch,
+  updateSelectedItemIds,
+  clearSelectedItemIds,
   ActiveCustomer,
 } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
 import { useNavigate } from 'react-router-dom';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
 
 const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
-export const useExcludeCustomers = (refetchCustomers: () => void) => {
+interface UseExcludeCustomersOptions {
+  inviteIds: string[];
+  exclude: boolean;
+  refetchCustomers?: () => void;
+  onSuccessCall?: () => void;
+  onErrorCall?: () => void;
+  successMessage?: string;
+  errorMessage?: string;
+}
+
+export const useExcludeCustomers = ({
+  inviteIds,
+  exclude,
+  refetchCustomers,
+  onSuccessCall,
+  onErrorCall,
+  successMessage = 'Customer(s) updated successfully',
+  errorMessage = 'Error Occurred',
+}: UseExcludeCustomersOptions) => {
   const navigate = useNavigate();
 
-  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
   const [updateExcludeCustomers, updateExcludeCustomersResponse] =
     useExludeActiveCustomerMutation();
 
   const onExcludedCustomerPress = () => {
     updateExcludeCustomers({
       sellerWorkspaceId,
-      exclude: true,
-      inviteIds: excludedCustomerIds,
+      exclude,
+      inviteIds,
     });
   };
 
@@ -40,23 +55,24 @@ export const useExcludeCustomers = (refetchCustomers: () => void) => {
     if (updateExcludeCustomersResponse.isSuccess) {
       dispatch(
         showToast({
-          message: `${excludedCustomerIds.length} Customer Excluded`,
+          message: successMessage,
           type: ErrorVariants.SUCCESS,
-          canDisplay: false,
+          canDisplay: true,
           responseStatus: 'Success',
         })
       );
-      refetchCustomers();
-      dispatch(clearSelectedItemIds());
+      refetchCustomers?.();
+      onSuccessCall?.();
     } else if (updateExcludeCustomersResponse.isError) {
       dispatch(
         showToast({
-          message: 'Error Occurred',
+          message: errorMessage,
           type: ErrorVariants.DANGER,
-          canDisplay: false,
+          canDisplay: true,
           responseStatus: 'Danger',
         })
       );
+      onErrorCall?.();
     }
   }, [updateExcludeCustomersResponse]);
 
@@ -65,7 +81,6 @@ export const useExcludeCustomers = (refetchCustomers: () => void) => {
   };
 
   return {
-    excludedCustomerIds,
     onExcludedCustomerPress,
     isExcludeLoading: updateExcludeCustomersResponse.isLoading,
     onCustomerCheckBox: (customer: ActiveCustomer) =>

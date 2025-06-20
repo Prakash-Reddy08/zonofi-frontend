@@ -9,15 +9,10 @@ import {
   CustomerProfileCard,
   Divider,
   DividerColorVariant,
+  useExcludeCustomers,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  dispatch,
-  ErrorVariants,
-  showToast,
-  useExludeActiveCustomerMutation,
-  useLazyGetCustomerDetailsQuery,
-} from '@zonofi/zono-money-store';
+import { useLazyGetCustomerDetailsQuery } from '@zonofi/zono-money-store';
 
 const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
@@ -28,8 +23,6 @@ export const CustomerDetailsScreen: React.FC = () => {
 
   const [getCustomerDetailsApi, customerDetailsApi] =
     useLazyGetCustomerDetailsQuery();
-  const [updateExcludeCustomers, updateExcludeCustomersResponse] =
-    useExludeActiveCustomerMutation();
 
   useEffect(() => {
     if (customerId) {
@@ -95,36 +88,12 @@ export const CustomerDetailsScreen: React.FC = () => {
     ];
   }, [customerData]);
 
-  const onToggleStatus = () => {
-    updateExcludeCustomers({
-      sellerWorkspaceId,
-      exclude: enabled,
-      inviteIds: [customerId as string],
-    });
-  };
-
-  useEffect(() => {
-    if (updateExcludeCustomersResponse.isSuccess) {
-      setEnabled((prev) => !prev);
-      dispatch(
-        showToast({
-          message: `Customer ${enabled ? 'Excluded' : 'Included'}`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (updateExcludeCustomersResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Error Occurred',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Danger',
-        })
-      );
-    }
-  }, [updateExcludeCustomersResponse]);
+  const { onExcludedCustomerPress } = useExcludeCustomers({
+    inviteIds: [customerId!],
+    exclude: enabled,
+    successMessage: `Customer ${enabled ? 'Excluded' : 'Included'}`,
+    onSuccessCall: () => setEnabled((prev) => !prev),
+  });
 
   return (
     <ScreenWrapper>
@@ -145,7 +114,7 @@ export const CustomerDetailsScreen: React.FC = () => {
               : 'N/A'
           }
           enabled={enabled}
-          onToggleStatus={onToggleStatus}
+          onToggleStatus={onExcludedCustomerPress}
         />
 
         <View className="customer-info-container">

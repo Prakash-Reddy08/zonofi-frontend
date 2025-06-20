@@ -17,8 +17,17 @@ import {
   defaultDateRangeValue,
 } from '@zonofi/zotok-app';
 import { isEmpty } from 'lodash';
+import {
+  clearSelectedItemIds,
+  dispatch,
+  getSelectedItemIds,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
+const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
+  const excludedCustomerIds = useAppSelector(getSelectedItemIds);
+
   const {
     showCalender,
     setShowCalender,
@@ -36,14 +45,18 @@ export const ActiveCustomersScreen: React.FC = () => {
   } = useActiveCustomersList();
 
   const {
-    excludedCustomerIds,
     onExcludedCustomerPress,
     isExcludeLoading,
     onCustomerCheckBox,
     onCustomerItemPress,
-  } = useExcludeCustomers(() =>
-    fetchActiveCustomers({ pageNo: 1, pageSize: 20 })
-  );
+  } = useExcludeCustomers({
+    inviteIds: excludedCustomerIds,
+    exclude: true,
+    successMessage: `${excludedCustomerIds.length} Customers Excluded`,
+    refetchCustomers: () =>
+      fetchActiveCustomers({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
+    onSuccessCall: () => dispatch(clearSelectedItemIds()),
+  });
 
   return (
     <>
