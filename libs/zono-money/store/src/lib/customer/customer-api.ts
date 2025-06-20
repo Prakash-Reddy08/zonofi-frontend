@@ -12,11 +12,13 @@ export const customerApi = zonoApi.injectEndpoints({
       GetActiveCustomersRequest
     >({
       query: (payload) => {
-        const { sellerWorkspaceId } = payload;
         return {
-          url: `hub/communication-v2/api/active-users?workspaceId=${sellerWorkspaceId}`,
+          url: `hub/communication-v2/api/active-users`,
           method: 'GET',
-          params: payload,
+          params: {
+            ...payload,
+            sellerWorkspaceId: payload.sellerWorkspaceId,
+          },
         };
       },
     }),

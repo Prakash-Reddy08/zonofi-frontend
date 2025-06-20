@@ -45,10 +45,13 @@ export const OrderApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
       query: (args) => ({
-        url: `hub/commerce-v2/orders?sellerWorkspaceId=${args.params.workspaceId}`,
+        url: `hub/commerce-v2/orders`,
         method: 'POST',
         body: args.body,
-        params: args.params,
+        params: {
+          ...args.params,
+          sellerWorkspaceId: args.params.workspaceId,
+        },
       }),
     }),
     getOrderDetails: builder.mutation<

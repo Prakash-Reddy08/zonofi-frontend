@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from '@zonofi/zotok-app';
-import { CircularProgress } from '@mui/material';
+import CircularProgress from '@mui/material/CircularProgress';
 import './spinner-loader.scss';
 
 interface SpinnerLoaderProps {
