@@ -24,5 +24,42 @@ EOF
   fi
 fi
 
+# === Check 3: No allowed imports ===
+echo "🔍 Checking staged files for disallowed imports..."
+
+has_error=0
+
+# List of disallowed import patterns
+FORBIDDEN_IMPORTS=("@zonofi/shared" "@zonofi/seller-rtk-store")
+
+# List of target base paths
+TARGET_DIRS=("apps/web-app" "libs/zono-money")
+
+# Get list of staged .ts and .tsx files
+staged_files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.tsx?$' || true)
+
+for file in $staged_files; do
+  for dir in "${TARGET_DIRS[@]}"; do
+    if [[ "$file" == $dir/* ]]; then
+      for import in "${FORBIDDEN_IMPORTS[@]}"; do
+        # Show matching lines with line numbers
+        matches=$(grep -n "$import" "$file" 2>/dev/null)
+        if [ -n "$matches" ]; then
+          printf "${RED}❌ Forbidden import '$import' found in staged file: $file\n"
+          echo "Line: $matches${NC}"
+          has_error=1
+        fi
+      done
+    fi
+  done
+done
+
+if [ "$has_error" -eq 1 ]; then
+  echo "⛔ Commit blocked due to forbidden imports in staged files."
+  exit 1
+else
+  echo "✅ No forbidden imports in staged files."
+fi
+
 # Run lint-staged
 yarn lint-staged
