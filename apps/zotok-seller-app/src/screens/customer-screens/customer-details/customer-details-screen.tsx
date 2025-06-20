@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React from 'react';
 import './customer-details-screen.scss';
 import {
   Header,
@@ -10,83 +10,20 @@ import {
   Divider,
   DividerColorVariant,
   useExcludeCustomers,
+  useCustomerDetails,
 } from '@zonofi/zotok-app';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useLazyGetCustomerDetailsQuery } from '@zonofi/zono-money-store';
-
-const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+import { useNavigate } from 'react-router-dom';
 
 export const CustomerDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { customerId } = useParams();
-  const [enabled, setEnabled] = useState<boolean>(true);
-
-  const [getCustomerDetailsApi, customerDetailsApi] =
-    useLazyGetCustomerDetailsQuery();
-
-  useEffect(() => {
-    if (customerId) {
-      getCustomerDetailsApi({
-        sellerWorkspaceId,
-        inviteId: customerId,
-        includeInactive: true,
-        includeCFA: true,
-      });
-    }
-  }, [customerId]);
-
-  const customerData = customerDetailsApi.data;
-
-  const customerInfo = useMemo(() => {
-    if (!customerData) return [];
-
-    return [
-      {
-        id: 0,
-        icon: SVGS.FirmIcon,
-        title: 'Firm Name',
-        value: customerData?.companyName || 'N/A',
-      },
-      {
-        id: 1,
-        icon: SVGS.UserIcon,
-        title: 'Customer Name',
-        value: customerData?.name || 'N/A',
-      },
-      {
-        id: 2,
-        icon: SVGS.CodeIcon,
-        title: 'Customer Code',
-        value: customerData?.distributorCode || 'N/A',
-      },
-      {
-        id: 3,
-        icon: SVGS.Location,
-        title: 'Address',
-        value:
-          customerData?.physicalAddress?.address1 ||
-          customerData?.physicalAddress?.address2
-            ? `${customerData.physicalAddress?.address1 || ''}, ${
-                customerData.physicalAddress?.address2 || ''
-              }`.trim()
-            : 'N/A',
-      },
-      {
-        id: 4,
-        icon: SVGS.Envelope,
-        title: 'Email ID',
-        value: customerData?.email || 'N/A',
-      },
-      {
-        id: 5,
-        icon: SVGS.PhoneIcon,
-        title: 'Phone Number',
-        value: customerData?.telephone
-          ? `+91 - ${customerData?.telephone.replace(/^(\+?0*91)?/, '').trim()}`
-          : 'N/A',
-      },
-    ];
-  }, [customerData]);
+  const {
+    customerId,
+    enabled,
+    setEnabled,
+    customerInfo,
+    formattedMobile,
+    customerCompany,
+  } = useCustomerDetails();
 
   const { onExcludedCustomerPress } = useExcludeCustomers({
     inviteIds: [customerId!],
@@ -105,14 +42,8 @@ export const CustomerDetailsScreen: React.FC = () => {
 
       <View className="customer-details-container">
         <CustomerProfileCard
-          name={customerData?.companyName || 'N/A'}
-          mobile={
-            customerData?.telephone
-              ? `+91 ${customerData.telephone
-                  .replace(/^(\+?0*91)?/, '')
-                  .trim()}`
-              : 'N/A'
-          }
+          name={customerCompany}
+          mobile={formattedMobile}
           enabled={enabled}
           onToggleStatus={onExcludedCustomerPress}
         />
