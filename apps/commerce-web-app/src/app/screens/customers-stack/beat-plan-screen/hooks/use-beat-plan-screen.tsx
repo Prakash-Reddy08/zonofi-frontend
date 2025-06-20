@@ -56,7 +56,7 @@ export const useBeatPlan = () => {
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.BEAT_PLANS)
   );
-  const [isPeriodic, setIsPeriodic] = useState(false);
+  const [isPeriodic, setIsPeriodic] = useState(true);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const prevMonth = () =>
