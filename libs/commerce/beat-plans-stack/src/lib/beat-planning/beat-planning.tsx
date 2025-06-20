@@ -84,9 +84,9 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           </span>
           <Switch
             value={activePerodic}
-            backgroundColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-            borderColor={{ off: '#F0F0F0', on: '#2ABB7F' }}
-            color={activePerodic ? '#FFFFFF' : '#8C8C8C'}
+            backgroundColor={{ off: '#2ABB7F', on: '#2ABB7F' }}
+            borderColor={{ off: '#2ABB7F', on: '#2ABB7F' }}
+            color={'#FFFFFF'}
             size={34}
             onChange={() => {
               setActivePerodic(!activePerodic);
