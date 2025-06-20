@@ -44,7 +44,7 @@ export interface CustomerDetailRequest {
   sellerWorkspaceId: string;
   inviteId: string;
   includeInactive: boolean;
-  includeCFA: boolean;
+  includeCFA?: boolean;
 }
 
 export interface CustomerDetailResponse {

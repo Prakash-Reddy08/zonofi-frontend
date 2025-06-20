@@ -17,7 +17,6 @@ export const useCustomerDetails = () => {
         sellerWorkspaceId,
         inviteId: customerId,
         includeInactive: true,
-        includeCFA: true,
       });
     }
   }, [customerId]);
