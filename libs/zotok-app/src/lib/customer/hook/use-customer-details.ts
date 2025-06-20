@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useLazyGetCustomerDetailsQuery } from '@zonofi/zono-money-store';
+import {
+  getSellerWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerDetailsQuery,
+} from '@zonofi/zono-money-store';
 import { SVGS } from '../../assets';
-
-const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
 export const useCustomerDetails = () => {
   const { customerId } = useParams();
   const [enabled, setEnabled] = useState(true);
   const [getCustomerDetailsApi, customerDetailsApi] =
     useLazyGetCustomerDetailsQuery();
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   useEffect(() => {
     if (customerId) {
