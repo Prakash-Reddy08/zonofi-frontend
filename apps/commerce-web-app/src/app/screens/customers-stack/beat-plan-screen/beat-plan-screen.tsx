@@ -2,7 +2,12 @@ import React from 'react';
 import './beat-plan-screen.scss';
 import { useBeatPlan } from './hooks/use-beat-plan-screen';
 import { BeatPlanCalendarView, BeatPlanHeader } from '@zonofi/beat-plans-stack';
-import { BeatPlanViewType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  BeatPlanViewType,
+  SiftScreenEnum,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -13,6 +18,8 @@ import {
   globalStyles,
   Avatar,
   Hoverable,
+  WarningModal,
+  ToastNew,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -58,6 +65,10 @@ export const BeatPlanScreen: React.FC = () => {
     getRange,
     goToCustomers,
     navigateToBeatPlanDetails,
+    actionToastData,
+    warningModal,
+    setWarningModal,
+    onDeleteBeatPlan,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -198,15 +209,15 @@ export const BeatPlanScreen: React.FC = () => {
               icon: SHARED_SVGS.DeleteIcon,
               text: 'Delete',
               onClick: () => {
-                // setWarningModal({
-                //   open: true,
-                //   heading: `Delete Segment`,
-                //   description: `Are you sure you want to proceed delete ${item?.name}?`,
-                //   onClick: () => {
-                //     onDeleteSegment(item?.id);
-                //   },
-                //   varient: 'delete',
-                // });
+                setWarningModal({
+                  open: true,
+                  heading: `Delete Segment`,
+                  description: `Are you sure you want to delete ${item?.employeeName} beat plan?`,
+                  onClick: () => {
+                    onDeleteBeatPlan(item?.id);
+                  },
+                  varient: 'delete',
+                });
               },
               fontColor: 'black',
             },
@@ -422,6 +433,34 @@ export const BeatPlanScreen: React.FC = () => {
           </div>
         </div>
       )}
+
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
+
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.DeleteFolder}
+      />
     </div>
   );
 };
