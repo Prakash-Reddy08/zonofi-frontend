@@ -24,6 +24,7 @@ export const FileManager: React.FC = () => {
     addTagsApiLoading,
     addTagsDrawerOpen,
     baseFoldersContent,
+    baseFolderPath,
     breadCrumbs,
     createFolderOpen,
     dragActive,
@@ -54,6 +55,7 @@ export const FileManager: React.FC = () => {
     onPopupOpen,
     selectedIds,
     selectedTags,
+    setBaseFolderPath,
     setBreadCrumbs,
     setFolderName,
     setFolderPath,
@@ -138,28 +140,39 @@ export const FileManager: React.FC = () => {
                 },
                 ...(baseFoldersContent || []),
               ].map((item) => {
-                const cleanId = item?.id.replace(/^\/+|\/+$/g, '');
-                const folderId = item?.isDir ? `${cleanId}/` : cleanId;
                 return (
-                  item?.isDir && (
-                    <div
-                      className={`file-manager-body-left-section-item ${'selected-item'}`}
-                      onClick={() => {
-                        // setBaseFolderPrefix(folderId);
-                        // setFolderPrefix(folderId);
-                        console.log('breadCrumbs: click ', breadCrumbs);
-                        // setBreadCrumbs([{ name: item?.name, path: folderId }]);
-                        // handleFolderClick(item?.name, folderId);
-                      }}
-                    >
-                      <SHARED_SVGS.FileIconComponent className="file-manager-body-left-section-item-icon" />
-                      <span className="file-manager-body-left-section-item-text">
-                        {item?.name.length > 16
-                          ? item.name.slice(0, 16) + '...'
-                          : item.name}
-                      </span>
-                    </div>
-                  )
+                  <div
+                    className={`file-manager-body-left-section-item ${
+                      baseFolderPath?.id === item?.id ? 'selected-item' : ''
+                    }`}
+                    onClick={() => {
+                      const { id, documentType, name } = item;
+                      setBreadCrumbs([
+                        { id, documentType, name, type: 'folder' },
+                      ]);
+                      if (baseFolderPath?.id !== id) {
+                        handleFolderClick({
+                          documentType: documentType,
+                          id: id,
+                          name: name,
+                          type: 'folder',
+                        });
+                      }
+                      setBaseFolderPath({
+                        id,
+                        documentType,
+                        name,
+                        type: 'folder',
+                      });
+                    }}
+                  >
+                    <SHARED_SVGS.FileIconComponent className="file-manager-body-left-section-item-icon" />
+                    <span className="file-manager-body-left-section-item-text">
+                      {item?.name.length > 16
+                        ? item.name.slice(0, 16) + '...'
+                        : item.name}
+                    </span>
+                  </div>
                 );
               })}
         </div>
@@ -253,9 +266,10 @@ export const FileManager: React.FC = () => {
             {!isDataLoading && (
               <FileListView
                 data={foldersContent}
+                folderPath={folderPath}
                 handleDelete={handleDelete}
                 handleDownloadFile={handleDownloadFile}
-                handleFolderClick={() => {}}
+                handleFolderClick={handleFolderClick}
                 handleItemClick={handleItemClick}
                 handleOpenAddTags={handleOpenAddTags}
                 handleViewFile={handleViewFile}

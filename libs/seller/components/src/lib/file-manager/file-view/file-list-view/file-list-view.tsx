@@ -2,25 +2,40 @@ import React from 'react';
 import './file-list-view.scss';
 import { FileListViewHeader } from './components';
 import { FileListViewBody } from './components/file-list-view-body';
-
-interface FileStructure {
-  id: string;
-  name: string;
-  isDir: boolean;
-}
+import { FileObject, FolderPath } from '@zonofi/seller-rtk-store';
 
 interface FileListViewProps {
-  data: FileStructure[];
-  handleDelete: (id: string, type: 'folder' | 'file') => void;
+  data: FileObject[];
+  folderPath: FolderPath;
+  handleDelete: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+    type,
+  }: FileObject) => void;
   handleDownloadFile: (id: string) => void;
-  handleFolderClick?: (name: string, id: string) => void;
+  handleFolderClick?: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
   handleItemClick: (
     e: React.MouseEvent,
     clickedIndex: number,
     clickedId: string
   ) => void;
   handleOpenAddTags: () => void;
-  handleViewFile: (id: string) => void;
+  handleViewFile: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
   listRef: React.MutableRefObject<HTMLDivElement>;
   selectedIds: Set<string>;
   setFolderPrefix: (val: string) => void;
@@ -28,6 +43,7 @@ interface FileListViewProps {
 
 export const FileListView: React.FC<FileListViewProps> = ({
   data,
+  folderPath,
   handleDelete,
   handleDownloadFile,
   handleFolderClick,
@@ -43,6 +59,7 @@ export const FileListView: React.FC<FileListViewProps> = ({
       <FileListViewHeader />
       <FileListViewBody
         data={data}
+        folderPath={folderPath}
         handleDelete={handleDelete}
         handleDownloadFile={handleDownloadFile}
         handleFolderClick={handleFolderClick}

@@ -126,3 +126,13 @@ export interface FileObject {
   name: string;
   suffix?: string;
 }
+
+export type FileType = 'folder' | 'file';
+
+export interface FolderPath {
+  id: string;
+  documentType: string;
+  name: string;
+  subType?: string;
+  suffix?: string;
+}

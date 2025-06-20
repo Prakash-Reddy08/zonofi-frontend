@@ -1,34 +1,48 @@
+import { FileObject, FolderPath } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 
-interface FileStructure {
-  id: string;
-  name: string;
-  isDir: boolean;
-}
-
 interface FileListViewBodyItemProps {
-  folderId: string;
-  handleDelete: (id: string, type: 'folder' | 'file') => void;
+  folderPath: FolderPath;
+  handleDelete: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+    type,
+  }: FileObject) => void;
   handleDownloadFile: (id: string) => void;
-  handleFolderClick: (name: string, id: string) => void;
+  handleFolderClick: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
   handleItemClick: (
     e: React.MouseEvent,
     clickedIndex: number,
     clickedId: string
   ) => void;
   handleOpenAddTags: () => void;
-  handleViewFile: (id: string) => void;
+  handleViewFile: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
   index: number;
   isSelected: boolean;
-  item: FileStructure;
+  item: FileObject;
   selectedIds: Set<string>;
   setFolderPrefix: (val: string) => void;
 }
 
 export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
-  folderId,
+  folderPath,
   handleDelete,
   handleDownloadFile,
   handleFolderClick,
@@ -39,7 +53,6 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
   isSelected,
   item,
   selectedIds,
-  setFolderPrefix,
 }) => {
   return (
     <div
@@ -48,16 +61,30 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
       }`}
       onClick={(e) => handleItemClick(e, index, item.id)}
       onDoubleClick={() => {
-        if (item?.isDir) {
-          setFolderPrefix(folderId);
-          handleFolderClick(item?.name, folderId);
+        const { documentType, id, name, subType, suffix } = item;
+        if (item?.type === 'folder') {
+          handleFolderClick({
+            documentType: documentType,
+            id: id,
+            name: name,
+            subType: subType,
+            suffix: suffix,
+            type: 'folder',
+          });
         } else {
-          handleViewFile(item.id);
+          handleViewFile({
+            documentType,
+            id,
+            name,
+            subType,
+            suffix,
+            type: 'folder',
+          });
         }
       }}
     >
       <div className="file-list-view-body-item-column file-large-item">
-        {item?.isDir ? (
+        {item?.type === 'folder' ? (
           <div className="folder-name">
             <SHARED_SVGS.FileIconComponent className="folder-name-icon" />
             <span className="folder-name-text">{item?.name}</span>
