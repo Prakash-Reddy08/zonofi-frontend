@@ -1,5 +1,11 @@
-import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import {
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
 import {
   ActiveCustomersScreen,
@@ -7,32 +13,55 @@ import {
   OrderListScreen,
   UnauthorizedScreen,
 } from '../../screens';
+import {
+  dispatch,
+  OnGuestUserAuthenticated,
+  updateSellerWorkspaceId,
+} from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
-          element={<ActiveCustomersScreen />}
-        />
-        <Route
-          path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
-          element={<CustomerDetailsScreen />}
-        >
-          <Route path=":customerId" element={<CustomerDetailsScreen />} />
-        </Route>
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
 
-        <Route
-          path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
-          element={<OrderListScreen />}
-        />
-        <Route
-          path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
-          element={<OrderListScreen />}
-        />
-        <Route path={'*'} element={<UnauthorizedScreen />} />
-      </Routes>
-    </BrowserRouter>
+  const clearParams = () => {
+    navigate(location.pathname, { replace: true });
+  };
+
+  useEffect(() => {
+    if (token) {
+      dispatch(OnGuestUserAuthenticated(token));
+    }
+    if (sellerWorkspaceId) {
+      dispatch(updateSellerWorkspaceId(sellerWorkspaceId));
+    }
+    clearParams();
+  }, [token, sellerWorkspaceId]);
+
+  return (
+    <Routes>
+      <Route
+        path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
+        element={<ActiveCustomersScreen />}
+      />
+      <Route
+        path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
+        element={<CustomerDetailsScreen />}
+      >
+        <Route path=":customerId" element={<CustomerDetailsScreen />} />
+      </Route>
+
+      <Route
+        path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
+        element={<OrderListScreen />}
+      />
+      <Route
+        path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
+        element={<OrderListScreen />}
+      />
+      <Route path={'*'} element={<UnauthorizedScreen />} />
+    </Routes>
   );
 };
