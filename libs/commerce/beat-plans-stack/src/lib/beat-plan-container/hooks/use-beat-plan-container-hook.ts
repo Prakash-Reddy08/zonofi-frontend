@@ -243,7 +243,7 @@ export const useBeatPlanRouteContainerHook = () => {
         beatDetailsList: newBeatPlanData,
       });
     }
-  }, [beatPlanningState?.frequency]);
+  }, [beatPlanningState?.frequency, selectedDate]);
 
   const onChange = useCallback((key: string, value: string) => {
     setBeatPlanningState((prev) => ({ ...prev, [key]: value }));
