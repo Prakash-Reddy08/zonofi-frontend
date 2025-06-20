@@ -37,14 +37,14 @@ export interface BeatPlanningState {
   teamMember: ListInputItem;
   startDate: string;
   endDate: string;
-  frequency: BeatPlanFrequency;
+  frequency: BeatPlanFrequency | null;
 }
 
 const beatPlanningInitialState = {
   teamMember: { id: '', value: '', label: '' },
   startDate: '',
   endDate: '',
-  frequency: BeatPlanFrequency.Weekly,
+  frequency: null,
 };
 
 export const useBeatPlanRouteContainerHook = () => {
@@ -183,7 +183,7 @@ export const useBeatPlanRouteContainerHook = () => {
     let newBeatPlanData: BeatCustomerDetails[] = [];
     const iterateRange = (start: number, end: number) => {
       for (let i = start; i <= end; i++) {
-        const date = addDays(new Date(), i);
+        const date = addDays(new Date(selectedDate?.startDate), i);
         const fullDay = date.toLocaleDateString('en-US', { weekday: 'long' });
         const formattedDate = moment(date).format('DD/MM/YYYY');
         newBeatPlanData.push({
@@ -205,18 +205,27 @@ export const useBeatPlanRouteContainerHook = () => {
         });
       }
     };
-    if (beatPlanningState?.frequency === BeatPlanFrequency.Weekly) {
+    if (
+      beatPlanningState?.frequency === BeatPlanFrequency.Weekly &&
+      selectedDate?.startDate
+    ) {
       iterateRange(0, 6);
-    } else if (beatPlanningState?.frequency === BeatPlanFrequency.Bi_Weekly) {
+    } else if (
+      beatPlanningState?.frequency === BeatPlanFrequency.Bi_Weekly &&
+      selectedDate?.startDate
+    ) {
       iterateRange(0, 14);
-    } else if (beatPlanningState?.frequency === BeatPlanFrequency.Monthly) {
+    } else if (
+      beatPlanningState?.frequency === BeatPlanFrequency.Monthly &&
+      selectedDate?.startDate
+    ) {
       iterateRange(0, 30);
     }
     setBeatPlanList({
       miscellaneousList: beatPlanList?.miscellaneousList,
       beatDetailsList: newBeatPlanData,
     });
-  }, [beatPlanningState?.frequency]);
+  }, [beatPlanningState?.frequency, selectedDate?.startDate]);
 
   const onChange = useCallback((key: string, value: string) => {
     setBeatPlanningState({ ...beatPlanningState, [key]: value });
