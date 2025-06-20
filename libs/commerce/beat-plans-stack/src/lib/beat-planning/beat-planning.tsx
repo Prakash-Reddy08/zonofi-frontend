@@ -1,5 +1,5 @@
 import { ZoSelect } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 import Switch from 'react-js-switch';
 import { DatePickerWithDefinedRange } from '@zonofi/seller-design-system';
@@ -49,6 +49,27 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   setIsDropdownOpen,
   isDropdownOpen,
 }) => {
+  const dateButtonRef = useRef<HTMLDivElement | null>(null);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        dateButtonRef.current &&
+        !dropdownRef.current.contains(event.target as Node) &&
+        !dateButtonRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   return (
     <div className="beat-planning">
       <div className="beat-planning-header-container">
@@ -116,7 +137,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           />
         )}
         {activePerodic && (
-          <div className="beat-planning-date-container">
+          <div className="beat-planning-date-container" ref={dateButtonRef}>
             <span className="beat-planning-date-container-text primary-font-regular">
               Date Range
             </span>
@@ -125,7 +146,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
                 type="button"
                 className="beat-planning-date-container-Input-button"
                 onClick={() => {
-                  setIsDropdownOpen(true);
+                  setIsDropdownOpen(!isDropdownOpen);
                 }}
               >
                 {getRange({
@@ -141,7 +162,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
                   fill: '#8C8C8C',
                 }}
                 onClick={() => {
-                  setIsDropdownOpen(true);
+                  setIsDropdownOpen(!isDropdownOpen);
                 }}
               />
             </div>
@@ -149,7 +170,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
         )}
       </div>
       {isDropdownOpen && (
-        <div className="beat-date">
+        <div className="beat-date" ref={dropdownRef}>
           <div>
             <BeatPlanDatePicker
               customStaticRanges={customStaticRanges}
