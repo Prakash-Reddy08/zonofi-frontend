@@ -129,7 +129,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           }
         />
       )}
-      {miscellaneousList?.length > 0 && (
+      {miscellaneousList?.length > 0 && activePerodic && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
             Miscalleneous
