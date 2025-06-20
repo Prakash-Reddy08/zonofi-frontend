@@ -9,10 +9,12 @@ import { ArrowBackIos } from '@mui/icons-material';
 interface BeatPlanCreateHeaderProps {
   onCreateBeatPlan: () => void;
   isUpdate: boolean;
+  onUpdateBeatPlan: () => void;
 }
 
 export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
   onCreateBeatPlan,
+  onUpdateBeatPlan,
   isUpdate,
 }) => {
   const location = useLocation();
@@ -45,8 +47,14 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
           className="beat-plan-headers-container-right-cancel  primary-font-regular"
         />
         <ZoButton
-          onClick={() => onCreateBeatPlan()}
-          label={'Create'}
+          onClick={() => {
+            if (isUpdate) {
+              onUpdateBeatPlan();
+            } else {
+              onCreateBeatPlan();
+            }
+          }}
+          label={isUpdate ? 'Save' : 'Create'}
           className="beat-plan-headers-container-right-save primary-font-regular"
         />
       </div>
