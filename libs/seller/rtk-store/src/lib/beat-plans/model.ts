@@ -253,8 +253,44 @@ export interface CreateBeatPlanByCustomerRequest {
   sellerWorkspaceId: string;
 }
 
-export interface DeleteBeatPlanResponse {}
+export interface DeleteBeatPlanResponse {
+  planName: string;
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+  frequency: BeatPlanFrequency;
+  beatType: BeatPlanType;
+  status: BeatPlanStatus;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  beatPlanScheduleRoutes?: BeatPlanScheduleCustomer[];
+  beatPlanScheduleCustomers?: BeatPlanScheduleCustomer[];
+}
 export interface DeleteBeatPlanRequest {
   id: string;
   sellerWorkspaceId: string;
+}
+
+export interface UpdateBeatPlanSchedules {
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: string;
+  teamMemberId: string;
+  scheduleStatus: string;
+  visitOrder: number;
+  notes?: any;
+  routeId: string;
+  id: string;
+}
+
+export interface UpdateBeatPlanResponse {
+  sellerWorkspaceId: string;
+  beatPlanId: string;
+  body: UpdateBeatPlanSchedules[];
+}
+export interface UpdateBeatPlanRequest {
+  sellerWorkspaceId: string;
+  beatPlanId: string;
+  body: UpdateBeatPlanSchedules[];
 }
