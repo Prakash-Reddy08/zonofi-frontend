@@ -309,6 +309,11 @@ export interface GetScheduleRequest {
   teamMemberId: string;
 }
 
+interface PhysicalAddress {
+  address1: string;
+  address2?: string;
+}
+
 export interface CustomerScheduleResponse {
   id: string;
   name: string;
@@ -321,11 +326,6 @@ export interface CustomerScheduleResponse {
   beatPlanId: string;
   beatPlanScheduleRouteId: string;
   beatPlanScheduleCustomerId: string;
-}
-
-interface PhysicalAddress {
-  address1: string;
-  address2?: string;
 }
 
 export interface RouteScheduleResponse {
@@ -356,6 +356,62 @@ interface Route {
   emojiId: string;
 }
 
+interface InviteDetails {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: PhysicalAddress;
+  shippingAddress: {
+    shippingAddress1: string;
+    shippingAddress2: string;
+  };
+  distributorChannel: string;
+  CSTNumber: string;
+  telephone: string;
+  token: string;
+  cityId: string;
+  districtId: string;
+  cityName: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: string;
+  tags: string;
+  fulfillmentLocationCode: string;
+  countryId: string;
+  stateId: string;
+  location: string;
+  languageCode: string;
+  importSource: string;
+}
+
+interface Customer {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  phone: string;
+  phone2: string;
+  inviteType: string;
+  userType: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  email: string;
+  customerCode: string;
+  gstin: string;
+  status: string;
+  inviteDetails: InviteDetails;
+}
+
 export interface GetBeatPlanScheduleItem {
   id: string;
   createdDate: string;
@@ -380,18 +436,7 @@ export interface GetBeatPlanScheduleItem {
     parentId: string;
     emojiId: string;
   };
-  customer?: {
-    id: string;
-    name: string;
-    companyName: string;
-    customerCode: string;
-    email: string;
-    gstin: string;
-    cityName: string;
-    languageCode: string;
-    status: string;
-    isActive: boolean;
-  };
+  customer?: Customer;
   teamMember: {
     id: string;
     createdDate: string;
