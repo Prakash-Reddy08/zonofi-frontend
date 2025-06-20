@@ -254,10 +254,9 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
               <SummaryCurrencyValue
                 value={
-                  [
-                    BusinessMetricsEnum.TOTAL_REVENUE,
-                    BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
-                  ].includes(metricsData?.type)
+                  [BusinessMetricsEnum.TOTAL_REVENUE].includes(
+                    metricsData?.type
+                  )
                     ? metricsData?.data?.currTotal
                       ? metricsData?.data?.currTotal / 100
                       : 0
