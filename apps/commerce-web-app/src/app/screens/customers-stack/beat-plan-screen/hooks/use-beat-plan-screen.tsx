@@ -303,7 +303,7 @@ export const useBeatPlan = () => {
   };
 
   useEffect(() => {
-    if (deleteBeatPlanRes?.data && deleteBeatPlanRes?.isSuccess) {
+    if (deleteBeatPlanRes?.isSuccess) {
       dispatch(
         updateActionToastData({
           visibility: true,
