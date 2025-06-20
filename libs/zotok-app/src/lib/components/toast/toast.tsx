@@ -15,10 +15,10 @@ const ToastVariantConfig = {
     icon: SVGS.CheckDone,
   },
   [ErrorVariants.DANGER]: {
-    icon: SVGS.ErrorIcon,
+    icon: SVGS.DangerIcon,
   },
   [ErrorVariants.WARNING]: {
-    icon: SVGS.ErrorIcon,
+    icon: SVGS.DangerIcon,
   },
 };
 
@@ -26,29 +26,25 @@ export const Toast: React.FC = () => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
   const { icon } = ToastVariantConfig[toast?.type] || {};
-  const [show, setShow] = useState(false);
+  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
     if (canDisplay) {
-      setShow(true);
+      setShowToast(true);
       const timer = setTimeout(() => {
-        setShow(false);
-      }, 3000);
+        setShowToast(false);
+        dispatch(hideToast());
+      }, 2000);
+
       return () => clearTimeout(timer);
     } else {
-      setShow(false);
+      setShowToast(false);
     }
     return undefined;
   }, [canDisplay]);
 
-  useEffect(() => {
-    return () => {
-      dispatch(hideToast());
-    };
-  }, []);
-
   return (
-    <View className={`toast-container ${show ? 'visible' : ''}`}>
+    <View className={`toast-container ${showToast ? 'visible' : ''}`}>
       <View className={`toast-container-card ${toast?.type?.toLowerCase()}`}>
         <img src={icon} />
         <Text className="toast-container-text font-regular">{message}</Text>

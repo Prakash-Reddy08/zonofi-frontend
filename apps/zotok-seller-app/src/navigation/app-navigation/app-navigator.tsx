@@ -5,6 +5,7 @@ import {
   ActiveCustomersScreen,
   CustomerDetailsScreen,
   OrderListScreen,
+  UnauthorizedScreen,
 } from '../../screens';
 
 export const AppNavigator: React.FC = () => {
@@ -30,6 +31,7 @@ export const AppNavigator: React.FC = () => {
           path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
           element={<OrderListScreen />}
         />
+        <Route path={'*'} element={<UnauthorizedScreen />} />
       </Routes>
     </BrowserRouter>
   );
