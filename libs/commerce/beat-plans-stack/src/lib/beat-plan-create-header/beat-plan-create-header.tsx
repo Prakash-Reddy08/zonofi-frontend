@@ -8,10 +8,12 @@ import { ArrowBackIos } from '@mui/icons-material';
 
 interface BeatPlanCreateHeaderProps {
   onCreateBeatPlan: () => void;
+  isUpdate: boolean;
 }
 
 export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
   onCreateBeatPlan,
+  isUpdate,
 }) => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/').filter(Boolean).pop();
@@ -29,7 +31,11 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
           <ArrowBackIos fontSize="small" />
         </div>
         <span className="beat-plan-headers-container-left-text primary-font-regular">
-          Create Beat Plan By {lastSegment === 'route' ? 'Route' : 'Customers'}
+          {isUpdate
+            ? 'Edit Beat Plan'
+            : `Create Beat Plan By ${
+                lastSegment === 'route' ? 'Route' : 'Customers'
+              }`}
         </span>
       </div>
       <div className="beat-plan-headers-container-right">
