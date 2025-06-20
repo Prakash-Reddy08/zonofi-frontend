@@ -17,7 +17,7 @@ export const customerApi = zonoApi.injectEndpoints({
           method: 'GET',
           params: {
             ...payload,
-            sellerWorkspaceId: payload.sellerWorkspaceId,
+            workspaceId: payload.sellerWorkspaceId,
           },
         };
       },
