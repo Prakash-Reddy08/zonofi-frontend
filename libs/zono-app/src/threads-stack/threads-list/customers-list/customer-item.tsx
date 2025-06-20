@@ -45,6 +45,7 @@ interface CustomerItemProps {
   onActiveCheckIn?: () => void;
   beatPlanScheduleRouteId?: string;
   beatPlanScheduleCustomerId?: string;
+  fromRoutes?: boolean;
 }
 
 export const CustomerItem: React.FC<CustomerItemProps> = ({
@@ -62,6 +63,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
   onActiveCheckIn,
   beatPlanScheduleRouteId,
   beatPlanScheduleCustomerId,
+  fromRoutes = false,
 }) => {
   const navigation = useNavigation();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -86,6 +88,7 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      params: { fromRoutes },
     });
   };
 
