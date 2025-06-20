@@ -21,6 +21,7 @@ export const BeatPlanContainer: React.FC = () => {
     activePerodic,
     setActivePerodic,
     beatPlanningState,
+    isMiscellaneousAllowed,
     beatPlanList,
     selectedDateRange,
     beatMiscellaneousChangesList,
@@ -62,6 +63,7 @@ export const BeatPlanContainer: React.FC = () => {
         AddDeleteRow={AddDeleteRow}
         activePerodic={activePerodic}
         folders={folders}
+        isMiscellaneousAllowed={isMiscellaneousAllowed}
         onBeatChange={onBeatChange}
         onAddmiscellaneousItem={onAddmiscellaneousItem}
         AddDeleteRowMiscellaneous={AddDeleteRowMiscellaneous}
