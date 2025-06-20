@@ -33,6 +33,7 @@ import { CustomerSearchFooter } from './customer-search-footer';
 import './search-select-customers-drawer.scss';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
+import { height } from '@mui/system';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
@@ -333,7 +334,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         <div
           style={{
             margin: '12px 16px',
-            height: '90%',
+            height: '84%',
             backgroundColor: '#FFF',
           }}
         >
@@ -409,19 +410,22 @@ export const SearchSelectCustomersDrawer: React.FC<
                 borderTop: '1px solid #EEEFF2',
                 borderBottom: '1px solid #EEEFF2',
               }}
+              tableContainerStyles={{
+                height: '94%',
+              }}
             />
           )}
         </div>
+        <CustomerSearchFooter
+          selectedIds={customersIds ?? []}
+          setSelectedIds={(ids) => {
+            setSelectedIds(ids);
+          }}
+          searchAddCustomers={searchAddCustomers}
+          isMappingLoading={isMappingLoading}
+          assignedCustomerIds={customerIds ?? []}
+        />
       </div>
-      <CustomerSearchFooter
-        selectedIds={customersIds ?? []}
-        setSelectedIds={(ids) => {
-          setSelectedIds(ids);
-        }}
-        searchAddCustomers={searchAddCustomers}
-        isMappingLoading={isMappingLoading}
-        assignedCustomerIds={customerIds ?? []}
-      />
     </DrawerWrapperNew>
   );
 };

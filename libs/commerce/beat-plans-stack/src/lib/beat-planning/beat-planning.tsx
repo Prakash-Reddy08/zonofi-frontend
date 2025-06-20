@@ -142,7 +142,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           />
         )}
         {activePerodic && (
-          <div className="beat-planning-date-container">
+          <div className="beat-planning-date-container" ref={dateButtonRef}>
             <span className="beat-planning-date-container-text primary-font-regular">
               Date Range
             </span>

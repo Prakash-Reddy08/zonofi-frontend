@@ -47,6 +47,7 @@ interface BeatRouteDetailsProps {
   };
   onBeatChange: (key: string, value: any) => void;
   onAddmiscellaneousItem: () => void;
+  isMiscellaneousAllowed: boolean;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -61,6 +62,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   onBeatChange,
   onAddmiscellaneousItem,
   AddDeleteRowMiscellaneous,
+  isMiscellaneousAllowed,
 }) => {
   const { columns, getColumnData, isRoute } = useBeatRouteDetails(
     AddDeleteRow,
@@ -132,7 +134,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
       {activePerodic && miscellaneousList?.length > 0 && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
-            Miscalleneous
+            Miscellaneous
           </span>
           <AllInclusiveTable
             columns={columns}
@@ -156,7 +158,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
         </div>
       )}
 
-      {activePerodic && (
+      {activePerodic && isMiscellaneousAllowed && (
         <Button
           startIcon={
             <CustomSvg
