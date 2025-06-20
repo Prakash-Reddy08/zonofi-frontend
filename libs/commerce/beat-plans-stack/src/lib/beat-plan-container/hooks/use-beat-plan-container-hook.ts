@@ -227,9 +227,9 @@ export const useBeatPlanRouteContainerHook = () => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: UpdateBeatPlanSchedules = {
           id: item?.id ?? '',
-          scheduleDate:
-            moment(item?.date, 'DD/MM/YYYY').toISOString() ||
-            dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+          scheduleDate: _.isString(item?.date)
+            ? item?.date
+            : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
           scheduleStatus: getScheduleStatus(item?.type),
           dayName: item.day as BeatPlanDayName,
           ...(beatPlanType === 'route'
