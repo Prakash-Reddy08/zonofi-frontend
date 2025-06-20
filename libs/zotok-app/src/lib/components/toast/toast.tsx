@@ -15,10 +15,10 @@ const ToastVariantConfig = {
     icon: SVGS.CheckDone,
   },
   [ErrorVariants.DANGER]: {
-    icon: SVGS.ErrorIcon,
+    icon: SVGS.DangerIcon,
   },
   [ErrorVariants.WARNING]: {
-    icon: SVGS.ErrorIcon,
+    icon: SVGS.DangerIcon,
   },
 };
 

@@ -5,12 +5,14 @@ import {
   ActiveCustomersScreen,
   CustomerDetailsScreen,
   OrderListScreen,
+  UnauthorizedScreen,
 } from '../../screens';
 
 export const AppNavigator: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path={'*'} element={<UnauthorizedScreen />} />
         <Route
           path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
           element={<ActiveCustomersScreen />}
