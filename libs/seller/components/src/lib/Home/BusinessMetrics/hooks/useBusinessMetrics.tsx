@@ -205,6 +205,7 @@ export const useBusinessMetrics = ({
     dateRange?.startDate?.toString(),
     dateRange?.endDate?.toString(),
     compare,
+    workspaceId,
   ]);
   const onToggleTransactionType = (val: 'order' | 'invoice') => {
     fetchBusinessReportApi(

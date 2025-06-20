@@ -776,8 +776,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                         setNewName('');
                       }}
                       style={{
-                        height: 30,
-                        width: 30,
                         ...globalStyles.displayFlex,
                         ...globalStyles.flexRowAlCenterJcCenter,
                         backgroundColor: '#FCEBE7',
@@ -795,8 +793,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
 
                     <div
                       style={{
-                        height: 30,
-                        width: 30,
                         backgroundColor: '#DAEEFB',
                         ...globalStyles.displayFlex,
                         ...globalStyles.flexRowAlCenterJcCenter,
@@ -870,7 +866,6 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
             disablePadding
             sx={{
               overflowY: 'scroll',
-              height: '82vh',
             }}
           >
             {roots.map((r) => renderFolder(r.node, 0, r.type, true))}

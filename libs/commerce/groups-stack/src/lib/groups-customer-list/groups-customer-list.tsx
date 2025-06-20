@@ -177,7 +177,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        width: '100%',
+        ...globalStyles.flex1,
       }}
     >
       {!_.isUndefined(selectedMember) && (
@@ -437,9 +437,6 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           customStyles={{
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
-          }}
-          tableContainerStyles={{
-            marginBottom: '50px',
           }}
           wrapperClassName={'fixActionColumn customer-data-table'}
         />
