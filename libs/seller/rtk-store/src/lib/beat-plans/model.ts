@@ -9,7 +9,7 @@ export enum BeatPlanFrequency {
 export enum BeatPlanScheduleStatus {
   PLANNED = 'PLANNED',
   LEAVE = 'LEAVE',
-  WEEK_OFF = 'WEEK_OFF',
+  WEEK_OFF = 'WEEK OFF',
   HOLIDAY = 'HOLIDAY',
 }
 
@@ -152,7 +152,7 @@ export interface BeatPlanFilter {
   teamMemberId: string;
   employeeName: string;
   customerCount: number;
-  routesCount: number;
+  routeCount: number;
   userType: string;
 }
 
