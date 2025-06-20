@@ -107,13 +107,15 @@ export const useBeatPlan = () => {
 
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const teamsData = teamMemberResponse?.data?.map((eachTeamMember) => {
-        return {
-          id: eachTeamMember?.id,
-          value: eachTeamMember?.name,
-          label: eachTeamMember?.name,
-        };
-      });
+      const teamsData = teamMemberResponse?.data
+        ?.filter((item) => item?.userType === 'Sales')
+        ?.map((eachTeamMember) => {
+          return {
+            id: eachTeamMember?.id,
+            value: eachTeamMember?.name,
+            label: eachTeamMember?.name,
+          };
+        });
       setTeamMemberList(teamsData);
     }
   }, [teamMemberResponse]);
