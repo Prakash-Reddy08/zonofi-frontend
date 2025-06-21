@@ -174,13 +174,18 @@ export const useBeatPlanRouteContainerHook = () => {
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: BeatPlanSchedule = {
-          scheduleDate:
-            moment(item?.date, 'DD/MM/YYYY').toISOString() ||
-            dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
-          scheduleStatus: getScheduleStatus(
-            item?.type as BeatPlanScheduleStatus
-          ),
-          dayName: item.day as BeatPlanDayName,
+          ...(activePerodic
+            ? {
+                scheduleDate:
+                  moment(item?.date, 'DD/MM/YYYY').toISOString() ||
+                  dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+                scheduleStatus: getScheduleStatus(
+                  item?.type as BeatPlanScheduleStatus
+                ),
+                dayName: item.day as BeatPlanDayName,
+              }
+            : {}),
+
           ...(beatPlanType === 'route'
             ? {
                 routeId: !isEmpty(each.routes?.id) ? each.routes?.id : null,
@@ -196,22 +201,40 @@ export const useBeatPlanRouteContainerHook = () => {
         beatPlanSchedule.push(obj);
       });
     });
-    const payload = {
-      body: {
-        planName: '',
-        startDate: moment(selectedDate?.startDate)?.toISOString(),
-        endDate: moment(selectedDate?.endDate)?.toISOString(),
-        isPeriodic: activePerodic,
-        frequency: beatPlanningState?.frequency,
-        beatType:
-          beatPlanType === 'route'
-            ? BeatPlanTypeEnum.Routes
-            : BeatPlanTypeEnum.Customers,
-        status: BeatPlanStatus.Active,
-        beatPlanSchedules: beatPlanSchedule,
-      },
-      sellerWorkspaceId: workspaceId,
-    };
+    const payload = activePerodic
+      ? {
+          body: {
+            planName: '',
+            startDate: moment(selectedDate?.startDate)?.toISOString(),
+            endDate: moment(selectedDate?.endDate)?.toISOString(),
+            isPeriodic: true,
+            frequency: beatPlanningState?.frequency,
+            beatType:
+              beatPlanType === 'route'
+                ? BeatPlanTypeEnum.Routes
+                : BeatPlanTypeEnum.Customers,
+            status: BeatPlanStatus.Active,
+            beatPlanSchedules: beatPlanSchedule,
+          },
+          sellerWorkspaceId: workspaceId,
+        }
+      : {
+          body: {
+            planName: '',
+            startDate: null,
+            endDate: null,
+            isPeriodic: activePerodic,
+            frequency: null,
+            beatType:
+              beatPlanType === 'route'
+                ? BeatPlanTypeEnum.Routes
+                : BeatPlanTypeEnum.Customers,
+            status: BeatPlanStatus.Active,
+            beatPlanSchedules: beatPlanSchedule,
+          },
+          sellerWorkspaceId: workspaceId,
+        };
+
     if (beatPlanType === 'route') {
       createBeatPlanByRoute(payload);
     } else {

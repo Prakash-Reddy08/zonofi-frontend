@@ -177,9 +177,9 @@ export interface GetBeatPlanByFilterRequest {
 }
 
 export interface BeatPlanSchedule {
-  scheduleDate: string;
-  scheduleStatus: BeatPlanScheduleStatus;
-  dayName: BeatPlanDayName;
+  scheduleDate?: string;
+  scheduleStatus?: BeatPlanScheduleStatus;
+  dayName?: BeatPlanDayName;
   teamMemberId: string;
   customerId?: string | null;
   routeId?: string | null;
