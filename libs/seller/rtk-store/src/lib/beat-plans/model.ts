@@ -58,6 +58,7 @@ interface BeatPlanListItem {
 }
 
 interface EachBeatPlan {
+  id?: string;
   customers?: BeatPlanListItem;
   routes?: BeatPlanListItem;
 }
@@ -177,9 +178,9 @@ export interface GetBeatPlanByFilterRequest {
 }
 
 export interface BeatPlanSchedule {
-  scheduleDate: string;
-  scheduleStatus: BeatPlanScheduleStatus;
-  dayName: BeatPlanDayName;
+  scheduleDate?: string;
+  scheduleStatus?: BeatPlanScheduleStatus;
+  dayName?: BeatPlanDayName;
   teamMemberId: string;
   customerId?: string | null;
   routeId?: string | null;
@@ -286,7 +287,7 @@ export interface UpdateBeatPlanSchedules {
   notes?: any;
   routeId?: string;
   customerId?: string;
-  id: string;
+  id?: string;
 }
 
 export interface UpdateBeatPlanResponse {

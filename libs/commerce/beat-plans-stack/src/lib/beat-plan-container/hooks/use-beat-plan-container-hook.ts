@@ -174,13 +174,18 @@ export const useBeatPlanRouteContainerHook = () => {
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: BeatPlanSchedule = {
-          scheduleDate:
-            moment(item?.date, 'DD/MM/YYYY').toISOString() ||
-            dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
-          scheduleStatus: getScheduleStatus(
-            item?.type as BeatPlanScheduleStatus
-          ),
-          dayName: item.day as BeatPlanDayName,
+          ...(activePerodic
+            ? {
+                scheduleDate:
+                  moment(item?.date, 'DD/MM/YYYY').toISOString() ||
+                  dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+                scheduleStatus: getScheduleStatus(
+                  item?.type as BeatPlanScheduleStatus
+                ),
+                dayName: item.day as BeatPlanDayName,
+              }
+            : {}),
+
           ...(beatPlanType === 'route'
             ? {
                 routeId: !isEmpty(each.routes?.id) ? each.routes?.id : null,
@@ -196,22 +201,40 @@ export const useBeatPlanRouteContainerHook = () => {
         beatPlanSchedule.push(obj);
       });
     });
-    const payload = {
-      body: {
-        planName: '',
-        startDate: moment(selectedDate?.startDate)?.toISOString(),
-        endDate: moment(selectedDate?.endDate)?.toISOString(),
-        isPeriodic: activePerodic,
-        frequency: beatPlanningState?.frequency,
-        beatType:
-          beatPlanType === 'route'
-            ? BeatPlanTypeEnum.Routes
-            : BeatPlanTypeEnum.Customers,
-        status: BeatPlanStatus.Active,
-        beatPlanSchedules: beatPlanSchedule,
-      },
-      sellerWorkspaceId: workspaceId,
-    };
+    const payload = activePerodic
+      ? {
+          body: {
+            planName: '',
+            startDate: moment(selectedDate?.startDate)?.toISOString(),
+            endDate: moment(selectedDate?.endDate)?.toISOString(),
+            isPeriodic: true,
+            frequency: beatPlanningState?.frequency,
+            beatType:
+              beatPlanType === 'route'
+                ? BeatPlanTypeEnum.Routes
+                : BeatPlanTypeEnum.Customers,
+            status: BeatPlanStatus.Active,
+            beatPlanSchedules: beatPlanSchedule,
+          },
+          sellerWorkspaceId: workspaceId,
+        }
+      : {
+          body: {
+            planName: '',
+            startDate: null,
+            endDate: null,
+            isPeriodic: activePerodic,
+            frequency: null,
+            beatType:
+              beatPlanType === 'route'
+                ? BeatPlanTypeEnum.Routes
+                : BeatPlanTypeEnum.Customers,
+            status: BeatPlanStatus.Active,
+            beatPlanSchedules: beatPlanSchedule,
+          },
+          sellerWorkspaceId: workspaceId,
+        };
+
     if (beatPlanType === 'route') {
       createBeatPlanByRoute(payload);
     } else {
@@ -229,7 +252,7 @@ export const useBeatPlanRouteContainerHook = () => {
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: UpdateBeatPlanSchedules = {
-          id: item?.id ?? '',
+          ...(each?.id ? { id: each?.id } : {}),
           scheduleDate: _.isString(item?.date)
             ? item?.date
             : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
@@ -694,12 +717,11 @@ export const useBeatPlanRouteContainerHook = () => {
           ?.frequency as BeatPlanFrequency,
       });
 
-      beatPlanData?.forEach((plan) => {
+      beatPlanData?.forEach((plan, index) => {
         const items = Object?.values(plan)?.[0];
         const obj = {
           date: items?.[0]?.scheduleDate,
           day: items?.[0]?.dayName,
-          id: items?.[0]?.id,
           type: getScheduleString(
             items?.[0]?.scheduleStatus as BeatPlanScheduleStatus
           ) as BeatPlanScheduleStatus,
@@ -714,6 +736,7 @@ export const useBeatPlanRouteContainerHook = () => {
                     id: '',
                     name: '',
                   },
+                  id: scheduleItem?.id,
                 }
               : {
                   customers: {
@@ -724,6 +747,7 @@ export const useBeatPlanRouteContainerHook = () => {
                     id: '',
                     name: '',
                   },
+                  id: scheduleItem?.id,
                 };
           }),
         };
