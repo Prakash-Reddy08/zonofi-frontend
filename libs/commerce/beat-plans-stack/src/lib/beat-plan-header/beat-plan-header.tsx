@@ -23,7 +23,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        <div onClick={onGoBack}>
+        <div onClick={onGoBack} style={{ cursor: 'pointer' }}>
           <ArrowBackIos fontSize="small" />
         </div>
         <GetString

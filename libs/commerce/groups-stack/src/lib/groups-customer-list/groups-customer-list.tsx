@@ -150,7 +150,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               />
             </Tooltip>
           ) : (
-            address
+            <GetString text={address} />
           ),
         actions: (
           <CustomSvg
@@ -160,13 +160,19 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
             }}
             height={22}
             width={22}
-            style={{ marginRight: '8px', cursor: 'pointer' }}
-            onClick={() => {
-              onDeleteGroupMembers({
-                groupId: selectedMember.id,
-                customerIds: [item?.customerId],
-              });
+            style={{
+              marginRight: '8px',
+              cursor: selectedIds?.length > 0 ? 'not-allowed' : 'pointer',
             }}
+            onClick={
+              selectedIds?.length > 0
+                ? undefined
+                : () =>
+                    onDeleteGroupMembers({
+                      groupId: selectedMember.id,
+                      customerIds: [item?.customerId],
+                    })
+            }
           />
         ),
       };
@@ -177,8 +183,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        flex: 1,
-        marginBottom: '56px',
+        ...globalStyles.flex1,
       }}
     >
       {!_.isUndefined(selectedMember) && (

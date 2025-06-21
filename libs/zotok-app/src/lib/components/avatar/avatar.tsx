@@ -16,13 +16,18 @@ export interface AvatarProps {
 }
 
 const avatarRandomColors = [
-  '#9575cd',
-  '#FFB6C1',
-  '#90CAF9',
-  '#A5D6A7',
-  '#FFE082',
-  '#CE93D8',
-  '#bdbdbd',
+  '#C8FAF9',
+  '#E8D6FE',
+  '#FEE2BE',
+  '#E5F9B3',
+  '#CDFAE4',
+  '#F9D5FE',
+  '#BEEBFC',
+  '#FFDAEE',
+  '#FDF7BC',
+  '#DDDEFF',
+  '#FFE1D9',
+  '#E5EFFF',
 ];
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -59,7 +64,7 @@ export const Avatar: React.FC<AvatarProps> = ({
         width: size,
         height: size,
         bgcolor: backgroundColor,
-        color: '#fff',
+        color: '#000',
         fontSize: fontSize,
         fontWeight: 500,
         ...style,

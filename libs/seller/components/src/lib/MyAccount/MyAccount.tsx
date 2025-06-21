@@ -564,20 +564,22 @@ export const MyAccount: React.FC = () => {
               />
             ) : null)}
 
-          <TopUpModalDetails
-            isOpen={isTopUpModalOpen}
-            onClose={() => setIsTopUpModalOpen(false)}
-            onConfirm={(amount) => {
-              console.log('Top up with:', amount);
-              setIsTopUpModalOpen(false);
-              // handle actual top-up logic
-            }}
-            amount={topUpAmount}
-            setAmount={setTopUpAmount}
-            totalAvaialbleCredits={accountBalance}
-            selectedOrderAmount={selectedOrderAmount}
-            setSelectedOrderAmount={setSelectedOrderAmount}
-          />
+          {isTopUpModalOpen && (
+            <TopUpModalDetails
+              isOpen={isTopUpModalOpen}
+              onClose={() => setIsTopUpModalOpen(false)}
+              onConfirm={(amount) => {
+                console.log('Top up with:', amount);
+                setIsTopUpModalOpen(false);
+                // handle actual top-up logic
+              }}
+              amount={topUpAmount}
+              setAmount={setTopUpAmount}
+              totalAvaialbleCredits={accountBalance}
+              selectedOrderAmount={selectedOrderAmount}
+              setSelectedOrderAmount={setSelectedOrderAmount}
+            />
+          )}
           {paymentProcessing && <TopUpPaymentLoader />}
           {paymentStatusModal && (
             <TopUpStatusModal
@@ -602,20 +604,22 @@ export const MyAccount: React.FC = () => {
       ) : selectedTab === 2 ? (
         <>
           <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
-          <TopUpModalDetails
-            isOpen={isTopUpModalOpen}
-            onClose={() => setIsTopUpModalOpen(false)}
-            onConfirm={(amount) => {
-              console.log('Top up with:', amount);
-              setIsTopUpModalOpen(false);
-              // handle actual top-up logic
-            }}
-            totalAvaialbleCredits={accountBalance}
-            amount={topUpAmount}
-            setAmount={setTopUpAmount}
-            selectedOrderAmount={selectedOrderAmount}
-            setSelectedOrderAmount={setSelectedOrderAmount}
-          />
+          {isTopUpModalOpen && (
+            <TopUpModalDetails
+              isOpen={isTopUpModalOpen}
+              onClose={() => setIsTopUpModalOpen(false)}
+              onConfirm={(amount) => {
+                console.log('Top up with:', amount);
+                setIsTopUpModalOpen(false);
+                // handle actual top-up logic
+              }}
+              totalAvaialbleCredits={accountBalance}
+              amount={topUpAmount}
+              setAmount={setTopUpAmount}
+              selectedOrderAmount={selectedOrderAmount}
+              setSelectedOrderAmount={setSelectedOrderAmount}
+            />
+          )}
         </>
       ) : (
         <ManageAccount />

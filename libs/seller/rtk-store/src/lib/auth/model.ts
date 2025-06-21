@@ -547,6 +547,8 @@ export enum JTBDEventType {
   LOGIN_GET_OTP = 'login-get-otp',
   LOGIN_SUCCESS = 'login-success',
   LOGIN_VERIFY_OTP = 'login-verify-otp',
+  SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started ',
+  SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete ',
 }
 
 export interface TrackEventRequest {

@@ -7,6 +7,7 @@ import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
 import { invoiceSlice } from '../invoice/invoice-slice';
 import { fieldCollectionUserAuthSlice } from '../field-collection-user-auth/user-slice';
 import { localAppStorage } from './local-storage';
+import { TypedUseSelectorHook, useSelector } from 'react-redux';
 
 const persistConfig = {
   key: 'root',
@@ -38,3 +39,5 @@ const reduxStore = configureStore({
 export type RootState = ReturnType<typeof store.getState>;
 export const persistor = persistStore(reduxStore);
 export const store = reduxStore;
+export const dispatch = reduxStore?.dispatch;
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

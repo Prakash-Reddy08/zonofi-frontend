@@ -159,7 +159,7 @@ export function useBeatPlanCalendar({
         onFetchByMember(selectedData?.id, monthStart, monthEnd);
       }
     }
-  }, [currentMonth]);
+  }, [currentMonth, sortBy, selectedData?.id]);
 
   useEffect(() => {
     if (routesList) {
