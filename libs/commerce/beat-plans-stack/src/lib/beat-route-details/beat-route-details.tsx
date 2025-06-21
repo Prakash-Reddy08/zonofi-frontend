@@ -11,6 +11,7 @@ import { useBeatRouteDetails } from './hooks/useBeatRouteDetails';
 import {
   BeatCustomerDetails,
   BeatPlanFrequency,
+  BeatPlanList,
   CustomerData,
   FolderItem,
 } from '@zonofi/seller-rtk-store';
@@ -20,7 +21,7 @@ import { GetString } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
 
 interface BeatRouteDetailsProps {
-  beatListEachDetails: BeatCustomerDetails[];
+  beatPlanList: BeatPlanList;
   beatChangesList: (
     index: number,
     updatedKey: string,
@@ -42,7 +43,6 @@ interface BeatRouteDetailsProps {
   ) => void;
   folders: FolderItem[];
   activePerodic: boolean;
-  miscellaneousList: BeatCustomerDetails[];
   selectedDate: {
     startDate: any;
     endDate: any;
@@ -53,15 +53,25 @@ interface BeatRouteDetailsProps {
   isMiscellaneousAllowed: boolean;
   frequency: BeatPlanFrequency | null;
   getValidDatesList: () => string[];
+  AddDeleteNonPeriodicRow: (
+    index: number,
+    action: string,
+    childKey: number
+  ) => void;
+  beatNonPeroidicChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
-  beatListEachDetails,
+  beatPlanList,
   beatChangesList,
   beatMiscellaneousChangesList,
   AddDeleteRow,
   activePerodic,
-  miscellaneousList,
   selectedDate,
   folders,
   onBeatChange,
@@ -71,15 +81,15 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   isMiscellaneousAllowed,
   frequency,
   getValidDatesList,
+  AddDeleteNonPeriodicRow,
+  beatNonPeroidicChangesList,
 }) => {
   const { columns, getColumnData } = useBeatRouteDetails(
-    AddDeleteRow,
     activePerodic,
     folders,
     onBeatChange,
-    miscellaneousList,
-    beatListEachDetails,
-    AddDeleteRowMiscellaneous,
+    beatPlanList.miscellaneousList,
+    beatPlanList.beatDetailsList,
     beatPlanType,
     getValidDatesList
   );
@@ -125,7 +135,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
         />
       )}
 
-      {beatListEachDetails?.length < 1 ? (
+      {beatPlanList.beatDetailsList?.length < 1 && activePerodic ? (
         <div className="beat-details-container-emtpy">
           <img
             src={SHARED_PNGS?.AssignLocation}
@@ -136,14 +146,22 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             Beat Plan
           </span>
           <span className="beat-details-container-emtpy-paragraph primary-font-regular">
-            Select team member and scheduler their daily route
+            {`Select team member and scheduler their daily ${beatPlanType}`}
           </span>
         </div>
       ) : (
         <AllInclusiveTable
           columns={columns}
           data={
-            getColumnData(beatListEachDetails, beatChangesList, false) || []
+            getColumnData(
+              activePerodic
+                ? beatPlanList.beatDetailsList
+                : beatPlanList.NonPeriodicList,
+              activePerodic ? beatChangesList : beatNonPeroidicChangesList,
+              activePerodic ? AddDeleteRow : AddDeleteNonPeriodicRow,
+              false,
+              activePerodic
+            ) || []
           }
           overrideCellWidth={true}
           headerPaddingLeft={28}
@@ -159,7 +177,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           }
         />
       )}
-      {activePerodic && miscellaneousList?.length > 0 && (
+      {activePerodic && beatPlanList.miscellaneousList?.length > 0 && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
             Miscellaneous
@@ -168,9 +186,11 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             columns={columns}
             data={
               getColumnData(
-                miscellaneousList,
+                beatPlanList.miscellaneousList,
                 beatMiscellaneousChangesList,
-                true
+                AddDeleteRowMiscellaneous,
+                true,
+                activePerodic
               ) || []
             }
             overrideCellWidth={true}

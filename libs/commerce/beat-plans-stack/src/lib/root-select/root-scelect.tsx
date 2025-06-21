@@ -18,7 +18,7 @@ import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 interface RootSelectProps {
   options: FolderItem[];
   selectedId: string | null;
-  onSelect: (routeId: string, routeName: string) => void;
+  onSelect: (routeId: string, routeName: string, customerCount: number) => void;
   label?: string;
   placeholder?: string;
   existedIds?: string[];
@@ -147,7 +147,10 @@ export const RootSelect: React.FC<RootSelectProps> = ({
                   key={group.id}
                   selected={selectedId === group.id}
                   disabled={isDisabled}
-                  onClick={() => !isDisabled && onSelect(group.id, group.name)}
+                  onClick={() =>
+                    !isDisabled &&
+                    onSelect(group.id, group.name, group.customerCount)
+                  }
                   sx={{
                     pl: (level + 1) * 2,
                     cursor: isDisabled ? 'default' : 'pointer',
