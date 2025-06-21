@@ -241,6 +241,7 @@ export const useBeatPlanRouteContainerHook = () => {
                 customerId: each.customers?.id ?? '',
               }),
           beatPlanId: beatPlanId,
+          notes: null,
           teamMemberId: beatPlanningState?.teamMember?.id ?? '',
           visitOrder: index + 1,
         };
@@ -514,26 +515,28 @@ export const useBeatPlanRouteContainerHook = () => {
   type GroupedByDate = Array<{ [date: string]: GetBeatPlanScheduleItem[] }>;
 
   const groupByScheduleDate = (
-    data: GetBeatPlanScheduleItem[]
+    data?: GetBeatPlanScheduleItem[]
   ): GroupedByDate => {
     const map = data?.reduce((acc, item) => {
-      const date = item?.scheduleDate;
-      if (!acc[date]) {
-        acc[date] = [];
-      }
+      const date = item.scheduleDate;
+      if (!acc[date]) acc[date] = [];
       acc[date].push(item);
       return acc;
     }, {} as Record<string, GetBeatPlanScheduleItem[]>);
+    const safeMap = map ?? {};
 
-    return Object.entries(map).map(([date, items]) => ({ [date]: items }));
+    return Object.entries(safeMap).map(([date, items]) => ({ [date]: items }));
   };
 
   useEffect(() => {
     if (getBeatPlanByIdResponse?.isSuccess && getBeatPlanByIdResponse?.data) {
       setActivePerodic(getBeatPlanByIdResponse?.data?.isPeriodic);
-      const beatPlanData = groupByScheduleDate(
-        getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes
-      );
+
+      const beatPlanSchedules =
+        getBeatPlanByIdResponse?.data?.beatType === 'Routes'
+          ? getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes
+          : getBeatPlanByIdResponse?.data?.beatPlanScheduleCustomers;
+      const beatPlanData = groupByScheduleDate(beatPlanSchedules);
 
       setSelectedDate({
         startDate: getBeatPlanByIdResponse?.data?.startDate
@@ -553,13 +556,10 @@ export const useBeatPlanRouteContainerHook = () => {
       setBeatPlanningState({
         teamMember: {
           value:
-            getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes?.[0]
-              ?.teamMember?.teamDetails?.employeeName ?? '',
+            beatPlanSchedules?.[0]?.teamMember?.teamDetails?.employeeName ?? '',
           label:
-            getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes?.[0]
-              ?.teamMember?.teamDetails?.employeeName ?? '',
-          id: getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes?.[0]
-            ?.teamMemberId,
+            beatPlanSchedules?.[0]?.teamMember?.teamDetails?.employeeName ?? '',
+          id: beatPlanSchedules?.[0]?.teamMemberId,
         },
         frequency: getBeatPlanByIdResponse?.data
           ?.frequency as BeatPlanFrequency,
