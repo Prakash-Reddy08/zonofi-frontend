@@ -28,7 +28,7 @@ import { addDays, addMonths } from 'date-fns';
 import { enumToList } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
 
 export interface ListInputItem {
@@ -181,7 +181,7 @@ export const useBeatPlanRouteContainerHook = () => {
           dayName: item.day as BeatPlanDayName,
           ...(beatPlanType === 'route'
             ? {
-                routeId: each.routes?.id,
+                routeId: !isEmpty(each.routes?.id) ? each.routes?.id : null,
                 customerId: null,
               }
             : {
