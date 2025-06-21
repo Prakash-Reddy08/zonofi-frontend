@@ -71,6 +71,7 @@ export const BeatPlanContainer: React.FC = () => {
         onBeatChange={onBeatChange}
         onAddmiscellaneousItem={onAddmiscellaneousItem}
         AddDeleteRowMiscellaneous={AddDeleteRowMiscellaneous}
+        frequency={beatPlanningState?.frequency}
       />
     </div>
   );

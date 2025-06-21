@@ -10,6 +10,7 @@ import React from 'react';
 import { useBeatRouteDetails } from './hooks/useBeatRouteDetails';
 import {
   BeatCustomerDetails,
+  BeatPlanFrequency,
   CustomerData,
   FolderItem,
 } from '@zonofi/seller-rtk-store';
@@ -49,6 +50,7 @@ interface BeatRouteDetailsProps {
   onAddmiscellaneousItem: () => void;
   beatPlanType: string;
   isMiscellaneousAllowed: boolean;
+  frequency: BeatPlanFrequency | null;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -65,6 +67,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   AddDeleteRowMiscellaneous,
   beatPlanType,
   isMiscellaneousAllowed,
+  frequency,
 }) => {
   const { columns, getColumnData } = useBeatRouteDetails(
     AddDeleteRow,
@@ -76,6 +79,26 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
     AddDeleteRowMiscellaneous,
     beatPlanType
   );
+
+  let frequencyText: string | null = null;
+
+  switch (frequency) {
+    case BeatPlanFrequency.Weekly:
+      frequencyText =
+        'Weekly frequency selected. The chosen routes will repeat for the selected date range';
+      break;
+    case BeatPlanFrequency.Bi_Weekly:
+      frequencyText =
+        'Bi Weekly frequency selected. The chosen routes will repeat for the selected date range';
+      break;
+    case BeatPlanFrequency.Monthly:
+      frequencyText =
+        'Monthly frequency selected. The chosen routes will repeat for the selected date range';
+      break;
+    default:
+      frequencyText = null;
+      break;
+  }
 
   return (
     <div className="beat-details-container">
@@ -91,9 +114,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
       </span>
       {activePerodic && selectedDate?.startDate && selectedDate?.endDate && (
         <GetString
-          text={
-            'Weekly frequency selected. The chosen routes will repeat for the entire month.'
-          }
+          text={frequencyText || ''}
           fontColor="#454545"
           fontSize="12px"
           style={{ ...globalStyles.pL16, ...globalStyles.pB8 }}
