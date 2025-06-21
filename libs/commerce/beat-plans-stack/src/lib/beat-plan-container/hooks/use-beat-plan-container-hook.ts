@@ -252,7 +252,7 @@ export const useBeatPlanRouteContainerHook = () => {
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: UpdateBeatPlanSchedules = {
-          id: item?.id ?? '',
+          ...(each?.id ? { id: each?.id } : {}),
           scheduleDate: _.isString(item?.date)
             ? item?.date
             : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
@@ -717,12 +717,11 @@ export const useBeatPlanRouteContainerHook = () => {
           ?.frequency as BeatPlanFrequency,
       });
 
-      beatPlanData?.forEach((plan) => {
+      beatPlanData?.forEach((plan, index) => {
         const items = Object?.values(plan)?.[0];
         const obj = {
           date: items?.[0]?.scheduleDate,
           day: items?.[0]?.dayName,
-          id: items?.[0]?.id,
           type: getScheduleString(
             items?.[0]?.scheduleStatus as BeatPlanScheduleStatus
           ) as BeatPlanScheduleStatus,
@@ -737,6 +736,7 @@ export const useBeatPlanRouteContainerHook = () => {
                     id: '',
                     name: '',
                   },
+                  id: scheduleItem?.id,
                 }
               : {
                   customers: {
@@ -747,6 +747,7 @@ export const useBeatPlanRouteContainerHook = () => {
                     id: '',
                     name: '',
                   },
+                  id: scheduleItem?.id,
                 };
           }),
         };

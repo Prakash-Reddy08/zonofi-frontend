@@ -58,6 +58,7 @@ interface BeatPlanListItem {
 }
 
 interface EachBeatPlan {
+  id?: string;
   customers?: BeatPlanListItem;
   routes?: BeatPlanListItem;
 }
