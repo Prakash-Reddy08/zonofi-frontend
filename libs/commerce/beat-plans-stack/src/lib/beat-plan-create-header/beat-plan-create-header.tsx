@@ -29,7 +29,7 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
   return (
     <div className="beat-plan-headers-container">
       <div className="beat-plan-headers-container-left">
-        <div onClick={goToBeatPlans}>
+        <div onClick={goToBeatPlans} style={{ cursor: 'pointer' }}>
           <ArrowBackIos fontSize="small" />
         </div>
         <span className="beat-plan-headers-container-left-text primary-font-regular">
