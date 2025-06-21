@@ -195,7 +195,13 @@ export const useBeatRouteDetails = (
         <div className="each-beat-details-top-container">
           {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
             return (
-              <div className="each-beat-details-top-container">
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenterJcCenter,
+                  gap: 10,
+                }}
+              >
                 <RootSelect
                   options={folders}
                   selectedId={eachBeatPlan?.routes?.id ?? ''}
@@ -243,7 +249,8 @@ export const useBeatRouteDetails = (
               <div
                 style={{
                   ...globalStyles.displayFlex,
-                  ...globalStyles.flexRowAlCenter,
+                  ...globalStyles.flexRowAlCenterJcCenter,
+                  gap: 10,
                 }}
               >
                 <CustomerSelect
