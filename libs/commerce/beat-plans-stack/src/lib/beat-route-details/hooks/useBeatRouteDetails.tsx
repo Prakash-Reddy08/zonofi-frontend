@@ -230,18 +230,20 @@ export const useBeatRouteDetails = (
           {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
             return (
               <div key={childKey} className="each-beat-details-container">
-                <img
-                  src={SHARED_SVGS?.TrashIcon}
-                  alt="deleteIcon"
-                  onClick={() => {
-                    customDate
-                      ? AddDeleteRowMiscellaneous(index, 'Delete', childKey)
-                      : AddDeleteRow(index, 'Delete', childKey);
-                  }}
-                  width={20}
-                  height={20}
-                  className="each-beat-details-container-delete"
-                />
+                {item?.eachBeatPlanList?.length > 1 && (
+                  <img
+                    src={SHARED_SVGS?.TrashIcon}
+                    alt="deleteIcon"
+                    onClick={() => {
+                      customDate
+                        ? AddDeleteRowMiscellaneous(index, 'Delete', childKey)
+                        : AddDeleteRow(index, 'Delete', childKey);
+                    }}
+                    width={20}
+                    height={20}
+                    className="each-beat-details-container-delete"
+                  />
+                )}
                 {childKey === 0 && activePerodic && (
                   <img
                     src={SHARED_SVGS?.AddCircle}
