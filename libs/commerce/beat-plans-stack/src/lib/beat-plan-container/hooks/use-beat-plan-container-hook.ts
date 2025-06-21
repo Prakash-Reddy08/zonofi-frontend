@@ -25,12 +25,11 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { DateFilter, SelectedDateRange, getDateFilter } from '@zonofi/shared';
 import { addDays, addMonths } from 'date-fns';
-import { enumToList } from '@zonofi/common';
+import { enumToList, findFirstValidDate, getValidDates } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
 import _, { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
-
 export interface ListInputItem {
   id?: string;
   value?: string;
@@ -97,16 +96,16 @@ export const useBeatPlanRouteContainerHook = () => {
     startDate: null,
     endDate: null,
   });
+  const isUpdate = lastPath !== 'route' && lastPath !== 'customer';
 
   const isMiscellaneousAllowed = useMemo(
     () =>
       beatPlanningState?.frequency &&
       selectedDate?.startDate &&
-      selectedDate?.endDate,
-    [beatPlanningState?.frequency, selectedDate]
+      selectedDate?.endDate &&
+      !isUpdate,
+    [beatPlanningState?.frequency, selectedDate, isUpdate]
   );
-
-  const isUpdate = lastPath !== 'route' && lastPath !== 'customer';
 
   const fetchAllGroups = () => {
     getAllGroups({
@@ -330,31 +329,44 @@ export const useBeatPlanRouteContainerHook = () => {
   };
 
   const onAddmiscellaneousItem = () => {
-    const date = new Date();
-    const fullDay = date.toLocaleDateString('en-US', { weekday: 'long' });
-    const formattedDate = moment(date).format('DD/MM/YYYY');
-    const newData = {
-      date: formattedDate,
-      day: fullDay,
-      type: 'Scheduled' as BeatPlanScheduleStatus,
-      eachBeatPlanList: [
-        {
-          customers: {
-            id: '',
-            name: '',
+    const notAllowedDatesOne =
+      beatPlanList?.beatDetailsList?.map((x) => x?.date) ?? [];
+    const notAllowedDatesTwo =
+      beatPlanList?.miscellaneousList?.map((x) => x?.date) ?? [];
+    const date = findFirstValidDate(
+      selectedDate?.startDate,
+      selectedDate?.endDate,
+      [...notAllowedDatesOne, ...notAllowedDatesTwo]
+    );
+    if (!_.isNull(date)) {
+      const fullDay = date.toLocaleDateString('en-US', { weekday: 'long' });
+      const formattedDate = moment(date).format('DD/MM/YYYY');
+      const newData = {
+        date: formattedDate,
+        day: fullDay,
+        type: 'Scheduled' as BeatPlanScheduleStatus,
+        eachBeatPlanList: [
+          {
+            customers: {
+              id: '',
+              name: '',
+            },
+            routes: {
+              id: '',
+              name: '',
+            },
           },
-          routes: {
-            id: '',
-            name: '',
-          },
-        },
-      ],
-    };
-    const newMiscellaneousList = [...beatPlanList?.miscellaneousList, newData];
-    setBeatPlanList({
-      ...beatPlanList,
-      miscellaneousList: newMiscellaneousList,
-    });
+        ],
+      };
+      const newMiscellaneousList = [
+        ...beatPlanList?.miscellaneousList,
+        newData,
+      ];
+      setBeatPlanList({
+        ...beatPlanList,
+        miscellaneousList: newMiscellaneousList,
+      });
+    }
   };
 
   const beatChangesList = useCallback(
@@ -435,24 +447,38 @@ export const useBeatPlanRouteContainerHook = () => {
   const AddDeleteRowMiscellaneous = (
     index: number,
     action: string,
-    childKey: number
+    childKey: number,
+    deleteRow?: boolean
   ) => {
     setBeatPlanList((prevMiscellaneousList: any) => {
-      const updatedCustomerDetailsList = [
+      let updatedCustomerDetailsList = [
         ...(prevMiscellaneousList?.miscellaneousList || []),
       ];
-      const target = { ...updatedCustomerDetailsList[index] };
-      const eachBeatPlanList = [...target.eachBeatPlanList];
-      if (action === 'Add') {
-        eachBeatPlanList.push({
-          customers: { id: '', name: '' },
-          type: { id: '', name: '' },
-        });
+
+      if (deleteRow) {
+        updatedCustomerDetailsList = updatedCustomerDetailsList?.filter(
+          (x, ind) => ind !== index
+        );
       } else {
-        eachBeatPlanList.splice(childKey, 1);
+        const target = { ...updatedCustomerDetailsList[index] };
+        const eachBeatPlanList = [...target.eachBeatPlanList];
+        if (action === 'Add') {
+          eachBeatPlanList.push({
+            customers: { id: '', name: '' },
+            type: { id: '', name: '' },
+          });
+        } else {
+          eachBeatPlanList.splice(childKey, 1);
+        }
+        if (eachBeatPlanList?.length > 0) {
+          target.eachBeatPlanList = eachBeatPlanList;
+          updatedCustomerDetailsList[index] = target;
+        } else {
+          updatedCustomerDetailsList = updatedCustomerDetailsList?.filter(
+            (x, ind) => ind !== index
+          );
+        }
       }
-      target.eachBeatPlanList = eachBeatPlanList;
-      updatedCustomerDetailsList[index] = target;
 
       return {
         ...prevMiscellaneousList,
@@ -605,6 +631,19 @@ export const useBeatPlanRouteContainerHook = () => {
     }
   }, [getBeatPlanByIdResponse]);
 
+  const getValidDatesList = () => {
+    const notAllowedDatesOne =
+      beatPlanList?.beatDetailsList?.map((x) => x?.date) ?? [];
+    const notAllowedDatesTwo =
+      beatPlanList?.miscellaneousList?.map((x) => x?.date) ?? [];
+    const validDates = getValidDates(
+      selectedDate?.startDate,
+      selectedDate?.endDate,
+      [...notAllowedDatesOne, ...notAllowedDatesTwo]
+    );
+    return validDates;
+  };
+
   return {
     teamMembersList,
     frequencyList,
@@ -633,5 +672,6 @@ export const useBeatPlanRouteContainerHook = () => {
     isUpdate,
     beatPlanType,
     onUpdateBeatPlan,
+    getValidDatesList,
   };
 };
