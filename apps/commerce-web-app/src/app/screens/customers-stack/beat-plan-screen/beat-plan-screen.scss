@@ -72,9 +72,6 @@
     flex-direction: column;
     overflow: hidden;
     flex: 1;
-    height: -webkit-fill-available;
-
-    overflow: auto;
-    position: relative;
+    max-height: 80vh;
     min-height: 70vh;
   }

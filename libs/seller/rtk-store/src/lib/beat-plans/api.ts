@@ -117,7 +117,7 @@ export const beatPlansApi = Api.injectEndpoints({
         const { beatPlanId, body, ...params } = arg;
         return {
           url: `/hub/orgs/api/beat-plan/${beatPlanId}`,
-          method: 'POST',
+          method: 'PUT',
           params: params,
           body: body,
         };

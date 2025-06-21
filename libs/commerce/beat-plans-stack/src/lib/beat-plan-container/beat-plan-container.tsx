@@ -31,6 +31,8 @@ export const BeatPlanContainer: React.FC = () => {
     onAddmiscellaneousItem,
     AddDeleteRowMiscellaneous,
     isUpdate,
+    beatPlanType,
+    onUpdateBeatPlan,
   } = useBeatPlanRouteContainerHook();
 
   return (
@@ -38,6 +40,7 @@ export const BeatPlanContainer: React.FC = () => {
       <BeatPlanCreateHeader
         onCreateBeatPlan={onCreateBeatPlan}
         isUpdate={isUpdate}
+        onUpdateBeatPlan={onUpdateBeatPlan}
       />
       <BeatPlanning
         teamMembersList={teamMembersList}
@@ -61,6 +64,7 @@ export const BeatPlanContainer: React.FC = () => {
         beatMiscellaneousChangesList={beatMiscellaneousChangesList}
         selectedDate={selectedDate}
         AddDeleteRow={AddDeleteRow}
+        beatPlanType={beatPlanType}
         activePerodic={activePerodic}
         folders={folders}
         isMiscellaneousAllowed={isMiscellaneousAllowed}
