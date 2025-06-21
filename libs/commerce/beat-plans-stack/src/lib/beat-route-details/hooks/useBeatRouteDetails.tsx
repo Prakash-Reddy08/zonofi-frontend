@@ -11,6 +11,7 @@ import {
 import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
 import dayjs from 'dayjs';
+import _ from 'lodash';
 
 export const useBeatRouteDetails = (
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
@@ -227,7 +228,9 @@ export const useBeatRouteDetails = (
                     height={20}
                     className="each-beat-details-container-delete"
                   />
-                ) : item?.eachBeatPlanList?.length === 1 ? (
+                ) : !_.isEmpty(
+                    item?.eachBeatPlanList?.[0]?.routes?.id || ''
+                  ) ? (
                   <GetString
                     text={'Clear'}
                     fontColor="#DD360C"
@@ -283,7 +286,9 @@ export const useBeatRouteDetails = (
                     height={20}
                     className="each-beat-details-container-delete"
                   />
-                ) : item?.eachBeatPlanList?.length === 1 ? (
+                ) : !_.isEmpty(
+                    item?.eachBeatPlanList?.[0]?.customers?.id || ''
+                  ) ? (
                   <GetString
                     text={'Clear'}
                     fontColor="#DD360C"
