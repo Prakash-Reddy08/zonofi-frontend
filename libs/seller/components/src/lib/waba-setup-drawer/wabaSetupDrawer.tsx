@@ -11,8 +11,10 @@ import {
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  JTBDEventType,
   updateActiveTourTooltipIndex,
   useAppSelector,
+  useEventTracking,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS, finService } from '@zonofi/shared';
@@ -47,6 +49,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const [generateEmbeddedSignupLink, generateEmbeddedSignupLinkResponse] =
     useLazyGenerateEmbeddedSignupLinkQuery();
+  const { trackEvent } = useEventTracking();
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -253,6 +256,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             }}
             link={embeddedSignupLink}
             onRegenerateLinkClick={() => {
+              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
@@ -276,6 +280,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             style={{ marginTop: '0px', width: '340px' }}
             isLoading={generateEmbeddedSignupLinkResponse.isLoading}
             onClick={() => {
+              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
@@ -332,6 +337,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   };
 
   const renderSetupDone = () => {
+    trackEvent(JTBDEventType.SIGNUP_WABA_SETUP_COMPLETE);
     return (
       <>
         {renderIcons()}
