@@ -515,18 +515,17 @@ export const useBeatPlanRouteContainerHook = () => {
   type GroupedByDate = Array<{ [date: string]: GetBeatPlanScheduleItem[] }>;
 
   const groupByScheduleDate = (
-    data: GetBeatPlanScheduleItem[]
+    data?: GetBeatPlanScheduleItem[]
   ): GroupedByDate => {
     const map = data?.reduce((acc, item) => {
-      const date = item?.scheduleDate;
-      if (!acc[date]) {
-        acc[date] = [];
-      }
+      const date = item.scheduleDate;
+      if (!acc[date]) acc[date] = [];
       acc[date].push(item);
       return acc;
     }, {} as Record<string, GetBeatPlanScheduleItem[]>);
+    const safeMap = map ?? {};
 
-    return Object.entries(map).map(([date, items]) => ({ [date]: items }));
+    return Object.entries(safeMap).map(([date, items]) => ({ [date]: items }));
   };
 
   useEffect(() => {
