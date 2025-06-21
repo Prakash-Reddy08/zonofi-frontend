@@ -531,9 +531,12 @@ export const useBeatPlanRouteContainerHook = () => {
   useEffect(() => {
     if (getBeatPlanByIdResponse?.isSuccess && getBeatPlanByIdResponse?.data) {
       setActivePerodic(getBeatPlanByIdResponse?.data?.isPeriodic);
-      const beatPlanData = groupByScheduleDate(
-        getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes
-      );
+
+      const beatPlanSchedules =
+        getBeatPlanByIdResponse?.data?.beatType === 'Routes'
+          ? getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes
+          : getBeatPlanByIdResponse?.data?.beatPlanScheduleCustomers;
+      const beatPlanData = groupByScheduleDate(beatPlanSchedules);
 
       setSelectedDate({
         startDate: getBeatPlanByIdResponse?.data?.startDate
@@ -553,13 +556,10 @@ export const useBeatPlanRouteContainerHook = () => {
       setBeatPlanningState({
         teamMember: {
           value:
-            getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes?.[0]
-              ?.teamMember?.teamDetails?.employeeName ?? '',
+            beatPlanSchedules?.[0]?.teamMember?.teamDetails?.employeeName ?? '',
           label:
-            getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes?.[0]
-              ?.teamMember?.teamDetails?.employeeName ?? '',
-          id: getBeatPlanByIdResponse?.data?.beatPlanScheduleRoutes?.[0]
-            ?.teamMemberId,
+            beatPlanSchedules?.[0]?.teamMember?.teamDetails?.employeeName ?? '',
+          id: beatPlanSchedules?.[0]?.teamMemberId,
         },
         frequency: getBeatPlanByIdResponse?.data
           ?.frequency as BeatPlanFrequency,

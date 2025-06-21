@@ -479,6 +479,7 @@ export interface GetBeatBlanByIdResponse {
   beatType: string;
   status: string;
   isPeriodic: boolean;
+  beatPlanScheduleCustomers: GetBeatPlanScheduleItem[];
   beatPlanScheduleRoutes: GetBeatPlanScheduleItem[];
 }
 
