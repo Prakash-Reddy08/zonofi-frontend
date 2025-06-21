@@ -37,7 +37,8 @@ interface BeatRouteDetailsProps {
   AddDeleteRowMiscellaneous: (
     index: number,
     action: string,
-    childKey: number
+    childKey: number,
+    deleteRow?: boolean
   ) => void;
   folders: FolderItem[];
   activePerodic: boolean;
@@ -51,6 +52,7 @@ interface BeatRouteDetailsProps {
   beatPlanType: string;
   isMiscellaneousAllowed: boolean;
   frequency: BeatPlanFrequency | null;
+  getValidDatesList: () => string[];
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
@@ -68,6 +70,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
   beatPlanType,
   isMiscellaneousAllowed,
   frequency,
+  getValidDatesList,
 }) => {
   const { columns, getColumnData } = useBeatRouteDetails(
     AddDeleteRow,
@@ -77,7 +80,8 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
     miscellaneousList,
     beatListEachDetails,
     AddDeleteRowMiscellaneous,
-    beatPlanType
+    beatPlanType,
+    getValidDatesList
   );
 
   let frequencyText: string | null = null;

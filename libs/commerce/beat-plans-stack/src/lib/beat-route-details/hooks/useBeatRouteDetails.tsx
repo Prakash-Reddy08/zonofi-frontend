@@ -23,9 +23,11 @@ export const useBeatRouteDetails = (
   AddDeleteRowMiscellaneous: (
     index: number,
     action: string,
-    childKey: number
+    childKey: number,
+    deleteRow?: boolean
   ) => void,
-  beatPlanType: string
+  beatPlanType: string,
+  getValidDatesList: () => string[]
 ) => {
   const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
     ...(activePerodic && {
@@ -137,6 +139,7 @@ export const useBeatRouteDetails = (
             );
             onBeatChange('miscellaneousList', newData);
           }}
+          allowedDates={getValidDatesList()}
           isRequired={true}
           title={''}
           value={item?.date ?? ''}
@@ -306,13 +309,18 @@ export const useBeatRouteDetails = (
           {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
             return (
               <div key={childKey} className="each-beat-details-container">
-                {customDate && (
+                {customDate && childKey === 0 && (
                   <img
                     src={SHARED_SVGS?.TrashIcon}
                     alt="deleteIcon"
                     onClick={() => {
                       customDate;
-                      AddDeleteRowMiscellaneous(index, 'Delete', childKey);
+                      AddDeleteRowMiscellaneous(
+                        index,
+                        'Delete',
+                        childKey,
+                        true
+                      );
                     }}
                     width={20}
                     height={20}

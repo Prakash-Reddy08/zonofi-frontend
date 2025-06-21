@@ -33,6 +33,7 @@ export const BeatPlanContainer: React.FC = () => {
     isUpdate,
     beatPlanType,
     onUpdateBeatPlan,
+    getValidDatesList,
   } = useBeatPlanRouteContainerHook();
 
   return (
@@ -72,6 +73,7 @@ export const BeatPlanContainer: React.FC = () => {
         onAddmiscellaneousItem={onAddmiscellaneousItem}
         AddDeleteRowMiscellaneous={AddDeleteRowMiscellaneous}
         frequency={beatPlanningState?.frequency}
+        getValidDatesList={getValidDatesList}
       />
     </div>
   );

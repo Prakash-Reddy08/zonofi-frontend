@@ -1,91 +1,78 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import './zo-date-picker.scss';
 
 interface DatePickerProps {
-  /**
-   * Provide the label of date picker.
-   */
+  /** Provide the label of date picker. */
   title?: string;
+  /** Label for the input field */
   label: string;
-  /**
-   * Date picker is reqired of not (by default isRequired: false).
-   */
+  /** Whether the field is required */
   isRequired?: boolean;
-  /**
-   * Provide the placeholder text for the date picker.
-   */
+  /** Placeholder text */
   placeholder?: string;
-  /**
-   * Callback function to be called on change of the date.
-   */
+  /** Callback on change */
   onChange: (val: any) => void;
-  /**
-   * Provide value for the date picker.
-   */
+  /** Current value */
   value: string | dayjs.Dayjs | null;
-  /**
-   * Proivde true to make date picker disable. By default false value is given.
-   */
+  /** Disable input */
   disabled?: boolean;
-  /**
-   * Provide this value to disable the past. By default false value is given
-   */
+  /** Disable past dates */
   disablePast?: boolean;
-  /**
-   * Indicates whether the date picker field has an error. If true, the date picker field will be displayed in an error state.
-   * By defalut false value is given
-   */
+  /** Error state */
   error?: boolean;
-  /**
-   * Minimal selectable date.
-   */
+  /** Minimal selectable date */
   minDate?: any;
-  /**
-   * An element to display at the start of the input field.
-   */
+  /** Adornment at start */
   startAdornment?: React.JSX.Element;
-  /**
-   * An element to display at the end of the input field.
-   * Example: An icon or text.
-   */
+  /** Adornment at end */
   endAdornment?: React.JSX.Element;
-  /**
-   * Props to customize the appearance of the Date field.
-   * By default width:100% and height= 32px is given`
-   */
+  /** Style props for container */
   dateFeildStyleProps?: React.CSSProperties;
-  /**
-   * Additional HTML attributes to be spread onto the input element.
-   */
+  /** Extra input styles */
   inputFieldProps?: React.CSSProperties;
+  /** Height of input */
   height?: number;
+  /** Array of allowed dates (parseable by dayjs) - only these dates are enable for selection */
+  allowedDates?: string[];
 }
 
-export const ZoDatePicker = (props: DatePickerProps) => {
-  const {
-    label,
-    title,
-    isRequired = false,
-    onChange,
-    placeholder,
-    value,
-    disabled = false,
-    disablePast = false,
-    error = false,
-    minDate,
-    startAdornment,
-    endAdornment,
-    dateFeildStyleProps,
-    inputFieldProps,
-    height = 42,
-  } = props;
+export const ZoDatePicker: React.FC<DatePickerProps> = ({
+  label,
+  title,
+  isRequired = false,
+  onChange,
+  placeholder,
+  value,
+  disabled = false,
+  disablePast = false,
+  error = false,
+  minDate,
+  startAdornment,
+  endAdornment,
+  dateFeildStyleProps,
+  inputFieldProps,
+  height = 42,
+  allowedDates = [],
+}) => {
   const [open, setOpen] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+
+  // build a Set of allowed timestamp values (start-of-day) for quick lookup
+  const allowedSet = useMemo(() => {
+    return new Set<number>(
+      allowedDates.map((d) => dayjs(d).startOf('day').valueOf())
+    );
+  }, [allowedDates]);
+
+  // determine if a date should be disabled
+  const shouldDisable = (date: Dayjs) => {
+    if (!allowedDates.length) return false;
+    const val = date.startOf('day').valueOf();
+    return !allowedSet.has(val);
+  };
 
   const inputFeildStyleContainer = {
     fontSize: '14px',
@@ -161,23 +148,17 @@ export const ZoDatePicker = (props: DatePickerProps) => {
     </div>
   );
 
-  // Helper function to parse and validate date value
+  // parse incoming value to Dayjs
   const parseDate = (dateValue: string | dayjs.Dayjs | null) => {
     if (!dateValue) return null;
-
-    // If it's already a dayjs object, return it
     if (dayjs.isDayjs(dateValue)) return dateValue;
-
-    // Try parsing the string date in multiple formats
     const formats = ['DD/MM/YYYY', 'DD-MM-YYYY', 'YYYY-MM-DD'];
-    for (const format of formats) {
-      const parsed = dayjs(dateValue, format);
+    for (const fmt of formats) {
+      const parsed = dayjs(dateValue, fmt);
       if (parsed.isValid()) return parsed;
     }
-
-    // Fallback to regular parsing
-    const parsed = dayjs(dateValue);
-    return parsed.isValid() ? parsed : null;
+    const fallback = dayjs(dateValue);
+    return fallback.isValid() ? fallback : null;
   };
 
   return (
@@ -207,9 +188,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 ? 'datepicker_title__active'
                 : ''
             }`}
-            style={{
-              color: open ? '#32a7e8' : '#000000', // Active/selected color: #32a7e8, default: black
-            }}
+            style={{ color: open ? '#32a7e8' : '#000000' }}
           >
             {title}
             {isRequired && <span className="input_text__asterisk">*</span>}
@@ -224,11 +203,12 @@ export const ZoDatePicker = (props: DatePickerProps) => {
           minDate={minDate}
           open={!disabled && open}
           onClose={() => setOpen(false)}
+          shouldDisableDate={shouldDisable}
           sx={{
             '& .MuiOutlinedInput-root': {
               height: `${height}px`,
               '& fieldset': {
-                borderColor: isFocused
+                borderColor: open
                   ? '#32a7e8'
                   : disabled
                   ? '#f0f0f0'
@@ -241,20 +221,18 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 borderWidth: '1px',
                 borderRadius: '6px',
               },
-              '&.Mui-disabled': {
-                ...(disabled ? { backgroundColor: '#f0f0f0f0' } : {}),
-              },
+              '&.Mui-disabled': disabled
+                ? { backgroundColor: '#f0f0f0f0' }
+                : {},
             },
           }}
-          onChange={(value) => onChange(value)}
+          onChange={(val) => onChange(val)}
           value={parseDate(value)}
           slotProps={{
             textField: {
-              onClick: () => {
-                setOpen(true);
-              },
-              placeholder: placeholder,
-              disabled: disabled,
+              onClick: () => setOpen(true),
+              placeholder,
+              disabled,
               required: isRequired,
               InputLabelProps: {
                 className: 'primary-font-regular',
@@ -267,7 +245,7 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 className: 'primary-font-regular',
                 sx: {
                   '&::placeholder': {
-                    color: `${open ? '#091E42' : '#BFC0C2'}`,
+                    color: open ? '#091E42' : '#BFC0C2',
                     opacity: 1,
                     fontSize: '14px',
                     fontFamily: 'Segoe-UI-VF',
@@ -280,10 +258,8 @@ export const ZoDatePicker = (props: DatePickerProps) => {
                 startAdornment: startAdornment && startAdornment,
                 endAdornment: endAdornment && endAdornment,
                 placeholder: placeholder,
-                error: error,
-                sx: {
-                  ...dateFeildStyleProps,
-                },
+                error,
+                sx: { ...dateFeildStyleProps },
               },
             },
           }}
