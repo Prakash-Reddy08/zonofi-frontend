@@ -22,7 +22,7 @@ import _ from 'lodash';
 import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
 
 interface CustomerSelectProps {
-  onChange: (id: string, name: string) => void;
+  onChange: (id: string, name: string, routeNames: string[]) => void;
   selectedValue: string;
   label?: string;
   placeholder?: string;
@@ -67,7 +67,11 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
   const handleSelect = (cust: CustomerData) => {
     if (existedIds.includes(cust.id)) return;
     const name = cust.name || '';
-    onChange(cust.id, name);
+    onChange(
+      cust.id,
+      name,
+      cust?.routes?.map((x) => x?.channelName ?? '') ?? []
+    );
     setAnchor(null);
   };
 

@@ -34,6 +34,8 @@ export const BeatPlanContainer: React.FC = () => {
     beatPlanType,
     onUpdateBeatPlan,
     getValidDatesList,
+    AddDeleteNonPeriodicRow,
+    beatNonPeroidicChangesList,
   } = useBeatPlanRouteContainerHook();
 
   return (
@@ -59,8 +61,7 @@ export const BeatPlanContainer: React.FC = () => {
         isUpdate={isUpdate}
       />
       <BeatRouteDetails
-        beatListEachDetails={beatPlanList?.beatDetailsList}
-        miscellaneousList={beatPlanList?.miscellaneousList}
+        beatPlanList={beatPlanList}
         beatChangesList={beatChangesList}
         beatMiscellaneousChangesList={beatMiscellaneousChangesList}
         selectedDate={selectedDate}
@@ -74,6 +75,8 @@ export const BeatPlanContainer: React.FC = () => {
         AddDeleteRowMiscellaneous={AddDeleteRowMiscellaneous}
         frequency={beatPlanningState?.frequency}
         getValidDatesList={getValidDatesList}
+        AddDeleteNonPeriodicRow={AddDeleteNonPeriodicRow}
+        beatNonPeroidicChangesList={beatNonPeroidicChangesList}
       />
     </div>
   );

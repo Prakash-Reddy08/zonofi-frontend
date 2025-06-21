@@ -64,15 +64,18 @@ interface EachBeatPlan {
 
 export interface BeatCustomerDetails {
   id?: string;
-  date: string;
-  day: string;
-  type: BeatPlanScheduleStatus;
+  date?: string;
+  day?: string;
+  type?: BeatPlanScheduleStatus;
+  routeNames?: string[];
+  customerCount?: string;
   eachBeatPlanList: EachBeatPlan[];
 }
 
 export interface BeatPlanList {
   beatDetailsList: BeatCustomerDetails[];
   miscellaneousList: BeatCustomerDetails[];
+  NonPeriodicList: BeatCustomerDetails[];
 }
 
 export interface BeatPlanRoute {
