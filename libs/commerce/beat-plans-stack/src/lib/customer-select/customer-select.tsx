@@ -9,7 +9,6 @@ import {
   Divider,
   CircularProgress,
   Avatar,
-  Icon,
 } from '@mui/material';
 import { Avatar as Avatar_ } from '@zonofi/shared';
 import {
@@ -27,6 +26,7 @@ interface CustomerSelectProps {
   selectedValue: string;
   label?: string;
   placeholder?: string;
+  existedIds?: string[];
 }
 
 export const CustomerSelect: React.FC<CustomerSelectProps> = ({
@@ -34,14 +34,16 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
   label,
   placeholder = 'Select',
   selectedValue,
+  existedIds = [],
 }) => {
   const [searchText, setSearchText] = useState('');
   const [fetchCustomerSearchList, customerSearchListRes] =
     useLazyGetCustomerListSearchQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+
   const getCustomerSearchList = () => {
     const payloadObj = {
-      workspaceId: workspaceId,
+      workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
       ...(searchText && !_.isEmpty(searchText)
@@ -56,9 +58,6 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
   }, [searchText]);
 
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [selectedName, setSelectedName] = useState<string>('');
-  const refInput = useRef<HTMLInputElement>(null);
-
   const open = Boolean(anchor);
 
   const toggleDropdown = (e: React.MouseEvent<HTMLElement>) => {
@@ -66,18 +65,11 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
   };
 
   const handleSelect = (cust: CustomerData) => {
+    if (existedIds.includes(cust.id)) return;
     const name = cust.name || '';
-    setSelectedName(name);
     onChange(cust.id, name);
     setAnchor(null);
   };
-
-  const getInitials = (name: string) =>
-    name
-      .split(' ')
-      .map((w) => w[0]?.toUpperCase())
-      .slice(0, 2)
-      .join('');
 
   return (
     <Box className="cs-container">
@@ -89,7 +81,6 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
           placeholder={placeholder}
           value={selectedValue}
           className="cs-input"
-          ref={refInput}
         />
         <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
       </Box>
@@ -101,47 +92,53 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         classes={{ paper: 'cs-popover' }}
-        slotProps={{
-          paper: { sx: { minWidth: 300, maxHeight: 360, p: 0 } },
-        }}
+        slotProps={{ paper: { sx: { minWidth: 300, maxHeight: 360, p: 0 } } }}
       >
         <Box p={1}>
           <InputBase
             placeholder="Search customers"
-            value={undefined}
+            value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             className="cs-search"
           />
         </Box>
         <Divider />
         <Box className="cs-list-container">
-          {customerSearchListRes?.isLoading ? (
+          {customerSearchListRes.isLoading ? (
             <Box p={2} textAlign="center">
               <CircularProgress size={24} />
             </Box>
-          ) : customerSearchListRes?.data?.customers ? (
-            customerSearchListRes?.data?.customers.map((cust) => (
-              <ListItem
-                button
-                key={cust.id}
-                onClick={() => handleSelect(cust)}
-                className="cs-list-item"
-              >
-                <ListItemIcon>
-                  {cust.profilePic ? (
-                    <Avatar src={cust.profilePic} />
-                  ) : (
-                    <Avatar_ cfa title={cust.name} />
-                  )}
-                </ListItemIcon>
-                <ListItemText
-                  primary={cust.name}
-                  secondary={`${cust.spaceName} • ${cust.mobile}`}
-                  className="primary-font-regular"
-                />
-              </ListItem>
-            ))
-          ) : null}
+          ) : (
+            customerSearchListRes.data?.customers?.map((cust) => {
+              const isDisabled = existedIds.includes(cust.id);
+              return (
+                <ListItem
+                  button
+                  key={cust.id}
+                  onClick={() => handleSelect(cust)}
+                  disabled={isDisabled}
+                  className="cs-list-item"
+                  sx={{
+                    cursor: isDisabled ? 'default' : 'pointer',
+                    opacity: isDisabled ? 0.5 : 1,
+                  }}
+                >
+                  <ListItemIcon>
+                    {cust.profilePic ? (
+                      <Avatar src={cust.profilePic} />
+                    ) : (
+                      <Avatar_ cfa title={cust?.name ?? 'NA'} />
+                    )}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={cust.name}
+                    secondary={`${cust.spaceName} • ${cust.mobile}`}
+                    className="primary-font-regular"
+                  />
+                </ListItem>
+              );
+            })
+          )}
         </Box>
       </Popover>
     </Box>

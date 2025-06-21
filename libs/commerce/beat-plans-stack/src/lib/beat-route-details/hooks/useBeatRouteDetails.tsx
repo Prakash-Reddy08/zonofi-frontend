@@ -1,7 +1,7 @@
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles, useReactTableCell } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ZoDatePicker, ZoSelect } from '@zonofi/zo-components';
+import { GetString, ZoDatePicker, ZoSelect } from '@zonofi/zo-components';
 import {
   BeatCustomerDetails,
   ColumnConfig,
@@ -11,6 +11,7 @@ import {
 import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
 import dayjs from 'dayjs';
+import _ from 'lodash';
 
 export const useBeatRouteDetails = (
   AddDeleteRow: (index: number, action: string, childKey: number) => void,
@@ -195,42 +196,26 @@ export const useBeatRouteDetails = (
         <div className="each-beat-details-top-container">
           {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
             return (
-              <RootSelect
-                options={folders}
-                selectedId={eachBeatPlan?.routes?.id ?? ''}
-                onSelect={(rootId, rootName) => {
-                  const updateSlectedValue = { id: rootId, name: rootName };
-                  changesList(index, 'routes', updateSlectedValue, childKey);
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenterJcCenter,
+                  gap: 10,
                 }}
-              />
-            );
-          })}
-        </div>
-      ),
-      noPeriodicCustomer: <span>12</span>,
-      noPeriodicRoute: <span>-</span>,
-      customers: (
-        <div className="each-beat-details-top-container">
-          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
-            console.log('check47', eachBeatPlan?.routes?.name);
-            return (
-              <CustomerSelect
-                selectedValue={eachBeatPlan?.customers?.name ?? ''}
-                onChange={(id: string, name: string) => {
-                  const updateSlectedValue = { id: id, name: name };
-                  changesList(index, 'customers', updateSlectedValue, childKey);
-                }}
-              />
-            );
-          })}
-        </div>
-      ),
-      actions: (
-        <div>
-          {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
-            return (
-              <div key={childKey} className="each-beat-details-container">
-                {item?.eachBeatPlanList?.length > 1 && (
+              >
+                <RootSelect
+                  options={folders}
+                  selectedId={eachBeatPlan?.routes?.id ?? ''}
+                  onSelect={(rootId, rootName) => {
+                    const updateSlectedValue = { id: rootId, name: rootName };
+                    changesList(index, 'routes', updateSlectedValue, childKey);
+                  }}
+                  existedIds={
+                    item?.eachBeatPlanList?.map((x) => x?.routes?.id ?? '') ??
+                    []
+                  }
+                />
+                {item?.eachBeatPlanList?.length > 1 ? (
                   <img
                     src={SHARED_SVGS?.TrashIcon}
                     alt="deleteIcon"
@@ -243,12 +228,103 @@ export const useBeatRouteDetails = (
                     height={20}
                     className="each-beat-details-container-delete"
                   />
+                ) : !_.isEmpty(
+                    item?.eachBeatPlanList?.[0]?.routes?.id || ''
+                  ) ? (
+                  <GetString
+                    text={'Clear'}
+                    fontColor="#DD360C"
+                    fontSize="12px"
+                    style={{ cursor: 'pointer' }}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      ),
+      noPeriodicCustomer: <span>12</span>,
+      noPeriodicRoute: <span>-</span>,
+      customers: (
+        <div className="each-beat-details-top-container">
+          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+            return (
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenterJcCenter,
+                  gap: 10,
+                }}
+              >
+                <CustomerSelect
+                  selectedValue={eachBeatPlan?.customers?.name ?? ''}
+                  onChange={(id: string, name: string) => {
+                    const updateSlectedValue = { id: id, name: name };
+                    changesList(
+                      index,
+                      'customers',
+                      updateSlectedValue,
+                      childKey
+                    );
+                  }}
+                  existedIds={
+                    item?.eachBeatPlanList?.map(
+                      (x) => x?.customers?.id ?? ''
+                    ) ?? []
+                  }
+                />
+                {item?.eachBeatPlanList?.length > 1 ? (
+                  <img
+                    src={SHARED_SVGS?.TrashIcon}
+                    alt="deleteIcon"
+                    onClick={() => {
+                      customDate
+                        ? AddDeleteRowMiscellaneous(index, 'Delete', childKey)
+                        : AddDeleteRow(index, 'Delete', childKey);
+                    }}
+                    width={20}
+                    height={20}
+                    className="each-beat-details-container-delete"
+                  />
+                ) : !_.isEmpty(
+                    item?.eachBeatPlanList?.[0]?.customers?.id || ''
+                  ) ? (
+                  <GetString
+                    text={'Clear'}
+                    fontColor="#DD360C"
+                    fontSize="12px"
+                    style={{ cursor: 'pointer' }}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      ),
+      actions: (
+        <div>
+          {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
+            return (
+              <div key={childKey} className="each-beat-details-container">
+                {customDate && (
+                  <img
+                    src={SHARED_SVGS?.TrashIcon}
+                    alt="deleteIcon"
+                    onClick={() => {
+                      customDate;
+                      AddDeleteRowMiscellaneous(index, 'Delete', childKey);
+                    }}
+                    width={20}
+                    height={20}
+                    className="each-beat-details-container-delete"
+                  />
                 )}
+
                 {childKey === 0 && activePerodic && (
                   <img
                     src={SHARED_SVGS?.AddCircle}
                     alt="plus Icon"
-                    className='"each-beat-details-container-plusIcon'
+                    className="each-beat-details-container-plusIcon"
                     width={20}
                     height={20}
                     onClick={() => {

@@ -92,6 +92,7 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
         ranges={[range]}
         onChange={handleSelect}
         minDate={today}
+        shownDate={today}
         direction="vertical"
         staticRanges={customStaticRanges}
         inputRanges={[]}
