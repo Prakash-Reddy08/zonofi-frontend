@@ -202,6 +202,9 @@ export const useBeatRouteDetails = (
                   const updateSlectedValue = { id: rootId, name: rootName };
                   changesList(index, 'routes', updateSlectedValue, childKey);
                 }}
+                existedIds={
+                  item?.eachBeatPlanList?.map((x) => x?.routes?.id ?? '') ?? []
+                }
               />
             );
           })}
@@ -220,6 +223,10 @@ export const useBeatRouteDetails = (
                   const updateSlectedValue = { id: id, name: name };
                   changesList(index, 'customers', updateSlectedValue, childKey);
                 }}
+                existedIds={
+                  item?.eachBeatPlanList?.map((x) => x?.customers?.id ?? '') ??
+                  []
+                }
               />
             );
           })}
