@@ -1,10 +1,10 @@
-import { FileObject, FolderPath } from '@zonofi/seller-rtk-store';
+import { FileObject } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
+import { ActionsMenu } from '../../../actions-menu/actions-menu';
 
 interface FileListViewBodyItemProps {
-  folderPath: FolderPath;
   handleDelete: ({
     name,
     id,
@@ -13,7 +13,20 @@ interface FileListViewBodyItemProps {
     suffix,
     type,
   }: FileObject) => void;
-  handleDownloadFile: (id: string) => void;
+  handleDownloadFile: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
+  handleDragItem: (
+    e: React.DragEvent<HTMLDivElement>,
+    fileObject: FileObject
+  ) => void;
+  handleDragItemEnd: (event: React.DragEvent<HTMLDivElement>) => void;
+  handleDragItemOver: (event: React.DragEvent<HTMLDivElement>) => void;
+  handleDropItem: (fileObject: FileObject) => void;
   handleFolderClick: ({
     name,
     id,
@@ -37,14 +50,15 @@ interface FileListViewBodyItemProps {
   index: number;
   isSelected: boolean;
   item: FileObject;
-  selectedIds: Set<string>;
-  setFolderPrefix: (val: string) => void;
 }
 
 export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
-  folderPath,
   handleDelete,
   handleDownloadFile,
+  handleDragItem,
+  handleDragItemEnd,
+  handleDragItemOver,
+  handleDropItem,
   handleFolderClick,
   handleItemClick,
   handleOpenAddTags,
@@ -52,13 +66,14 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
   index,
   isSelected,
   item,
-  selectedIds,
 }) => {
+  const { documentType, id, name, subType, suffix, type } = item;
   return (
     <div
       className={`file-list-view-body-item primary-font-regular ${
         isSelected ? 'selected-file' : ''
       }`}
+      draggable="true"
       onClick={(e) => handleItemClick(e, index, item.id)}
       onDoubleClick={() => {
         const { documentType, id, name, subType, suffix } = item;
@@ -81,6 +96,15 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
             type: 'folder',
           });
         }
+      }}
+      onDragEnd={handleDragItemEnd}
+      onDragStart={(e) => {
+        handleDragItem(e, item);
+      }}
+      onDragOver={handleDragItemOver}
+      onDrop={(e) => {
+        e.preventDefault();
+        handleDropItem(item);
       }}
     >
       <div className="file-list-view-body-item-column file-large-item">
@@ -121,15 +145,31 @@ export const FileListViewBodyItem: React.FC<FileListViewBodyItemProps> = ({
       <div className="file-list-view-body-item-column file-normal-item">
         <span className="modified-on">10/07/2025</span>
       </div>
-      <div className="file-list-view-body-item-column file-small-item">
-        <img
-          src={SHARED_SVGS.DownloadIcon}
-          alt=""
-          className="item-icon"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDownloadFile(item?.id);
-          }}
+      <div
+        className="file-list-view-body-item-column file-small-item"
+        style={{ paddingRight: '0px' }}
+      >
+        <ActionsMenu
+          handleDelete={() =>
+            handleDelete({
+              documentType,
+              id,
+              name,
+              subType,
+              suffix,
+              type,
+            })
+          }
+          handleDownload={() =>
+            handleDownloadFile({
+              documentType,
+              id,
+              name,
+              subType,
+              suffix,
+              type,
+            })
+          }
         />
       </div>
     </div>

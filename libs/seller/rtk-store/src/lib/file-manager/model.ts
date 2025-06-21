@@ -136,3 +136,13 @@ export interface FolderPath {
   subType?: string;
   suffix?: string;
 }
+
+export enum FileOperationsEnum {
+  RENAME = 'rename',
+  ASSIGN_TAG = 'assign_tag',
+  MOVE = 'move',
+  COPY = 'copy',
+  DELETE = 'delete',
+  DOWNLOAD = 'download',
+  VIEW = 'view',
+}

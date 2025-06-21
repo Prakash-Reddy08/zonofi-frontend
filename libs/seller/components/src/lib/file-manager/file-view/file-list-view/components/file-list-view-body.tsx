@@ -1,10 +1,9 @@
 import React from 'react';
 import { FileListViewBodyItem } from './file-list-view-body-item';
-import { FileObject, FolderPath } from '@zonofi/seller-rtk-store';
+import { FileObject } from '@zonofi/seller-rtk-store';
 
 interface FileListViewBodyProps {
   data: FileObject[];
-  folderPath: FolderPath;
   handleDelete: ({
     name,
     id,
@@ -13,7 +12,20 @@ interface FileListViewBodyProps {
     suffix,
     type,
   }: FileObject) => void;
-  handleDownloadFile: (id: string) => void;
+  handleDownloadFile: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
+  handleDragItem: (
+    e: React.DragEvent<HTMLDivElement>,
+    fileObject: FileObject
+  ) => void;
+  handleDragItemEnd: (event: React.DragEvent<HTMLDivElement>) => void;
+  handleDragItemOver: (event: React.DragEvent<HTMLDivElement>) => void;
+  handleDropItem: (fileObject: FileObject) => void;
   handleFolderClick: ({
     name,
     id,
@@ -36,21 +48,22 @@ interface FileListViewBodyProps {
   }: FileObject) => void;
   listRef: React.MutableRefObject<HTMLDivElement>;
   selectedIds: Set<string>;
-  setFolderPrefix: (val: string) => void;
 }
 
 export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
   data,
-  folderPath,
   handleDelete,
   handleDownloadFile,
+  handleDragItem,
+  handleDragItemEnd,
+  handleDragItemOver,
+  handleDropItem,
   handleFolderClick,
   handleItemClick,
   handleOpenAddTags,
   handleViewFile,
   listRef,
   selectedIds,
-  setFolderPrefix,
 }) => {
   return (
     <div className="file-list-view-body" ref={listRef}>
@@ -61,9 +74,12 @@ export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
 
         return (
           <FileListViewBodyItem
-            folderPath={folderPath}
             handleDelete={handleDelete}
             handleDownloadFile={handleDownloadFile}
+            handleDragItem={handleDragItem}
+            handleDragItemEnd={handleDragItemEnd}
+            handleDragItemOver={handleDragItemOver}
+            handleDropItem={handleDropItem}
             handleFolderClick={handleFolderClick}
             handleItemClick={handleItemClick}
             handleOpenAddTags={handleOpenAddTags}
@@ -71,8 +87,6 @@ export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
             index={index}
             isSelected={isSelected}
             item={item}
-            selectedIds={selectedIds}
-            setFolderPrefix={setFolderPrefix}
           />
         );
       })}

@@ -2,49 +2,40 @@ import {
   FileObject,
   FileType,
   FolderPath,
-  getConfigByTableKey,
   getWorkspaceId,
-  updateObj,
   useAppSelector,
-  useCreateZoFileObjectsMutation,
   useListZoFilePrefixesMutation,
-  useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useFileManagerCRUD } from './use-file-manager-crud';
+import { useFileDrag } from './use-file-drag';
 
 interface FileWithPath {
   file: File;
   relativePath: string;
 }
 
-enum FileOperationsEnum {
-  RENAME = 'rename',
-  ASSIGN_TAG = 'assign_tag',
-  MOVE = 'move',
-  COPY = 'copy',
-  DELETE = 'delete',
-  DOWNLOAD = 'download',
-  VIEW = 'view',
-}
-
-type SelectedItem = { id: string; type: string };
-
-interface FileAction {
-  location: string;
-  fileOperation: FileOperationsEnum;
-  items: SelectedItem[];
-}
+// interface FileAction {
+//   location: string;
+//   fileOperation: FileOperationsEnum;
+//   items: FileObject[];
+// }
 
 export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const listRef = useRef<HTMLDivElement | null>(null);
-  const selectedIdsRef = useRef<SelectedItem[]>([]);
-  const fileActionsRef = useRef<FileAction>({
-    location: '',
-    fileOperation: null,
-    items: [],
-  });
+  // const selectedIdsRef = useRef<FileObject[]>([]);
+  // const fileActionsRef = useRef<FileAction>({
+  //   location: '',
+  //   fileOperation: null,
+  //   items: [],
+  // });
   const [folderPath, setFolderPath] = useState<FolderPath>({
     id: 'drive',
     documentType: 'drive',
@@ -52,51 +43,36 @@ export const useZoFileManager = () => {
   });
   const [baseFolderPath, setBaseFolderPath] = useState<FileObject>({
     documentType: 'drive',
-    id: 'drive',
+    id: 'drive/',
     name: 'drive',
     type: 'folder',
   });
   const [breadCrumbs, setBreadCrumbs] = useState<FileObject[]>([
     { id: 'drive', type: 'folder', documentType: 'drive', name: 'drive' },
   ]);
-  const [createFolderOpen, setCreateFolderOpen] = useState<boolean>(false);
-  const [folderName, setFolderName] = useState<string>('');
   const [dragActive, setDragActive] = useState<boolean>(false);
   const [isFileUploading, setIsFileUploading] = useState<boolean>(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [selectedItems, setSelectedItems] = useState<FileObject[]>([]);
-  const [fileActions, setFileActions] = useState<FileAction>({
-    location: '',
-    fileOperation: null,
-    items: [],
-  });
+  // const [fileActions, setFileActions] = useState<FileAction>({
+  //   location: '',
+  //   fileOperation: null,
+  //   items: [],
+  // });
   const [lastSelectedIndex, setLastSelectedIndex] = useState<number | null>(
     null
   );
-  const [uploadType, setUploadType] = useState<'File' | 'Folder'>('File');
   const [foldersContent, setFoldersContent] = useState<FileObject[]>([]);
   const [baseFoldersContent, setBaseFoldersContent] = useState<FileObject[]>(
     []
   );
-  const [toastObj, setToastObj] = useState<{
-    displayToast: boolean;
-    toastMessage: string;
-  }>({ displayToast: false, toastMessage: '' });
   const [addTagsDrawerOpen, setAddTagsDrawerOpen] = useState<boolean>(false);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
   const [fetchBaseFilePrefixesReq, fetchBaseFilePrefixesRes] =
     useListZoFilePrefixesMutation();
-  const [createZoFileObjects] = useCreateZoFileObjectsMutation();
-  const [createZoFolderReq, createZoFolderRes] =
-    useCreateZoFileObjectsMutation();
-  const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
-    useUpdateZoFileObjectsMutation();
-  const columnConfig = useAppSelector(getConfigByTableKey('fileManagerConfig'));
-  const columns = useReactTableCell(columnConfig);
 
-  const folderPrefix = '';
+  const folderPrefix = useMemo(() => folderPath.id, [folderPath]);
 
   const fetchFolderContents = useCallback(
     ({ id, documentType, subType, type, name, suffix }: FileObject) => {
@@ -114,6 +90,35 @@ export const useZoFileManager = () => {
     },
     [fetchZoFilePrefixesReq, workspaceId]
   );
+
+  const {
+    areFilesBeingUploaded,
+    createFolderOpen,
+    folderName,
+    handleCreateFolder,
+    handleDelete,
+    handleDownloadFile,
+    handleMoveFile,
+    handleUploadFile,
+    handleUploadFolder,
+    handleViewFile,
+    isCreatingFolder,
+    setCreateFolderOpen,
+    setFolderName,
+    toastObj,
+    uploadFiles,
+    totalUploadProgress,
+  } = useFileManagerCRUD({
+    fetchFolderContents: fetchFolderContents,
+    folderPath: folderPath,
+  });
+
+  const {
+    handleDragItem,
+    handleDragItemEnd,
+    handleDragItemOver,
+    handleDropItem,
+  } = useFileDrag({ handleMoveFile: handleMoveFile });
 
   const handleItemClick = (
     e: React.MouseEvent,
@@ -222,6 +227,13 @@ export const useZoFileManager = () => {
           },
         ];
       });
+      setFolderPath({
+        documentType,
+        id,
+        name,
+        subType,
+        suffix,
+      });
       fetchFolderContents({
         documentType,
         id,
@@ -239,264 +251,6 @@ export const useZoFileManager = () => {
     setBreadCrumbs(newBreadCrumbs);
     setFolderPath(newBreadCrumbs[index]);
     fetchFolderContents(newBreadCrumbs[index]);
-  };
-
-  const handleCreateFolder = () => {
-    createZoFolderReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        uploadReq: [
-          {
-            name: folderName,
-            documentType: folderPath.documentType,
-            ...(folderPath.suffix ? { suffix: folderPath.suffix } : {}),
-            ...(folderPath.subType ? { subType: folderPath.subType } : {}),
-            type: 'folder',
-          },
-        ],
-      },
-    });
-  };
-
-  const handleAddTags = () => {
-    const updateObjs: updateObj[] = selectedItems.map((file) => ({
-      action: 'assign_tag',
-      type: file.type,
-      path: file.id.startsWith('/') ? file.id.slice(1) : file.id,
-      documentType: folderPath.documentType,
-      tags: selectedTags,
-    }));
-    updateZoFileObjectsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        request: updateObjs,
-      },
-    });
-  };
-
-  const handleOpenAddTags = () => {
-    setAddTagsDrawerOpen(true);
-  };
-
-  const handleCloseAddTags = () => {
-    setAddTagsDrawerOpen(false);
-    setSelectedTags([]);
-  };
-
-  const handleViewFile = useCallback(
-    ({ name, id, documentType, subType, suffix }: FileObject) => {
-      const payload = [
-        {
-          action: FileOperationsEnum.VIEW,
-          documentType: documentType,
-          ...(suffix ? { suffix: suffix } : {}),
-          ...(subType ? { subType: subType } : {}),
-          type: 'file',
-        },
-      ];
-      updateZoFileObjectsReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          request: payload,
-        },
-      });
-    },
-    [updateZoFileObjectsReq, workspaceId]
-  );
-
-  const handleDownloadFile = (id: string) => {
-    const payload = [
-      {
-        action: FileOperationsEnum.DOWNLOAD,
-        suffix: id,
-        documentType: folderPath.documentType,
-        type: 'file',
-      },
-    ];
-    updateZoFileObjectsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        request: payload,
-      },
-    });
-  };
-
-  const handleDelete = ({
-    name,
-    id,
-    documentType,
-    subType,
-    suffix,
-    type,
-  }: FileObject) => {
-    const payload = [
-      {
-        action: FileOperationsEnum.DELETE,
-        suffix: suffix,
-        ...(subType ? { subType: subType } : {}),
-        type: type,
-        documentType: documentType,
-      },
-    ];
-
-    updateZoFileObjectsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        request: payload,
-      },
-    });
-  };
-
-  const uploadFiles = async (
-    files: File[],
-    prefix: string,
-    getPath?: (file: File) => string
-  ) => {
-    const uploadReq = files.map((file) => ({
-      name: file.name,
-      suffix: getPath ? getPath(file) : prefix + file.name,
-      documentType: folderPath.documentType,
-      type: 'file',
-    }));
-
-    try {
-      const response = await createZoFileObjects({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          uploadReq: uploadReq,
-        },
-      }).unwrap();
-
-      const urls = response?.data;
-
-      await Promise.all(
-        urls.map(async (urlObj: any) => {
-          const file = files.find((f) => {
-            if (getPath) {
-              return getPath(f).endsWith(urlObj.fileName);
-            } else {
-              return f.name === urlObj.fileName;
-            }
-          });
-          if (!file) return;
-
-          const uploadResponse = await fetch(urlObj.presignedUrl, {
-            method: 'PUT',
-            body: file,
-            headers: { 'Content-Type': file.type },
-          });
-
-          if (!uploadResponse.ok)
-            throw new Error(`Upload failed for ${file.name}`);
-        })
-      );
-
-      setIsFileUploading(false);
-      setDragActive(false);
-      setToastObj({ toastMessage: 'Upload Successful', displayToast: true });
-
-      fetchZoFilePrefixesReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          documentType: folderPath.documentType,
-        },
-      });
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleUploadFile = async () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    setUploadType('File');
-
-    input.onchange = () => {
-      if (!input.files || input.files.length === 0) return;
-      const files = Array.from(input.files);
-      const prefix = folderPrefix.endsWith('/')
-        ? folderPrefix
-        : folderPrefix + '/';
-      uploadFiles(files, prefix);
-    };
-
-    input.click();
-  };
-
-  const handleUploadFolder = async () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.webkitdirectory = true;
-    input.multiple = true;
-    setUploadType('Folder');
-
-    input.onchange = () => {
-      if (!input.files || input.files.length === 0) return;
-      const files = Array.from(input.files);
-      const prefix = folderPrefix.endsWith('/')
-        ? folderPrefix
-        : folderPrefix + '/';
-
-      uploadFiles(
-        files,
-        prefix,
-        (file) => prefix + file.webkitRelativePath.replace(/\\/g, '/')
-      );
-    };
-
-    input.click();
-  };
-
-  const handleCopyFiles = () => {
-    setFileActions({
-      location: folderPrefix,
-      fileOperation: FileOperationsEnum.COPY,
-      items: selectedIdsRef.current,
-    });
-  };
-
-  const handleCutFiles = () => {
-    setFileActions({
-      location: folderPrefix,
-      fileOperation: FileOperationsEnum.MOVE,
-      items: selectedIdsRef.current,
-    });
-  };
-
-  const handlePasteFiles = () => {
-    const operation = fileActionsRef.current.fileOperation;
-    const request = fileActionsRef.current.items.map((item) => ({
-      action: operation,
-      type: item?.type,
-      suffix: item?.id,
-      documentType: folderPath.documentType,
-      target: folderPrefix,
-    }));
-    if (fileActionsRef.current.location !== folderPrefix) {
-      updateZoFileObjectsReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          request: request,
-        },
-      });
-    }
   };
 
   const readEntriesRecursively = async (
@@ -537,10 +291,8 @@ export const useZoFileManager = () => {
     e.stopPropagation();
 
     const items = Array.from(e.dataTransfer.items);
-    const prefix = folderPrefix.endsWith('/')
-      ? folderPrefix
-      : folderPrefix + '/';
-
+    const id = folderPath.id;
+    const prefix = id.endsWith('/') ? id : id + '/';
     let allFiles: FileWithPath[] = [];
 
     for (const item of items) {
@@ -571,6 +323,10 @@ export const useZoFileManager = () => {
     setDragActive(false);
   };
 
+  const handleOpenAddTags = () => {
+    setAddTagsDrawerOpen(true);
+  };
+
   const onPopupOpen = () => {
     setCreateFolderOpen(true);
   };
@@ -580,68 +336,71 @@ export const useZoFileManager = () => {
     setCreateFolderOpen(false);
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isCtrl = e.ctrlKey || e.metaKey;
-      if (isCtrl && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        const allIds = foldersContent.map((item) => item?.id);
-        setSelectedIds(new Set(allIds));
-        const allItems = foldersContent.map((item) => {
-          return {
-            documentType: item?.documentType,
-            id: item?.id,
-            name: item?.name,
-            ...(item?.subType ? { subType: item?.subType } : {}),
-            ...(item?.suffix ? { suffix: item?.suffix } : {}),
-            type: item?.type,
-          };
-        });
-        setSelectedItems(allItems);
-      } else if (isCtrl && e.key.toLowerCase() === 'x') {
-        e.preventDefault();
-        handleCutFiles();
-      } else if (isCtrl && e.key.toLowerCase() === 'c') {
-        e.preventDefault();
-        handleCopyFiles();
-      } else if (isCtrl && e.key.toLowerCase() === 'v') {
-        e.preventDefault();
-        const operation = fileActionsRef.current.fileOperation;
-        const request = fileActionsRef.current.items.map((item) => ({
-          action: operation,
-          type: item?.type,
-          path: item?.id,
-          target: folderPrefix,
-        }));
-        handlePasteFiles();
-      }
+  // //keyboard actions
+  // useEffect(() => {
+  //   const handleKeyDown = (e: KeyboardEvent) => {
+  //     const isCtrl = e.ctrlKey || e.metaKey;
+  //     if (isCtrl && e.key.toLowerCase() === 'a') {
+  //       e.preventDefault();
+  //       const allIds = foldersContent.map((item) => item?.id);
+  //       setSelectedIds(new Set(allIds));
+  //       const allItems = foldersContent.map((item) => {
+  //         return {
+  //           documentType: item?.documentType,
+  //           id: item?.id,
+  //           name: item?.name,
+  //           ...(item?.subType ? { subType: item?.subType } : {}),
+  //           ...(item?.suffix ? { suffix: item?.suffix } : {}),
+  //           type: item?.type,
+  //         };
+  //       });
+  //       setSelectedItems(allItems);
+  //     } else if (isCtrl && e.key.toLowerCase() === 'x') {
+  //       e.preventDefault();
+  //       // handleCutFiles();
+  //     } else if (isCtrl && e.key.toLowerCase() === 'c') {
+  //       e.preventDefault();
+  //       // handleCopyFiles();
+  //     } else if (isCtrl && e.key.toLowerCase() === 'v') {
+  //       e.preventDefault();
+  //       // const operation = fileActionsRef.current.fileOperation;
+  //       // const request = fileActionsRef.current.items.map((item) => ({
+  //       //   action: operation,
+  //       //   type: item?.type,
+  //       //   path: item?.id,
+  //       //   target: folderPath,
+  //       // }));
+  //       // handlePasteFiles();
+  //     }
 
-      if (e.key === 'Delete') {
-        e.preventDefault();
-        handleDelete(selectedItems[0]);
-      }
+  //     if (e.key === 'Delete') {
+  //       e.preventDefault();
+  //       if (!isEmpty(selectedItems)) handleDelete(selectedItems?.[0]);
+  //     }
 
-      if (e.key === 'Escape') {
-        setSelectedIds(new Set());
-      }
-    };
+  //     if (e.key === 'Escape') {
+  //       setSelectedIds(new Set());
+  //       setSelectedItems([]);
+  //     }
+  //   };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [folderPrefix, foldersContent]);
+  //   window.addEventListener('keydown', handleKeyDown);
+  //   return () => window.removeEventListener('keydown', handleKeyDown);
+  // }, [fileActionsRef, folderPath, foldersContent, selectedItems]);
 
-  useEffect(() => {
-    selectedIdsRef.current = selectedItems;
-  }, [selectedItems]);
+  // useEffect(() => {
+  //   selectedIdsRef.current = selectedItems;
+  // }, [selectedItems]);
 
-  useEffect(() => {
-    fileActionsRef.current = fileActions;
-  }, [fileActions]);
+  // useEffect(() => {
+  //   fileActionsRef.current = fileActions;
+  // }, [fileActions]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (listRef.current && !listRef.current.contains(e.target as Node)) {
         setSelectedIds(new Set());
+        setSelectedItems([]);
       }
     };
 
@@ -707,16 +466,6 @@ export const useZoFileManager = () => {
           });
         setFoldersContent([...folders, ...files]);
         setBaseFoldersContent([...folders]);
-        const { id, documentType, name } = folders[0];
-        if (baseFolderPath?.id !== 'drive/') {
-          setBaseFolderPath({
-            id: id,
-            documentType: documentType,
-            name: name,
-            type: 'folder',
-          });
-          setBreadCrumbs([{ id, documentType, name, type: 'folder' }]);
-        }
       }
     }
   }, [fetchBaseFilePrefixesRes]);
@@ -764,85 +513,8 @@ export const useZoFileManager = () => {
   }, [fetchZoFilePrefixesRes]);
 
   useEffect(() => {
-    if (createZoFolderRes?.isSuccess) {
-      setCreateFolderOpen(false);
-      setFolderName('');
-      fetchZoFilePrefixesReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          documentType: folderPath.documentType,
-        },
-      });
-    }
-  }, [createZoFolderRes]);
-
-  useEffect(() => {
-    if (updateZoFileObjectsRes?.isSuccess) {
-      const action =
-        updateZoFileObjectsRes?.originalArgs?.body?.request[0]?.action;
-      if (action === FileOperationsEnum.ASSIGN_TAG) {
-        handleCloseAddTags();
-      } else if (
-        action === FileOperationsEnum.VIEW ||
-        action === FileOperationsEnum.DOWNLOAD
-      ) {
-        const url = updateZoFileObjectsRes?.data?.data[0]?.presignedUrl; //somehow this definition is incorrect need to discuss
-        if (url) {
-          window.open(url, '_blank', 'noopener,noreferrer');
-        } else {
-          //do something
-        }
-      } else if (action === FileOperationsEnum.DELETE) {
-        fetchZoFilePrefixesReq({
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-          body: {
-            ...(folderPath.suffix ? { suffix: folderPath.suffix } : {}),
-            documentType: folderPath.documentType,
-          },
-        });
-      } else if (
-        action === FileOperationsEnum.COPY ||
-        action === FileOperationsEnum.MOVE
-      ) {
-        fetchZoFilePrefixesReq({
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-          body: {
-            documentType: folderPath.documentType,
-          },
-        });
-      }
-    } else if (updateZoFileObjectsRes?.isError) {
-      const action =
-        updateZoFileObjectsRes?.originalArgs?.body?.request[0]?.action;
-      if (action === FileOperationsEnum.ASSIGN_TAG) {
-        //do something
-      } else if (action === FileOperationsEnum.VIEW) {
-        //do something
-      }
-    }
-  }, [updateZoFileObjectsRes]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setToastObj({
-        displayToast: false,
-        toastMessage: '',
-      });
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [toastObj]);
-
-  useEffect(() => {
     console.log('test: baseFolderPath: ', baseFolderPath);
     console.log('test: folderContent: ', foldersContent);
-    console.log('test: fileActions: ', fileActions);
     console.log('test: folderPath: ', folderPath);
     console.log('test: folderPrefix: ', folderPrefix);
     console.log('test: selectedIds: ', selectedIds);
@@ -852,30 +524,29 @@ export const useZoFileManager = () => {
     foldersContent,
     folderPath,
     folderPrefix,
-    fileActions,
     selectedIds,
     selectedItems,
   ]);
 
   return {
-    addTagsApiLoading: false,
     addTagsDrawerOpen,
+    areFilesBeingUploaded,
     baseFoldersContent,
     baseFolderPath,
     breadCrumbs,
-    columns,
     createFolderOpen,
     dragActive,
     folderName,
     folderPath,
-    folderPrefix,
     foldersContent,
-    handleAddTags,
-    handleCloseAddTags,
     handleCreateFolder,
     handleCrumbClick,
     handleDelete,
     handleDownloadFile,
+    handleDragItem,
+    handleDragItemEnd,
+    handleDragItemOver,
+    handleDropItem,
     handleFolderClick,
     handleItemClick,
     handleOpenAddTags,
@@ -883,7 +554,7 @@ export const useZoFileManager = () => {
     handleUploadFolder,
     handleViewFile,
     isBaseLoading: fetchBaseFilePrefixesRes?.isLoading,
-    isCreatingFolder: createZoFolderRes?.isLoading,
+    isCreatingFolder,
     isDataLoading:
       fetchZoFilePrefixesRes?.isLoading ||
       fetchBaseFilePrefixesRes?.isLoading ||
@@ -896,7 +567,6 @@ export const useZoFileManager = () => {
     onPopupClose,
     onPopupOpen,
     selectedIds,
-    selectedTags,
     setAddTagsDrawerOpen,
     setBaseFolderPath,
     setBreadCrumbs,
@@ -904,8 +574,7 @@ export const useZoFileManager = () => {
     setDragActive,
     setFolderName,
     setFolderPath,
-    setSelectedTags,
     toastObj,
-    uploadType,
+    totalUploadProgress,
   };
 };

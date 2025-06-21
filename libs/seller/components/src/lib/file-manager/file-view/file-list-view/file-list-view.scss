@@ -8,7 +8,7 @@ $smallFontSize: 12px;
 $regularFontSize: 14px;
 $primaryBlue: #32a7e8;
 $hoverBackground: #ebf6fd;
-$btnHover: #dff1fc;
+$btnHover: #ceeaf9;
 
 @mixin flexGap($direction: row, $gap: 8px) {
   display: flex;
@@ -20,19 +20,23 @@ $btnHover: #dff1fc;
   @include flexGap(column, 0px);
   overflow-y: hidden;
   user-select: none;
+  flex: 1;
 
   .file-large-item {
-    width: 45%;
+    flex: 5;
   }
 
   .file-normal-item {
-    width: 15%;
+    display: flex;
+    flex: 2;
+    justify-content: center;
+    align-items: center;
   }
 
   .file-small-item {
     display: flex;
     justify-content: flex-end;
-    width: 5%;
+    flex: 1;
   }
 
   &-header {

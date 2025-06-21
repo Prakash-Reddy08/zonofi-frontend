@@ -2,11 +2,10 @@ import React from 'react';
 import './file-list-view.scss';
 import { FileListViewHeader } from './components';
 import { FileListViewBody } from './components/file-list-view-body';
-import { FileObject, FolderPath } from '@zonofi/seller-rtk-store';
+import { FileObject } from '@zonofi/seller-rtk-store';
 
 interface FileListViewProps {
   data: FileObject[];
-  folderPath: FolderPath;
   handleDelete: ({
     name,
     id,
@@ -15,7 +14,20 @@ interface FileListViewProps {
     suffix,
     type,
   }: FileObject) => void;
-  handleDownloadFile: (id: string) => void;
+  handleDownloadFile: ({
+    name,
+    id,
+    documentType,
+    subType,
+    suffix,
+  }: FileObject) => void;
+  handleDragItem: (
+    e: React.DragEvent<HTMLDivElement>,
+    fileObject: FileObject
+  ) => void;
+  handleDragItemEnd: (event: React.DragEvent<HTMLDivElement>) => void;
+  handleDragItemOver: (event: React.DragEvent<HTMLDivElement>) => void;
+  handleDropItem: (fileObject: FileObject) => void;
   handleFolderClick?: ({
     name,
     id,
@@ -38,37 +50,40 @@ interface FileListViewProps {
   }: FileObject) => void;
   listRef: React.MutableRefObject<HTMLDivElement>;
   selectedIds: Set<string>;
-  setFolderPrefix: (val: string) => void;
 }
 
 export const FileListView: React.FC<FileListViewProps> = ({
   data,
-  folderPath,
   handleDelete,
   handleDownloadFile,
+  handleDragItem,
+  handleDragItemEnd,
+  handleDragItemOver,
+  handleDropItem,
   handleFolderClick,
   handleItemClick,
   handleOpenAddTags,
   handleViewFile,
   listRef,
   selectedIds,
-  setFolderPrefix,
 }) => {
   return (
     <div className="file-list-view primary-font-regular">
       <FileListViewHeader />
       <FileListViewBody
         data={data}
-        folderPath={folderPath}
         handleDelete={handleDelete}
         handleDownloadFile={handleDownloadFile}
+        handleDragItem={handleDragItem}
+        handleDragItemEnd={handleDragItemEnd}
+        handleDragItemOver={handleDragItemOver}
+        handleDropItem={handleDropItem}
         handleFolderClick={handleFolderClick}
         handleItemClick={handleItemClick}
         handleOpenAddTags={handleOpenAddTags}
         handleViewFile={handleViewFile}
         listRef={listRef}
         selectedIds={selectedIds}
-        setFolderPrefix={setFolderPrefix}
       />
     </div>
   );
