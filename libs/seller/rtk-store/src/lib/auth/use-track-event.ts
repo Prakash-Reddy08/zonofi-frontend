@@ -9,9 +9,9 @@ export type TrackEventData = {
 };
 
 // Add type for window.dataLayer
-interface WindowWithDataLayer extends Window {
+type WindowWithDataLayer = Window & {
   dataLayer?: Array<Record<string, unknown>>;
-}
+};
 
 export const useEventTracking = () => {
   const token = useAppSelector(getToken);
