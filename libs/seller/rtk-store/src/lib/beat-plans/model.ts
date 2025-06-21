@@ -287,7 +287,7 @@ export interface UpdateBeatPlanSchedules {
   notes?: any;
   routeId?: string;
   customerId?: string;
-  id: string;
+  id?: string;
 }
 
 export interface UpdateBeatPlanResponse {
