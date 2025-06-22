@@ -333,7 +333,7 @@ export const useBeatPlanRouteContainerHook = () => {
         } else if (
           beatPlanningState?.frequency === BeatPlanFrequency.Bi_Weekly
         ) {
-          iterateRange(0, 14);
+          iterateRange(0, 13);
         } else if (beatPlanningState?.frequency === BeatPlanFrequency.Monthly) {
           iterateRange(0, 30);
         }

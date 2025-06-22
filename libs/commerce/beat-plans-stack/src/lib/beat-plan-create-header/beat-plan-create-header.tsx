@@ -32,7 +32,7 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
         <div onClick={goToBeatPlans} style={{ cursor: 'pointer' }}>
           <ArrowBackIos fontSize="small" />
         </div>
-        <span className="beat-plan-headers-container-left-text primary-font-regular">
+        <span className=".primary-font-regular primary-font-semibold">
           {isUpdate
             ? 'Edit Beat Plan'
             : `Create Beat Plan By ${
