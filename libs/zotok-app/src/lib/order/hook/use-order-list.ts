@@ -4,16 +4,17 @@ import moment from 'moment';
 import {
   useListOrdersMutation,
   OrderDataResponse,
+  useAppSelector,
+  getSellerWorkspaceId,
 } from '@zonofi/zono-money-store';
 import { defaultDateRangeValue } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 
-const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
-
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
   const [showCalender, setShowCalender] = useState(false);

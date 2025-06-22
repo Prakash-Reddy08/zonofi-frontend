@@ -1,5 +1,11 @@
-import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import {
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
 import {
   ActiveCustomersScreen,
@@ -8,10 +14,35 @@ import {
   OrderListScreen,
   UnauthorizedScreen,
 } from '../../screens';
+import {
+  dispatch,
+  OnGuestUserAuthenticated,
+  updateSellerWorkspaceId,
+} from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token');
+  const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+
+  const clearParams = () => {
+    navigate(location.pathname, { replace: true });
+  };
+
+  useEffect(() => {
+    if (token) {
+      dispatch(OnGuestUserAuthenticated(token));
+    }
+    if (sellerWorkspaceId) {
+      dispatch(updateSellerWorkspaceId(sellerWorkspaceId));
+    }
+    clearParams();
+  }, [token, sellerWorkspaceId]);
+
   return (
-    <BrowserRouter>
+    <Routes>
       <Routes>
         {/* Customers route */}
         <Route
@@ -44,6 +75,6 @@ export const AppNavigator: React.FC = () => {
         {/* Unauthorized/No route */}
         <Route path={'*'} element={<UnauthorizedScreen />} />
       </Routes>
-    </BrowserRouter>
+    </Routes>
   );
 };

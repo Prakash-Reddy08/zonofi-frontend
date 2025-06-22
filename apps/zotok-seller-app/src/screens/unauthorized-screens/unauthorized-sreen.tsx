@@ -1,5 +1,5 @@
 import React from 'react';
-export * from './unauthorized-screen.scss';
+import './unauthorized-screen.scss';
 import { useLocation } from 'react-router-dom';
 import { ScreenWrapper, SVGS, Text, View } from '@zonofi/zotok-app';
 

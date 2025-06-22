@@ -281,7 +281,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 : ''
             } tour-customer-drawer-close-icon`}
             onClick={() => {
-              ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
+              if (isTourActive) {
+                ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
+              } else {
+                onCancel();
+              }
             }}
           />
         </div>
@@ -593,39 +597,42 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             backgroundColor: '#132c45',
           }}
         >
-          <ZoButton
-            className="font-semiBold"
-            style={{ width: '48%' }}
-            label="Cancel"
-            variant="secondaryDanger"
-            size="medium"
-            shape="squared"
-            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-            // endIcon={<ArrowForwardIcon />}
-            onClick={() => {
-              if (isTourActive) {
-                if (currentTourStepIndex === 4) {
-                  dispatch(updateActiveTourTooltipIndex(6));
-                }
-                if ([8, 9].includes(currentTourStepIndex)) {
+          <div style={{ width: '48%' }}>
+            <ZoButton
+              className="font-semiBold"
+              style={{ width: '100%' }}
+              label="Cancel"
+              variant="secondaryDanger"
+              size="medium"
+              shape="squared"
+              startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
+              // endIcon={<ArrowForwardIcon />}
+              onClick={() => {
+                if (isTourActive) {
+                  if (currentTourStepIndex === 4) {
+                    dispatch(updateActiveTourTooltipIndex(6));
+                  }
+                  if ([8, 9].includes(currentTourStepIndex)) {
+                    onCancel();
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                    );
+                    dispatch(updateShowChecklistCompletionModal(1));
+                  }
+                  const checklistItemId = tourDataFromFirebase?.find(
+                    (tour) => tour.order === activeChecklistItemIndex
+                  )?.id;
+                  checklistItemId && updateTourProgress(checklistItemId);
+                } else {
                   onCancel();
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
-                  );
-                  dispatch(updateShowChecklistCompletionModal(1));
                 }
-                const checklistItemId = tourDataFromFirebase?.find(
-                  (tour) => tour.order === activeChecklistItemIndex
-                )?.id;
-                checklistItemId && updateTourProgress(checklistItemId);
-              } else {
-                onCancel();
-              }
-            }}
-          />
-          <div style={{ position: 'relative', flex: 1 }}>
+              }}
+            />
+          </div>
+          <div style={{ position: 'relative', flex: 1, width: '48%' }}>
             <ZoButton
               className="customer-details-add-customer-button font-semiBold"
+              style={{ width: '100%' }}
               label={
                 isLoading
                   ? 'Adding...'
