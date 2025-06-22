@@ -87,6 +87,7 @@ export interface BeatPlanRoute {
   workspaceId: string;
   customerGroupType: CustomerGroupType;
   parentId: string;
+  emojiId: string;
 }
 
 export interface BeatPlanTeamMember {
