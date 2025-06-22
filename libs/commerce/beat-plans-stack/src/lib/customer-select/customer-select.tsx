@@ -10,7 +10,7 @@ import {
   CircularProgress,
   Avatar,
 } from '@mui/material';
-import { Avatar as Avatar_ } from '@zonofi/shared';
+import { Avatar as Avatar_, SHARED_SVGS } from '@zonofi/shared';
 import {
   CustomerData,
   getWorkspaceId,
@@ -86,7 +86,10 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
           value={selectedValue}
           className="cs-input"
         />
-        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
+        <img
+          src={open ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
+          style={{ width: '16px' }}
+        />
       </Box>
 
       <Popover

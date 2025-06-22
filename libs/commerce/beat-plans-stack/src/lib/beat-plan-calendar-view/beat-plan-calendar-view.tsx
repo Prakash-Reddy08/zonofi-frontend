@@ -181,6 +181,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                   border: 'none',
                 },
               }}
+              isSearch
               customMenuStyles={{ maxHeight: '400px' }}
               selectInputStyle={{ fontSize: '14px' }}
               placeholder={

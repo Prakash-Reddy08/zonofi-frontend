@@ -10,9 +10,14 @@
       display: flex;
       align-items: center;
       border: 1px solid #ccc;
-      border-radius: 4px;
+      border-radius: 6px;
+      background-color: #fff !important;
       padding: 10px 8px;
       cursor: pointer;
+      &:hover {
+        background-color: #fff;
+        border-color: #000;
+      }
       .fs-input {
         border: none;
         outline: none;
@@ -23,6 +28,7 @@
         transition: transform .2s;
         &.open { transform: rotate(180deg); }
       }
+
     }
   }
 
