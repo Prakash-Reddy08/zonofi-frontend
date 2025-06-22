@@ -76,7 +76,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   return (
     <div className="beat-planning">
       <div className="beat-planning-header-container">
-        <span className="beat-planning-header-container-title primary-font-regular">
+        <span className="beat-planning-header-container-title primary-font-semibold">
           Route Planning
         </span>
 

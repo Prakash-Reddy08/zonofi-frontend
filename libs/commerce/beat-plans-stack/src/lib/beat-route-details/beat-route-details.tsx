@@ -200,7 +200,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
               borderBottom: '1px solid #EEEFF2',
             }}
             wrapperClassName={
-              'fixActionColumn product-data-table tour-campaign-data-table'
+              'fixActionColumn product-data-table beat-plan-table'
             }
           />
         </div>
@@ -229,7 +229,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             padding: '12px 16px',
             width: '182px',
             height: '36px',
-            margin: '20px',
+            margin: '16px 20px',
             '&:hover': {
               backgroundColor: '#EBF6FD',
               borderColor: 'transparent',
