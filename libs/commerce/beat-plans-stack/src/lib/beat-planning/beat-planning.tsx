@@ -122,7 +122,9 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             width: activePerodic ? '100%' : '358px',
           }}
           placeholder={'Select'}
+          isSearch
           disabled={isUpdate}
+          customMenuStyles={{ maxHeight: '400px' }}
         />
 
         {activePerodic && (

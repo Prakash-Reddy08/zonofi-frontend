@@ -15,17 +15,17 @@
     display: flex;
     align-items: center;
     border: 1px solid #D9D9D9;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 8px 12px;
     min-width: 253px;
-    background-color: #fff;
+    background-color: #fff!important;
     cursor: pointer;
-  
     &:hover {
-      background-color: #F3F4F6;
+      background-color: #fff;
+      border-color: #000;
     }
   }
-  
+
   .cs-input {
     flex: 1;
     border: none;

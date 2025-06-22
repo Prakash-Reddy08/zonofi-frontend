@@ -159,6 +159,9 @@ export const useBeatRouteDetails = (
             label: x?.label,
             value: x?.value,
           }))}
+          customInputStyle={{
+            backgroundColor: '#fff',
+          }}
           value={item?.type}
           onSelectValue={(value) => {
             if (isMiscellaneous) {

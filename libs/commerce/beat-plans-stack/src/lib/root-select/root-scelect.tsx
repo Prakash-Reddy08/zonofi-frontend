@@ -188,7 +188,10 @@ export const RootSelect: React.FC<RootSelectProps> = ({
           className="fs-input primary-font-regular"
           ref={refInput}
         />
-        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
+        <img
+          src={open ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
+          style={{ width: '16px' }}
+        />
       </Box>
 
       <Popover
