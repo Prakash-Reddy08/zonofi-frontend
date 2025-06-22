@@ -202,6 +202,7 @@
     "query-string": "8.1.0",
     "rc-datepicker": "^5.0.16",
     "react": "^18.3.0",
+    "react-avatar": "^5.0.3",
     "react-beautiful-dnd": "^13.1.1",
     "react-big-calendar": "^1.19.4",
     "react-bootstrap": "^2.6.0",
