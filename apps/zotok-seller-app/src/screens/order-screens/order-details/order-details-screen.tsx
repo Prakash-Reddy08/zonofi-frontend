@@ -60,39 +60,33 @@ export const OrderDetailsScreen: React.FC = () => {
             {'Order from SV Enterprises'}
           </Text>
 
-          {orderRelatedInfo.map((item, index) => {
-            if (item.title === 'Tags') {
-              const extraTagsCount = item.value?.length - TAGS_SHOW_COUNT;
+          {orderRelatedInfo.map((item) => {
+            const isTagsSection = item.title === 'Tags';
+            const extraTagsCount = item.value.length - TAGS_SHOW_COUNT;
 
-              return (
-                <View key={item.id}>
-                  <View className="order-related-info">
-                    <img src={item.icon} />
-                    <Text className="order-related-info-title font-medium">{`${item.title}:`}</Text>
-
-                    {Array.isArray(item.value) && item.value.length > 0 && (
-                      <View className="order-related-tags-view">
-                        {item.value.slice(0, TAGS_SHOW_COUNT).map((tag) => (
-                          <TagChip key={tag.id} tagName={tag.name} />
-                        ))}
-                        {extraTagsCount > 0 && (
-                          <TagChip tagName={`+${extraTagsCount}`} />
-                        )}
-                      </View>
-                    )}
-                  </View>
-                </View>
-              );
-            }
             return (
               <View key={item.id}>
                 <View className="order-related-info">
                   <img src={item.icon} />
                   <Text className="order-related-info-title font-medium">{`${item.title}:`}</Text>
-                  {typeof item.value === 'string' && (
-                    <Text className="order-related-info-value font-medium">
-                      {item.value}
-                    </Text>
+
+                  {isTagsSection &&
+                  Array.isArray(item.value) &&
+                  item.value.length > 0 ? (
+                    <View className="order-related-tags-view">
+                      {item.value.slice(0, TAGS_SHOW_COUNT).map((tag) => (
+                        <TagChip key={tag.id} tagName={tag.name} />
+                      ))}
+                      {extraTagsCount > 0 && (
+                        <TagChip tagName={`+${extraTagsCount}`} />
+                      )}
+                    </View>
+                  ) : (
+                    typeof item.value === 'string' && (
+                      <Text className="order-related-info-value font-medium">
+                        {item.value}
+                      </Text>
+                    )
                   )}
                 </View>
               </View>
