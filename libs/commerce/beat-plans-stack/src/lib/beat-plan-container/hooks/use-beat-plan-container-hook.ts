@@ -21,6 +21,9 @@ import {
   GetBeatPlanScheduleItem,
   BeatPlanScheduleCustomer,
   UpdateBeatPlanSchedules,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { addDays, addMonths } from 'date-fns';
@@ -290,7 +293,57 @@ export const useBeatPlanRouteContainerHook = () => {
       beatPlanByCustomerResponse?.isSuccess ||
       updateBeatPlanResponse?.isSuccess
     ) {
-      goToBeatPlans();
+      const onSuccess = (text: string) =>
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: text,
+            description: '',
+            type: MultiToastType.SUCCESS,
+          })
+        );
+
+      const onFailure = (text: string) =>
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: text,
+            description: '',
+            type: MultiToastType.ERROR,
+          })
+        );
+
+      const actions = [
+        {
+          res: beatPlanByRouteResponse,
+          successMsg: `Beat plan created successfully`,
+          errorMsg: 'Failed to create Beat plan',
+        },
+        {
+          res: beatPlanByCustomerResponse,
+          successMsg: 'Beat plan created successfully',
+          errorMsg: 'Failed to rename Beat plan',
+        },
+        {
+          res: updateBeatPlanResponse,
+          successMsg: 'Beat plan updated successfully',
+          errorMsg: 'Failed to update Beat plan',
+        },
+      ];
+
+      for (const { res, successMsg, errorMsg } of actions) {
+        if (res?.isSuccess) {
+          onSuccess(successMsg);
+          fetchAllGroups();
+          goToBeatPlans();
+          break;
+        }
+        if (res?.isError) {
+          onFailure(errorMsg);
+          goToBeatPlans();
+          break;
+        }
+      }
     }
   }, [
     beatPlanByRouteResponse,
