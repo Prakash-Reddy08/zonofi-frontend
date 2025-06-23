@@ -435,7 +435,7 @@ export const useChatActionCreateCampaign = () => {
           };
         }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
+      const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
               value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
@@ -451,7 +451,7 @@ export const useChatActionCreateCampaign = () => {
               value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value?.replace('{{', '')?.replace('}}', '')
-              :`customTemplate${index}`,
+              : `customTemplate${index}`,
             isActive: false,
           }))
         : [];
@@ -674,7 +674,6 @@ export const useChatActionCreateCampaign = () => {
     }
   }, [fileUploaded]);
 
-  
   const base64ToFile = (dataURI: string, fileName: string, format: string) => {
     const base64String = dataURI.split(',')[1];
     const binaryString = window.atob(base64String);
@@ -701,7 +700,6 @@ export const useChatActionCreateCampaign = () => {
     const blob = new Blob([byteArray], { type: mime });
     return new File([blob], sanitizedFileName, { type: mime });
   };
-
 
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
@@ -807,19 +805,19 @@ export const useChatActionCreateCampaign = () => {
       setSelectedIds([]);
     } else {
       if (!_.isEmpty(fileData?.uri)) {
-
         type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
         const formatMap = {
           IMAGE: 'image.png',
           VIDEO: 'video.mp4',
           DOCUMENT: 'application.pdf',
         };
-        const format = selectedTemplate?.headerDetails?.campaignHeaderFormat ?? ''
+        const format =
+          selectedTemplate?.headerDetails?.campaignHeaderFormat ?? '';
         const file = base64ToFile(
           fileData?.uri,
           uploadedFileDetails?.name?.slice(0, 25) ??
             formatMap?.[format as CampaignFormat],
-          format 
+          format
         );
         formData.append('files', file);
       }
@@ -1051,16 +1049,16 @@ export const useChatActionCreateCampaign = () => {
         selectedProductView === 'GALLERY' ||
         (fileData?.uri &&
           !_.isEmpty(fileData?.uri) &&
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO')  ||
-          (fileData?.uri &&
-            !_.isEmpty(fileData?.uri) &&
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT') ||
-          (fileData?.uri &&
-            !_.isEmpty(fileData?.uri) &&
-            selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION'  
-      ) &&
+          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO') ||
+        (fileData?.uri &&
+          !_.isEmpty(fileData?.uri) &&
+          selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+            'DOCUMENT') ||
+        (fileData?.uri &&
+          !_.isEmpty(fileData?.uri) &&
+          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION') &&
         !_.isEmpty(campaignName) &&
         selectedTemplate?.messages?.every((x) => !_.isEmpty(x?.value)) &&
         ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
@@ -1098,13 +1096,12 @@ export const useChatActionCreateCampaign = () => {
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
       (fileData?.uri &&
         !_.isEmpty(fileData?.uri) &&
-        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO')  ||
-        (fileData?.uri &&
-          !_.isEmpty(fileData?.uri) &&
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO') ||
+      (fileData?.uri &&
+        !_.isEmpty(fileData?.uri) &&
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT') ||
-        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
-        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION'  
-    ) &&
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION') &&
     // selectedTemplate?.messages?.some((x) => !_.isEmpty(x?.value)) &&
     _.isEmpty(dateError) &&
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||

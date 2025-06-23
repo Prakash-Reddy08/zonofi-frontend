@@ -321,12 +321,13 @@ const TemplateComponents = (
           {text}
         </Text>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ link, filename, generateLinkParams }, index) => (
         <ImageView
           key={index}
           link={link}
           filename={filename}
           templateName={templateName}
+          generateLinkParams={generateLinkParams}
           onLongPress={onLongPress}
         />
       ))}

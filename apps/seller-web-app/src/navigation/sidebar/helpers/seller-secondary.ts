@@ -32,7 +32,7 @@ export const SecondarySidebar: Record<
     },
     {
       key: 'ai-agent',
-      path: ALL_ROUTES.AI_AGENT.path,
+      path: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
       permissions: [],
       displayText: 'AI Agent',
       icon: 'AiAgent',
@@ -241,14 +241,6 @@ export const SecondarySidebar: Record<
       permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
       icon: 'Divisions',
       path: ALL_ROUTES.DIVISIONS_LIST.path,
-    },
-    {
-      key: 'appsAndConsent',
-      section: 'section2',
-      displayText: 'Apps & Consent',
-      permissions: [],
-      icon: 'AppsConsent',
-      path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
       key: 'notification',

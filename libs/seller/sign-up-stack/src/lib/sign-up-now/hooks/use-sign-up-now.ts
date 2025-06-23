@@ -27,7 +27,7 @@ import {
   getUserData,
   getWorkspaceId,
   useLazyGetTeamInviteQuery,
-  TeamInvite
+  TeamInvite,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -65,7 +65,7 @@ export const useSignUpNow = ({
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
   const loggedInUserType = useGetLoggedInUserType();
-   const navigateToFunction = useNavigate();
+  const navigateToFunction = useNavigate();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
@@ -143,12 +143,15 @@ export const useSignUpNow = ({
       };
     }
     if (isValid) {
-      finService.trackEvent( isLoginScreen ? 'login-get-otp' : 'signup-get-otp', {
-        user_id: userData?.id,
-        email: userData?.email,
-        name: userData?.firstName + ' ' + userData?.lastName,
-        sellerWorkspaceId: workspaceId,
-      });
+      finService.trackEvent(
+        isLoginScreen ? 'login-get-otp' : 'signup-get-otp',
+        {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+        }
+      );
       sendOtpAPI({ ...payload });
     }
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
@@ -169,12 +172,15 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-    finService.trackEvent( isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp', {
-      user_id: userData?.id,
-      email: userData?.email,
-      name: userData?.firstName + ' ' + userData?.lastName,
-      sellerWorkspaceId: workspaceId,
-    });
+    finService.trackEvent(
+      isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
+      {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      }
+    );
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
@@ -342,7 +348,6 @@ export const useSignUpNow = ({
     }, 400);
   };
 
-
   const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
     navigateWithAnimation('/team-member-accept-invite', {
       state: { inviteDetails: inviteDetails },
@@ -350,7 +355,6 @@ export const useSignUpNow = ({
   };
 
   const [fetchTeamInvites] = useLazyGetTeamInviteQuery();
-
 
   const getInvites = () => {
     fetchTeamInvites()

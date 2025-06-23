@@ -507,10 +507,20 @@ export enum TrackEventType {
   SEND_DISPATCH_NOTES = 'send_disptach_note',
   SEND_ORDER_RECEIPT = 'send_order_receipt',
   SEND_PAYMENT_RECEIPT = 'send_payment-receipt',
-
+  TOPUP_VIEW = 'topup-view',
+  TOPUP_INITIATED = 'topup-intiated',
+  TOPUP_SUCCESS = 'topup-success',
+  TOPUP_FAILURE = 'topup-failure',
+  CREDITS_SUMMARY_VIEW = 'credits-summary-view',
+  PLANS_SUBSCRIPTION_VIEW = 'plans-subscription-view',
+  PLANS_UPGRADE_INITIATED = 'plan-upgrade-initiated',
+  PLANS_UPGRADE_SUCCESS = 'plan-upgrade-success',
+  PLANS_UPGRADE_FAILURE = 'plan-upgrade-failure',
+  SETTINGS_VIEW = 'settings-view',
+  SETTINGS_VIEW_EDIT = 'settings-view-edit',
 }
 
-export enum JTBDEventType{
+export enum JTBDEventType {
   CUSTOMER_LIST_VIEW = 'customer-list-view',
   CUSTOMER_VIEW_EDIT = 'customer-view-edit',
   CUSTOMER_ADD = 'customer-add',

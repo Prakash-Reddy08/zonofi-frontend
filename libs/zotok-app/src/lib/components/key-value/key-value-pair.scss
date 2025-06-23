@@ -1,0 +1,13 @@
+.key-value-pair {
+  gap: 4px;
+
+  &-title {
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+
+  &-value {
+    font-size: 14px;
+    color: var(--black);
+  }
+}

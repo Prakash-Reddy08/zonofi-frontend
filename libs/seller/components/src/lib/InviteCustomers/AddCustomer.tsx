@@ -20,7 +20,7 @@ export default (props) => {
             fonts.semiBold,
             {
               color: theme.enableEdit ? 'rgb(52, 52, 60)' : theme.input.label,
-              marginRight: 10
+              marginRight: 10,
             },
           ]}
         >

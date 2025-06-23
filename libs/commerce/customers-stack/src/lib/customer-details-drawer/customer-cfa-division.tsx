@@ -12,7 +12,7 @@ import {
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { MoreVert } from '@mui/icons-material';
+import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
@@ -546,11 +546,7 @@ const DivisionComponent = (props: {
               }}
             >
               <span className="edit-icon" style={{ display: 'flex' }}>
-                <img
-                  width={20}
-                  src={SHARED_SVGS?.EditPencilBlack}
-                  alt="EditIcon"
-                />
+                <SHARED_SVGS.EditIcon color="black" />
               </span>
               Edit
             </MenuItem>
@@ -564,6 +560,7 @@ const DivisionComponent = (props: {
                 setAnchorEl(null);
                 handleDeleteCfaDivision();
               }}
+              disabled={customerDetails?.customerCfaDivisionCodes?.length === 1}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -575,11 +572,7 @@ const DivisionComponent = (props: {
               className="delete"
             >
               <span className="delete-icon" style={{ display: 'flex' }}>
-                <img
-                  src={SHARED_SVGS?.DeleteIconRed}
-                  width={18}
-                  alt="DeleteIcon"
-                />
+                <SHARED_SVGS.DeleteIcon width={18} color="#DD360C" />
               </span>
               Delete
             </MenuItem>

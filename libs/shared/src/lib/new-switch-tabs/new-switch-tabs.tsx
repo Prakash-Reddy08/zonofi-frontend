@@ -9,6 +9,7 @@ interface Tabs {
   tabIcon?: any;
   tabInfo?: any;
   disabled?: boolean;
+  tabWidth?: number;
 }
 export interface NewSwitchTabsProps {
   setSelectedTab: (id: number) => void;
@@ -31,7 +32,6 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
 }) => {
   const theme = useContext(ThemeContext).theme;
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-  console.log(tabs, 'retrutn the tabs');
 
   const [selectedTabHovered, setSelectedTabHovered] = React.useState<
     number | null
@@ -75,6 +75,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
             display: 'flex',
             justifyContent: 'center',
             alignContent: 'center',
+            ...(tab.tabWidth ? { minWidth: tab.tabWidth } : {}),
             backgroundColor: selectedTabHovered === index ? '#EBF6FD' : '',
           }}
           onClick={() => {

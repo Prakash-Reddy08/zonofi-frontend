@@ -62,6 +62,8 @@ import custom_column_onTab from './custom_column_onTab.svg';
 import warning from './Warning.svg';
 import infoCompanies from './Info2.svg';
 import warningVector from './warningVector .svg';
+import rightDown from './Right_Down.svg';
+import leftUp from './Left_Up.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -128,4 +130,6 @@ export const ZO_SVGS = {
   warning: warning,
   infoCompanies: infoCompanies,
   warningVector: warningVector,
+  rightDown: rightDown,
+  leftUp: leftUp,
 };

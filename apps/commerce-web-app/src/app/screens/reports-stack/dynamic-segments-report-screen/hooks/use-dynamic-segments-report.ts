@@ -73,6 +73,14 @@ export const useDynamicSegmentsReport = () => {
     }));
   };
 
+  const getRulePreview = (rule: string) => {
+    const idx = rule.indexOf(')') + 1;
+    if (idx > 0 && idx < rule.length) {
+      return rule.substring(0, idx) + ' ...';
+    }
+    return rule;
+  };
+
   const downloadXLSX = (data: any, name: string) => {
     const url = window.URL.createObjectURL(new Blob([data]));
     const link = document.createElement('a');
@@ -132,7 +140,7 @@ export const useDynamicSegmentsReport = () => {
         pageSize: data?.pageSize,
         totalRecords: data?.totalRecords,
       };
-      setUpdatedAt(data?.updatedAt);
+      setUpdatedAt(convertUTCToIST(data?.updatedAt));
 
       setPagination(pagination);
     }
@@ -183,9 +191,10 @@ export const useDynamicSegmentsReport = () => {
     countdown,
     data: listDynamicSegmentsRes?.data?.segments || [],
     downloadSegmentClick,
+    getRulePreview,
     isDownloading: dynamicSegmentsReportDetailsDownloadRes?.isLoading,
     isLoading: listDynamicSegmentsRes?.isLoading,
-    lastUpdatedAt: convertUTCToIST(updatedAt),
+    lastUpdatedAt: updatedAt,
     onSegmentNameClick,
     onSelectpage,
     pagination,

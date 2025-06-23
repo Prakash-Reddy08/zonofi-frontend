@@ -19,9 +19,7 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import {
-  ProductTitleWithImage,
-} from '@zonofi/commerce-common';
+import { ProductTitleWithImage } from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;

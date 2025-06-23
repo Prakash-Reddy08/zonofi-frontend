@@ -161,9 +161,7 @@ export const ZoeyConversation: React.FC = () => {
         });
       case 'pendingInvoices':
         // return <PendingInvoices />;
-        return (
-          <SendPaymentRequest onPublishMessage={onPublishMessage} />
-        );
+        return <SendPaymentRequest onPublishMessage={onPublishMessage} />;
       case 'pendingSubmittedOrders':
         return <PendingSubmittedOrders />;
       case 'pendingDraftOrders':

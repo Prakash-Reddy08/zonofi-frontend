@@ -150,6 +150,22 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    resetAlterId: builder.mutation<
+      any,
+      {
+        params: {
+          companyCode: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/uploadbatch/alter-id/reset',
+          method: 'PUT',
+          params: args?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -163,4 +179,5 @@ export const {
   useLazyGetUploadBatchUploadQuery,
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
+  useResetAlterIdMutation,
 } = erpApi;

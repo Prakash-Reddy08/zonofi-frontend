@@ -214,6 +214,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
         display: flex;
 
         .input-wrapper {
+
           input,
           select {
             width: 100%;
@@ -309,6 +310,16 @@ $font-family: 'Segoe-UI-VF', sans-serif;
     z-index: 10;
     border-bottom: 0px solid #e5e7eb;
     padding-bottom: 0;
+
+    button.close-button {
+      position: static;
+      padding: 8px;
+
+      &:hover {
+        background-color: #ebf6fd;
+
+      }
+    }
   }
 
   .form-content.scrollable {
@@ -564,6 +575,7 @@ $font-family: 'Segoe-UI-VF', sans-serif;
         display: flex;
 
         .input-wrapper {
+
           input,
           select {
             width: 100%;
@@ -756,18 +768,14 @@ input[type='number'] {
   padding: 16px;
 }
 
-.zo-select-container
-  .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
-  .MuiSelect-select {
+.zo-select-container .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root .MuiSelect-select {
   color: #454545;
   font-family: 'Segoe-UI-VF';
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
-.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
-  .MuiOutlinedInput-notchedOutline
-  .MuiSelect-select {
+.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused .MuiOutlinedInput-notchedOutline .MuiSelect-select {
   color: #000;
 }
 

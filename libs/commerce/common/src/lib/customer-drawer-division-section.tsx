@@ -1,10 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import { Autocomplete, TextField } from '@mui/material';
 import { CustomerFormDetails } from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 

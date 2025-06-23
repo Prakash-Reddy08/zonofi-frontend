@@ -36,7 +36,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   containerStyle,
   labeltextColor = colors['lightTheme'].textPrimary,
   borderColor = colors['lightTheme'].textSecondary,
-  labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
+  labelTextStyle = globalStyles.ttHovesDemiBold10.fontFamily,
   valueType = 'name',
   labelType = 'name',
   mode = 'default',

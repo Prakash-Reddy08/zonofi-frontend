@@ -218,7 +218,7 @@ import ERP6Blur from './pngs/erp-6-blur.png';
 import RightArrow from './svgs/arrow-right.svg';
 import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
-import { ReactComponent as WarningBlack } from './svgs/warning-black.svg';
+import { ReactComponent as WarningBlack } from './svgs/WarningBlack.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
 import TickBlueRound from './svgs/tick-blue-small.svg';
 import NewCustomer from './svgs/newCustomer.svg';

@@ -1,5 +1,5 @@
-import { isUndefined } from "lodash";
-import moment from "moment";
+import { isUndefined } from 'lodash';
+import moment from 'moment';
 
 export const getFormattedDate = (
   date?: string | Date,

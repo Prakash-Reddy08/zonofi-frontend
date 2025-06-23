@@ -196,28 +196,14 @@ export const OrderDetailsItem: React.FC<DetailsItemProps> = ({
                 ? truncateText(value, 15, ellipsisEnabled)
                 : value}
               {heading?.includes('PO Number') && showPOEdit && (
-                // <div
-                //   style={{
-                //     position: 'relative',
-                //   }}
-                // >
-                //   <img
-                //     onClick={() => {
-                //       setShowEditPoNumber((prev) => !prev);
-                //     }}
-                //     src={SHARED_SVGS.EditPencilIcon}
-                //     alt=""
-                //   />
-                // </div>
                 <Popup
                   trigger={
-                    <img
+                    <SHARED_SVGS.EditIcon
+                      color="#8C8C8C"
+                      style={{ cursor: 'pointer' }}
                       onClick={() => {
                         setShowEditPoNumber((prev) => !prev);
                       }}
-                      src={SHARED_SVGS.EditPencilIcon}
-                      alt=""
-                      style={{ cursor: 'pointer' }}
                     />
                   }
                   position={['bottom right']}

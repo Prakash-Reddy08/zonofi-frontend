@@ -39,6 +39,7 @@ interface CreateCustomerDropdownProps {
   setRemoveSegments: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomFieldsDrawer: () => void;
   onClickDownloadHistory: () => void;
+  navigateToBeatPlans: () => void;
 }
 
 export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
@@ -58,6 +59,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setRemoveSegments,
   openCustomFieldsDrawer,
   onClickDownloadHistory,
+  navigateToBeatPlans,
 }) => {
   const dropdownRef = useRef(null);
 
@@ -284,6 +286,25 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
           <div
             className="create-customer-pop-up-item"
             onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.BeatPlans
+                  ? ''
+                  : CustomerActions.BeatPlans
+              );
+              navigateToBeatPlans();
+            }}
+          >
+            <img src={SHARED_SVGS.BeatPlanIcon} style={{ height: 20 }} />
+            <div
+              style={{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }}
+            >
+              Beat Plans
+            </div>
+          </div>
+
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
               onClickDownloadHistory();
             }}
           >
@@ -292,7 +313,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               colors={{ fill: '#000' }}
               height={22}
               width={22}
-              style={{marginLeft: -2}}
+              style={{ marginLeft: -2 }}
             />
 
             <div
@@ -315,7 +336,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               colors={{
                 fill: '#000000',
               }}
-              style={{marginLeft: -4}}
+              style={{ marginLeft: -4 }}
             />
             <div
               style={{ paddingLeft: 5, fontSize: 16, fontFamily: 'inherit' }}

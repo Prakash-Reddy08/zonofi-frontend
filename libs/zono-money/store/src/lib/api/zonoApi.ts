@@ -24,7 +24,7 @@ import {
   AppType,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 interface RefreshTokenResponse {

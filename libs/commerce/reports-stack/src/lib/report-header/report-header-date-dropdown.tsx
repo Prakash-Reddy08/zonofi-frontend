@@ -90,7 +90,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
       icon={
         selectedDate?.label === DateFilter.CUSTOM_DATE ? (
           <div
-            className="report-drop-down"
+            className="report-header-date-drop-down"
             style={{ width: 'auto' }}
             onClick={() => {
               setSelectedDate({
@@ -124,7 +124,7 @@ export const ReportHeaderDateDropdown: React.FC = () => {
             />
           </div>
         ) : (
-          <div className="report-drop-down">
+          <div className="report-header-date-drop-down">
             <img
               src={SHARED_SVGS.CalendarFaded}
               style={{ height: 16, width: 16, marginRight: 10 }}

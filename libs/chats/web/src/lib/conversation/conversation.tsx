@@ -82,7 +82,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     <div
       className="conversation"
       style={{
-        // backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
+        // backgroundImage: `url(https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/chat-background.svg)`,
         // backgroundRepeat: 'repeat',
         backgroundColor: '#ebe3d2',
       }}

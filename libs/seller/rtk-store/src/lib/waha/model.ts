@@ -269,3 +269,21 @@ export interface DeleteWabaAccountRequest {
     sellerWorkspaceId: string;
   };
 }
+
+export interface EmbeddedSignupCallbackRequest {
+  event: string;
+  esLinkID: string;
+  data: {
+    phone_number_id: string;
+    waba_id: string;
+    started?: boolean;
+    current_step?: string;
+    error_message?: string;
+  };
+  sellerWorkspaceId: string;
+}
+
+export interface EmbeddedSignupCallbackResponse {
+  message: string;
+  requestId: number;
+}

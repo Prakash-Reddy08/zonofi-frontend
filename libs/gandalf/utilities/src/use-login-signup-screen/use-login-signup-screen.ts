@@ -9,11 +9,14 @@ import {
   getRefreshToken,
   useAppSelector,
   JTBDEventType,
+  authenticate,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { AGENT_SETUP_ROUTE } from '../navigation';
 
 export const useLoginSignupScreen = () => {
   const navigate = useNavigate();
@@ -190,7 +193,7 @@ export const useLoginSignupScreen = () => {
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
   useEffect(() => {
-    if (stepFromPath === 'gstDetails' ) { 
+    if (stepFromPath === 'gstDetails') {
       if (isProduction) {
         regenerateTokenAPIFn();
       }
@@ -199,6 +202,9 @@ export const useLoginSignupScreen = () => {
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
+      if (isProduction) {
+        regenerateTokenAPIFn();
+      }
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
@@ -256,7 +262,9 @@ export const useLoginSignupScreen = () => {
 
   useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
-      handleAppRedirection();
+      // handleAppRedirection();
+      dispatch(authenticate());
+      navigate(AGENT_SETUP_ROUTE.path);
     }
   }, [regenerateTokenAPIResponse]);
 

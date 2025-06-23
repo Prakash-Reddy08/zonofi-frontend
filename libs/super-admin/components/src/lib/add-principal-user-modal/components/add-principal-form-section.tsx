@@ -1,6 +1,7 @@
 import React from 'react';
 import './add-principal-form-section.scss';
-import { styled, Switch } from '@mui/material';
+import { styled } from '@mui/material/styles';
+import { Switch } from '@mui/material';
 
 const IOSSwitch = styled(Switch)(({ theme }) => ({
   width: 42,

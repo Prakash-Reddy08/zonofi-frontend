@@ -14,7 +14,7 @@ import {
   globalStyles,
   TexWithTruncate,
   CustomBeacon,
-  finService
+  finService,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
@@ -212,12 +212,7 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
             dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
           }}
         >
-          <CustomSvg
-            svg={SHARED_SVGS.EditIconComponent}
-            colors={{
-              fill: '#32A7E8',
-            }}
-          />
+          <SHARED_SVGS.EditIcon color={'#32A7E8'} />
           <GetString
             text="Edit"
             fontStyle="semibold"

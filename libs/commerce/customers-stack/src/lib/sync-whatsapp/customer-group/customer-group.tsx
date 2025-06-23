@@ -177,22 +177,28 @@ export const CustomerGroup: React.FC<CustomerGroupProps> = ({
                 >
                   <GetString
                     text={
-                      options?.find(
-                        (item) =>
-                          item?.inviteId ===
-                            nameMatch?.find((x) => x?.id === id)?.inviteId || ''
-                      )?.name?.replace('091', '+91 ') ?? ''
+                      options
+                        ?.find(
+                          (item) =>
+                            item?.inviteId ===
+                              nameMatch?.find((x) => x?.id === id)?.inviteId ||
+                            ''
+                        )
+                        ?.name?.replace('091', '+91 ') ?? ''
                     }
                     fontSize="10px"
                     fontColor="#8C8C8C"
                   />
                   <GetString
                     text={
-                      options?.find(
-                        (item) =>
-                          item?.inviteId ===
-                            nameMatch?.find((x) => x?.id === id)?.inviteId || ''
-                      )?.phone?.replace('091', '+91 ') ?? ''
+                      options
+                        ?.find(
+                          (item) =>
+                            item?.inviteId ===
+                              nameMatch?.find((x) => x?.id === id)?.inviteId ||
+                            ''
+                        )
+                        ?.phone?.replace('091', '+91 ') ?? ''
                     }
                     fontSize="10px"
                     fontColor="#8C8C8C"

@@ -67,7 +67,7 @@ export const useOrderByCfaReport = () => {
     // ]
     //   ?.filter((item) => item.selected)
     //     ?.map((item) => item.value);
-    const cfaIds = appliedSiftFilters?.cfa;
+    const cfaIds = appliedSiftFilters?.fulfillments;
     const tags = appliedSiftFilters?.tags;
     const customer = appliedSiftFilters?.customer;
     const apiRequest =
@@ -93,13 +93,11 @@ export const useOrderByCfaReport = () => {
         ...(type === 'search' || type === 'enter'
           ? { searchKey: searchText }
           : {}),
-        cfaIds: cfaIds,
-        slot: tags,
-        inviteIds: customer,
-        // filters: {
-        //   cfaIds: cfaIds,
-        //   slot: '',
-        // },
+        filters: {
+          cfaIds: cfaIds,
+          slot: tags,
+          inviteIds: customer,
+        },
       });
   };
 

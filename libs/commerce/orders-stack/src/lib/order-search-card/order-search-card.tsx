@@ -123,14 +123,14 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
     }
   };
 
-  const onDownload = (type: string,downloadtype:string) => {
+  const onDownload = (type: string, downloadtype: string) => {
     downloadOrder({
       workspaceId: selectedPrincipal?.sellerId,
       orderId,
       fileName: refOrderNumber,
       customerId: customerId || selectedPrincipal?.inviteId,
       type: type,
-      downloadtype:downloadtype
+      downloadtype: downloadtype,
     });
   };
 
@@ -226,7 +226,9 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
           <TouchableOpacity disabled={isDownloading}>
             <OrderDownloadButton
               fromTable={true}
-              onSubmit={(type: string,downloadtype:string) => onDownload && onDownload(type,downloadtype)}
+              onSubmit={(type: string, downloadtype: string) =>
+                onDownload && onDownload(type, downloadtype)
+              }
               id={0}
             />
           </TouchableOpacity>

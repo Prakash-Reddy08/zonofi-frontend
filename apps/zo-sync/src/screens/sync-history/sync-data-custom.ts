@@ -23,6 +23,8 @@ export const useSyncNowCustom = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isCfaMapped, setIsCfaMapped] = useState(false);
+  const [isDivisionMapped, setIsDivisionMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -55,6 +57,8 @@ export const useSyncNowCustom = () => {
       'LEDGER_DETAILS',
       'INVOICE_INBOUND',
       'PRICE_LIST',
+      'CFA_MASTER',
+      'DIVISION_MASTER',
     ];
 
     try {
@@ -94,6 +98,12 @@ export const useSyncNowCustom = () => {
             break;
           case 'PRICE_LIST':
             setIsPriceListMapped(isMapped);
+            break;
+          case 'CFA_MASTER':
+            setIsCfaMapped(isMapped);
+            break;
+          case 'DIVISION_MASTER':
+            setIsDivisionMapped(isMapped);
             break;
           default:
             break;
@@ -159,7 +169,9 @@ export const useSyncNowCustom = () => {
       !configData?.settings?.isSyncProducts &&
       !configData?.settings?.isSyncPriceList &&
       !configData?.settings?.isSyncInvoices &&
-      !configData?.settings?.isSyncLedger
+      !configData?.settings?.isSyncLedger &&
+      !configData?.settings?.isSyncCfa &&
+      !configData?.settings?.isSyncDivisions
     ) {
       toast.warn(
         'Please select atleast one master for importing the file from configurations'
@@ -177,6 +189,8 @@ export const useSyncNowCustom = () => {
         'LEDGER_DETAILS',
         'INVOICE_INBOUND',
         'PRICE_LIST',
+        'CFA_MASTER',
+        'DIVISION_MASTER',
       ];
 
       const mappedMasters = allMasters.filter(
@@ -191,6 +205,8 @@ export const useSyncNowCustom = () => {
         PRICE_LIST: 'Pricelist',
         INVOICE_INBOUND: 'Invoice',
         LEDGER_DETAILS: 'Ledger',
+        CFA_MASTER: 'CFA',
+        DIVISION_MASTER: 'Division',
       };
 
       const missingMasters = [
@@ -209,6 +225,12 @@ export const useSyncNowCustom = () => {
         configData?.settings?.isSyncLedger &&
           !mappedMasters.includes('LEDGER_DETAILS') &&
           'LEDGER_DETAILS',
+        configData?.settings?.isSyncCfa &&
+          !mappedMasters.includes('CFA_MASTER') &&
+          'CFA_MASTER',
+        configData?.settings?.isSyncDivisions &&
+          !mappedMasters.includes('DIVISION_MASTER') &&
+          'DIVISION_MASTER',
       ].filter(Boolean);
 
       // @ts-ignore

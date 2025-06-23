@@ -176,7 +176,7 @@ export const useWabaUserComponent = () => {
     return [
       {
         text: 'Edit Details',
-        icon: SHARED_SVGS.EditPencilIcon,
+        icon: SHARED_SVGS.EditIcon,
         fontColor: '#000000',
         onClick: (id) => {
           console.log('click meee');

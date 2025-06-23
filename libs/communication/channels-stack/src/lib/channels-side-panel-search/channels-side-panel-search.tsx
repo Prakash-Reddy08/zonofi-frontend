@@ -40,7 +40,7 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
           display: 'flex',
           justifyContent: 'center',
           flex: 1,
-          margin: '10px 5px 10px 5px', 
+          margin: '10px 5px 10px 5px',
           width: 'auto',
           border: '1px solid #5281B0',
           borderRadius: 6,
@@ -51,7 +51,7 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
         onChange={(e) => {
           dispatch(updateChannelListSearchQuery(e.target.value));
         }}
-        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)'}}
+        sx={{ ...theme.fontConfig.semiBold, color: '#rgb(36, 43, 53)' }}
         placeholder="Search channel or folder"
         startAdornment={
           <InputAdornment

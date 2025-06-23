@@ -32,7 +32,6 @@ export const convertKebabToRegular = (str: string) => {
     .join(' '); // Join the words with spaces
 };
 
-
 export const getFileNameFromUrl = (url: string) => {
   if (typeof url !== 'string') return 'Document';
   try {
@@ -42,4 +41,4 @@ export const getFileNameFromUrl = (url: string) => {
   } catch (e) {
     return 'Document';
   }
-}
+};
