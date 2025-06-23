@@ -1399,7 +1399,7 @@ const Customers: React.FC = () => {
         response?.isLoading ||
         getUserViewPreferenceResponse?.isUninitialized ||
         getUserViewPreferenceResponse?.isFetching ? (
-          <div style={{ flex: 1, zIndex: -1 }}>
+          <div style={{ display: 'flex', flex: 1, zIndex: -1 }}>
             <TableSkeleton columnCount={5} />
           </div>
         ) : listData?.length === 0 ? (
