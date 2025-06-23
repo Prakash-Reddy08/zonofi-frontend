@@ -308,7 +308,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
         name: 'Newly Acquired Leads',
         emojiId: '🆕',
         customerGroupType: 'SEGMENT',
-        parentId: createFolderRes?.data?.parentId,
+        parentId: createFolderRes?.data?.id,
       });
     }
   }, [createFolderRes]);
