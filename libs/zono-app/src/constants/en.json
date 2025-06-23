@@ -1140,5 +1140,7 @@
   "UPDATE_CUSTOMER_MASTER": "Update the customer master",
   "ENTER_CITY_NAME": "Enter City Name",
   "ENTER_PINCODE": "Enter Pincode",
-  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address"
+  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address",
+  "CUSTOMER_CREATION_SUCCESS": "Customer Creation Successful!",
+  "REACH_OUT_TO_HEAD_OFFICE": "Reach out to the head office to get this customer added to your beat plan so you can start servicing them."
 }
