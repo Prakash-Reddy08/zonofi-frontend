@@ -15,15 +15,19 @@ if echo "$staged_files" | grep -q "apps/seller-web-app/remotes-map.json"; then
     abort_commit "'apps/seller-web-app/remotes-map.json' contains 'localhost'"
 fi
 
-# === Check 2: devRemotes must be empty ===
+# === Check 2: project.json -> devRemotes array must be empty ===
 if echo "$staged_files" | grep -q "apps/seller-web-app/project.json"; then
-  node -e "
-    const { targets: { serve: { options: { devRemotes = [] } = {} } = {} } = {} } = require('./apps/seller-web-app/project.json');
-    if (Array.isArray(devRemotes) && devRemotes.length > 0) {
-      console.error('devRemotes is not empty');
-      process.exit(1);
-    }
-  "
+  node <<'EOF'
+  const f = require('./apps/seller-web-app/project.json');
+  const arr = f?.targets?.serve?.options?.devRemotes;
+  if (Array.isArray(arr) && arr.length > 0) {
+    console.error("❌ Commit rejected: 'devRemotes' in project.json must be an empty array");
+    process.exit(1);
+  }
+EOF
+  if [ $? -ne 0 ]; then
+    exit 1
+  fi
 fi
 
 # === Check 3: Disallowed imports ===
