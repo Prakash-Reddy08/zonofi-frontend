@@ -89,6 +89,14 @@ export const useWabaSetupScreen = () => {
     navigate(AGENT_SETUP_ROUTE.path);
   };
 
+  const goToWabaGenerateLink = () => {
+    navigate(WABA_SETUP_ROUTES.WABA_GENERATE_LINK.path);
+  };
+
+  const goToWabaCopyShortLink = () => {
+    navigate(WABA_SETUP_ROUTES.WABA_COPY_SHORT_LINK.path);
+  };
+
   const updateMobileNumber = (phoneNumber: string) => {
     setMobileNumber(phoneNumber);
   };
@@ -336,5 +344,7 @@ export const useWabaSetupScreen = () => {
     stepFromPath,
     updateMobileNumber,
     wabaData,
+    goToWabaGenerateLink,
+    goToWabaCopyShortLink,
   };
 };

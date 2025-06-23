@@ -10,6 +10,7 @@ import Info from './svgs/Info.svg';
 import Location from './svgs/Location.svg';
 import ArrowRight from './svgs/arrow_right.svg';
 import ArrowLeft from './svgs/arrow_left.svg';
+import ArrowLeftComponent from './svgs/arrow_left.svg?react';
 import SuccessTick from './svgs/Success_Tick.svg';
 import PhoneIcon from './svgs/Phone.svg';
 import UserIcon from './svgs/user.svg';
@@ -75,6 +76,9 @@ import DeleteIcon from './svgs/delete-icon.svg';
 import EyeIcon from './svgs/eye-icon.svg';
 import TickGreenIcon from './svgs/tick-green-icon.svg';
 import NoUploadedFiles from './pngs/no-uploaded-files.png';
+import WarningIcon from './pngs/warning-icon.png';
+import CopyIcon from './svgs/copy.svg';
+import ShareIcon from './svgs/share.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -94,6 +98,7 @@ export const SVGS = {
   LocationIconComponent: LocationIconComponent,
   ArrowRight: ArrowRight,
   ArrowLeft: ArrowLeft,
+  ArrowLeftComponent: ArrowLeftComponent,
   SuccessTick: SuccessTick,
   PhoneIcon: PhoneIcon,
   PhoneIconComponent: PhoneIconComponent,
@@ -138,6 +143,8 @@ export const SVGS = {
   DeleteIcon,
   EyeIcon,
   TickGreenIcon,
+  CopyIcon,
+  ShareIcon,
 };
 export const PNGS = {
   Loader,
@@ -153,6 +160,7 @@ export const PNGS = {
   WabaSetupIcon,
   WhatsappBig,
   NoUploadedFiles,
+  WarningIcon,
 };
 export const GIFS = {
   DeployAgent,

@@ -6,6 +6,8 @@ import {
   WabaPreRequirements,
   WabaSignup,
   WabaLoader,
+  WabaGenerateLink,
+  WabaCopyShortLink,
 } from '@zonofi/gandalf-components';
 import { useWabaSetupScreen } from '@zonofi/gandalf-utilities';
 import React from 'react';
@@ -25,6 +27,8 @@ export const WabaSetupScreen: React.FC = () => {
     stepFromPath,
     updateMobileNumber,
     wabaData,
+    goToWabaGenerateLink,
+    goToWabaCopyShortLink,
   } = useWabaSetupScreen();
 
   const renderStep = () => {
@@ -33,9 +37,18 @@ export const WabaSetupScreen: React.FC = () => {
         return (
           <WabaPreRequirements
             onBackClick={navigateToHome}
-            onContinueClick={goToWabaSignup}
+            onContinueClick={goToWabaGenerateLink}
           />
         );
+      case 'generateLink':
+        return (
+          <WabaGenerateLink
+            onBackClick={goToWabaRequirements}
+            onContinueClick={goToWabaCopyShortLink}
+          />
+        );
+      case 'copyShortLink':
+        return <WabaCopyShortLink onBackClick={goToWabaGenerateLink} />;
       case 'signUp':
         return (
           <WabaSignup

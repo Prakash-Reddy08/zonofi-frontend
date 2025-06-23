@@ -36,4 +36,6 @@ export const WABA_SETUP_ROUTES = {
   WABA_LAUNCH: { path: '/wabaSetup/launch' },
   WABA_LOADER: { path: '/wabaSetup/loader' },
   WABA_SUCCESS: { path: '/wabaSetup/success' },
+  WABA_GENERATE_LINK: { path: '/wabaSetup/generateLink' },
+  WABA_COPY_SHORT_LINK: { path: '/wabaSetup/copyShortLink' },
 };
