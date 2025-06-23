@@ -125,57 +125,67 @@ export const OrderDetailsScreen: React.FC = () => {
                   ? lineItem.productVariant?.assetUrl
                   : SVGS.EmptyProduct;
 
-                const isPercentDiscount =
-                  lineItem?.lineDiscount?.discountType === 'percent';
-
                 return (
                   <View key={`${lineItem.productVariantId}-${index}`}>
                     <View className="order-details-product-line-card">
                       {!showImageViaConfig && (
                         <View className="order-details-image">
-                          <img src={source} width={78} height={90} />
+                          <img src={source} width={74} height={86} />
                         </View>
                       )}
 
                       <View className="order-details-product-info">
-                        <Text className="order-details-product-info-title font-regular">
-                          {lineItem.productVariant?.translations?.[0]?.name}
-                        </Text>
+                        <View>
+                          <Text className="order-details-product-info-title font-regular">
+                            {lineItem.productVariant?.translations?.[0]?.name}
+                          </Text>
 
-                        <View className="order-details-promotions">
-                          {lineItem?.promotionNames.length > 0 && (
-                            <PromotionChips
-                              promotions={lineItem.promotionNames}
-                            />
-                          )}
+                          <View className="order-details-promotions">
+                            {lineItem?.promotionNames.length > 0 && (
+                              <PromotionChips
+                                promotions={lineItem.promotionNames}
+                              />
+                            )}
 
-                          {!lineItem?.lineDiscount?.discount && (
-                            <AddDiscount
-                              showDot={
-                                lineItem?.promotionNames.filter(
-                                  (name) => name !== 'Inline Discount'
-                                ).length > 0
-                              }
-                              onPress={() => {}}
-                            />
-                          )}
+                            {!lineItem?.lineDiscount?.discount && (
+                              <AddDiscount
+                                showDot={
+                                  lineItem?.promotionNames.filter(
+                                    (name) => name !== 'Inline Discount'
+                                  ).length > 0
+                                }
+                                onPress={() => {}}
+                              />
+                            )}
 
-                          {lineItem?.lineDiscount?.discount && (
-                            <LineDiscountCard
-                              discount={Number(
-                                lineItem?.lineDiscount?.discount
-                              )}
-                              linePrice={Number(lineItem?.linePrice)}
-                              discountedLinePrice={Number(
-                                lineItem?.discountedLinePrice
-                              )}
-                              isPercent={
-                                lineItem?.lineDiscount?.discountType ===
-                                'percent'
-                              }
-                              onRemove={() => {}}
-                            />
-                          )}
+                            {lineItem?.lineDiscount?.discount && (
+                              <LineDiscountCard
+                                discount={Number(
+                                  lineItem?.lineDiscount?.discount
+                                )}
+                                linePrice={Number(lineItem?.linePrice)}
+                                discountedLinePrice={Number(
+                                  lineItem?.discountedLinePrice
+                                )}
+                                isPercent={
+                                  lineItem?.lineDiscount?.discountType ===
+                                  'percent'
+                                }
+                                onRemove={() => {}}
+                              />
+                            )}
+                          </View>
+                        </View>
+                        <View className="rupee-input-container">
+                          <Text className="rupee-input-container-text font-semibold">
+                            {'₹'}
+                          </Text>
+                          <input
+                            type="text"
+                            className="rupee-input-view font-semibold"
+                            placeholder="Enter"
+                            value={Number(lineItem?.unitPrice) / 100}
+                          />
                         </View>
                       </View>
                     </View>
