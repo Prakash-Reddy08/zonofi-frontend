@@ -410,6 +410,11 @@ const Customers: React.FC = () => {
   }, [searchText, getUserViewPreferenceResponse]);
 
   React.useEffect(() => {
+    updatePreferences({
+      pageNo: 1,
+    });
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
       if (
@@ -1109,7 +1114,8 @@ const Customers: React.FC = () => {
     ) {
       buildData();
     }
-  }, [getUserViewPreferenceResponse, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
+
   useEffect(() => {
     if (userViewPreference) {
       const selectedColumns = [
