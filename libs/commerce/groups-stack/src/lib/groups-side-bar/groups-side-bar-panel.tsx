@@ -326,7 +326,10 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
       <Popover
         open
         anchorEl={anchorEl}
-        onClose={closeMenu}
+        onClose={() => {
+          closeMenu();
+          setSelectedGroupId('');
+        }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         classes={{ paper: 'groups-sidebar__menu' }}
