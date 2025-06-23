@@ -269,11 +269,11 @@ export const useBeatPlanRouteContainerHook = () => {
           dayName: item.day as BeatPlanDayName,
           ...(beatPlanType === 'route'
             ? {
-                routeId: !isEmpty(each.routes?.id) ? each.routes?.id : null,
+                routeId: !_.isEmpty(each.routes?.id) ? each.routes?.id : null,
               }
             : {
-                customerId: !isEmpty(each.customers?.id)
-                  ? each.routes?.id
+                customerId: !_.isEmpty(each.customers?.id)
+                  ? each.customers?.id
                   : null,
               }),
           beatPlanId: beatPlanId,
