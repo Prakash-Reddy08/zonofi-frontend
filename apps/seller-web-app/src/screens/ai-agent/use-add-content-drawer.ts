@@ -28,11 +28,6 @@ export const useAddContentDrawer = (
   setShowSuccessTooltip: (val: boolean) => void
 ) => {
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
-  const allowedExtensions = [
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/vnd.ms-excel',
-    'text/csv',
-  ];
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -164,7 +159,7 @@ export const useAddContentDrawer = (
 
   const openFileSelector = () => {
     getDocumentAsync({
-      type: allowedExtensions.join(','),
+      type: '*',
       multiple: true,
       maxFileSize: MAX_FILE_SIZE,
     })
@@ -181,11 +176,6 @@ export const useAddContentDrawer = (
 
       if (file.size > MAX_FILE_SIZE) {
         showErrorToast(`File exceeds the maximum size of 5MB`);
-        return;
-      }
-
-      if (!allowedExtensions.includes(file.type)) {
-        showErrorToast(`Invalid file type uploaded`);
         return;
       }
 

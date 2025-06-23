@@ -184,11 +184,14 @@ export const RootSelect: React.FC<RootSelectProps> = ({
           readOnly
           placeholder={placeholder}
           value={allGroups.find((g) => g.id === selectedId)?.name || ''}
-          style={{ fontSize: 16 }}
+          style={{ fontSize: 14 }}
           className="fs-input primary-font-regular"
           ref={refInput}
         />
-        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
+        <img
+          src={open ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
+          style={{ width: '14px' }}
+        />
       </Box>
 
       <Popover

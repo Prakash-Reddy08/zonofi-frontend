@@ -56,6 +56,7 @@ export const SuccessModal = React.forwardRef<BottomSheetModal, Props>(
                 globalStyles.ttHovesMedium14,
                 globalStyles.lineHeight16,
                 globalStyles.textAlignCenter,
+                globalStyles.pH32,
                 {
                   color: colors['lightTheme'].deepIndigo,
                 },

@@ -323,14 +323,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   }}
                   title={
                     ellipsisEnabled &&
-                    customerDetails?.customerName?.length > 15
+                    customerDetails?.customerName?.length > 50
                       ? customerDetails?.customerName
                       : undefined
                   }
                 >
                   {truncateText(
                     customerDetails?.customerName || '',
-                    15,
+                    50,
                     ellipsisEnabled
                   )}
                 </div>

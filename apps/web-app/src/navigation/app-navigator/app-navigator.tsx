@@ -12,8 +12,6 @@ import {
   InviteLoadingScreen,
   ViewInvoiceScreen,
   ReviewInvoicesScreen,
-  CatalogueScreen,
-  FacebookScreen,
   OrderSuccessfull,
   Opps,
   CatalogScreen,
@@ -46,9 +44,9 @@ export const AppNavigator = () => {
         <Route path={WEBROUTES.KYC_SCREEN} element={<GstScreen />} />
 
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
-        <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
+        {/* <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
-        </Route>
+        </Route> */}
         <Route
           path={WEBROUTES.PRODUCT_DETAILS}
           element={<ProductDetailsScreen />}
@@ -83,10 +81,10 @@ export const AppNavigator = () => {
           <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
             <Route path=":pricelistId" element={<CatalogScreen />} />
           </Route>
-          <Route
+          {/* <Route
             path={WEBROUTES.CATALOGUE + '/old'}
             element={<CatalogueScreen />}
-          />
+          /> */}
           <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
           <Route path={WEBROUTES.REORDER} element={<ReorderScreen />}>
             <Route path=":orderId" element={<ReorderScreen />} />

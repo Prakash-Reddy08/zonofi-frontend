@@ -760,7 +760,7 @@ export const useZoFileManager = () => {
 
   useEffect(() => {
     if (fetchZoFilePrefixesRes?.isSuccess && fetchZoFilePrefixesRes?.data) {
-      setFileObjects(fetchZoFilePrefixesRes?.data?.data);
+      setFileObjects(fetchZoFilePrefixesRes?.data?.data?.files);
     }
   }, [fetchZoFilePrefixesRes]);
 

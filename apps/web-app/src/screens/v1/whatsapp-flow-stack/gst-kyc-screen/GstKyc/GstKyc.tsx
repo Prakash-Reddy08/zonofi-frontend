@@ -3,7 +3,7 @@ import './GstKyc.scss';
 import { theme } from '@zonofi/common';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { Input, InputAdornment } from '@mui/material';
-import { ZoDatePicker } from '@zonofi/zo-components';
+import { ZoDatePicker } from '@zonofi/zo-components/date-picker/zo-date-picker';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 interface KycErrorState {

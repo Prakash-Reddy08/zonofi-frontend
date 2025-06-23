@@ -102,7 +102,7 @@ export const Knowledge: React.FC = () => {
         <div className="agent-knowledege-list-view">
           <AllInclusiveTable
             columns={columns}
-            data={getRowCellDataMap(documentsResponse?.data?.data || [])}
+            data={getRowCellDataMap(documentsResponse?.data?.data?.files || [])}
             overrideCellWidth
             wrapperClassName={'fixActionColumn agent-list-view'}
           />
