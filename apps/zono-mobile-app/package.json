@@ -95,6 +95,7 @@
     "@bugsnag/react-native": "*",
     "rn-emoji-keyboard": "*",
     "react-native-element-dropdown": "*",
-    "@legendapp/list": "*"
+    "@legendapp/list": "*",
+    "dayjs": "*"
   }
 }

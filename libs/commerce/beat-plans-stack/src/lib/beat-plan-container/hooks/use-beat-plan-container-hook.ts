@@ -169,19 +169,18 @@ export const useBeatPlanRouteContainerHook = () => {
   };
 
   const onCreateBeatPlan = () => {
-    const planList = [
-      ...beatPlanList?.beatDetailsList,
-      ...beatPlanList.miscellaneousList,
-    ];
+    const planList = activePerodic
+      ? [...beatPlanList?.beatDetailsList, ...beatPlanList.miscellaneousList]
+      : beatPlanList.NonPeriodicList;
     let beatPlanSchedule: BeatPlanSchedule[] = [];
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
         const obj: BeatPlanSchedule = {
           ...(activePerodic
             ? {
-                scheduleDate:
-                  moment(item?.date, 'YYYY-MM-DD')?.format('YYYY-MM-DD') ||
-                  dayjs(item?.date, 'YYYY-MM-DD')?.format('YYYY-MM-DD'),
+                scheduleDate: _.isString(item?.date)
+                  ? moment(item?.date, 'DD/MM/YYYY')?.format('YYYY-MM-DD')
+                  : dayjs(item?.date, 'DD/MM/YYYY')?.format('YYYY-MM-DD'),
                 scheduleStatus: getScheduleStatus(
                   item?.type as BeatPlanScheduleStatus
                 ),
@@ -258,7 +257,7 @@ export const useBeatPlanRouteContainerHook = () => {
           ...(each?.id ? { id: each?.id } : {}),
           scheduleDate: _.isString(item?.date)
             ? item?.date
-            : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+            : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.format('YYYY-MM-DD'),
           scheduleStatus: getScheduleStatus(
             item?.type as BeatPlanScheduleStatus
           ),
