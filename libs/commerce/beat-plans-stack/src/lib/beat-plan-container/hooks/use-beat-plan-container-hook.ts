@@ -177,8 +177,8 @@ export const useBeatPlanRouteContainerHook = () => {
           ...(activePerodic
             ? {
                 scheduleDate:
-                  moment(item?.date, 'DD/MM/YYYY').toISOString() ||
-                  dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.toISOString(),
+                  moment(item?.date, 'YYYY-MM-DD')?.format('YYYY-MM-DD') ||
+                  dayjs(item?.date, 'YYYY-MM-DD')?.format('YYYY-MM-DD'),
                 scheduleStatus: getScheduleStatus(
                   item?.type as BeatPlanScheduleStatus
                 ),
@@ -205,8 +205,8 @@ export const useBeatPlanRouteContainerHook = () => {
       ? {
           body: {
             planName: '',
-            startDate: moment(selectedDate?.startDate)?.toISOString(),
-            endDate: moment(selectedDate?.endDate)?.toISOString(),
+            startDate: moment(selectedDate?.startDate)?.format('YYYY-MM-DD'),
+            endDate: moment(selectedDate?.endDate)?.format('YYYY-MM-DD'),
             isPeriodic: true,
             frequency: beatPlanningState?.frequency,
             beatType:
@@ -333,7 +333,7 @@ export const useBeatPlanRouteContainerHook = () => {
         } else if (
           beatPlanningState?.frequency === BeatPlanFrequency.Bi_Weekly
         ) {
-          iterateRange(0, 14);
+          iterateRange(0, 13);
         } else if (beatPlanningState?.frequency === BeatPlanFrequency.Monthly) {
           iterateRange(0, 30);
         }
