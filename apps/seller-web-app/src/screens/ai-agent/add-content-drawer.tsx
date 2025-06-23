@@ -9,12 +9,14 @@ interface AddContentDrawerProps {
   isOpenDrawer: boolean;
   onCloseDrawer: () => void;
   setShowSuccessTooltip: (val: boolean) => void;
+  handleAddContent: () => void;
 }
 
 export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
   isOpenDrawer,
   onCloseDrawer,
   setShowSuccessTooltip,
+  handleAddContent,
 }) => {
   const {
     isDragOver,
@@ -29,7 +31,11 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
     isUploading,
     uploadProgress,
     getFileKey,
-  } = useAddContentDrawer(onCloseDrawer, setShowSuccessTooltip);
+  } = useAddContentDrawer(
+    onCloseDrawer,
+    setShowSuccessTooltip,
+    handleAddContent
+  );
 
   useEffect(() => {
     console.log('isUploading: ', isUploading);

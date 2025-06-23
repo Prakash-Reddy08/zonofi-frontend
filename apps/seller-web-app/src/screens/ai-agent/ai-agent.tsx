@@ -9,10 +9,12 @@ import { Guidance } from './guidance/guidance';
 import { Audience } from './audience/audience';
 import { Knowledge } from './knowledge/knowledge';
 import { Button } from '@mui/material';
-import { AddContentDrawer } from './add-content-drawer';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-const Tabs = [
+const Tabs = (
+  isOpenDrawer?: boolean,
+  setIsOpenDrawer?: (val: boolean) => void
+) => [
   {
     tabName: 'Workflows',
     Component: <MessageBots />,
@@ -25,7 +27,12 @@ const Tabs = [
   },
   {
     tabName: 'Knowledge',
-    Component: <Knowledge />,
+    Component: (
+      <Knowledge
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+      />
+    ),
     route: ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
   },
   {
@@ -49,34 +56,28 @@ export const AiAgentScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [selectedTab, setSelectedTab] = useState(0);
-
   const [isOpenDrawer, setIsOpenDrawer] = useState<boolean>(false);
-  const [showSuccessTooltip, setShowSuccessTooltip] = useState<boolean>(false);
 
   useEffect(() => {
     const currentPath = location.pathname;
-    const currentTab = Tabs.findIndex(({ tabName }) =>
-      currentPath.includes(tabName.toLowerCase())
+    const currentTab = Tabs?.(isOpenDrawer, setIsOpenDrawer).findIndex(
+      ({ tabName }) => currentPath.includes(tabName.toLowerCase())
     );
     if (currentTab !== -1) {
       setSelectedTab(currentTab);
     } else onSelectTab(0);
   }, []);
 
-  const onCloseDrawer = () => {
-    setIsOpenDrawer(false);
-  };
-
   const onSelectTab = (index: number) => {
     setSelectedTab(index);
-    navigate(Tabs[index].route);
+    navigate(Tabs?.(isOpenDrawer, setIsOpenDrawer)?.[index]?.route);
   };
 
   return (
     <Backdrop className="ai-agent">
       <div className="agent-tab-bar">
         <NewSwitchTabs
-          tabs={Tabs}
+          tabs={Tabs?.(isOpenDrawer, setIsOpenDrawer)}
           selectedTab={selectedTab}
           setSelectedTab={onSelectTab}
         />
@@ -116,20 +117,7 @@ export const AiAgentScreen: React.FC = () => {
           </Button>
         )}
       </div>
-      {Tabs[selectedTab].Component}
-      <AddContentDrawer
-        isOpenDrawer={isOpenDrawer}
-        onCloseDrawer={onCloseDrawer}
-        setShowSuccessTooltip={setShowSuccessTooltip}
-      />
-      {showSuccessTooltip && (
-        <div className="ai-agent-tooltip">
-          <img src={SHARED_SVGS.TickDoneCheckGreen} alt="" />
-          <span className="primary-font-regular">
-            Content Added Successfully
-          </span>
-        </div>
-      )}
+      {Tabs?.(isOpenDrawer, setIsOpenDrawer)?.[selectedTab]?.Component}
     </Backdrop>
   );
 };
