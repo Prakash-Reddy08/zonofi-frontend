@@ -29,6 +29,13 @@
     padding: 12px;
     width: 100%;
     cursor: pointer;
+
+    &-disabled {
+      padding: 12px;
+      width: 100%;
+      cursor: default !important;
+    }
+
     &:hover {
     }
   }
