@@ -223,7 +223,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               <GetString text={titleTruncate(address ?? '', 40)} />
             </Tooltip>
           ) : (
-            address
+            <GetString text={address} />
           ),
         actions: (
           <Button
