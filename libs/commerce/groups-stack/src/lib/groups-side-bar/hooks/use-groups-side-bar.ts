@@ -64,22 +64,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-    })
-      .unwrap()
-      .then((res) => {
-        if (res?.folders?.length === 0) {
-          onCreateFolder({
-            name: 'Routes',
-            parentId: null,
-            type: 'ROUTE',
-          });
-          onCreateFolder({
-            name: 'Segments',
-            parentId: null,
-            type: 'SEGMENT',
-          });
-        }
-      });
+    });
   };
 
   useEffect(() => {
@@ -296,22 +281,6 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     renameGroupRes,
     deleteGroupRes,
   ]);
-
-  useEffect(() => {
-    if (
-      createFolderRes?.isSuccess &&
-      createFolderRes?.data &&
-      createFolderRes?.data?.name === 'Segments' &&
-      createFolderRes?.data?.type === 'SEGMENT'
-    ) {
-      onCreateGroup({
-        name: 'Newly Acquired Leads',
-        emojiId: '🆕',
-        customerGroupType: 'SEGMENT',
-        parentId: createFolderRes?.data?.id,
-      });
-    }
-  }, [createFolderRes]);
 
   useEffect(() => {
     if (createGroupResponse?.isSuccess) {
