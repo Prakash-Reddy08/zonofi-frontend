@@ -162,7 +162,11 @@ export const useSyncData = () => {
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
           workspaceId: pref?.userData?.workspaceId,
-          config,
+          config: {
+            ...config,
+            isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
+            isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
+          },
           selectedCompany: selectedCompany?.name,
           selectedCompanyGuid:
             selectedCompany?.guid || pref?.settings?.companyGuid,
@@ -170,7 +174,10 @@ export const useSyncData = () => {
 
       if (
         !isNull(combinedXmlDataProductsCustomers) &&
-        (pref?.settings?.isProductMaster || pref?.settings?.isCustomerMaster)
+        ((pref?.settings?.isProductMaster &&
+          !pref?.settings?.isVoucherProductMaster) ||
+          (pref?.settings?.isCustomerMaster &&
+            !pref?.settings?.isVoucherCustomerMaster))
       ) {
         console.log('pref settings after the call', pref?.settings);
         const blob1 = new Blob([combinedXmlDataProductsCustomers], {

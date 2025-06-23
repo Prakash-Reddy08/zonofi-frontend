@@ -13,6 +13,8 @@ interface TallyAPIProductsCustomersProps {
     isSyncVoucher: boolean;
     isCustomerMaster: boolean;
     isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
+    isVoucherCustomerMaster: boolean;
   };
   selectedCompany: string;
   selectedCompanyGuid?: string;
@@ -52,7 +54,12 @@ export const TallyAPIProductsCustomers = async ({
     let customersResponse = '';
     let customerGroupsResponse = '';
     let productsResponse = '';
-    if (preferences?.settings?.isCustomerMaster) {
+
+    const isSyncCustomers =
+      preferences?.settings?.isCustomerMaster &&
+      !preferences?.settings?.isVoucherCustomerMaster;
+
+    if (isSyncCustomers) {
       if (
         CUSTOMER_ALTERID &&
         CUSTOMER_ALTERID !== undefined &&
@@ -87,7 +94,12 @@ export const TallyAPIProductsCustomers = async ({
         customersResponse = custResponse;
       }
     }
-    if (preferences?.settings?.isProductMaster) {
+
+    const isSyncProducts =
+      preferences?.settings?.isProductMaster &&
+      !preferences?.settings?.isVoucherProductMaster;
+
+    if (isSyncProducts) {
       if (
         PRODUCT_ALTERID &&
         PRODUCT_ALTERID !== undefined &&

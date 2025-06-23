@@ -66,6 +66,7 @@ export const TallyCustomerAPI = async ({
       ),
       workspaceId,
     });
+    console.log('customersResponse', customersResponse);
   } else {
     console.log(
       'Request Payload Customers(Ledger): ',
@@ -85,6 +86,7 @@ export const TallyCustomerAPI = async ({
       ),
       workspaceId,
     });
+    console.log('customersResponse', customersResponse);
   }
 
   return {
