@@ -4,13 +4,13 @@
   padding: 12px 16px;
 }
 
-.order-info {
+.order-summary-card {
   padding: 12px;
   background-color: var(--white);
   border-radius: 12px;
   gap: 4px;
 
-  &-text {
+  &-heading {
     font-size: 20px;
     color: #091e42;
     margin-top: 2px;
@@ -18,11 +18,11 @@
   }
 }
 
-.order-related-info {
+.order-info-row {
   flex-direction: row;
   align-items: center;
 
-  &-title {
+  &-label {
     font-size: 14px;
     color: #758195;
     margin-left: 4px;
@@ -35,7 +35,7 @@
   }
 }
 
-.order-related-tags-view {
+.order-tags-container {
   column-gap: 4px;
   flex-wrap: wrap;
   flex-direction: row;

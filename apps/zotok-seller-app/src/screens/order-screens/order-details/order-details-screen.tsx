@@ -1,5 +1,5 @@
 import React from 'react';
-import './order-deatils-screen.scss';
+import './order-details-screen.scss';
 import {
   Header,
   ScreenWrapper,
@@ -11,6 +11,7 @@ import {
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 const TAGS_SHOW_COUNT = 3;
+
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
@@ -54,9 +55,9 @@ export const OrderDetailsScreen: React.FC = () => {
       />
 
       <View className="order-details-container">
-        <View className="order-info">
-          <OrderStatusBadge status={'SubmittedByCustomer'} />
-          <Text className="order-info-text font-semibold">
+        <View className="order-summary-card">
+          <OrderStatusBadge status="SubmittedByCustomer" />
+          <Text className="order-summary-card-heading font-semibold">
             {'Order from SV Enterprises'}
           </Text>
 
@@ -66,14 +67,16 @@ export const OrderDetailsScreen: React.FC = () => {
 
             return (
               <View key={item.id}>
-                <View className="order-related-info">
+                <View className="order-info-row">
                   <img src={item.icon} />
-                  <Text className="order-related-info-title font-medium">{`${item.title}:`}</Text>
+                  <Text className="order-info-row-label font-medium">
+                    {`${item.title}:`}
+                  </Text>
 
                   {isTagsSection &&
                   Array.isArray(item.value) &&
                   item.value.length > 0 ? (
-                    <View className="order-related-tags-view">
+                    <View className="order-tags-container">
                       {item.value.slice(0, TAGS_SHOW_COUNT).map((tag) => (
                         <TagChip key={tag.id} tagName={tag.name} />
                       ))}
@@ -83,7 +86,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     </View>
                   ) : (
                     typeof item.value === 'string' && (
-                      <Text className="order-related-info-value font-medium">
+                      <Text className="order-info-row-value font-medium">
                         {item.value}
                       </Text>
                     )
