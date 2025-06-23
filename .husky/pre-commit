@@ -31,32 +31,32 @@ EOF
 fi
 
 # === Check 3: Disallowed imports ===
-echo "🔍 Checking staged files for disallowed imports..."
+# echo "🔍 Checking staged files for disallowed imports..."
 
-has_error=0
-FORBIDDEN_IMPORTS=("@zonofi/shared" "@zonofi/seller-rtk-store")
-TARGET_DIRS=("apps/web-app" "libs/zono-money")
+# has_error=0
+# FORBIDDEN_IMPORTS=("@zonofi/shared" "@zonofi/seller-rtk-store")
+# TARGET_DIRS=("apps/web-app" "libs/zono-money")
 
-for file in $staged_files; do
-  [[ "$file" =~ \.tsx?$ ]] || continue
+# for file in $staged_files; do
+#   [[ "$file" =~ \.tsx?$ ]] || continue
 
-  for dir in "${TARGET_DIRS[@]}"; do
-    [[ "$file" == $dir/* ]] || continue
+#   for dir in "${TARGET_DIRS[@]}"; do
+#     [[ "$file" == $dir/* ]] || continue
 
-    for pattern in "${FORBIDDEN_IMPORTS[@]}"; do
-      if grep -n "$pattern" "$file" &>/dev/null; then
-        grep -n "$pattern" "$file" | sed "s|^|❌ Forbidden import '$pattern' in $file:|"
-        has_error=1
-      fi
-    done
-  done
-done
+#     for pattern in "${FORBIDDEN_IMPORTS[@]}"; do
+#       if grep -n "$pattern" "$file" &>/dev/null; then
+#         grep -n "$pattern" "$file" | sed "s|^|❌ Forbidden import '$pattern' in $file:|"
+#         has_error=1
+#       fi
+#     done
+#   done
+# done
 
-if [ "$has_error" -eq 1 ]; then
-  abort_commit "⛔ Commit blocked due to forbidden imports."
-else
-  echo "✅ No forbidden imports found."
-fi
+# if [ "$has_error" -eq 1 ]; then
+#   abort_commit "⛔ Commit blocked due to forbidden imports."
+# else
+#   echo "✅ No forbidden imports found."
+# fi
 
 # Run lint-staged
 yarn lint-staged

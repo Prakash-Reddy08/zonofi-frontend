@@ -152,7 +152,7 @@ export const Audience: React.FC = () => {
     <div className="agent-audience">
       <CustomHeader
         left={[]}
-        right={['search', 'filter', 'break', 'other', 'break', 'pagination']}
+        right={['search', 'break', 'other', 'break', 'pagination']}
         pagination={{
           startRecord: audienceResponse?.data?.startRecord ?? 0,
           endRecord: audienceResponse?.data?.endRecord ?? 0,

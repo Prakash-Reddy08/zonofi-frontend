@@ -410,6 +410,11 @@ const Customers: React.FC = () => {
   }, [searchText, getUserViewPreferenceResponse]);
 
   React.useEffect(() => {
+    updatePreferences({
+      pageNo: 1,
+    });
+  }, [appliedFilters]);
+  React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
       if (
@@ -1109,7 +1114,8 @@ const Customers: React.FC = () => {
     ) {
       buildData();
     }
-  }, [getUserViewPreferenceResponse, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
+
   useEffect(() => {
     if (userViewPreference) {
       const selectedColumns = [
@@ -1219,6 +1225,7 @@ const Customers: React.FC = () => {
           borderWidth: 1,
           borderStyle: 'solid',
           borderColor: '#D9D9D9',
+          overflow: 'hidden',
         }}
       >
         <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
@@ -1398,15 +1405,9 @@ const Customers: React.FC = () => {
         response?.isLoading ||
         getUserViewPreferenceResponse?.isUninitialized ||
         getUserViewPreferenceResponse?.isFetching ? (
-          <View
-            // @ts-ignore
-            style={{ height: '83vh', zIndex: -1 }}
-          >
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
-          </View>
+          <div style={{ flex: 1, zIndex: -1 }}>
+            <TableSkeleton columnCount={5} />
+          </div>
         ) : listData?.length === 0 ? (
           searchText.length !== 0 ? (
             <EmptyViewNew
@@ -1461,17 +1462,7 @@ const Customers: React.FC = () => {
             />
           )
         ) : (
-          <div
-            style={{
-              zIndex: -1,
-              flex: 1,
-              maxHeight: '91vh',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-            className="customer-screen-list-view"
-            id="tour-customer-step-1"
-          >
+          <div className="customer-screen-list-view" id="tour-customer-step-1">
             <CustomersData
               customersList={listData}
               buildData={buildData}
