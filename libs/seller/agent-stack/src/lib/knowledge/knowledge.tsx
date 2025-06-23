@@ -19,7 +19,8 @@ import {
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { KebabMenu } from '@zonofi/zo-components';
-import { AddContentDrawer } from '../add-content-drawer';
+import './knowledge.scss';
+import { AddContentDrawer } from './add-content-drawer';
 import { Spinner } from './loading-spinner';
 
 // Group extensions by icon to reduce repetition
@@ -210,13 +211,15 @@ export const Knowledge: React.FC<KnowledgeProps> = ({
           ),
           tags: (
             <Chips
-              tags={tags
-                ?.filter(({ Key }) => Key !== 'indexed')
-                ?.map(({ Key }) => ({
-                  backgroundColor: '#F5F5F5',
-                  color: '#000',
-                  text: Key,
-                }))}
+              tags={
+                tags
+                  ?.filter(({ Key }) => Key !== 'indexed')
+                  ?.map(({ Key }) => ({
+                    backgroundColor: '#F5F5F5',
+                    color: '#000',
+                    text: Key,
+                  })) || []
+              }
             />
           ),
           actions: (

@@ -174,6 +174,19 @@ export const customersApi = Api.injectEndpoints({
                 key: TreeInputItemOptions.threadSegments,
               })
             );
+            const divisions = data?.divisions?.map((x: any) => {
+              return {
+                ...x,
+                selected: false,
+                eitherOr: false,
+              };
+            });
+            dispatch(
+              addTreeInputItems({
+                inputItems: divisions,
+                key: ListInputItemOptions.divisions,
+              })
+            );
           })
           .catch((error) => console.log('thread filter error', error));
       },

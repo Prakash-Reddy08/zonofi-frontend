@@ -3,7 +3,7 @@ import {
   GuidanceContent,
   TASK_DISPLAY,
   useAgentSettings,
-} from '../agent-settings';
+} from '../agent-tasks-and-settings/use-agent-settings';
 import {
   AgentGuidanceEnum,
   GuidanceAudience,
@@ -13,8 +13,9 @@ import { GuidanceItem } from './guidance-item';
 import Popup from 'reactjs-popup';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { PopupActions } from 'reactjs-popup/dist/types';
-import { ChatPreview } from '../chat-preview/chat-preview';
 import Skeleton from '@mui/material/Skeleton';
+import { ChatPreview } from '../chat-preview/chat-preview';
+import './guidence.scss';
 
 export const Guidance: React.FC = () => {
   const {
@@ -127,8 +128,8 @@ export const Guidance: React.FC = () => {
             }
             position={['bottom center', 'top center']}
             arrow={false}
-            onOpen={() => popupRef.current.open()}
-            onClose={() => popupRef.current.close()}
+            onOpen={() => popupRef.current?.open()}
+            onClose={() => popupRef.current?.close()}
           >
             <div className="add-guidance-list">
               {newGuidance.map((item) => (
@@ -136,7 +137,7 @@ export const Guidance: React.FC = () => {
                   className="add-guidance-item primary-font-regular seller-font-size-regular"
                   onClick={() => {
                     onAddNewGuidance(item);
-                    popupRef.current.close();
+                    popupRef.current?.close();
                   }}
                 >
                   {TASK_DISPLAY[item]}
