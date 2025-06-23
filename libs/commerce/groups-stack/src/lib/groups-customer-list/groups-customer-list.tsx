@@ -161,7 +161,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           <CustomSvg
             svg={SHARED_SVGS.DeleteIcon}
             colors={{
-              fill: '#DD360C',
+              fill: selectedIds?.length > 0 ? '#F0A997' : '#DD360C',
             }}
             height={22}
             width={22}
