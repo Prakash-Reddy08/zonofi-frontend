@@ -267,7 +267,7 @@ export const getUploadBatchStatusTag = (
       textColor: '#c93631',
     },
     [BulkImportStatus.SKIPPED]: {
-      text: 'FAILED',
+      text: 'SKIPPED',
       bgColor: '#FFF3DC',
       textColor: '#B27800',
     },
