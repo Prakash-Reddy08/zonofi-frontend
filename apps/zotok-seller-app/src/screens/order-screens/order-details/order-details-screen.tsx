@@ -9,6 +9,9 @@ import {
   OrderStatusBadge,
   OrderInfoCard,
   SortDirection,
+  PromotionChips,
+  AddDiscount,
+  LineDiscountCard,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -94,9 +97,9 @@ export const OrderDetailsScreen: React.FC = () => {
       />
 
       <View className="order-details-container">
-        <View className="order-summary-card">
+        <View className="order-details-summary-card">
           <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
-          <Text className="order-summary-card-heading font-semibold">
+          <Text className="order-details-summary-card-heading font-semibold">
             {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
           </Text>
 
@@ -111,42 +114,68 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
 
         {!isEmpty(poDetailsData?.lines) && (
-          <View className="order-product-card">
-            <Text className="order-product-card-title font-semibold">{`${poDetailsData?.lines.length} Products`}</Text>
+          <View className="order-details-product-card">
+            <Text className="order-details-product-card-title font-semibold">
+              {`${poDetailsData?.lines.length} Products`}
+            </Text>
 
-            <View className="all-order-product-card-view">
+            <View className="order-details-products-wrapper">
               {poDetailsData?.lines.map((lineItem, index) => {
                 const source = lineItem.productVariant?.assetUrl
                   ? lineItem.productVariant?.assetUrl
                   : SVGS.EmptyProduct;
 
+                const isPercentDiscount =
+                  lineItem?.lineDiscount?.discountType === 'percent';
+
                 return (
                   <View key={`${lineItem.productVariantId}-${index}`}>
-                    <View className="order-product-line-card">
+                    <View className="order-details-product-line-card">
                       {!showImageViaConfig && (
-                        <View className="image-view">
+                        <View className="order-details-image">
                           <img src={source} width={78} height={90} />
                         </View>
                       )}
 
-                      <View className="product-view">
-                        <Text className="product-view-title font-regular">
+                      <View className="order-details-product-info">
+                        <Text className="order-details-product-info-title font-regular">
                           {lineItem.productVariant?.translations?.[0]?.name}
                         </Text>
 
-                        <View className="promotion-main-view">
-                          {lineItem?.promotionNames.length > 0 &&
-                            lineItem?.promotionNames
-                              .filter((name) => name !== 'Inline Discount')
-                              .map((promotionItem) => {
-                                return (
-                                  <View className="promotion-main-view-inline">
-                                    <Text className="promotion-main-view-text font-regular">
-                                      {promotionItem}
-                                    </Text>
-                                  </View>
-                                );
-                              })}
+                        <View className="order-details-promotions">
+                          {lineItem?.promotionNames.length > 0 && (
+                            <PromotionChips
+                              promotions={lineItem.promotionNames}
+                            />
+                          )}
+
+                          {!lineItem?.lineDiscount?.discount && (
+                            <AddDiscount
+                              showDot={
+                                lineItem?.promotionNames.filter(
+                                  (name) => name !== 'Inline Discount'
+                                ).length > 0
+                              }
+                              onPress={() => {}}
+                            />
+                          )}
+
+                          {lineItem?.lineDiscount?.discount && (
+                            <LineDiscountCard
+                              discount={Number(
+                                lineItem?.lineDiscount?.discount
+                              )}
+                              linePrice={Number(lineItem?.linePrice)}
+                              discountedLinePrice={Number(
+                                lineItem?.discountedLinePrice
+                              )}
+                              isPercent={
+                                lineItem?.lineDiscount?.discountType ===
+                                'percent'
+                              }
+                              onRemove={() => {}}
+                            />
+                          )}
                         </View>
                       </View>
                     </View>

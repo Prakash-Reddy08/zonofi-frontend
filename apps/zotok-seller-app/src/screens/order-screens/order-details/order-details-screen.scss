@@ -4,7 +4,7 @@
   overflow: hidden;
 }
 
-.order-summary-card {
+.order-details-summary-card {
   padding: 12px;
   background-color: var(--white);
   border-radius: 12px;
@@ -19,30 +19,7 @@
   }
 }
 
-.order-info-row {
-  flex-direction: row;
-  align-items: center;
-
-  &-label {
-    font-size: 14px;
-    color: #758195;
-    margin-left: 4px;
-    margin-right: 8px;
-  }
-
-  &-value {
-    font-size: 14px;
-    color: #091e42;
-  }
-}
-
-.order-tags-container {
-  column-gap: 4px;
-  flex-wrap: wrap;
-  flex-direction: row;
-}
-
-.order-product-card {
+.order-details-product-card {
   margin-top: 16px;
   overflow: hidden;
 
@@ -54,12 +31,12 @@
   }
 }
 
-.all-order-product-card-view {
+.order-details-products-wrapper {
   overflow: scroll;
   padding: 0 12px;
 }
 
-.order-product-line-card {
+.order-details-product-line-card {
   padding: 12px;
   background-color: var(--white);
   border-radius: 12px;
@@ -67,7 +44,7 @@
   flex-direction: row;
 }
 
-.image-view {
+.order-details-image {
   border-radius: 4px;
   padding: 10px 8px;
   border-width: 1px;
@@ -76,7 +53,7 @@
   align-self: flex-start;
 }
 
-.product-view {
+.order-details-product-info {
   margin-left: 12px;
 
   &-title {
@@ -85,19 +62,9 @@
   }
 }
 
-.promotion-main-view {
+.order-details-promotions {
   flex-direction: row;
+  align-items: center;
   gap: 4px;
   margin: 4px 0;
-
-  &-inline {
-    padding: 2px 4px;
-    background-color: #e6d9f7;
-    border-radius: 3px;
-  }
-
-  &-text {
-    font-size: 12px;
-    color: #8034ea;
-  }
 }

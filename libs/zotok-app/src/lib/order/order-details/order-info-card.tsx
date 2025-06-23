@@ -1,4 +1,5 @@
 import React from 'react';
+import './order-details.scss';
 import { View, Text } from '../../common';
 import { TagChip } from '../tag-chip';
 import { Tag } from '@zonofi/zono-money-store';
