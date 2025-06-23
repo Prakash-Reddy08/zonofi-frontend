@@ -7,7 +7,7 @@
 .test-agent-screen {
   @include flexGap(column, 0px);
   position: relative;
-  overflow-y: scroll;
+  overflow: hidden;
   width: 100%;
   flex: 1;
 

@@ -53,5 +53,6 @@
   &-body {
     @include flexGap(column, 0px);
     flex: 1;
+    overflow: hidden;
   }
 }

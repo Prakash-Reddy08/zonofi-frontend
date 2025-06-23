@@ -2,7 +2,15 @@ import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 import React from 'react';
 import './agent-performance.scss';
 
-export const AgentPerformance: React.FC = () => {
+interface AgentPerformanceProps {
+  onGoodClick: () => void;
+  onPoorClick: () => void;
+}
+
+export const AgentPerformance: React.FC<AgentPerformanceProps> = ({
+  onGoodClick,
+  onPoorClick,
+}) => {
   return (
     <div className="agent-performance primary-font-regular">
       <div className="agent-performance-text">
@@ -16,13 +24,13 @@ export const AgentPerformance: React.FC = () => {
       </div>
       <div className="agent-performance-buttons">
         <ZoButton
-          onClick={() => {}}
+          onClick={onGoodClick}
           label={'Good'}
           startIcon={<div className="agent-performance-buttons-good"></div>}
           className="agent-performance-buttons-btn"
         />
         <ZoButton
-          onClick={() => {}}
+          onClick={onPoorClick}
           label={'Poor'}
           startIcon={<div className="agent-performance-buttons-poor"></div>}
           className="agent-performance-buttons-btn"

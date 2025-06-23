@@ -11,8 +11,6 @@ export const useTestAgentScreen = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
-  const [showPerfomanceDialogue, setShowPerfomanceDialogue] =
-    useState<boolean>(false);
   const [trackEventAPI] = useTrackEventMutation();
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
@@ -58,7 +56,7 @@ export const useTestAgentScreen = () => {
   };
 
   const navigateToAgentReady = () => {
-    trackEventAPI({ eventType: TrackEventType.SIGNUP_ONBOARDING_STARTED });
+    trackEventAPI({ eventType: TrackEventType.SIGNUP_TESTED_KNOWLEDGE });
     navigate(TEST_AGENT_ROUTES.DEPLOY_AGENT.path);
   };
 
@@ -68,7 +66,6 @@ export const useTestAgentScreen = () => {
     navigateToAgentReady,
     navigateToHome,
     navigateToTestAgent,
-    showPerfomanceDialogue,
     stepFromPath,
   };
 };
