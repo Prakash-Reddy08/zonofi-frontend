@@ -7,9 +7,9 @@ import { TagChip } from '../tag-chip';
 import { Divider, KeyValuePair } from '../../components';
 import { TouchableOpacity, View, Text } from '../../common';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
-import { getOrderStatus, getOrderStatusStyle } from '../../helper';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { DividerColorVariant } from '../../constants';
+import { OrderStatusBadge } from '../order-status';
 
 const TAGS_SHOW_COUNT = 3;
 
@@ -22,7 +22,6 @@ export const OrderCard: React.FC<OrderCardProps> = ({
   orderItem,
   onOrderItemPress,
 }) => {
-  const orderStyle = getOrderStatusStyle(orderItem?.status || '');
   const extraTagsCount = orderItem?.tags?.length - TAGS_SHOW_COUNT;
 
   const orderValueInfo = [
@@ -67,13 +66,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({
               </Text>
             </View>
           </View>
-          <View className={`order-card-status ${orderStyle.backgroundClass}`}>
-            <Text
-              className={`order-card-status-text font-medium ${orderStyle.textClass}`}
-            >
-              {getOrderStatus(orderItem?.status)}
-            </Text>
-          </View>
+
+          <OrderStatusBadge status={orderItem?.status || ''} />
         </View>
 
         <Divider
