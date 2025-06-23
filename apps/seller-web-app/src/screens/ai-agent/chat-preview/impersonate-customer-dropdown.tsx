@@ -1,21 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Select,
-  MenuItem,
-  TextField,
-  FormControl,
+  Box,
+  ClickAwayListener,
+  List,
+  ListItem,
   ListItemAvatar,
   ListItemText,
+  Paper,
+  Popper,
+  TextField,
 } from '@mui/material';
-import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUp from '@mui/icons-material/KeyboardArrowUp';
 import { ZoAvatar } from '@zonofi/zo-components';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
+import { debounce } from 'lodash';
 import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { debounce, isEmpty } from 'lodash';
+import SearchIcon from '@mui/icons-material/Search';
+import InputAdornment from '@mui/material/InputAdornment';
+import './impersonate-customer-dropdown.scss';
 
 export interface ImpersonatedCustomer {
   id: string;
@@ -36,9 +41,10 @@ interface ImpersonateCustomerDropdownProps {
 export const ImpersonateCustomerDropdown: React.FC<
   ImpersonateCustomerDropdownProps
 > = ({ selectedCustomer, setSelectedCustomer }) => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const anchorRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [open, setOpen] = useState(false);
-  const searchRef = useRef<HTMLInputElement | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
   const [customers, setCustomers] = useState<ImpersonatedCustomer[]>([]);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -70,7 +76,7 @@ export const ImpersonateCustomerDropdown: React.FC<
 
   useEffect(() => {
     if (customersResponse.isSuccess && customersResponse.data) {
-      const customers: ImpersonatedCustomer[] =
+      const newCustomers: ImpersonatedCustomer[] =
         customersResponse.data.customers.map(
           ({ id, name, companyName, phone }) => ({
             id,
@@ -78,96 +84,106 @@ export const ImpersonateCustomerDropdown: React.FC<
             details: `${name} • +${phone?.slice(0, 3)} ${phone?.slice(3)}`,
           })
         );
-      customers.unshift(TestCustomer);
-      setCustomers(customers);
+      newCustomers.unshift(TestCustomer);
+      setCustomers(newCustomers);
+
+      // Ensure input remains focused
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 0);
     }
   }, [customersResponse]);
 
-  const handleChange = (e) => {
-    const customer = customers.find((c) => c.id === e.target.value);
-    if (customer) setSelectedCustomer({ id: customer.id, name: customer.name });
-    else setSelectedCustomer(TestCustomer);
+  const handleSelect = (customer: ImpersonatedCustomer) => {
+    setSelectedCustomer(customer);
+    setOpen(false);
+    setSearchTerm('');
   };
 
   return (
-    <FormControl fullWidth variant="outlined" size="small">
-      <Select
-        open={open}
-        onOpen={() => {
-          setOpen(true);
-          setTimeout(() => {
-            searchRef.current?.focus();
-          }, 0);
-        }}
-        onClose={() => {
-          setOpen(false);
-          setSearchTerm('');
-        }}
-        value={selectedCustomer.id || ''}
-        onChange={handleChange}
-        renderValue={() => <span>{selectedCustomer.name}</span>}
-        MenuProps={{
-          PaperProps: {
-            style: { maxHeight: 350, width: 350, marginTop: 8 },
-          },
-        }}
-        IconComponent={() =>
-          open ? <KeyboardArrowUp /> : <KeyboardArrowDown />
-        }
-        sx={{
-          '& .MuiSelect-select': {
-            fontSize: '12px',
-            padding: '6px',
-            zIndex: 99,
-          },
-          borderRadius: '6px',
-        }}
-      >
-        <MenuItem disableRipple disableTouchRipple>
-          <TextField
-            placeholder="Search"
-            fullWidth
-            size="small"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            inputRef={searchRef}
-            sx={{ my: 1 }}
-          />
-        </MenuItem>
-        {customersResponse.isFetching || customersResponse.isLoading ? (
-          <MenuItem disabled sx={{ justifyContent: 'center', minHeight: 48 }}>
-            <span className="preview-header-impersonate-loader primary-font-regular seller-font-size-regular">
-              <span className="preview-header-impersonate-loader-spinner" />
-              Loading...
-            </span>
-          </MenuItem>
-        ) : (
-          customers.map((customer) => (
-            <MenuItem
-              key={customer.id}
-              value={customer.id}
-              selected={selectedCustomer.id === customer.id}
-              tabIndex={-1}
-              sx={{ minHeight: 36, py: 0.5 }}
-            >
-              <ListItemAvatar>
-                <ZoAvatar title={customer?.name || '-'} />
-              </ListItemAvatar>
-              <ListItemText
-                primary={customer.name}
-                secondary={customer?.details}
-                primaryTypographyProps={{
-                  fontWeight: selectedCustomer.id === customer.id ? 600 : 400,
-                  fontSize: 14,
+    <ClickAwayListener onClickAway={() => setOpen(false)}>
+      <Box sx={{ position: 'relative', width: '100%' }}>
+        <Box
+          ref={anchorRef}
+          onClick={() => {
+            setOpen((prev) => !prev);
+            setTimeout(() => {
+              inputRef.current?.focus();
+            }, 0);
+          }}
+          className="dropdown-anchor"
+        >
+          {selectedCustomer.name}
+          <KeyboardArrowDown />
+        </Box>
+
+        <Popper
+          open={open}
+          anchorEl={anchorRef.current}
+          placement="bottom-start"
+          modifiers={[{ name: 'offset', options: { offset: [0, 8] } }]}
+          style={{ zIndex: 1300 }}
+        >
+          <Paper className="customer-popper">
+            <Box p={1}>
+              <div className="primary-font-regular seller-font-size-regular select-customer-title">
+                Select Customer
+              </div>
+              <TextField
+                placeholder="Search"
+                size="small"
+                fullWidth
+                inputRef={inputRef}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
                 }}
-                secondaryTypographyProps={{ fontSize: 12 }}
+                className="customer-search"
               />
-            </MenuItem>
-          ))
-        )}
-      </Select>
-    </FormControl>
+            </Box>
+
+            <List dense>
+              {customersResponse.isFetching ? (
+                <ListItem>
+                  <span>Loading...</span>
+                </ListItem>
+              ) : (
+                customers.map((customer) => (
+                  <ListItem
+                    component="button"
+                    key={customer.id}
+                    onClick={() => handleSelect(customer)}
+                    className={`${
+                      selectedCustomer.id === customer.id
+                        ? 'selected-customer primary-font-semibold'
+                        : 'primary-font-regular'
+                    } seller-font-size-regular`}
+                  >
+                    <ListItemAvatar>
+                      <ZoAvatar title={customer.name} />
+                    </ListItemAvatar>
+                    <ListItemText
+                      primary={customer.name}
+                      secondary={customer.details}
+                      primaryTypographyProps={{
+                        fontWeight:
+                          selectedCustomer.id === customer.id ? 600 : 400,
+                        fontSize: 14,
+                      }}
+                      secondaryTypographyProps={{ fontSize: 12 }}
+                    />
+                  </ListItem>
+                ))
+              )}
+            </List>
+          </Paper>
+        </Popper>
+      </Box>
+    </ClickAwayListener>
   );
 };
