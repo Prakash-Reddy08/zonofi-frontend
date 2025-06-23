@@ -27,13 +27,19 @@ interface GroupSidebarProps {
       varient: string;
     }>
   >;
+  onCreateGroup: (payload: {
+    name: string;
+    emojiId: string;
+    customerGroupType: CustomerGroupType;
+    parentId?: string;
+  }) => void;
 }
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
-  const { createGroupResponse, setWarningModal } = props;
+  const { createGroupResponse, setWarningModal, onCreateGroup } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -290,6 +296,22 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
     renameGroupRes,
     deleteGroupRes,
   ]);
+
+  useEffect(() => {
+    if (
+      createFolderRes?.isSuccess &&
+      createFolderRes?.data &&
+      createFolderRes?.data?.name === 'Segments' &&
+      createFolderRes?.data?.type === 'SEGMENT'
+    ) {
+      onCreateGroup({
+        name: 'Newly Acquired Leads',
+        emojiId: '🆕',
+        customerGroupType: 'SEGMENT',
+        parentId: createFolderRes?.data?.parentId,
+      });
+    }
+  }, [createFolderRes]);
 
   useEffect(() => {
     if (createGroupResponse?.isSuccess) {
