@@ -808,41 +808,44 @@ export const useBeatPlanRouteContainerHook = () => {
         });
         setBeatPlanList({ ...beatPlanList, beatDetailsList: newBeatPlanData });
       } else {
-        beatPlanData?.forEach((plan, index) => {
+        beatPlanData?.forEach((plan) => {
           const items = Object?.values(plan)?.[0];
-          const obj = {
-            date: '',
-            day: '',
-            type: BeatPlanScheduleStatus.PLANNED,
-            routeNames: [],
-            customerCount: '-',
-            eachBeatPlanList: items?.map((scheduleItem) => {
-              return getBeatPlanByIdResponse?.data?.beatType === 'Routes'
-                ? {
-                    routes: {
-                      id: scheduleItem?.route?.id ?? '',
-                      name: scheduleItem?.route?.name ?? '',
+
+          items?.forEach((scheduleItem) => {
+            const obj = {
+              date: '',
+              day: '',
+              type: BeatPlanScheduleStatus.PLANNED,
+              routeNames: [],
+              customerCount: '-',
+              eachBeatPlanList: [
+                getBeatPlanByIdResponse?.data?.beatType === 'Routes'
+                  ? {
+                      routes: {
+                        id: scheduleItem?.route?.id ?? '',
+                        name: scheduleItem?.route?.name ?? '',
+                      },
+                      customers: {
+                        id: '',
+                        name: '',
+                      },
+                      id: scheduleItem?.id,
+                    }
+                  : {
+                      customers: {
+                        id: scheduleItem?.customer?.id ?? '',
+                        name: scheduleItem?.customer?.inviteDetails?.name ?? '',
+                      },
+                      routes: {
+                        id: '',
+                        name: '',
+                      },
+                      id: scheduleItem?.id,
                     },
-                    customers: {
-                      id: '',
-                      name: '',
-                    },
-                    id: scheduleItem?.id,
-                  }
-                : {
-                    customers: {
-                      id: scheduleItem?.customer?.id ?? '',
-                      name: scheduleItem?.customer?.inviteDetails?.name ?? '',
-                    },
-                    routes: {
-                      id: '',
-                      name: '',
-                    },
-                    id: scheduleItem?.id,
-                  };
-            }),
-          };
-          newBeatPlanData.push(obj);
+              ],
+            };
+            newBeatPlanData.push(obj);
+          });
         });
 
         setBeatPlanList({ ...beatPlanList, NonPeriodicList: newBeatPlanData });
