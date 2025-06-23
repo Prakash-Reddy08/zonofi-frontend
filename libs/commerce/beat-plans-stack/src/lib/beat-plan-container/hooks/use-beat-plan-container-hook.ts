@@ -826,7 +826,9 @@ export const useBeatPlanRouteContainerHook = () => {
               routeNames: scheduleItem?.routes
                 ? scheduleItem?.routes?.map((x) => x?.name)
                 : [],
-              customerCount: scheduleItem?.route?.customerCount ?? '-',
+              customerCount: scheduleItem?.route?.customerCount
+                ? scheduleItem?.route?.customerCount?.toString()
+                : '-',
               eachBeatPlanList: [
                 getBeatPlanByIdResponse?.data?.beatType === 'Routes'
                   ? {
