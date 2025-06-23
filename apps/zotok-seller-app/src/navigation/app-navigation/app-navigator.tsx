@@ -15,9 +15,13 @@ import {
   UnauthorizedScreen,
 } from '../../screens';
 import {
+  CatalogueView,
+  ConfigModule,
   dispatch,
   OnGuestUserAuthenticated,
+  updateCatalogConfig,
   updateSellerWorkspaceId,
+  useGetConfigDetailsMutation,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -26,6 +30,8 @@ export const AppNavigator: React.FC = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
 
   const clearParams = () => {
     navigate(location.pathname, { replace: true });
@@ -40,6 +46,27 @@ export const AppNavigator: React.FC = () => {
     }
     clearParams();
   }, [token, sellerWorkspaceId]);
+
+  useEffect(() => {
+    if (getConfigAPIResponse?.isUninitialized) {
+      getConfigAPI({
+        workspaceId: String(sellerWorkspaceId),
+        module: ConfigModule.CATALOGUE,
+        rollback: false,
+      });
+    }
+  }, [getConfigAPIResponse]);
+
+  useEffect(() => {
+    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
+      dispatch(
+        updateCatalogConfig(
+          getConfigAPIResponse.data?.config.catalogueView ??
+            CatalogueView.ListView
+        )
+      );
+    }
+  }, [getConfigAPIResponse]);
 
   return (
     <Routes>

@@ -11,8 +11,14 @@ import {
   SortDirection,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useGetTrackPODetailsMutation } from '@zonofi/zono-money-store';
+import {
+  CatalogueView,
+  getCatalogConfig,
+  useAppSelector,
+  useGetTrackPODetailsMutation,
+} from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
+import { isEmpty } from 'lodash';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -21,6 +27,13 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
+
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+
+  const showImageViaConfig = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
 
   useEffect(() => {
     if (orderId) {
@@ -51,7 +64,7 @@ export const OrderDetailsScreen: React.FC = () => {
         title: 'Order ID',
         value: `${poDetailsData.refOrderNumber ?? 'N/A'} • ${
           poDetailsData.skuCount ?? 0
-        } SKU’s • ${getCalculatedAmount(poDetailsData.total) ?? 'N/A'}`,
+        } SKU’s • ${getCalculatedAmount(poDetailsData.total ?? 0) ?? 'N/A'}`,
       },
       {
         id: 1,
@@ -96,6 +109,53 @@ export const OrderDetailsScreen: React.FC = () => {
             />
           ))}
         </View>
+
+        {!isEmpty(poDetailsData?.lines) && (
+          <View className="order-product-card">
+            <Text className="order-product-card-title font-semibold">{`${poDetailsData?.lines.length} Products`}</Text>
+
+            <View className="all-order-product-card-view">
+              {poDetailsData?.lines.map((lineItem, index) => {
+                const source = lineItem.productVariant?.assetUrl
+                  ? lineItem.productVariant?.assetUrl
+                  : SVGS.EmptyProduct;
+
+                return (
+                  <View key={`${lineItem.productVariantId}-${index}`}>
+                    <View className="order-product-line-card">
+                      {!showImageViaConfig && (
+                        <View className="image-view">
+                          <img src={source} width={78} height={90} />
+                        </View>
+                      )}
+
+                      <View className="product-view">
+                        <Text className="product-view-title font-regular">
+                          {lineItem.productVariant?.translations?.[0]?.name}
+                        </Text>
+
+                        <View className="promotion-main-view">
+                          {lineItem?.promotionNames.length > 0 &&
+                            lineItem?.promotionNames
+                              .filter((name) => name !== 'Inline Discount')
+                              .map((promotionItem) => {
+                                return (
+                                  <View className="promotion-main-view-inline">
+                                    <Text className="promotion-main-view-text font-regular">
+                                      {promotionItem}
+                                    </Text>
+                                  </View>
+                                );
+                              })}
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
       </View>
     </ScreenWrapper>
   );

@@ -22,8 +22,10 @@ import UrlErrorIcon from './url-error-icon.svg';
 import OrderIconGray from './order-icon-gray.svg';
 import TagIconGray from './tag-icon-gray.svg';
 import UserIconGray from './user-icon-gray.svg';
+import EmptyProduct from './empty-product.svg';
 
 export const SVGS = {
+  EmptyProduct,
   UserIconGray,
   TagIconGray,
   OrderIconGray,
