@@ -264,7 +264,7 @@ export const useBeatPlan = () => {
   };
 
   const columns = useReactTableCell(
-    beataPlanNonPeriodicConfig ? beataPlanConfig : beataPlanNonPeriodicConfig,
+    isPeriodic ? beataPlanConfig : beataPlanNonPeriodicConfig,
     () => {},
     '',
     () => {},
