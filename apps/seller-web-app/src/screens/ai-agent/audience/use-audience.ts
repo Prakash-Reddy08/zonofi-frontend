@@ -83,12 +83,23 @@ export const useAudience = () => {
     updatePreferences({ pageNo });
   };
   const onSetSelection = () => {
-    setSelectionView(!selectionView);
+    setSelectionView(true);
     setColumnConfig((prev) => ({
       ...prev,
       checkBox: {
         ...prev?.checkBox,
-        isCheckboxField: !selectionView,
+        isCheckboxField: true,
+      },
+    }));
+  };
+
+  const onCloseSelection = () => {
+    setSelectionView(false);
+    setColumnConfig((prev) => ({
+      ...prev,
+      checkBox: {
+        ...prev?.checkBox,
+        isCheckboxField: false,
       },
     }));
   };
@@ -103,14 +114,7 @@ export const useAudience = () => {
 
   const switchView = () => {
     setExcludedAudience(!excludedAudience);
-    setColumnConfig((prev) => ({
-      ...prev,
-      checkBox: {
-        ...prev?.checkBox,
-        isCheckboxField: false,
-      },
-    }));
-    setSelectionView(false);
+    onCloseSelection();
     setSelectedIds([]);
   };
 
@@ -158,5 +162,6 @@ export const useAudience = () => {
     switchView,
     setSelectedIds,
     onExcludeAction,
+    onCloseSelection,
   };
 };

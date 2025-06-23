@@ -29,6 +29,7 @@ export const Audience: React.FC = () => {
     columns,
     setSelectedIds,
     onExcludeAction,
+    onCloseSelection,
   } = useAudience();
 
   const getRowCellDataMap = (data: AudienceCustomer[]) => {
@@ -202,6 +203,7 @@ export const Audience: React.FC = () => {
           onClearSelection={() => setSelectedIds([])}
           onAction={onExcludeAction}
           isExclude={!excludedAudience}
+          onCloseSelection={onCloseSelection}
         />
       )}
     </div>
