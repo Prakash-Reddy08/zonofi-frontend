@@ -19,7 +19,11 @@ import {
 } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
-import { CustomerGroupType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  ListInputItemOptions,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 import './groups-customer-list.scss';
 import _ from 'lodash';
 
@@ -156,7 +160,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
           <CustomSvg
             svg={SHARED_SVGS.DeleteIcon}
             colors={{
-              fill: '#DD360C',
+              fill: selectedIds?.length > 0 ? '#F0A997' : '#DD360C',
             }}
             height={22}
             width={22}
@@ -222,7 +226,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                 text: `Customers`,
               }}
               filter={{
-                listInputItemOptions: [],
+                listInputItemOptions: [ListInputItemOptions.cfa],
               }}
               search={{
                 handleKeyEnter: handleKeyEnter,

@@ -104,7 +104,7 @@ export const AddContentDrawer: React.FC<AddContentDrawerProps> = ({
                       </span>
                     </span>
                     <span className="add-content-drawer-content-drop-area-content-text-file-info primary-font-regular">
-                      CSV File of maximum 5MB Size
+                      xls, xlsx, csv, txt & pdf file of maximum 5mb
                     </span>
                   </div>
                 </div>
