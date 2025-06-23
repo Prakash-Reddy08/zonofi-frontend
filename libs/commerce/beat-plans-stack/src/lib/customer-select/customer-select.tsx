@@ -88,7 +88,7 @@ export const CustomerSelect: React.FC<CustomerSelectProps> = ({
         />
         <img
           src={open ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
-          style={{ width: '16px' }}
+          style={{ width: '14px' }}
         />
       </Box>
 

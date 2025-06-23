@@ -12,7 +12,8 @@
       border: 1px solid #ccc;
       border-radius: 6px;
       background-color: #fff !important;
-      padding: 10px 8px;
+      padding: 0px 12px;
+      height: 34px;
       cursor: pointer;
       &:hover {
         background-color: #fff;
@@ -22,7 +23,9 @@
         border: none;
         outline: none;
         flex: 1;
+        font-size: 14px;
         cursor: pointer;
+        color: #262626
       }
       .fs-caret {
         transition: transform .2s;

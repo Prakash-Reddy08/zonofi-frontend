@@ -36,6 +36,7 @@ interface DatePickerProps {
   inputFieldProps?: React.CSSProperties;
   /** Height of input */
   height?: number;
+  width?: number;
   /** Array of allowed dates (parseable by dayjs) - only these dates are enable for selection */
   allowedDates?: string[];
 }
@@ -56,6 +57,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
   dateFeildStyleProps,
   inputFieldProps,
   height = 42,
+  width,
   allowedDates = [],
 }) => {
   const [open, setOpen] = useState(false);
@@ -79,6 +81,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
     color: `${value ? '#091E42' : '#8f8f8f'}`,
     caretColor: 'transparent',
     cursor: 'pointer',
+    zIndex: 9999,
     ...inputFieldProps,
   };
   const handleClearDate = () => {
@@ -207,6 +210,7 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
           sx={{
             '& .MuiOutlinedInput-root': {
               height: `${height}px`,
+              ...(width ? { width: `${width}px` } : {}),
               '& fieldset': {
                 borderColor: open
                   ? '#32a7e8'
@@ -215,11 +219,13 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
                   : '#dcdcdc',
                 borderWidth: '1px',
                 borderRadius: '6px',
+                backgroundColor: '#fff',
               },
               '&.Mui-focused fieldset': {
                 borderColor: '#32a7e8',
                 borderWidth: '1px',
                 borderRadius: '6px',
+                backgroundColor: '#fff',
               },
               '&.Mui-disabled': disabled
                 ? { backgroundColor: '#f0f0f0f0' }
@@ -255,8 +261,16 @@ export const ZoDatePicker: React.FC<DatePickerProps> = ({
                 style: inputFeildStyleContainer,
               },
               InputProps: {
-                startAdornment: startAdornment && startAdornment,
-                endAdornment: endAdornment && endAdornment,
+                startAdornment: startAdornment && (
+                  <div style={{ zIndex: 99999, display: 'flex' }}>
+                    {startAdornment}
+                  </div>
+                ),
+                endAdornment: endAdornment && (
+                  <div style={{ zIndex: 99999, display: 'flex' }}>
+                    {endAdornment}
+                  </div>
+                ),
                 placeholder: placeholder,
                 error,
                 sx: { ...dateFeildStyleProps },
