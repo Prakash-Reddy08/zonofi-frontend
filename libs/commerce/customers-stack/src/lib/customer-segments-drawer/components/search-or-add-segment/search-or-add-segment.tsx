@@ -60,7 +60,7 @@ export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
           style={{ paddingHorizontal: 8, paddingVertical: 8 }}
         />
       )}
-      {/* {selectedActionState === 'add' ? (
+      {selectedActionState === 'add' ? (
         <AddSegment
           onCancel={() => {
             setAddText('');
@@ -84,7 +84,7 @@ export const SearchOrAddSegment: React.FC<SearchOrAddSegmentProps> = ({
           color="#32A7E8"
           style={{ paddingHorizontal: 8, paddingVertical: 8 }}
         />
-      )} */}
+      )}
     </div>
   );
 };

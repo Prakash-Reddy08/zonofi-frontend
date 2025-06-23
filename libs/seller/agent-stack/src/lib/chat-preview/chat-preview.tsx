@@ -10,7 +10,6 @@ import {
   ImpersonatedCustomer,
   TestCustomer,
 } from './impersonate-customer-dropdown';
-import './chat-preview.scss';
 
 export const ChatPreview: React.FC = () => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -48,7 +47,7 @@ export const ChatPreview: React.FC = () => {
       const allowedOrigins = [baseUrl];
       if (!allowedOrigins.includes(event.origin)) return;
 
-      const { type, data, origin } = event.data || {};
+      const { type, data, source, origin } = event.data || {};
 
       console.log('source: ', event);
       console.log('test: type: ', type);

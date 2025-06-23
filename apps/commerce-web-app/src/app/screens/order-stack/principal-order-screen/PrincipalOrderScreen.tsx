@@ -80,7 +80,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         loggedInUserType?.toLowerCase() === 'distributor'
           ? new Date(moment().subtract(30, 'days').format())
           : new Date(moment().subtract(7, 'days').format()),
-      endDate: new Date(),
+      endDate: new Date(addDays(new Date(moment().format()))),
     }),
     [loggedInUserType]
   );
@@ -169,12 +169,8 @@ export const PrincipalOrderScreen: React.FC = () => {
       sortBy: sort?.sortBy || '',
     };
   }, [userViewPreference, defaultInitialDates]);
-  const startDate = `${moment(dateRange?.startDate).format(
-    'YYYY-MM-DD'
-  )}T00:00:00+05:30`;
-  const endDate = `${moment(dateRange?.endDate).format(
-    'YYYY-MM-DD'
-  )}T23:59:00+05:30`;
+  const startDate = moment(dateRange.startDate).format().toString();
+  const endDate = moment(dateRange.endDate).format().toString();
   const handleNavigateOrder = (
     orderId: number,
     customerId?: string,
@@ -484,22 +480,16 @@ export const PrincipalOrderScreen: React.FC = () => {
     }
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
-  useEffect(() => {
-    if (
-      getUserViewPreferenceResponse.isFetching ||
-      getUserViewPreferenceResponse.isUninitialized
-    ) {
-      return;
-    }
-    if (_.isEmpty(selectedDateFilters)) {
-      updatePreferences({
-        dateRange: {
-          startDate: defaultInitialDates.startDate.toString(),
-          endDate: defaultInitialDates.endDate.toString(),
-        },
-      });
-    }
-  }, [appliedFilters?.calendarInputItem, getUserViewPreferenceResponse]);
+  //   useEffect(() => {
+  //     if (_.isEmpty(selectedDateFilters)) {
+  //       updatePreferences({
+  //         dateRange: {
+  //           startDate: defaultInitialDates.startDate.toString(),
+  //           endDate: defaultInitialDates.endDate.toString(),
+  //         },
+  //       });
+  //     }
+  //   }, [appliedFilters?.calendarInputItem]);
 
   useEffect(() => {
     getPreferences();

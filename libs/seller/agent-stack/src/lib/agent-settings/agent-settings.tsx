@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { TaskItem } from './task-item';
+import { TaskItem } from '../task-item/task-item';
 import { useAgentSettings } from './use-agent-settings';
-import './task-and-settings.scss';
 
 export const AgentSettings: React.FC = () => {
   const { getAgentSettings, updateAgentSettings, settingsResponse } =
@@ -15,7 +14,7 @@ export const AgentSettings: React.FC = () => {
 
   useEffect(() => {
     if (settingsResponse?.isSuccess && settingsResponse?.data) {
-      setIsBotEnabled(settingsResponse?.data?.isBotEnabled || true);
+      setIsBotEnabled(settingsResponse?.data?.isBotEnabled);
     }
   }, [settingsResponse]);
 

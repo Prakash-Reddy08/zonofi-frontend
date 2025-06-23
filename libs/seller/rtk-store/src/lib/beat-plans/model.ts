@@ -439,19 +439,12 @@ export interface GetBeatPlanScheduleItem {
     createdDate: string;
     updatedDate: string;
     name: string;
-    customerCount: number;
     description: string;
     workspaceId: string;
     customerGroupType: string;
     parentId: string;
     emojiId: string;
   };
-  routes?: {
-    customerGroupType: string;
-    emojiId: string;
-    id: string;
-    name: string;
-  }[];
   customer?: Customer;
   teamMember: {
     id: string;

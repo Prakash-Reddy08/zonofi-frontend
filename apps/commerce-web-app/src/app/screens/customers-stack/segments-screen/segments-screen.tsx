@@ -1,6 +1,5 @@
 import {
   AppliedSiftFilterView,
-  AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import React from 'react';

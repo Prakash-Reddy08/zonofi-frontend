@@ -1,7 +1,11 @@
-# @zonofi/seller-agent-stack
+# agent-stack
 
 This library was generated with [Nx](https://nx.dev).
 
+## Building
+
+Run `nx build agent-stack` to build the library.
+
 ## Running unit tests
 
-Run `nx test @zonofi/seller-agent-stack` to execute the unit tests via [Jest](https://jestjs.io).
+Run `nx test agent-stack` to execute the unit tests via [Jest](https://jestjs.io).

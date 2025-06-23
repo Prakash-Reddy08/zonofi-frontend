@@ -45,12 +45,6 @@ interface GroupsSideBarProps {
       varient: string;
     }>
   >;
-  onCreateGroup: (payload: {
-    name: string;
-    emojiId: string;
-    customerGroupType: CustomerGroupType;
-    parentId?: string;
-  }) => void;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -64,7 +58,6 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   setSelectedMember,
   selectedMember,
   setWarningModal,
-  onCreateGroup,
 }) => {
   const {
     foldersData,
@@ -77,7 +70,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onDeleteGroup,
     searchText,
     setSearchText,
-  } = useGroupsSideBar({ createGroupResponse, setWarningModal, onCreateGroup });
+  } = useGroupsSideBar({ createGroupResponse, setWarningModal });
 
   const options = {
     foldersData,

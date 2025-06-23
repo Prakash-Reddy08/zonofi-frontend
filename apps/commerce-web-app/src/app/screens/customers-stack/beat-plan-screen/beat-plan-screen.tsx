@@ -20,7 +20,6 @@ import {
   Hoverable,
   WarningModal,
   ToastNew,
-  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -70,7 +69,6 @@ export const BeatPlanScreen: React.FC = () => {
     warningModal,
     setWarningModal,
     onDeleteBeatPlan,
-    navigate,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -317,7 +315,7 @@ export const BeatPlanScreen: React.FC = () => {
               />
             ) : beatPlansListViewData?.data?.length === 0 ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoRoutesImage}
+                imageUrl={SHARED_PNGS.NoReportsImage}
                 heading={'No Beat Plans'}
                 text={'We do not found any beat plans scheduled this month'}
                 textContainerStyles={{
@@ -341,11 +339,7 @@ export const BeatPlanScreen: React.FC = () => {
                           }}
                         />
                       }
-                      onClick={() => {
-                        navigate(
-                          CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE
-                        );
-                      }}
+                      onClick={() => {}}
                       sx={{
                         color: '#fff',
                         textTransform: 'none',
@@ -392,11 +386,7 @@ export const BeatPlanScreen: React.FC = () => {
                           }}
                         />
                       }
-                      onClick={() => {
-                        navigate(
-                          CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER
-                        );
-                      }}
+                      onClick={() => {}}
                       sx={{
                         color: '#32A7E8',
                         textTransform: 'none',

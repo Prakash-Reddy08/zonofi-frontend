@@ -94,32 +94,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     setActiveIndex(null);
   };
 
-  // const handleConfirmDelete = (id: string, customerId: string) => {
-  //   deleteTeamMeberReq({
-  //     customerIds: [customerId],
-  //     teamMemberIds: [id],
-  //     workspaceId: workspaceId,
-  //   });
-  //   setActiveIndex(null);
-  //   handleGetCustomerDetails();
-  // };
-
   const handleConfirmDelete = (id: string, customerId: string) => {
-    setActiveIndex(null);
-
-    setCustomerTeamMembers((prevMembers) =>
-      prevMembers.filter((member) => member.id !== id)
-    );
-
     deleteTeamMeberReq({
       customerIds: [customerId],
       teamMemberIds: [id],
       workspaceId: workspaceId,
-    })
-      .unwrap()
-      .catch((error) => {
-        handleGetCustomerDetails();
-      });
+    });
+    setActiveIndex(null);
+    handleGetCustomerDetails();
   };
 
   // Segement

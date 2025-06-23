@@ -1,6 +1,6 @@
 /* eslint-disable */
 export default {
-  displayName: '@zonofi/seller-agent-stack',
+  displayName: 'seller-agent-stack',
   preset: '../../../jest.preset.js',
   transform: {
     '^(?!.*\\.(js|jsx|ts|tsx|css|json)$)': '@nx/react/plugins/jest',

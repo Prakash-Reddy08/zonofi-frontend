@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/seller-agent-stack",
+  "name": "seller-agent-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/agent-stack/src",
   "projectType": "library",

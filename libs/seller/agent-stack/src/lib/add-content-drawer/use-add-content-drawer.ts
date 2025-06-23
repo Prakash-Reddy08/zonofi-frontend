@@ -1,5 +1,6 @@
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
+import './add-content-drawer.scss';
 import { getDocumentAsync } from '@zonofi/shared';
 import {
   dispatch,

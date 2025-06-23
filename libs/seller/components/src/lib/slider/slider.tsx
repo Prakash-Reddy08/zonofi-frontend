@@ -73,9 +73,6 @@ export const Slider: React.FC<SliderProps> = ({
       onChange?.(
         disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
       );
-      onUpdatePlan(
-        disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
-      );
     };
 
     const finalize = (moveEvent: MouseEvent) => {

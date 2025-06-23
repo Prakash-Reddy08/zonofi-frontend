@@ -36,12 +36,12 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        {/* <CustomSvg
+        <CustomSvg
           svg={SHARED_SVGS.SchedulerIcon}
           colors={{
             fill: '#000',
           }}
-        /> */}
+        />
 
         <div
           style={{

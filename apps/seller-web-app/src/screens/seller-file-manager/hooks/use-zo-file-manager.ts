@@ -52,11 +52,9 @@ export const useZoFileManager = () => {
     toastMessage: string;
   }>({ displayToast: false, toastMessage: '' });
   const [files, setFiles] = useState<FileArray>([]);
-  const [nextToken, setNextToken] = useState<string>('');
   const [documentType, setDocumentType] = useState<string>('');
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
-  const [loadNextFilesReq, loadNextFilesRes] = useListZoFilePrefixesMutation();
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
     useUpdateZoFileObjectsMutation();
@@ -188,12 +186,10 @@ export const useZoFileManager = () => {
   const fetchContent = useCallback(
     ({
       documentType,
-      nextToken,
       suffix,
       subType,
     }: {
       documentType: string;
-      nextToken?: string;
       suffix?: string;
       subType?: string;
     }) => {
@@ -203,7 +199,6 @@ export const useZoFileManager = () => {
         },
         body: {
           documentType: documentType,
-          ...(nextToken && { nextToken: nextToken }),
           ...(suffix && { suffix: suffix }),
           ...(subType && { subType: subType }),
         },
@@ -211,20 +206,6 @@ export const useZoFileManager = () => {
     },
     []
   );
-
-  const loadMoreFiles = (token: string) => {
-    loadNextFilesReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        documentType: folderPath.documentType,
-        ...(nextToken && { nextToken: nextToken }),
-        ...(folderPath.suffix && { suffix: folderPath.suffix }),
-        ...(folderPath.subType && { subType: folderPath.subType }),
-      },
-    });
-  };
 
   const handleUploadFolder = async () => {
     if (folderPath.documentType === 'drive') {
@@ -779,20 +760,9 @@ export const useZoFileManager = () => {
 
   useEffect(() => {
     if (fetchZoFilePrefixesRes?.isSuccess && fetchZoFilePrefixesRes?.data) {
-      setFileObjects(fetchZoFilePrefixesRes?.data?.data?.files ?? []);
-      setNextToken(fetchZoFilePrefixesRes?.data?.data?.nextToken);
+      setFileObjects(fetchZoFilePrefixesRes?.data?.data?.files);
     }
   }, [fetchZoFilePrefixesRes]);
-
-  useEffect(() => {
-    if (loadNextFilesRes?.isSuccess && loadNextFilesRes?.data) {
-      setFileObjects((prev) => [
-        ...prev,
-        ...(loadNextFilesRes?.data?.data?.files ?? []),
-      ]);
-      setNextToken(loadNextFilesRes?.data?.data?.nextToken);
-    }
-  }, [loadNextFilesRes]);
 
   return {
     files,
@@ -808,17 +778,12 @@ export const useZoFileManager = () => {
     UploadFileAction,
     UploadFolderAction,
     CreateFolderAction,
-    loading:
-      fetchZoFilePrefixesRes?.isLoading ||
-      loading ||
-      loadNextFilesRes?.isLoading,
+    loading: fetchZoFilePrefixesRes?.isLoading || loading,
     selectedTags,
     setSelectedTags,
     handleAddTags,
     documentType,
     areTagsBeingAdded: updateZoFileObjectsRes?.isLoading,
     toastObj,
-    loadMoreFiles,
-    nextToken,
   };
 };

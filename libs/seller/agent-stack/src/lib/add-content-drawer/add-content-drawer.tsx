@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import './knowledge.scss';
+import './add-content-drawer.scss';
 import { Drawer } from '@mui/material';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';

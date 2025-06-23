@@ -35,8 +35,7 @@ const devRemotes =
   devRemotesArg
     ?.slice(devRemotesArg?.indexOf('--devRemotes=') + '--devRemotes='.length)
     ?.split(',')
-    ?.map((r) => r.trim())
-    .filter((x) => x.length !== 0) || [];
+    ?.map((r) => r.trim()) || [];
 
 const allRemotes = [
   'commerce-web-app',
