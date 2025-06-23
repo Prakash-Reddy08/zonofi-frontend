@@ -2,14 +2,16 @@ import { ALL_ROUTES, NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
 import React, { useEffect, useState } from 'react';
 import './ai-agent.scss';
-import { MessageBots } from './message-bots/message-bots';
-import { AgentSettings } from './agent-settings/agent-settings';
-import { AgentTasks } from './agent-tasks/agent-tasks';
-import { Guidance } from './guidance/guidance';
-import { Audience } from './audience/audience';
-import { Knowledge } from './knowledge/knowledge';
+import {
+  MessageBots,
+  Audience,
+  AgentTasks,
+  AgentSettings,
+  Guidance,
+  Knowledge,
+  AddContentDrawer,
+} from '@zonofi/seller-agent-stack';
 import { Button } from '@mui/material';
-import { AddContentDrawer } from './add-content-drawer';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const Tabs = [

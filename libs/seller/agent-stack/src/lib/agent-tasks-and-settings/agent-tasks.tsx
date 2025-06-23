@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { TaskItem } from '../task-item';
+import { TaskItem } from './task-item';
 import { Backdrop } from '@zonofi/zo-components/backdrop';
-import { TaskItemData, useAgentSettings } from '../agent-settings';
+import { TaskItemData, useAgentSettings } from './use-agent-settings';
 import { AgentTasksEnum } from '@zonofi/seller-rtk-store';
 import Skeleton from '@mui/material/Skeleton';
 import { SHARED_PNGS } from '@zonofi/shared';
+import './task-and-settings.scss';
 
 export const AgentTasks: React.FC = () => {
   const {

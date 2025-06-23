@@ -20,7 +20,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from '@mui/material/InputAdornment';
-import './impersonate-customer-dropdown.scss';
 
 export interface ImpersonatedCustomer {
   id: string;
@@ -77,13 +76,13 @@ export const ImpersonateCustomerDropdown: React.FC<
   useEffect(() => {
     if (customersResponse.isSuccess && customersResponse.data) {
       const newCustomers: ImpersonatedCustomer[] =
-        customersResponse.data.customers.map(
+        customersResponse.data.customers?.map(
           ({ id, name, companyName, phone }) => ({
             id,
             name: companyName || name || '-',
             details: `${name} • +${phone?.slice(0, 3)} ${phone?.slice(3)}`,
           })
-        );
+        ) || [];
       newCustomers.unshift(TestCustomer);
       setCustomers(newCustomers);
 
@@ -111,7 +110,7 @@ export const ImpersonateCustomerDropdown: React.FC<
               inputRef.current?.focus();
             }, 0);
           }}
-          className="dropdown-anchor"
+          className="impersonate-dropdown-anchor"
         >
           {selectedCustomer.name}
           <KeyboardArrowDown />

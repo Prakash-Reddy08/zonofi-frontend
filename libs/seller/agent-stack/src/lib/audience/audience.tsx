@@ -1,4 +1,9 @@
-import { AudienceCustomer } from '@zonofi/seller-rtk-store';
+import {
+  AudienceCustomer,
+  ListInputItemOptions,
+  SiftScreenEnum,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Chips,
@@ -11,6 +16,7 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AudienceFooter } from './audience-footer';
 import { useAudience } from './use-audience';
+import './audience.scss';
 
 export const Audience: React.FC = () => {
   const {
@@ -94,7 +100,7 @@ export const Audience: React.FC = () => {
           ) : null,
           sno: (
             <span className="primary-font-regular">
-              {audienceResponse?.data?.startRecord + index}
+              {(audienceResponse?.data?.startRecord || 0) + index}
             </span>
           ),
           customer: (
@@ -146,26 +152,39 @@ export const Audience: React.FC = () => {
     <div className="agent-audience">
       <CustomHeader
         left={[]}
-        right={['search', 'break', 'other', 'break', 'pagination']}
+        right={['search', 'filter', 'break', 'other', 'break', 'pagination']}
         pagination={{
-          startRecord: audienceResponse?.data?.startRecord,
-          endRecord: audienceResponse?.data?.endRecord,
-          totalRecords: audienceResponse?.data?.totalCount,
+          startRecord: audienceResponse?.data?.startRecord ?? 0,
+          endRecord: audienceResponse?.data?.endRecord ?? 0,
+          totalRecords: audienceResponse?.data?.totalCount ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: Math.ceil(audienceResponse?.data?.totalCount / pageSize),
+          lastPage: Math.ceil(
+            audienceResponse?.data?.totalCount ?? 0 / pageSize
+          ),
           pageSize: pageSize,
           setPageSize: onSelectPage,
         }}
         search={{
           handleKeyEnter: handleKeyEnter,
-          renderSearchCard: () => null,
           searchData: audienceResponse?.data?.customers ?? [],
           showSearchCard: false,
           isLoading: audienceResponse?.isLoading,
           showEnterIcon: true,
           placeholderText:
             'Search by Customer Name, Customer Code, Mobile Number',
+        }}
+        SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+        filter={{
+          listInputItemOptions: [
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.customerStatus,
+            ListInputItemOptions.onboardingStatus,
+          ],
+          treeInputItemOptions: [
+            TreeInputItemOptions.threadRoutes,
+            TreeInputItemOptions.threadSegments,
+          ],
         }}
         extraJSXElements={[
           <div className="exclude-include-btn" onClick={onSetSelection}>

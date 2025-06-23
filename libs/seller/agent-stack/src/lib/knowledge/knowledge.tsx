@@ -11,6 +11,7 @@ import {
 import { AllInclusiveTable, Chips, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { KebabMenu } from '@zonofi/zo-components';
+import './knowledge.scss';
 
 // Group extensions by icon to reduce repetition
 const extensionIconGroups = [
@@ -58,7 +59,7 @@ export const Knowledge: React.FC = () => {
         status: (
           <Chips
             tags={
-              tags.some(
+              tags?.some(
                 ({ Key, Value }) => Key === 'indexed' && Value === 'true'
               )
                 ? [
@@ -81,13 +82,15 @@ export const Knowledge: React.FC = () => {
         ),
         tags: (
           <Chips
-            tags={tags
-              .filter(({ Key }) => Key !== 'indexed')
-              .map(({ Key }) => ({
-                backgroundColor: '#F5F5F5',
-                color: '#000',
-                text: Key,
-              }))}
+            tags={
+              tags
+                ?.filter(({ Key }) => Key !== 'indexed')
+                .map(({ Key }) => ({
+                  backgroundColor: '#F5F5F5',
+                  color: '#000',
+                  text: Key,
+                })) || []
+            }
           />
         ),
         actions: <KebabMenu options={[]} />,
