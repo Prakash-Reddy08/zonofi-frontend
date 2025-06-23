@@ -25,7 +25,8 @@ interface UploadProgress {
 
 export const useAddContentDrawer = (
   onCloseDrawer: () => void,
-  setShowSuccessTooltip: (val: boolean) => void
+  setShowSuccessTooltip: (val: boolean) => void,
+  handleAddContent: () => void
 ) => {
   const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
@@ -352,7 +353,9 @@ export const useAddContentDrawer = (
         setTimeout(() => {
           setShowSuccessTooltip(false);
           onCloseDrawer();
-        }, 3000);
+          handleAddContent();
+          setUploadedFiles([]);
+        }, 2000);
       }
     }
   }, [uploadProgress]);
