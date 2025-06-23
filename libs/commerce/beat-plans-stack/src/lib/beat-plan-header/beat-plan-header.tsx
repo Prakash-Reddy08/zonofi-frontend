@@ -36,12 +36,12 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        <CustomSvg
+        {/* <CustomSvg
           svg={SHARED_SVGS.SchedulerIcon}
           colors={{
             fill: '#000',
           }}
-        />
+        /> */}
 
         <div
           style={{
@@ -79,7 +79,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             }}
             onClick={() => setBeatPlanViewType(BeatPlanViewType.CALENDAR_VIEW)}
           >
-            {/* <CustomSvg
+            <CustomSvg
               svg={SHARED_SVGS.CalendarIconComponent}
               colors={{
                 fill:
@@ -87,7 +87,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
                     ? '#fff'
                     : '#000',
               }}
-            /> */}
+            />
           </div>
           <div
             style={{
