@@ -12,6 +12,7 @@ import {
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
+import { endsWith } from 'lodash';
 
 export const useWabaSetupScreen = () => {
   const facebookSDKLoadedRef = useRef(false);
@@ -101,7 +102,7 @@ export const useWabaSetupScreen = () => {
     setMobileNumber(phoneNumber);
   };
 
-  const launchWhatsAppSignup = () => {
+  const launchWhatsAppSignup2 = () => {
     trackEventAPI({
       eventType: TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED,
     });
@@ -161,7 +162,7 @@ export const useWabaSetupScreen = () => {
     }
   }
 
-  const launchWhatsAppSignup2 = () => {
+  const launchWhatsAppSignup = () => {
     console.log('test: launch function triggered');
     if (facebookSDKLoadedRef.current && typeof window.FB !== 'undefined') {
       window.fbq('trackCustom', 'WhatsAppOnboardingStart', {
@@ -183,10 +184,10 @@ export const useWabaSetupScreen = () => {
                 current_step: 'not_started',
               },
             });
-            navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
-            trackEventAPI({
-              eventType: TrackEventType.SIGNUP_WABA_SETUP_COMPLETE,
-            });
+            navigate(WABA_SETUP_ROUTES.WABA_FAILURE.path);
+            // trackEventAPI({
+            //   eventType: TrackEventType.SIGNUP_WABA_SETUP_COMPLETE,
+            // });
 
             console.log('User cancelled login or did not fully authorize.');
           }
@@ -195,7 +196,7 @@ export const useWabaSetupScreen = () => {
           config_id: '656976636768601',
           response_type: 'code',
           override_default_response_type: true,
-          display: 'page',
+          // display: 'iframe',
 
           extras: {
             featureType: 'whatsapp_business_app_onboarding', // set to 'whatsapp_business_app_onboarding'
@@ -261,11 +262,8 @@ export const useWabaSetupScreen = () => {
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', async (event) => {
-      if (
-        event.origin !== 'https://www.facebook.com' &&
-        event.origin !== 'https://web.facebook.com'
-      )
-        return;
+      console.log('event.origin: listening all events ', event.origin);
+      if (!event.origin.endsWith('facebook.com')) return;
       try {
         console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
@@ -286,12 +284,15 @@ export const useWabaSetupScreen = () => {
           if (data.event === 'START') {
           } else if (data.event === 'CANCEL') {
             payload.data.current_step = data.data.current_step;
+            navigate(WABA_SETUP_ROUTES.WABA_FAILURE.path);
           } else if (data.event === 'ERROR') {
+            navigate(WABA_SETUP_ROUTES.WABA_FAILURE.path);
             payload.data.error_message = data.data.error_message;
           } else if (
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
+            navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;
