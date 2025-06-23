@@ -429,7 +429,7 @@ export const useZoFileManager = () => {
 
   useEffect(() => {
     if (fetchBaseFilePrefixesRes?.isSuccess) {
-      const data = fetchBaseFilePrefixesRes?.data?.data || [];
+      const data = fetchBaseFilePrefixesRes?.data?.data?.files || [];
       if (data) {
         const folders =
           data
@@ -472,7 +472,7 @@ export const useZoFileManager = () => {
 
   useEffect(() => {
     if (fetchZoFilePrefixesRes?.isSuccess) {
-      const data = fetchZoFilePrefixesRes?.data?.data || [];
+      const data = fetchZoFilePrefixesRes?.data?.data?.files || [];
       if (data) {
         const folders =
           data

@@ -66,7 +66,7 @@ export const useFileDrag = ({ handleMoveFile }: useFileDragProps) => {
     const customImage = createCustomDragImage({
       width: 200,
       height: 80,
-      text: draggedItem.name,
+      text: 'Dragging Now',
       bgGradient: ['#ff9a9e', '#fad0c4'],
       font: "bold 16px 'Segoe UI'",
       textColor: '#000',
