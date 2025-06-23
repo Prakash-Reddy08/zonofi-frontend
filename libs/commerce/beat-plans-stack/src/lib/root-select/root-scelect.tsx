@@ -18,9 +18,10 @@ import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 interface RootSelectProps {
   options: FolderItem[];
   selectedId: string | null;
-  onSelect: (routeId: string, routeName: string) => void;
+  onSelect: (routeId: string, routeName: string, customerCount: number) => void;
   label?: string;
   placeholder?: string;
+  existedIds?: string[];
 }
 
 export const RootSelect: React.FC<RootSelectProps> = ({
@@ -29,6 +30,7 @@ export const RootSelect: React.FC<RootSelectProps> = ({
   onSelect,
   label,
   placeholder = 'Select Route',
+  existedIds = [],
 }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -58,7 +60,6 @@ export const RootSelect: React.FC<RootSelectProps> = ({
     if (!open) setSearch('');
   };
 
-  // flatten groups for input display
   const allGroups = useMemo<CustomerGroupListItem[]>(() => {
     const arr: CustomerGroupListItem[] = [];
     const trav = (n: FolderItem) => {
@@ -69,7 +70,6 @@ export const RootSelect: React.FC<RootSelectProps> = ({
     return arr;
   }, [options]);
 
-  // filter folders (by folder name only)
   const filtered: FolderItem[] = useMemo(() => {
     if (!search.trim()) return options;
     const s = search.toLowerCase();
@@ -78,7 +78,6 @@ export const RootSelect: React.FC<RootSelectProps> = ({
       const childFolders = node.subFolders
         .map(filterNode)
         .filter((n): n is FolderItem => !!n);
-      // if folder matches, keep all groups; else filter groups by name
       const groups = matchFolder
         ? node.customerGroups
         : node.customerGroups.filter((g) => g.name.toLowerCase().includes(s));
@@ -128,17 +127,11 @@ export const RootSelect: React.FC<RootSelectProps> = ({
           </ListItemIcon>
 
           <ListItemIcon
-            sx={{
-              minWidth: 'unset',
-              marginLeft: '12px',
-              marginRight: '12px',
-            }}
+            sx={{ minWidth: 'unset', marginLeft: '12px', marginRight: '12px' }}
           >
             <img
               src={SHARED_SVGS.FolderIcon}
-              style={{
-                ...(node.subFolders.length ? {} : { marginLeft: -2 }),
-              }}
+              style={node.subFolders.length ? {} : { marginLeft: -2 }}
             />
           </ListItemIcon>
           <ListItemText primary={node.name} className="primary-font-regular" />
@@ -146,29 +139,35 @@ export const RootSelect: React.FC<RootSelectProps> = ({
 
         {isExp && (
           <List disablePadding>
-            {node.customerGroups.map((group) => (
-              <ListItem
-                button
-                key={group.id}
-                selected={selectedId === group.id}
-                onClick={() => onSelect(group.id, group.name)}
-                sx={{ pl: (level + 1) * 2 }}
-              >
-                <ListItemIcon
+            {node.customerGroups.map((group) => {
+              const isDisabled = existedIds.includes(group.id);
+              return (
+                <ListItem
+                  button
+                  key={group.id}
+                  selected={selectedId === group.id}
+                  disabled={isDisabled}
+                  onClick={() =>
+                    !isDisabled &&
+                    onSelect(group.id, group.name, group.customerCount)
+                  }
                   sx={{
-                    marginRight: '12px',
-                    minWidth: 'unset',
+                    pl: (level + 1) * 2,
+                    cursor: isDisabled ? 'default' : 'pointer',
+                    opacity: isDisabled ? 0.5 : 1,
                   }}
                 >
-                  <div className="MuiListItemIcon">{group?.emojiId}</div>
-                </ListItemIcon>
-                <ListItemText
-                  primary={group.name}
-                  secondary={`Customers: ${group.customerCount}`}
-                  className="primary-font-regular"
-                />
-              </ListItem>
-            ))}
+                  <ListItemIcon sx={{ marginRight: '12px', minWidth: 'unset' }}>
+                    <div className="MuiListItemIcon">{group.emojiId}</div>
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={group.name}
+                    secondary={`Customers: ${group.customerCount}`}
+                    className="primary-font-regular"
+                  />
+                </ListItem>
+              );
+            })}
             {node.subFolders.map((child) => renderNode(child, level + 1))}
           </List>
         )}
@@ -185,11 +184,14 @@ export const RootSelect: React.FC<RootSelectProps> = ({
           readOnly
           placeholder={placeholder}
           value={allGroups.find((g) => g.id === selectedId)?.name || ''}
-          style={{ fontSize: 16 }}
+          style={{ fontSize: 14 }}
           className="fs-input primary-font-regular"
           ref={refInput}
         />
-        <ArrowDropDownIcon className={`fs-caret ${open ? 'open' : ''}`} />
+        <img
+          src={open ? SHARED_SVGS.ArrowDown : SHARED_SVGS.ArrowUp}
+          style={{ width: '14px' }}
+        />
       </Box>
 
       <Popover
@@ -219,7 +221,7 @@ export const RootSelect: React.FC<RootSelectProps> = ({
           {filtered.length ? (
             filtered.map((root) => renderNode(root))
           ) : (
-            <Box p={2}>
+            <Box p={2} textAlign="center">
               <CircularProgress size={24} />
             </Box>
           )}

@@ -9,7 +9,7 @@ export enum BeatPlanFrequency {
 export enum BeatPlanScheduleStatus {
   PLANNED = 'PLANNED',
   LEAVE = 'LEAVE',
-  WEEK_OFF = 'WEEK_OFF',
+  WEEK_OFF = 'WEEK OFF',
   HOLIDAY = 'HOLIDAY',
 }
 
@@ -58,20 +58,25 @@ interface BeatPlanListItem {
 }
 
 interface EachBeatPlan {
+  id?: string;
   customers?: BeatPlanListItem;
   routes?: BeatPlanListItem;
 }
 
 export interface BeatCustomerDetails {
-  date: string;
-  day: string;
-  type: BeatPlanScheduleStatus;
+  id?: string;
+  date?: string;
+  day?: string;
+  type?: BeatPlanScheduleStatus;
+  routeNames?: string[];
+  customerCount?: string;
   eachBeatPlanList: EachBeatPlan[];
 }
 
 export interface BeatPlanList {
   beatDetailsList: BeatCustomerDetails[];
   miscellaneousList: BeatCustomerDetails[];
+  NonPeriodicList: BeatCustomerDetails[];
 }
 
 export interface BeatPlanRoute {
@@ -82,6 +87,7 @@ export interface BeatPlanRoute {
   workspaceId: string;
   customerGroupType: CustomerGroupType;
   parentId: string;
+  emojiId: string;
 }
 
 export interface BeatPlanTeamMember {
@@ -151,7 +157,7 @@ export interface BeatPlanFilter {
   teamMemberId: string;
   employeeName: string;
   customerCount: number;
-  routesCount: number;
+  routeCount: number;
   userType: string;
 }
 
@@ -173,9 +179,9 @@ export interface GetBeatPlanByFilterRequest {
 }
 
 export interface BeatPlanSchedule {
-  scheduleDate: string;
-  scheduleStatus: BeatPlanScheduleStatus;
-  dayName: BeatPlanDayName;
+  scheduleDate?: string;
+  scheduleStatus?: BeatPlanScheduleStatus;
+  dayName?: BeatPlanDayName;
   teamMemberId: string;
   customerId?: string | null;
   routeId?: string | null;
@@ -203,12 +209,12 @@ export interface BeatPlanScheduleCustomer {
   teamMemberId: string;
   scheduleStatus: BeatPlanScheduleStatus;
   visitOrder: number;
-  notes: string;
+  notes?: string;
   customerId?: string;
   routeId?: string;
   id: string;
-  createdDate: string;
-  updatedDate: string;
+  createdDate?: string;
+  updatedDate?: string;
 }
 
 export interface CreateBeatPlanByRouteResponse {
@@ -280,8 +286,9 @@ export interface UpdateBeatPlanSchedules {
   scheduleStatus: string;
   visitOrder: number;
   notes?: any;
-  routeId: string;
-  id: string;
+  routeId?: string;
+  customerId?: string;
+  id?: string;
 }
 
 export interface UpdateBeatPlanResponse {
@@ -301,7 +308,9 @@ export interface UpdateBeatPlanResponse {
 export interface UpdateBeatPlanRequest {
   sellerWorkspaceId: string;
   beatPlanId: string;
-  body: UpdateBeatPlanSchedules[];
+  body: {
+    beatPlanSchedules: UpdateBeatPlanSchedules[];
+  };
 }
 
 export interface GetScheduleRequest {
@@ -455,6 +464,11 @@ export interface GetBeatPlanScheduleItem {
     customerCode: string;
     gstin: string;
     status: string;
+    teamDetails: {
+      employeeName: string;
+      id: string;
+      inviteId: string;
+    };
   };
 }
 
@@ -470,6 +484,7 @@ export interface GetBeatBlanByIdResponse {
   beatType: string;
   status: string;
   isPeriodic: boolean;
+  beatPlanScheduleCustomers: GetBeatPlanScheduleItem[];
   beatPlanScheduleRoutes: GetBeatPlanScheduleItem[];
 }
 

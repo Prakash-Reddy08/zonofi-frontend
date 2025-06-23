@@ -10,6 +10,8 @@ import React from 'react';
 import { useBeatRouteDetails } from './hooks/useBeatRouteDetails';
 import {
   BeatCustomerDetails,
+  BeatPlanFrequency,
+  BeatPlanList,
   CustomerData,
   FolderItem,
 } from '@zonofi/seller-rtk-store';
@@ -19,7 +21,7 @@ import { GetString } from '@zonofi/zo-components';
 import { Button } from '@mui/material';
 
 interface BeatRouteDetailsProps {
-  beatListEachDetails: BeatCustomerDetails[];
+  beatPlanList: BeatPlanList;
   beatChangesList: (
     index: number,
     updatedKey: string,
@@ -36,43 +38,81 @@ interface BeatRouteDetailsProps {
   AddDeleteRowMiscellaneous: (
     index: number,
     action: string,
-    childKey: number
+    childKey: number,
+    deleteRow?: boolean
   ) => void;
   folders: FolderItem[];
   activePerodic: boolean;
-  miscellaneousList: BeatCustomerDetails[];
   selectedDate: {
     startDate: any;
     endDate: any;
   };
   onBeatChange: (key: string, value: any) => void;
   onAddmiscellaneousItem: () => void;
+  beatPlanType: string;
   isMiscellaneousAllowed: boolean;
+  frequency: BeatPlanFrequency | null;
+  getValidDatesList: () => string[];
+  AddDeleteNonPeriodicRow: (
+    index: number,
+    action: string,
+    childKey: number
+  ) => void;
+  beatNonPeroidicChangesList: (
+    index: number,
+    updatedKey: string,
+    updateValue: any,
+    childKey: number
+  ) => void;
 }
 
 const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
-  beatListEachDetails,
+  beatPlanList,
   beatChangesList,
   beatMiscellaneousChangesList,
   AddDeleteRow,
   activePerodic,
-  miscellaneousList,
   selectedDate,
   folders,
   onBeatChange,
   onAddmiscellaneousItem,
   AddDeleteRowMiscellaneous,
+  beatPlanType,
   isMiscellaneousAllowed,
+  frequency,
+  getValidDatesList,
+  AddDeleteNonPeriodicRow,
+  beatNonPeroidicChangesList,
 }) => {
-  const { columns, getColumnData, isRoute } = useBeatRouteDetails(
-    AddDeleteRow,
+  const { columns, getColumnData } = useBeatRouteDetails(
     activePerodic,
     folders,
     onBeatChange,
-    miscellaneousList,
-    beatListEachDetails,
-    AddDeleteRowMiscellaneous
+    beatPlanList.miscellaneousList,
+    beatPlanList.beatDetailsList,
+    beatPlanType,
+    getValidDatesList
   );
+
+  let frequencyText: string | null = null;
+
+  switch (frequency) {
+    case BeatPlanFrequency.Weekly:
+      frequencyText =
+        'Weekly frequency selected. The chosen routes will repeat for the selected date range';
+      break;
+    case BeatPlanFrequency.Bi_Weekly:
+      frequencyText =
+        'Bi Weekly frequency selected. The chosen routes will repeat for the selected date range';
+      break;
+    case BeatPlanFrequency.Monthly:
+      frequencyText =
+        'Monthly frequency selected. The chosen routes will repeat for the selected date range';
+      break;
+    default:
+      frequencyText = null;
+      break;
+  }
 
   return (
     <div className="beat-details-container">
@@ -84,20 +124,18 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
               startDate: selectedDate?.startDate,
               endDate: selectedDate?.endDate,
             })}`
-          : `Add ${isRoute ? 'Route' : 'Customer'}`}
+          : `Add ${beatPlanType === 'route' ? 'Route' : 'Customer'}`}
       </span>
       {activePerodic && selectedDate?.startDate && selectedDate?.endDate && (
         <GetString
-          text={
-            'Weekly frequency selected. The chosen routes will repeat for the entire month.'
-          }
+          text={frequencyText || ''}
           fontColor="#454545"
           fontSize="12px"
           style={{ ...globalStyles.pL16, ...globalStyles.pB8 }}
         />
       )}
 
-      {beatListEachDetails?.length < 1 ? (
+      {beatPlanList.beatDetailsList?.length < 1 && activePerodic ? (
         <div className="beat-details-container-emtpy">
           <img
             src={SHARED_PNGS?.AssignLocation}
@@ -108,14 +146,22 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             Beat Plan
           </span>
           <span className="beat-details-container-emtpy-paragraph primary-font-regular">
-            Select team member and scheduler their daily route
+            {`Select team member and scheduler their daily ${beatPlanType}`}
           </span>
         </div>
       ) : (
         <AllInclusiveTable
           columns={columns}
           data={
-            getColumnData(beatListEachDetails, beatChangesList, false) || []
+            getColumnData(
+              activePerodic
+                ? beatPlanList.beatDetailsList
+                : beatPlanList.NonPeriodicList,
+              activePerodic ? beatChangesList : beatNonPeroidicChangesList,
+              activePerodic ? AddDeleteRow : AddDeleteNonPeriodicRow,
+              false,
+              activePerodic
+            ) || []
           }
           overrideCellWidth={true}
           headerPaddingLeft={28}
@@ -131,7 +177,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
           }
         />
       )}
-      {activePerodic && miscellaneousList?.length > 0 && (
+      {activePerodic && beatPlanList.miscellaneousList?.length > 0 && (
         <div className="beat-miscellaneous-container">
           <span className="beat-miscellaneous-container-header primary-font-semibold">
             Miscellaneous
@@ -140,9 +186,11 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             columns={columns}
             data={
               getColumnData(
-                miscellaneousList,
+                beatPlanList.miscellaneousList,
                 beatMiscellaneousChangesList,
-                true
+                AddDeleteRowMiscellaneous,
+                true,
+                activePerodic
               ) || []
             }
             overrideCellWidth={true}
@@ -152,7 +200,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
               borderBottom: '1px solid #EEEFF2',
             }}
             wrapperClassName={
-              'fixActionColumn product-data-table tour-campaign-data-table'
+              'fixActionColumn product-data-table beat-plan-table'
             }
           />
         </div>
@@ -181,7 +229,7 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             padding: '12px 16px',
             width: '182px',
             height: '36px',
-            margin: '20px',
+            margin: '16px 20px',
             '&:hover': {
               backgroundColor: '#EBF6FD',
               borderColor: 'transparent',

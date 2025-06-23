@@ -15,6 +15,11 @@ import {
   getEpochRangeWithScreen,
   ScreenNameEnums,
   getNavigateFunctions,
+  useDeleteBeatPlanMutation,
+  getActionToastData,
+  updateActionToastData,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -49,6 +54,7 @@ export const useBeatPlan = () => {
 
   const [routesList, setRoutesList] = useState<ListItemOptions[]>([]);
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [beatPlanViewType, setBeatPlanViewType] = useState<BeatPlanViewType>(
     BeatPlanViewType.CALENDAR_VIEW
@@ -58,6 +64,7 @@ export const useBeatPlan = () => {
   );
   const [isPeriodic, setIsPeriodic] = useState(true);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const [deleteBeatPlan, deleteBeatPlanRes] = useDeleteBeatPlanMutation();
 
   const prevMonth = () =>
     setCurrentMonth((m) => m.clone().subtract(1, 'month'));
@@ -65,6 +72,14 @@ export const useBeatPlan = () => {
 
   const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
   const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
 
   const {
     userViewPreference,
@@ -280,6 +295,36 @@ export const useBeatPlan = () => {
     return `(${fmt(s)} - ${fmt(e)}) - ${days} Days`;
   };
 
+  const onDeleteBeatPlan = (id: string) => {
+    deleteBeatPlan({
+      id: id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    if (deleteBeatPlanRes?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Beat plan deleted successfully`,
+          description: '',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+      fetchBeatPlanFilter();
+    } else if (deleteBeatPlanRes?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: `Failed to delete Beat plan`,
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+  }, [deleteBeatPlanRes]);
+
   return {
     teamMembersList,
     routesList,
@@ -313,5 +358,9 @@ export const useBeatPlan = () => {
     routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
     getRange,
     navigateToBeatPlanDetails,
+    actionToastData,
+    warningModal,
+    setWarningModal,
+    onDeleteBeatPlan,
   };
 };
