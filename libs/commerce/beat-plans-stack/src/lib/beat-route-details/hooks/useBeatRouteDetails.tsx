@@ -189,7 +189,7 @@ export const useBeatRouteDetails = (
             text={item?.day ?? ''}
             fontSize="14px"
             fontColor="#262626"
-            style={{ minWidth: '70px' }}
+            style={{ minWidth: '78px' }}
           />
         ),
         type: (

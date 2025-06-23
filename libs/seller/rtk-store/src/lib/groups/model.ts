@@ -94,7 +94,15 @@ export interface DeleteGroupsRequest {
   sellerWorkspaceId: string;
 }
 
-export interface CreateFolderResponse {}
+export interface CreateFolderResponse {
+  name: string;
+  parentId: string;
+  workspaceId: string;
+  type: CustomerGroupType;
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+}
 
 export interface CreateFolderRequest {
   sellerWorkspaceId: string;

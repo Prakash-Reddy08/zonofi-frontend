@@ -745,24 +745,26 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       />
                     }
                   />
-                  <MoreVertIcon
-                    className={`groups-sidebar__kebab ${
-                      selectedGroupId === cg.id
-                        ? 'groups-sidebar__kebab--visible'
-                        : ''
-                    }`}
-                    onClick={(e) => {
-                      setSelectedGroupId(cg.id);
-                      //@ts-ignore
-                      openMenu(e, {
-                        kind: 'GROUP',
-                        id: cg.id,
-                        name: cg.name,
-                        emojiId: cg.emojiId,
-                        type: rootType,
-                      });
-                    }}
-                  />
+                  {cg.name !== 'Newly Acquired Leads' ? (
+                    <MoreVertIcon
+                      className={`groups-sidebar__kebab ${
+                        selectedGroupId === cg.id
+                          ? 'groups-sidebar__kebab--visible'
+                          : ''
+                      }`}
+                      onClick={(e) => {
+                        setSelectedGroupId(cg.id);
+                        //@ts-ignore
+                        openMenu(e, {
+                          kind: 'GROUP',
+                          id: cg.id,
+                          name: cg.name,
+                          emojiId: cg.emojiId,
+                          type: rootType,
+                        });
+                      }}
+                    />
+                  ) : null}
                 </ListItem>
                 {renameState?.groupId === cg.id && (
                   <ListItem className="groups-sidebar-panel__create-row">
