@@ -413,7 +413,7 @@ const Customers: React.FC = () => {
     updatePreferences({
       pageNo: 1,
     });
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [appliedFilters]);
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
