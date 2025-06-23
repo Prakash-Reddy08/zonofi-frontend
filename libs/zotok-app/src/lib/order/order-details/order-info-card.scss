@@ -1,0 +1,22 @@
+.order-info-row {
+  flex-direction: row;
+  align-items: center;
+
+  &-label {
+    font-size: 14px;
+    color: #758195;
+    margin-left: 4px;
+    margin-right: 8px;
+  }
+
+  &-value {
+    font-size: 14px;
+    color: #091e42;
+  }
+}
+
+.order-tags-container {
+  column-gap: 4px;
+  flex-wrap: wrap;
+  flex-direction: row;
+}

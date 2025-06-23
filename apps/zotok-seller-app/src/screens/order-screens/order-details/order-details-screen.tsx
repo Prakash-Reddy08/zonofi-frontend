@@ -7,10 +7,9 @@ import {
   View,
   Text,
   OrderStatusBadge,
-  TagChip,
+  OrderInfoCard,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
-const TAGS_SHOW_COUNT = 3;
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -62,37 +61,13 @@ export const OrderDetailsScreen: React.FC = () => {
           </Text>
 
           {orderRelatedInfo.map((item) => {
-            const isTagsSection = item.title === 'Tags';
-            const extraTagsCount = item.value.length - TAGS_SHOW_COUNT;
-
             return (
-              <View key={item.id}>
-                <View className="order-info-row">
-                  <img src={item.icon} />
-                  <Text className="order-info-row-label font-medium">
-                    {`${item.title}:`}
-                  </Text>
-
-                  {isTagsSection &&
-                  Array.isArray(item.value) &&
-                  item.value.length > 0 ? (
-                    <View className="order-tags-container">
-                      {item.value.slice(0, TAGS_SHOW_COUNT).map((tag) => (
-                        <TagChip key={tag.id} tagName={tag.name} />
-                      ))}
-                      {extraTagsCount > 0 && (
-                        <TagChip tagName={`+${extraTagsCount}`} />
-                      )}
-                    </View>
-                  ) : (
-                    typeof item.value === 'string' && (
-                      <Text className="order-info-row-value font-medium">
-                        {item.value}
-                      </Text>
-                    )
-                  )}
-                </View>
-              </View>
+              <OrderInfoCard
+                key={item.id}
+                icon={item.icon}
+                title={item.title}
+                value={item.value}
+              />
             );
           })}
         </View>
