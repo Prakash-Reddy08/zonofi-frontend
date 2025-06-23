@@ -153,6 +153,15 @@ export const groupsApi = Api.injectEndpoints({
           cache: 'no-cache',
         };
       },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((res) => {
+          dispatch(
+            groupsApi.endpoints.getGroupCustomerListFilters.initiate({
+              sellerWorkspaceId: request?.sellerWorkspaceId,
+            })
+          );
+        });
+      },
     }),
 
     addGroupMember: builder.mutation<
@@ -184,6 +193,17 @@ export const groupsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    getGroupCustomerListFilters: builder.query<any, any>({
+      query(arg) {
+        return {
+          url: `/hub/orgs/api/customer-group/filters/${arg.sellerWorkspaceId}`,
+          params: {
+            sellerWorkspaceId: arg.sellerWorkspaceId,
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -200,4 +220,5 @@ export const {
   useCreateGroupFolderMutation,
   useDeleteGroupFolderMutation,
   useRenameGroupFolderMutation,
+  useLazyGetGroupCustomerListFiltersQuery,
 } = groupsApi;

@@ -40,6 +40,7 @@ export const manifestForPlugIn = {
 };
 
 export default defineConfig({
+  base: '/seller/',
   server: {
     host: true,
     port: 4200,

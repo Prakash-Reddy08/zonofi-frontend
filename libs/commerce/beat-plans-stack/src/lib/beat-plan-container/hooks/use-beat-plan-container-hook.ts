@@ -32,6 +32,7 @@ import { createStaticRanges } from 'react-date-range';
 import moment from 'moment';
 import _, { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
+import { useLocation } from 'react-router-dom';
 export interface ListInputItem {
   id?: string;
   value?: string;
@@ -59,6 +60,8 @@ export const useBeatPlanRouteContainerHook = () => {
     beatDetailsList: [],
     NonPeriodicList: [],
   });
+
+  const location = useLocation();
 
   const [beatPlanType, setBeatPlanType] = useState<string>('');
 
@@ -195,7 +198,9 @@ export const useBeatPlanRouteContainerHook = () => {
               }
             : {
                 routeId: null,
-                customerId: each.customers?.id,
+                customerId: !isEmpty(each.customers?.id)
+                  ? each.customers?.id
+                  : null,
               }),
           teamMemberId: beatPlanningState?.teamMember?.id ?? '',
           visitOrder: index + 1,
