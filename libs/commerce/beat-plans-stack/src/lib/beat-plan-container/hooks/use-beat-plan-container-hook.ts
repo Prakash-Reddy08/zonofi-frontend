@@ -823,8 +823,12 @@ export const useBeatPlanRouteContainerHook = () => {
               date: '',
               day: '',
               type: BeatPlanScheduleStatus.PLANNED,
-              routeNames: [],
-              customerCount: '-',
+              routeNames: scheduleItem?.routes
+                ? scheduleItem?.routes?.map((x) => x?.name)
+                : [],
+              customerCount: scheduleItem?.route?.customerCount
+                ? scheduleItem?.route?.customerCount?.toString()
+                : '-',
               eachBeatPlanList: [
                 getBeatPlanByIdResponse?.data?.beatType === 'Routes'
                   ? {
