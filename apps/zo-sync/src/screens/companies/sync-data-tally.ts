@@ -135,7 +135,7 @@ export const useSyncData = () => {
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
 
-      if (preferences?.settings?.companyName && isManual) {
+      if (preferences?.settings?.companyName) {
         //@ts-ignore
 
         await window.electron?.setPreferences({
@@ -143,9 +143,11 @@ export const useSyncData = () => {
           settings: {
             ...preferences?.settings,
             companyNamePrev: preferences?.settings?.companyName,
+            companyGuidPrev: preferences?.settings?.companyGuid,
           },
         });
         console.log('companyNamePrev', preferences?.settings?.companyName);
+        console.log('companyGuidPrev', preferences?.settings?.companyGuid);
       } else {
         console.log(
           'Skipped updating companyNamePrev because companyName is empty'
@@ -186,7 +188,7 @@ export const useSyncData = () => {
           body: formData1,
         })
           ?.unwrap()
-          ?.then((res) => {
+          ?.then(async (res) => {
             console.log('product-customer upload file response: ', res);
             if (validDataMap.product && validDataMap.customer) {
               toast.success('Successfully synced Products & Customers');
@@ -195,24 +197,26 @@ export const useSyncData = () => {
             } else if (validDataMap.customer) {
               toast.success('Successfully synced Customers');
             }
+            // @ts-ignore
+            const latestPref = await window.electron?.getPreferences();
 
             // @ts-ignore
             window.electron.setAlterId1({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId2({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId3({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
           });
       }
@@ -234,27 +238,29 @@ export const useSyncData = () => {
           body: formData2,
         })
           ?.unwrap()
-          ?.then((res) => {
+          ?.then(async (res) => {
             console.log('voucher upload file response: ', res);
             toast.success('Successfully synced Invoices');
+            // @ts-ignore
+            const latestPref = await window.electron?.getPreferences();
 
             // @ts-ignore
             window.electron.setAlterId1({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId2({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId3({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
           });
       };
@@ -287,7 +293,7 @@ export const useSyncData = () => {
           body: formData3,
         })
           ?.unwrap()
-          ?.then((res) => {
+          ?.then(async (res) => {
             console.log('product-customer upload file response: ', res);
             if (
               validDataMaps?.voucherCustomer &&
@@ -301,17 +307,21 @@ export const useSyncData = () => {
             } else if (validDataMaps?.voucherCustomer) {
               toast.success('Successfully synced Vouchers Customers');
             }
+
+            // @ts-ignore
+            const latestPref = await window.electron?.getPreferences();
+
             // @ts-ignore
             window.electron.setAlterId4({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setAlterId5({
-              workspaceId: pref?.userData?.workspaceId,
-              companyNamePrev: pref?.settings?.companyNamePrev,
-              companyGuidPrev: pref?.settings?.companyGuidPrev,
+              workspaceId: latestPref?.userData?.workspaceId,
+              companyNamePrev: latestPref?.settings?.companyNamePrev,
+              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
             });
             // @ts-ignore
             window.electron.setDate();
