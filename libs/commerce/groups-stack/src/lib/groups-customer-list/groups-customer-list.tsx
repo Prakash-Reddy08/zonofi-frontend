@@ -15,6 +15,7 @@ import { GroupsFooter } from '../groups-footer/groups-footer';
 import { GetString, ZoCustomerDetails } from '@zonofi/zo-components';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
@@ -226,7 +227,10 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                 text: `Customers`,
               }}
               filter={{
-                listInputItemOptions: [ListInputItemOptions.cfa],
+                listInputItemOptions: [
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.divisions,
+                ],
               }}
               search={{
                 handleKeyEnter: handleKeyEnter,
@@ -281,6 +285,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       )}
 
       <AppliedSiftFilterView />
+      <AppliedSmartFilterView />
       {groupMembersData?.isLoading ? (
         <TableSkeleton columnCount={4} />
       ) : groupMembersData?.data?.length === 0 &&

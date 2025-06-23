@@ -1,5 +1,5 @@
 import { Api } from '../api';
-
+import { isWeb } from '@zonofi/common';
 import {
   GetAllGroupsResponse,
   GetAllGroupsRequest,
@@ -24,7 +24,15 @@ import {
   AddGroupMembersRequest,
   MoveGroupsResponse,
   MoveGroupsRequest,
+  GroupMembersFilterResponse,
 } from './model';
+import {
+  ListInputItemOptions,
+  SiftScreenEnum,
+  addListInputItems,
+  mapDataToInputItems,
+  updateSiftByScreen,
+} from '../filter';
 
 export const groupsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -145,11 +153,21 @@ export const groupsApi = Api.injectEndpoints({
       GetGroupMembersRequest
     >({
       query(arg) {
-        const { groupId, ...params } = arg;
+        const { groupId, cfaIds = [], divisionIds = [], ...rest } = arg;
+
+        const searchParams = new URLSearchParams();
+
+        cfaIds.forEach((id) => searchParams.append('cfaId', id));
+        divisionIds.forEach((id) => searchParams.append('divisionId', id));
+        Object.entries(rest).forEach(([key, value]) => {
+          if (value !== undefined && value !== null) {
+            searchParams.append(key, String(value));
+          }
+        });
         return {
-          url: `/hub/orgs/api/customer-group/${groupId}/members`,
+          url: `/hub/orgs/api/customer-group/${groupId}/members?${searchParams.toString()}`,
           method: 'GET',
-          params: params,
+          //   params: params,
           cache: 'no-cache',
         };
       },
@@ -157,6 +175,7 @@ export const groupsApi = Api.injectEndpoints({
         queryFulfilled.then((res) => {
           dispatch(
             groupsApi.endpoints.getGroupCustomerListFilters.initiate({
+              groupId: request?.groupId,
               sellerWorkspaceId: request?.sellerWorkspaceId,
             })
           );
@@ -194,16 +213,43 @@ export const groupsApi = Api.injectEndpoints({
       },
     }),
 
-    getGroupCustomerListFilters: builder.query<any, any>({
-      query(arg) {
-        return {
-          url: `/hub/orgs/api/customer-group/filters/${arg.sellerWorkspaceId}`,
-          params: {
-            sellerWorkspaceId: arg.sellerWorkspaceId,
-          },
-        };
-      },
-    }),
+    getGroupCustomerListFilters: builder.query<GroupMembersFilterResponse, any>(
+      {
+        query(arg) {
+          console.log('arg : ', arg);
+          return {
+            url: `/hub/orgs/api/customer-group/filters/${arg?.groupId}`,
+            method: 'GET',
+            params: {
+              sellerWorkspaceId: arg?.sellerWorkspaceId,
+            },
+          };
+        },
+        onQueryStarted(request, { dispatch, queryFulfilled }) {
+          queryFulfilled.then((res) => {
+            const cfaInputItems = mapDataToInputItems(
+              res?.data?.cfas,
+              'id',
+              'name'
+            );
+            const divisionInputItems = mapDataToInputItems(
+              res?.data?.divisions,
+              'id',
+              'name'
+            )?.filter((i: any) => i?.id && i?.value);
+            dispatch(
+              updateSiftByScreen({
+                screen: SiftScreenEnum.GROUPS_SCREEN,
+                filters: {
+                  cfa: cfaInputItems,
+                  division: divisionInputItems,
+                },
+              })
+            );
+          });
+        },
+      }
+    ),
   }),
 });
 
