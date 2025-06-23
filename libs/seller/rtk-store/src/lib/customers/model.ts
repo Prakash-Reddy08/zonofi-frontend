@@ -366,6 +366,7 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
   SyncFromWhatApp = 'Sync from WhatsApp',
@@ -1031,6 +1032,7 @@ export interface CreateCustomerRequest {
   location?: number[];
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
+  isArchive?: boolean;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1063,7 +1065,6 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
-  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {

@@ -61,7 +61,7 @@ interface TripData {
 }
 export interface VisitsV2Res {
   visits: VisitResponse[];
-  tripData: TripData
+  tripData: TripData;
 }
 
 export interface VisitsRes {

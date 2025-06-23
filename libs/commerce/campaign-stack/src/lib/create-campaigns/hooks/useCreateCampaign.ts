@@ -427,7 +427,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           triggerOnDay: data_.triggerOnDay,
           triggerOnWeekDay: data_.triggerOnDay,
         },
-        scheduleEnable: _.isNull(data_.schedule?.repeatFrequency) && !_.isEmpty(data_.startDate),
+        scheduleEnable:
+          _.isNull(data_.schedule?.repeatFrequency) &&
+          !_.isEmpty(data_.startDate),
         productList,
         ...(!_.isEmpty(data_.startDate)
           ? { startDate: dayjs(data_.startDate, 'DD-MM-YYYY HH:mm:ss') }

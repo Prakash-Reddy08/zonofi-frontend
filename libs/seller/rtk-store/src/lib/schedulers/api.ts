@@ -44,7 +44,7 @@ export const schedulersApi = Api.injectEndpoints({
         return {
           url: `hub/reports/api/v1/scheduler/generate/${schedulerId}/${workspaceId}`,
           method: 'GET',
-          params: otherParams
+          params: otherParams,
         };
       },
     }),
@@ -54,5 +54,5 @@ export const schedulersApi = Api.injectEndpoints({
 export const {
   useCreateSchedulerMutation,
   useLazyGetSchedulersQuery,
-  useLazyActiveSchedulersQuery
+  useLazyActiveSchedulersQuery,
 } = schedulersApi;

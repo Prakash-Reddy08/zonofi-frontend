@@ -1,10 +1,9 @@
 import React from 'react';
 import './unauthorized-screen.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { getCustomerInvite } from '@zonofi/zono-money-store';
-import { getConfigValue } from '@zonofi/common';
 import { onClickBackToWhatsapp } from '@zonofi/zono-money-whatsapp-stack';
 export const UnauthorizedScreen: React.FC = () => {
   const inviteDetails = useAppSelector(getCustomerInvite);

@@ -27,7 +27,7 @@ export const useGoogleAddress = () => {
   const getLocation = useCallback(async (lat: number, lng: number) => {
     const address = await fetchLocation(lat, lng);
     return address;
-  },[]);
+  }, []);
 
   return {
     getLocation,

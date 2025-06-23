@@ -59,7 +59,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
   };
 
   useEffect(() => {
-    if(isVisible){
+    if (isVisible) {
       checkVisibility();
     }
   }, [text]);

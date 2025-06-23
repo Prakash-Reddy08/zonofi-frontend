@@ -10,7 +10,7 @@ export interface ListZoFilePrefixRequest {
 }
 
 export interface ListZoFilePrefixResponse {
-  data: ListZoFileResponse[];
+  data: { nextToken?: string; files: ListZoFileResponse[] };
 }
 
 export interface ListZoFileResponse {
@@ -19,6 +19,12 @@ export interface ListZoFileResponse {
   isDir: boolean;
   documentType: string;
   subType?: string;
+  tags?: ZoFileTag[];
+}
+
+export interface ZoFileTag {
+  Key: string;
+  Value: string;
 }
 
 export interface createZoFilePrefixRequest {
@@ -77,4 +83,36 @@ export interface updateZoFileResponseObj {
   failureCount: number;
   presignedUrl: string;
   failedFiles: string[];
+}
+
+export interface embedFilesRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  files: embedFiles[];
+}
+
+export interface embedFilesResponse {
+  status: string;
+  files_count: number;
+}
+
+export interface embedFiles {
+  bucket: string;
+  key: string;
+}
+
+export interface GetIndexingStatusRequest {
+  params: { sellerWorkspaceId: string };
+  body: { s3Keys: string[] };
+}
+
+export interface GetIndexingStatusResponse {
+  data: IndexedFileObj[];
+}
+
+export interface IndexedFileObj {
+  bucket: string;
+  s3Key: string;
+  tags: { Key: string; Value: string }[];
 }

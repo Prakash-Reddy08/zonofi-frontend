@@ -41,7 +41,6 @@ export const getMapOfPaymentsModeCode = (code: string) => {
   }
 };
 
-
 export const getLedgerDocType = (type: string) => {
   switch (type) {
     case 'INV':
@@ -60,8 +59,6 @@ export const getLedgerDocType = (type: string) => {
       return '';
   }
 };
-
-
 
 export const getPaymentStatusName = (status: string) => {
   switch (status) {

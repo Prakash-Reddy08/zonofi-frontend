@@ -100,7 +100,10 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-    TemplatListRefresh: builder.mutation<RefreshTemplateResponse, RefreshTemplateRequest>({
+    TemplatListRefresh: builder.mutation<
+      RefreshTemplateResponse,
+      RefreshTemplateRequest
+    >({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
         return {
@@ -165,9 +168,11 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-    getConsumptionReport: builder.query<ConsumptionMetricResponse, consumptionReportRequest>({
+    getConsumptionReport: builder.query<
+      ConsumptionMetricResponse,
+      consumptionReportRequest
+    >({
       query(arg) {
-       
         return {
           url: `hub/reports/api/v1/consumption-report/${arg?.sellerWorkspaceId}`,
           params: arg,
@@ -190,5 +195,5 @@ export const {
   useLazyTemplateRefreshQuery,
   useLazyGetTemplateWithIdQuery,
   useLazyGetConsumptionReportQuery,
-  useTemplatListRefreshMutation
+  useTemplatListRefreshMutation,
 } = configApi;

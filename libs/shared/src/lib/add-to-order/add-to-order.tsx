@@ -338,11 +338,10 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 onPress={() => onDelete()}
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
-                <CustomSvg
-                  svg={SHARED_SVGS.DeleteIconComponent}
+                <SHARED_SVGS.DeleteIcon
                   height={28}
                   width={28}
-                  colors={{}}
+                  color={'#808285'}
                 />
               </TouchableOpacity>
             ) : null}

@@ -51,9 +51,7 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
             color: `${colors.raisinBlack.secondary}`,
           }}
         >
-          {getUpdatePriceListValue()
-            ? priceListData.name
-            : 'Create Price List'}
+          {getUpdatePriceListValue() ? priceListData.name : 'Create Price List'}
         </span>
       </div>
       <div className="center">

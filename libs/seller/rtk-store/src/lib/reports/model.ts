@@ -7,6 +7,7 @@ export enum BusinessMetricsEnum {
   NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
   TOTAL_OUTSTANDING = 'totalOutstanding',
   TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+  TOTAL_INVOICE_AMOUNT = 'totalInvoiceAmount',
 }
 
 export enum SegmentAnalysisEnum {
@@ -438,10 +439,8 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
-  cfaIds?: string[];
-  slot?: string[];
-  inviteIds?: string[];
   filters?: {
+    inviteIds?: string[];
     cfaIds?: string[];
     customerIds?: string[];
     slot?: string;
@@ -788,6 +787,7 @@ export interface SalesLeaderboardReportResponse {
   totalCustomers: string;
   totalOrders: string;
   totalOrderValue: string;
+  totalInvoices: number;
   totalPaymentCollected: string;
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;
@@ -1209,8 +1209,11 @@ export interface SupplyTrackerReportDownloadRequest {
     pageNumber?: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
-    cfaIds: string[];
-    slot: string[];
+    filters?: {
+      inviteIds?: string[];
+      cfaIds?: string[];
+      slot?: string;
+    };
   };
 }
 
@@ -1313,6 +1316,7 @@ export interface SegmentAnalysisRequest {
     district?: string[];
     pincode?: string[];
   };
+  transactionType?: 'order' | 'invoice';
 }
 
 export interface SegmentAnalysisResponse {
@@ -1476,6 +1480,7 @@ export interface DynamicSegments {
   segmentId: string;
   segmentName: string;
   totalCustomers: number;
+  rule: string;
   segmentDescription: string;
 }
 

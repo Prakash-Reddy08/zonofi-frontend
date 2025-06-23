@@ -2,7 +2,7 @@ import { environment } from '../environments/environment';
 
 export function generateGTMScript(): string {
   const gtmId = environment.gtmContainerId;
-  
+
   return `
     (function (w, d, s, l, i) {
       w[l] = w[l] || [];
@@ -19,11 +19,11 @@ export function generateGTMScript(): string {
 
 export function generateGTMNoScript(): string {
   const gtmId = environment.gtmContainerId;
-  
+
   return `<iframe
     src="https://www.googletagmanager.com/ns.html?id=${gtmId}"
     height="0"
     width="0"
     style="display: none; visibility: hidden"
   ></iframe>`;
-} 
+}

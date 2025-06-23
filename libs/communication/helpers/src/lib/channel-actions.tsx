@@ -97,7 +97,7 @@ const ChannelActionsMap = (
     },
     delete: {
       title: 'Delete Channel',
-      icon: <img src={SHARED_SVGS.DeleteIcon} alt="" height={20} />,
+      icon: <SHARED_SVGS.DeleteIcon color="#808285" height={20} />,
       actionButton: () => {
         inviteId &&
           deleteChannnel({

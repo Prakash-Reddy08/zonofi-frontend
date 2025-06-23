@@ -1,6 +1,6 @@
 import React from 'react';
 import './fallback-screen.scss';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 import { FallBackScreenProps } from '@zonofi/zono-money-helpers';
 
 export const FallBackScreen: React.FC<FallBackScreenProps> = ({
@@ -34,7 +34,7 @@ export const FallBackScreen: React.FC<FallBackScreenProps> = ({
               label={buttonName}
               onClick={onButtonClick}
               className="fallback-content-body-button font-primary-semibold"
-              style={{backgroundColor: "#141414"}}
+              style={{ backgroundColor: '#141414' }}
             />
           )}
         </div>

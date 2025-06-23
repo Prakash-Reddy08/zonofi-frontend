@@ -1,0 +1,7 @@
+export const SELLER_WEBAPP_ROUTES = {
+  CUSTOMERS_LIST: '/active-customers',
+  CUSTOMER_DETAILS: '/active-customer/details',
+  ACCEPT_ORDERS_LIST: '/orders/submitted',
+  DRAFT_ORDERS_LIST: '/orders/draft',
+  ORDER_DETAILS: '/order/details',
+};

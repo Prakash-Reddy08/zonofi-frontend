@@ -11,9 +11,9 @@ export const chatActionViewProductsConfig: Record<
   },
   moq: {
     name: 'MOQ',
-    alignment: 'flex-end'
+    alignment: 'flex-end',
   },
   margin: { name: 'Margin', alignment: 'flex-end' },
-  tax: { name: 'tax',alignment: 'flex-end' },
+  tax: { name: 'tax', alignment: 'flex-end' },
   price: { name: 'price', alignment: 'flex-end', sortField: 'price' },
 };

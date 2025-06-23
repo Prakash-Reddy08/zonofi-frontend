@@ -301,7 +301,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               paddingBottom: 0,
               // backgroundColor: theme.drawer.header,
               backgroundColor: 'white',
-              alignItems: 'flex-start',
+              alignItems: 'center',
             }}
           >
             <View>
@@ -323,14 +323,14 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   }}
                   title={
                     ellipsisEnabled &&
-                    customerDetails?.customerName?.length > 15
+                    customerDetails?.customerName?.length > 50
                       ? customerDetails?.customerName
                       : undefined
                   }
                 >
                   {truncateText(
                     customerDetails?.customerName || '',
-                    15,
+                    50,
                     ellipsisEnabled
                   )}
                 </div>
@@ -340,7 +340,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             <div
               style={{
                 display: 'flex',
-                gap: '8px',
+                gap: '4px',
                 alignItems: 'center',
                 boxSizing: 'border-box',
               }}
@@ -371,14 +371,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }
                   }}
                 >
-                  <CustomSvg
-                    svg={SHARED_SVGS.EditPencilBlackComp}
-                    colors={{
-                      fill:
-                        isTourActive && currentTourStepIndex === 2
-                          ? '#8c8c8c'
-                          : 'black',
-                    }}
+                  <SHARED_SVGS.EditIcon
+                    color={
+                      isTourActive && currentTourStepIndex === 2
+                        ? '#8c8c8c'
+                        : 'black'
+                    }
                   />
                   {currentTourStepIndex === 3 && isTourActive && (
                     <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
@@ -408,6 +406,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     }
                   } else {
                     setIsCustomerDetailsDrawerOpen?.(false);
+                    closeDrawer();
                   }
                 }}
               >

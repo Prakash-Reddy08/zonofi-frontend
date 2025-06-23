@@ -8,11 +8,13 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
+  embedFiles,
   getWorkspaceId,
   updateObj,
   updateZoFileResponse,
   useAppSelector,
   useCreateZoFileObjectsMutation,
+  useEmbedFileMutation,
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -56,6 +58,20 @@ export const useZoFileManager = () => {
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
     useUpdateZoFileObjectsMutation();
+  const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
+
+  const extractS3Info = (presignedUrl: string) => {
+    const url = new URL(presignedUrl);
+
+    const hostParts = url.hostname.split('.');
+    const bucket = hostParts[0];
+
+    const key = url.pathname.startsWith('/')
+      ? url.pathname.slice(1)
+      : url.pathname;
+
+    return { bucket, key };
+  };
 
   const ShowTagsAction = defineFileAction({
     id: 'show_tags',
@@ -229,6 +245,7 @@ export const useZoFileManager = () => {
         }).unwrap();
 
         const urls: any = response?.data;
+        const extractedObjects: embedFiles[] = [];
 
         await Promise.all(
           urls.map(async (urlObj: any) => {
@@ -238,6 +255,8 @@ export const useZoFileManager = () => {
                 urlObj.fileName
             );
             if (!file) return;
+            const object = extractS3Info(urlObj?.presignedUrl);
+            extractedObjects.push(object);
 
             const uploadResponse = await fetch(urlObj.presignedUrl, {
               method: 'PUT',
@@ -255,23 +274,11 @@ export const useZoFileManager = () => {
         );
 
         if (folderPath.documentType === 'knowledge') {
-          const request = [
-            {
-              action: 'assign_tag',
-              type: 'folder',
-              suffix: prefix,
-              documentType: folderPath.documentType,
-              tags: ['knowledge'],
-            },
-          ];
-
-          updateZoFileObjectsReq({
+          embedFilesReq({
             params: {
               sellerWorkspaceId: workspaceId,
             },
-            body: {
-              request: request,
-            },
+            files: extractedObjects,
           });
         }
         console.log('All files uploaded successfully.');
@@ -336,12 +343,15 @@ export const useZoFileManager = () => {
         }).unwrap();
 
         const urlDataList = response?.data || [];
+        const extractedObjects: embedFiles[] = [];
 
         // Upload each file using its corresponding presigned URL
         await Promise.all(
           urlDataList.map(async (urlObj, index) => {
             const file = filesArray[index];
             const path = uploadReq[index].suffix;
+            const object = extractS3Info(urlObj?.presignedUrl);
+            extractedObjects.push(object);
 
             const uploadResponse = await fetch(urlObj.presignedUrl, {
               method: 'PUT',
@@ -357,22 +367,11 @@ export const useZoFileManager = () => {
             }
 
             if (folderPath.documentType === 'knowledge') {
-              const request = [
-                {
-                  action: 'assign_tag',
-                  type: 'file',
-                  suffix: path,
-                  documentType: folderPath.documentType,
-                  tags: ['knowledge'],
-                },
-              ];
-              await updateZoFileObjectsReq({
+              embedFilesReq({
                 params: {
                   sellerWorkspaceId: workspaceId,
                 },
-                body: {
-                  request: request,
-                },
+                files: extractedObjects,
               });
             }
           })
@@ -761,7 +760,7 @@ export const useZoFileManager = () => {
 
   useEffect(() => {
     if (fetchZoFilePrefixesRes?.isSuccess && fetchZoFilePrefixesRes?.data) {
-      setFileObjects(fetchZoFilePrefixesRes?.data?.data);
+      setFileObjects(fetchZoFilePrefixesRes?.data?.data?.files);
     }
   }, [fetchZoFilePrefixesRes]);
 

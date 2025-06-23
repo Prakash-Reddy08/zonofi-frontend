@@ -293,12 +293,16 @@ export function useReportDownloadHook({
       case ReportType.CFA_ORDER_REPORT:
         const cfaIds = appliedSiftFilters?.fulfillments;
         const supplyTrackerTags = appliedSiftFilters?.tags;
+        const customers = appliedSiftFilters?.customer;
         supplyTrackerReportDownload({
           body: {
             ...commomParams,
             isSeller: false,
-            cfaIds: cfaIds,
-            slot: supplyTrackerTags,
+            filters: {
+              slot: supplyTrackerTags,
+              cfaIds: cfaIds,
+              inviteIds: customers,
+            },
           },
         });
         break;

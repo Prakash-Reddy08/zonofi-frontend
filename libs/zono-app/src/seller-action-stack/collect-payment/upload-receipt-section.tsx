@@ -31,7 +31,6 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
       onSelectMediaPress,
       onMediaThreeDotPress,
     }) => {
-
       return (
         <View>
           <Text

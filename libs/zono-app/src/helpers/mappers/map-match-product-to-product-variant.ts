@@ -1,7 +1,4 @@
-import {
-    MatchedProduct,
-    ProductVariants
-} from '@zonofi/seller-rtk-store';
+import { MatchedProduct, ProductVariants } from '@zonofi/seller-rtk-store';
 import { getQueryParam } from '../get-query-param';
 
 export const mapMatchProductToProductVariant = (

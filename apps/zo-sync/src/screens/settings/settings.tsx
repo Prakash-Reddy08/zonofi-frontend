@@ -30,6 +30,8 @@ export const Settings: React.FC = () => {
     isLedgerMapped,
     isInvoiceMapped,
     isPriceListMapped,
+    isCfaMapped,
+    isDivisionMapped,
     handleSubmit,
     onChangeVal,
     handleSelectFolder,
@@ -109,6 +111,8 @@ export const Settings: React.FC = () => {
                   isLedgerMapped={isLedgerMapped}
                   isInvoiceMapped={isInvoiceMapped}
                   isPriceListMapped={isPriceListMapped}
+                  isCfaMapped={isCfaMapped}
+                  isDivisionMapped={isDivisionMapped}
                   unmappedColumns={unmappedColumns}
                   handleInvoicedFolderChangeCustom={
                     handleInvoicedFolderChangeCustom

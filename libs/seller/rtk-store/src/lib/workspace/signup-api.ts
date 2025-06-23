@@ -30,7 +30,7 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-        //   dispatch(addWorkspace(data));
+          //   dispatch(addWorkspace(data));
         } catch (err) {
           console.log(err, 'dispatchErr');
         }

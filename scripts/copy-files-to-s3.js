@@ -20,12 +20,11 @@ const region = 'ap-southeast-1';
 
 if (appName === 'gandalf') {
   s3Bucket = s3Bucket + `/apps/signup`;
-} 
+}
 
 if (appName !== 'seller' && appName !== 'gandalf') {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
-
 
 if (appName === 'web' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money`;
@@ -34,6 +33,16 @@ if (appName === 'web' && env === 'qa') {
 } else if (appName === 'web' && env === 'prod') {
   s3Bucket = `s3://app.zono.money`;
   appName = '';
+  invalidationId = 'E13R5WA1R0NV16';
+}
+
+if (appName === 'zotok-seller-app' && env === 'qa') {
+  s3Bucket = `s3://stage.app.zono.money/seller`;
+  appName = 'zotok-seller-app';
+  invalidationId = 'E17GARU5VVYD71';
+} else if (appName === 'web' && env === 'prod') {
+  s3Bucket = `s3://app.zono.money/seller`;
+  appName = 'zotok-seller-app';
   invalidationId = 'E13R5WA1R0NV16';
 }
 
@@ -65,6 +74,23 @@ if (appName === '') {
     --region ${region}`;
 
   command2 = `aws s3 cp dist/apps/web-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*' \
+    --include '*.js' \
+    --region ${region} \
+    --content-encoding gzip`;
+}
+
+if (appName === 'zotok-seller-app') {
+  // Modify commands for web app case
+  command1 = `aws s3 cp dist/apps/zotok-seller-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*.js' \
+    --region ${region}`;
+
+  command2 = `aws s3 cp dist/apps/zotok-seller-app/ ${s3Bucket} \
     --cache-control max-age=0 \
     --recursive \
     --exclude '*' \

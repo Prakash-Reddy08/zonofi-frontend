@@ -7,19 +7,19 @@ import { useTheme } from 'react-native-paper';
 import { SVGS } from '@zonofi/commerce-design-system';
 
 interface OptionsProps {
-    filterData:  string[],
-    selectedFilter: string
-    onFilterSelection: (val: string) => void
-    setIsFilterOpen: (val: boolean) => void,
-} 
+  filterData: string[];
+  selectedFilter: string;
+  onFilterSelection: (val: string) => void;
+  setIsFilterOpen: (val: boolean) => void;
+}
 const Options: React.FC<OptionsProps> = ({
-    filterData, 
-    selectedFilter, 
-    onFilterSelection, 
-    setIsFilterOpen
+  filterData,
+  selectedFilter,
+  onFilterSelection,
+  setIsFilterOpen,
 }) => {
   const theme = useTheme() as any;
-  const {fonts, fontSize } = theme;
+  const { fonts, fontSize } = theme;
 
   return (
     <TouchableOpacity
@@ -70,7 +70,7 @@ const Options: React.FC<OptionsProps> = ({
               backgroundColor: '#34353e',
             }}
           >
-            {filterData?.map((item : string, index: number) => {
+            {filterData?.map((item: string, index: number) => {
               const isSelected = selectedFilter === item;
               return (
                 <TouchableOpacity

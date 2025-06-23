@@ -1,33 +1,36 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '../Assets';
-import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
 import {
   BillingAndPlanDetailsResponse,
+  getAccountBalance,
+  getWorkspaces,
+  useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
     typeof useLazyGetBillingAndPlanDetailsQuery
   >[1];
-  setIsTopUpModalOpen: (val: boolean) => void;
+  openTopupModal: () => void;
   setSelectedTab: (val: number) => void;
 }
 export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
   getCreditAndBillilngAPIResponse,
-  setIsTopUpModalOpen,
+  openTopupModal,
   setSelectedTab,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [total, setTotal] = useState<number>(0);
+  const accountBalanceFromStore = useAppSelector(getAccountBalance);
 
   const {
     planAndSubscriptionDetails,
@@ -219,11 +222,23 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             className="topUp_btn"
             variant="contained"
             style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            onClick={() => setIsTopUpModalOpen(true)}
+            onClick={() => openTopupModal()}
           >
             Top Up
           </Button>
         </div>
+        {accountBalanceFromStore < 150 && (
+          <div className="low-balance-nudge">
+            <div className="warning-icon-container">
+              <Z_SVGS.WarningBlack width={20} height={20} />
+            </div>
+            <span className="primary-font-regular">
+              Your credit balance is low. Please top up your wallet to ensure
+              uninterrupted automated conversations, campaigns, and order
+              processing
+            </span>
+          </div>
+        )}
         <div className="linearProgress">
           <div className="linearProgress-container">
             <div className="linearProgress-container-title-holder">

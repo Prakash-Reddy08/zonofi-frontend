@@ -391,7 +391,7 @@ const CFAsTab: React.FC<{
           <KebabMenu
             options={[
               {
-                icon: SHARED_SVGS.EditPencilBlack,
+                icon: SHARED_SVGS.EditIcon,
                 text: 'Edit',
                 onClick: () => {
                   setSelectedCfaId(cfa?.cfaCode);
@@ -412,7 +412,7 @@ const CFAsTab: React.FC<{
                 fontColor: '#D32F2F',
               },
             ]}
-            disabled={true}
+            disabled={isTourActive ? true : false}
             anchorOrigin={{
               vertical: 'bottom',
               horizontal: 'right',

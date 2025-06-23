@@ -13,7 +13,6 @@ export const RolesAndAccess = (props: RolesAndAccessProps) => {
     salesManData,
   });
 
-
   return (
     <div className="role-access">
       <div>

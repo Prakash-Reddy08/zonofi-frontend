@@ -12,7 +12,7 @@ import { COMMS_SVGS } from '../../../../assets';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { useEffect,useContext } from 'react';
+import { useEffect, useContext } from 'react';
 import { set } from 'lodash';
 import Icon from 'react-native-easy-icon';
 

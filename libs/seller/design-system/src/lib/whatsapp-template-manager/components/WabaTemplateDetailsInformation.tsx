@@ -33,7 +33,11 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
         <GetString text="Message Limit" fontSize="14px" fontColor="#8C8C8C" />
 
         <GetString
-          text={wabaTemplateList?.refreshedMessageLimit ?? wabaTemplateList?.messageLimit ?? '-'}
+          text={
+            wabaTemplateList?.refreshedMessageLimit ??
+            wabaTemplateList?.messageLimit ??
+            '-'
+          }
           fontSize="16px"
         />
       </div>
@@ -41,7 +45,11 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
         <GetString text="Quality Rating" fontSize="14px" fontColor="#8C8C8C" />
 
         <GetString
-          text={wabaTemplateList?.refreshedQualityRating ?? wabaTemplateList?.qualityRating ?? '-'}
+          text={
+            wabaTemplateList?.refreshedQualityRating ??
+            wabaTemplateList?.qualityRating ??
+            '-'
+          }
           fontSize="16px"
         />
       </div>

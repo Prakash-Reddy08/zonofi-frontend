@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import {
   ChannelCustomType,
   ThreadsPayload,
@@ -6,11 +7,9 @@ import {
 import {
   AppliedFiltersData,
   BooleanFilterKeys,
-  ChannelByFolder,
   ChannelDetails,
   getMobileAppliedFilterByScreen,
   getUnreadMesssageCount,
-  getWorkspaceId,
   ListFilterKeys,
   MobileSiftScreen,
   SectionAppliedItem,
@@ -19,10 +18,7 @@ import {
   ThreadStatusFilterRequest,
   TreeFilterKeys,
   useAppSelector,
-  useGetLoggedInUserType,
-  useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useState } from 'react';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { camelCase } from 'lodash';
 
@@ -37,10 +33,6 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const { fetchThreads, isLoadingThreads } = useGetThreads();
   const [threads, setThreads] = useState<ChannelDetails[]>([]);
-  const [routes, setRoutes] = useState<ChannelByFolder[]>([]);
-  const [fetchRoutes, routesResponse] = useLazyGetChannelByFolderQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUser = useGetLoggedInUserType();
 
   const { booleanFilter = [], ...restAppliedFilters } = appliedFilters || {};
   const isFilterApplied = hasAppliedFilters(screen, restAppliedFilters);
@@ -89,18 +81,11 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
     [handleRequest, isFilterApplied, restAppliedFilters]
   );
 
-  const getRoutes = useCallback(() => {
-    fetchRoutes({ sellerWorkspaceId: workspaceId, folderType: 'routes' })
-      .unwrap()
-      .then((data) => setRoutes(data));
-  }, []);
-
   return {
     threads,
     fetchThreadsList,
-    isLoadingThreads: isLoadingThreads || routesResponse.isLoading,
-    getRoutes,
-    routes,
+    isLoadingThreads:
+      screen === MobileSiftScreen.CUSTOMER_THREADS ? isLoadingThreads : false,
     isFilterApplied,
   };
 };

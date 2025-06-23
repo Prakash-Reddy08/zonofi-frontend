@@ -5,7 +5,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 
 export interface ReportSearchCardProps {
-  cardHeaderText: string; 
+  cardHeaderText: string;
   cardContentText: string;
   enableDivider?: boolean;
 }
@@ -25,9 +25,9 @@ export const ReportSearchCard: React.FC<ReportSearchCardProps> = ({
           <p
             style={{
               color: theme.text.primary,
-              ...theme.fontConfig.semiBold
+              ...theme.fontConfig.semiBold,
             }}
-            className='report-search-card-header-text-styles'
+            className="report-search-card-header-text-styles"
           >
             {cardHeaderText}
             {/* {cfaName || customerName} */}

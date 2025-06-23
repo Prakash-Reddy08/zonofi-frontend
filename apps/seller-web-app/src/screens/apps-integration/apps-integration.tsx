@@ -6,11 +6,11 @@ import {
   IntegrationCardProps,
   IntegrationDetail,
 } from '@zonofi/seller-erp-stack';
-import { GetAppsListResponse } from '@zonofi/seller-rtk-store';
+import { AppTabList } from '@zonofi/seller-rtk-store';
 import { NewSwitchTabsProps } from '@zonofi/shared';
 
 interface AppsIntegrationProps {
-  appListData: GetAppsListResponse[];
+  appListData: AppTabList[];
   tabs: NewSwitchTabsProps['tabs'];
   setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
   refreshAppsList: () => void;

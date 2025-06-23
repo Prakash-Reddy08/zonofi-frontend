@@ -1,0 +1,58 @@
+RED='\033[0;31m'
+NC='\033[0m' # No Color
+
+abort_commit() {
+  echo "${RED}❌ Commit rejected: $1${NC}" >&2
+  exit 1
+}
+
+# Get staged files
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+
+# === Check 1: remotes-map.json should not contain "localhost" ===
+if echo "$staged_files" | grep -q "apps/seller-web-app/remotes-map.json"; then
+  grep -q "localhost" apps/seller-web-app/remotes-map.json &&
+    abort_commit "'apps/seller-web-app/remotes-map.json' contains 'localhost'"
+fi
+
+# === Check 2: devRemotes must be empty ===
+if echo "$staged_files" | grep -q "apps/seller-web-app/project.json"; then
+  node -e "
+    const { targets: { serve: { options: { devRemotes = [] } = {} } = {} } = {} } = require('./apps/seller-web-app/project.json');
+    if (Array.isArray(devRemotes) && devRemotes.length > 0) {
+      console.error('devRemotes is not empty');
+      process.exit(1);
+    }
+  "
+fi
+
+# # === Check 3: Disallowed imports ===
+# echo "🔍 Checking staged files for disallowed imports..."
+
+# has_error=0
+# FORBIDDEN_IMPORTS=("@zonofi/shared" "@zonofi/seller-rtk-store")
+# TARGET_DIRS=("apps/web-app" "libs/zono-money")
+
+# for file in $staged_files; do
+#   [[ "$file" =~ \.tsx?$ ]] || continue
+
+#   for dir in "${TARGET_DIRS[@]}"; do
+#     [[ "$file" == $dir/* ]] || continue
+
+#     for pattern in "${FORBIDDEN_IMPORTS[@]}"; do
+#       if grep -n "$pattern" "$file" &>/dev/null; then
+#         grep -n "$pattern" "$file" | sed "s|^|❌ Forbidden import '$pattern' in $file:|"
+#         has_error=1
+#       fi
+#     done
+#   done
+# done
+
+# if [ "$has_error" -eq 1 ]; then
+#   abort_commit "⛔ Commit blocked due to forbidden imports."
+# else
+#   echo "✅ No forbidden imports found."
+# fi
+
+# Run lint-staged
+yarn lint-staged

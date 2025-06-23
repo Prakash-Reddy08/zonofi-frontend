@@ -73,7 +73,9 @@ export const ChatActionCreateOrderTable: React.FC<any> = ({
                         ) : product?.discount ? (
                           <>
                             <COMMS_SVGS.DiscountOffer />
-                            <span className="discount">{product?.discount}</span>
+                            <span className="discount">
+                              {product?.discount}
+                            </span>
                           </>
                         ) : null}
                       </div>
