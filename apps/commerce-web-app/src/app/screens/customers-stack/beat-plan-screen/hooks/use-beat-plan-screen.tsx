@@ -362,5 +362,6 @@ export const useBeatPlan = () => {
     warningModal,
     setWarningModal,
     onDeleteBeatPlan,
+    navigate,
   };
 };
