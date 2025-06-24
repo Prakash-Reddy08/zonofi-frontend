@@ -25,10 +25,10 @@ const traverseTreeData = (data: TreeInput[]): string[] => {
   const selectedIds: string[] = [];
 
   data.forEach((item) => {
-    if (item.selected) {
+    if (item.selected && (!item.TreeData || item.TreeData?.length === 0)) {
       selectedIds.push(item.id);
     }
-    if (item.TreeData && item.TreeData.length > 0) {
+    if (item.TreeData && item.TreeData?.length > 0) {
       selectedIds.push(...traverseTreeData(item.TreeData));
     }
   });
@@ -61,48 +61,35 @@ export const useAudience = () => {
     (appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.divisions]
         ?.filter((x) => x.selected)
-        .map(({ id }) => id)) ||
+        ?.map(({ id }) => id)) ||
     [];
 
   const selectRoutes =
-    appliedFilters?.treeInputItem &&
-    appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
-      (route) => {
-        // Always return array of IDs
-        const topLevelSelection = route.selected ? [route.id] : [];
-        const treeDataSelection = route?.TreeData
-          ? traverseTreeData(route.TreeData)
-          : [];
-        return [...topLevelSelection, ...treeDataSelection];
-      }
-    );
+    (appliedFilters?.treeInputItem &&
+      traverseTreeData(
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+      )) ||
+    [];
 
   const selectedSegment =
     (appliedFilters?.treeInputItem &&
-      appliedFilters?.treeInputItem[
-        TreeInputItemOptions.threadSegments
-      ].flatMap((segment) => {
-        // Always return array of IDs
-        const topLevelSelection = segment.selected ? [segment.id] : [];
-        const treeDataSelection = segment.TreeData
-          ? traverseTreeData(segment.TreeData)
-          : [];
-        return [...topLevelSelection, ...treeDataSelection];
-      })) ||
+      traverseTreeData(
+        appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] || []
+      )) ||
     [];
 
   const onboardingStatus =
     (appliedFilters?.listInputItem &&
       appliedFilters?.listInputItem[ListInputItemOptions.onboardingStatus]
         ?.filter((x) => x.selected)
-        .map((item) => item.id)) ||
+        ?.map((item) => item.id)) ||
     [];
 
   const statusCode =
     appliedFilters?.listInputItem &&
     appliedFilters?.listInputItem[ListInputItemOptions.customerStatus]?.filter(
       (x) => x.selected
-    )[0].id;
+    )[0]?.id;
 
   const getAudience = useCallback(
     ({ searchText }: { searchText?: string }) => {

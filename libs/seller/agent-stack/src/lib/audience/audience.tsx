@@ -13,7 +13,10 @@ import {
 } from '@zonofi/shared';
 import { ZoCustomerDetails, ZoSwitch } from '@zonofi/zo-components';
 import React from 'react';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import { AudienceFooter } from './audience-footer';
 import { useAudience } from './use-audience';
 
@@ -151,7 +154,7 @@ export const Audience: React.FC = () => {
     <div className="agent-audience">
       <CustomHeader
         left={[]}
-        right={['search', 'break', 'other', 'break', 'pagination']}
+        right={['search', 'filter', 'break', 'other', 'break', 'pagination']}
         pagination={{
           startRecord: audienceResponse?.data?.startRecord ?? 0,
           endRecord: audienceResponse?.data?.endRecord ?? 0,
@@ -204,6 +207,7 @@ export const Audience: React.FC = () => {
           </div>,
         ]}
       />
+      <AppliedSmartFilterView />
       <div className="agent-audience-view">
         {audienceResponse?.isFetching || audienceResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />

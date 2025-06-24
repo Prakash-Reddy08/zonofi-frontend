@@ -1424,3 +1424,32 @@ export interface OutstandingCustomerRequest {
     sellerworkspaceid: string;
   };
 }
+
+export interface CustomerFilters {
+  routes: CustomerGroupFilter[];
+  customerSegment: CustomerGroupFilter[];
+  divisions: Division[];
+}
+
+interface Division {
+  id: string;
+  name: string;
+}
+
+export interface CustomerGroupFilter {
+  id: string;
+  name: string;
+  customerGroups: CustomerGroup[];
+  subFolders: CustomerGroupFilter[];
+}
+
+interface CustomerGroup {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
+}
