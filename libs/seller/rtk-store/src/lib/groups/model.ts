@@ -222,6 +222,8 @@ export interface GetGroupMembersRequest {
   pageNo: number;
   pageSize: number;
   searchKey?: string;
+  cfaIds?: string[];
+  divisionIds?: string[];
 }
 
 export interface DeleteGroupMembersResponse extends CustomerGroupMemberItem {}
@@ -252,4 +254,17 @@ export interface MoveGroupsRequest {
   body: {
     parentId: string;
   };
+}
+
+export interface GroupMembersFilterResponse {
+  cfas: {
+    name: string;
+    id: string;
+    cfaId: string;
+  }[];
+  divisions: {
+    name: string;
+    id: string;
+    code: string;
+  }[];
 }
