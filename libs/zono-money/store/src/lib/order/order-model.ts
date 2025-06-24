@@ -333,6 +333,7 @@ export interface POLine {
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
   lineDiscount?: LineDiscount;
+  newQnty?: number;
 }
 
 export interface InvoiceLineSummary {
