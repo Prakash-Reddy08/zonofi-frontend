@@ -57,7 +57,6 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
 
   const embeddedSignupLink = generateEmbeddedSignupLinkResponse?.data?.esLink;
-
  
 
 
@@ -228,6 +227,16 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
     SUCCESS: 'WABA account created successfully!',
   };
 
+
+  const userDataForMixpanel = {
+   
+    ...workspaceDetails?.businessDetails,
+    phoneNumber: userData?.mobile,
+    email: userData?.email,
+    name: userData?.firstName + ' ' + userData?.lastName,
+    sellerWorkspaceId: workspaceId,
+  }
+
   const renderInitialState = () => {
     return (
       <>
@@ -260,7 +269,9 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             }}
             link={embeddedSignupLink}
             onRegenerateLinkClick={() => {
-              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
+              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED, {
+                ...userDataForMixpanel,
+              });
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
@@ -284,7 +295,8 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
             style={{ marginTop: '0px', width: '340px' }}
             isLoading={generateEmbeddedSignupLinkResponse.isLoading}
             onClick={() => {
-              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
+              trackEvent(JTBDEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED, {...userDataForMixpanel,
+              });
               generateEmbeddedSignupLink({
                 sellerWorkspaceId: sellerWorkspaceId,
               });
@@ -293,6 +305,7 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
                 email: userData?.email,
                 name: userData?.firstName + ' ' + userData?.lastName,
                 sellerWorkspaceId: workspaceId,
+                ...userDataForMixpanel,
               });
               if (isTourActive) {
                 const checklistItemId = tourDataFromFirebase?.find(
@@ -342,7 +355,9 @@ export const WabaSetupDrawer: React.FC<WabaSetupDrawerProps> = ({
   };
 
   const renderSetupDone = () => {
-    trackEvent(JTBDEventType.SIGNUP_WABA_SETUP_COMPLETE);
+    trackEvent(JTBDEventType.SIGNUP_WABA_SETUP_COMPLETE, {
+      ...userDataForMixpanel,
+    });
     return (
       <>
         {renderIcons()}
