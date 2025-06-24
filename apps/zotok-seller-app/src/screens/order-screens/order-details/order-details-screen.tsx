@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './order-details-screen.scss';
 import {
   Header,
@@ -38,6 +38,8 @@ export const OrderDetailsScreen: React.FC = () => {
     [catalogueConfig]
   );
 
+  const [unitPrices, setUnitPrices] = useState<{ [key: string]: string }>({});
+
   useEffect(() => {
     if (orderId) {
       fetchPODetailsApi({
@@ -56,6 +58,17 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [orderId]);
 
   const poDetailsData = pODetailsApiResponse.data;
+
+  useEffect(() => {
+    if (poDetailsData?.lines) {
+      const initialPrices: { [key: string]: string } = {};
+      poDetailsData.lines.forEach((item, index) => {
+        const key = item.productVariantId;
+        initialPrices[key] = String(Number(item.unitPrice) / 100);
+      });
+      setUnitPrices(initialPrices);
+    }
+  }, [poDetailsData]);
 
   const orderRelatedInfo = useMemo(() => {
     if (!poDetailsData) return [];
@@ -121,14 +134,14 @@ export const OrderDetailsScreen: React.FC = () => {
 
             <View className="order-details-products-wrapper">
               {poDetailsData?.lines.map((lineItem, index) => {
-                const source = lineItem.productVariant?.assetUrl
-                  ? lineItem.productVariant?.assetUrl
-                  : SVGS.EmptyProduct;
+                const key = lineItem.productVariantId;
+                const source =
+                  lineItem.productVariant?.assetUrl ?? SVGS.EmptyProduct;
 
                 return (
-                  <View key={`${lineItem.productVariantId}-${index}`}>
+                  <View key={key}>
                     <View className="order-details-product-line-card">
-                      {!showImageViaConfig && (
+                      {showImageViaConfig && (
                         <View className="order-details-image">
                           <img src={source} width={74} height={86} />
                         </View>
@@ -176,15 +189,22 @@ export const OrderDetailsScreen: React.FC = () => {
                             )}
                           </View>
                         </View>
+
                         <View className="rupee-input-container">
                           <Text className="rupee-input-container-text font-semibold">
-                            {'₹'}
+                            ₹
                           </Text>
                           <input
                             type="text"
                             className="rupee-input-view font-semibold"
                             placeholder="Enter"
-                            value={Number(lineItem?.unitPrice) / 100}
+                            value={unitPrices[key] ?? ''}
+                            onChange={(e) =>
+                              setUnitPrices((prev) => ({
+                                ...prev,
+                                [key]: e.target.value,
+                              }))
+                            }
                           />
                         </View>
                       </View>
