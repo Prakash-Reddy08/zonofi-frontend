@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './home-screen-new.scss';
 import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
 import { TailSpin } from 'react-loader-spinner';
+import { OnboardingPopup } from '../../Onboarding-Popup/onboarding-popup';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
@@ -16,91 +17,105 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
-  return (
-    <div className="home-screen-new primary-font-regular">
-      <div className="home-screen-new-header">
-        <span className="home-screen-new-header-heading primary-font-semibold">
-          {`Hello, ${newSellerName}.`}
-        </span>
-        <span className="home-screen-new-header-subheading">
-          Welcome to Zotok
-        </span>
-      </div>
+  const [showPopup, setShowPopup] = useState(true);
 
-      <div className="home-screen-new-container">
-        <div className="home-screen-new-container-bar"></div>
-        <div className="home-screen-new-container-body">
-          <div className="home-screen-new-container-body-header">
-            <span className="home-screen-new-container-body-header-text">
-              Explore ZöTok
-            </span>
-            <span className="home-screen-new-container-body-header-heading primary-font-semibold">
-              Grow revenue by WhatsApp campaigns!{' '}
-              <span role="img" aria-label="rocket">
-                🚀
+  const handleClosePopup = () => {
+    setShowPopup(false);
+  };
+
+  return (
+    <div className="home-screen-new-wrapper">
+      {showPopup && <OnboardingPopup onClose={handleClosePopup} />}
+
+      <div
+        className={`home-screen-new primary-font-regular ${
+          showPopup ? 'blurred-content' : ''
+        }`}
+      >
+        <div className="home-screen-new-header">
+          <span className="home-screen-new-header-heading primary-font-semibold">
+            {`Hello, ${newSellerName}.`}
+          </span>
+          <span className="home-screen-new-header-subheading">
+            Welcome to Zotok
+          </span>
+        </div>
+
+        <div className="home-screen-new-container">
+          <div className="home-screen-new-container-bar"></div>
+          <div className="home-screen-new-container-body">
+            <div className="home-screen-new-container-body-header">
+              <span className="home-screen-new-container-body-header-text">
+                Explore ZöTok
               </span>
-            </span>
-            <span className="home-screen-new-container-body-header-subheading primary-font-semibold">
-              Follow the steps in sequence, clicking Create to complete each
-              action, and track your progress with the indicator.
-            </span>
-          </div>
-          {isLoading ? (
-            <div className="home-screen-new-container-body-loader">
-              <ChartSkeleton />
-              <ChartSkeleton />
-              <ChartSkeleton />
-              <ChartSkeleton />
+              <span className="home-screen-new-container-body-header-heading primary-font-semibold">
+                Grow revenue by WhatsApp campaigns!{' '}
+                <span role="img" aria-label="rocket">
+                  🚀
+                </span>
+              </span>
+              <span className="home-screen-new-container-body-header-subheading primary-font-semibold">
+                Follow the steps in sequence, clicking Create to complete each
+                action, and track your progress with the indicator.
+              </span>
             </div>
-          ) : (
-            <>
-              <div className="home-screen-new-container-body-progress-bar">
-                <LinearProgress
-                  variant="determinate"
-                  value={calculateCompletionPercentage()}
-                  sx={{
-                    width: '100%',
-                    height: '10px',
-                    zIndex: 5,
-                    borderRadius: '50px',
-                    backgroundColor: '#CCEFE0',
-                    '& .MuiLinearProgress-bar': {
-                      backgroundColor: '#2ABB7F',
+            {isLoading ? (
+              <div className="home-screen-new-container-body-loader">
+                <ChartSkeleton />
+                <ChartSkeleton />
+                <ChartSkeleton />
+                <ChartSkeleton />
+              </div>
+            ) : (
+              <>
+                <div className="home-screen-new-container-body-progress-bar">
+                  <LinearProgress
+                    variant="determinate"
+                    value={calculateCompletionPercentage()}
+                    sx={{
+                      width: '100%',
+                      height: '10px',
+                      zIndex: 5,
                       borderRadius: '50px',
-                    },
-                  }}
-                />
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '2px',
-                    zIndex: 6,
-                    justifyContent: 'flex-start',
-                    alignItems: 'center',
-                  }}
-                >
-                  <CustomSvg
-                    svg={SHARED_SVGS.CheckComp}
-                    width={16}
-                    height={16}
-                    colors={{ fill: '#2ABB7F' }}
+                      backgroundColor: '#CCEFE0',
+                      '& .MuiLinearProgress-bar': {
+                        backgroundColor: '#2ABB7F',
+                        borderRadius: '50px',
+                      },
+                    }}
                   />
-                  <span
-                    className="primary-font-semibold"
+                  <div
                     style={{
-                      fontSize: '14px',
-                      lineHeight: '20px',
-                      color: 'black',
+                      display: 'flex',
+                      gap: '2px',
+                      zIndex: 6,
+                      justifyContent: 'flex-start',
+                      alignItems: 'center',
                     }}
                   >
-                    {calculateCompletionPercentage()}% complete
-                  </span>
+                    <CustomSvg
+                      svg={SHARED_SVGS.CheckComp}
+                      width={16}
+                      height={16}
+                      colors={{ fill: '#2ABB7F' }}
+                    />
+                    <span
+                      className="primary-font-semibold"
+                      style={{
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        color: 'black',
+                      }}
+                    >
+                      {calculateCompletionPercentage()}% complete
+                    </span>
+                  </div>
                 </div>
-              </div>
 
-              <ChecklistCards />
-            </>
-          )}
+                <ChecklistCards />
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
