@@ -1,0 +1,46 @@
+.order-product-price-view {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+
+  &-text {
+    font-size: 14px;
+    color: #000000;
+  }
+}
+
+.item-add-minus-view {
+  flex-direction: row;
+  align-items: center;
+  background-color: #000000;
+  border-radius: 50px;
+}
+
+.item-minus-view {
+  background-color: #000000;
+  padding: 10px 5px 10px 12px;
+  border-bottom-left-radius: 100px;
+  border-top-left-radius: 100px;
+}
+
+.item-plus-view {
+  background-color: #000000;
+  padding: 10px 12px 10px 5px;
+  border-bottom-right-radius: 100px;
+  border-top-right-radius: 100px;
+}
+
+.item-quantity-input {
+  background-color: #000000;
+  padding: 10px 3px;
+  font-size: 14px;
+  color: var(--white);
+  border: none;
+  width: 25px;
+  text-align: center;
+  outline: none;
+}
+
+.item-remove-view {
+  padding: 2px 2px 2px 0px;
+}

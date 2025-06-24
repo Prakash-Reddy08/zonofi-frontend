@@ -9,17 +9,10 @@ import {
   OrderStatusBadge,
   OrderInfoCard,
   SortDirection,
-  PromotionChips,
-  AddDiscount,
-  LineDiscountCard,
+  ProductLineCard,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  CatalogueView,
-  getCatalogConfig,
-  useAppSelector,
-  useGetTrackPODetailsMutation,
-} from '@zonofi/zono-money-store';
+import { useGetTrackPODetailsMutation } from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { isEmpty } from 'lodash';
 
@@ -30,13 +23,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
-
-  const catalogueConfig = useAppSelector(getCatalogConfig);
-
-  const showImageViaConfig = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
 
   const [unitPrices, setUnitPrices] = useState<{ [key: string]: string }>({});
 
@@ -135,81 +121,21 @@ export const OrderDetailsScreen: React.FC = () => {
             <View className="order-details-products-wrapper">
               {poDetailsData?.lines.map((lineItem, index) => {
                 const key = lineItem.productVariantId;
-                const source =
-                  lineItem.productVariant?.assetUrl ?? SVGS.EmptyProduct;
 
                 return (
-                  <View key={key}>
-                    <View className="order-details-product-line-card">
-                      {showImageViaConfig && (
-                        <View className="order-details-image">
-                          <img src={source} width={74} height={86} />
-                        </View>
-                      )}
-
-                      <View className="order-details-product-info">
-                        <View>
-                          <Text className="order-details-product-info-title font-regular">
-                            {lineItem.productVariant?.translations?.[0]?.name}
-                          </Text>
-
-                          <View className="order-details-promotions">
-                            {lineItem?.promotionNames.length > 0 && (
-                              <PromotionChips
-                                promotions={lineItem.promotionNames}
-                              />
-                            )}
-
-                            {!lineItem?.lineDiscount?.discount && (
-                              <AddDiscount
-                                showDot={
-                                  lineItem?.promotionNames.filter(
-                                    (name) => name !== 'Inline Discount'
-                                  ).length > 0
-                                }
-                                onPress={() => {}}
-                              />
-                            )}
-
-                            {lineItem?.lineDiscount?.discount && (
-                              <LineDiscountCard
-                                discount={Number(
-                                  lineItem?.lineDiscount?.discount
-                                )}
-                                linePrice={Number(lineItem?.linePrice)}
-                                discountedLinePrice={Number(
-                                  lineItem?.discountedLinePrice
-                                )}
-                                isPercent={
-                                  lineItem?.lineDiscount?.discountType ===
-                                  'percent'
-                                }
-                                onRemove={() => {}}
-                              />
-                            )}
-                          </View>
-                        </View>
-
-                        <View className="rupee-input-container">
-                          <Text className="rupee-input-container-text font-semibold">
-                            ₹
-                          </Text>
-                          <input
-                            type="text"
-                            className="rupee-input-view font-semibold"
-                            placeholder="Enter"
-                            value={unitPrices[key] ?? ''}
-                            onChange={(e) =>
-                              setUnitPrices((prev) => ({
-                                ...prev,
-                                [key]: e.target.value,
-                              }))
-                            }
-                          />
-                        </View>
-                      </View>
-                    </View>
-                  </View>
+                  <ProductLineCard
+                    key={`${lineItem.productVariantId}-${index}`}
+                    lineItem={lineItem}
+                    unitPrice={unitPrices[key] ?? ''}
+                    onPriceChange={(val) =>
+                      setUnitPrices((prev) => ({
+                        ...prev,
+                        [key]: val,
+                      }))
+                    }
+                    onUpdateQuantity={() => {}}
+                    onRemovePress={() => {}}
+                  />
                 );
               })}
             </View>
