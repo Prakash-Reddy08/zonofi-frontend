@@ -43,13 +43,13 @@ export const useBeatRouteDetails = (
     ...(beatPlanType === 'route'
       ? {
           route: {
-            name: 'route',
+            name: 'Routes',
             isComponent: true,
           },
         }
       : {
           customers: {
-            name: 'customers',
+            name: 'Customers',
             isComponent: true,
           },
         }),

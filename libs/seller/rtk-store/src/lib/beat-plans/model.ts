@@ -434,6 +434,7 @@ export interface GetBeatPlanScheduleItem {
   scheduleTime: string;
   visitOrder: number;
   notes: any;
+  customerCount: number;
   route?: {
     id: string;
     createdDate: string;
