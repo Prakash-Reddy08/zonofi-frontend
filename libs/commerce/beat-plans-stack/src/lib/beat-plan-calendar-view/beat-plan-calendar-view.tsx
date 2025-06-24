@@ -107,7 +107,11 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
     <div className="beatplan-calendar">
       <div className="header">
         <div className="nav">
-          <button className="nav-arrow" onClick={prevMonth}>
+          <button
+            className="nav-arrow"
+            onClick={prevMonth}
+            style={{ marginRight: -2 }}
+          >
             <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
           </button>
 
