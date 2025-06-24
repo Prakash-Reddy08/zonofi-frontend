@@ -10,7 +10,7 @@ import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
 import _ from 'lodash';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+// import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface VisitedCarsProps {
   visits: VisitResponse;
@@ -474,11 +474,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
           )}
         </div>
       </div>
-      <CustomerDetailsDrawer
+      {/* <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
-      />
+      /> */}
     </>
   );
 };
