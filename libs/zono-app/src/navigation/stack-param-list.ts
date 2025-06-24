@@ -524,10 +524,12 @@ export type ThreadsStackParamList = {
     // to identify issue thread
     id?: string;
     fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   IssueThreadScreen: {
     id: string;
     fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
@@ -543,6 +545,7 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    name: string;
   };
 };
 

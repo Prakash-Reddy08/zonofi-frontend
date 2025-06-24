@@ -44,11 +44,16 @@ import {
   useListErpUploadsMutation,
   useLazyGetBulkImportsListQuery,
   getWorkspace,
+  ScreenNameEnums,
+  ColumnKey,
+  updateMultipleColumnsState,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
   useGetIsUserPermitted,
   UseTableConfigSelector,
+  useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import {
   AppliedSmartFilterView,
@@ -63,20 +68,22 @@ export const PrincipalOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-  const currentDate = new Date(moment().format());
 
   const addDays = (date: Date) => {
     const date_ = new Date(date);
     return date_.setDate(date_.getDate() + 1);
   };
 
-  const defaultInitialDates = {
-    startDate:
-      loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format())
-        : new Date(moment().subtract(7, 'days').format()),
-    endDate: new Date(addDays(currentDate)),
-  };
+  const defaultInitialDates = useMemo(
+    () => ({
+      startDate:
+        loggedInUserType?.toLowerCase() === 'distributor'
+          ? new Date(moment().subtract(30, 'days').format())
+          : new Date(moment().subtract(7, 'days').format()),
+      endDate: new Date(),
+    }),
+    [loggedInUserType]
+  );
   const [selectedOrderIds, setSelectedOrderIds] = useState<
     { id: ''; refOrderNumber: '' }[]
   >([]);
@@ -86,6 +93,23 @@ export const PrincipalOrderScreen: React.FC = () => {
   const searchActive = useAppSelector(getSearchActive);
   const workspaceDetails = useAppSelector(getWorkspace);
   const companyCode = workspaceDetails?.code;
+  const selectedOrderTab = location.state && location.state.selectedTab;
+  const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(
+    selectedTab === 0
+      ? ScreenNameEnums.ORDER_LIST
+      : selectedTab === 1
+      ? ScreenNameEnums.ORDERS_WAITING_FOR_APPROVAL_LIST
+      : selectedTab === 2
+      ? ScreenNameEnums.DRAFT_ORDERS_LIST
+      : ScreenNameEnums.IMPORTED_ORDERS_LIST
+  );
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
   //   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
@@ -99,23 +123,17 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const columnConfig = UseTableConfigSelector('Orders');
 
-  const selectedOrderTab = location.state && location.state.selectedTab;
-  const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
-  const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
-  const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
+  //   const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
+  //   const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
   const [poPageNo, setPoPageNo] = useState(location?.state?.poPageNo ?? 1);
   const [poPageSize, setPoPageSize] = useState(
     location?.state?.poPageSize ?? 20
   );
 
-  const [dateSelectionRange, setDateSelectionRange] =
-    useState(defaultInitialDates);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [openCalender, setOpenCalender] = useState(false);
-  const [sortDirection, setSortDirection] = useState('DESC');
   const [wfcCount, setWFCCount] = useState(0);
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const [sortBy, setSortBy] = useState('');
   const getSelectedIds = (key: ListInputItemOptions) =>
     getSelectedFilterIds(appliedFilters, key);
 
@@ -125,9 +143,38 @@ export const PrincipalOrderScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const startDate = moment(defaultInitialDates.startDate).format().toString();
-  const endDate = moment(defaultInitialDates.endDate).format().toString();
   console.log('pageState', location?.state);
+  const {
+    pageSize,
+    additionalColumns: selectedAdditionalColumns,
+    dateRange,
+    sortDirection,
+    sortBy,
+  } = useMemo(() => {
+    const { pageNo, pageSize, additionalColumns, dateRange, sort } =
+      userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+      additionalColumns: additionalColumns || [],
+      dateRange: {
+        startDate: dateRange?.startDate
+          ? new Date(dateRange?.startDate)
+          : defaultInitialDates.startDate,
+        endDate: dateRange?.endDate
+          ? new Date(dateRange?.endDate)
+          : defaultInitialDates.endDate,
+      },
+      sortDirection: sort?.sortDirection || 'DESC',
+      sortBy: sort?.sortBy || '',
+    };
+  }, [userViewPreference, defaultInitialDates]);
+  const startDate = `${moment(dateRange?.startDate).format(
+    'YYYY-MM-DD'
+  )}T00:00:00+05:30`;
+  const endDate = `${moment(dateRange?.endDate).format(
+    'YYYY-MM-DD'
+  )}T23:59:00+05:30`;
   const handleNavigateOrder = (
     orderId: number,
     customerId?: string,
@@ -145,27 +192,28 @@ export const PrincipalOrderScreen: React.FC = () => {
     );
   };
 
-  const modifiedOrderColumnConfig: any = useMemo(() => {
-    let updatedOrderColumnConfig;
-    if (handleCheckBox) {
-      updatedOrderColumnConfig = {
-        ...columnConfig,
-        orderNo: {
-          ...columnConfig.orderNo,
-          isCheckboxField: true,
-        },
-      };
-    } else {
-      updatedOrderColumnConfig = {
-        ...columnConfig,
-        orderNo: {
-          ...columnConfig.orderNo,
-          isCheckboxField: false,
-        },
-      };
-    }
-    return updatedOrderColumnConfig;
-  }, [handleCheckBox, columnConfig]);
+  const modifiedOrderColumnConfig: Record<ColumnKey, ColumnConfig> =
+    useMemo(() => {
+      let updatedOrderColumnConfig;
+      if (handleCheckBox) {
+        updatedOrderColumnConfig = {
+          ...columnConfig,
+          orderNo: {
+            ...columnConfig.orderNo,
+            isCheckboxField: true,
+          },
+        };
+      } else {
+        updatedOrderColumnConfig = {
+          ...columnConfig,
+          orderNo: {
+            ...columnConfig.orderNo,
+            isCheckboxField: false,
+          },
+        };
+      }
+      return updatedOrderColumnConfig;
+    }, [handleCheckBox, columnConfig]);
 
   const handleNavigatePo = (poFileId: string, customerId: string) => {
     navigate(CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(poFileId), {
@@ -194,10 +242,17 @@ export const PrincipalOrderScreen: React.FC = () => {
       handleNavigatePo(poFileId, customerId);
     }
   };
-
-  useEffect(() => {
-    setPageNo(1);
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  const updateCustomColumns = (customColumns: ColumnKey) => {
+    let newColumns = [...selectedAdditionalColumns];
+    if (newColumns.includes(customColumns)) {
+      newColumns = newColumns.filter((column) => column !== customColumns);
+    } else {
+      newColumns.push(customColumns);
+    }
+    updatePreferences({
+      additionalColumns: newColumns,
+    });
+  };
 
   const fetchCfaOrdersList = (type?: string) => {
     const commonOptions: ListOrderRequest = {
@@ -219,12 +274,8 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate).format().toString()
-          : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
-          : endDate,
+        startDate: startDate,
+        endDate: endDate,
         filterModel: {
           headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
@@ -272,12 +323,8 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate).format().toString()
-          : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
-          : endDate,
+        startDate: startDate,
+        endDate: endDate,
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
@@ -323,12 +370,8 @@ export const PrincipalOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: type === 'enter' || type === 'search' ? searchTerm : '',
-        startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate).format().toString()
-          : startDate,
-        endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
-          : endDate,
+        startDate: startDate,
+        endDate: endDate,
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: [OrderStatusEnum.ADDING_ITEMS],
@@ -398,8 +441,8 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   // on tab switching page no. & page size should have default value
   useComponentDidUpdate(() => {
-    setPageNo(1);
-    setPageSize(20);
+    // setPageNo(1);
+    // setPageSize(20);
     setPoPageNo(1);
     setPoPageSize(20);
   }, [selectedTab]);
@@ -416,8 +459,9 @@ export const PrincipalOrderScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
+    // setPageSize(pageSize);
+    // setPageNo(1);
+    updatePreferences({ pageSize, pageNo: 1 });
   };
 
   // const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
@@ -441,13 +485,33 @@ export const PrincipalOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (_.isEmpty(selectedDateFilters)) {
-      setDateSelectionRange(defaultInitialDates);
+    if (
+      getUserViewPreferenceResponse.isFetching ||
+      getUserViewPreferenceResponse.isUninitialized
+    ) {
+      return;
     }
-  }, [appliedFilters?.calendarInputItem]);
+    if (_.isEmpty(selectedDateFilters)) {
+      updatePreferences({
+        dateRange: {
+          startDate: defaultInitialDates.startDate.toString(),
+          endDate: defaultInitialDates.endDate.toString(),
+        },
+      });
+    }
+  }, [appliedFilters?.calendarInputItem, getUserViewPreferenceResponse]);
 
   useEffect(() => {
+    getPreferences();
+  }, [selectedTab]);
+  useEffect(() => {
     dispatch(updateSearchActive(false));
+    if (
+      getUserViewPreferenceResponse.isFetching ||
+      getUserViewPreferenceResponse.isUninitialized
+    ) {
+      return;
+    }
     if (selectedTab === 0) {
       fetchCfaOrdersList();
     } else if (selectedTab === 1) {
@@ -468,18 +532,42 @@ export const PrincipalOrderScreen: React.FC = () => {
     sortBy,
     sortDirection,
     selectedPrincipal.sellerId,
+    getUserViewPreferenceResponse,
   ]);
 
+  useEffect(() => {
+    if (userViewPreference) {
+      const selectedColumns = [
+        ...(userViewPreference?.additionalColumns || []),
+      ];
+
+      const existingColumnsData = Object.entries(modifiedOrderColumnConfig)
+        .filter(([_, value]) => value.isAdditional)
+        .map(([key, _]) => {
+          return {
+            key,
+          };
+        });
+      const columnsData = existingColumnsData.map((column) => {
+        return {
+          toggleColumn: column.key as ColumnKey,
+          isVisible: selectedColumns.includes(column.key as ColumnKey),
+        };
+      });
+      dispatch(
+        updateMultipleColumnsState({
+          key: 'principalOrders',
+          toggleColumns: columnsData,
+        })
+      );
+    }
+  }, [userViewPreference]);
   const getFilters = () => {
     const body = {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
-      startDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate).format().toString()
-        : startDate,
-      endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
-        : endDate,
+      startDate: startDate,
+      endDate: endDate,
       filterModel: {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
@@ -519,7 +607,6 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   useEffect(() => {
     dispatch(clearAppliedFilter());
-    setDateSelectionRange(defaultInitialDates);
     return () => {
       dispatch(clearAppliedFilter());
     };
@@ -626,7 +713,9 @@ export const PrincipalOrderScreen: React.FC = () => {
               startRecord: response?.data?.startRecord ?? 0,
               endRecord: response?.data?.endRecord ?? 0,
               totalRecords: response?.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
+              setPageNo: (number) => {
+                updatePreferences({ pageNo: number });
+              },
               pageNo: pageNo,
               lastPage: Math.ceil(response?.data?.totalRecords / pageSize),
               pageSize: pageSize,
@@ -638,8 +727,19 @@ export const PrincipalOrderScreen: React.FC = () => {
               tabContent: tabs,
             }}
             calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
+              dateSelectionRange: {
+                startDate: dateRange?.startDate,
+                endDate: dateRange?.endDate,
+              },
+              setDateSelectionRange: (val) => {
+                updatePreferences({
+                  dateRange: {
+                    startDate: val.startDate.toString(),
+                    endDate: val.endDate.toString(),
+                  },
+                  pageNo: 1,
+                });
+              },
               open: openCalender,
               setOpen: setOpenCalender,
             }}
@@ -673,13 +773,14 @@ export const PrincipalOrderScreen: React.FC = () => {
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
-                dispatch(
-                  updateColumnToggleState({
-                    key: 'principalOrders',
+                // dispatch(
+                //   updateColumnToggleState({
+                //     key: 'principalOrders',
 
-                    toggleColumn: val.key,
-                  })
-                );
+                //     toggleColumn: val.key,
+                //   })
+                // );
+                updateCustomColumns(val.key);
               },
             }}
             extraJSXElements={
@@ -708,12 +809,26 @@ export const PrincipalOrderScreen: React.FC = () => {
             ) ? (
             <OrdersList
               data={response?.data?.order}
-              setSortBy={setSortBy}
+              setSortBy={(value) => {
+                updatePreferences({
+                  sort: {
+                    sortBy: value,
+                    sortDirection: userViewPreference?.sort?.sortDirection,
+                  },
+                });
+              }}
               setSelectedIds={setSelectedOrderIds}
               fetchOrderRes={fetchCfaOrdersList}
               selectedIds={selectedOrderIds}
               sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
+              setSortDirection={(value) => {
+                updatePreferences({
+                  sort: {
+                    sortBy: userViewPreference?.sort?.sortBy,
+                    sortDirection: value,
+                  },
+                });
+              }}
               columnConfig={modifiedOrderColumnConfig}
               handleNavigate={(id, customerId, importSource, poFileId) => {
                 onNavigate(poFileId, customerId, id, importSource);

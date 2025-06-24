@@ -10,15 +10,13 @@
   "typescript.disableAutomaticTypeAcquisition": false,
   "typescript.maxTsServerMemory": 8192,
 
-  
-    "editor.quickSuggestions": {
-      "other": true,
-      "comments": false,
-      "strings": true
-    },
-    "editor.suggestOnTriggerCharacters": true,
-    "editor.acceptSuggestionOnEnter": "on",
-    "editor.snippetSuggestions": "inline",
-    "nxConsole.generateAiAgentRules": true
-  
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": false,
+    "strings": true
+  },
+  "editor.suggestOnTriggerCharacters": true,
+  "editor.acceptSuggestionOnEnter": "on",
+  "editor.snippetSuggestions": "inline",
+  "nxConsole.generateAiAgentRules": true
 }

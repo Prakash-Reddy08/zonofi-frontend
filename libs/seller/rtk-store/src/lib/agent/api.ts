@@ -3,6 +3,9 @@ import {
   AgentSettingsUpdateRequest,
   AgentSettingsResponse,
   AgentSettingsGetRequest,
+  AudienceRequest,
+  AudienceResponse,
+  UpdateAudienceRequest,
 } from './model';
 
 export const agentApi = Api.injectEndpoints({
@@ -28,8 +31,30 @@ export const agentApi = Api.injectEndpoints({
         body,
       }),
     }),
+    getAgentAudience: builder.query<AudienceResponse, AudienceRequest>({
+      query: (args) => ({
+        url: `hub/orgs/api/agent/audience/${args.sellerWorkspaceId}`,
+        method: 'GET',
+        params: args,
+      }),
+    }),
+    updateAgentAudience: builder.mutation<
+      { status: string; statusCode: number },
+      UpdateAudienceRequest
+    >({
+      query: ({ inviteIds, ...params }) => ({
+        url: `hub/orgs/api/agent/audience/update`,
+        method: 'POST',
+        params,
+        body: { inviteIds },
+      }),
+    }),
   }),
 });
 
-export const { useLazyGetAgentSettingsQuery, useUpdateAgentSettingsMutation } =
-  agentApi;
+export const {
+  useLazyGetAgentSettingsQuery,
+  useUpdateAgentSettingsMutation,
+  useLazyGetAgentAudienceQuery,
+  useUpdateAgentAudienceMutation,
+} = agentApi;

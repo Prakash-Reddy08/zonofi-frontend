@@ -42,7 +42,6 @@ export const ImportSettingsLayout: React.FC = () => {
   const navigateToDataSyncTab = () => {
     setSelectedTab(0);
   };
-
   useEffect(() => {
     if (selectedTab === 2) {
       appsListAPI({
@@ -61,8 +60,8 @@ export const ImportSettingsLayout: React.FC = () => {
 
   useEffect(() => {
     if (appsListAPTResponse.isSuccess) {
-      if (appsListAPTResponse.data.length > 0) {
-        const installedAppsCodes = appsListAPTResponse.data
+      if (appsListAPTResponse.data?.apps.length > 0) {
+        const installedAppsCodes = appsListAPTResponse.data?.apps
           .filter((app) => app.isSubscribed)
           .map((app) => ({
             code:
@@ -87,7 +86,7 @@ export const ImportSettingsLayout: React.FC = () => {
           return [...defaultTabs, ...newTabs];
         });
 
-        const hasCustomApp = appsListAPTResponse?.data?.some(
+        const hasCustomApp = appsListAPTResponse?.data?.apps?.some(
           (app) => app.code === AppListCodes.CUSTOM
         );
         const integrations = availableIntegrationApps.map((integration) => {
@@ -95,14 +94,19 @@ export const ImportSettingsLayout: React.FC = () => {
             integration.id === AppListCodes.ZOSYNC && hasCustomApp
               ? AppListCodes.CUSTOM
               : integration.id;
-          const apiData = appsListAPTResponse?.data?.find((app) => {
+          const apiData = appsListAPTResponse?.data?.apps?.find((app) => {
             return app.code === code;
           });
+
           return {
             ...integration,
             version: apiData?.attributes?.version || '-',
-            isInstalled: apiData?.isSubscribed || false,
+            isInstalled:
+              (apiData?.erpSystemSubscriptionStatus === 'Inactive'
+                ? false
+                : true) || false,
             isVisible: Boolean(apiData),
+            isAvailable: apiData?.isSubscribed,
           };
         });
         setIntegrations(integrations);
@@ -142,7 +146,7 @@ export const ImportSettingsLayout: React.FC = () => {
       ) : selectedTab === 2 ? (
         <AppsIntegration
           refreshAppsList={refreshAppsList}
-          appListData={appsListAPTResponse.data}
+          appListData={appsListAPTResponse.data?.apps}
           tabs={tabs}
           integrations={integrations}
           setSelectedTab={setSelectedTab}
@@ -158,7 +162,7 @@ export const ImportSettingsLayout: React.FC = () => {
             isInstallView
             navigateToDataSyncTab={navigateToDataSyncTab}
             navigateToAppsTab={navigateToAppsTab}
-            appListData={appsListAPTResponse.data}
+            appListData={appsListAPTResponse.data?.apps}
           />
         </div>
       )}

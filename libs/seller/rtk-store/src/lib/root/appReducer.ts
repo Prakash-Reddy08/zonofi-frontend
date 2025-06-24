@@ -45,6 +45,7 @@ import { wahaSlice } from '../waha';
 import { tourSlice } from '../tour/slice';
 import { userViewPreferenceSlice } from '../user-view-preference';
 import { agentSlice } from '../agent';
+import { beatPlanSlice } from '../beat-plans/slice';
 const appReducer = combineReducers({
   [userViewPreferenceSlice.name]: userViewPreferenceSlice.reducer,
   [Api.reducerPath]: Api.reducer,
@@ -92,6 +93,7 @@ const appReducer = combineReducers({
   [tripSlice.name]: tripSlice.reducer,
   [wahaSlice.name]: wahaSlice.reducer,
   [agentSlice.name]: agentSlice.reducer,
+  [beatPlanSlice.name]: beatPlanSlice.reducer,
 });
 
 export default appReducer;

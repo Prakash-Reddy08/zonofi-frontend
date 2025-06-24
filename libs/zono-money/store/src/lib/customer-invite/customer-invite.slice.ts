@@ -12,6 +12,8 @@ export interface CustomerInviteState {
   customerData: CustomerInviteResponse;
   error: string;
   lastLinkClicked: LastLinkClicked;
+  sellerWorkspaceId: string;
+  teamMemberId: string;
 }
 
 export const initialCustomerInviteState: CustomerInviteState = {
@@ -33,6 +35,8 @@ export const initialCustomerInviteState: CustomerInviteState = {
     path: '',
     inviteId: '',
   },
+  sellerWorkspaceId: '',
+  teamMemberId: '',
 };
 export const customerInviteSlice = createSlice({
   name: CUSTOMER_INVITE_FEATURE_KEY,
@@ -79,6 +83,15 @@ export const customerInviteSlice = createSlice({
     resetCustomerInviteData(state, action: PayloadAction<void>) {
       state.customerData = initialCustomerInviteState.customerData;
     },
+    updateSellerWorkspaceId(state, action: PayloadAction<string>) {
+      state.sellerWorkspaceId = action.payload;
+    },
+    updateTeamMemberId(state, action: PayloadAction<string>) {
+      state.teamMemberId = action.payload;
+    },
+    updateCustomerId(state, action: PayloadAction<string>) {
+      state.customerData.inviteId = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -98,6 +111,9 @@ export const {
   updateBuyerWorkSpaceId,
   updateSellerWorkSpaceIdAndInviteId,
   resetCustomerInviteData,
+  updateSellerWorkspaceId,
+  updateTeamMemberId,
+  updateCustomerId,
 } = customerInviteSlice.actions;
 
 export const getCustomerInviteState = (
@@ -112,4 +128,14 @@ export const getCustomerInvite = createSelector(
 export const getLastLinkClicked = createSelector(
   getCustomerInviteState,
   (state) => state?.lastLinkClicked
+);
+
+export const getSellerWorkspaceId = createSelector(
+  getCustomerInviteState,
+  (state) => state?.sellerWorkspaceId
+);
+
+export const getTeamMemberId = createSelector(
+  getCustomerInviteState,
+  (state) => state?.teamMemberId
 );

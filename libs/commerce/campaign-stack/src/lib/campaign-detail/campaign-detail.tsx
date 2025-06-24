@@ -435,11 +435,8 @@ export const CampaignDetail = () => {
                       height: '44px',
 
                       icon: (
-                        <CustomSvg
-                          svg={SHARED_SVGS?.minusComponent}
-                          colors={{
-                            fill: 'white',
-                          }}
+                        <SHARED_SVGS.MinusComponent
+                          color={'white'}
                           height={20}
                           width={20}
                         />

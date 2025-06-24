@@ -3,7 +3,6 @@ import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
-  CustomerDetailsDrawer,
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
@@ -18,6 +17,7 @@ import {
   HeaderFeatures,
   MultiToast,
   Toast,
+  CustomerDetailsDrawer,
 } from '@zonofi/seller-design-system';
 import { ToastType } from '@zonofi/commerce-design-system';
 import {
@@ -71,7 +71,6 @@ import {
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
-  CustomSvg,
   EmptyViewNew,
   Environment,
   PRINCIPAL_COMMERCE_APP_ROUTES,
@@ -79,8 +78,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
-  Tooltip,
-  finService,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -96,10 +93,7 @@ import {
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
-import {
-  updateTourItemsThroughNormalFlow,
-  updateTourProgress,
-} from '@zonofi/seller-tour-stack';
+import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
   sortBy: string;
@@ -130,6 +124,7 @@ const Customers: React.FC = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CUSTOMER_LIST);
   const location = useLocation();
 
@@ -194,7 +189,6 @@ const Customers: React.FC = () => {
     getConfigByTableKey('cfaSelectCustomer')
   );
 
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
@@ -278,18 +272,15 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-  const {
-    pageNo,
-    pageSize,
-    additionalColumns: selectedAdditionalColumns,
-  } = useMemo(() => {
-    const { pageNo, pageSize, additionalColumns } = userViewPreference;
-    return {
-      pageNo: pageNo || 1,
-      pageSize: pageSize || 10,
-      additionalColumns: additionalColumns || [],
-    };
-  }, [userViewPreference]);
+  const { pageSize, additionalColumns: selectedAdditionalColumns } =
+    useMemo(() => {
+      const { pageNo, pageSize, additionalColumns } = userViewPreference;
+      return {
+        pageNo: pageNo || 1,
+        pageSize: pageSize || 10,
+        additionalColumns: additionalColumns || [],
+      };
+    }, [userViewPreference]);
 
   const updateCustomColumns = (customColumns: ColumnKey) => {
     let newColumns = [...selectedAdditionalColumns];
@@ -311,11 +302,17 @@ const Customers: React.FC = () => {
   }, [location.state]);
 
   useEffect(() => {
-    if (selectedTab === 1) {
-      goToGroups();
-    } else if (selectedTab === 2) {
-      goToSegments();
+    switch (selectedTab) {
+      case 1:
+        goToGroups();
+        break;
+      case 2:
+        goToSegments();
+        break;
     }
+    dispatch(updateActionToastDataVisibility(false));
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
   }, [selectedTab]);
 
   useEffect(() => {
@@ -394,6 +391,7 @@ const Customers: React.FC = () => {
 
   const openCustomFieldsDrawer = () => {
     setIsCustomFieldsDrawerOpen(true);
+    setPopup(false);
   };
 
   const closeCustomFieldsDrawer = () => {
@@ -411,6 +409,11 @@ const Customers: React.FC = () => {
     }
   }, [searchText, getUserViewPreferenceResponse]);
 
+  React.useEffect(() => {
+    updatePreferences({
+      pageNo: 1,
+    });
+  }, [appliedFilters]);
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
@@ -437,6 +440,7 @@ const Customers: React.FC = () => {
     customerFilter(params);
 
     return () => {
+      console.log('customerUseEffect');
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
@@ -727,14 +731,9 @@ const Customers: React.FC = () => {
   }, [listData, selectedId]);
 
   const customersColumnConfig = useMemo(() => {
-    if (isZonoDigital) {
-      const { customerName, ...rest } = columnConfig;
-      return rest;
-    } else {
-      const { customerSelection, ...rest } = columnConfig;
-      return rest;
-    }
-  }, [columnConfig, isZonoDigital]);
+    const { customerName, ...rest } = columnConfig;
+    return rest;
+  }, [columnConfig]);
 
   let selectedConfig = customersColumnConfig;
   if (
@@ -810,6 +809,10 @@ const Customers: React.FC = () => {
 
   const goToGroups = () => {
     navigateFunctions.navigateToGroups();
+  };
+
+  const goToBeatPlans = () => {
+    navigateFunctions.navigateToBeatPlans();
   };
 
   const tabs = [
@@ -1111,7 +1114,8 @@ const Customers: React.FC = () => {
     ) {
       buildData();
     }
-  }, [getUserViewPreferenceResponse, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
+
   useEffect(() => {
     if (userViewPreference) {
       const selectedColumns = [
@@ -1310,7 +1314,6 @@ const Customers: React.FC = () => {
             }}
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
-              isZonoDigital &&
               loggedInUser !== 'distributor' &&
               !isLedgerFlow &&
               isUserPermittedToCreateCustomers
@@ -1334,9 +1337,10 @@ const Customers: React.FC = () => {
                       onClickDownloadHistory={() => {
                         setIsOpenDownloads(true);
                       }}
+                      navigateToBeatPlans={goToBeatPlans}
                     />,
                   ]
-                : isZonoDigital && loggedInUser !== 'distributor'
+                : loggedInUser !== 'distributor'
                 ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
@@ -1501,7 +1505,7 @@ const Customers: React.FC = () => {
               setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
-              onClickEdit={isZonoDigital ? onClickEdit : undefined}
+              onClickEdit={onClickEdit}
               assignActionHandler={onPressAssignAction}
               refreshCustomerScreen={() => {
                 buildData();
