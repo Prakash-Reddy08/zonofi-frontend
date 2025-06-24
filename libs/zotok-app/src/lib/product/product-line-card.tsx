@@ -42,11 +42,11 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   );
 
   const [isEdit, setIsEdit] = useState<boolean>(false);
-  const [quantity, setQuantity] = useState<number>(0);
+  const [inputQuantity, setInputQuantity] = useState<number>(0);
   const productMOQ = useMemo(() => lineItem?.MOQ || 1, [lineItem]);
 
   useEffect(() => {
-    setQuantity(lineItem?.quantity);
+    setInputQuantity(lineItem?.quantity);
   }, [lineItem?.quantity]);
 
   const onMinusPresss = () => {
@@ -66,8 +66,8 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   };
 
   const onInputUpdateQuantity = () => {
-    if (quantity) {
-      if (quantity.toString().length > 3) {
+    if (inputQuantity) {
+      if (inputQuantity.toString().length > 3) {
         dispatch(
           showToast({
             message: 'Product quantity should be less than 1000',
@@ -79,7 +79,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
       } else {
         onUpdateQuantity({
           ...lineItem,
-          quantity,
+          newQnty: inputQuantity,
         });
       }
     }
@@ -139,11 +139,11 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
             />
 
             <QuantityEditorCard
-              quantity={isEdit ? quantity : lineItem?.quantity ?? 1}
+              quantity={isEdit ? inputQuantity : lineItem?.quantity ?? 1}
               price={lineItem?.unitPrice}
               onQuantityChange={(val) => {
                 setIsEdit(true);
-                setQuantity(val);
+                setInputQuantity(val);
               }}
               onInputBlur={() => {
                 onInputUpdateQuantity();

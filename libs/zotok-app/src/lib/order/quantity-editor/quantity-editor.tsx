@@ -25,32 +25,41 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onRemovePress,
 }) => {
   return (
-    <View className="order-product-price-view">
+    <View className="quantity-editor-container">
       {!isUndefined(price) && (
-        <Text className="order-product-price-view-text font-medium">
+        <Text className="quantity-editor-container-text font-medium">
           {getFormattedAmount(((quantity ?? 1) * Number(price)) / 100)}
         </Text>
       )}
 
-      <View className="item-add-minus-view">
-        <TouchableOpacity className="item-minus-view" onPress={onMinusPress}>
+      <View className="quantity-editor-controls">
+        <TouchableOpacity
+          className="quantity-editor-minus"
+          onPress={onMinusPress}
+        >
           <img src={SVGS.MinusIcon} />
         </TouchableOpacity>
 
         <input
           type="text"
-          className="item-quantity-input font-semibold"
+          className="quantity-editor-input font-semibold"
           value={quantity?.toString()}
           onChange={(e) => onQuantityChange?.(Number(e.target.value))}
           onBlur={onInputBlur}
         />
 
-        <TouchableOpacity className="item-plus-view" onPress={onPlusPress}>
+        <TouchableOpacity
+          className="quantity-editor-plus"
+          onPress={onPlusPress}
+        >
           <img src={SVGS.PlusIcon} />
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity className="item-remove-view" onPress={onRemovePress}>
+      <TouchableOpacity
+        className="quantity-editor-remove"
+        onPress={onRemovePress}
+      >
         <img src={SVGS.DeleteIcon} />
       </TouchableOpacity>
     </View>
