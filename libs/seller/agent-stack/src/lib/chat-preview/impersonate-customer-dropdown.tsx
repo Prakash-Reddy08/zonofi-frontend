@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from '@mui/material/InputAdornment';
+import './impersonate-dropdown.scss';
 
 export interface ImpersonatedCustomer {
   id: string;
