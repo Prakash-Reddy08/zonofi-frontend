@@ -79,6 +79,9 @@ import NoUploadedFiles from './pngs/no-uploaded-files.png';
 import WarningIcon from './pngs/warning-icon.png';
 import CopyIcon from './svgs/copy.svg';
 import ShareIcon from './svgs/share.svg';
+import SignupIcon1 from './pngs/signup-icon-1.png';
+import SignupIcon2 from './pngs/signup-icon-2.png';
+import SignupIcon3 from './pngs/signup-icon-3.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -161,6 +164,9 @@ export const PNGS = {
   WhatsappBig,
   NoUploadedFiles,
   WarningIcon,
+  SignupIcon1,
+  SignupIcon2,
+  SignupIcon3,
 };
 export const GIFS = {
   DeployAgent,
