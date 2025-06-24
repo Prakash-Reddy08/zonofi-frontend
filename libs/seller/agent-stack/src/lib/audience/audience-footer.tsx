@@ -1,6 +1,7 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
+import ClearIcon from '@mui/icons-material/Clear';
 
 interface AudienceFooterProps {
   selectedCount: number;
@@ -8,6 +9,7 @@ interface AudienceFooterProps {
   isLoading?: boolean;
   onAction: () => void;
   isExclude: boolean;
+  onCloseSelection: () => void;
 }
 
 export const AudienceFooter: React.FC<AudienceFooterProps> = ({
@@ -16,6 +18,7 @@ export const AudienceFooter: React.FC<AudienceFooterProps> = ({
   isLoading = false,
   onAction,
   isExclude,
+  onCloseSelection,
 }) => {
   return (
     <div className="agent-audience-footer primary-font-regular">
@@ -27,7 +30,7 @@ export const AudienceFooter: React.FC<AudienceFooterProps> = ({
           </button>
         )}
       </div>
-      <div className="right">
+      <div className="agent-audience-footer-right">
         <ZoButton
           onClick={onAction}
           isLoading={isLoading}
@@ -35,6 +38,12 @@ export const AudienceFooter: React.FC<AudienceFooterProps> = ({
           variant={isExclude ? 'primaryDanger' : 'primary'}
           disabled={selectedCount === 0}
           startIcon={<SHARED_SVGS.MinusComponent height={20} width={20} />}
+          className="update-button"
+        />
+        <ClearIcon
+          fontSize="medium"
+          sx={{ color: '#ffffff', cursor: 'pointer' }}
+          onClick={onCloseSelection}
         />
       </div>
     </div>

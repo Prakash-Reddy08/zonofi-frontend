@@ -28,7 +28,8 @@ import {
 import _ from 'lodash';
 import moment, { Moment } from 'moment';
 import { useEffect, useMemo, useState } from 'react';
-import { beataPlanConfig } from '../../config/beat-plan';
+import { beatPlanConfig } from '../../config/beat-plan';
+import { beatPlanNonPeriodicConfig } from '../../config/beat-plan-non-periodic-config';
 import { useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 
@@ -263,7 +264,7 @@ export const useBeatPlan = () => {
   };
 
   const columns = useReactTableCell(
-    beataPlanConfig,
+    isPeriodic ? beatPlanConfig : beatPlanNonPeriodicConfig,
     () => {},
     '',
     () => {},
@@ -362,5 +363,6 @@ export const useBeatPlan = () => {
     warningModal,
     setWarningModal,
     onDeleteBeatPlan,
+    navigate,
   };
 };

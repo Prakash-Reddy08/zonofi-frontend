@@ -27,6 +27,8 @@ import DiscountIcon from './discount-icon.svg';
 import MinusIcon from './minus-icon.svg';
 import PlusIcon from './plus-icon.svg';
 import DeleteIcon from './delete-icon.svg';
+import ZotokLogo from './zotok-logo-green.svg';
+import OrderSuccess from './order_success.svg';
 
 export const SVGS = {
   DeleteIcon,
@@ -58,4 +60,6 @@ export const SVGS = {
   ExcludeIcon,
   BackArrow,
   OrderWhatsAppSource,
+  ZotokLogo,
+  OrderSuccess,
 };

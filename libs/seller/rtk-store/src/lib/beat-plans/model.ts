@@ -280,14 +280,14 @@ export interface DeleteBeatPlanRequest {
 
 export interface UpdateBeatPlanSchedules {
   beatPlanId: string;
-  scheduleDate: string;
-  dayName: string;
+  scheduleDate: string | null;
+  dayName: string | null;
   teamMemberId: string;
-  scheduleStatus: string;
+  scheduleStatus?: string | null;
   visitOrder: number;
   notes?: any;
-  routeId?: string;
-  customerId?: string;
+  routeId?: string | null;
+  customerId?: string | null;
   id?: string;
 }
 
@@ -434,6 +434,7 @@ export interface GetBeatPlanScheduleItem {
   scheduleTime: string;
   visitOrder: number;
   notes: any;
+  customerCount: number;
   route?: {
     id: string;
     createdDate: string;
@@ -445,6 +446,12 @@ export interface GetBeatPlanScheduleItem {
     parentId: string;
     emojiId: string;
   };
+  routes?: {
+    customerGroupType: string;
+    emojiId: string;
+    id: string;
+    name: string;
+  }[];
   customer?: Customer;
   teamMember: {
     id: string;

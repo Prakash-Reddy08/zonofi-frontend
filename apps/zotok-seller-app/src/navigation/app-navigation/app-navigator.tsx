@@ -12,6 +12,7 @@ import {
   CustomerDetailsScreen,
   OrderDetailsScreen,
   OrderListScreen,
+  SurveyFormScreen,
   UnauthorizedScreen,
 } from '../../screens';
 import {
@@ -96,6 +97,13 @@ export const AppNavigator: React.FC = () => {
         element={<OrderDetailsScreen />}
       >
         <Route path=":orderId" element={<OrderDetailsScreen />} />
+      </Route>
+
+      <Route
+        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+        element={<SurveyFormScreen />}
+      >
+        <Route path=":formId" element={<SurveyFormScreen />} />
       </Route>
 
       {/* Unauthorized/No route */}

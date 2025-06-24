@@ -45,11 +45,17 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const fetchGroupMembers = (searchKey?: string) => {
+    if (!selectedMember?.id) return;
+
+    const cfaIds = appliedSiftFilters?.cfa;
+    const divisionIds = appliedSiftFilters?.division;
     getGroupMembers({
       groupId: selectedMember?.id,
       sellerWorkspaceId: workspaceId,
       pageNo: searchKey ? 1 : pageNo,
       pageSize,
+      cfaIds,
+      divisionIds,
       ...(searchKey && !_.isEmpty(searchKey) ? { searchKey } : {}),
     });
   };
@@ -80,11 +86,10 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       setEndRecord(groupMembersRes?.data?.endRecord ?? 20);
     }
   }, [groupMembersRes]);
-
   useEffect(() => {
     setSelectedIds([]);
     setPageNo(1);
-  }, [selectedMember]);
+  }, [selectedMember, appliedSiftFilters]);
 
   useEffect(() => {
     fetchGroupMembers();

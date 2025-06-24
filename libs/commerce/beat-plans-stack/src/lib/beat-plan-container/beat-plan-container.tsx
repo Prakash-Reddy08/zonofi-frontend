@@ -40,17 +40,18 @@ export const BeatPlanContainer: React.FC = () => {
 
   return (
     <div className="beat-plan-container">
-      <BeatPlanCreateHeader
+      {/* <BeatPlanCreateHeader
         onCreateBeatPlan={onCreateBeatPlan}
         isUpdate={isUpdate}
         onUpdateBeatPlan={onUpdateBeatPlan}
-      />
+      /> */}
       <BeatPlanning
         teamMembersList={teamMembersList}
         frequencyList={frequencyList}
         customStaticRanges={customStaticRanges}
         beatPlanningState={beatPlanningState}
         onChange={onChange}
+        beatPlanType={beatPlanType}
         setActivePerodic={setActivePerodic}
         activePerodic={activePerodic}
         selectedDate={selectedDate}
@@ -59,6 +60,8 @@ export const BeatPlanContainer: React.FC = () => {
         selectedDateRange={selectedDateRange}
         setIsDropdownOpen={setIsDropdownOpen}
         isUpdate={isUpdate}
+        onUpdateBeatPlan={onUpdateBeatPlan}
+        onCreateBeatPlan={onCreateBeatPlan}
       />
       <BeatRouteDetails
         beatPlanList={beatPlanList}
