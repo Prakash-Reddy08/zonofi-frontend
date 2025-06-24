@@ -13,7 +13,12 @@ import {
   OrderProductUpdateType,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
-import { POLine, useGetTrackPODetailsMutation } from '@zonofi/zono-money-store';
+import {
+  POLine,
+  useEditOrderMutation,
+  useGetTrackPODetailsMutation,
+  useUpdateDiscountAndPriceOrderMutation,
+} from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { isEmpty } from 'lodash';
 
@@ -24,21 +29,27 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
+  const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
+    useUpdateDiscountAndPriceOrderMutation();
+  const [updateEditOrderApi, updateEditOrderResponse] = useEditOrderMutation();
 
+  const PODetailsApiCall = (orderId: string) => {
+    fetchPODetailsApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        pofileId: orderId,
+        includeInvoice: true,
+        includePromotion: true,
+        includeTax: true,
+        sortBy: 'sequence',
+        sortDirection: SortDirection.ASCENDING,
+        includePromotionData: true,
+      },
+    });
+  };
   useEffect(() => {
     if (orderId) {
-      fetchPODetailsApi({
-        workspaceId: sellerWorkspaceId,
-        body: {
-          pofileId: orderId,
-          includeInvoice: true,
-          includePromotion: true,
-          includeTax: true,
-          sortBy: 'sequence',
-          sortDirection: SortDirection.ASCENDING,
-          includePromotionData: true,
-        },
-      });
+      PODetailsApiCall(orderId);
     }
   }, [orderId]);
 
@@ -76,10 +87,48 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [poDetailsData]);
 
   const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
-    console.log('item Quantity-=-=-=-=-=-<>>>>', item);
+    const updateOrder =
+      type === OrderProductUpdateType.QUANTITY
+        ? updatePriceAndDiscountApi
+        : updateEditOrderApi;
 
-    console.log('item type-=-=-=-=-=-<>>>>', type);
+    updateOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: poDetailsData?.customerId ?? '',
+        lines: [
+          type === OrderProductUpdateType.PRICE
+            ? {
+                quantity: Number(item?.quantity),
+                productVariantId: item?.productVariantId,
+                unitPrice: item?.newPrice,
+              }
+            : {
+                quantity: Number(item?.newQnty),
+                productVariantId: item?.productVariantId,
+                discount: Number(item?.lineDiscount?.discount),
+                discountType: item?.lineDiscount?.discountType,
+              },
+        ],
+        orderId: item?.orderId?.toString(),
+      },
+    });
   };
+
+  useEffect(() => {
+    if (
+      updatePriceAndDiscountResponse.isSuccess &&
+      updatePriceAndDiscountResponse.data
+    ) {
+      PODetailsApiCall(orderId as string);
+    }
+  }, [updatePriceAndDiscountResponse]);
+
+  useEffect(() => {
+    if (updateEditOrderResponse.isSuccess && updateEditOrderResponse.data) {
+      PODetailsApiCall(orderId as string);
+    }
+  }, [updateEditOrderResponse]);
 
   return (
     <ScreenWrapper>

@@ -334,6 +334,7 @@ export interface POLine {
   invoiceLineSummary: InvoiceLineSummary;
   lineDiscount?: LineDiscount;
   newQnty?: number;
+  newPrice?: number;
 }
 
 export interface InvoiceLineSummary {
@@ -636,15 +637,19 @@ export interface EditOrderRequest {
     lines?: UpdatedLine[];
     poFileId?: string;
     discount?: number;
+    discountType?: DiscountType;
   };
 }
 
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   operator?: string;
+  unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface SuggestedProducts {

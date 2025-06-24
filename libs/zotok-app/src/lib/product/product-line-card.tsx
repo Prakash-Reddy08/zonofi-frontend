@@ -44,16 +44,16 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   useEffect(() => {
     setInputState({
       price: lineItem?.unitPrice,
-      quantity: lineItem?.quantity,
+      quantity: Number(lineItem?.quantity),
     });
   }, [lineItem?.quantity, lineItem?.unitPrice]);
 
   const onMinusPresss = () => {
-    if (lineItem?.quantity - productMOQ >= productMOQ) {
+    if (Number(lineItem?.quantity) - productMOQ >= productMOQ) {
       handleUpdate(
         {
           ...lineItem,
-          newQnty: lineItem?.quantity - productMOQ,
+          newQnty: Number(lineItem?.quantity) - productMOQ,
         },
         OrderProductUpdateType.QUANTITY
       );
@@ -64,7 +64,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     handleUpdate(
       {
         ...lineItem,
-        newQnty: lineItem?.quantity + productMOQ,
+        newQnty: Number(lineItem?.quantity) + productMOQ,
       },
       OrderProductUpdateType.QUANTITY
     );
@@ -153,9 +153,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
           <View className="order-product-botttom-view">
             <RupeeInputField
               value={
-                editState.price
-                  ? inputState.price
-                  : String(Number(lineItem?.unitPrice) / 100)
+                editState.price ? inputState.price : String(lineItem?.unitPrice)
               }
               onChange={(val) => {
                 setEditState((prev) => ({ ...prev, price: true }));
@@ -169,7 +167,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
             <QuantityEditorCard
               quantity={
-                editState.quantity ? inputState.quantity : lineItem?.quantity
+                editState.quantity
+                  ? inputState.quantity
+                  : Number(lineItem?.quantity)
               }
               price={lineItem?.unitPrice}
               onQuantityChange={(val) => {

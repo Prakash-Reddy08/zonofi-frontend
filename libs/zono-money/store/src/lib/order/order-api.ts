@@ -192,9 +192,12 @@ export const OrderApi = zonoApi.injectEndpoints({
       query: (args) => {
         const { workspaceId, body } = args;
         return {
-          url: `hub/commerce-v2/orders/edit/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/commerce-v2/orders/edit/${workspaceId}`,
           method: 'POST',
           body: body,
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
         };
       },
     }),
@@ -211,6 +214,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
     mapProduct: builder.mutation<ProductMappingResponse, ProductMappingRequest>(
       {
         query(arg) {
@@ -285,6 +289,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
     embeddedSignupCallback: builder.mutation<
       EmbeddedSignupCallbackResponse,
       EmbeddedSignupCallbackRequest
@@ -295,6 +300,20 @@ export const OrderApi = zonoApi.injectEndpoints({
         body: args,
         params: {
           sellerWorkspaceId: args.sellerWorkspaceId,
+        },
+      }),
+    }),
+
+    updateDiscountAndPriceOrder: builder.mutation<
+      EditOrderResponse,
+      EditOrderRequest
+    >({
+      query: (payload) => ({
+        url: `hub/commerce-v2/orders/update/${payload.workspaceId}`,
+        method: 'POST',
+        body: payload.body,
+        params: {
+          sellerWorkspaceId: payload.workspaceId,
         },
       }),
     }),
@@ -319,4 +338,5 @@ export const {
   useDeleteFromActiveOrderMutation,
   useEmbeddedSignupCallbackMutation,
   useListOrdersMutation,
+  useUpdateDiscountAndPriceOrderMutation,
 } = OrderApi;
