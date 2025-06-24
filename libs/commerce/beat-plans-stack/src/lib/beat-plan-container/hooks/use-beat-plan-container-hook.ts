@@ -363,13 +363,15 @@ export const useBeatPlanRouteContainerHook = () => {
       beatPlanByCustomerResponse?.isSuccess ||
       updateBeatPlanResponse?.isSuccess
     ) {
+      goToBeatPlans();
       onSuccess(actions[toastType].successMsg);
     } else if (
       beatPlanByRouteResponse?.error ||
       beatPlanByCustomerResponse?.error ||
       updateBeatPlanResponse?.error
     ) {
-      onSuccess(actions[toastType].errorMsg);
+      goToBeatPlans();
+      onFailure(actions[toastType].errorMsg);
     }
   }, [
     beatPlanByRouteResponse,

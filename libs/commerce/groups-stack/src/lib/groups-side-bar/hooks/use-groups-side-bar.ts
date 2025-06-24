@@ -270,6 +270,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       deleteGroupRes?.isSuccess
     ) {
       onSuccess(actions[toastType].successMsg);
+      fetchAllGroups();
     } else if (
       createFolderRes?.error ||
       moveFolderRes?.error ||
