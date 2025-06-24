@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
+import { updateAgentFlowProgress } from '@zonofi/zono-money-helpers';
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -144,6 +145,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
+            await updateAgentFlowProgress(3);
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;
