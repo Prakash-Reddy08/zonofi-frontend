@@ -10,9 +10,12 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  getAppliedFilters,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersConfig } from '../../configs/customers';
 
 interface CreateGroupDrawerProps {
@@ -22,10 +25,11 @@ interface CreateGroupDrawerProps {
     name: string;
   };
   addGroupMemberResponse: any;
+  fetchAllGroups: any;
 }
 
 export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
-  const { selectedMember, addGroupMemberResponse } = props;
+  const { selectedMember, addGroupMemberResponse, fetchAllGroups } = props;
   const [getGroupMembers, groupMembersRes] = useLazyGetGroupMembersQuery();
 
   const [deleteGroupMembers, deleteGroupMembersRes] =
@@ -37,17 +41,27 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const [pageNo, setPageNo] = useState(1);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.GROUPS_SCREEN)
-  );
+  const appliedSiftFilters = useAppSelector(getAppliedFilters);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const fetchGroupMembers = (searchKey?: string) => {
+    if (!selectedMember?.id) return;
+
+    const cfaIds =
+      appliedSiftFilters?.listInputItem?.['CFAs']
+        ?.filter((x) => x?.selected)
+        ?.map((x) => x?.id) || [];
+    const divisionIds =
+      appliedSiftFilters?.listInputItem?.['Divisions']
+        ?.filter((x) => x?.selected)
+        ?.map((x) => x?.id) || [];
     getGroupMembers({
       groupId: selectedMember?.id,
       sellerWorkspaceId: workspaceId,
-      pageNo,
+      pageNo: searchKey ? 1 : pageNo,
       pageSize,
+      cfaIds,
+      divisionIds,
       ...(searchKey && !_.isEmpty(searchKey) ? { searchKey } : {}),
     });
   };
@@ -68,6 +82,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
         customerIds: payload?.customerIds,
       },
     });
+    fetchAllGroups();
   };
 
   useEffect(() => {
@@ -77,6 +92,14 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       setEndRecord(groupMembersRes?.data?.endRecord ?? 20);
     }
   }, [groupMembersRes]);
+  useEffect(() => {
+    setSelectedIds([]);
+    setPageNo(1);
+    dispatch(clearAppliedFilter());
+  }, [selectedMember]);
+  useEffect(() => {
+    setPageNo(1);
+  }, [appliedSiftFilters]);
 
   useEffect(() => {
     fetchGroupMembers();
@@ -90,15 +113,15 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
 
   useEffect(() => {
     if (deleteGroupMembersRes?.isSuccess && deleteGroupMembersRes?.data) {
+      const count =
+        deleteGroupMembersRes?.originalArgs?.body?.customerIds?.length;
       fetchGroupMembers();
       setSelectedIds([]);
       dispatch(
         updateActionToastData({
           visibility: true,
           title: `${
-            selectedIds?.length === 1
-              ? 'customer'
-              : `${selectedIds?.length} customers`
+            count === 1 ? 'customer' : `${count} customers`
           } removed successfully`,
           description: '',
           type: MultiToastType.SUCCESS,

@@ -1,5 +1,4 @@
 import {
-  AgentFlowProgress,
   FirebaseTourProgress,
   dispatch,
   getActiveTourModuleIndex,
@@ -11,6 +10,7 @@ import {
   updateActiveChecklistItemIndex,
   updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
+  updateAgentDataFromFirebase,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -87,7 +87,7 @@ export const initializeUserChecklist = async (userId: string) => {
     // Get the checklist template
     const templateRef = collection(
       globalThis.sellerFirebasedb,
-      'checklist_template'
+      IS_PROD_ENV ? 'checklist_template' : 'checklist_template_new'
     );
     const snapshot = await getDocs(templateRef);
 
@@ -145,17 +145,22 @@ export const getTourProgress = async () => {
       }
     );
 
+    console.log('data from firebase : ', dataFromFirebase);
+
     const previouslyCompletedStepIndex = dataFromFirebase
       ?.sort((a, b) => a.order - b.order)
       ?.filter((i) => i?.status === 'completed')?.length;
+    console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
 
     let activeStep = 0;
 
-    if (previouslyCompletedStepIndex + 1 < dataFromFirebase?.length) {
+    if (previouslyCompletedStepIndex + 1 <= dataFromFirebase?.length) {
       activeStep = previouslyCompletedStepIndex + 1;
     } else {
       activeStep = previouslyCompletedStepIndex;
     }
+
+    console.log('activeStep in getTourProgress : ', activeStep);
 
     dispatch(updateActiveChecklistItemIndexDB(activeStep));
     dispatch(updateActiveChecklistItemIndex(activeStep));
@@ -313,7 +318,7 @@ export const getAgentFlowProgress = async () => {
         return { id: doc.id, ...data };
       }
     );
-
+    dispatch(updateAgentDataFromFirebase(agentFlowDataFromFirebase));
     return agentFlowDataFromFirebase;
   }
 
@@ -323,13 +328,22 @@ export const getAgentFlowProgress = async () => {
 /** Updates the agent flow items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
  * @param {string} itemId - The id of the checklist item to update
  */
-export const updateAgentFlowProgress = async (itemId: string) => {
+export const updateAgentFlowProgress = async (order: number) => {
   const userId = getUserId(store.getState());
   const agentFlowDataFromFirebase = await getAgentFlowProgress();
   if (
-    agentFlowDataFromFirebase?.find((i) => i?.id === itemId)?.status !==
+    agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
     'completed'
   ) {
+    const itemId = agentFlowDataFromFirebase?.find(
+      (i) => i?.order === order
+    )?.id;
+    console.log(
+      'item id from updateAgentFlowProgress: ',
+      itemId,
+      'item status from updateAgentFlowProgress: ',
+      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status
+    );
     const itemRef = doc(
       globalThis.sellerFirebasedb,
       IS_PROD_ENV ? 'users_prod' : 'users_qa',

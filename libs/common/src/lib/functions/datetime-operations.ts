@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 export const displayDateTime = (
   timestamp: string,
   type?: 'short' | 'date' | 'time'
@@ -76,4 +78,63 @@ export const convertUTCToIST = (dateStr: string) => {
 
 export const areDatesEqual = (date1: Date, date2: Date): boolean => {
   return date1.getTime() === date2.getTime();
+};
+
+interface DateRange {
+  startDate: string;
+  endDate: string;
+}
+export const getRange = ({ startDate, endDate }: DateRange): string => {
+  const s = new Date(startDate),
+    e = new Date(endDate);
+  const days = Math.floor((+e - +s) / 86_400_000) + 1;
+  const fmt = (d: Date) =>
+    [d.getDate(), d.getMonth() + 1, d.getFullYear()]
+      .map((n) => String(n).padStart(2, '0'))
+      .join('/');
+  return `(${fmt(s)} - ${fmt(e)}) - ${days} Days`;
+};
+
+export const findFirstValidDate = (
+  start: any,
+  end: any,
+  blockedDates: string[]
+): Date | null => {
+  if (!start || !end) return null;
+  const blocked = new Set<string>(blockedDates);
+  let cursor = dayjs(start).startOf('day');
+  const last = dayjs(end).startOf('day');
+
+  while (cursor.isBefore(last, 'day') || cursor.isSame(last, 'day')) {
+    const key = cursor.format('DD/MM/YYYY');
+    if (!blocked.has(key)) {
+      return cursor.toDate();
+    }
+    cursor = cursor.add(1, 'day');
+  }
+
+  return null;
+};
+
+export const getValidDates = (
+  start: any,
+  end: any,
+  blockedDates: string[]
+): string[] => {
+  if (!start || !end) return [];
+
+  const blocked = new Set(blockedDates);
+  let cursor = dayjs(start).startOf('day');
+  const last = dayjs(end).startOf('day');
+  const result: string[] = [];
+
+  while (cursor.isBefore(last, 'day') || cursor.isSame(last, 'day')) {
+    const key = cursor.format('DD/MM/YYYY');
+    if (!blocked.has(key)) {
+      result.push(cursor.toISOString());
+    }
+    cursor = cursor.add(1, 'day');
+  }
+
+  return result;
 };

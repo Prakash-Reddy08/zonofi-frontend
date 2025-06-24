@@ -125,7 +125,7 @@ export const useFilters = ({
 
   useEffect(() => {
     fetchAppliedFiltersApi();
-  }, []);
+  }, [workspaceId]);
 
   useEffect(() => {
     if (getAppliedFiltersAPIResponse?.isFetching) return;
@@ -158,17 +158,7 @@ export const useFilters = ({
         setAppliedFiltersData([]);
       }
     }
-  }, [getAppliedFiltersAPIResponse]);
-
-  if (
-    getAppliedFiltersAPIResponse?.originalArgs?.type === 'BS' &&
-    getAppliedFiltersAPIResponse?.isSuccess
-  ) {
-    console.log(
-      'getAppliedFiltersAPIResponse?.data?.data?.filters: ',
-      getAppliedFiltersAPIResponse?.data?.data?.filters
-    );
-  }
+  }, [getAppliedFiltersAPIResponse, workspaceId]);
 
   return {
     appliedFiltersData: appliedFiltersData,

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -18,6 +18,7 @@ import {
   TouchableEvent,
   ZONOAPPROUTES,
   Divider,
+  SuccessModal,
 } from '@zonofi/zono-app';
 import {
   isIos,
@@ -27,12 +28,18 @@ import {
   valueRequired,
 } from '@zonofi/common';
 import { upperCase } from 'lodash';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
 > = ({ navigation }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
+  const successRef = useRef<BottomSheetModal>(null);
+
+  const onCustomerSuccess = () => {
+    successRef.current?.present();
+  };
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -98,7 +105,7 @@ export const AddCustomerScreen: React.FC<
     onAddCustomerPress,
     hasBothDefaultCfasAndDivision,
     isLoading,
-  } = useAddCustomer();
+  } = useAddCustomer({ onCustomerSuccess });
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
@@ -237,6 +244,20 @@ export const AddCustomerScreen: React.FC<
           />
         </View>
       </View>
+      <SuccessModal
+        ref={successRef}
+        primaryText={Strings.CUSTOMER_CREATION_SUCCESS}
+        secondaryText={Strings.REACH_OUT_TO_HEAD_OFFICE}
+        primaryBtn={{
+          text: Strings.BACK_TO_THREADS,
+          onPress: () =>
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+              screen: ZONOAPPROUTES.THREAD_SCREEN,
+              params: { refetch: true },
+            }),
+        }}
+      />
     </ScreenWrapper>
   );
 };

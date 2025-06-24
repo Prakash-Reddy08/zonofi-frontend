@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
+import { updateAgentFlowProgress } from '@zonofi/zono-money-helpers';
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -113,7 +114,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    window.addEventListener('message', (event) => {
+    window.addEventListener('message', async (event) => {
       if (
         event.origin !== 'https://www.facebook.com' &&
         event.origin !== 'https://web.facebook.com'
@@ -144,6 +145,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
+            await updateAgentFlowProgress(3);
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;
@@ -185,6 +187,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
                 current_step: 'not_started',
               },
             });
+            navigate(WABA_SETUP_ROUTES.WABA_SETUP_SUCCESS.path);
             console.log('User cancelled login or did not fully authorize.');
           }
         },

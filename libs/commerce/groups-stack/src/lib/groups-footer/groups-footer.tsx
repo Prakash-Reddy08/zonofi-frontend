@@ -24,7 +24,7 @@ export const GroupsFooter: React.FC<GroupsFooterProps> = ({
         <GetString
           text={`${selectedIds?.length} Customers Selected`}
           fontColor="#fff"
-          fontSize="12px"
+          fontSize="14px"
         />
         {selectedIds?.length > 0 ? (
           <div

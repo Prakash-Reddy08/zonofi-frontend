@@ -4,6 +4,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
 import { NewSwitchTabs } from '@zonofi/sync-components';
+import { ZO_SYNC_PNGS } from '../../assets/png';
 
 interface Props {
   config: any;
@@ -24,6 +25,8 @@ interface Props {
   isLedgerMapped: boolean;
   isInvoiceMapped: boolean;
   isPriceListMapped: boolean;
+  isCfaMapped: boolean;
+  isDivisionMapped: boolean;
 }
 
 const CustomConfiguration: React.FC<Props> = ({
@@ -40,6 +43,8 @@ const CustomConfiguration: React.FC<Props> = ({
   isLedgerMapped,
   isInvoiceMapped,
   isPriceListMapped,
+  isCfaMapped,
+  isDivisionMapped,
   salesOrderDate,
   isSyncing,
   isChanged,
@@ -111,6 +116,16 @@ const CustomConfiguration: React.FC<Props> = ({
       name: 'Price List',
       isMapped: isPriceListMapped,
     },
+    {
+      icon: ZO_SYNC_PNGS.cfaIcon,
+      name: 'CFA',
+      isMapped: isCfaMapped,
+    },
+    // {
+    //   icon: ZO_SYNC_PNGS.divisionIcon,
+    //   name: 'Divisions',
+    //   isMapped: isDivisionMapped,
+    // },
   ];
 
   const [openSalesOrder, setOpenSalesOrder] = useState(false);
@@ -295,6 +310,26 @@ const CustomConfiguration: React.FC<Props> = ({
                     />
                     Ledger
                   </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncCfa}
+                      onChange={(e) =>
+                        onChangeVal('isSyncCfa', e.target.checked)
+                      }
+                    />
+                    CFA
+                  </label>
+                  {/* <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncDivisions}
+                      onChange={(e) =>
+                        onChangeVal('isSyncDivisions', e.target.checked)
+                      }
+                    />
+                    Divisions
+                  </label> */}
                 </div>
               </div>
             </div>

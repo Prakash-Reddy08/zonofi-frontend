@@ -66,4 +66,87 @@ export interface BaseAudience {
   name: string;
 }
 
+export interface AgentFlowProgress {
+  id: string;
+  title: string;
+  status: string;
+  order: number;
+  createdAt: string;
+}
+
 export type GuidanceAudience = Record<GuidanceAudienceEnum, BaseAudience[]>;
+
+export interface AudienceRequest {
+  sellerWorkspaceId: string;
+  pageNo?: number; // default: 1
+  pageSize?: number; // default: 20
+  searchKey?: string;
+  sortBy?: string;
+  sortDirection?: 'ASC' | 'DESC'; // default: "ASC"
+  dontIncludePagination?: boolean;
+  excludedAudience?: boolean;
+  isActive?: 0 | 1; // default: true
+  divisionIds?: string[]; // default: []
+  customer_segment?: string[]; // default: []
+  routes?: string[]; // default: []
+  onboardingStatus?: string[]; // default: []
+}
+export interface AudienceResponse {
+  customers: AudienceCustomer[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  status: string;
+  statusCode: number;
+}
+
+export interface AudienceCustomer {
+  id: string;
+  name: string;
+  mobile: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  isActive: number;
+  createdDate: string;
+  updatedDate: string;
+  gstin: string;
+  wgstin: string;
+  businessPAN: null;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: string;
+  companyName: string;
+  stateId: string;
+  countryId: string;
+  cityName: string;
+  email: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+  telephone: string;
+  CSTNumber: string;
+  distributorChannel: string;
+  stateName: string;
+  stateCode: string;
+  cityCode: string;
+  shippingAddress: string;
+  cfaCount: number;
+  divisionCount: string;
+  routes: CustomerGroup[];
+  customer_segment: CustomerGroup[];
+  attributeValues: null;
+}
+
+interface CustomerGroup {
+  channelId: string;
+  channelName: string;
+  folderType: string;
+}
+
+export interface UpdateAudienceRequest {
+  sellerWorkspaceId: string;
+  exclude: boolean;
+  inviteIds: string[];
+}

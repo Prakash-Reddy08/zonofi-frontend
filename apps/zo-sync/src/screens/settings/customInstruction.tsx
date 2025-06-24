@@ -18,6 +18,8 @@ const CustomInstruction = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isCfaMapped, setIsCfaMapped] = useState(false);
+  const [isDivisionMapped, setIsDivisionMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -70,6 +72,8 @@ const CustomInstruction = () => {
       'LEDGER_DETAILS',
       'INVOICE_INBOUND',
       'PRICE_LIST',
+      'CFA_MASTER',
+      'DIVISION_MASTER',
     ];
 
     Promise.all(
@@ -103,6 +107,12 @@ const CustomInstruction = () => {
             case 'PRICE_LIST':
               setIsPriceListMapped(isMapped);
               break;
+            case 'CFA_MASTER':
+              setIsCfaMapped(isMapped);
+              break;
+            // case 'DIVISION_MASTER':
+            //   setIsDivisionMapped(isMapped);
+            //   break;
             default:
               break;
           }
@@ -127,7 +137,9 @@ const CustomInstruction = () => {
     isProductMapped ||
     isLedgerMapped ||
     isInvoiceMapped ||
-    isPriceListMapped;
+    isPriceListMapped ||
+    isCfaMapped ||
+    isDivisionMapped;
 
   return (
     <div className="instrutionMain">
@@ -192,6 +204,8 @@ const CustomInstruction = () => {
                   <li>Ledger</li>
                   <li>Price Lists</li>
                   <li>Invoices</li>
+                  <li>CFA</li>
+                  <li>Divisions</li>
                 </ul>
                 <h5>Step 3:</h5>
                 <p>

@@ -9,12 +9,13 @@ import { Divider, PopoverOrigin } from '@mui/material';
 
 export interface KebabMenuProps {
   options: {
-    text: string;
+    text?: string;
     icon?: string;
     fontColor?: string;
     size?: number;
-    onClick: () => void;
+    onClick?: () => void;
     isDivider?: boolean;
+    disabled?: boolean;
   }[];
   CamId?: string;
   payload?: any;
@@ -28,7 +29,7 @@ export interface KebabMenuProps {
 
 export interface KebabMenuCampaignProps {
   options: {
-    text: string;
+    text?: string;
     icon?:
       | string
       | React.FunctionComponent<
@@ -38,11 +39,12 @@ export interface KebabMenuCampaignProps {
         >;
     size?: number;
     fontColor?: string;
-    onClick: ([campaignId]?: string, name?: string) => void;
+    onClick?: ([campaignId]?: string, name?: string) => void;
     isDivider?: boolean;
+    disabled?: boolean;
   }[];
   optionsForNotPublished?: {
-    text: string;
+    text?: string;
     icon?:
       | string
       | React.FunctionComponent<
@@ -50,7 +52,8 @@ export interface KebabMenuCampaignProps {
             title?: string;
           }
         >;
-    onClick: ([campaignId]: string, name: string) => void;
+    onClick?: ([campaignId]: string, name: string) => void;
+    disabled?: boolean;
   }[];
   CamId?: string;
   payload?: any;
@@ -64,14 +67,15 @@ export interface KebabMenuCampaignProps {
 
 export interface KebabMenuCamapaignDetailsProps {
   options: {
-    text: string;
+    text?: string;
     size?: number;
     icon?:
       | string
       | React.FunctionComponent<
           React.SVGProps<SVGSVGElement> & { title?: string }
         >;
-    onClick: ([campaignId]: string, name: string) => void;
+    onClick?: ([campaignId]: string, name: string) => void;
+    disabled?: boolean;
   };
 }
 
@@ -150,30 +154,40 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               sx={{
                 padding: 0,
                 width: '100%',
-                backgroundColor: 'transparent',
-                '&:hover': {
-                  backgroundColor: '#EBF6FD',
-                },
-                '&:focus': {
-                  backgroundColor: '#EBF6FD',
-                },
+                ...(option?.disabled
+                  ? {
+                      backgroundColor: 'var(--text-black-grey3) !important',
+                    }
+                  : {
+                      backgroundColor: 'transparent',
+                      '&:hover': {
+                        backgroundColor: '#EBF6FD',
+                      },
+                      '&:focus': {
+                        backgroundColor: '#EBF6FD',
+                      },
+                    }),
               }}
               key={option.text}
               onClick={
                 option?.text === 'Share'
                   ? () => {
                       if (CamId) {
-                        option?.onClick(CamId, payload);
+                        option?.onClick!(CamId, payload);
                       }
                     }
+                  : option?.disabled
+                  ? () => {}
                   : () => {
-                      option?.onClick();
+                      option?.onClick!();
                     }
               }
             >
               <GetString
-                className="kebab-menu-option seller-font-regular"
-                text={option.text}
+                className={`kebab-menu-option seller-font-regular ${
+                  option?.disabled ? 'kebab-menu-option-disabled' : ''
+                }`}
+                text={option?.text || ''}
                 fontColor={option.fontColor}
                 Icon={option.icon}
                 size={option.size || 20}

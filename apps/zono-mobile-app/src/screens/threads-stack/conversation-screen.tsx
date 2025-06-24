@@ -111,8 +111,9 @@ export const ConversationScreen: React.FC<
   );
 
   const onGoBack = React.useCallback(() => {
-    if (isSales && isCustomerThread && isCheckedIn) {
-      onCheckInOrOut(true);
+    if (isSales && isCustomerThread) {
+      if (isCheckedIn) onCheckInOrOut(true);
+      if (route.params.fromRoutes) navigation.goBack();
       return true;
     } else {
       if (prevChannelIdRef.current) {

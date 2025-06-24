@@ -92,6 +92,6 @@ export const useGetThreadsListFromApi = () => {
   return {
     fetchThreadsData,
     processThreadData,
-    isLoadingThreads: response.isLoading,
+    isLoadingThreads: response.isUninitialized || response.isLoading,
   };
 };

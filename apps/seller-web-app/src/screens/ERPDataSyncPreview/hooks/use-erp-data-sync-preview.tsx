@@ -16,6 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Cfas } from '../views/cfas';
 
 export const useERPDataSyncPreview = () => {
   const navigate = useNavigate();
@@ -115,6 +116,18 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
+      case 'CFAs':
+        return (
+          <Cfas
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.CFA_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -128,6 +141,7 @@ export const useERPDataSyncPreview = () => {
       'INVOICE_INBOUND',
       'LEDGER_DETAILS',
       'PRICE_LIST',
+      'CFA_MASTER',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);

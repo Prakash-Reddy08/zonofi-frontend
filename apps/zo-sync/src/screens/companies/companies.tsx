@@ -30,10 +30,18 @@ export const Companies: React.FC = () => {
     checkCompanyGUID,
     checkCompanyName,
     orderLoading,
+    handleCancelSync,
   } = useSyncData();
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
   const [totalBatches, setTotalBatches] = useState(0);
+  const [currentSyncCompany, setCurrentSyncCompany] = useState<string>('');
+  const [previousSyncCompany, setPreviousSyncCompany] = useState<string>('');
+  const [currentSyncCompanyGuid, setCurrentSyncCompanyGuid] =
+    useState<string>('');
+  const [previousSyncCompanyGuid, setPreviousSyncCompanyGuid] =
+    useState<string>('');
+  const [selectedCompany, setSelectedCompany] = useState(null);
 
   useEffect(() => {
     const updateBatchCounts = async () => {
@@ -43,6 +51,16 @@ export const Companies: React.FC = () => {
         if (preferences?.settings) {
           setUploadedBatches(Number(preferences.settings.uploadedBatches) || 0);
           setTotalBatches(Number(preferences.settings.totalBatches) || 0);
+          setCurrentSyncCompany(preferences.settings.currentSyncCompany || '');
+          setPreviousSyncCompany(
+            preferences.settings.previousSyncCompany || ''
+          );
+          setCurrentSyncCompanyGuid(
+            preferences.settings.currentSyncCompanyGuid || ''
+          );
+          setPreviousSyncCompanyGuid(
+            preferences.settings.previousSyncCompanyGuid || ''
+          );
         }
       } catch (error) {
         console.error('Error fetching preferences:', error);
@@ -53,18 +71,17 @@ export const Companies: React.FC = () => {
 
     return () => clearInterval(interval);
   }, []);
+  console.log('companies list', companiesList);
 
   return (
     <div className="companies">
       {showSyncConfirmation.open && (
         <WarningModal
-          message={
-            'This is a different company. Would you like to proceed with the sync?'
+          message={`You're switching from ${previousSyncCompany} to ${currentSyncCompany}. Would you like to continue with the sync?`}
+          onConfirm={() =>
+            confirmCompany(checkCompanyGUID, checkCompanyName, selectedCompany)
           }
-          onConfirm={() => confirmCompany(checkCompanyGUID, checkCompanyName)}
-          onCancel={() =>
-            setShowSyncConfirmation({ open: false, type: 'order' })
-          }
+          onCancel={handleCancelSync}
         />
       )}
 
@@ -115,7 +132,7 @@ export const Companies: React.FC = () => {
           </ul>
           <div className="head_right">
             <ul>
-              <li className="syncnow">
+              {/* <li className="syncnow">
                 <ToolTip
                   title={
                     Syncing
@@ -123,7 +140,10 @@ export const Companies: React.FC = () => {
                       : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
                   }
                 >
-                  <button onClick={() => SyncData(true)} disabled={Syncing}>
+                  <button
+                    onClick={() => SyncData(true, false, companiesList[0])}
+                    disabled={Syncing}
+                  >
                     {Syncing ? 'Syncing...' : 'Import Data'}
                   </button>
                 </ToolTip>
@@ -145,7 +165,7 @@ export const Companies: React.FC = () => {
                 </ToolTip>
               </li>
 
-              <span className="Refreshpipeline">|</span>
+              <span className="Refreshpipeline">|</span> */}
               <li className="refresh">
                 <ToolTip title="Click to get available company">
                   <button onClick={fetchCompaniesData}>
@@ -191,18 +211,26 @@ export const Companies: React.FC = () => {
                   >
                     <div className="item_left_sec">
                       <div className="name">
-                        <span>{company.name?.charAt(0).toUpperCase()}</span>
+                        <span>
+                          {typeof company.name === 'string' &&
+                          company?.name?.length > 0
+                            ? company?.name?.charAt(0)?.toUpperCase()
+                            : ''}
+                        </span>
                       </div>
                       <div className="title">
-                        <h2>{company.name}</h2>
-                        {isMatch && (
+                        <h2>
+                          {typeof company?.name === 'string'
+                            ? company?.name
+                            : ''}
+                        </h2>
+                        {company.name === previousSyncCompany && (
                           <div className="sync-warning">
-                            {/* <img src={ZO_SVGS.warning} alt="Warning Icon" /> */}
                             <h3 className="infoCompany">Last Synced.</h3>
                           </div>
                         )}
 
-                        <h3 className="infoCompany">
+                        {/* <h3 className="infoCompany">
                           {companyInfo && isActive && (
                             <>
                               <img
@@ -235,11 +263,11 @@ export const Companies: React.FC = () => {
                               />
                             </ToolTip>
                           )}
-                        </h3>
+                        </h3> */}
                       </div>
                     </div>
 
-                    {isActive && Syncing && (
+                    {Syncing && company.name === currentSyncCompany && (
                       <span className="sync-status">
                         {company.name} Syncing...
                       </span>
@@ -263,18 +291,112 @@ export const Companies: React.FC = () => {
                       </div>
                     )}
 
+                    <div className="status-arrows">
+                      <ToolTip
+                        title={
+                          company.status === 'Disconnected'
+                            ? 'Company is disconnected'
+                            : 'Click to import Ledgers, StockItems, PriceLists, Vouchers'
+                        }
+                      >
+                        <span
+                          className="arrow down"
+                          onClick={() => {
+                            if (company.status !== 'Disconnected') {
+                              setSelectedCompany(company);
+                              SyncData(true, false, company);
+                            }
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            backgroundColor:
+                              company.status === 'Disconnected'
+                                ? '#e0e0e0'
+                                : '#f5f5f5',
+                            cursor:
+                              company.status === 'Disconnected'
+                                ? 'not-allowed'
+                                : 'pointer',
+                            transition: 'background-color 0.2s',
+                            opacity:
+                              company.status === 'Disconnected' ? '0.5' : '1',
+                          }}
+                        >
+                          <img
+                            src={ZO_SVGS.rightDown}
+                            alt="Up Arrow"
+                            style={{ height: '14px', width: '14px' }}
+                          />
+                        </span>
+                      </ToolTip>
+                      <ToolTip
+                        title={
+                          company.status === 'Disconnected'
+                            ? 'Company is disconnected'
+                            : 'Click to Export Sales Orders'
+                        }
+                      >
+                        <span
+                          className="arrow up"
+                          onClick={() => {
+                            if (company.status !== 'Disconnected') {
+                              setSelectedCompany(company);
+                              SyncOrder(true, false, company);
+                            }
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            backgroundColor:
+                              company.status === 'Disconnected'
+                                ? '#e0e0e0'
+                                : '#f5f5f5',
+                            cursor:
+                              company.status === 'Disconnected'
+                                ? 'not-allowed'
+                                : 'pointer',
+                            transition: 'background-color 0.2s',
+                            opacity:
+                              company.status === 'Disconnected' ? '0.5' : '1',
+                          }}
+                        >
+                          <img
+                            src={ZO_SVGS.leftUp}
+                            alt="Up Arrow"
+                            style={{ height: '14px', width: '14px' }}
+                          />
+                        </span>
+                      </ToolTip>
+                    </div>
                     <div
                       className={`status_sec ${
-                        company.status === 'Connected' && companyInfo
+                        company.status === 'Connected'
+                          ? 'connected'
+                          : company.status === 'Active'
                           ? 'active'
-                          : ''
+                          : company.status === 'Inactive'
+                          ? 'inactive'
+                          : 'disconnected'
                       }`}
                     >
                       <span className="statusicon">.</span>
                       <span className="status-text">
-                        {company.status === 'Connected' && companyInfo
+                        {company.status === 'Connected'
+                          ? 'Connected'
+                          : company.status === 'Active'
                           ? 'Active in Tally'
-                          : company.status}
+                          : company.status === 'Inactive'
+                          ? 'Inactive'
+                          : 'Disconnected'}
                       </span>
                     </div>
                   </li>

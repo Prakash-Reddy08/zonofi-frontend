@@ -50,6 +50,7 @@ export const GroupsScreen: React.FC = () => {
     warningModal,
     setWarningModal,
     actionToastData,
+    fetchAllGroups,
   } = useGroups();
 
   return (
@@ -79,6 +80,7 @@ export const GroupsScreen: React.FC = () => {
           selectedCustomerGroupType={selectedCustomerGroupType}
           setSearchSelectCustomerDrawer={setSearchSelectCustomerDrawer}
           addGroupMemberResponse={addGroupMemberResponse}
+          fetchAllGroups={fetchAllGroups}
         />
       </div>
       <CreateGroupDrawer

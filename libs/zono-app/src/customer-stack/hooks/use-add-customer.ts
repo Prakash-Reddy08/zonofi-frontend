@@ -16,7 +16,11 @@ import { ZONOAPPROUTES } from '../../constants';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ImportSourceEnum } from '../../types';
 
-export const useAddCustomer = () => {
+export const useAddCustomer = ({
+  onCustomerSuccess,
+}: {
+  onCustomerSuccess?: () => void;
+}) => {
   const navigation = useNavigation();
 
   useFocusEffect(
@@ -108,7 +112,8 @@ export const useAddCustomer = () => {
       handleCustomerCreation(
         createCustomersAPIResponse,
         navigation,
-        loggedInUserType
+        loggedInUserType,
+        onCustomerSuccess
       );
     }
   }, [createCustomersAPIResponse]);
