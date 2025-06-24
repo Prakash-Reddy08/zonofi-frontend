@@ -22,23 +22,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   //   setShowPopup(false);
   // };
 
-  const [showPopup, setShowPopup] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
+  const [showPopup, setShowPopup] = useState(() => {
     const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
-    if (!hasSeenPopup) {
-      setShowPopup(true);
-    }
-    setIsMounted(true);
-  }, []);
+    return !hasSeenPopup;
+  });
 
   const handleClosePopup = () => {
     setShowPopup(false);
     localStorage.setItem('hasSeenOnboardingPopup', 'true');
   };
-
-  if (!isMounted) return null;
 
   return (
     <div className="home-screen-new-wrapper">
