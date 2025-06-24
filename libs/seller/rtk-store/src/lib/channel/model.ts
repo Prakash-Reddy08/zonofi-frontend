@@ -870,3 +870,38 @@ export interface RedingtonMediaRequest {
   waConfigId: string;
   workspaceId: string;
 }
+
+export interface RootCustomerGroups {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
+}
+
+export interface SubFolders {
+  id: string;
+  name: string;
+  customerGroups: RootCustomerGroups[];
+  subFolders: SubFolders[];
+}
+
+export enum CustomerGroupTypeEnum {
+  ROUTE = 'ROUTE',
+  SEGMENT = 'SEGMENT',
+}
+
+export interface GetRoutesSegmentsResponse {
+  folders: SubFolders[];
+  rootCustomerGroups: RootCustomerGroups[];
+}
+
+export interface GetRoutesSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    customerGroupType: CustomerGroupTypeEnum;
+  };
+}

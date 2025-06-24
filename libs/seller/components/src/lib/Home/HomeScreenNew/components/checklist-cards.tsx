@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   dispatch,
   updateIsTourActive,
@@ -40,6 +40,19 @@ export const ChecklistCards: React.FC = () => {
         );
 
   console.log('active tour module index', activeTourModuleIndex);
+
+  useEffect(() => {
+    const isAllStepsCompleted = mainChecklistItems.every((item) =>
+      item.checklistItems.every((orderId) => {
+        const checklist = tourDataFromFirebase.find((c) => c.order === orderId);
+        return checklist?.status === 'completed';
+      })
+    );
+
+    if (isAllStepsCompleted) {
+      localStorage.setItem('hasCompletedAllSteps', 'true');
+    }
+  }, [tourDataFromFirebase]);
 
   return (
     <div className="home-screen-new-container-body-steps">

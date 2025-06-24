@@ -17,15 +17,45 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
-  const [showPopup, setShowPopup] = useState(true);
+  // const [showPopup, setShowPopup] = useState(true);
+  // const handleClosePopup = () => {
+  //   setShowPopup(false);
+  // };
+
+  // const [showPopup, setShowPopup] = useState(() => {
+  //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
+  //   return !hasSeenPopup;
+  // });
+
+  //  const handleClosePopup = () => {
+  //   setShowPopup(false);
+  //   localStorage.setItem('hasSeenOnboardingPopup', 'true');
+  // };
+
+  const [showPopup, setShowPopup] = useState(false);
+
+  useEffect(() => {
+    const hasCompletedAllSteps = localStorage.getItem('hasCompletedAllSteps');
+    const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
+
+    if (!hasCompletedAllSteps && !hasSeenPopup) {
+      setShowPopup(true);
+    }
+  }, []);
 
   const handleClosePopup = () => {
     setShowPopup(false);
+    localStorage.setItem('hasSeenOnboardingPopup', 'true');
   };
 
   return (
     <div className="home-screen-new-wrapper">
-      {showPopup && <OnboardingPopup onClose={handleClosePopup} />}
+      {showPopup && (
+        <OnboardingPopup
+          onClose={handleClosePopup}
+          newSellerName={newSellerName}
+        />
+      )}
 
       <div
         className={`home-screen-new primary-font-regular ${

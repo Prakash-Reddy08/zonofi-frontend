@@ -3,7 +3,6 @@ import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
-  CustomerDetailsDrawer,
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
@@ -18,6 +17,7 @@ import {
   HeaderFeatures,
   MultiToast,
   Toast,
+  CustomerDetailsDrawer,
 } from '@zonofi/seller-design-system';
 import { ToastType } from '@zonofi/commerce-design-system';
 import {
@@ -395,6 +395,11 @@ const Customers: React.FC = () => {
     }
   }, [searchText, getUserViewPreferenceResponse]);
 
+  React.useEffect(() => {
+    updatePreferences({
+      pageNo: 1,
+    });
+  }, [appliedFilters]);
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
@@ -1058,7 +1063,7 @@ const Customers: React.FC = () => {
     ) {
       buildData();
     }
-  }, [getUserViewPreferenceResponse, pageNo, pageSize]);
+  }, [getUserViewPreferenceResponse, pageNo, appliedFilters, pageSize]);
 
   useEffect(() => {
     if (userViewPreference) {

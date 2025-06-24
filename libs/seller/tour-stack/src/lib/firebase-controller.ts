@@ -146,17 +146,22 @@ export const getTourProgress = async () => {
       }
     );
 
+    console.log('data from firebase : ', dataFromFirebase);
+
     const previouslyCompletedStepIndex = dataFromFirebase
       ?.sort((a, b) => a.order - b.order)
       ?.filter((i) => i?.status === 'completed')?.length;
+    console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
 
     let activeStep = 0;
 
-    if (previouslyCompletedStepIndex + 1 < dataFromFirebase?.length) {
+    if (previouslyCompletedStepIndex + 1 <= dataFromFirebase?.length) {
       activeStep = previouslyCompletedStepIndex + 1;
     } else {
       activeStep = previouslyCompletedStepIndex;
     }
+
+    console.log('activeStep in getTourProgress : ', activeStep);
 
     dispatch(updateActiveChecklistItemIndexDB(activeStep));
     dispatch(updateActiveChecklistItemIndex(activeStep));

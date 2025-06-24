@@ -14,15 +14,17 @@
     padding: 10px 16px;
 
     .nav {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       border-radius: 4px;
+      padding: 4px 6px;
+      gap: 8px;
       background: #F5F5F5;
 
       .nav-arrow {
         background: none;
         border: none;
-        padding: 8px 12px;
+        padding: 0px;
         cursor: pointer;
         color: #374151;
         display: flex;
@@ -71,7 +73,7 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-     overflow: hidden;
+     overflow: scroll;
     .day-name {
       text-align: center;
       font-size: 12px;
