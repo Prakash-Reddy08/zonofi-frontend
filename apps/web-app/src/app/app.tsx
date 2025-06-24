@@ -5,6 +5,13 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from '../navigation';
 import { ThemeContextProvider } from '@zonofi/shared';
 import './fonts.css';
+import { initializeApp } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+import { firebaseConfig } from '../firebase.config';
+
+// Firebase setup for web
+globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
+globalThis.sellerFirebasedb = getFirestore(globalThis.sellerFirebaseApp);
 
 export function App() {
   return (

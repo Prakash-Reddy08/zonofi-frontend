@@ -1,15 +1,18 @@
 //@ts-nocheck
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AGENT_SETUP_ROUTE, WABA_SETUP_ROUTES } from '../navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAppSelector,
   getUserData,
   getWorkspaceId,
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
+  useTrackEventMutation,
+  TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { updateAgentFlowProgress } from '@zonofi/seller-tour-stack';
+import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
+import { endsWith } from 'lodash';
 
 export const useWabaSetupScreen = () => {
   const facebookSDKLoadedRef = useRef(false);
@@ -27,6 +30,7 @@ export const useWabaSetupScreen = () => {
     useEmbeddedSignupCallbackMutation();
   const [generateEmbeddedSignupLinkReq, generateEmbeddedSignupLinkRes] =
     useLazyGenerateEmbeddedSignupLinkQuery();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
@@ -38,6 +42,33 @@ export const useWabaSetupScreen = () => {
     }),
     [userData]
   );
+
+  const calculateCompletionPercentage = useCallback(() => {
+    const totalSteps = 5;
+    let completedSteps = 0;
+    switch (stepFromPath) {
+      case 'requirements':
+        completedSteps = 1;
+        break;
+      case 'signUp':
+        completedSteps = 2;
+        break;
+      case 'launch':
+        completedSteps = 3;
+        break;
+      case 'success':
+        completedSteps = 4;
+        break;
+      default:
+        completedSteps = 1;
+        break;
+    }
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  }, [stepFromPath]);
 
   const generateSignupLink = () => {
     generateEmbeddedSignupLinkReq({ sellerWorkspaceId });
@@ -59,9 +90,77 @@ export const useWabaSetupScreen = () => {
     navigate(AGENT_SETUP_ROUTE.path);
   };
 
+  const goToWabaGenerateLink = () => {
+    navigate(WABA_SETUP_ROUTES.WABA_GENERATE_LINK.path);
+  };
+
+  const goToWabaCopyShortLink = () => {
+    navigate(WABA_SETUP_ROUTES.WABA_COPY_SHORT_LINK.path);
+  };
+
   const updateMobileNumber = (phoneNumber: string) => {
     setMobileNumber(phoneNumber);
   };
+
+  const launchWhatsAppSignup2 = () => {
+    trackEventAPI({
+      eventType: TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED,
+    });
+    const redirectUrl = 'https://signup-qa.zotok.ai/facebook-redirect-handler';
+    const state = JSON.stringify({
+      esLinkId: esLinkId,
+      sellerWorkspaceId: sellerWorkspaceId,
+      returnUrl: window.location.href,
+    });
+
+    const facebookUrl = `https://www.facebook.com/dialog/oauth?client_id=603092012610009&config_id=656976636768601&response_type=code&redirect_uri=${encodeURIComponent(
+      redirectUrl
+    )}&state=${encodeURIComponent(state)}&extras=${encodeURIComponent(
+      JSON.stringify({
+        featureType: 'whatsapp_business_app_onboarding',
+        sessionInfoVersion: '3',
+        setup: { solutionID: '973279847657464' },
+      })
+    )}`;
+
+    window.location.href = facebookUrl;
+  };
+
+  // Redirect handler page logic (create a new route/page for this)
+  function handleFacebookRedirect() {
+    const urlParams = new URLSearchParams(
+      window.locationhandleFacebookRedirect.search
+    );
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+    const error = urlParams.get('error');
+    const errorDescription = urlParams.get('error_description');
+
+    if (error) {
+      console.log('Facebook auth error:', error, errorDescription);
+
+      // Parse state to get original data
+      let stateData = {};
+      try {
+        stateData = JSON.parse(state);
+      } catch (e) {
+        console.error('Error parsing state:', e);
+      }
+
+      embeddedSignupCallback({
+        event: 'CANCEL',
+        esLinkID: stateData.esLinkId,
+        sellerWorkspaceId: stateData.sellerWorkspaceId,
+        data: {
+          current_step: 'not_started',
+        },
+      });
+
+      // Redirect back to success page or handle error
+      window.location.href = WABA_SETUP_ROUTES.WABA_SUCCESS.path;
+      return;
+    }
+  }
 
   const launchWhatsAppSignup = () => {
     console.log('test: launch function triggered');
@@ -85,7 +184,10 @@ export const useWabaSetupScreen = () => {
                 current_step: 'not_started',
               },
             });
-            navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
+            navigate(WABA_SETUP_ROUTES.WABA_FAILURE.path);
+            // trackEventAPI({
+            //   eventType: TrackEventType.SIGNUP_WABA_SETUP_COMPLETE,
+            // });
 
             console.log('User cancelled login or did not fully authorize.');
           }
@@ -94,6 +196,7 @@ export const useWabaSetupScreen = () => {
           config_id: '656976636768601',
           response_type: 'code',
           override_default_response_type: true,
+          // display: 'iframe',
 
           extras: {
             featureType: 'whatsapp_business_app_onboarding', // set to 'whatsapp_business_app_onboarding'
@@ -107,6 +210,10 @@ export const useWabaSetupScreen = () => {
       setTimeout(launchWhatsAppSignup, 1000);
     }
   };
+
+  useEffect(() => {
+    console.log('stepFromPath : ', stepFromPath);
+  }, [stepFromPath]);
 
   useEffect(() => {
     // Facebook Pixel initialization
@@ -159,18 +266,15 @@ export const useWabaSetupScreen = () => {
     })(document, 'script', 'facebook-jssdk');
 
     window.addEventListener('message', async (event) => {
-      if (
-        event.origin !== 'https://www.facebook.com' &&
-        event.origin !== 'https://web.facebook.com'
-      )
-        return;
+      console.log('event.origin: listening all events ', event.origin);
+      if (!event.origin.endsWith('facebook.com')) return;
       try {
         console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
 
         if (data.event === 'FINISH') {
-          await updateAgentFlowProgress(3);
+          console.log('WABA creation finished : ', data.event);
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
@@ -184,12 +288,15 @@ export const useWabaSetupScreen = () => {
           if (data.event === 'START') {
           } else if (data.event === 'CANCEL') {
             payload.data.current_step = data.data.current_step;
+            navigate(WABA_SETUP_ROUTES.WABA_FAILURE.path);
           } else if (data.event === 'ERROR') {
+            navigate(WABA_SETUP_ROUTES.WABA_FAILURE.path);
             payload.data.error_message = data.data.error_message;
           } else if (
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
+            navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;
@@ -228,6 +335,7 @@ export const useWabaSetupScreen = () => {
   }, [esLinkId]);
 
   return {
+    calculateCompletionPercentage,
     generateSignupLink,
     goToWabaRequirements,
     goToWabaSignup,
@@ -241,5 +349,7 @@ export const useWabaSetupScreen = () => {
     stepFromPath,
     updateMobileNumber,
     wabaData,
+    goToWabaGenerateLink,
+    goToWabaCopyShortLink,
   };
 };
