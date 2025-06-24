@@ -21,7 +21,7 @@ import {
 
 interface ProductLineCardProps {
   lineItem: POLine;
-  unitPrice: string;
+  itemPrice: string;
   onPriceChange?: (val: string) => void;
   onUpdateQuantity: (updatedLine: POLine) => void;
   onRemovePress?: (lineItem: POLine) => void;
@@ -29,7 +29,7 @@ interface ProductLineCardProps {
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   lineItem,
-  unitPrice,
+  itemPrice,
   onPriceChange,
   onUpdateQuantity,
   onRemovePress,
@@ -134,7 +134,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
           <View className="order-product-botttom-view">
             <RupeeInputField
-              value={unitPrice}
+              value={itemPrice}
               onChange={(val) => onPriceChange?.(val)}
             />
 

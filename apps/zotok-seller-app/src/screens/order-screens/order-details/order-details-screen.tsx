@@ -24,7 +24,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
 
-  const [unitPrices, setUnitPrices] = useState<{ [key: string]: string }>({});
+  const [itemPrices, setItemPrices] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (orderId) {
@@ -52,7 +52,7 @@ export const OrderDetailsScreen: React.FC = () => {
         const key = item.productVariantId;
         initialPrices[key] = String(Number(item.unitPrice) / 100);
       });
-      setUnitPrices(initialPrices);
+      setItemPrices(initialPrices);
     }
   }, [poDetailsData]);
 
@@ -126,9 +126,9 @@ export const OrderDetailsScreen: React.FC = () => {
                   <ProductLineCard
                     key={`${lineItem.productVariantId}-${index}`}
                     lineItem={lineItem}
-                    unitPrice={unitPrices[key] ?? ''}
+                    itemPrice={itemPrices[key] ?? ''}
                     onPriceChange={(val) =>
-                      setUnitPrices((prev) => ({
+                      setItemPrices((prev) => ({
                         ...prev,
                         [key]: val,
                       }))
