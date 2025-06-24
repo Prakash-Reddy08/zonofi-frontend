@@ -912,6 +912,9 @@ export interface CustomerSegment {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerRoute {
@@ -919,6 +922,9 @@ export interface CustomerRoute {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerTeamMember {

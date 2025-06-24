@@ -3,6 +3,7 @@ import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
+  CustomerDetailsDrawer,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -39,7 +40,6 @@ import React, { useContext } from 'react';
 import './customer-performance-report-screen.scss';
 import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceReport';
 import { useNavigate } from 'react-router-dom';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
 
