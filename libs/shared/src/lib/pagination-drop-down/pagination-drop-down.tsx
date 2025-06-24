@@ -3,6 +3,7 @@ import Popup from 'reactjs-popup';
 import { DropDownOptions } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
+import { Tooltip } from '../tool-tip/tool-tip';
 
 export interface PaginationDropDownProps {
   onSelect?: (value: string) => void;
@@ -87,37 +88,39 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             cursor: 'pointer',
           }}
         >
-          <div
-            style={{
-              background: open ? '#EBF6FD' : '',
-              display: 'flex',
-              alignItems: 'center',
-            }}
-          >
-            {totalRecords !== 0 ? (
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-                id="custom-header-pagination"
-              >
-                {value[0]?.mainText || ''}
-              </span>
-            ) : (
-              <span
-                style={{
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                }}
-                id="custom-header-pagination"
-              >
-                {'0 / page'}
-              </span>
-            )}
-          </div>
+          <Tooltip title="Select Page Size">
+            <div
+              style={{
+                background: open ? '#EBF6FD' : '',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              {totalRecords !== 0 ? (
+                <span
+                  style={{
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                  id="custom-header-pagination"
+                >
+                  {value[0]?.mainText || ''}
+                </span>
+              ) : (
+                <span
+                  style={{
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  }}
+                  id="custom-header-pagination"
+                >
+                  {'0 / page'}
+                </span>
+              )}
+            </div>
+          </Tooltip>
           {open ? (
             <img
               src={SHARED_SVGS.ArrowUpNew}
@@ -146,6 +149,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
         padding: 0,
         border: 'none',
         background: 'transparent',
+        zIndex: 99999,
       }}
     >
       {renderDropdown()}

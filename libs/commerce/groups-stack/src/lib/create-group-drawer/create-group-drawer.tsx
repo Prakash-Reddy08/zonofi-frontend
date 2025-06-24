@@ -1,22 +1,13 @@
 import { Drawer } from '@mui/material';
 import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './create-group-drawer.scss';
 import { GetString, ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { useCreateGroup } from './hooks/use-create-group-drawer';
-import { ArrowDropDown as ArrowDropDownIcon } from '@mui/icons-material';
+import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import emojiData from '@emoji-mart/data';
-import {
-  Box,
-  Popover,
-  Tabs,
-  Tab,
-  InputBase,
-  IconButton,
-  Grid,
-  Button,
-} from '@mui/material';
+import { IconButton } from '@mui/material';
 import FolderSelect from '../folder-select/folder-select';
 import Picker from '@emoji-mart/react';
 
@@ -67,9 +58,8 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
     setEmojiPickerShown,
     emoji,
     pickerRef,
-  } = useCreateGroup();
+  } = useCreateGroup({ createGroupDrawerState });
 
-  console.log('emoji', emoji, emojiPickerShown);
   return (
     <Drawer
       open={createGroupDrawerState.open}
@@ -137,7 +127,7 @@ export const CreateGroupDrawer: React.FC<CreateGroupDrawerProps> = ({
               className="emoji-button create__group-emoji"
             >
               <span className="emoji-char">{emoji}</span>
-              <ArrowDropDownIcon fontSize="small" />
+              <KeyboardArrowDown fontSize="small" />
             </IconButton>
           }
           inputFieldProps={{

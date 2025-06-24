@@ -26,7 +26,7 @@ import {
   TeamMember,
   CustomerGroupListItem,
 } from '@zonofi/seller-rtk-store';
-import { Avatar, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import { AvatarNew, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import moment from 'moment';
 
 export interface ListItemOptions {
@@ -181,6 +181,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                   border: 'none',
                 },
               }}
+              isSearch
               customMenuStyles={{ maxHeight: '400px' }}
               selectInputStyle={{ fontSize: '14px' }}
               placeholder={
@@ -272,7 +273,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
         disableRestoreFocus
         PaperProps={{
           onMouseEnter: () => {},
-          //  onMouseLeave: () => setAnchorEl(null),
+
           style: { pointerEvents: 'auto' },
         }}
       >
@@ -309,7 +310,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                 ...globalStyles.flexRowAlCenter,
               }}
             >
-              <Avatar
+              <AvatarNew
                 cfa
                 size={32}
                 title={
@@ -378,7 +379,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                     ...globalStyles.mR8,
                   }}
                 >
-                  <img src={selectedRoute?.emojiId} />
+                  <div>{hoveredEvents?.[0]?.resource?.route?.emojiId}</div>
                 </div>
                 <GetString
                   text={selectedRoute?.name ?? 'N/A'}
@@ -420,7 +421,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
               const isCustomersIncludes =
                 sortBy === BeatPlanTypeEnum.TeamMembers &&
                 ev.resource?.isCutomersIncludes;
-
+              console.log('route', route);
               return (
                 <ListItem key={ev.id}>
                   {sortBy === BeatPlanTypeEnum.TeamMembers ? (
@@ -431,7 +432,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                           ...globalStyles.flexRowAlCenter,
                         }}
                       >
-                        <Avatar
+                        <AvatarNew
                           cfa
                           size={32}
                           title={ev.resource?.customer?.name ?? 'N/A'}
@@ -497,7 +498,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                               ...globalStyles.mR8,
                             }}
                           >
-                            <img src={route?.emojiId} />
+                            <div>{route?.emojiId}</div>
                           </div>
                           <GetString
                             text={route?.name ?? 'N/A'}
@@ -519,7 +520,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                         ...globalStyles.flexRowAlCenter,
                       }}
                     >
-                      <Avatar
+                      <AvatarNew
                         cfa
                         size={32}
                         title={member.employeeName ?? 'N/A'}

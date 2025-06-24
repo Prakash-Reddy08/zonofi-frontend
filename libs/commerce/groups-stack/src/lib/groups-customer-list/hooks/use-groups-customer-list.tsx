@@ -12,7 +12,8 @@ import {
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 import { customersConfig } from '../../configs/customers';
 
 interface CreateGroupDrawerProps {
@@ -42,13 +43,21 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
     getAppliedFiltersByScreen(SiftScreenEnum.GROUPS_SCREEN)
   );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
+  useEffect(() => {
+    console.log(appliedSiftFilters);
+  }, [appliedSiftFilters]);
   const fetchGroupMembers = (searchKey?: string) => {
+    if (!selectedMember?.id) return;
+
+    const cfaIds = appliedSiftFilters?.cfa;
+    const divisionIds = appliedSiftFilters?.division;
     getGroupMembers({
       groupId: selectedMember?.id,
       sellerWorkspaceId: workspaceId,
-      pageNo,
+      pageNo: searchKey ? 1 : pageNo,
       pageSize,
+      cfaIds,
+      divisionIds,
       ...(searchKey && !_.isEmpty(searchKey) ? { searchKey } : {}),
     });
   };
@@ -79,6 +88,10 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       setEndRecord(groupMembersRes?.data?.endRecord ?? 20);
     }
   }, [groupMembersRes]);
+  useEffect(() => {
+    setSelectedIds([]);
+    setPageNo(1);
+  }, [selectedMember]);
 
   useEffect(() => {
     fetchGroupMembers();
@@ -92,15 +105,15 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
 
   useEffect(() => {
     if (deleteGroupMembersRes?.isSuccess && deleteGroupMembersRes?.data) {
+      const count =
+        deleteGroupMembersRes?.originalArgs?.body?.customerIds?.length;
       fetchGroupMembers();
       setSelectedIds([]);
       dispatch(
         updateActionToastData({
           visibility: true,
           title: `${
-            selectedIds?.length === 1
-              ? 'customer'
-              : `${selectedIds?.length} customers`
+            count === 1 ? 'customer' : `${count} customers`
           } removed successfully`,
           description: '',
           type: MultiToastType.SUCCESS,

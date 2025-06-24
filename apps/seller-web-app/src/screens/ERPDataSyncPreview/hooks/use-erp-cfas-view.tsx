@@ -4,6 +4,8 @@ import {
   BulkImportStatus,
   BulkRecordMappingStatus,
   BulkRecordMappingStatusEnum,
+  ColumnConfig,
+  ERPMappingSuggested,
   ErrorVariants,
   dispatch,
   getAppliedFilters,
@@ -12,6 +14,7 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
@@ -25,6 +28,7 @@ import {
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
 import { ERPDataSyncCfasConfig } from '../configs/cfas';
+import { MasterEnum } from '../model';
 interface tableListType {
   id: string;
   rowType: 'parent' | 'child';
@@ -69,7 +73,8 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     open: false,
     customerList: [],
   });
-
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
   const [getCfasPreviewAPI, getCfasPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
@@ -80,27 +85,83 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     setPageNo(1);
   };
 
+  const selectAll = () => {
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.CFA_MASTER,
+        selectAll: true,
+      },
+    });
+  };
+
+  const unselectAll = () => {
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.CFA_MASTER,
+        selectAll: false,
+      },
+    });
+  };
+  const isBatchEditable = useMemo(() => {
+    if (getCfasPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED) {
+      return true;
+    }
+    return false;
+  }, [getCfasPreviewAPIResponse]);
+  const isAllChecked = useMemo(() => {
+    let res = true;
+    for (let i = 0; i < getCfasPreviewAPIResponse?.data?.records?.length; i++) {
+      const element = getCfasPreviewAPIResponse?.data?.records?.[i];
+      let isEdited = editedRecords?.[element?.id];
+      if (isEdited) {
+        if (!isEdited?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      } else if (!element?.toBeProcessed) {
+        res = false;
+        break;
+      }
+    }
+    return res;
+  }, [getCfasPreviewAPIResponse, editedRecords]);
+
   const tempConfig = useMemo(() => {
+    const temp: Record<any, ColumnConfig> = {
+      ...ERPDataSyncCfasConfig,
+      updateData: {
+        ...ERPDataSyncCfasConfig.updateData,
+        headerExtra: {
+          type: 'checkbox',
+          onClick: isAllChecked ? unselectAll : selectAll,
+          disabled: !isBatchEditable,
+        },
+      },
+    };
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
       erpBatchStatus !== BulkImportStatus.FAILED &&
       erpBatchStatus !== BulkImportStatus.CONFIRMED &&
       erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = ERPDataSyncCfasConfig;
+      const { taskStatus, reason, ...rest } = temp;
       return rest;
     }
-    return ERPDataSyncCfasConfig;
-  }, [erpBatchStatus]);
+    return temp;
+  }, [erpBatchStatus, isBatchEditable, isAllChecked]);
 
   const columns = useReactTableCell(
     tempConfig,
     () => {},
     '',
     () => {},
-    ''
+    '',
+    () => {},
+    null,
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
-
   const onConfirm = () => {
     updateRecordAPI({
       uploadBatchId,
@@ -146,7 +207,7 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     verifyAndUpdate(temp);
   };
 
-  const renderCheckbox = (item: any) => {
+  const renderCheckbox = (item: BulkImportDataRecord) => {
     let onCheck = undefined;
     let opacity = 0.5;
     if (isBatchEditable) {
@@ -174,9 +235,14 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
   const getColumnData = () => {
     return getCfasPreviewAPIResponse?.data?.records?.map((item, index) => {
       const sNo = getCfasPreviewAPIResponse?.data?.startRecord + index;
+      const isEdited = editedRecords?.[item?.id];
 
+      if (isEdited) {
+        item = editedRecords[item?.id];
+      }
       return {
         sNo: sNo,
+        updateData: renderCheckbox(item),
         cfaName: item?.supplierName ?? '-',
         cfaCode: item?.fulfillmentLocationCode ?? '-',
         email: item?.email ?? '-',
@@ -303,13 +369,6 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     return updateRecordAPIResponse?.isLoading;
   }, [updateRecordAPIResponse]);
 
-  const isBatchEditable = useMemo(() => {
-    if (getCfasPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED) {
-      return true;
-    }
-    return false;
-  }, [getCfasPreviewAPIResponse]);
-
   const firstButtonText = useMemo(() => {
     if (
       erpBatchStatus === 'COMPLETED' ||
@@ -384,7 +443,7 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
       getCfasPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
-          entity: 'CFA_MASTER',
+          entity: MasterEnum.CFA_MASTER,
           pageNo: pageNo,
           pageSize: pageSize,
           searchKey,
@@ -404,6 +463,7 @@ export const useErpCfasView = (onContinue, uploadBatchId, isLastPage) => {
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    updateProcessingStatusAPIResponse,
   ]);
 
   useEffect(() => {

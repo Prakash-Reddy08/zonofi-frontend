@@ -29,7 +29,9 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       {
         title: 'Active Customers',
         color: '#0067FF',
-        count: 0,
+        count: Number(
+          billingSummary?.activeCustomerReport?.[0]?.activeCustomersCount
+        ),
         isAmount: false,
       },
       {

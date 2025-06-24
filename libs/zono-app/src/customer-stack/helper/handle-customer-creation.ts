@@ -11,7 +11,8 @@ import { InviteUserType } from '../../types';
 export const handleCustomerCreation = (
   createCustomersAPIResponse: any,
   navigation: any,
-  loggedInUserType: string
+  loggedInUserType: string,
+  onCustomerSuccess?: () => void
 ) => {
   if (createCustomersAPIResponse.isSuccess && createCustomersAPIResponse.data) {
     dispatch(
@@ -25,10 +26,7 @@ export const handleCustomerCreation = (
 
     if (loggedInUserType === InviteUserType.SALES_LOWER) {
       dispatch(updateNewCustomerData(null));
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.THREAD_SCREEN,
-        params: { refetch: true },
-      });
+      onCustomerSuccess?.();
     } else {
       dispatch(updateAllSelectedItem({}));
       navigation.navigate(ZONOAPPROUTES.ASSIGN_TEAM_MEMBER_SCREEN, {

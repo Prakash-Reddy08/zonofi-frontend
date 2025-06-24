@@ -139,7 +139,6 @@
   .each-beat-details-top-container {
     display: flex;
     flex-direction: column;
-    gap: 10px;
   }
   .beat-plan-container
     .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input {
@@ -207,6 +206,8 @@
       height: 23px;
       width: 350px;
       justify-content: space-between;
+      cursor: pointer;
+      
       &-button {
         font-size: 14px;
         line-height: 20px;
@@ -217,16 +218,22 @@
   .fixActionColumn.product-data-table.beat-plan-table tr th {
     border-right: 1px solid #d9d9d9;
     border-bottom: 1px solid #d9d9d9;
+    padding: 0px;
   }
   .fixActionColumn.product-data-table.beat-plan-table tr td {
     border-right: 1px solid #d9d9d9;
   }
+  .fixActionColumn.product-data-table.beat-plan-table tr td div div {
+    margin-block-start: 2px!important;
+    margin-block-end: 2px!important;
+  }
+
   .beat-miscellaneous-container {
     display: flex;
     margin-top: 12px;
     flex-direction: column;
     gap: 12px;
-    max-height: 220px;
+    max-height: 190px;
     &-header {
       font-size: 14px;
       line-height: 20px;

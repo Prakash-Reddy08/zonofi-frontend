@@ -32,7 +32,7 @@ export const useBusinessMetrics = ({
   const [fetchTotalPaymentsReceived, totalPaymentsReceivedResponse] =
     useBusinessSummaryReportMutation();
   const [transactionType, setTransactionType] = useState<'order' | 'invoice'>(
-    'order'
+    'invoice'
   );
   const workspaceId = useAppSelector(getWorkspaceId);
   const dateRange = useMemo(() => selectedDate?.range(), [selectedDate]);
@@ -135,7 +135,7 @@ export const useBusinessMetrics = ({
   const businesMetricsData = useMemo(() => {
     return [
       {
-        title: 'Total Revenue By',
+        title: 'Total Revenue by',
         type:
           transactionType === 'order'
             ? BusinessMetricsEnum.TOTAL_REVENUE
@@ -205,6 +205,7 @@ export const useBusinessMetrics = ({
     dateRange?.startDate?.toString(),
     dateRange?.endDate?.toString(),
     compare,
+    workspaceId,
   ]);
   const onToggleTransactionType = (val: 'order' | 'invoice') => {
     fetchBusinessReportApi(

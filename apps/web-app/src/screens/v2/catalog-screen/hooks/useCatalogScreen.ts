@@ -827,11 +827,17 @@ export const useCatalogScreen = () => {
         }
       );
       if (searchKey?.length !== 0) {
-        newData?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
-
-        setProductsList((prevState) => {
-          return [...newData];
-        });
+        if (newData?.length === 0) return setIsEmpty(true);
+        setIsEmpty(false);
+        if (getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...newData];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...newData];
+          });
+        }
         return;
       } else {
         if (newData?.length === 0 && productsList?.length === 0) {
@@ -856,7 +862,6 @@ export const useCatalogScreen = () => {
           return [...prevState, ...newData];
         });
       } else {
-        setIsEmpty(false);
         if (getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1) {
           setProductsList((prevState) => {
             return [...prevState, ...newData];

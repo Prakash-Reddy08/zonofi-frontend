@@ -45,64 +45,62 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
       fetchRouteMembers({
         groupId: routeId,
         sellerWorkspaceId: workspaceId,
-        pageNo: 1,
+        pageNo: pageNo,
         pageSize: 40,
       });
     }
   };
 
+  const parseData = useCallback(() => {
+    const customerGroupMembers =
+      routeMembersResponse?.data?.customerGroupMembers || [];
+    setCustomers((prevData) => {
+      const mergedData =
+        pageNo === 1
+          ? customerGroupMembers
+          : [...prevData, ...customerGroupMembers];
+      if (mergedData.length === routeMembersResponse?.data?.totalCount)
+        stopPagination();
+      return uniqBy(mergedData, 'customerId');
+    });
+  }, [routeMembersResponse?.data]);
+
   useEffect(() => {
     paginate(
       routeMembersResponse,
       routeMembersResponse?.data?.customerGroupMembers || [],
-      () => {}
+      parseData
     );
   }, [routeMembersResponse]);
-
-  useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      routeMembersResponse?.data?.customerGroupMembers
-    ) {
-      const customers = routeMembersResponse?.data?.customerGroupMembers;
-      if (isEmpty(customers)) stopPagination();
-      setCustomers((prevData) => {
-        const mergedOrders =
-          pageNo === 1 ? customers : [...prevData, ...customers];
-        return uniqBy(mergedOrders, 'id');
-      });
-    }
-  }, [routeMembersResponse, config]);
 
   useEffect(() => {
     getData();
   }, [pageNo]);
 
   const onEndReached = () => {
-    nextPage();
+    if (config.paginatedLoading) {
+      nextPage();
+    }
   };
 
   useEffect(() => {
     resetPageNo();
-    return () => {
-      resetPageNo();
-    };
   }, [refreshing]);
 
   const renderCustomerItem = ({
-    item: { companyName, name, phone, id },
+    item: { companyName, name, phone, customerId },
   }: {
     item: CustomerGroupMember;
   }) => (
     <CustomerItem
       varient={'customer'}
-      customerId={id}
+      customerId={customerId}
       customerName={name}
       companyName={companyName}
       mobile={phone}
       onActiveCheckIn={onActiveCheckIn}
       beatPlanScheduleRouteId={routeId}
+      fromRoutes={true}
     />
   );
 

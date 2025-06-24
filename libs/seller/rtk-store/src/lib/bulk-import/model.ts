@@ -988,9 +988,6 @@ export enum AppListCodes {
 }
 
 export interface GetAppsListResponse {
-  zotokSubscriptionId: string;
-  zotokSubscriptionName: string;
-  subscriptionStatus: string;
   apps: AppTabList[];
 }
 

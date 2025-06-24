@@ -1,7 +1,13 @@
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import {
+  Chips,
+  ChipsListItem,
+  SHARED_SVGS,
+  globalStyles,
+  useReactTableCell,
+} from '@zonofi/shared';
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ZoDatePicker, ZoSelect } from '@zonofi/zo-components';
+import { GetString, ZoDatePicker, ZoSelect } from '@zonofi/zo-components';
 import {
   BeatCustomerDetails,
   ColumnConfig,
@@ -10,61 +16,62 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
+import dayjs from 'dayjs';
+import _ from 'lodash';
 
 export const useBeatRouteDetails = (
-  AddDeleteRow: (index: number, action: string, childKey: number) => void,
   activePerodic: boolean,
   folders: FolderItem[],
   onBeatChange: (key: string, value: any) => void,
   miscellaneousList: BeatCustomerDetails[],
   beatDetailsList: BeatCustomerDetails[],
-  AddDeleteRowMiscellaneous: (
-    index: number,
-    action: string,
-    childKey: number
-  ) => void
+  beatPlanType: string,
+  getValidDatesList: () => string[]
 ) => {
-  const location = useLocation();
-  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const beatRouteDetailsConfig: Record<any, ColumnConfig> = {
     ...(activePerodic && {
       date: { name: 'Date', isComponent: true },
-      day: { name: 'Day' },
+      day: { name: 'Day', isComponent: true },
     }),
     ...(activePerodic && {
       type: {
         name: 'Type',
+        isComponent: true,
       },
     }),
 
-    ...(lastPath === 'route'
+    ...(beatPlanType === 'route'
       ? {
           route: {
-            name: 'route',
+            name: 'Routes',
+            isComponent: true,
           },
         }
       : {
           customers: {
-            name: 'customers',
+            name: 'Customers',
+            isComponent: true,
           },
         }),
 
     ...(!activePerodic &&
-      lastPath === 'route' && {
+      beatPlanType === 'route' && {
         noPeriodicCustomer: {
           name: 'Customers',
         },
       }),
 
     ...(!activePerodic &&
-      lastPath === 'customer' && {
+      beatPlanType === 'customer' && {
         noPeriodicRoute: {
           name: 'Routes',
+          isComponent: true,
         },
       }),
 
     actions: {
       name: 'Actions',
+      isComponent: true,
       alignment: 'flex-end',
     },
   };
@@ -111,167 +118,337 @@ export const useBeatRouteDetails = (
       updateValue: any,
       childKey: number
     ) => void,
-    customDate: boolean
+    addDeleteRow: (
+      index: number,
+      action: string,
+      childKey: number,
+      deleteRow?: boolean
+    ) => void,
+    isMiscellaneous: boolean,
+    isPerodic: boolean
   ) => {
-    return data?.map((item, index) => ({
-      date: customDate ? (
-        <ZoDatePicker
-          label={''}
-          disablePast
-          error={false}
-          onChange={(val) => {
-            const newData = miscellaneousList?.map(
-              (miscellaneous, minIndex) => {
-                if (index === minIndex) {
-                  return {
-                    ...miscellaneous,
-                    date: val,
-                    day: val?.toLocaleDateString('en-US', { weekday: 'long' }),
-                  };
-                } else {
-                  return miscellaneous;
-                }
-              }
-            );
-            onBeatChange('miscellaneousList', newData);
-          }}
-          isRequired={true}
-          title={''}
-          value={item?.date ?? ''}
-          placeholder="Select Date"
-          endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
-          height={38}
-          inputFieldProps={{ padding: '8px 10px' }}
-          dateFeildStyleProps={{ padding: '8px 10px' }}
-        />
-      ) : (
-        item?.date
-      ),
-      day: item?.day,
-      type: (
-        <ZoSelect
-          options={typeOptionList?.map((x) => ({
-            label: x?.label,
-            value: x?.value,
-          }))}
-          value={item?.type}
-          onSelectValue={(value) => {
-            if (customDate) {
+    return data?.map((item, index) => {
+      const routeChips: ChipsListItem[] =
+        item?.routeNames && item?.routeNames?.length > 0
+          ? item?.routeNames?.map((route) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: route,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+      return {
+        date: isMiscellaneous ? (
+          <ZoDatePicker
+            label={''}
+            disablePast
+            error={false}
+            onChange={(val) => {
+              const dayName = dayjs(val, 'DD/MM/YYYY HH:mm:ss').format('dddd');
               const newData = miscellaneousList?.map(
                 (miscellaneous, minIndex) => {
                   if (index === minIndex) {
                     return {
                       ...miscellaneous,
-                      type: value,
+                      date: val,
+                      day: dayName,
                     };
                   } else {
                     return miscellaneous;
                   }
                 }
               );
-
               onBeatChange('miscellaneousList', newData);
-            } else {
-              const newData = beatDetailsList?.map((beatDetails, minIndex) => {
-                if (index === minIndex) {
-                  return {
-                    ...beatDetails,
-                    type: value,
-                  };
-                } else {
-                  return beatDetails;
-                }
-              });
+            }}
+            allowedDates={getValidDatesList()}
+            isRequired={true}
+            title={''}
+            value={item?.date ?? ''}
+            placeholder="Select Date"
+            endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px', '15px')}
+            height={36}
+            width={138}
+            inputFieldProps={{ padding: '8px 10px' }}
+            dateFeildStyleProps={{ padding: '8px 10px' }}
+          />
+        ) : (
+          <GetString
+            text={item?.date ?? ''}
+            fontSize="14px"
+            fontColor="#262626"
+            style={{ minWidth: '140px' }}
+          />
+        ),
+        day: (
+          <GetString
+            text={item?.day ?? ''}
+            fontSize="14px"
+            fontColor="#262626"
+            style={{ minWidth: '70px' }}
+          />
+        ),
+        type: (
+          <ZoSelect
+            options={typeOptionList?.map((x) => ({
+              label: x?.label,
+              value: x?.value,
+            }))}
+            customInputStyle={{
+              backgroundColor: '#fff',
+              height: '36px',
+            }}
+            fontSize={14}
+            value={item?.type}
+            onSelectValue={(value) => {
+              if (isMiscellaneous) {
+                const newData = miscellaneousList?.map(
+                  (miscellaneous, minIndex) => {
+                    if (index === minIndex) {
+                      return {
+                        ...miscellaneous,
+                        type: value,
+                      };
+                    } else {
+                      return miscellaneous;
+                    }
+                  }
+                );
 
-              onBeatChange('beatDetailsList', newData);
-            }
+                onBeatChange('miscellaneousList', newData);
+              } else {
+                const newData = beatDetailsList?.map(
+                  (beatDetails, minIndex) => {
+                    if (index === minIndex) {
+                      return {
+                        ...beatDetails,
+                        type: value,
+                      };
+                    } else {
+                      return beatDetails;
+                    }
+                  }
+                );
 
-            const updateSlectedValue = {
-              id: typeOptionList?.find((x) => x?.value === value)?.id,
-              name: value,
-            };
-            changesList(index, 'type', updateSlectedValue, index);
-          }}
-          placeholder={'Select'}
-          customZoContainerStyle={{ width: '253px' }}
-        />
-      ),
-      route: (
-        <div className="each-beat-details-top-container">
-          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
-            return (
-              <RootSelect
-                options={folders}
-                selectedId={eachBeatPlan?.routes?.id ?? ''}
-                onSelect={(rootId, rootName) => {
-                  const updateSlectedValue = { id: rootId, name: rootName };
-                  changesList(index, 'routes', updateSlectedValue, childKey);
-                }}
-              />
-            );
-          })}
-        </div>
-      ),
-      noPeriodicCustomer: <span>12</span>,
-      noPeriodicRoute: <span>-</span>,
-      customers: (
-        <div className="each-beat-details-top-container">
-          {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
-            console.log('check47', eachBeatPlan?.routes?.name);
-            return (
-              <CustomerSelect
-                selectedValue={eachBeatPlan?.customers?.name ?? ''}
-                onChange={(id: string, name: string) => {
-                  const updateSlectedValue = { id: id, name: name };
-                  changesList(index, 'customers', updateSlectedValue, childKey);
-                }}
-              />
-            );
-          })}
-        </div>
-      ),
-      actions: (
-        <div>
-          {item?.eachBeatPlanList?.map((eachBeatDetails, childKey) => {
-            return (
-              <div key={childKey} className="each-beat-details-container">
+                onBeatChange('beatDetailsList', newData);
+              }
+            }}
+            placeholder={'Select'}
+            customZoContainerStyle={{ width: '253px', height: '36px' }}
+          />
+        ),
+        route: (
+          <div className="each-beat-details-top-container">
+            {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+              return (
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcCenter,
+                    gap: 10,
+                  }}
+                >
+                  <RootSelect
+                    options={folders}
+                    selectedId={eachBeatPlan?.routes?.id ?? ''}
+                    onSelect={(rootId, rootName, customerCount) => {
+                      const updateSlectedValue = {
+                        id: rootId,
+                        name: rootName,
+                        customerCount,
+                      };
+                      const remainingList = data?.filter(
+                        (x, ind) => ind !== index
+                      );
+                      changesList(
+                        index,
+                        'routes',
+                        updateSlectedValue,
+                        childKey
+                      );
+                      if (
+                        !isPerodic &&
+                        (remainingList?.length === 0 ||
+                          remainingList?.every(
+                            (x) =>
+                              !_.isEmpty(x?.eachBeatPlanList?.[0]?.routes?.id)
+                          ))
+                      ) {
+                        addDeleteRow(index, 'Add', childKey);
+                      }
+                    }}
+                    existedIds={
+                      activePerodic
+                        ? item?.eachBeatPlanList?.map(
+                            (x) => x?.routes?.id ?? ''
+                          ) ?? []
+                        : data?.map(
+                            (y) => y?.eachBeatPlanList?.[0]?.routes?.id ?? ''
+                          ) ?? []
+                    }
+                  />
+                  {item?.eachBeatPlanList?.length > 1 ? (
+                    <img
+                      src={SHARED_SVGS?.TrashIcon}
+                      alt="deleteIcon"
+                      onClick={() => {
+                        addDeleteRow(index, 'Delete', childKey);
+                      }}
+                      width={20}
+                      height={20}
+                      className="each-beat-details-container-delete"
+                    />
+                  ) : !_.isEmpty(
+                      item?.eachBeatPlanList?.[0]?.routes?.id || ''
+                    ) ? (
+                    <GetString
+                      text={''}
+                      fontColor="#DD360C"
+                      fontSize="12px"
+                      style={{ cursor: 'pointer' }}
+                    />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ),
+        noPeriodicCustomer: <span>{item?.customerCount}</span>,
+        noPeriodicRoute: <Chips tags={routeChips} />,
+        customers: (
+          <div className="each-beat-details-top-container">
+            {item?.eachBeatPlanList?.map((eachBeatPlan, childKey) => {
+              return (
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenterJcCenter,
+                    gap: 10,
+                  }}
+                >
+                  <CustomerSelect
+                    selectedValue={eachBeatPlan?.customers?.name ?? ''}
+                    onChange={(
+                      id: string,
+                      name: string,
+                      routeNames: string[]
+                    ) => {
+                      const updateSlectedValue = {
+                        id: id,
+                        name: name,
+                        routeNames,
+                      };
+                      const remainingList = data?.filter(
+                        (x, ind) => ind !== index
+                      );
+                      changesList(
+                        index,
+                        'customers',
+                        updateSlectedValue,
+                        childKey
+                      );
+
+                      if (
+                        !isPerodic &&
+                        (remainingList?.length === 0 ||
+                          remainingList?.every(
+                            (x) =>
+                              !_.isEmpty(
+                                x?.eachBeatPlanList?.[0]?.customers?.id
+                              )
+                          ))
+                      ) {
+                        addDeleteRow(index, 'Add', childKey);
+                      }
+                    }}
+                    existedIds={
+                      activePerodic
+                        ? item?.eachBeatPlanList?.map(
+                            (x) => x?.customers?.id ?? ''
+                          ) ?? []
+                        : data?.map(
+                            (y) => y?.eachBeatPlanList?.[0]?.customers?.id ?? ''
+                          ) ?? []
+                    }
+                  />
+                  {item?.eachBeatPlanList?.length > 1 ? (
+                    <img
+                      src={SHARED_SVGS?.TrashIcon}
+                      alt="deleteIcon"
+                      onClick={() => {
+                        addDeleteRow(index, 'Delete', childKey);
+                      }}
+                      width={20}
+                      height={20}
+                      className="each-beat-details-container-delete"
+                    />
+                  ) : !_.isEmpty(
+                      item?.eachBeatPlanList?.[0]?.customers?.id || ''
+                    ) ? (
+                    <GetString
+                      text={''}
+                      fontColor="#DD360C"
+                      fontSize="12px"
+                      style={{ cursor: 'pointer' }}
+                    />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ),
+        actions: (
+          <div>
+            <div className="each-beat-details-container">
+              {isMiscellaneous && (
                 <img
                   src={SHARED_SVGS?.TrashIcon}
                   alt="deleteIcon"
                   onClick={() => {
-                    customDate
-                      ? AddDeleteRowMiscellaneous(index, 'Delete', childKey)
-                      : AddDeleteRow(index, 'Delete', childKey);
+                    addDeleteRow(index, 'Delete', 0, true);
                   }}
                   width={20}
                   height={20}
                   className="each-beat-details-container-delete"
                 />
-                {childKey === 0 && activePerodic && (
-                  <img
-                    src={SHARED_SVGS?.AddCircle}
-                    alt="plus Icon"
-                    className='"each-beat-details-container-plusIcon'
-                    width={20}
-                    height={20}
-                    onClick={() => {
-                      customDate
-                        ? AddDeleteRowMiscellaneous(index, 'Add', childKey)
-                        : AddDeleteRow(index, 'Add', childKey);
-                    }}
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ),
-    }));
+              )}
+              {!isPerodic && data?.length > 1 && (
+                <img
+                  src={SHARED_SVGS?.TrashIcon}
+                  alt="deleteIcon"
+                  onClick={() => {
+                    addDeleteRow(index, 'Delete', 0);
+                  }}
+                  width={20}
+                  height={20}
+                  className="each-beat-details-container-delete"
+                />
+              )}
+              {activePerodic && (
+                <img
+                  src={SHARED_SVGS?.AddCircle}
+                  alt="plus Icon"
+                  className="each-beat-details-container-plusIcon"
+                  width={20}
+                  height={20}
+                  onClick={() => {
+                    addDeleteRow(index, 'Add', 0);
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        ),
+      };
+    });
   };
 
   return {
     columns,
     getColumnData,
-    isRoute: lastPath === 'route',
   };
 };

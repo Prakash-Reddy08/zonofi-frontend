@@ -21,6 +21,7 @@ export const BeatPlanContainer: React.FC = () => {
     activePerodic,
     setActivePerodic,
     beatPlanningState,
+    isMiscellaneousAllowed,
     beatPlanList,
     selectedDateRange,
     beatMiscellaneousChangesList,
@@ -29,11 +30,21 @@ export const BeatPlanContainer: React.FC = () => {
     onBeatChange,
     onAddmiscellaneousItem,
     AddDeleteRowMiscellaneous,
+    isUpdate,
+    beatPlanType,
+    onUpdateBeatPlan,
+    getValidDatesList,
+    AddDeleteNonPeriodicRow,
+    beatNonPeroidicChangesList,
   } = useBeatPlanRouteContainerHook();
 
   return (
     <div className="beat-plan-container">
-      <BeatPlanCreateHeader onCreateBeatPlan={onCreateBeatPlan} />
+      <BeatPlanCreateHeader
+        onCreateBeatPlan={onCreateBeatPlan}
+        isUpdate={isUpdate}
+        onUpdateBeatPlan={onUpdateBeatPlan}
+      />
       <BeatPlanning
         teamMembersList={teamMembersList}
         frequencyList={frequencyList}
@@ -47,19 +58,25 @@ export const BeatPlanContainer: React.FC = () => {
         isDropdownOpen={isDropdownOpen}
         selectedDateRange={selectedDateRange}
         setIsDropdownOpen={setIsDropdownOpen}
+        isUpdate={isUpdate}
       />
       <BeatRouteDetails
-        beatListEachDetails={beatPlanList?.beatDetailsList}
-        miscellaneousList={beatPlanList?.miscellaneousList}
+        beatPlanList={beatPlanList}
         beatChangesList={beatChangesList}
         beatMiscellaneousChangesList={beatMiscellaneousChangesList}
         selectedDate={selectedDate}
         AddDeleteRow={AddDeleteRow}
+        beatPlanType={beatPlanType}
         activePerodic={activePerodic}
         folders={folders}
+        isMiscellaneousAllowed={isMiscellaneousAllowed}
         onBeatChange={onBeatChange}
         onAddmiscellaneousItem={onAddmiscellaneousItem}
         AddDeleteRowMiscellaneous={AddDeleteRowMiscellaneous}
+        frequency={beatPlanningState?.frequency}
+        getValidDatesList={getValidDatesList}
+        AddDeleteNonPeriodicRow={AddDeleteNonPeriodicRow}
+        beatNonPeroidicChangesList={beatNonPeroidicChangesList}
       />
     </div>
   );
