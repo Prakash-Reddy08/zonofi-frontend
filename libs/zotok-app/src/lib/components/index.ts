@@ -1,4 +1,4 @@
-export * from './header';
+export * from './header-comp';
 export * from './modal';
 export * from './date-range';
 export * from './avatar';
