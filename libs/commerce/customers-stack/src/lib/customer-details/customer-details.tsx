@@ -772,8 +772,8 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             title={route?.channelName}
                             style={getRouteStyle(index)}
                           >
-                            {route?.channelName.length > 15
-                              ? `${route?.channelName.slice(0, 15)}...`
+                            {route?.channelName?.length > 15
+                              ? `${route?.channelName?.slice(0, 15)}...`
                               : route?.channelName}
                           </li>
                         ))}
