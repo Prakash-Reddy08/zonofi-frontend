@@ -18,3 +18,8 @@ export enum CatalogueView {
   ThumbnailView = 'ThumbnailView',
   ListView = 'ListView',
 }
+
+export enum OrderProductUpdateType {
+  PRICE = 'price',
+  QUANTITY = 'quantity',
+}

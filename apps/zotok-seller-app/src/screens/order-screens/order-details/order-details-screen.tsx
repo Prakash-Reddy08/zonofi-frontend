@@ -10,6 +10,7 @@ import {
   OrderInfoCard,
   SortDirection,
   ProductLineCard,
+  OrderProductUpdateType,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import { POLine, useGetTrackPODetailsMutation } from '@zonofi/zono-money-store';
@@ -74,12 +75,10 @@ export const OrderDetailsScreen: React.FC = () => {
     ];
   }, [poDetailsData]);
 
-  const onUpdateQuantity = (item: POLine) => {
+  const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
     console.log('item Quantity-=-=-=-=-=-<>>>>', item);
-  };
 
-  const onUpdatePrice = (item: POLine) => {
-    console.log('item Price-=-=-=-=-=-<>>>>', item);
+    console.log('item type-=-=-=-=-=-<>>>>', type);
   };
 
   return (
@@ -119,9 +118,8 @@ export const OrderDetailsScreen: React.FC = () => {
                   <ProductLineCard
                     key={`${lineItem.productVariantId}-${index}`}
                     lineItem={lineItem}
-                    onUpdateQuantity={onUpdateQuantity}
                     onRemovePress={() => {}}
-                    onUpdatePrice={onUpdatePrice}
+                    handleUpdate={handleUpdate}
                   />
                 );
               })}

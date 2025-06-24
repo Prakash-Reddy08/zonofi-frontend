@@ -8,7 +8,7 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { CatalogueView } from '../constants';
+import { CatalogueView, OrderProductUpdateType } from '../constants';
 import { SVGS } from '../assets';
 import { View, Text } from '../common';
 import {
@@ -21,15 +21,13 @@ import {
 
 interface ProductLineCardProps {
   lineItem: POLine;
-  onUpdatePrice: (updatedLine: POLine) => void;
-  onUpdateQuantity: (updatedLine: POLine) => void;
+  handleUpdate: (updatedLine: POLine, type: OrderProductUpdateType) => void;
   onRemovePress?: (lineItem: POLine) => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   lineItem,
-  onUpdatePrice,
-  onUpdateQuantity,
+  handleUpdate,
   onRemovePress,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
@@ -38,41 +36,43 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     () => catalogueConfig === CatalogueView.ListWithImagesView,
     [catalogueConfig]
   );
-
-  const [isEdit, setIsEdit] = useState<boolean>(false);
-  const [isPriceEdit, setIsPriceEdit] = useState<boolean>(false);
-  const [inputPrice, setInputPrice] = React.useState<string>('');
-  const [inputQuantity, setInputQuantity] = useState<number>(0);
-
   const productMOQ = useMemo(() => lineItem?.MOQ || 1, [lineItem]);
 
-  useEffect(() => {
-    setInputQuantity(lineItem?.quantity);
-  }, [lineItem?.quantity]);
+  const [editState, setEditState] = useState({ price: false, quantity: false });
+  const [inputState, setInputState] = useState({ price: '', quantity: 0 });
 
   useEffect(() => {
-    setInputPrice(lineItem?.unitPrice);
-  }, [lineItem?.unitPrice]);
+    setInputState({
+      price: lineItem?.unitPrice,
+      quantity: lineItem?.quantity,
+    });
+  }, [lineItem?.quantity, lineItem?.unitPrice]);
 
   const onMinusPresss = () => {
     if (lineItem?.quantity - productMOQ >= productMOQ) {
-      onUpdateQuantity({
-        ...lineItem,
-        newQnty: lineItem?.quantity - productMOQ,
-      });
+      handleUpdate(
+        {
+          ...lineItem,
+          newQnty: lineItem?.quantity - productMOQ,
+        },
+        OrderProductUpdateType.QUANTITY
+      );
     }
   };
 
   const onPlusPress = () => {
-    onUpdateQuantity({
-      ...lineItem,
-      newQnty: lineItem?.quantity + productMOQ,
-    });
+    handleUpdate(
+      {
+        ...lineItem,
+        newQnty: lineItem?.quantity + productMOQ,
+      },
+      OrderProductUpdateType.QUANTITY
+    );
   };
 
-  const onInputUpdateQuantity = () => {
-    if (inputQuantity) {
-      if (inputQuantity.toString().length > 3) {
+  const onInputQuantityUpdate = () => {
+    if (inputState.quantity) {
+      if (inputState.quantity.toString().length > 3) {
         dispatch(
           showToast({
             message: 'Product quantity should be less than 1000',
@@ -82,23 +82,25 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
           })
         );
       } else {
-        onUpdateQuantity({
-          ...lineItem,
-          newQnty: inputQuantity,
-        });
+        handleUpdate(
+          {
+            ...lineItem,
+            newQnty: inputState.quantity,
+          },
+          OrderProductUpdateType.QUANTITY
+        );
       }
     }
   };
 
-  const onPriceChange = (price: string) => {
-    setInputPrice(price);
-  };
-
   const onInputPriceUpdate = () => {
-    onUpdatePrice({
-      ...lineItem,
-      newPrice: Number(inputPrice),
-    });
+    handleUpdate(
+      {
+        ...lineItem,
+        newPrice: Number(inputState.price),
+      },
+      OrderProductUpdateType.PRICE
+    );
   };
 
   return (
@@ -151,35 +153,37 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
           <View className="order-product-botttom-view">
             <RupeeInputField
               value={
-                isPriceEdit
-                  ? inputPrice
+                editState.price
+                  ? inputState.price
                   : String(Number(lineItem?.unitPrice) / 100)
               }
               onChange={(val) => {
-                setIsPriceEdit(true);
-                onPriceChange?.(val);
+                setEditState((prev) => ({ ...prev, price: true }));
+                setInputState((prev) => ({ ...prev, price: val }));
               }}
               onInputBlur={() => {
                 onInputPriceUpdate();
-                setIsPriceEdit(false);
+                setEditState((prev) => ({ ...prev, price: false }));
               }}
             />
 
             <QuantityEditorCard
-              quantity={isEdit ? inputQuantity : lineItem?.quantity ?? 1}
+              quantity={
+                editState.quantity ? inputState.quantity : lineItem?.quantity
+              }
               price={lineItem?.unitPrice}
               onQuantityChange={(val) => {
-                setIsEdit(true);
-                setInputQuantity(val);
+                setEditState((prev) => ({ ...prev, quantity: true }));
+                setInputState((prev) => ({ ...prev, quantity: val }));
               }}
               onInputBlur={() => {
-                onInputUpdateQuantity();
-                setIsEdit(false);
+                onInputQuantityUpdate();
+                setEditState((prev) => ({ ...prev, quantity: false }));
               }}
               onMinusPress={onMinusPresss}
               onPlusPress={onPlusPress}
               onRemovePress={() => onRemovePress?.(lineItem)}
-              disable={inputQuantity <= productMOQ}
+              disable={inputState.quantity <= productMOQ}
             />
           </View>
         </View>
