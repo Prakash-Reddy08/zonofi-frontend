@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { TaskItem } from '../task-item';
-import { useAgentSettings } from '../agent-settings';
+import { TaskItem } from '../task-item/task-item';
+import { useAgentSettings } from './use-agent-settings';
 
 export const AgentSettings: React.FC = () => {
   const { getAgentSettings, updateAgentSettings, settingsResponse } =

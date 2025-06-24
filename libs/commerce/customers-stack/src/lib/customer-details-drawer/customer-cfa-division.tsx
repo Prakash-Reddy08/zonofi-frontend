@@ -560,7 +560,6 @@ const DivisionComponent = (props: {
                 setAnchorEl(null);
                 handleDeleteCfaDivision();
               }}
-              disabled={customerDetails?.customerCfaDivisionCodes?.length === 1}
               sx={{
                 display: 'flex',
                 alignItems: 'center',

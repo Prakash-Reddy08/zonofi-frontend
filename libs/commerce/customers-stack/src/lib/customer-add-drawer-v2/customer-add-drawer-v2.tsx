@@ -565,20 +565,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           message: updateCustomerResponse?.data?.message.message,
         });
       }
-      onCloseAddCustomerDrawer(true);
-      dispatch(
-        showToast({
-          message: 'Customer edited successfully!',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (updateCustomerResponse?.data?.message?.message) {
-      setErrorModal({
-        show: true,
-        message: updateCustomerResponse?.data?.message.message,
-      });
     }
     if (updateCustomerResponse?.isError) {
       setErrorModal({

@@ -15,7 +15,7 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { debounce, isEmpty } from 'lodash';
+import { debounce } from 'lodash';
 
 export interface ImpersonatedCustomer {
   id: string;

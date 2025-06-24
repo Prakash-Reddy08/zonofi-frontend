@@ -16,7 +16,7 @@ type Metric = {
   title: string;
   amount?: number | string;
   message?: string;
-  count: number | string;
+  count: number;
   color: string;
   isAmount?: boolean;
 };
@@ -29,11 +29,9 @@ export const CreditsMetrics: React.FunctionComponent<ICreditsMetricsProps> = (
       {
         title: 'Active Customers',
         color: '#0067FF',
-        count: billingSummary?.activeCustomerReport?.[0]?.activeCustomersCount
-          ? Number(
-              billingSummary?.activeCustomerReport?.[0]?.activeCustomersCount
-            )
-          : '-',
+        count: Number(
+          billingSummary?.activeCustomerReport?.[0]?.activeCustomersCount
+        ),
         isAmount: false,
       },
       {

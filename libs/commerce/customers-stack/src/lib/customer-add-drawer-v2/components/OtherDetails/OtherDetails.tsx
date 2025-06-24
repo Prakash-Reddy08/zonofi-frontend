@@ -981,13 +981,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   inputFieldProps={{
                     name: 'gst',
                     value: formData.gst,
-                    // onChange: (e: { target: { value: string } }) =>
-                    //   handleInputChange('gst', e.target.value),
-                    onChange: (e: { target: { value: string } }) => {
-                      const rawValue = e.target.value.toUpperCase();
-                      const filteredValue = rawValue.replace(/[^A-Z0-9]/gi, '');
-                      handleInputChange('gst', filteredValue);
-                    },
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('gst', e.target.value),
                     maxLength: 15,
                     style: {
                       textTransform: 'uppercase',

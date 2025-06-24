@@ -12,7 +12,7 @@ import React from 'react';
 import './seller-file-manager.scss';
 import { useZoFileManager } from './hooks/use-zo-file-manager';
 import { AddTagsDrawer } from '@zonofi/seller-components';
-import { ZoButton, ZoToast } from '@zonofi/zo-components';
+import { ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
@@ -35,8 +35,6 @@ export const ZoFileManager: React.FC = () => {
     handleAddTags,
     areTagsBeingAdded,
     toastObj,
-    loadMoreFiles,
-    nextToken,
   } = useZoFileManager();
 
   return (
@@ -64,14 +62,6 @@ export const ZoFileManager: React.FC = () => {
           <FileContextMenu />
         </FileBrowser>
       </div>
-      {nextToken && (
-        <ZoButton
-          className="load-more-btn primary-font-semibold"
-          label="Load More"
-          onClick={() => loadMoreFiles(nextToken)}
-          size="small"
-        />
-      )}
       <AddTagsDrawer
         open={addTagsDrawerOpen}
         onClose={() => {

@@ -101,10 +101,7 @@ export const ImportSettingsLayout: React.FC = () => {
           return {
             ...integration,
             version: apiData?.attributes?.version || '-',
-            isInstalled:
-              (apiData?.erpSystemSubscriptionStatus === 'Inactive'
-                ? false
-                : true) || false,
+            isInstalled: apiData?.isSubscribed || false,
             isVisible: Boolean(apiData),
             isAvailable: apiData?.isSubscribed,
           };

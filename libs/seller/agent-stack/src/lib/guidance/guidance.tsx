@@ -3,7 +3,7 @@ import {
   GuidanceContent,
   TASK_DISPLAY,
   useAgentSettings,
-} from '../agent-settings';
+} from '../agent-settings/use-agent-settings';
 import {
   AgentGuidanceEnum,
   GuidanceAudience,

@@ -1,4 +1,3 @@
-import { CustomerGroupType } from '../groups';
 import { Cfa } from '../products';
 
 interface DropdownInputProps {
@@ -455,10 +454,6 @@ export interface CustomerSchemeSummary {
 
 export interface Route {
   channelId: string;
-  name: string;
-  customerGroupType: CustomerGroupType;
-  parentId: string;
-  id: string;
   channelName: string;
   folderType: string;
 }

@@ -27,19 +27,13 @@ interface GroupSidebarProps {
       varient: string;
     }>
   >;
-  onCreateGroup: (payload: {
-    name: string;
-    emojiId: string;
-    customerGroupType: CustomerGroupType;
-    parentId?: string;
-  }) => void;
 }
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
-  const { createGroupResponse, setWarningModal, onCreateGroup } = props;
+  const { createGroupResponse, setWarningModal } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -64,7 +58,22 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
-    });
+    })
+      .unwrap()
+      .then((res) => {
+        if (res?.folders?.length === 0) {
+          onCreateFolder({
+            name: 'Routes',
+            parentId: null,
+            type: 'ROUTE',
+          });
+          onCreateFolder({
+            name: 'Segments',
+            parentId: null,
+            type: 'SEGMENT',
+          });
+        }
+      });
   };
 
   useEffect(() => {

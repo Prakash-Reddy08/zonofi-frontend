@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { GuidanceContent } from '../agent-settings';
+import { GuidanceContent } from '../agent-settings/use-agent-settings';
 import { AgentGuidanceEnum, GuidancePrompt } from '@zonofi/seller-rtk-store';
 import { PromptItem } from './prompt-item';
 import { camelCase, startCase } from 'lodash';
