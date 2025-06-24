@@ -10,3 +10,4 @@ export * from './key-value';
 export * from './spinner';
 export * from './empty-state';
 export * from './toast';
+export * from './loading-spinner/loading-spinner';
