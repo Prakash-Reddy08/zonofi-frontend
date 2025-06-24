@@ -1,4 +1,9 @@
-import { AudienceCustomer } from '@zonofi/seller-rtk-store';
+import {
+  AudienceCustomer,
+  ListInputItemOptions,
+  SiftScreenEnum,
+  TreeInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   Chips,
@@ -29,6 +34,7 @@ export const Audience: React.FC = () => {
     columns,
     setSelectedIds,
     onExcludeAction,
+    onCloseSelection,
   } = useAudience();
 
   const getRowCellDataMap = (data: AudienceCustomer[]) => {
@@ -93,7 +99,7 @@ export const Audience: React.FC = () => {
           ) : null,
           sno: (
             <span className="primary-font-regular">
-              {audienceResponse?.data?.startRecord + index}
+              {audienceResponse?.data?.startRecord ?? 1 + index}
             </span>
           ),
           customer: (
@@ -147,24 +153,37 @@ export const Audience: React.FC = () => {
         left={[]}
         right={['search', 'break', 'other', 'break', 'pagination']}
         pagination={{
-          startRecord: audienceResponse?.data?.startRecord,
-          endRecord: audienceResponse?.data?.endRecord,
-          totalRecords: audienceResponse?.data?.totalCount,
+          startRecord: audienceResponse?.data?.startRecord ?? 0,
+          endRecord: audienceResponse?.data?.endRecord ?? 0,
+          totalRecords: audienceResponse?.data?.totalCount ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: Math.ceil(audienceResponse?.data?.totalCount / pageSize),
+          lastPage: Math.ceil(
+            audienceResponse?.data?.totalCount ?? 0 / pageSize
+          ),
           pageSize: pageSize,
           setPageSize: onSelectPage,
         }}
         search={{
           handleKeyEnter: handleKeyEnter,
-          renderSearchCard: () => null,
           searchData: audienceResponse?.data?.customers ?? [],
           showSearchCard: false,
           isLoading: audienceResponse?.isLoading,
           showEnterIcon: true,
           placeholderText:
             'Search by Customer Name, Customer Code, Mobile Number',
+        }}
+        SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
+        filter={{
+          listInputItemOptions: [
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.customerStatus,
+            ListInputItemOptions.onboardingStatus,
+          ],
+          treeInputItemOptions: [
+            TreeInputItemOptions.threadRoutes,
+            TreeInputItemOptions.threadSegments,
+          ],
         }}
         extraJSXElements={[
           <div className="exclude-include-btn" onClick={onSetSelection}>
@@ -202,6 +221,7 @@ export const Audience: React.FC = () => {
           onClearSelection={() => setSelectedIds([])}
           onAction={onExcludeAction}
           isExclude={!excludedAudience}
+          onCloseSelection={onCloseSelection}
         />
       )}
     </div>

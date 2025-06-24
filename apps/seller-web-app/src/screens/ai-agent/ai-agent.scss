@@ -317,6 +317,18 @@
           color: #dd360c;
         }
       }
+
+      &-right {
+        margin: 0 32px;
+        gap: 8px;
+        display: flex;
+        align-items: center;
+
+        .update-button {
+          padding: 12px 16px;
+          height: auto;
+        }
+      }
     }
   }
 
