@@ -45,7 +45,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
     getAppliedFiltersByScreen(SiftScreenEnum.GROUPS_SCREEN)
   );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
+  const [getGroupMembersFilters] = useLazyGetGroupCustomerListFiltersQuery();
   const fetchGroupMembers = (searchKey?: string) => {
     if (!selectedMember?.id) return;
 
@@ -86,6 +86,11 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
       setTotalCount(groupMembersRes?.data?.totalCount ?? 1);
       setStartRecord(groupMembersRes?.data?.startRecord ?? 1);
       setEndRecord(groupMembersRes?.data?.endRecord ?? 20);
+
+      getGroupMembersFilters({
+        sellerWorkspaceId: workspaceId,
+        groupId: selectedMember?.id,
+      });
     }
   }, [groupMembersRes]);
   useEffect(() => {
