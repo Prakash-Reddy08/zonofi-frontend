@@ -43,9 +43,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
     getAppliedFiltersByScreen(SiftScreenEnum.GROUPS_SCREEN)
   );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  useEffect(() => {
-    console.log(appliedSiftFilters);
-  }, [appliedSiftFilters]);
+
   const fetchGroupMembers = (searchKey?: string) => {
     if (!selectedMember?.id) return;
 
@@ -91,7 +89,7 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   useEffect(() => {
     setSelectedIds([]);
     setPageNo(1);
-  }, [selectedMember]);
+  }, [selectedMember, appliedSiftFilters]);
 
   useEffect(() => {
     fetchGroupMembers();
