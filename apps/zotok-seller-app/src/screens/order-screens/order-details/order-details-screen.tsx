@@ -12,6 +12,7 @@ import {
   ProductLineCard,
   OrderProductUpdateType,
   patchOrderLines,
+  patchRemovedOrderLines,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -34,6 +35,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
     useUpdateDiscountAndPriceOrderMutation();
   const [updateEditOrderApi, updateEditOrderResponse] = useEditOrderMutation();
+  const [removeOrderLineApi, removeOrderLineResponse] = useEditOrderMutation();
 
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
 
@@ -120,17 +122,44 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onRemovePress = (item: POLine) => {
+    removeOrderLineApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: poDetailsData?.customerId ?? '',
+        lines: [
+          {
+            quantity: 0,
+            productVariantId: item?.productVariantId,
+            poFileLineId: item?.poFileLineId,
+          },
+        ],
+        orderId: item?.orderId?.toString(),
+        poFileId: poDetailsData?.pofileId,
+      },
+    });
+  };
+
   useEffect(() => {
-    if (updatePriceAndDiscountResponse.isSuccess) {
+    if (
+      updatePriceAndDiscountResponse.isSuccess &&
+      updatePriceAndDiscountResponse.data
+    ) {
       patchOrderLines(updatePriceAndDiscountResponse.data, setPoDetailsData);
     }
   }, [updatePriceAndDiscountResponse]);
 
   useEffect(() => {
-    if (updateEditOrderResponse.isSuccess) {
+    if (updateEditOrderResponse.isSuccess && updateEditOrderResponse.data) {
       patchOrderLines(updateEditOrderResponse.data, setPoDetailsData);
     }
   }, [updateEditOrderResponse]);
+
+  useEffect(() => {
+    if (removeOrderLineResponse.isSuccess && removeOrderLineResponse.data) {
+      patchRemovedOrderLines(removeOrderLineResponse.data, setPoDetailsData);
+    }
+  }, [removeOrderLineResponse]);
 
   return (
     <ScreenWrapper>
@@ -169,7 +198,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   <ProductLineCard
                     key={`${lineItem.productVariantId}-${index}`}
                     lineItem={lineItem}
-                    onRemovePress={() => {}}
+                    onRemovePress={onRemovePress}
                     handleUpdate={handleUpdate}
                   />
                 );
