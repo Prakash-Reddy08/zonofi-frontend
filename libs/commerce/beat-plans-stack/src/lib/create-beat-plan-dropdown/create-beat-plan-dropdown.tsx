@@ -139,7 +139,8 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
               style={{
                 position: 'absolute',
                 top: 0,
-                left: '100%',
+                // left: '100%',
+                right: '100%',
                 background: '#fff',
                 border: '1px solid #D9D9D9',
                 borderRadius: 4,

@@ -62,7 +62,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             backgroundColor: '#BFBFBF',
           }}
         />
-        <div style={{ width: 144, height: 36, ...globalStyles.displayFlex }}>
+        <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
           <div
             style={{
               width: '50%',
