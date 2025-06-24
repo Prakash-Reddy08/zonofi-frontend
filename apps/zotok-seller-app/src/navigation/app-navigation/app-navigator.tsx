@@ -17,7 +17,9 @@ import {
 import {
   dispatch,
   OnGuestUserAuthenticated,
+  updateCustomerId,
   updateSellerWorkspaceId,
+  updateTeamMemberId,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -26,6 +28,8 @@ export const AppNavigator: React.FC = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+  const teamMemberId = searchParams.get('teamMemberId');
+  const customerId = searchParams.get('customerId');
 
   const clearParams = () => {
     navigate(location.pathname, { replace: true });
@@ -38,8 +42,14 @@ export const AppNavigator: React.FC = () => {
     if (sellerWorkspaceId) {
       dispatch(updateSellerWorkspaceId(sellerWorkspaceId));
     }
+    if (teamMemberId) {
+      dispatch(updateTeamMemberId(teamMemberId));
+    }
+    if (customerId) {
+      dispatch(updateCustomerId(customerId));
+    }
     clearParams();
-  }, [token, sellerWorkspaceId]);
+  }, [token, sellerWorkspaceId, teamMemberId, customerId]);
 
   return (
     <Routes>
