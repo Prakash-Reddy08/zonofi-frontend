@@ -99,7 +99,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           <div onClick={goToBeatPlans} style={{ cursor: 'pointer' }}>
             <ArrowBackIos fontSize="small" />
           </div>
-          <span className=".primary-font-regular primary-font-semibold">
+          <span className="primary-font-semibold">
             {isUpdate
               ? 'Edit Beat Plan'
               : `Create Beat Plan By ${
