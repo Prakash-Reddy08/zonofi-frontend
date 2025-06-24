@@ -209,8 +209,11 @@ export const useUploadKnowledge = ({
 
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
-      console.log('fetchFilesRes?.data?.data', fetchFilesRes?.data?.data);
-      setKnowledgeFiles(fetchFilesRes?.data?.data?.files);
+      setKnowledgeFiles(
+        fetchFilesRes?.data?.data?.files?.filter(
+          (item) => item?.name !== 'readMe.txt'
+        )
+      );
     }
   }, [fetchFilesRes]);
 
