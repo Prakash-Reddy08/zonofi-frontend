@@ -40,6 +40,7 @@ interface FileListViewProps {
     clickedIndex: number,
     clickedId: string
   ) => void;
+  handleLoadMore: () => void;
   handleOpenAddTags: () => void;
   handleViewFile: ({
     name,
@@ -48,7 +49,9 @@ interface FileListViewProps {
     subType,
     suffix,
   }: FileObject) => void;
+  isLoadingMore: boolean;
   listRef: React.MutableRefObject<HTMLDivElement>;
+  nextToken?: string;
   selectedIds: Set<string>;
 }
 
@@ -62,9 +65,12 @@ export const FileListView: React.FC<FileListViewProps> = ({
   handleDropItem,
   handleFolderClick,
   handleItemClick,
+  handleLoadMore,
   handleOpenAddTags,
   handleViewFile,
+  isLoadingMore,
   listRef,
+  nextToken,
   selectedIds,
 }) => {
   return (
@@ -80,9 +86,12 @@ export const FileListView: React.FC<FileListViewProps> = ({
         handleDropItem={handleDropItem}
         handleFolderClick={handleFolderClick}
         handleItemClick={handleItemClick}
+        handleLoadMore={handleLoadMore}
         handleOpenAddTags={handleOpenAddTags}
         handleViewFile={handleViewFile}
+        isLoadingMore={isLoadingMore}
         listRef={listRef}
+        nextToken={nextToken}
         selectedIds={selectedIds}
       />
     </div>

@@ -37,6 +37,7 @@ export const FileManager: React.FC = () => {
     handleDropItem,
     handleFolderClick,
     handleItemClick,
+    handleLoadMore,
     handleOpenAddTags,
     handleUploadFile,
     handleUploadFolder,
@@ -45,7 +46,9 @@ export const FileManager: React.FC = () => {
     isCreatingFolder,
     isDataLoading,
     isFileUploading,
+    isLoadingMore,
     listRef,
+    nextToken,
     // onDragLeave,
     // onDragOver,
     // onDropFiles,
@@ -182,9 +185,12 @@ export const FileManager: React.FC = () => {
                 handleDropItem={handleDropItem}
                 handleFolderClick={handleFolderClick}
                 handleItemClick={handleItemClick}
+                handleLoadMore={handleLoadMore}
                 handleOpenAddTags={handleOpenAddTags}
                 handleViewFile={handleViewFile}
+                isLoadingMore={isLoadingMore}
                 listRef={listRef}
+                nextToken={nextToken}
                 selectedIds={selectedIds}
               />
             )}

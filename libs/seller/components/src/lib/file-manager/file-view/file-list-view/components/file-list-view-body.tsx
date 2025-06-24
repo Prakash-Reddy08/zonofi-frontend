@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { FileListViewBodyItem } from './file-list-view-body-item';
 import { FileObject } from '@zonofi/seller-rtk-store';
+import { SHARED_LOTTIES } from '@zonofi/shared';
+import { Player } from '@lottiefiles/react-lottie-player';
 
 interface FileListViewBodyProps {
   data: FileObject[];
@@ -38,6 +40,7 @@ interface FileListViewBodyProps {
     clickedIndex: number,
     clickedId: string
   ) => void;
+  handleLoadMore: () => void;
   handleOpenAddTags: () => void;
   handleViewFile: ({
     name,
@@ -46,7 +49,9 @@ interface FileListViewBodyProps {
     subType,
     suffix,
   }: FileObject) => void;
+  isLoadingMore: boolean;
   listRef: React.MutableRefObject<HTMLDivElement>;
+  nextToken?: string;
   selectedIds: Set<string>;
 }
 
@@ -60,18 +65,40 @@ export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
   handleDropItem,
   handleFolderClick,
   handleItemClick,
+  handleLoadMore,
   handleOpenAddTags,
   handleViewFile,
+  isLoadingMore,
   listRef,
+  nextToken,
   selectedIds,
 }) => {
+  const handleScroll = useCallback(() => {
+    if (!listRef.current || !nextToken || isLoadingMore) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = listRef.current;
+    const threshold = 100;
+
+    if (scrollTop + clientHeight >= scrollHeight - threshold) {
+      handleLoadMore();
+    }
+  }, [nextToken, isLoadingMore, handleLoadMore, listRef]);
+
+  useEffect(() => {
+    const listElement = listRef.current;
+    if (!listElement) return null;
+
+    listElement.addEventListener('scroll', handleScroll);
+
+    return () => {
+      listElement.removeEventListener('scroll', handleScroll);
+    };
+  }, [handleScroll, listRef]);
+
   return (
     <div className="file-list-view-body" ref={listRef}>
       {data?.map((item, index) => {
         const isSelected = selectedIds.has(item.id);
-        // const cleanId = item?.id.replace(/^\/+|\/+$/g, '');
-        // const folderId = item?.isDir ? `${cleanId}/` : cleanId;
-
         return (
           <FileListViewBodyItem
             handleDelete={handleDelete}
@@ -90,6 +117,11 @@ export const FileListViewBody: React.FC<FileListViewBodyProps> = ({
           />
         );
       })}
+      {isLoadingMore && (
+        <div className="file-list-view-body-loading">
+          <Player src={SHARED_LOTTIES.LoadingmoreLottie} loop autoplay />
+        </div>
+      )}
     </div>
   );
 };

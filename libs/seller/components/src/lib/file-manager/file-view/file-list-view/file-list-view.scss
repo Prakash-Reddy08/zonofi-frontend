@@ -116,5 +116,12 @@ $btnHover: #ceeaf9;
     .selected-file {
       background-color: $hoverBackground;
     }
+
+    &-loading {
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-self: center;
+    }
   }
 }

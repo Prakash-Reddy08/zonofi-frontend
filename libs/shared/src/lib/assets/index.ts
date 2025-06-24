@@ -555,6 +555,7 @@ import { ReactComponent as ImageIconColor } from './svgs/image-icon-color.svg';
 import { ReactComponent as RightArrowBlack } from './svgs/arrow_right.svg';
 import UploadFileLottie from './lotties/upload_file_lottie.json';
 import FileUploadingLottie from './lotties/file_uploading_lottie.json';
+import LoadingmoreLottie from './lotties/loading_more_lottie.json';
 
 import NoDynamicSegements from './pngs/no-dynamic-segments.png';
 import { ReactComponent as dynamicSegment } from './svgs/dynamic-segment.svg';
@@ -593,6 +594,7 @@ export const SHARED_LOTTIES = {
   TopUpFailureLottie,
   UploadFileLottie,
   FileUploadingLottie,
+  LoadingmoreLottie,
 };
 
 export const SHARED_GIFS = {

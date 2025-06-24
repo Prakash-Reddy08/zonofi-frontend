@@ -66,11 +66,13 @@ export const useZoFileManager = () => {
   const [baseFoldersContent, setBaseFoldersContent] = useState<FileObject[]>(
     []
   );
+  const [nextToken, setNextToken] = useState<string>('');
   const [addTagsDrawerOpen, setAddTagsDrawerOpen] = useState<boolean>(false);
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
   const [fetchBaseFilePrefixesReq, fetchBaseFilePrefixesRes] =
     useListZoFilePrefixesMutation();
+  const [loadMoreFilesReq, loadMoreFilesRes] = useListZoFilePrefixesMutation();
 
   const folderPrefix = useMemo(() => folderPath.id, [folderPath]);
 
@@ -90,6 +92,20 @@ export const useZoFileManager = () => {
     },
     [fetchZoFilePrefixesReq, workspaceId]
   );
+
+  const handleLoadMore = () => {
+    loadMoreFilesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: folderPath.documentType,
+        ...(nextToken ? { nextToken: nextToken } : {}),
+        ...(folderPath.subType ? { subType: folderPath.subType } : {}),
+        ...(folderPath.suffix ? { suffix: folderPath.suffix } : {}),
+      },
+    });
+  };
 
   const {
     areFilesBeingUploaded,
@@ -473,6 +489,7 @@ export const useZoFileManager = () => {
   useEffect(() => {
     if (fetchZoFilePrefixesRes?.isSuccess) {
       const data = fetchZoFilePrefixesRes?.data?.data?.files || [];
+      setNextToken(fetchZoFilePrefixesRes?.data?.data?.nextToken);
       if (data) {
         const folders =
           data
@@ -513,6 +530,47 @@ export const useZoFileManager = () => {
   }, [fetchZoFilePrefixesRes]);
 
   useEffect(() => {
+    const data = loadMoreFilesRes?.data?.data?.files || [];
+    setNextToken(loadMoreFilesRes?.data?.data?.nextToken);
+    if (data) {
+      const folders =
+        data
+          ?.filter((item) => item?.isDir)
+          ?.map((item) => {
+            const id =
+              (item?.documentType ? item?.documentType + '/' : '') +
+              (item?.subType ? item?.subType + '/' : '') +
+              (item?.id ? item?.id : '');
+            return {
+              id: id,
+              name: item?.name,
+              documentType: item?.documentType,
+              subType: item?.subType,
+              suffix: item?.id,
+              type: (item?.isDir ? 'folder' : 'file') as FileType,
+            };
+          }) || [];
+      const files = data
+        ?.filter((item) => !item?.isDir)
+        ?.map((item) => {
+          const id =
+            (item?.documentType ? item?.documentType + '/' : '') +
+            (item?.subType ? item?.subType + '/' : '') +
+            (item?.id ? item?.id : '');
+          return {
+            id: id,
+            name: item?.name,
+            documentType: item?.documentType,
+            subType: item?.subType,
+            suffix: item?.id,
+            type: (item?.isDir ? 'folder' : 'file') as FileType,
+          };
+        });
+      setFoldersContent((prev) => [...foldersContent, ...folders, ...files]);
+    }
+  }, [loadMoreFilesRes]);
+
+  useEffect(() => {
     console.log('test: baseFolderPath: ', baseFolderPath);
     console.log('test: folderContent: ', foldersContent);
     console.log('test: folderPath: ', folderPath);
@@ -549,6 +607,7 @@ export const useZoFileManager = () => {
     handleDropItem,
     handleFolderClick,
     handleItemClick,
+    handleLoadMore,
     handleOpenAddTags,
     handleUploadFile,
     handleUploadFolder,
@@ -560,7 +619,9 @@ export const useZoFileManager = () => {
       fetchBaseFilePrefixesRes?.isLoading ||
       fetchBaseFilePrefixesRes?.isUninitialized,
     isFileUploading,
+    isLoadingMore: loadMoreFilesRes?.isLoading,
     listRef,
+    nextToken,
     onDragLeave,
     onDragOver,
     onDropFiles,
