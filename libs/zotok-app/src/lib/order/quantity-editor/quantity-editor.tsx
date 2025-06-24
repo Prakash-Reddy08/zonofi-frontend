@@ -13,6 +13,7 @@ interface QuantityEditorCardProps {
   onMinusPress?: () => void;
   onPlusPress?: () => void;
   onRemovePress?: () => void;
+  disable?: boolean;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -23,6 +24,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onMinusPress,
   onPlusPress,
   onRemovePress,
+  disable,
 }) => {
   return (
     <View className="quantity-editor-container">
@@ -36,6 +38,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
         <TouchableOpacity
           className="quantity-editor-minus"
           onPress={onMinusPress}
+          disabled={disable}
         >
           <img src={SVGS.MinusIcon} />
         </TouchableOpacity>

@@ -152,6 +152,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               onMinusPress={onMinusPresss}
               onPlusPress={onPlusPress}
               onRemovePress={() => onRemovePress?.(lineItem)}
+              disable={inputQuantity <= productMOQ}
             />
           </View>
         </View>
