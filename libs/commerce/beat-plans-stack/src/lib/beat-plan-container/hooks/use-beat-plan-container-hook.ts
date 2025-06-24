@@ -250,37 +250,62 @@ export const useBeatPlanRouteContainerHook = () => {
   };
 
   const onUpdateBeatPlan = () => {
-    const planList = [
-      ...beatPlanList?.beatDetailsList,
-      ...beatPlanList.miscellaneousList,
-    ];
+    const planList = activePerodic
+      ? [...beatPlanList?.beatDetailsList, ...beatPlanList.miscellaneousList]
+      : beatPlanList.NonPeriodicList;
     const beatPlanId = lastPath ?? '';
     let beatPlanSchedule: UpdateBeatPlanSchedules[] = [];
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
-        const obj: UpdateBeatPlanSchedules = {
-          ...(each?.id ? { id: each?.id } : {}),
-          scheduleDate: _.isString(item?.date)
-            ? item?.date
-            : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.format('YYYY-MM-DD'),
-          scheduleStatus: getScheduleStatus(
-            item?.type as BeatPlanScheduleStatus
-          ),
-          dayName: item.day as BeatPlanDayName,
-          ...(beatPlanType === 'route'
-            ? {
-                routeId: !_.isEmpty(each.routes?.id) ? each.routes?.id : null,
-              }
-            : {
-                customerId: !_.isEmpty(each.customers?.id)
-                  ? each.customers?.id
-                  : null,
-              }),
-          beatPlanId: beatPlanId,
-          notes: null,
-          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
-          visitOrder: index + 1,
-        };
+        const obj: UpdateBeatPlanSchedules = activePerodic
+          ? {
+              ...(each?.id ? { id: each?.id } : {}),
+              scheduleDate: _.isString(item?.date)
+                ? item?.date
+                : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.format(
+                    'YYYY-MM-DD'
+                  ),
+              scheduleStatus: getScheduleStatus(
+                item?.type as BeatPlanScheduleStatus
+              ),
+              dayName: item.day as BeatPlanDayName,
+              ...(beatPlanType === 'route'
+                ? {
+                    routeId: !_.isEmpty(each.routes?.id)
+                      ? each.routes?.id
+                      : null,
+                  }
+                : {
+                    customerId: !_.isEmpty(each.customers?.id)
+                      ? each.customers?.id
+                      : null,
+                  }),
+              beatPlanId: beatPlanId,
+              notes: null,
+              teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+              visitOrder: index + 1,
+            }
+          : {
+              ...(each?.id ? { id: each?.id } : {}),
+              scheduleDate: null,
+              scheduleStatus: null,
+              dayName: null,
+              ...(beatPlanType === 'route'
+                ? {
+                    routeId: !_.isEmpty(each.routes?.id)
+                      ? each.routes?.id
+                      : null,
+                  }
+                : {
+                    customerId: !_.isEmpty(each.customers?.id)
+                      ? each.customers?.id
+                      : null,
+                  }),
+              beatPlanId: beatPlanId,
+              notes: null,
+              teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+              visitOrder: index + 1,
+            };
         beatPlanSchedule.push(obj);
       });
     });
