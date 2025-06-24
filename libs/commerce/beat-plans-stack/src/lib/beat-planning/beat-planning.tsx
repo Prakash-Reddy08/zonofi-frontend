@@ -145,8 +145,11 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
         )}
         {activePerodic && (
           <div className="beat-planning-date-container" ref={dateButtonRef}>
-            <span className="beat-planning-date-container-text primary-font-regular">
-              Date Range
+            <span style={{ display: 'flex' }}>
+              <span className="beat-planning-date-container-text primary-font-regular">
+                Date Range
+              </span>
+              <span style={{ color: 'red' }}>*</span>
             </span>
             <div
               className="beat-planning-date-container-input"
@@ -169,6 +172,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
                     style={{
                       color: '#bfbfbf',
                       fontSize: '16px',
+                      fontFamily: 'Segoe-UI',
                     }}
                   >
                     Select
