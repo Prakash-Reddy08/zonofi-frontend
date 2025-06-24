@@ -12,7 +12,7 @@ import {
   ProductLineCard,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useGetTrackPODetailsMutation } from '@zonofi/zono-money-store';
+import { POLine, useGetTrackPODetailsMutation } from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { isEmpty } from 'lodash';
 
@@ -23,8 +23,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
-
-  const [itemPrices, setItemPrices] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
     if (orderId) {
@@ -44,17 +42,6 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [orderId]);
 
   const poDetailsData = pODetailsApiResponse.data;
-
-  useEffect(() => {
-    if (poDetailsData?.lines) {
-      const initialPrices: { [key: string]: string } = {};
-      poDetailsData.lines.forEach((item, index) => {
-        const key = item.productVariantId;
-        initialPrices[key] = String(Number(item.unitPrice) / 100);
-      });
-      setItemPrices(initialPrices);
-    }
-  }, [poDetailsData]);
 
   const orderRelatedInfo = useMemo(() => {
     if (!poDetailsData) return [];
@@ -86,6 +73,14 @@ export const OrderDetailsScreen: React.FC = () => {
         : []),
     ];
   }, [poDetailsData]);
+
+  const onUpdateQuantity = (item: POLine) => {
+    console.log('item Quantity-=-=-=-=-=-<>>>>', item);
+  };
+
+  const onUpdatePrice = (item: POLine) => {
+    console.log('item Price-=-=-=-=-=-<>>>>', item);
+  };
 
   return (
     <ScreenWrapper>
@@ -126,15 +121,9 @@ export const OrderDetailsScreen: React.FC = () => {
                   <ProductLineCard
                     key={`${lineItem.productVariantId}-${index}`}
                     lineItem={lineItem}
-                    itemPrice={itemPrices[key] ?? ''}
-                    onPriceChange={(val) =>
-                      setItemPrices((prev) => ({
-                        ...prev,
-                        [key]: val,
-                      }))
-                    }
-                    onUpdateQuantity={() => {}}
+                    onUpdateQuantity={onUpdateQuantity}
                     onRemovePress={() => {}}
+                    onUpdatePrice={onUpdatePrice}
                   />
                 );
               })}

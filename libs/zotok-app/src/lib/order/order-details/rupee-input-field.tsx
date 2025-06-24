@@ -6,12 +6,14 @@ interface RupeeInputFieldProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  onInputBlur?: () => void;
 }
 
 export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
   value,
   onChange,
   placeholder = 'Enter',
+  onInputBlur,
 }) => {
   return (
     <View className="rupee-input-container">
@@ -22,6 +24,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={onInputBlur}
       />
     </View>
   );

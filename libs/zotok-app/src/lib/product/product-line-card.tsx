@@ -21,16 +21,14 @@ import {
 
 interface ProductLineCardProps {
   lineItem: POLine;
-  itemPrice: string;
-  onPriceChange?: (val: string) => void;
+  onUpdatePrice: (updatedLine: POLine) => void;
   onUpdateQuantity: (updatedLine: POLine) => void;
   onRemovePress?: (lineItem: POLine) => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   lineItem,
-  itemPrice,
-  onPriceChange,
+  onUpdatePrice,
   onUpdateQuantity,
   onRemovePress,
 }) => {
@@ -42,12 +40,19 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   );
 
   const [isEdit, setIsEdit] = useState<boolean>(false);
+  const [isPriceEdit, setIsPriceEdit] = useState<boolean>(false);
+  const [inputPrice, setInputPrice] = React.useState<string>('');
   const [inputQuantity, setInputQuantity] = useState<number>(0);
+
   const productMOQ = useMemo(() => lineItem?.MOQ || 1, [lineItem]);
 
   useEffect(() => {
     setInputQuantity(lineItem?.quantity);
   }, [lineItem?.quantity]);
+
+  useEffect(() => {
+    setInputPrice(lineItem?.unitPrice);
+  }, [lineItem?.unitPrice]);
 
   const onMinusPresss = () => {
     if (lineItem?.quantity - productMOQ >= productMOQ) {
@@ -83,6 +88,17 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
         });
       }
     }
+  };
+
+  const onPriceChange = (price: string) => {
+    setInputPrice(price);
+  };
+
+  const onInputPriceUpdate = () => {
+    onUpdatePrice({
+      ...lineItem,
+      newPrice: Number(inputPrice),
+    });
   };
 
   return (
@@ -134,8 +150,19 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
           <View className="order-product-botttom-view">
             <RupeeInputField
-              value={itemPrice}
-              onChange={(val) => onPriceChange?.(val)}
+              value={
+                isPriceEdit
+                  ? inputPrice
+                  : String(Number(lineItem?.unitPrice) / 100)
+              }
+              onChange={(val) => {
+                setIsPriceEdit(true);
+                onPriceChange?.(val);
+              }}
+              onInputBlur={() => {
+                onInputPriceUpdate();
+                setIsPriceEdit(false);
+              }}
             />
 
             <QuantityEditorCard
