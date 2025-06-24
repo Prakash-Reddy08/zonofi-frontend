@@ -212,6 +212,10 @@ export const useWabaSetupScreen = () => {
   };
 
   useEffect(() => {
+    console.log('stepFromPath : ', stepFromPath);
+  }, [stepFromPath]);
+
+  useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
     !(function (f, b, e, v, n, t, s) {
@@ -270,7 +274,7 @@ export const useWabaSetupScreen = () => {
         console.log('message event: ', data); // remove after testing
 
         if (data.event === 'FINISH') {
-          await updateAgentFlowProgress(3);
+          console.log('WABA creation finished : ', data.event);
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {

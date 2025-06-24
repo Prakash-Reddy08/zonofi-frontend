@@ -209,7 +209,8 @@ export const useUploadKnowledge = ({
 
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
-      setKnowledgeFiles(fetchFilesRes?.data?.data);
+      console.log('fetchFilesRes?.data?.data', fetchFilesRes?.data?.data);
+      setKnowledgeFiles(fetchFilesRes?.data?.data?.files);
     }
   }, [fetchFilesRes]);
 

@@ -10,7 +10,7 @@ export interface ListZoFilePrefixRequest {
 }
 
 export interface ListZoFilePrefixResponse {
-  data: ListZoFileResponse[];
+  data: { files: ListZoFileResponse[] };
 }
 
 export interface ListZoFileResponse {

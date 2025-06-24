@@ -100,7 +100,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
               </span>
             </div>
           ) : (
-            knowledgeFiles.map((file, index) => {
+            knowledgeFiles?.map((file, index) => {
               const truncateFileName = (
                 name: string,
                 maxLength = 15
