@@ -12,6 +12,7 @@ interface CommonButtonProps {
   spinnerStyle?: string;
   spinnerColor?: string;
   icon?: string;
+  spinnerSize?: number;
 }
 
 export const CommonButton: React.FC<CommonButtonProps> = ({
@@ -23,6 +24,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
   spinnerStyle = '',
   spinnerColor = '',
   icon = '',
+  spinnerSize = 24,
 }) => {
   return (
     <TouchableOpacity
@@ -31,7 +33,11 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
       disabled={disabled}
     >
       {loading ? (
-        <SpinnerLoader className={spinnerStyle} color={spinnerColor} />
+        <SpinnerLoader
+          className={spinnerStyle}
+          color={spinnerColor}
+          size={spinnerSize}
+        />
       ) : (
         <View className="button-item-view">
           <Text className="button-view-text font-semibold">{text}</Text>

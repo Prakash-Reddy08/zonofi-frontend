@@ -979,3 +979,17 @@ export interface Tag {
   id: number;
   name: string;
 }
+
+export interface CancelOrderRequest {
+  customerId: string;
+  orderId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface UpdatePOStatusRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  poFileId: string;
+  status: string;
+}

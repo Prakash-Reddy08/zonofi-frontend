@@ -17,14 +17,19 @@ import {
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  dispatch,
+  ErrorVariants,
   POLine,
   PoOrderDetailsResponse,
+  showToast,
+  useCancelOrderMutation,
   useEditOrderMutation,
   useGetTrackPODetailsMutation,
   useUpdateDiscountAndPriceOrderMutation,
+  useUpdatePOStatusMutation,
 } from '@zonofi/zono-money-store';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -37,6 +42,8 @@ export const OrderDetailsScreen: React.FC = () => {
     useUpdateDiscountAndPriceOrderMutation();
   const [updateEditOrderApi, updateEditOrderResponse] = useEditOrderMutation();
   const [removeOrderLineApi, removeOrderLineResponse] = useEditOrderMutation();
+  const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
+  const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
 
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
 
@@ -62,6 +69,12 @@ export const OrderDetailsScreen: React.FC = () => {
       setPoDetailsData(pODetailsApiResponse.data);
     }
   }, [pODetailsApiResponse]);
+
+  const currentOrderId = useMemo(() => {
+    const { lines = [] } = pODetailsApiResponse.data || {};
+    const mappedLines = lines.filter(({ orderId }) => !isUndefined(orderId));
+    return mappedLines?.[0]?.orderId?.toString() || '';
+  }, [pODetailsApiResponse.data]);
 
   const orderRelatedInfo = useMemo(() => {
     if (!poDetailsData) return [];
@@ -162,6 +175,52 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [removeOrderLineResponse]);
 
+  const onCancelOrder = () => {
+    cancelOrderApi({
+      workspaceId: sellerWorkspaceId,
+      sellerWorkspaceId: sellerWorkspaceId,
+      orderId: Number(currentOrderId),
+      customerId: String(poDetailsData?.customerId),
+    });
+  };
+
+  useEffect(() => {
+    if (cancelOrderRes.isSuccess) {
+      navigate(-1);
+      dispatch(
+        showToast({
+          message: 'Order Cancelled',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }
+  }, [cancelOrderRes]);
+
+  const onAcceptOrder = () => {
+    approvePoApi({
+      sellerWorkspaceId,
+      customerId: String(poDetailsData?.customerId),
+      poFileId: String(poDetailsData?.pofileId),
+      status: 'Approved',
+    });
+  };
+
+  useEffect(() => {
+    if (approvePoResponse.isSuccess) {
+      navigate(-1);
+      dispatch(
+        showToast({
+          message: 'Order Approved Successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }
+  }, [approvePoResponse]);
+
   return (
     <ScreenWrapper>
       <Header
@@ -172,7 +231,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
       <View className="order-details-container">
         <View className="order-details-summary-card">
-          <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
+          {poDetailsData?.orderState && (
+            <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
+          )}
           <Text className="order-details-summary-card-heading font-semibold">
             {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
           </Text>
@@ -212,13 +273,21 @@ export const OrderDetailsScreen: React.FC = () => {
         <CommonButton
           text="Cancel Order"
           buttonStyle="cancel-button-view"
-          onPress={() => {}}
+          onPress={onCancelOrder}
+          spinnerColor={'white'}
+          spinnerStyle="cancel-button-view-spinner"
+          loading={cancelOrderRes.isLoading}
+          spinnerSize={20}
         />
         <CommonButton
           text="Accept Order"
           buttonStyle="accept-button-view"
-          onPress={() => {}}
+          onPress={onAcceptOrder}
           icon={SVGS.ArrowRightWhite}
+          spinnerStyle="accept-button-view-spinner"
+          spinnerColor={'white'}
+          spinnerSize={20}
+          loading={approvePoResponse.isLoading}
         />
       </View>
     </ScreenWrapper>

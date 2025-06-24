@@ -89,10 +89,21 @@
 
 .cancel-button-view {
   background-color: #dd360c;
-  padding: 18px 48px;
+  padding: 20px 48px;
+
+  &-spinner {
+    background-color: #dd360c;
+    padding: 0px 40px;
+  }
 }
 
 .accept-button-view {
   background-image: linear-gradient(to right, #2abb7f, #005532);
-  padding: 18px 34px;
+  padding: 20px 34px;
+
+  &-spinner {
+    background-image: linear-gradient(to right, #2abb7f, #005532);
+    background-color: unset;
+    padding: 0px 54px;
+  }
 }

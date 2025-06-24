@@ -33,6 +33,8 @@ import {
   EmbeddedSignupCallbackRequest,
   ListOrderRequest,
   ListOrderResponse,
+  CancelOrderRequest,
+  UpdatePOStatusRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -317,6 +319,33 @@ export const OrderApi = zonoApi.injectEndpoints({
         },
       }),
     }),
+
+    cancelOrder: builder.mutation<any, CancelOrderRequest>({
+      query(arg) {
+        const { orderId, sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `hub/commerce-v2/${sellerWorkspaceId}/order/cancel/${orderId}`,
+          method: 'POST',
+          body: body,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    updatePOStatus: builder.mutation<any, UpdatePOStatusRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `hub/commerce-v2/poFile/order/${sellerWorkspaceId}`,
+          method: 'PUT',
+          body,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -339,4 +368,6 @@ export const {
   useEmbeddedSignupCallbackMutation,
   useListOrdersMutation,
   useUpdateDiscountAndPriceOrderMutation,
+  useCancelOrderMutation,
+  useUpdatePOStatusMutation,
 } = OrderApi;
