@@ -1,7 +1,8 @@
-import React, { PropsWithChildren, useEffect, useState } from 'react';
+import React, { PropsWithChildren, Suspense, useEffect, useState } from 'react';
 import './layout.scss';
 import { Sidebar } from '../sidebar';
 import { FeedDrawer } from '@zonofi/seller-components';
+import { LoadingSpinner } from '@zonofi/shared';
 
 export const Layout: React.FC<PropsWithChildren> = ({ children }) => {
   const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
@@ -21,8 +22,18 @@ export const Layout: React.FC<PropsWithChildren> = ({ children }) => {
   return (
     <div className="layout" id="layout">
       {viewportWidth > 766 && <Sidebar onOpenFeed={() => setIsOpen(true)} />}
-      <div className="layout-content">{children}</div>
-      <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
+      <Suspense
+        fallback={
+          <div className="layout-fallback">
+            <LoadingSpinner size={'large'} />
+          </div>
+        }
+      >
+        <>
+          <div className="layout-content">{children}</div>
+          <FeedDrawer open={isOpen} onCloseDrawer={() => setIsOpen(false)} />
+        </>
+      </Suspense>
     </div>
   );
 };
