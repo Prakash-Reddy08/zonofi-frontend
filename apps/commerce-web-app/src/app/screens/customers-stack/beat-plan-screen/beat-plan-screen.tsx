@@ -109,7 +109,11 @@ export const BeatPlanScreen: React.FC = () => {
               }}
             />
             <div className="beat-plan-date-nav">
-              <button className="beat-plan-date-nav-arrow" onClick={prevMonth}>
+              <button
+                className="beat-plan-date-nav-arrow"
+                onClick={prevMonth}
+                style={{ marginRight: -3 }}
+              >
                 <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
               </button>
 
