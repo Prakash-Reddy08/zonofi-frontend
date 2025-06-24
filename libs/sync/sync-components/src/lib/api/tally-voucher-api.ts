@@ -8,6 +8,13 @@ import {
 } from '../helpers/tally-voucher-payload';
 import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 
+const hasVoucher = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
+  /<VOUCHER\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+  );
+
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -185,10 +192,20 @@ export const TallyVoucherAPI = async ({
 
             console.log('Uploading chunk...');
             console.log('combinedXmlData: ', combinedXmlData);
-            await uploadVoucherDataCallback(combinedXmlData);
-            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
-            uploadedBatches++;
+            if (hasVoucher(vouchersResponse)) {
+              console.log('hasVoucher', hasVoucher(vouchersResponse));
+              await uploadVoucherDataCallback(combinedXmlData);
+              // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+
+              uploadedBatches++;
+            } else {
+              console.log(
+                'No valid voucher data found in response, skipping upload'
+              );
+              return null;
+            }
+
             // @ts-ignore
             if (!(ranges.start === ranges.end && ranges.length === 1)) {
               // @ts-ignore
@@ -344,10 +361,19 @@ export const TallyVoucherAPI = async ({
 
             console.log('Uploading chunk...');
             console.log('combinedXmlData: ', combinedXmlData);
-            await uploadVoucherDataCallback(combinedXmlData);
-            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
-            uploadedBatches++;
+            if (hasVoucher(vouchersResponse)) {
+              await uploadVoucherDataCallback(combinedXmlData);
+              // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+
+              uploadedBatches++;
+            } else {
+              console.log(
+                'No valid voucher data found in response, skipping upload'
+              );
+              return null;
+            }
+
             //@ts-ignore
             pref = await window.electron?.getPreferences();
             // @ts-ignore

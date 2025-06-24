@@ -4,6 +4,20 @@ import { TallyVoucherAPI } from './tally-voucher-api';
 import { TallyVoucherCustomersAPI } from './tally-voucher-customer-api';
 import { TallyAPIVoucherProducts } from './tally-voucher-product-api';
 
+const hasStockItem = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
+  /<STOCKITEM\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1] || ''
+  );
+
+const hasLedger = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
+  /<LEDGER\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1] || ''
+  );
+
 interface TallyAPIProductsCustomersProps {
   workspaceId: string;
   config: {
@@ -136,17 +150,11 @@ export const TallyAPIProductsCustomers = async ({
 
     const validDataMap: Record<string, boolean> = {};
 
-    const hasValidCollectionData = (response: string) =>
-      response &&
-      /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
-      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim()
-        .length > 0;
-
-    if (hasValidCollectionData(customersResponse)) {
+    if (hasLedger(customersResponse)) {
       validDataMap['customer'] = true;
     }
 
-    if (hasValidCollectionData(productsResponse)) {
+    if (hasStockItem(productsResponse)) {
       validDataMap['product'] = true;
     }
 
@@ -221,7 +229,6 @@ export const TallyAPIVouchers = async ({
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
   if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {
-    console.log('iam in voucher');
     const hostname = preferences?.settings?.ipAddress
       ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
       : `http://localhost:${preferences?.settings?.port}`;
@@ -343,16 +350,10 @@ export const TallyVouchersProductsCustomersAPI = async ({
 
     const validDataMaps: Record<string, boolean> = {};
 
-    const hasValidCollectionData = (response: string) =>
-      response &&
-      /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
-      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim()
-        .length > 0;
-
-    if (hasValidCollectionData(voucherCustomersResponse)) {
+    if (hasLedger(voucherCustomersResponse)) {
       validDataMaps['voucherCustomer'] = true;
     }
-    if (hasValidCollectionData(voucherProductsResponse)) {
+    if (hasStockItem(voucherProductsResponse)) {
       validDataMaps['voucherProduct'] = true;
     }
 
