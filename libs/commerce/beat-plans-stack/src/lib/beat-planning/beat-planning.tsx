@@ -138,8 +138,21 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             style={{
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
+              gap: '12px',
             }}
           >
+            <ZoButton
+              onClick={goToBeatPlans}
+              label={'Cancel'}
+              className="beat-plan-headers-container-right-cancel  primary-font-regular"
+              style={{
+                backgroundColor: 'transparent',
+                color: '#32A7E8',
+                border: '1px soild #32A7E8',
+                height: '36px',
+              }}
+            />
+
             <ZoButton
               onClick={() => {
                 if (isUpdate) {
@@ -150,7 +163,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
               }}
               label={isUpdate ? 'Save' : 'Create'}
               style={{
-                height: '40px',
+                height: '36px',
               }}
               className="beat-plan-headers-container-right-save primary-font-regular"
             />
