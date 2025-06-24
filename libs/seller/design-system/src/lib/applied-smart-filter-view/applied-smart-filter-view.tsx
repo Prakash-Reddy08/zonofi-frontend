@@ -14,24 +14,21 @@ import {
   CalendarInputItem,
   InputItem,
   ListInputItemOptions,
-  clearAppliedFiltersByScreen,
-  SiftScreenEnum,
   TreeInputItem,
   updateTreeInputItem,
   ListInputItemOptionsWithSearch,
   updateListInputItemWithSearch,
+  TreeInput,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import './applied-smart-filter-view.scss';
-import { transparent } from 'react-native-paper/lib/typescript/styles/colors';
 import Checkbox from '@mui/material/Checkbox';
 import Button from '@mui/material/Button';
-import { minWidth, padding, width } from '@mui/system';
 
 interface DropDown {
   id: string;
@@ -134,7 +131,9 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
       filterInputs?.treeInputItem?.[key as keyof TreeInputItem] || [];
     if (treeInputITem) {
       const treeNewValue = treeInputITem?.map((item) => {
-        const updateTreeDataSelection = (treeData) => {
+        const updateTreeDataSelection = (
+          treeData: TreeInput[]
+        ): TreeInput[] => {
           return treeData.map((treeItem) => {
             const updatedTreeItem = {
               ...treeItem,
@@ -147,12 +146,6 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                 TreeData: updateTreeDataSelection(treeItem.TreeData),
               }),
             };
-
-            // If the current tree item matches the given ID, remove its selected state
-            // if (updatedTreeItem.id === id) {
-            //   updatedTreeItem.selected = false;
-            // }
-
             return updatedTreeItem;
           });
         };
@@ -339,22 +332,22 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           let inputItem = filterInputs[key as never] as InputItem[];
           console.log(key, 'retun keky');
           console.log(inputItem, 'dsdd');
-          const collectSelectedTreeData = (treeData, parentId = null) => {
-            const selectedItems = [];
+          const collectSelectedTreeData = (
+            treeData: TreeInput[]
+          ): TreeInput[] => {
+            const selectedItems: TreeInput[] = [];
 
             for (const treeItem of treeData) {
-              if (treeItem.selected) {
-                selectedItems.push({
-                  ...treeItem,
-                  parentId, // Add parentId for hierarchical reference
-                });
-              }
-
-              // Recurse into nested TreeData if present
-              if (treeItem?.TreeData) {
-                selectedItems.push(
-                  ...collectSelectedTreeData(treeItem.TreeData, treeItem.id)
-                );
+              if (treeItem?.selected) {
+                if (!treeItem?.TreeData || treeItem.TreeData.length === 0) {
+                  selectedItems.push({
+                    ...treeItem,
+                  });
+                } else if (treeItem.TreeData.length !== 0) {
+                  selectedItems.push(
+                    ...collectSelectedTreeData(treeItem.TreeData)
+                  );
+                }
               }
             }
 
@@ -362,15 +355,12 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
           };
           if (key === 'Routes' || key === 'Segments') {
             inputItem = inputItem.reduce((acc, item) => {
-              acc.push(item); // Include the current item
-
               // If the item has TreeData, include the selected TreeData items
               if (item?.TreeData) {
-                const selectedTreeData = collectSelectedTreeData(
-                  item.TreeData,
-                  item.id
-                );
+                const selectedTreeData = collectSelectedTreeData(item.TreeData);
                 acc.push(...selectedTreeData);
+              } else if (item.selected) {
+                acc.push(item); // Include the current item
               }
               return acc;
             }, [] as InputItem[]);
@@ -632,11 +622,13 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
     const checkSelectedTreeData = (treeData) => {
       for (const treeItem of treeData) {
         if (treeItem?.selected) {
-          return true;
-        }
-
-        if (treeItem?.TreeData && checkSelectedTreeData(treeItem.TreeData)) {
-          return true;
+          if (!treeItem?.TreeData || treeItem.TreeData.length === 0) {
+            return true;
+          } else if (treeItem.TreeData.length !== 0) {
+            if (checkSelectedTreeData(treeItem.TreeData)) {
+              return true;
+            }
+          }
         }
       }
       return false;
