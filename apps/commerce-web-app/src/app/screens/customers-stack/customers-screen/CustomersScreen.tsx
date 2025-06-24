@@ -7,6 +7,7 @@ import {
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
   CreateCustomerDropdown,
+  CustomerDetailsDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { StyleSheet, View } from 'react-native';
 import {
@@ -17,7 +18,6 @@ import {
   HeaderFeatures,
   MultiToast,
   Toast,
-  CustomerDetailsDrawer,
 } from '@zonofi/seller-design-system';
 import { ToastType } from '@zonofi/commerce-design-system';
 import {

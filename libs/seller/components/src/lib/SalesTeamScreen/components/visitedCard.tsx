@@ -5,12 +5,13 @@ import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { CustomerDetailsDrawer } from '@zonofi/seller-design-system';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
 import _ from 'lodash';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+
 interface VisitedCarsProps {
   visits: VisitResponse;
   activityData: UseActivityTabState;
