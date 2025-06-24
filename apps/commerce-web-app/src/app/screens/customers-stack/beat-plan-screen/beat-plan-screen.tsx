@@ -328,7 +328,7 @@ export const BeatPlanScreen: React.FC = () => {
               />
             ) : beatPlansListViewData?.data?.length === 0 ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoReportsImage}
+                imageUrl={SHARED_PNGS.NoRoutes}
                 heading={'No Beat Plans'}
                 text={'We do not found any beat plans scheduled this month'}
                 textContainerStyles={{
