@@ -42,7 +42,7 @@ export const BeatPlanCreateHeader: React.FC<BeatPlanCreateHeaderProps> = ({
       </div>
       <div className="beat-plan-headers-container-right">
         <ZoButton
-          onClick={() => {}}
+          onClick={goToBeatPlans}
           label={'Cancel'}
           className="beat-plan-headers-container-right-cancel  primary-font-regular"
         />

@@ -1,4 +1,4 @@
-import { ZoSelect } from '@zonofi/zo-components';
+import { ZoButton, ZoSelect } from '@zonofi/zo-components';
 import React, { useEffect, useRef } from 'react';
 
 import Switch from 'react-js-switch';
@@ -8,10 +8,17 @@ import {
   ListInputItem,
   BeatPlanningState,
 } from '../beat-plan-container/hooks/use-beat-plan-container-hook';
-import { CustomSvg, SelectedDateRange, SHARED_SVGS } from '@zonofi/shared';
+import {
+  CustomSvg,
+  globalStyles,
+  SelectedDateRange,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { StaticRange } from 'react-date-range';
 import { BeatPlanDatePicker } from '../beat-plan-date-picker/beat-plan-date-picker';
 import { getRange } from '@zonofi/common';
+import { ArrowBackIos } from '@mui/icons-material';
+import { getNavigateFunctions, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface BeatPropsPalanning {
   teamMembersList: ListInputItem[];
@@ -35,6 +42,9 @@ interface BeatPropsPalanning {
   setIsDropdownOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isDropdownOpen: boolean;
   isUpdate: boolean;
+  beatPlanType: string;
+  onCreateBeatPlan: () => void;
+  onUpdateBeatPlan: () => void;
 }
 
 export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
@@ -51,9 +61,18 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   isDropdownOpen,
   selectedDateRange,
   isUpdate,
+  beatPlanType,
+  onCreateBeatPlan,
+  onUpdateBeatPlan,
 }) => {
   const dateButtonRef = useRef<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToBeatPlans = () => {
+    navigateFunctions.navigateToBeatPlans();
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -76,27 +95,66 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   return (
     <div className="beat-planning">
       <div className="beat-planning-header-container">
-        <span className="beat-planning-header-container-title primary-font-semibold">
-          Route Planning
-        </span>
+        <div className="beat-plan-headers-container-left">
+          <div onClick={goToBeatPlans} style={{ cursor: 'pointer' }}>
+            <ArrowBackIos fontSize="small" />
+          </div>
+          <span className=".primary-font-regular primary-font-semibold">
+            {isUpdate
+              ? 'Edit Beat Plan'
+              : `Create Beat Plan By ${
+                  beatPlanType === 'route' ? 'Route' : 'Customers'
+                }`}
+          </span>
+        </div>
 
-        <div className="beat-planning-header-container-periodic primary-font-regular">
-          <span className="beat-planning-header-container-periodic-text primary-font-regular">
-            Non Periodic
-          </span>
-          <Switch
-            value={activePerodic}
-            backgroundColor={{ off: '#2ABB7F', on: '#2ABB7F' }}
-            borderColor={{ off: '#2ABB7F', on: '#2ABB7F' }}
-            color={'#FFFFFF'}
-            size={34}
-            onChange={() => {
-              setActivePerodic(!activePerodic);
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+            gap: '12px',
+          }}
+        >
+          <div className="beat-planning-header-container-periodic primary-font-regular">
+            <span className="beat-planning-header-container-periodic-text primary-font-regular">
+              Non Periodic
+            </span>
+            <Switch
+              value={activePerodic}
+              backgroundColor={{ off: '#2ABB7F', on: '#2ABB7F' }}
+              borderColor={{ off: '#2ABB7F', on: '#2ABB7F' }}
+              color={'#FFFFFF'}
+              size={34}
+              onChange={() => {
+                setActivePerodic(!activePerodic);
+              }}
+            />
+            <span className="beat-planning-header-container-periodic-text primary-font-semibold">
+              Periodic
+            </span>
+          </div>
+
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
             }}
-          />
-          <span className="beat-planning-header-container-periodic-text primary-font-semibold">
-            Periodic
-          </span>
+          >
+            <ZoButton
+              onClick={() => {
+                if (isUpdate) {
+                  onUpdateBeatPlan();
+                } else {
+                  onCreateBeatPlan();
+                }
+              }}
+              label={isUpdate ? 'Save' : 'Create'}
+              style={{
+                height: '40px',
+              }}
+              className="beat-plan-headers-container-right-save primary-font-regular"
+            />
+          </div>
         </div>
       </div>
 
