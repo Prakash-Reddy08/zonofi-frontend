@@ -288,6 +288,7 @@ export const useBeatPlanRouteContainerHook = () => {
           : {
               ...(each?.id ? { id: each?.id } : {}),
               scheduleDate: null,
+              scheduleStatus: null,
               dayName: null,
               ...(beatPlanType === 'route'
                 ? {
