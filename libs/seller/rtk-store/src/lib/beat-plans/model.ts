@@ -283,7 +283,7 @@ export interface UpdateBeatPlanSchedules {
   scheduleDate: string | null;
   dayName: string | null;
   teamMemberId: string;
-  scheduleStatus: string | null;
+  scheduleStatus?: string | null;
   visitOrder: number;
   notes?: any;
   routeId?: string | null;
