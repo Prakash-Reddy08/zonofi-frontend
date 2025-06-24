@@ -456,12 +456,19 @@ export interface Route {
   channelId: string;
   channelName: string;
   folderType: string;
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
 }
 export interface CustomerSegment {
   channelId: string;
   channelName: string;
   folderType: string;
-  name?: string;
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
 }
 export interface AssignedTeamMember {
   id: string;
@@ -905,7 +912,9 @@ export interface CustomerSegment {
   channelName: string;
   folderId: string;
   type: string;
-  name?: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerRoute {
@@ -913,6 +922,9 @@ export interface CustomerRoute {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerTeamMember {

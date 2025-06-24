@@ -11,6 +11,7 @@ import {
   ActiveCustomersScreen,
   CustomerDetailsScreen,
   OrderListScreen,
+  SurveyFormScreen,
   UnauthorizedScreen,
 } from '../../screens';
 import {
@@ -52,7 +53,6 @@ export const AppNavigator: React.FC = () => {
       >
         <Route path=":customerId" element={<CustomerDetailsScreen />} />
       </Route>
-
       <Route
         path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
         element={<OrderListScreen />}
@@ -61,6 +61,12 @@ export const AppNavigator: React.FC = () => {
         path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
         element={<OrderListScreen />}
       />
+      <Route
+        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+        element={<SurveyFormScreen />}
+      >
+        <Route path=":formId" element={<SurveyFormScreen />} />
+      </Route>
       <Route path={'*'} element={<UnauthorizedScreen />} />
     </Routes>
   );
