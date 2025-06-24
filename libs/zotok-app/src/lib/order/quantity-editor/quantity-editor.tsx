@@ -30,7 +30,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
     <View className="quantity-editor-container">
       {!isUndefined(price) && (
         <Text className="quantity-editor-container-text font-medium">
-          {getFormattedAmount(((quantity ?? 1) * Number(price)) / 100)}
+          {getFormattedAmount((quantity ?? 1) * Number(price))}
         </Text>
       )}
 

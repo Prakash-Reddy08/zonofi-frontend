@@ -11,10 +11,12 @@ import {
   SortDirection,
   ProductLineCard,
   OrderProductUpdateType,
+  patchOrderLines,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   POLine,
+  PoOrderDetailsResponse,
   useEditOrderMutation,
   useGetTrackPODetailsMutation,
   useUpdateDiscountAndPriceOrderMutation,
@@ -33,27 +35,30 @@ export const OrderDetailsScreen: React.FC = () => {
     useUpdateDiscountAndPriceOrderMutation();
   const [updateEditOrderApi, updateEditOrderResponse] = useEditOrderMutation();
 
-  const PODetailsApiCall = (orderId: string) => {
-    fetchPODetailsApi({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        pofileId: orderId,
-        includeInvoice: true,
-        includePromotion: true,
-        includeTax: true,
-        sortBy: 'sequence',
-        sortDirection: SortDirection.ASCENDING,
-        includePromotionData: true,
-      },
-    });
-  };
+  const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
+
   useEffect(() => {
     if (orderId) {
-      PODetailsApiCall(orderId);
+      fetchPODetailsApi({
+        workspaceId: sellerWorkspaceId,
+        body: {
+          pofileId: orderId,
+          includeInvoice: true,
+          includePromotion: true,
+          includeTax: true,
+          sortBy: 'sequence',
+          sortDirection: SortDirection.ASCENDING,
+          includePromotionData: true,
+        },
+      });
     }
   }, [orderId]);
 
-  const poDetailsData = pODetailsApiResponse.data;
+  useEffect(() => {
+    if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
+      setPoDetailsData(pODetailsApiResponse.data);
+    }
+  }, [pODetailsApiResponse]);
 
   const orderRelatedInfo = useMemo(() => {
     if (!poDetailsData) return [];
@@ -89,8 +94,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
     const updateOrder =
       type === OrderProductUpdateType.QUANTITY
-        ? updatePriceAndDiscountApi
-        : updateEditOrderApi;
+        ? updateEditOrderApi
+        : updatePriceAndDiscountApi;
 
     updateOrder({
       workspaceId: sellerWorkspaceId,
@@ -116,17 +121,14 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (
-      updatePriceAndDiscountResponse.isSuccess &&
-      updatePriceAndDiscountResponse.data
-    ) {
-      PODetailsApiCall(orderId as string);
+    if (updatePriceAndDiscountResponse.isSuccess) {
+      patchOrderLines(updatePriceAndDiscountResponse.data, setPoDetailsData);
     }
   }, [updatePriceAndDiscountResponse]);
 
   useEffect(() => {
-    if (updateEditOrderResponse.isSuccess && updateEditOrderResponse.data) {
-      PODetailsApiCall(orderId as string);
+    if (updateEditOrderResponse.isSuccess) {
+      patchOrderLines(updateEditOrderResponse.data, setPoDetailsData);
     }
   }, [updateEditOrderResponse]);
 

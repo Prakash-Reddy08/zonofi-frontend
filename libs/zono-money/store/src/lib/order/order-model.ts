@@ -73,6 +73,7 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
   uploadedProductName?: string;
