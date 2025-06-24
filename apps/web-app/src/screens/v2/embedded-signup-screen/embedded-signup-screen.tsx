@@ -216,8 +216,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    getAgentFlowProgress(userId);
-  }, []);
+    if (userId) {
+      getAgentFlowProgress(userId);
+    }
+  }, [userId]);
 
   return (
     <div
