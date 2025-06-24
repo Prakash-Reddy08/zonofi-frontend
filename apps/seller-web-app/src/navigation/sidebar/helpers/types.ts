@@ -26,6 +26,7 @@ export interface SecondarySidebarItem {
   permissions: string[];
   section?: SecondarySidebarSections;
   trackFinEvent?: FIN_EVENTS;
+  activePaths: string[];
 }
 
 type SalesItemsKeys =
