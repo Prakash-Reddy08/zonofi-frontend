@@ -3,13 +3,13 @@ import './onboarding-popup.scss';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface OnboardingPopupProps {
-  onClose: () => void;
   newSellerName: string;
+  onClose: () => void;
 }
 
 export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
-  onClose,
   newSellerName,
+  onClose,
 }) => {
   return (
     <div className="onBoardingpopup primary-font-regular">
