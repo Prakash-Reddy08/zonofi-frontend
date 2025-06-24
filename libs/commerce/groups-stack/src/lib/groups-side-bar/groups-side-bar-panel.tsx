@@ -21,7 +21,13 @@ import {
 } from '@mui/icons-material';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import './groups-side-bar.scss';
-import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  FolderItem,
+  SiftScreenEnum,
+  clearAppliedFiltersByScreen,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   EmptyViewNew,

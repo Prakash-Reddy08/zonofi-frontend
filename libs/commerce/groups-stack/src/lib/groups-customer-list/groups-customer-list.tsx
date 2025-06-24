@@ -284,7 +284,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         </>
       )}
 
-      <AppliedSiftFilterView />
+      {/* <AppliedSiftFilterView /> */}
       <AppliedSmartFilterView />
       {groupMembersData?.isLoading ? (
         <TableSkeleton columnCount={4} />
