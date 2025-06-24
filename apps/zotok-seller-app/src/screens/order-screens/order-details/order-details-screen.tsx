@@ -13,6 +13,7 @@ import {
   OrderProductUpdateType,
   patchOrderLines,
   patchRemovedOrderLines,
+  CommonButton,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -206,6 +207,19 @@ export const OrderDetailsScreen: React.FC = () => {
             </View>
           </View>
         )}
+      </View>
+      <View className="order-details-button-view">
+        <CommonButton
+          text="Cancel Order"
+          buttonStyle="cancel-button-view"
+          onPress={() => {}}
+        />
+        <CommonButton
+          text="Accept Order"
+          buttonStyle="accept-button-view"
+          onPress={() => {}}
+          icon={SVGS.ArrowRightWhite}
+        />
       </View>
     </ScreenWrapper>
   );

@@ -29,8 +29,10 @@ import PlusIcon from './plus-icon.svg';
 import DeleteIcon from './delete-icon.svg';
 import ZotokLogo from './zotok-logo-green.svg';
 import OrderSuccess from './order_success.svg';
+import ArrowRightWhite from './arrow_right-white.svg';
 
 export const SVGS = {
+  ArrowRightWhite,
   DeleteIcon,
   MinusIcon,
   PlusIcon,
