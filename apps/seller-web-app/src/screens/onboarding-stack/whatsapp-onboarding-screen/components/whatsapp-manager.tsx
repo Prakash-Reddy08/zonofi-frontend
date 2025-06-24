@@ -19,7 +19,9 @@ import {
   useAppSelector,
   getUserData,
   Api,
-  useDeleteWabaAccountMutation,
+  getWorkspace,
+  useEventTracking,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
 import { WabaSetupDrawer } from '@zonofi/seller-components';
 
@@ -399,6 +401,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const accessToken = useAppSelector(getToken);
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  const { trackEvent } = useEventTracking();
+
+
+  const userDataForMixpanel = {
+   
+    ...workspaceDetails?.businessDetails,
+    phoneNumber: userData?.mobile,
+    email: userData?.email,
+    name: userData?.firstName + ' ' + userData?.lastName,
+    sellerWorkspaceId: workspaceId,
+  }
 
   useEffect(() => {
     // Don't set up connection if essential data is missing
@@ -596,7 +611,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                       }`
                     );
                     setWabaSetupDone(true);
-                    finService.trackEvent('waba-signed-up');
                     dispatch(Api.util.invalidateTags(['wabaUserData']));
 
                     if (isTourActive) {
@@ -607,12 +621,13 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                       dispatch(updateShowChecklistCompletionModal(3));
                     }
 
-                    finService.trackEvent('waba-signed-up', {
-                      user_id: userData?.id,
-                      email: userData?.email,
-                      name: userData?.firstName + ' ' + userData?.lastName,
-                      sellerWorkspaceId: workspaceId,
+                    trackEvent(JTBDEventType.SIGNUP_WABA_SETUP_COMPLETE, {
+                      ...userDataForMixpanel,
                     });
+                    trackEvent(JTBDEventType.WABA_SIGNED_UP, {
+                      ...userDataForMixpanel,
+                    });
+                    
                     break;
 
                   case 'FAILED':
