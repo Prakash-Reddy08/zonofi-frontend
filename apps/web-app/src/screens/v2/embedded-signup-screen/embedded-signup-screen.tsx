@@ -7,7 +7,10 @@ import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
-import { updateAgentFlowProgress } from '@zonofi/zono-money-helpers';
+import {
+  getAgentFlowProgress,
+  updateAgentFlowProgress,
+} from '@zonofi/zono-money-helpers';
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -62,8 +65,12 @@ export const EmbeddedSignupScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
   const firmName = searchParams.get('firmName');
+  const userId = searchParams.get('userId') || '';
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+
   console.log('esLinkId', esLinkId);
+  console.log('userId from embedded-signup-screen mobile-zotok', userId);
+
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -145,7 +152,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
-            await updateAgentFlowProgress(3);
+            await updateAgentFlowProgress(userId, 3);
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;
@@ -207,6 +214,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
       setTimeout(launchWhatsAppSignup, 100);
     }
   };
+
+  useEffect(() => {
+    getAgentFlowProgress(userId);
+  }, []);
 
   return (
     <div
