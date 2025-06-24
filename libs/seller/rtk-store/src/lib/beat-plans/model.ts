@@ -446,6 +446,12 @@ export interface GetBeatPlanScheduleItem {
     parentId: string;
     emojiId: string;
   };
+  routes?: {
+    customerGroupType: string;
+    emojiId: string;
+    id: string;
+    name: string;
+  }[];
   customer?: Customer;
   teamMember: {
     id: string;
