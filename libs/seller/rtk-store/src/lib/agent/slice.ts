@@ -32,5 +32,5 @@ export const getAgentSliceState = (rootState: RootState): initialAgentState =>
 
 export const getAgentDataFromFirebase = createSelector(
   getAgentSliceState,
-  (state: initialAgentState) => state.agentDataFromFirebase
+  (state) => state.agentDataFromFirebase
 );

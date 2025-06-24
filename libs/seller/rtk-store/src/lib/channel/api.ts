@@ -41,6 +41,8 @@ import {
   GetDynamicSegmentsResponse,
   GetDynamicSegmentsRequest,
   RedingtonMediaRequest,
+  GetRoutesSegmentsResponse,
+  GetRoutesSegmentsRequest,
 } from './model';
 import {
   commsSlice,
@@ -718,6 +720,18 @@ export const communicationApi = Api.injectEndpoints({
         params: { sellerWorkspaceId: workspaceId },
       }),
     }),
+    getRoutesSegments: builder.query<
+      GetRoutesSegmentsResponse,
+      GetRoutesSegmentsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/customer-group`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -757,4 +771,5 @@ export const {
   useDeleteMessageBotMutation,
   useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
+  useLazyGetRoutesSegmentsQuery,
 } = communicationApi;

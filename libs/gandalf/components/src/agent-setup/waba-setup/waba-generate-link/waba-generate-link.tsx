@@ -1,0 +1,59 @@
+import React from 'react';
+import { PNGS, SVGS } from '../../../assets';
+import './waba-generate-link.scss';
+import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
+
+interface WabaGenerateLinkProps {
+  onBackClick: () => void;
+  onContinueClick: () => void;
+}
+
+export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
+  onBackClick,
+  onContinueClick,
+}) => {
+  return (
+    <div className="waba-generate-link">
+      <div className="waba-generate-link-container">
+        <div className="waba-generate-link-container-header">
+          <div
+            onClick={onBackClick}
+            className="waba-generate-link-container-header-back-icon primary-font-regular"
+          >
+            <SVGS.ArrowLeftComponent onClick={onBackClick} fill="#000000" />{' '}
+            Back
+          </div>
+        </div>
+        <div className="waba-generate-link-container-body">
+          <img
+            src={PNGS.WarningIcon}
+            alt=""
+            className="waba-generate-link-container-header-icon"
+          />
+          <div className="waba-generate-link-container-header-text">
+            <span className="waba-generate-link-container-header-text-heading primary-font-bold">
+              As Per Facebook Guidelines WABA Signup is not supported in Mobile
+            </span>
+            <span className="waba-generate-link-container-header-text-description primary-font-regular">
+              This action can’t be completed in a mobile browser as per Facebook
+              Guidelines, Please copy the link and open it on a desktop browser
+              to continue
+            </span>
+          </div>
+          <div className="waba-generate-link-container-header-button">
+            <ZoButton
+              label="Generate Signup Link"
+              onClick={onContinueClick}
+              variant="primary"
+              size="medium"
+              style={{
+                border: 'none',
+              }}
+              //   className='waba-generate-link-container-header-button-button'
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

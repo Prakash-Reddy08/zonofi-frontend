@@ -43,13 +43,13 @@ export const useBeatRouteDetails = (
     ...(beatPlanType === 'route'
       ? {
           route: {
-            name: 'route',
+            name: 'Routes',
             isComponent: true,
           },
         }
       : {
           customers: {
-            name: 'customers',
+            name: 'Customers',
             isComponent: true,
           },
         }),
@@ -189,7 +189,7 @@ export const useBeatRouteDetails = (
             text={item?.day ?? ''}
             fontSize="14px"
             fontColor="#262626"
-            style={{ minWidth: '70px' }}
+            style={{ minWidth: '78px' }}
           />
         ),
         type: (
@@ -261,25 +261,12 @@ export const useBeatRouteDetails = (
                         name: rootName,
                         customerCount,
                       };
-                      const remainingList = data?.filter(
-                        (x, ind) => ind !== index
-                      );
                       changesList(
                         index,
                         'routes',
                         updateSlectedValue,
                         childKey
                       );
-                      if (
-                        !isPerodic &&
-                        (remainingList?.length === 0 ||
-                          remainingList?.every(
-                            (x) =>
-                              !_.isEmpty(x?.eachBeatPlanList?.[0]?.routes?.id)
-                          ))
-                      ) {
-                        addDeleteRow(index, 'Add', childKey);
-                      }
                     }}
                     existedIds={
                       activePerodic
@@ -342,28 +329,13 @@ export const useBeatRouteDetails = (
                         name: name,
                         routeNames,
                       };
-                      const remainingList = data?.filter(
-                        (x, ind) => ind !== index
-                      );
+
                       changesList(
                         index,
                         'customers',
                         updateSlectedValue,
                         childKey
                       );
-
-                      if (
-                        !isPerodic &&
-                        (remainingList?.length === 0 ||
-                          remainingList?.every(
-                            (x) =>
-                              !_.isEmpty(
-                                x?.eachBeatPlanList?.[0]?.customers?.id
-                              )
-                          ))
-                      ) {
-                        addDeleteRow(index, 'Add', childKey);
-                      }
                     }}
                     existedIds={
                       activePerodic

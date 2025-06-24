@@ -584,6 +584,7 @@ import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1177,6 +1178,7 @@ export const SHARED_SVGS = {
   TickDoneCheckGreen,
   FolderIcon,
   PdfIcon,
+  DeleteNewIcon: DeleteNewIconComponent,
 };
 
 export * from './svgs/sidebar-icons';

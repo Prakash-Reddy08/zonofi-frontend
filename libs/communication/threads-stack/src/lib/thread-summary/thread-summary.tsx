@@ -68,14 +68,15 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
 
   const customerSegment = channel?.customerInfo?.segments;
   const updatedChipSegment = customerSegment?.map((each) => ({
-    text: each?.channelName,
+    text: each?.name,
   }));
   const [tab, setTab] = useState(0);
 
   const customerRoutes = channel?.customerInfo?.routes;
   const updatedChipRoute = customerRoutes?.map((each) => ({
-    text: each?.channelName,
+    text: each?.name,
   }));
+
   const channelId = useAppSelector(getCurrentChannelId);
   const customerIdObj = [{ id: channel?.customerId }];
   const customer = channel?.customerInfo;

@@ -11,18 +11,27 @@ import {
   authenticate,
   dispatch,
   getAgentDataFromFirebase,
-  useAppSelector,
   getWorkspace,
+  logOut,
+  TrackEventType,
+  useAppSelector,
   useLazyGetWorkspaceQuery,
+  useLogoutMutation,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import { getAgentFlowProgress } from '@zonofi/seller-tour-stack';
+import {
+  getAgentFlowProgress,
+  initializeAgentFlow,
+} from '../gandalf-firebase-controller';
 
 export const useAgentSetupScreen = () => {
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
   const [selectedStep, setSelectedStep] = useState<number>(1);
+  const [logoutApi] = useLogoutMutation();
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
+  const [trackEventAPI] = useTrackEventMutation();
 
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
@@ -33,7 +42,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Build Knowledge',
         description:
           'Agent can learn from your catalogue, product content, and brochures. Agent will answer your customers using this knowledge.',
-        btnText: 'Train the Agent',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Train the Agent',
         isSelected: selectedStep === 1,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
@@ -52,7 +65,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Test and Deploy Agent',
         description:
           'Before you activate agents for your customers, you can test it internally. It also helps you identify any obvious gaps in your training content.',
-        btnText: 'Test the Agent',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Test the Agent',
         isSelected: selectedStep === 2,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
@@ -71,7 +88,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Provide Access to WhatsApp API’s',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText: 'Setup Access',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Setup Access',
         isSelected: selectedStep === 3,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
@@ -90,7 +111,11 @@ export const useAgentSetupScreen = () => {
         heading: 'Announce your Business',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText: 'Announce',
+        btnText:
+          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+          'completed'
+            ? 'Completed'
+            : 'Announce',
         isSelected: selectedStep === 4,
         isCompleted: !!(
           agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
@@ -103,17 +128,45 @@ export const useAgentSetupScreen = () => {
     ];
   }, [selectedStep, agentDataFromFirebase]);
 
+  const logoutUser = () => {
+    logoutApi();
+    dispatch(logOut());
+  };
+
+  const calculateCompletionPercentage = () => {
+    if (agentDataFromFirebase && agentDataFromFirebase?.length === 0) {
+      return 0;
+    }
+
+    const totalSteps = agentDataFromFirebase.length;
+    const completedSteps = agentDataFromFirebase.filter(
+      (value) => value.status === 'completed'
+    ).length;
+    const res = Math.floor((completedSteps / totalSteps) * 100);
+    if (typeof res === 'number') {
+      return res;
+    }
+    return 0;
+  };
+
   const onStepClick = (step: number) => {
     setSelectedStep(step);
   };
 
   useEffect(() => {
     fetchWorkspacesReq();
+    trackEventAPI({ eventType: TrackEventType.SIGNUP_ONBOARDING_STARTED });
   }, []);
 
   useEffect(() => {
     if (fetchWorkspacesRes?.isSuccess && fetchWorkspacesRes?.data) {
       dispatch(authenticate());
+      console.log(
+        'fetchWorkspacesRes?.data?.[0]?.userId',
+        fetchWorkspacesRes?.data?.[0]?.userId,
+        'now calling initializeAgentFlow'
+      );
+      initializeAgentFlow(fetchWorkspacesRes?.data?.[0]?.userId);
     }
   }, [fetchWorkspacesRes]);
 
@@ -122,7 +175,9 @@ export const useAgentSetupScreen = () => {
   }, []);
 
   return {
+    calculateCompletionPercentage,
     firmName: workspace?.businessDetails?.companyName || '',
+    logoutUser,
     selectedStep,
     setSelectedStep,
     stepsObjects,

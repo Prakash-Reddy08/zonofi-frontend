@@ -18,12 +18,16 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
   upgradeKnowledge = false,
 }) => {
   const {
-    files,
-    filesUploading,
+    areFilesBeingFetched,
+    deleteKnowledgeFile,
+    downloadKnowledgeFile,
+    goBack,
     handleFileChange,
     handleSelect,
     inputRef,
-    uploadFilesToS3,
+    knowledgeFiles,
+    startAgentTraining,
+    viewKnowledgeFile,
   } = useUploadKnowledge({ upgradeKnowledge, updateS3Keys });
   return (
     <div className="upload-knowledge">
@@ -44,7 +48,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
                   Provide a file and we'll fetch all the text data inside.
                 </li>
                 <li className="upload-knowledge-content-text-list-item">
-                  Supported format is text PDF and DOCX up to 45 MB size.
+                  Supported format is text PDF, CSV, XLSX/XLS and DOCX.
                 </li>
                 <li className="upload-knowledge-content-text-list-item">
                   Images and multiple text columns are not supported.
@@ -76,18 +80,27 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
             style={{ display: 'none' }}
           />
         </div>
-        {!isEmpty(files) && (
-          <div className="upload-knowledge-files">
-            <span className="upload-knowledge-files-heading primary-font-bold">
-              Uploaded Files
-            </span>
-            {files.map((file) => {
-              const formatFileSize = (bytes: number): string => {
-                if (bytes < 1024) return `${bytes} B`;
-                else if (bytes < 1024 * 1024)
-                  return `${(bytes / 1024).toFixed(2)} KB`;
-                else return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-              };
+        <div className="upload-knowledge-files">
+          <span className="upload-knowledge-files-heading primary-font-bold">
+            Uploaded Files
+          </span>
+          {areFilesBeingFetched ? (
+            <div className="upload-knowledge-files-loading">
+              <span className="upload-knowledge-files-loading-loader"></span>
+            </div>
+          ) : isEmpty(knowledgeFiles) ? (
+            <div className="upload-knowledge-files-empty">
+              <img
+                src={PNGS.NoUploadedFiles}
+                alt=""
+                className="upload-knowledge-files-empty-image"
+              />
+              <span className="upload-knowledge-files-empty-text primary-font-regular">
+                No Files Uploaded
+              </span>
+            </div>
+          ) : (
+            knowledgeFiles?.map((file, index) => {
               const truncateFileName = (
                 name: string,
                 maxLength = 15
@@ -106,24 +119,26 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
               };
               return (
                 <FileCard
+                  deleteFile={() => deleteKnowledgeFile(file?.id)}
+                  downloadFile={() => downloadKnowledgeFile(file?.id)}
                   fileName={truncateFileName(file.name)}
-                  fileSize={formatFileSize(file.size)}
+                  viewFile={() => viewKnowledgeFile(file?.id)}
                 />
               );
-            })}
-          </div>
-        )}
+            })
+          )}
+        </div>
       </div>
       <div className="upload-knowledge-footer">
         <ZoButton
-          onClick={onBackClick}
+          onClick={upgradeKnowledge ? goBack : onBackClick}
           label={'Back'}
           startIcon={<img src={SVGS.LeftArrowBlue} alt="" />}
           className="upload-knowledge-footer-back"
         />
         <ZoButton
-          isLoading={filesUploading}
-          onClick={uploadFilesToS3}
+          onClick={startAgentTraining}
+          disabled={isEmpty(knowledgeFiles)}
           label={'Continue'}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="upload-knowledge-footer-continue"

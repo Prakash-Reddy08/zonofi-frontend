@@ -3,6 +3,7 @@ export interface ListZoFilePrefixRequest {
     sellerWorkspaceId: string;
   };
   body: {
+    nextToken?: string;
     suffix?: string;
     subType?: string;
     documentType: string;
@@ -10,7 +11,7 @@ export interface ListZoFilePrefixRequest {
 }
 
 export interface ListZoFilePrefixResponse {
-  data: { nextToken?: string; files: ListZoFileResponse[] };
+  data: { files: ListZoFileResponse[]; nextToken?: string };
 }
 
 export interface ListZoFileResponse {
