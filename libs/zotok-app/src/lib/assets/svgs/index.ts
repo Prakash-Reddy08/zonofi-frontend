@@ -19,6 +19,8 @@ import NoDraftOrder from './no-draft-order.svg';
 import CheckDone from './check-done.svg';
 import DangerIcon from './danger-icon.svg';
 import UrlErrorIcon from './url-error-icon.svg';
+import ZotokLogo from './zotok-logo-green.svg';
+import OrderSuccess from './order_success.svg';
 
 export const SVGS = {
   UrlErrorIcon,
@@ -42,4 +44,6 @@ export const SVGS = {
   ExcludeIcon,
   BackArrow,
   OrderWhatsAppSource,
+  ZotokLogo,
+  OrderSuccess,
 };
