@@ -157,8 +157,8 @@ export const groupsApi = Api.injectEndpoints({
 
         const searchParams = new URLSearchParams();
 
-        cfaIds.forEach((id) => searchParams.append('cfaId', id));
-        divisionIds.forEach((id) => searchParams.append('divisionId', id));
+        cfaIds.forEach((id) => searchParams.append('cfaIds', id));
+        divisionIds.forEach((id) => searchParams.append('divisionIds', id));
         Object.entries(rest).forEach(([key, value]) => {
           if (value !== undefined && value !== null) {
             searchParams.append(key, String(value));
