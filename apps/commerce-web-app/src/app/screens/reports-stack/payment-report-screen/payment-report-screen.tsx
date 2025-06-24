@@ -3,6 +3,7 @@ import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
+  CustomerDetailsDrawer,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -33,7 +34,6 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import { usePaymentReport } from './hooks/usePaymentReport';
 import './payment-report-screen.scss';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const PaymentReportScreen: React.FC = () => {
   const {

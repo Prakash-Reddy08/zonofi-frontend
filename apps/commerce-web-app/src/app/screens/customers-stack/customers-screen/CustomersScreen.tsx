@@ -3,7 +3,6 @@ import './customer-screen.scss';
 import {
   CustomerSearchCard,
   CustomersData,
-  CustomerDetailsDrawer,
   CustomerAddDrawerV2,
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
@@ -18,6 +17,7 @@ import {
   HeaderFeatures,
   MultiToast,
   Toast,
+  CustomerDetailsDrawer,
 } from '@zonofi/seller-design-system';
 import { ToastType } from '@zonofi/commerce-design-system';
 import {
