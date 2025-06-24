@@ -4,10 +4,12 @@ import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface OnboardingPopupProps {
   onClose: () => void;
+  newSellerName: string;
 }
 
 export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
   onClose,
+  newSellerName,
 }) => {
   return (
     <div className="onBoardingpopup primary-font-regular">
@@ -21,7 +23,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
               colors={{}}
             />
           </div>
-          <h1>Welcome! Agri Tech Pvt Ltd.</h1>
+          <h1>{`Welcome! ${newSellerName}.`}</h1>
           <p>Go through the sept-by-step process to unlock the steps.</p>
         </div>
         <div className="popupbody_Sec">
