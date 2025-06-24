@@ -115,8 +115,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
             <View className="order-details-products-wrapper">
               {poDetailsData?.lines.map((lineItem, index) => {
-                const key = lineItem.productVariantId;
-
                 return (
                   <ProductLineCard
                     key={`${lineItem.productVariantId}-${index}`}
