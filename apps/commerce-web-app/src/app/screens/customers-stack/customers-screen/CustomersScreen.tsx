@@ -94,6 +94,7 @@ import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { ZoButton } from '@zonofi/zo-components';
 import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
+import { CustomerActions } from '@zonofi/seller-rtk-store';
 
 interface SortBy {
   sortBy: string;
@@ -1184,13 +1185,54 @@ const Customers: React.FC = () => {
     updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 1);
   }, [tourDataFromFirebase]);
 
-  const leftContent: HeaderFeatures[] =
-    selectedAction ||
-    isCfaReturnsToManualOrUploadReturnFlow ||
-    isCfaOrdersToManualOrderFlow ||
-    isLedgerFlow
-      ? ['heading']
-      : ['newTabs'];
+  // const leftContent: HeaderFeatures[] =
+  //   selectedAction ||
+  //     isCfaReturnsToManualOrUploadReturnFlow ||
+  //     isCfaOrdersToManualOrderFlow ||
+  //     isLedgerFlow
+  //     ? ['heading']
+  //     : ['newTabs'];
+
+  // const leftContent: HeaderFeatures[] = useMemo(() => {
+  //   if (isOpenDrawer?.open) return ['heading'];
+
+  //   if (
+  //     selectedAction ||
+  //     isCfaReturnsToManualOrUploadReturnFlow ||
+  //     isCfaOrdersToManualOrderFlow ||
+  //     isLedgerFlow
+  //   ) {
+  //     return ['heading'];
+  //   }
+
+  //   return ['newTabs'];
+  // }, [
+  //   isOpenDrawer?.open,
+  //   selectedAction,
+  //   isCfaReturnsToManualOrUploadReturnFlow,
+  //   isCfaOrdersToManualOrderFlow,
+  //   isLedgerFlow,
+  // ]);
+
+  const leftContent: HeaderFeatures[] = useMemo(() => {
+    const isAddCustomer = isOpenDrawer?.open && isOpenDrawer?.type === 'new';
+    const otherFlows =
+      isCfaReturnsToManualOrUploadReturnFlow ||
+      isCfaOrdersToManualOrderFlow ||
+      isLedgerFlow;
+
+    if (isAddCustomer || otherFlows) {
+      return ['heading'];
+    }
+
+    return ['newTabs'];
+  }, [
+    isOpenDrawer?.open,
+    isOpenDrawer?.type,
+    isCfaReturnsToManualOrUploadReturnFlow,
+    isCfaOrdersToManualOrderFlow,
+    isLedgerFlow,
+  ]);
 
   return (
     <>
@@ -1232,6 +1274,17 @@ const Customers: React.FC = () => {
           <CustomHeader
             left={leftContent}
             right={customHeaderRightOptions}
+            // heading={{
+            //   text:
+            //     selectedAction ||
+            //     (isCfaReturnsToManualOrUploadReturnFlow
+            //       ? 'Find customer & create return'
+            //       : isCfaOrdersToManualOrderFlow
+            //         ? 'Find Customer & add to cart'
+            //         : isLedgerFlow
+            //           ? 'Select Customer & Go to Ledger'
+            //           : ''),
+            // }}
             heading={{
               text:
                 selectedAction ||
@@ -1241,6 +1294,8 @@ const Customers: React.FC = () => {
                   ? 'Find Customer & add to cart'
                   : isLedgerFlow
                   ? 'Select Customer & Go to Ledger'
+                  : isOpenDrawer?.open && isOpenDrawer?.type === 'new'
+                  ? 'Add Customer'
                   : ''),
             }}
             tabs={{
