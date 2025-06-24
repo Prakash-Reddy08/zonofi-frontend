@@ -11,7 +11,7 @@ export interface ListZoFilePrefixRequest {
 }
 
 export interface ListZoFilePrefixResponse {
-  data: { files: ListZoFileResponse[] };
+  data: { files: ListZoFileResponse[]; nextToken?: string };
 }
 
 export interface ListZoFileResponse {
