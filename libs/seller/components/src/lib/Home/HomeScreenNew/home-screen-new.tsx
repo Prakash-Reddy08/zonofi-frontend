@@ -22,10 +22,26 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   //   setShowPopup(false);
   // };
 
-  const [showPopup, setShowPopup] = useState(() => {
+  // const [showPopup, setShowPopup] = useState(() => {
+  //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
+  //   return !hasSeenPopup;
+  // });
+
+  //  const handleClosePopup = () => {
+  //   setShowPopup(false);
+  //   localStorage.setItem('hasSeenOnboardingPopup', 'true');
+  // };
+
+  const [showPopup, setShowPopup] = useState(false);
+
+  useEffect(() => {
+    const hasCompletedAllSteps = localStorage.getItem('hasCompletedAllSteps');
     const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
-    return !hasSeenPopup;
-  });
+
+    if (!hasCompletedAllSteps && !hasSeenPopup) {
+      setShowPopup(true);
+    }
+  }, []);
 
   const handleClosePopup = () => {
     setShowPopup(false);
