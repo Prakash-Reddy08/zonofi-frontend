@@ -23,7 +23,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
               colors={{}}
             />
           </div>
-          <h1>Welcome! {newSellerName || 'Seller'}.</h1>
+          <h1>{`Welcome! ${newSellerName}.`}</h1>
           <p>Go through the sept-by-step process to unlock the steps.</p>
         </div>
         <div className="popupbody_Sec">
