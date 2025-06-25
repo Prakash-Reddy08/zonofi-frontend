@@ -94,7 +94,7 @@ export const useOrderDetailsApi = ({
                 unitPrice: item?.newPrice,
               },
         ],
-        orderId: item?.orderId?.toString(),
+        orderId: currentOrderId.toString(),
       },
     });
   };
@@ -112,7 +112,7 @@ export const useOrderDetailsApi = ({
             poFileLineId: item?.poFileLineId,
           },
         ],
-        orderId: item?.orderId?.toString(),
+        orderId: currentOrderId.toString(),
         poFileId: poDetailsData?.pofileId,
       },
     });
@@ -213,7 +213,7 @@ export const useOrderDetailsApi = ({
       }
     } else if (
       editRemoveOrderResponse.isSuccess &&
-      editRemoveOrderResponse.data.errors
+      editRemoveOrderResponse.data.errors.length > 0
     ) {
       dispatch(
         showToast({
