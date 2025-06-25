@@ -19,6 +19,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   dispatch,
   ErrorVariants,
+  LineDiscount,
   POLine,
   PoOrderDetailsResponse,
   showToast,
@@ -263,7 +264,7 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [approvePoResponse]);
 
-  const onLineDiscountRemove = (item) => {
+  const onLineDiscountRemove = (item: LineDiscount) => {
     // updatePriceAndDiscountApi({
     //   workspaceId: sellerWorkspaceId,
     //   body: {
