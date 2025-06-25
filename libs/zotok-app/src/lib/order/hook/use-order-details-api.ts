@@ -185,6 +185,15 @@ export const useOrderDetailsApi = ({
           responseStatus: 'Error',
         })
       );
+    } else if (updatePriceAndDiscountResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Something went wrong',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [updatePriceAndDiscountResponse]);
 
@@ -218,6 +227,15 @@ export const useOrderDetailsApi = ({
           responseStatus: 'Error',
         })
       );
+    } else if (editRemoveOrderResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Something went wrong',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [editRemoveOrderResponse]);
 
@@ -232,6 +250,15 @@ export const useOrderDetailsApi = ({
           responseStatus: 'Success',
         })
       );
+    } else if (cancelOrderRes.isError) {
+      dispatch(
+        showToast({
+          message: 'Order Cancellation Failed',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [cancelOrderRes]);
 
@@ -244,6 +271,15 @@ export const useOrderDetailsApi = ({
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
+        })
+      );
+    } else if (approvePoResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Order Approval Failed',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
         })
       );
     }
