@@ -35,11 +35,17 @@ export const OrderListScreen: React.FC = () => {
     onOrderItemPress,
   } = useOrderList();
 
+  const titleMap: Record<string, string> = {
+    submitted: 'Accept Orders',
+    draft: 'Draft Orders',
+    accepted: 'Approved Orders',
+  };
+
   return (
     <>
       <ScreenWrapper
         headerProps={{
-          title: lastPath === 'submitted' ? 'Accept Orders' : 'Draft Orders',
+          title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange[0]),
           onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],

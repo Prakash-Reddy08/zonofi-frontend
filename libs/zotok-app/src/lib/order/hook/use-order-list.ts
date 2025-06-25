@@ -28,6 +28,12 @@ export const useOrderList = () => {
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
   const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
+    const statusMap: Record<string, string[]> = {
+      submitted: ['SubmittedByCustomer'],
+      draft: ['AddingItems'],
+      accepted: ['Approved'],
+    };
+
     fetchOrdersApi({
       params: { workspaceId: sellerWorkspaceId },
       body: {
@@ -50,10 +56,7 @@ export const useOrderList = () => {
           .startOf('day')
           .format(),
         filterModel: {
-          status:
-            lastPath === 'submitted'
-              ? ['SubmittedByCustomer']
-              : ['AddingItems'],
+          status: statusMap[lastPath as string],
         },
         ...pageParams,
       },
