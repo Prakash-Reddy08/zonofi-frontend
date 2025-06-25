@@ -14,6 +14,7 @@ import {
 } from '@zonofi/gandalf-components';
 import { useLoginSignupScreen } from '@zonofi/gandalf-utilities';
 import './login-signup-screen.scss';
+import { SignupSplashScreen } from '../signup-splash-screen/signup-splash-screen';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -36,10 +37,17 @@ const LoginSignupScreen: React.FC = () => {
     handleLaunchApp,
     isLaunching,
   } = useLoginSignupScreen();
-  console.log('sellerDetails my precious', sellerDetails);
   const renderStep = () => {
     console.log('i am rendering step');
     switch (stepFromPath) {
+      case 'get-started':
+      case 'signup-get-started':
+        return (
+          <SignupSplashScreen
+            onUpdateValue={onUpdateValue}
+            sellerDetails={sellerDetails}
+          />
+        );
       case 'signup':
       case 'login':
       case 'verifyOtp':
