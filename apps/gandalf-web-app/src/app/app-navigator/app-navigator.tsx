@@ -55,6 +55,7 @@ export const AppNavigator = () => {
             element={<WabaSetupScreen />}
           />
           <Route path="/get-started" element={<SignupSplashScreen />} />
+          <Route path="/signup-get-started" element={<LoginSignupScreen />} />
           <Route path="*" element={<Navigate to="/signup" replace />} />
         </Routes>
       )}
