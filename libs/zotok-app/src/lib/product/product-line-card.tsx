@@ -4,6 +4,7 @@ import {
   dispatch,
   ErrorVariants,
   getCatalogConfig,
+  LineDiscount,
   POLine,
   showToast,
   useAppSelector,
@@ -23,12 +24,14 @@ interface ProductLineCardProps {
   lineItem: POLine;
   handleUpdate: (updatedLine: POLine, type: OrderProductUpdateType) => void;
   onRemovePress?: (lineItem: POLine) => void;
+  onLineDiscountRemove?: (lineDiscount: LineDiscount) => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   lineItem,
   handleUpdate,
   onRemovePress,
+  onLineDiscountRemove,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
 
@@ -118,7 +121,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
         <View className="order-details-product-info">
           <View>
-            <Text className="order-details-product-info-title font-regular">
+            <Text className="order-details-product-info-title font-semibold">
               {lineItem.productVariant?.translations?.[0]?.name}
             </Text>
 
@@ -144,7 +147,11 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   linePrice={Number(lineItem?.linePrice)}
                   discountedLinePrice={Number(lineItem?.discountedLinePrice)}
                   isPercent={lineItem?.lineDiscount?.discountType === 'percent'}
-                  onRemove={() => {}}
+                  onRemove={() =>
+                    onLineDiscountRemove?.(
+                      lineItem?.lineDiscount as LineDiscount
+                    )
+                  }
                 />
               )}
             </View>
@@ -153,7 +160,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
           <View className="order-product-botttom-view">
             <RupeeInputField
               value={
-                editState.price ? inputState.price : String(lineItem?.unitPrice)
+                editState.price
+                  ? inputState.price
+                  : String(Math.ceil(Number(lineItem?.unitPrice)))
               }
               onChange={(val) => {
                 setEditState((prev) => ({ ...prev, price: true }));

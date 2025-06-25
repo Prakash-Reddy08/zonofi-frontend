@@ -157,21 +157,63 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       updatePriceAndDiscountResponse.isSuccess &&
-      updatePriceAndDiscountResponse.data
+      updatePriceAndDiscountResponse.data.order
     ) {
       patchOrderLines(updatePriceAndDiscountResponse.data, setPoDetailsData);
+    } else if (
+      updatePriceAndDiscountResponse.isSuccess &&
+      updatePriceAndDiscountResponse.data.errors
+    ) {
+      dispatch(
+        showToast({
+          message: updatePriceAndDiscountResponse.data?.errors[0]?.msg,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [updatePriceAndDiscountResponse]);
 
   useEffect(() => {
-    if (updateEditOrderResponse.isSuccess && updateEditOrderResponse.data) {
+    if (
+      updateEditOrderResponse.isSuccess &&
+      updateEditOrderResponse.data.order
+    ) {
       patchOrderLines(updateEditOrderResponse.data, setPoDetailsData);
+    } else if (
+      updateEditOrderResponse.isSuccess &&
+      updateEditOrderResponse.data.errors
+    ) {
+      dispatch(
+        showToast({
+          message: updateEditOrderResponse.data?.errors[0]?.msg,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [updateEditOrderResponse]);
 
   useEffect(() => {
-    if (removeOrderLineResponse.isSuccess && removeOrderLineResponse.data) {
+    if (
+      removeOrderLineResponse.isSuccess &&
+      removeOrderLineResponse.data.order
+    ) {
       patchRemovedOrderLines(removeOrderLineResponse.data, setPoDetailsData);
+    } else if (
+      removeOrderLineResponse.isSuccess &&
+      removeOrderLineResponse.data.errors
+    ) {
+      dispatch(
+        showToast({
+          message: removeOrderLineResponse.data.errors[0]?.msg,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [removeOrderLineResponse]);
 
@@ -221,6 +263,8 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [approvePoResponse]);
 
+  const onLineDiscountRemove = () => {};
+
   return (
     <ScreenWrapper>
       <Header
@@ -262,6 +306,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     lineItem={lineItem}
                     onRemovePress={onRemovePress}
                     handleUpdate={handleUpdate}
+                    onLineDiscountRemove={onLineDiscountRemove}
                   />
                 );
               })}
