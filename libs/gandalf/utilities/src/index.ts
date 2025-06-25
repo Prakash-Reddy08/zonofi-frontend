@@ -8,3 +8,5 @@ export * from './use-track-event/use-track-event';
 export * from './navigation';
 export * from './use-test-agent-screen/use-test-agent-screen';
 export * from './use-waba-loader/use-waba-loader';
+export * from './gandalf-firebase-controller';
+export * from './use-splash-screen/use-splash-screen';

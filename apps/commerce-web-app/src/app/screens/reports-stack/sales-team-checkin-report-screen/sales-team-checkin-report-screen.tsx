@@ -2,7 +2,6 @@ import React from 'react';
 import {
   AppliedSiftFilterView,
   CustomHeader,
-  CustomerDetailsDrawer,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -38,6 +37,7 @@ import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
 import { isEmpty } from 'lodash';
 import { ZoButton } from '@zonofi/zo-components';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface SalesTeamCheckinReportScreenProps {}
 

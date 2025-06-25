@@ -60,6 +60,8 @@ export const useBeatPlanRouteContainerHook = () => {
     beatDetailsList: [],
     NonPeriodicList: [],
   });
+  type ToastType = 'beatPlanCustomer' | 'beatPlanRoute' | 'beatPlanUpdate';
+  const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
 
@@ -172,6 +174,7 @@ export const useBeatPlanRouteContainerHook = () => {
   };
 
   const onCreateBeatPlan = () => {
+    setToastType('beatPlanCustomer');
     const planList = activePerodic
       ? [...beatPlanList?.beatDetailsList, ...beatPlanList.miscellaneousList]
       : beatPlanList.NonPeriodicList;
@@ -309,7 +312,7 @@ export const useBeatPlanRouteContainerHook = () => {
         beatPlanSchedule.push(obj);
       });
     });
-
+    setToastType('beatPlanUpdate');
     updateBeatPlan({
       sellerWorkspaceId: workspaceId,
       beatPlanId: beatPlanId,
@@ -319,63 +322,56 @@ export const useBeatPlanRouteContainerHook = () => {
     });
   };
 
+  const onSuccess = (text: string) =>
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: text,
+        description: '',
+        type: MultiToastType.SUCCESS,
+      })
+    );
+
+  const onFailure = (text: string) =>
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: text,
+        description: '',
+        type: MultiToastType.ERROR,
+      })
+    );
+
+  const actions: Record<ToastType, { successMsg: string; errorMsg: string }> = {
+    beatPlanCustomer: {
+      successMsg: `Beat plan created successfully`,
+      errorMsg: 'Failed to create Beat plan',
+    },
+    beatPlanRoute: {
+      successMsg: `Beat plan created successfully`,
+      errorMsg: 'Failed to create Beat plan',
+    },
+    beatPlanUpdate: {
+      successMsg: 'Beat plan updated successfully',
+      errorMsg: 'Failed to update Beat plan',
+    },
+  };
+
   useEffect(() => {
     if (
       beatPlanByRouteResponse?.isSuccess ||
       beatPlanByCustomerResponse?.isSuccess ||
       updateBeatPlanResponse?.isSuccess
     ) {
-      const onSuccess = (text: string) =>
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: text,
-            description: '',
-            type: MultiToastType.SUCCESS,
-          })
-        );
-
-      const onFailure = (text: string) =>
-        dispatch(
-          updateActionToastData({
-            visibility: true,
-            title: text,
-            description: '',
-            type: MultiToastType.ERROR,
-          })
-        );
-
-      const actions = [
-        {
-          res: beatPlanByRouteResponse,
-          successMsg: `Beat plan created successfully`,
-          errorMsg: 'Failed to create Beat plan',
-        },
-        {
-          res: beatPlanByCustomerResponse,
-          successMsg: 'Beat plan created successfully',
-          errorMsg: 'Failed to rename Beat plan',
-        },
-        {
-          res: updateBeatPlanResponse,
-          successMsg: 'Beat plan updated successfully',
-          errorMsg: 'Failed to update Beat plan',
-        },
-      ];
-
-      for (const { res, successMsg, errorMsg } of actions) {
-        if (res?.isSuccess) {
-          onSuccess(successMsg);
-          fetchAllGroups();
-          goToBeatPlans();
-          break;
-        }
-        if (res?.isError) {
-          onFailure(errorMsg);
-          goToBeatPlans();
-          break;
-        }
-      }
+      goToBeatPlans();
+      onSuccess(actions[toastType].successMsg);
+    } else if (
+      beatPlanByRouteResponse?.error ||
+      beatPlanByCustomerResponse?.error ||
+      updateBeatPlanResponse?.error
+    ) {
+      goToBeatPlans();
+      onFailure(actions[toastType].errorMsg);
     }
   }, [
     beatPlanByRouteResponse,
