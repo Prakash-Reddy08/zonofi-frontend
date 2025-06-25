@@ -20,6 +20,7 @@ import {
   Hoverable,
   WarningModal,
   ToastNew,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -69,6 +70,7 @@ export const BeatPlanScreen: React.FC = () => {
     warningModal,
     setWarningModal,
     onDeleteBeatPlan,
+    navigate,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -95,28 +97,39 @@ export const BeatPlanScreen: React.FC = () => {
             {option}
           </div>
         ))}
-        <div
-          style={{
-            height: 24,
-            width: 1,
-            ...globalStyles.mL12,
-            ...globalStyles.mR12,
-            backgroundColor: '#BFBFBF',
-          }}
-        />
-        <div className="beat-plan-date-nav">
-          <button className="beat-plan-date-nav-arrow" onClick={prevMonth}>
-            <ArrowBackIos fontSize="small" />
-          </button>
+        {isPeriodic && (
+          <>
+            <div
+              style={{
+                height: 24,
+                width: 1,
+                ...globalStyles.mL12,
+                ...globalStyles.mR12,
+                backgroundColor: '#BFBFBF',
+              }}
+            />
+            <div className="beat-plan-date-nav">
+              <button
+                className="beat-plan-date-nav-arrow"
+                onClick={prevMonth}
+                style={{ marginRight: -3 }}
+              >
+                <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
+              </button>
 
-          <span className="beat-plan-date-month-year primary-font-regular">
-            {currentMonth.format('MMMM YYYY')}
-          </span>
+              <span className="beat-plan-date-month-year primary-font-regular">
+                {currentMonth.format('MMMM YYYY')}
+              </span>
 
-          <button className="nav-arrow" onClick={nextMonth}>
-            <ArrowForwardIos fontSize="small" />
-          </button>
-        </div>
+              <button className="beat-plan-date-nav-arrow" onClick={nextMonth}>
+                <ArrowForwardIos
+                  fontSize="small"
+                  sx={{ width: 16, height: 16 }}
+                />
+              </button>
+            </div>
+          </>
+        )}
       </div>
     );
   };
@@ -206,7 +219,8 @@ export const BeatPlanScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIcon,
+              icon: SHARED_SVGS?.TrashIcon,
+              size: 16,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({
@@ -219,9 +233,10 @@ export const BeatPlanScreen: React.FC = () => {
                   varient: 'delete',
                 });
               },
-              fontColor: 'black',
+              fontColor: '#DD360C',
             },
           ]}
+          styles={{ width: '104px' }}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'right',
@@ -265,7 +280,7 @@ export const BeatPlanScreen: React.FC = () => {
         >
           <CustomHeader
             left={['other']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={['search', 'break', 'pagination']}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -315,7 +330,7 @@ export const BeatPlanScreen: React.FC = () => {
               />
             ) : beatPlansListViewData?.data?.length === 0 ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoReportsImage}
+                imageUrl={SHARED_PNGS.NoRoutes}
                 heading={'No Beat Plans'}
                 text={'We do not found any beat plans scheduled this month'}
                 textContainerStyles={{
@@ -339,7 +354,11 @@ export const BeatPlanScreen: React.FC = () => {
                           }}
                         />
                       }
-                      onClick={() => {}}
+                      onClick={() => {
+                        navigate(
+                          CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE
+                        );
+                      }}
                       sx={{
                         color: '#fff',
                         textTransform: 'none',
@@ -386,7 +405,11 @@ export const BeatPlanScreen: React.FC = () => {
                           }}
                         />
                       }
-                      onClick={() => {}}
+                      onClick={() => {
+                        navigate(
+                          CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER
+                        );
+                      }}
                       sx={{
                         color: '#32A7E8',
                         textTransform: 'none',

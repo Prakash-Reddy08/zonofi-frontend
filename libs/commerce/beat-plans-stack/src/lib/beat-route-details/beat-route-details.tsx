@@ -142,11 +142,11 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             alt="location"
             className="beat-details-container-emtpy-png"
           />
-          <span className="beat-details-container-emtpy-header primary-font-regular">
+          <span className="beat-details-container-emtpy-header primary-font-semibold">
             Beat Plan
           </span>
           <span className="beat-details-container-emtpy-paragraph primary-font-regular">
-            {`Select team member and scheduler their daily ${beatPlanType}`}
+            {`Select team member and schedule their daily ${beatPlanType}`}
           </span>
         </div>
       ) : (
@@ -245,6 +245,52 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
         >
           <GetString
             text="Add Miscellaneous"
+            fontSize="14px"
+            fontStyle="semibold"
+            fontColor="#32A7E8"
+          />
+        </Button>
+      )}
+
+      {!activePerodic && (
+        <Button
+          startIcon={
+            <CustomSvg
+              svg={SHARED_SVGS.plusIconComponent}
+              height={14}
+              width={14}
+              colors={{
+                fill: '#32A7E8',
+              }}
+            />
+          }
+          onClick={() => {
+            AddDeleteNonPeriodicRow(0, 'Add', 0);
+          }}
+          sx={{
+            color: '#fff',
+            textTransform: 'none',
+            backgroundColor: '#EBF6FD',
+            borderColor: 'transparent',
+            padding: '12px 16px',
+            width: '182px',
+            height: '36px',
+            margin: '16px 20px',
+            '&:hover': {
+              backgroundColor: '#EBF6FD',
+              borderColor: 'transparent',
+            },
+            fontSize: {
+              xs: 14,
+              sm: 14,
+              md: 14,
+              lg: 14,
+              xl: 16,
+            },
+          }}
+        >
+          <GetString
+            text={`Add ${beatPlanType === 'route' ? 'Route' : 'Customer'}`}
             fontSize="14px"
             fontStyle="semibold"
             fontColor="#32A7E8"

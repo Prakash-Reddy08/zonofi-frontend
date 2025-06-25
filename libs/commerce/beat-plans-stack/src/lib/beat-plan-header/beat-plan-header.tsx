@@ -36,7 +36,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        <CustomSvg
+        {/* <CustomSvg
           svg={SHARED_SVGS.SchedulerIcon}
           colors={{
             fill: '#000',
@@ -51,7 +51,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             ...globalStyles.mR12,
             backgroundColor: '#BFBFBF',
           }}
-        />
+        /> */}
         <CreateBeatPlanDropdown popup={popup} setPopup={setPopup} />
         <div
           style={{
@@ -62,7 +62,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             backgroundColor: '#BFBFBF',
           }}
         />
-        <div style={{ width: 144, height: 36, ...globalStyles.displayFlex }}>
+        <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
           <div
             style={{
               width: '50%',
@@ -93,7 +93,7 @@ export const BeatPlanHeader: React.FC<BeatPlanHeaderProps> = ({
             style={{
               width: '50%',
               height: '100%',
-              borderRadius: '[0px 6px 6px 0px',
+              borderRadius: '0px 6px 6px 0px',
               cursor: 'pointer',
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcCenter,

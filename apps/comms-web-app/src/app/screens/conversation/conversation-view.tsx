@@ -104,9 +104,7 @@ export const ConversationView: React.FC<ConversationProps> = ({
   const loggedInUser = useGetLoggedInUserType();
   const showIdentify = useMemo(() => {
     const { segments = [] } = customerDetails || {};
-    return segments.some(
-      ({ channelName }) => channelName === 'Newly acquired leads'
-    );
+    return segments.some(({ name }) => name === 'Newly acquired leads');
   }, [customerDetails]);
 
   const onCloseModal = () => {

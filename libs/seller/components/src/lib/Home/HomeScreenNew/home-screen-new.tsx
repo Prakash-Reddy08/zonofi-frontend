@@ -4,8 +4,11 @@ import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
-import { TailSpin } from 'react-loader-spinner';
 import { OnboardingPopup } from '../../Onboarding-Popup/onboarding-popup';
+import {
+  getTourDataFromFirbase,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
@@ -17,7 +20,22 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
-  const [showPopup, setShowPopup] = useState(true);
+
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  const [showPopup, setShowPopup] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (
+      tourDataFromFirebase &&
+      tourDataFromFirebase?.length > 0 &&
+      tourDataFromFirebase?.every((i) => i?.status === 'pending')
+    ) {
+      setShowPopup(true);
+    } else {
+      setShowPopup(false);
+    }
+  }, [tourDataFromFirebase]);
 
   const handleClosePopup = () => {
     setShowPopup(false);
@@ -25,7 +43,12 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 
   return (
     <div className="home-screen-new-wrapper">
-      {showPopup && <OnboardingPopup onClose={handleClosePopup} />}
+      {showPopup && (
+        <OnboardingPopup
+          onClose={handleClosePopup}
+          newSellerName={newSellerName}
+        />
+      )}
 
       <div
         className={`home-screen-new primary-font-regular ${

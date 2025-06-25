@@ -127,8 +127,8 @@ export const Guidance: React.FC = () => {
             }
             position={['bottom center', 'top center']}
             arrow={false}
-            onOpen={() => popupRef.current.open()}
-            onClose={() => popupRef.current.close()}
+            onOpen={() => popupRef.current?.open()}
+            onClose={() => popupRef.current?.close()}
           >
             <div className="add-guidance-list">
               {newGuidance.map((item) => (
@@ -136,7 +136,7 @@ export const Guidance: React.FC = () => {
                   className="add-guidance-item primary-font-regular seller-font-size-regular"
                   onClick={() => {
                     onAddNewGuidance(item);
-                    popupRef.current.close();
+                    popupRef.current?.close();
                   }}
                 >
                   {TASK_DISPLAY[item]}

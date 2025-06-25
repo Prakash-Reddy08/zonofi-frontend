@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
+import path from 'path';
 
 export const manifestForPlugIn = {
   registerType: 'autoUpdate',
@@ -44,6 +45,12 @@ export default defineConfig({
   server: {
     host: true,
     port: 4200,
+    fs: {
+      allow: [
+        path.resolve(__dirname, '../../libs'),
+        path.resolve(__dirname, '../../node_modules'),
+      ],
+    },
   },
   plugins: [
     react(),
@@ -61,5 +68,8 @@ export default defineConfig({
       )
     ),
     __DEV__: process.env.NODE_ENV !== 'production',
+  },
+  optimizeDeps: {
+    include: ['survey-creator-core', 'survey-core'],
   },
 });

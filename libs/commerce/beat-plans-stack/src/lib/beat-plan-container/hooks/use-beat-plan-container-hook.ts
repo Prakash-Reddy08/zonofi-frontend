@@ -21,6 +21,9 @@ import {
   GetBeatPlanScheduleItem,
   BeatPlanScheduleCustomer,
   UpdateBeatPlanSchedules,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { addDays, addMonths } from 'date-fns';
@@ -34,6 +37,7 @@ export interface ListInputItem {
   id?: string;
   value?: string;
   label?: string;
+  mobile?: string;
 }
 
 export interface BeatPlanningState {
@@ -57,6 +61,8 @@ export const useBeatPlanRouteContainerHook = () => {
     beatDetailsList: [],
     NonPeriodicList: [],
   });
+  type ToastType = 'beatPlanCustomer' | 'beatPlanRoute' | 'beatPlanUpdate';
+  const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
 
@@ -169,6 +175,7 @@ export const useBeatPlanRouteContainerHook = () => {
   };
 
   const onCreateBeatPlan = () => {
+    setToastType('beatPlanCustomer');
     const planList = activePerodic
       ? [...beatPlanList?.beatDetailsList, ...beatPlanList.miscellaneousList]
       : beatPlanList.NonPeriodicList;
@@ -195,7 +202,9 @@ export const useBeatPlanRouteContainerHook = () => {
               }
             : {
                 routeId: null,
-                customerId: each.customers?.id,
+                customerId: !isEmpty(each.customers?.id)
+                  ? each.customers?.id
+                  : null,
               }),
           teamMemberId: beatPlanningState?.teamMember?.id ?? '',
           visitOrder: index + 1,
@@ -245,39 +254,66 @@ export const useBeatPlanRouteContainerHook = () => {
   };
 
   const onUpdateBeatPlan = () => {
-    const planList = [
-      ...beatPlanList?.beatDetailsList,
-      ...beatPlanList.miscellaneousList,
-    ];
+    const planList = activePerodic
+      ? [...beatPlanList?.beatDetailsList, ...beatPlanList.miscellaneousList]
+      : beatPlanList.NonPeriodicList;
     const beatPlanId = lastPath ?? '';
     let beatPlanSchedule: UpdateBeatPlanSchedules[] = [];
     planList?.forEach((item) => {
       item?.eachBeatPlanList?.map((each, index) => {
-        const obj: UpdateBeatPlanSchedules = {
-          ...(each?.id ? { id: each?.id } : {}),
-          scheduleDate: _.isString(item?.date)
-            ? item?.date
-            : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.format('YYYY-MM-DD'),
-          scheduleStatus: getScheduleStatus(
-            item?.type as BeatPlanScheduleStatus
-          ),
-          dayName: item.day as BeatPlanDayName,
-          ...(beatPlanType === 'route'
-            ? {
-                routeId: each.routes?.id ?? '',
-              }
-            : {
-                customerId: each.customers?.id ?? '',
-              }),
-          beatPlanId: beatPlanId,
-          notes: null,
-          teamMemberId: beatPlanningState?.teamMember?.id ?? '',
-          visitOrder: index + 1,
-        };
+        const obj: UpdateBeatPlanSchedules = activePerodic
+          ? {
+              ...(each?.id ? { id: each?.id } : {}),
+              scheduleDate: _.isString(item?.date)
+                ? item?.date
+                : dayjs(item?.date, 'DD/MM/YYYY HH:mm:ss')?.format(
+                    'YYYY-MM-DD'
+                  ),
+              scheduleStatus: getScheduleStatus(
+                item?.type as BeatPlanScheduleStatus
+              ),
+              dayName: item.day as BeatPlanDayName,
+              ...(beatPlanType === 'route'
+                ? {
+                    routeId: !_.isEmpty(each.routes?.id)
+                      ? each.routes?.id
+                      : null,
+                  }
+                : {
+                    customerId: !_.isEmpty(each.customers?.id)
+                      ? each.customers?.id
+                      : null,
+                  }),
+              beatPlanId: beatPlanId,
+              notes: null,
+              teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+              visitOrder: index + 1,
+            }
+          : {
+              ...(each?.id ? { id: each?.id } : {}),
+              scheduleDate: null,
+              scheduleStatus: null,
+              dayName: null,
+              ...(beatPlanType === 'route'
+                ? {
+                    routeId: !_.isEmpty(each.routes?.id)
+                      ? each.routes?.id
+                      : null,
+                  }
+                : {
+                    customerId: !_.isEmpty(each.customers?.id)
+                      ? each.customers?.id
+                      : null,
+                  }),
+              beatPlanId: beatPlanId,
+              notes: null,
+              teamMemberId: beatPlanningState?.teamMember?.id ?? '',
+              visitOrder: index + 1,
+            };
         beatPlanSchedule.push(obj);
       });
     });
-
+    setToastType('beatPlanUpdate');
     updateBeatPlan({
       sellerWorkspaceId: workspaceId,
       beatPlanId: beatPlanId,
@@ -287,6 +323,41 @@ export const useBeatPlanRouteContainerHook = () => {
     });
   };
 
+  const onSuccess = (text: string) =>
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: text,
+        description: '',
+        type: MultiToastType.SUCCESS,
+      })
+    );
+
+  const onFailure = (text: string) =>
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: text,
+        description: '',
+        type: MultiToastType.ERROR,
+      })
+    );
+
+  const actions: Record<ToastType, { successMsg: string; errorMsg: string }> = {
+    beatPlanCustomer: {
+      successMsg: `Beat plan created successfully`,
+      errorMsg: 'Failed to create Beat plan',
+    },
+    beatPlanRoute: {
+      successMsg: `Beat plan created successfully`,
+      errorMsg: 'Failed to create Beat plan',
+    },
+    beatPlanUpdate: {
+      successMsg: 'Beat plan updated successfully',
+      errorMsg: 'Failed to update Beat plan',
+    },
+  };
+
   useEffect(() => {
     if (
       beatPlanByRouteResponse?.isSuccess ||
@@ -294,6 +365,14 @@ export const useBeatPlanRouteContainerHook = () => {
       updateBeatPlanResponse?.isSuccess
     ) {
       goToBeatPlans();
+      onSuccess(actions[toastType].successMsg);
+    } else if (
+      beatPlanByRouteResponse?.error ||
+      beatPlanByCustomerResponse?.error ||
+      updateBeatPlanResponse?.error
+    ) {
+      goToBeatPlans();
+      onFailure(actions[toastType].errorMsg);
     }
   }, [
     beatPlanByRouteResponse,
@@ -653,6 +732,7 @@ export const useBeatPlanRouteContainerHook = () => {
             id: eachTeamMember?.id,
             value: eachTeamMember?.name,
             label: eachTeamMember?.name,
+            mobile: eachTeamMember?.mobile,
           };
         });
       setTeamMemberList(deserveTeamData);
@@ -706,7 +786,7 @@ export const useBeatPlanRouteContainerHook = () => {
           : 'customer'
       );
       let newBeatPlanData: BeatCustomerDetails[] = [];
-
+      setActivePerodic(getBeatPlanByIdResponse?.data?.isPeriodic);
       setBeatPlanningState({
         teamMember: {
           value:

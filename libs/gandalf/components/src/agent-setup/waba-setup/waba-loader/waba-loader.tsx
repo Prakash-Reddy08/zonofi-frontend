@@ -28,7 +28,7 @@ export const WabaLoader: React.FC<WabaLoaderProps> = ({}) => {
   };
   return (
     <div
-      style={{ justifyContent: 'space-between' }}
+      // style={{  }}
       className="waba-launch primary-font-regular"
     >
       {renderIcons()}

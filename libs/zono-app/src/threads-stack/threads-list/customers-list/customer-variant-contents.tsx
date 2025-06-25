@@ -1,19 +1,22 @@
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { getFormattedName } from '../../../helpers';
+import { formatAddress, getFormattedName } from '../../../helpers';
 import Icon from 'react-native-easy-icon';
+import { isEmpty, isNil } from 'lodash';
+import { ACTUAL_WIDTH, Strings } from '../../../constants';
 
 interface CustomerVariantContentsProps {
-  name: string;
-  primaryText: string;
-  secondary: JSX.Element;
+  customerName?: string;
+  companyName: string;
+  mobile?: string;
+  address?: { address1?: string; address2?: string };
   isLoading?: boolean;
 }
 
 export const CustomerVariantContents: React.FC<
   CustomerVariantContentsProps
-> = ({ name, primaryText, secondary, isLoading = false }) => {
+> = ({ isLoading = false, companyName, customerName, mobile, address }) => {
   return (
     <>
       <View
@@ -30,17 +33,42 @@ export const CustomerVariantContents: React.FC<
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
-          {getFormattedName(name)}
+          {getFormattedName(companyName)}
         </Text>
         <Text
           style={[
             globalStyles.ttHovesMedium12,
             { color: colors['lightTheme'].textPrimaryGrey },
           ]}
+          numberOfLines={2}
         >
-          {primaryText}
+          {getNameAndPhone(customerName, mobile)}
         </Text>
-        {secondary}
+        {!isNil(address) && !Object.values(address).every((x) => isEmpty(x)) ? (
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Icon
+              type={'feather'}
+              name={'map-pin'}
+              color={colors['lightTheme'].textPrimaryGrey}
+              style={[globalStyles.mR3]}
+              size={13}
+            />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                {
+                  color: colors['lightTheme'].textPrimaryGrey,
+                  maxWidth: ACTUAL_WIDTH * 0.6,
+                },
+              ]}
+              numberOfLines={1}
+            >
+              {formatAddress(address)}
+            </Text>
+          </View>
+        ) : (
+          <View />
+        )}
       </View>
       {isLoading ? (
         <ActivityIndicator
@@ -57,4 +85,13 @@ export const CustomerVariantContents: React.FC<
       )}
     </>
   );
+};
+
+const getNameAndPhone = (name = '', phone = '') => {
+  let result = name;
+  if (!isEmpty(result))
+    result =
+      result + ` ${Strings.DOT_SEPERATOR_M}${result.length < 30 ? ' ' : '\n'}`;
+  result += `+${phone.slice(1, 3)} ${phone.slice(3)}`;
+  return result;
 };

@@ -1,12 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
-import {
-  getAllConnectedWabaAccounts,
-  useAppSelector,
-  useLazyGetConnectedUsersDataApiQuery,
-} from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Helmet } from 'react-helmet';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 declare global {
   interface Window {

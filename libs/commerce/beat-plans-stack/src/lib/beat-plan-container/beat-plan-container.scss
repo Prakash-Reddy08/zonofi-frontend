@@ -13,8 +13,7 @@
     align-items: center;
     &-left {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      gap: 4px;
       &-image {
         width: 16px;
         height: 16px;
@@ -173,6 +172,11 @@
         line-height: 16px;
         color: #595959;
       }
+      &-text-active {
+        color: #262626;
+        font-size: 14px;
+        line-height: 16px;
+      }
     }
   }
   .beat-date {
@@ -228,17 +232,16 @@
     margin-block-end: 2px!important;
   }
 
-  .beat-miscellaneous-container {
-    display: flex;
-    margin-top: 12px;
-    flex-direction: column;
-    gap: 12px;
-    max-height: 190px;
-    &-header {
-      font-size: 14px;
-      line-height: 20px;
-      color: #000000;
-      margin-left: 12px;
-    }
+.beat-miscellaneous-container {
+  display: flex;
+  margin-top: 12px;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 190px;
+  &-header {
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
+    margin-left: 12px;
   }
-  
+}
