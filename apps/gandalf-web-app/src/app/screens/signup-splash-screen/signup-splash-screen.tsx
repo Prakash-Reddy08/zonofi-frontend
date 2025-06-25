@@ -1,25 +1,74 @@
-import { SplashScreen } from '@zonofi/gandalf-components';
-import { useSplashScreen } from '@zonofi/gandalf-utilities';
-import React, { useMemo } from 'react';
+import { PNGS, SplashScreen, SVGS } from '@zonofi/gandalf-components';
+import React, { useState } from 'react';
 import './signup-splash-screen.scss';
+import { useNavigate } from 'react-router-dom';
+import { SIGNUP_ROUTES } from '@zonofi/gandalf-utilities';
+
+const SPLASH_SCREENS: {
+  description: string;
+  heading: string;
+  imageUrl: string;
+}[] = [
+  {
+    description:
+      'Delivered directly through GenAI on WhatsApp <br /> for instant, personalised engagement.',
+    heading:
+      'Achieve a 5–15% increase in <br /> attributable sales acceleration',
+    imageUrl: PNGS.Splash1,
+  },
+  {
+    description: 'Using differentiated channel communication',
+    heading:
+      'Increase reach to 1.5x - 2x <br /> customers with same salesforce',
+    imageUrl: PNGS.Splash2,
+  },
+  {
+    description:
+      'Send bulk messages, use GenAI bot to <br /> respond on price, availability, scheme etc.',
+    heading: 'Enable two-way <br /> conversation to collect 24X7 orders',
+    imageUrl: PNGS.Splash3,
+  },
+  {
+    description: 'One Click  sync with Tally/ ERPs to WhatsApp',
+    heading: 'Send automated info on <br /> orders, invoices, payments, ledger',
+    imageUrl: PNGS.Splash4,
+  },
+  {
+    description: 'For Zero Leakage schemes & targeted messaging',
+    heading: 'Use Secondary <br /> Sales Data on WhatsApp',
+    imageUrl: PNGS.Splash5,
+  },
+];
 
 export const SignupSplashScreen: React.FC = () => {
-  const { screenNumber, splashScreens } = useSplashScreen();
+  const navigate = useNavigate();
+  const [screenNumber, setScreenNumber] = useState<number>(0);
+  const splashScreen = SPLASH_SCREENS[screenNumber];
 
-  const currentScreen = useMemo(() => {
-    const splashScreen = splashScreens[screenNumber];
-    return (
+  const goBack = () => {
+    screenNumber === 0
+      ? navigate(SIGNUP_ROUTES.SIGNUP.path)
+      : setScreenNumber((prev) => prev - 1);
+  };
+
+  const goToNextScreen = () => {
+    screenNumber === 4
+      ? navigate(SIGNUP_ROUTES.SIGNUP.path)
+      : setScreenNumber((prev) => prev + 1);
+  };
+
+  return (
+    <div className="signup-splash-screen">
       <SplashScreen
         description={splashScreen.description}
-        goBack={splashScreen.goBack}
-        goToNextScreen={splashScreen.goToNextScreen}
+        goBack={goBack}
+        goToNextScreen={goToNextScreen}
         heading={splashScreen.heading}
         imageUrl={splashScreen.imageUrl}
-        primaryBtnText={splashScreen.primaryBtnText}
-        screenNumber={splashScreen.screenNumber}
-        secondaryBtnText={splashScreen.secondaryBtnText}
+        primaryBtnText={screenNumber === 4 ? 'Signup' : 'Next'}
+        screenNumber={screenNumber}
+        secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
       />
-    );
-  }, [screenNumber]);
-  return <div className="signup-splash-screen">{currentScreen}</div>;
+    </div>
+  );
 };
