@@ -95,7 +95,7 @@ export const useOrderList = () => {
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
-    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.id}`);
+    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`);
   };
 
   return {
