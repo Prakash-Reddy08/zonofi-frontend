@@ -25,6 +25,7 @@ import {
   updateCustomerId,
   updateSellerWorkspaceId,
   updateTeamMemberId,
+  updateScreenOrientation,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -78,6 +79,11 @@ export const AppNavigator: React.FC = () => {
       );
     }
   }, [getConfigAPIResponse]);
+
+  useEffect(() => {
+    const orientation = window.screen.orientation.type;
+    dispatch(updateScreenOrientation(orientation));
+  }, []);
 
   return (
     <Routes>

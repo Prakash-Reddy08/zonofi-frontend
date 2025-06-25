@@ -28,6 +28,7 @@ export interface UserAuthState {
   isGuestAuthenticated: boolean;
   catalogPreference: undefined | CatalogueView;
   catologueView: CatalogueView;
+  screenOrientation: string;
 }
 export const initialUserAuthState: UserAuthState = {
   userData: {
@@ -59,6 +60,7 @@ export const initialUserAuthState: UserAuthState = {
   isGuestAuthenticated: false,
   catalogPreference: undefined,
   catologueView: CatalogueView.ListView,
+  screenOrientation: '',
 };
 
 export const userAuthSlice = createSlice({
@@ -113,6 +115,9 @@ export const userAuthSlice = createSlice({
     updateCatalogConfig(state, action: PayloadAction<CatalogueView>) {
       state.catologueView = action.payload;
     },
+    updateScreenOrientation(state, action: PayloadAction<string>) {
+      state.screenOrientation = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -158,6 +163,7 @@ export const {
   OnGuestUserAuthenticated,
   updateCatalogPreference,
   updateCatalogConfig,
+  updateScreenOrientation,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -212,4 +218,9 @@ export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 export const getCatalogConfig = createSelector(
   getUserAuthState,
   (state) => state.catologueView
+);
+
+export const getScreenOrientation = createSelector(
+  getUserAuthState,
+  (state) => state.screenOrientation
 );
