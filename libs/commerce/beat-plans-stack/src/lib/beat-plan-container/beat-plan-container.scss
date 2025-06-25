@@ -232,17 +232,16 @@
     margin-block-end: 2px!important;
   }
 
-  .beat-miscellaneous-container {
-    display: flex;
-    margin-top: 12px;
-    flex-direction: column;
-    gap: 12px;
-    max-height: 190px;
-    &-header {
-      font-size: 14px;
-      line-height: 20px;
-      color: #000000;
-      margin-left: 12px;
-    }
+.beat-miscellaneous-container {
+  display: flex;
+  margin-top: 12px;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 190px;
+  &-header {
+    font-size: 14px;
+    line-height: 20px;
+    color: #000000;
+    margin-left: 12px;
   }
-  
+}

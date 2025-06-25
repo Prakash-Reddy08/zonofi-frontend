@@ -4,8 +4,11 @@ import { ChartSkeleton, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { LinearProgress } from '@mui/material';
 import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
-import { TailSpin } from 'react-loader-spinner';
 import { OnboardingPopup } from '../../Onboarding-Popup/onboarding-popup';
+import {
+  getTourDataFromFirbase,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface HomeScreenNewProps {
   newSellerName: string;
@@ -17,19 +20,25 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   isLoading,
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
-  // const [showPopup, setShowPopup] = useState(true);
-  // const handleClosePopup = () => {
-  //   setShowPopup(false);
-  // };
 
-  const [showPopup, setShowPopup] = useState(() => {
-    const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
-    return !hasSeenPopup;
-  });
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+
+  const [showPopup, setShowPopup] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (
+      tourDataFromFirebase &&
+      tourDataFromFirebase?.length > 0 &&
+      tourDataFromFirebase?.every((i) => i?.status === 'pending')
+    ) {
+      setShowPopup(true);
+    } else {
+      setShowPopup(false);
+    }
+  }, [tourDataFromFirebase]);
 
   const handleClosePopup = () => {
     setShowPopup(false);
-    localStorage.setItem('hasSeenOnboardingPopup', 'true');
   };
 
   return (

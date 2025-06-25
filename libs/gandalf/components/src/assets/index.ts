@@ -10,6 +10,7 @@ import Info from './svgs/Info.svg';
 import Location from './svgs/Location.svg';
 import ArrowRight from './svgs/arrow_right.svg';
 import ArrowLeft from './svgs/arrow_left.svg';
+import ArrowLeftComponent from './svgs/arrow_left.svg?react';
 import SuccessTick from './svgs/Success_Tick.svg';
 import PhoneIcon from './svgs/Phone.svg';
 import UserIcon from './svgs/user.svg';
@@ -36,6 +37,7 @@ import LocationIconComponent from './svgs/Location.svg?react';
 import UserIconComponent from './svgs/user.svg?react';
 import EmailIconComponent from './svgs/email.svg?react';
 import PhoneIconComponent from './svgs/Phone.svg?react';
+import CompletedIconComp from './svgs/Success_Tick.svg';
 import InputInfo from './svgs/input_info.svg';
 import InputInfoError from './svgs/infput_info_error.svg';
 import SelectArrowUp from './svgs/select_arrow_up.svg';
@@ -69,6 +71,17 @@ import EducationalRobot from './gifs/educational-robot.gif';
 import ExcitedRobot from './gifs/excited-robot.gif';
 import WhatsappBig from './pngs/whatsapp-big.png';
 import DeployAgent from './gifs/deploy-agent.gif';
+import LogoutIcon from './svgs/logout.svg';
+import DeleteIcon from './svgs/delete-icon.svg';
+import EyeIcon from './svgs/eye-icon.svg';
+import TickGreenIcon from './svgs/tick-green-icon.svg';
+import NoUploadedFiles from './pngs/no-uploaded-files.png';
+import WarningIcon from './pngs/warning-icon.png';
+import CopyIcon from './svgs/copy.svg';
+import ShareIcon from './svgs/share.svg';
+import SignupIcon1 from './pngs/signup-icon-1.png';
+import SignupIcon2 from './pngs/signup-icon-2.png';
+import SignupIcon3 from './pngs/signup-icon-3.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -88,10 +101,12 @@ export const SVGS = {
   LocationIconComponent: LocationIconComponent,
   ArrowRight: ArrowRight,
   ArrowLeft: ArrowLeft,
+  ArrowLeftComponent: ArrowLeftComponent,
   SuccessTick: SuccessTick,
   PhoneIcon: PhoneIcon,
   PhoneIconComponent: PhoneIconComponent,
   UserIcon: UserIcon,
+  CompletedIconComp,
   UserIconComponent: UserIconComponent,
   EmailIcon: EmailIcon,
   EmailIconComponent: EmailIconComponent,
@@ -127,6 +142,12 @@ export const SVGS = {
   InfoBlueIcon,
   InfoGreenIcon,
   HomeWhiteIcon,
+  LogoutIcon,
+  DeleteIcon,
+  EyeIcon,
+  TickGreenIcon,
+  CopyIcon,
+  ShareIcon,
 };
 export const PNGS = {
   Loader,
@@ -141,6 +162,11 @@ export const PNGS = {
   AnnounceYourBusiness,
   WabaSetupIcon,
   WhatsappBig,
+  NoUploadedFiles,
+  WarningIcon,
+  SignupIcon1,
+  SignupIcon2,
+  SignupIcon3,
 };
 export const GIFS = {
   DeployAgent,
