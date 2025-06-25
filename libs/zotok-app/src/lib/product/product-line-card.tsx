@@ -24,7 +24,12 @@ interface ProductLineCardProps {
   lineItem: POLine;
   handleUpdate: (updatedLine: POLine, type: OrderProductUpdateType) => void;
   onRemovePress?: (lineItem: POLine) => void;
-  onLineDiscountRemove?: (lineDiscount: LineDiscount) => void;
+  onLineDiscountRemove?: (
+    lineDiscount: LineDiscount,
+    quantity: number,
+    productVariantId: number
+  ) => void;
+  showRemoveLine?: boolean;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -32,6 +37,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   handleUpdate,
   onRemovePress,
   onLineDiscountRemove,
+  showRemoveLine = true,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
 
@@ -130,7 +136,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {/* {!lineItem?.lineDiscount?.discount && (
+              {!lineItem?.lineDiscount?.discount && (
                 <AddDiscount
                   showDot={
                     lineItem?.promotionNames.filter(
@@ -140,8 +146,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   onPress={() => {}}
                 />
               )}
-
-              {lineItem?.lineDiscount?.discount && (
+            </View>
+            {lineItem?.lineDiscount?.discount && (
+              <View className="order-details-discount-card">
                 <LineDiscountCard
                   discount={Number(lineItem?.lineDiscount?.discount)}
                   linePrice={Number(lineItem?.linePrice)}
@@ -149,12 +156,14 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   isPercent={lineItem?.lineDiscount?.discountType === 'percent'}
                   onRemove={() =>
                     onLineDiscountRemove?.(
-                      lineItem?.lineDiscount as LineDiscount
+                      lineItem?.lineDiscount as LineDiscount,
+                      Number(lineItem?.quantity),
+                      lineItem?.productVariantId
                     )
                   }
                 />
-              )} */}
-            </View>
+              </View>
+            )}
           </View>
 
           <View className="order-product-botttom-view">
@@ -193,6 +202,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               onPlusPress={onPlusPress}
               onRemovePress={() => onRemovePress?.(lineItem)}
               disable={inputState.quantity <= productMOQ}
+              showRemoveLine={showRemoveLine}
             />
           </View>
         </View>

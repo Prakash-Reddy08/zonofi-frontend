@@ -14,6 +14,7 @@ import {
   patchOrderLines,
   patchRemovedOrderLines,
   CommonButton,
+  OrderProductActionType,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -45,7 +46,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [removeOrderLineApi, removeOrderLineResponse] = useEditOrderMutation();
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
-
+  const [actionType, setActionType] = useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
 
   useEffect(() => {
@@ -113,7 +114,7 @@ export const OrderDetailsScreen: React.FC = () => {
       type === OrderProductUpdateType.QUANTITY
         ? updateEditOrderApi
         : updatePriceAndDiscountApi;
-
+    setActionType(OrderProductActionType.EDIT);
     updateOrder({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -160,7 +161,11 @@ export const OrderDetailsScreen: React.FC = () => {
       updatePriceAndDiscountResponse.isSuccess &&
       updatePriceAndDiscountResponse.data.order
     ) {
-      patchOrderLines(updatePriceAndDiscountResponse.data, setPoDetailsData);
+      patchOrderLines(
+        updatePriceAndDiscountResponse.data,
+        setPoDetailsData,
+        actionType as OrderProductActionType
+      );
     } else if (
       updatePriceAndDiscountResponse.isSuccess &&
       updatePriceAndDiscountResponse.data.errors
@@ -181,7 +186,11 @@ export const OrderDetailsScreen: React.FC = () => {
       updateEditOrderResponse.isSuccess &&
       updateEditOrderResponse.data.order
     ) {
-      patchOrderLines(updateEditOrderResponse.data, setPoDetailsData);
+      patchOrderLines(
+        updateEditOrderResponse.data,
+        setPoDetailsData,
+        OrderProductActionType.EDIT
+      );
     } else if (
       updateEditOrderResponse.isSuccess &&
       updateEditOrderResponse.data.errors
@@ -264,20 +273,27 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [approvePoResponse]);
 
-  const onLineDiscountRemove = (item: LineDiscount) => {
-    // updatePriceAndDiscountApi({
-    //   workspaceId: sellerWorkspaceId,
-    //   body: {
-    //     customerId: poDetailsData?.customerId ?? '',
-    //     lines: [
-    //       {
-    //         discount: 0,
-    //         discountType: item?.discountType,
-    //       },
-    //     ],
-    //     // orderId: item?.orderId?.toString(),
-    //   },
-    // });
+  const onLineDiscountRemove = (
+    item: LineDiscount,
+    quantity: number,
+    productVariantId: number
+  ) => {
+    setActionType(OrderProductActionType.DELETE);
+    updatePriceAndDiscountApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: poDetailsData?.customerId ?? '',
+        lines: [
+          {
+            discount: 0,
+            discountType: item?.discountType,
+            quantity,
+            productVariantId,
+          },
+        ],
+        orderId: currentOrderId,
+      },
+    });
   };
 
   return (
@@ -322,6 +338,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     onRemovePress={onRemovePress}
                     handleUpdate={handleUpdate}
                     onLineDiscountRemove={onLineDiscountRemove}
+                    showRemoveLine={poDetailsData?.lines?.length > 1}
                   />
                 );
               })}

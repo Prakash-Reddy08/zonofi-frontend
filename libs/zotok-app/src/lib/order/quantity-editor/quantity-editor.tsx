@@ -14,6 +14,7 @@ interface QuantityEditorCardProps {
   onPlusPress?: () => void;
   onRemovePress?: () => void;
   disable?: boolean;
+  showRemoveLine?: boolean;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -25,6 +26,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onPlusPress,
   onRemovePress,
   disable,
+  showRemoveLine = true,
 }) => {
   return (
     <View className="quantity-editor-container">
@@ -59,12 +61,14 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity
-        className="quantity-editor-remove"
-        onPress={onRemovePress}
-      >
-        <img src={SVGS.DeleteIcon} />
-      </TouchableOpacity>
+      {showRemoveLine && (
+        <TouchableOpacity
+          className="quantity-editor-remove"
+          onPress={onRemovePress}
+        >
+          <img src={SVGS.DeleteIcon} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
