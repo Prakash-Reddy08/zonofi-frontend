@@ -54,21 +54,21 @@ export const RemoveSegmentsAndRoutes: React.FC<
       ).map((item) => {
         const isChecked =
           selectedTab === 0
-            ? selectedRouteChannels.includes(item.channelId)
-            : selectedCustomerSegmentChannels.includes(item.channelId);
+            ? selectedRouteChannels.includes(item.id)
+            : selectedCustomerSegmentChannels.includes(item.id);
         return (
           <Channel
             onClick={() =>
               toggleSelectedSegments(
                 selectedTab === 0 ? 'routes' : 'segments',
-                item.channelId,
+                item.id,
                 !isChecked
               )
             }
             isSelected={isChecked}
-            name={item.channelName}
-            id={item.channelId}
-            key={item.channelId}
+            name={item.name}
+            id={item.id}
+            key={item.id}
           />
         );
       })}
