@@ -107,7 +107,7 @@ export const ActiveCustomersScreen: React.FC = () => {
               onPress={onExcludedCustomerPress}
               spinnerStyle="active-customers-button-view-spinner"
               loading={isExcludeLoading}
-              color={'white'}
+              spinnerColor={'white'}
             />
           </View>
         )}
