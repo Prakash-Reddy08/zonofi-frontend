@@ -96,7 +96,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
   const badgeBorderColor =
     sortBy === BeatPlanTypeEnum.Routes ? '#002E73' : '#734D00';
   const badgeBgColor =
-    sortBy === BeatPlanTypeEnum.Routes ? '#E6F0FF' : '#FFF7E6';
+    sortBy === BeatPlanTypeEnum.Routes ? '#EBF6FD' : '#FFF7E6';
 
   const selectedTeamMember = teamMemberData?.find(
     (x) => x?.id === selectedData?.id
