@@ -365,15 +365,12 @@ export const useGroups = () => {
     name: string;
     emojiId: string;
     customerGroupType: CustomerGroupType;
-    parentId?: string;
   }) => {
     createGroup({
       sellerWorkspaceId: workspaceId,
       body: {
         name: payload.name,
-        ...(payload?.parentId
-          ? { parentId: payload?.parentId }
-          : { parentId: selectedGroupId }),
+        parentId: selectedGroupId,
         emojiId: payload.emojiId,
         customerGroupType: payload.customerGroupType,
       },

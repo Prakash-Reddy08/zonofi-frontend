@@ -1,6 +1,6 @@
 import React from 'react';
 import './common-button.scss';
-import { TouchableOpacity, Text } from '../../common';
+import { TouchableOpacity, Text, View } from '../../common';
 import { SpinnerLoader } from '../spinner';
 
 interface CommonButtonProps {
@@ -10,7 +10,9 @@ interface CommonButtonProps {
   loading?: boolean;
   buttonStyle?: string;
   spinnerStyle?: string;
-  color?: string;
+  spinnerColor?: string;
+  icon?: string;
+  spinnerSize?: number;
 }
 
 export const CommonButton: React.FC<CommonButtonProps> = ({
@@ -20,7 +22,9 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
   loading = false,
   buttonStyle = '',
   spinnerStyle = '',
-  color = '',
+  spinnerColor = '',
+  icon = '',
+  spinnerSize = 24,
 }) => {
   return (
     <TouchableOpacity
@@ -29,9 +33,16 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
       disabled={disabled}
     >
       {loading ? (
-        <SpinnerLoader className={spinnerStyle} color={color} />
+        <SpinnerLoader
+          className={spinnerStyle}
+          color={spinnerColor}
+          size={spinnerSize}
+        />
       ) : (
-        <Text className="button-view-text font-semibold">{text}</Text>
+        <View className="button-item-view">
+          <Text className="button-view-text font-semibold">{text}</Text>
+          {icon && <img src={icon} />}
+        </View>
       )}
     </TouchableOpacity>
   );

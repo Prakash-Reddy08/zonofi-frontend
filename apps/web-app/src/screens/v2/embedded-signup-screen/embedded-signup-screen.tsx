@@ -1,12 +1,18 @@
-//@ts-nocheck
 import React, { useEffect } from 'react';
 import './embedded-signup-screen.scss';
-import { MessageCircle } from 'lucide-react';
-import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
+import {
+  useAppSelector,
+  useEmbeddedSignupCallbackMutation,
+} from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
+import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
+import {
+  getAgentFlowProgress,
+  updateAgentFlowProgress,
+} from '@zonofi/zono-money-helpers';
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -54,19 +60,23 @@ export type EmbeddedSignUpDTO =
   | EmbeddedSignUpErrorDTO;
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
+  const userIdFromStore = useAppSelector(getUserId);
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
-  const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
-    useEmbeddedSignupCallbackMutation();
+  const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
   const firmName = searchParams.get('firmName');
+  const userId = searchParams.get('userId') || '';
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+
   console.log('esLinkId', esLinkId);
+  console.log('userId from embedded-signup-screen mobile-zotok', userId);
+
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
-    !(function (f, b, e, v, n, t, s) {
+    (function (f: any, b: any, e: any, v: any, n: any, t: any, s: any) {
       if (f.fbq) return;
       n = f.fbq = function () {
         n.callMethod
@@ -87,13 +97,19 @@ export const EmbeddedSignupScreen: React.FC = () => {
       window,
       document,
       'script',
-      'https://connect.facebook.net/en_US/fbevents.js'
+      'https://connect.facebook.net/en_US/fbevents.js',
+      null,
+      null,
+      null
     );
-    window.fbq('init', 'your-pixel-id-goes-here');
-    window.fbq('track', 'PageView');
+    /* eslint-enable */
+    if ((window as any).fbq) {
+      (window as any).fbq('init', 'your-pixel-id-goes-here');
+      (window as any).fbq('track', 'PageView');
+    }
 
-    window.fbAsyncInit = function () {
-      window.FB.init({
+    (window as any).fbAsyncInit = function () {
+      (window as any).FB.init({
         appId: '603092012610009',
         cookie: true,
         xfbml: true,
@@ -104,16 +120,15 @@ export const EmbeddedSignupScreen: React.FC = () => {
     };
 
     (function (d, s, id) {
-      var js,
-        fjs = d.getElementsByTagName(s)[0];
+      const fjs = d.getElementsByTagName(s)[0];
       if (d.getElementById(id)) return;
-      js = d.createElement(s);
+      const js = d.createElement(s) as HTMLScriptElement;
       js.id = id;
       js.src = 'https://connect.facebook.net/en_US/sdk.js';
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
 
-    window.addEventListener('message', (event) => {
+    window.addEventListener('message', async (event) => {
       if (
         event.origin !== 'https://www.facebook.com' &&
         event.origin !== 'https://web.facebook.com'
@@ -129,24 +144,36 @@ export const EmbeddedSignupScreen: React.FC = () => {
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           console.log('message event: ', data); // remove after testing
-          let payload = {
+          const payload: any = {
             sellerWorkspaceId: sellerWorkspaceId,
             event: data.event,
             esLinkID: esLinkId,
             data: {},
           };
           if (data.event === 'START') {
+            // No additional data needed for START
           } else if (data.event === 'CANCEL') {
-            payload.data.current_step = data.data.current_step;
+            payload.data = {
+              current_step:
+                data.data.current_step ||
+                AbandonedFlowScreens.BUSINESS_ACCOUNT_SELECTION,
+            };
           } else if (data.event === 'ERROR') {
-            payload.data.error_message = data.data.error_message;
+            payload.data = {
+              error_message: data.data.error_message || 'Unknown error',
+            };
           } else if (
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
+            if (userIdFromStore && userIdFromStore?.length > 0) {
+              await updateAgentFlowProgress(userIdFromStore, 3);
+            }
             if (data.data) {
-              payload.data.phone_number_id = data.data.phone_number_id;
-              payload.data.waba_id = data.data.waba_id;
+              payload.data = {
+                phone_number_id: data.data.phone_number_id,
+                waba_id: data.data.waba_id,
+              };
             }
           }
           // your code goes here
@@ -164,14 +191,41 @@ export const EmbeddedSignupScreen: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (userId && userId?.length > 0) {
+      dispatch(updateUserId(userId));
+    }
+  }, [userId]);
+
   const launchWhatsAppSignup = () => {
-    if (facebookSDKLoaded && typeof window.FB !== 'undefined') {
-      window.fbq('trackCustom', 'WhatsAppOnboardingStart', {
+    if (facebookSDKLoaded && typeof (window as any).FB !== 'undefined') {
+      // Reset Facebook login state before attempting new login
+      (window as any).FB.getLoginStatus(function (response: any) {
+        if (response && response.status === 'connected') {
+          (window as any).FB.logout(function () {
+            console.log('Reset Facebook state before new login');
+            performFacebookLogin();
+          });
+        } else {
+          performFacebookLogin();
+        }
+      });
+    } else {
+      setTimeout(launchWhatsAppSignup, 100);
+    }
+  };
+
+  const performFacebookLogin = () => {
+    if ((window as any).fbq) {
+      (window as any).fbq('trackCustom', 'WhatsAppOnboardingStart', {
         appId: '603092012610009',
         feature: 'whatsapp_embedded_signup',
       });
-      window.FB.login(
-        function (response) {
+    }
+
+    if ((window as any).FB) {
+      (window as any).FB.login(
+        function (response: any) {
           console.log(response, 'response ===========>');
 
           if (response.authResponse) {
@@ -182,10 +236,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
               esLinkID: esLinkId,
               sellerWorkspaceId: sellerWorkspaceId,
               data: {
-                current_step: 'not_started',
+                current_step: AbandonedFlowScreens.BUSINESS_ACCOUNT_SELECTION,
               },
-            });
-            navigate(WABA_SETUP_ROUTES.WABA_SETUP_SUCCESS.path);
+            } as any);
+            // navigate(WABA_SETUP_ROUTES.WABA_SETUP_SUCCESS.path); // Commented out - missing import
             console.log('User cancelled login or did not fully authorize.');
           }
         },
@@ -195,16 +249,20 @@ export const EmbeddedSignupScreen: React.FC = () => {
           override_default_response_type: true,
 
           extras: {
-            featureType: 'whatsapp_business_app_onboarding', // set to 'whatsapp_business_app_onboarding'
+            featureType: 'whatsapp_business_app_onboarding',
             sessionInfoVersion: '3',
             setup: { solutionID: '973279847657464' },
           },
         }
       );
-    } else {
-      setTimeout(launchWhatsAppSignup, 100);
     }
   };
+
+  useEffect(() => {
+    if (userId) {
+      getAgentFlowProgress(userId);
+    }
+  }, [userId]);
 
   return (
     <div
@@ -343,7 +401,7 @@ complete the flow.`
                     esLinkID: esLinkId,
                     sellerWorkspaceId: sellerWorkspaceId,
                     data: {},
-                  });
+                  } as any);
                   launchWhatsAppSignup();
                 }
               }}

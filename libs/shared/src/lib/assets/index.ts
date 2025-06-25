@@ -34,7 +34,7 @@ import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
 import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
-import { ReactComponent as CloseRedIcon } from './svgs/closeRed.svg';
+import { ReactComponent as CloseRedIcon } from './svgs/Close_Red_Icon.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -575,6 +575,7 @@ import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1160,6 +1161,7 @@ export const SHARED_SVGS = {
   TickDoneCheckGreen,
   FolderIcon,
   PdfIcon,
+  DeleteNewIcon: DeleteNewIconComponent,
 };
 
 export * from './svgs/sidebar-icons';

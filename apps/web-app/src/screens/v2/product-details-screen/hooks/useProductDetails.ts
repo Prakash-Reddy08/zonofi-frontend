@@ -110,7 +110,7 @@ export const useProductDetails = () => {
           customerId,
           lines: [
             {
-              quantity: '1',
+              quantity: 1,
               productVariantId: item?.productVariantId,
               operator: 'add',
             },

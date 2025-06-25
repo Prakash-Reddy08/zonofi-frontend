@@ -1,6 +1,6 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
-export const beataPlanConfig: Record<any, ColumnConfig> = {
+export const beatPlanConfig: Record<any, ColumnConfig> = {
   teamMembers: {
     name: 'Team Members',
     isComponent: true,

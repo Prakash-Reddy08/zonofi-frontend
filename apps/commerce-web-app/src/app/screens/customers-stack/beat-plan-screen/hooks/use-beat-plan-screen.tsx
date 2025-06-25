@@ -28,8 +28,8 @@ import {
 import _ from 'lodash';
 import moment, { Moment } from 'moment';
 import { useEffect, useMemo, useState } from 'react';
-import { beataPlanConfig } from '../../config/beat-plan';
-import { beataPlanNonPeriodicConfig } from '../../config/beat-plan-non-periodic';
+import { beatPlanConfig } from '../../config/beat-plan';
+import { beatPlanNonPeriodicConfig } from '../../config/beat-plan-non-periodic-config';
 import { useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 
@@ -181,6 +181,10 @@ export const useBeatPlan = () => {
   ]);
 
   useEffect(() => {
+    onSelectPage(10);
+  }, [isPeriodic]);
+
+  useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
       const allRoutes = getAllRoutesList(allRoutesResponse?.data?.folders);
 
@@ -264,7 +268,7 @@ export const useBeatPlan = () => {
   };
 
   const columns = useReactTableCell(
-    beataPlanNonPeriodicConfig ? beataPlanConfig : beataPlanNonPeriodicConfig,
+    isPeriodic ? beatPlanConfig : beatPlanNonPeriodicConfig,
     () => {},
     '',
     () => {},

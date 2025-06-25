@@ -142,11 +142,11 @@ const BeatRouteDetailsComponent: React.FC<BeatRouteDetailsProps> = ({
             alt="location"
             className="beat-details-container-emtpy-png"
           />
-          <span className="beat-details-container-emtpy-header primary-font-regular">
+          <span className="beat-details-container-emtpy-header primary-font-semibold">
             Beat Plan
           </span>
           <span className="beat-details-container-emtpy-paragraph primary-font-regular">
-            {`Select team member and scheduler their daily ${beatPlanType}`}
+            {`Select team member and schedule their daily ${beatPlanType}`}
           </span>
         </div>
       ) : (

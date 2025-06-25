@@ -51,7 +51,6 @@ import ZonoLogoLatest from './svgs/ZonoLogo.svg';
 import ZonoLogoWithTitle from './svgs/ZonoLogoWithTitle.svg';
 import ShareLedger from './svgs/share_ledger.svg';
 import SharePayment from './svgs/payment-link.svg';
-import { HomeIcon, ChannelIcon, ZonoMoneyIcon } from './icons';
 import User from './svgs/user-icon.svg';
 import Shop from './svgs/shop.svg';
 import Verified from './svgs/verified.svg';
@@ -249,10 +248,4 @@ export const PNGS = {
   Kyc: Kyc,
   ESBG1: ESBG1,
   Whatsapp3D: Whatsapp3D,
-};
-
-export const ICONS = {
-  Home: HomeIcon,
-  Channels: ChannelIcon,
-  ZonoMoney: ZonoMoneyIcon,
 };

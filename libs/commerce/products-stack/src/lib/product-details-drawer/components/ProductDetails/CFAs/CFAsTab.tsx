@@ -412,7 +412,7 @@ const CFAsTab: React.FC<{
                 fontColor: '#D32F2F',
               },
             ]}
-            disabled={isTourActive ? true : false}
+            disabled={true}
             anchorOrigin={{
               vertical: 'bottom',
               horizontal: 'right',

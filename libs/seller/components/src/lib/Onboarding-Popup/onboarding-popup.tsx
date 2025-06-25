@@ -3,10 +3,12 @@ import './onboarding-popup.scss';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface OnboardingPopupProps {
+  newSellerName: string;
   onClose: () => void;
 }
 
 export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
+  newSellerName,
   onClose,
 }) => {
   return (
@@ -21,8 +23,8 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
               colors={{}}
             />
           </div>
-          <h1>Welcome! Agri Tech Pvt Ltd.</h1>
-          <p>Go through the sept-by-step process to unlock the steps.</p>
+          <h1>{`Welcome! ${newSellerName}.`}</h1>
+          <p>Go through the step-by-step process to unlock the steps.</p>
         </div>
         <div className="popupbody_Sec">
           <ul>
@@ -65,7 +67,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
                 <h3>Increase growth by WhatsApp Orders 📦</h3>
                 <p>
                   Quickly add new customer details to manage and streamline your
-                  clientinteractions.
+                  client interactions.
                 </p>
               </div>
               <button>Get Started Now!</button>
@@ -90,7 +92,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
                 </h3>
                 <p>
                   Quickly add new customer details to manage and streamline your
-                  clientinteractions.
+                  client interactions.
                 </p>
               </div>
               <button>Get Started Now!</button>
@@ -113,7 +115,7 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
                 <h3>Automate Customer Responses by GenAI on WhatsApp.</h3>
                 <p>
                   Quickly add new customer details to manage and streamline your
-                  clientinteractions.
+                  client interactions.
                 </p>
               </div>
               <button>Get Started Now!</button>

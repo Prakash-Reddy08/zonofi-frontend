@@ -3,14 +3,6 @@
 //   z-index: 10; // or higher if needed
 // }
 
-.customer-screen-list-view {
-  z-index: -1;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
 .clear-filter-btn {
   width: 110px;
   background-color: transparent;
@@ -63,5 +55,16 @@
 
   &-item:hover {
     background-color: #e8f4fb;
+  }
+}
+
+.create-customer-popup-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  &-left{
+    display: flex;
+    align-items: center;
   }
 }

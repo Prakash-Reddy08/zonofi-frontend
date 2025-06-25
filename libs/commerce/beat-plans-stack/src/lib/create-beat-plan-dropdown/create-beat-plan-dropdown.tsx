@@ -109,11 +109,27 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
             onClick={handleCreateClick}
             style={{ cursor: 'pointer' }}
           >
-            <img src={SHARED_SVGS.BeatPlanIcon} alt="Create Icon" />
-            <div
-              style={{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }}
-            >
-              Create
+            <div className="create-customer-popup-container">
+              <div className="create-customer-popup-container-left">
+                <img src={SHARED_SVGS.BeatPlanIcon} alt="Create Icon" />
+                <div
+                  style={{
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Create
+                </div>
+              </div>
+              <img
+                src={SHARED_SVGS.ArrowDownDark}
+                alt=""
+                style={{
+                  transition: 'transform 0.3s ease',
+                  transform: !showSubPopup ? 'rotate(180deg)' : 'rotate(0deg)',
+                }}
+              />
             </div>
           </div>
 
@@ -123,7 +139,8 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
               style={{
                 position: 'absolute',
                 top: 0,
-                left: '100%',
+                // left: '100%',
+                right: '100%',
                 background: '#fff',
                 border: '1px solid #D9D9D9',
                 borderRadius: 4,

@@ -21,7 +21,13 @@ import {
 } from '@mui/icons-material';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
 import './groups-side-bar.scss';
-import { CustomerGroupType, FolderItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  FolderItem,
+  SiftScreenEnum,
+  clearAppliedFiltersByScreen,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   EmptyViewNew,
@@ -745,26 +751,24 @@ export const GroupsSidebarPanel: React.FC<GroupsSidebarPanelProps> = ({
                       />
                     }
                   />
-                  {cg.name !== 'Newly Acquired Leads' ? (
-                    <MoreVertIcon
-                      className={`groups-sidebar__kebab ${
-                        selectedGroupId === cg.id
-                          ? 'groups-sidebar__kebab--visible'
-                          : ''
-                      }`}
-                      onClick={(e) => {
-                        setSelectedGroupId(cg.id);
-                        //@ts-ignore
-                        openMenu(e, {
-                          kind: 'GROUP',
-                          id: cg.id,
-                          name: cg.name,
-                          emojiId: cg.emojiId,
-                          type: rootType,
-                        });
-                      }}
-                    />
-                  ) : null}
+                  <MoreVertIcon
+                    className={`groups-sidebar__kebab ${
+                      selectedGroupId === cg.id
+                        ? 'groups-sidebar__kebab--visible'
+                        : ''
+                    }`}
+                    onClick={(e) => {
+                      setSelectedGroupId(cg.id);
+                      //@ts-ignore
+                      openMenu(e, {
+                        kind: 'GROUP',
+                        id: cg.id,
+                        name: cg.name,
+                        emojiId: cg.emojiId,
+                        type: rootType,
+                      });
+                    }}
+                  />
                 </ListItem>
                 {renameState?.groupId === cg.id && (
                   <ListItem className="groups-sidebar-panel__create-row">

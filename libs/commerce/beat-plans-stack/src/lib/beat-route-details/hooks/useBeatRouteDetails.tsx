@@ -2,6 +2,7 @@ import {
   Chips,
   ChipsListItem,
   SHARED_SVGS,
+  Tooltip,
   globalStyles,
   useReactTableCell,
 } from '@zonofi/shared';
@@ -43,13 +44,13 @@ export const useBeatRouteDetails = (
     ...(beatPlanType === 'route'
       ? {
           route: {
-            name: 'route',
+            name: 'Routes',
             isComponent: true,
           },
         }
       : {
           customers: {
-            name: 'customers',
+            name: 'Customers',
             isComponent: true,
           },
         }),
@@ -377,40 +378,58 @@ export const useBeatRouteDetails = (
           <div>
             <div className="each-beat-details-container">
               {isMiscellaneous && (
-                <img
-                  src={SHARED_SVGS?.TrashIcon}
-                  alt="deleteIcon"
-                  onClick={() => {
-                    addDeleteRow(index, 'Delete', 0, true);
-                  }}
-                  width={20}
-                  height={20}
-                  className="each-beat-details-container-delete"
-                />
+                <Tooltip
+                  title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format(
+                    'DD/MM/YYYY'
+                  )}"`}
+                >
+                  <img
+                    src={SHARED_SVGS?.TrashIcon}
+                    alt="deleteIcon"
+                    onClick={() => {
+                      addDeleteRow(index, 'Delete', 0, true);
+                    }}
+                    width={20}
+                    height={20}
+                    className="each-beat-details-container-delete"
+                  />
+                </Tooltip>
               )}
               {!isPerodic && data?.length > 1 && (
-                <img
-                  src={SHARED_SVGS?.TrashIcon}
-                  alt="deleteIcon"
-                  onClick={() => {
-                    addDeleteRow(index, 'Delete', 0);
-                  }}
-                  width={20}
-                  height={20}
-                  className="each-beat-details-container-delete"
-                />
+                <Tooltip
+                  title={`Delete ${
+                    beatPlanType === 'route' ? 'Route' : 'Customer'
+                  }`}
+                >
+                  <img
+                    src={SHARED_SVGS?.TrashIcon}
+                    alt="deleteIcon"
+                    onClick={() => {
+                      addDeleteRow(index, 'Delete', 0);
+                    }}
+                    width={20}
+                    height={20}
+                    className="each-beat-details-container-delete"
+                  />
+                </Tooltip>
               )}
               {activePerodic && (
-                <img
-                  src={SHARED_SVGS?.AddCircle}
-                  alt="plus Icon"
-                  className="each-beat-details-container-plusIcon"
-                  width={20}
-                  height={20}
-                  onClick={() => {
-                    addDeleteRow(index, 'Add', 0);
-                  }}
-                />
+                <Tooltip
+                  title={`Add ${
+                    beatPlanType === 'route' ? 'Route' : 'Customer'
+                  }`}
+                >
+                  <img
+                    src={SHARED_SVGS?.AddCircle}
+                    alt="plus Icon"
+                    className="each-beat-details-container-plusIcon"
+                    width={20}
+                    height={20}
+                    onClick={() => {
+                      addDeleteRow(index, 'Add', 0);
+                    }}
+                  />
+                </Tooltip>
               )}
             </div>
           </div>

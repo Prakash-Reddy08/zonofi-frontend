@@ -4,4 +4,5 @@ export const SELLER_WEBAPP_ROUTES = {
   ACCEPT_ORDERS_LIST: '/orders/submitted',
   DRAFT_ORDERS_LIST: '/orders/draft',
   ORDER_DETAILS: '/order/details',
+  SURVEY_FORM: '/form',
 };

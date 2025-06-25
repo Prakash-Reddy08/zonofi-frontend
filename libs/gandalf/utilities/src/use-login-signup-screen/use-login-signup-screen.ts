@@ -192,13 +192,6 @@ export const useLoginSignupScreen = () => {
   };
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
-  useEffect(() => {
-    if (stepFromPath === 'gstDetails') {
-      if (isProduction) {
-        regenerateTokenAPIFn();
-      }
-    }
-  }, [stepFromPath]);
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
