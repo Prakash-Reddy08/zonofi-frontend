@@ -28,3 +28,35 @@
     }
   }
 }
+
+
+.custom-date-down {
+  display: flex;
+  justify-content: start;
+  gap: 8px;
+}
+.custom-date-down-select-date {
+  justify-content: space-between;
+}
+.campare-check-box-container {
+  z-index: 100;
+  margin-left: 12px;
+  padding: 8px;
+  background-color: #ffffff;
+  border: 1px solid #dcdfe4;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+
+  &:hover {
+    border: 1px solid #32a7e8;
+  }
+  .campare-check-box-icon {
+    cursor: pointer;
+  }
+  .campare-check-box-text {
+    font-size: 14px;
+    margin-left: 8px;
+    cursor: pointer;
+  }
+}
