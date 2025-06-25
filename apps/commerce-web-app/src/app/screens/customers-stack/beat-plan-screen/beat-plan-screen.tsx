@@ -219,7 +219,7 @@ export const BeatPlanScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIcon,
+              icon: SHARED_SVGS?.TrashIcon,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({
@@ -232,9 +232,12 @@ export const BeatPlanScreen: React.FC = () => {
                   varient: 'delete',
                 });
               },
-              fontColor: 'black',
+              fontColor: '#DD360C',
             },
           ]}
+          kebabMenuCustomStyles={{
+            width: 104,
+          }}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'right',
