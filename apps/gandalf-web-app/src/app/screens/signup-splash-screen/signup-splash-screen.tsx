@@ -1,4 +1,4 @@
-import { PNGS, SplashScreen, SVGS } from '@zonofi/gandalf-components';
+import { PNGS, SplashScreen } from '@zonofi/gandalf-components';
 import React, { useState } from 'react';
 import './signup-splash-screen.scss';
 import { useNavigate } from 'react-router-dom';
