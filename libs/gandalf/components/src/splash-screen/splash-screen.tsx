@@ -26,9 +26,16 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 }) => {
   return (
     <div className="splash-screen">
+      <div className="splash-screen-header">
+        <img
+          src={SVGS.ZotokLogo}
+          alt=""
+          className="splash-screen-header-image"
+        />
+      </div>
       <div
         className="splash-screen-body"
-        style={screenNumber === 1 ? { justifyContent: 'center' } : {}}
+        style={screenNumber === 0 ? { paddingTop: '70px' } : {}}
       >
         <img src={imageUrl} alt="" className="splash-screen-body-image" />
       </div>
@@ -54,6 +61,10 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
           <div className="splash-screen-footer-identifier">
             <span
               className="identifier-circle"
+              style={screenNumber === 0 ? { backgroundColor: '#32A7E8' } : {}}
+            ></span>
+            <span
+              className="identifier-circle"
               style={screenNumber === 1 ? { backgroundColor: '#32A7E8' } : {}}
             ></span>
             <span
@@ -67,10 +78,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
             <span
               className="identifier-circle"
               style={screenNumber === 4 ? { backgroundColor: '#32A7E8' } : {}}
-            ></span>
-            <span
-              className="identifier-circle"
-              style={screenNumber === 5 ? { backgroundColor: '#32A7E8' } : {}}
             ></span>
           </div>
           <ZoButton
