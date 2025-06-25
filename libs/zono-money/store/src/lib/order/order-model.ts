@@ -999,3 +999,8 @@ export interface UpdatePOStatusRequest {
   poFileId: string;
   status: string;
 }
+
+export interface AcceptOrderRequest {
+  orderId?: number;
+  status: string;
+}

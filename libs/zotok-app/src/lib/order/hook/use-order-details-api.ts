@@ -13,6 +13,7 @@ import {
   ErrorVariants,
   getSellerWorkspaceId,
   useAppSelector,
+  useAcceptOrderMutation,
 } from '@zonofi/zono-money-store';
 import {
   OrderProductActionType,
@@ -39,6 +40,7 @@ export const useOrderDetailsApi = ({
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
+  const [acceptOrderApi, acceptOrderApiResponse] = useAcceptOrderMutation();
 
   const currentOrderId = useMemo(() => {
     const { lines = [] } = poDetailsData || {};
@@ -94,7 +96,7 @@ export const useOrderDetailsApi = ({
                 unitPrice: item?.newPrice,
               },
         ],
-        orderId: currentOrderId.toString(),
+        orderId: currentOrderId,
       },
     });
   };
@@ -112,7 +114,7 @@ export const useOrderDetailsApi = ({
             poFileLineId: item?.poFileLineId,
           },
         ],
-        orderId: currentOrderId.toString(),
+        orderId: currentOrderId,
         poFileId: poDetailsData?.pofileId,
       },
     });
@@ -156,6 +158,18 @@ export const useOrderDetailsApi = ({
         ],
         orderId: currentOrderId,
       },
+    });
+  };
+
+  const onAcceptDraftOrder = () => {
+    acceptOrderApi({
+      workspaceId: sellerWorkspaceId,
+      body: [
+        {
+          orderId: Number(currentOrderId),
+          status: 'Approved',
+        },
+      ],
     });
   };
 
@@ -267,7 +281,7 @@ export const useOrderDetailsApi = ({
       navigate(-1);
       dispatch(
         showToast({
-          message: 'Order Approved Successfully',
+          message: 'Order Acknowledged Successfully',
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
@@ -276,7 +290,7 @@ export const useOrderDetailsApi = ({
     } else if (approvePoResponse.isError) {
       dispatch(
         showToast({
-          message: 'Order Approval Failed',
+          message: 'Order Acknowledged Failed',
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
@@ -284,6 +298,29 @@ export const useOrderDetailsApi = ({
       );
     }
   }, [approvePoResponse]);
+
+  useEffect(() => {
+    if (acceptOrderApiResponse.isSuccess) {
+      navigate(-1);
+      dispatch(
+        showToast({
+          message: 'Order Acknowledged Successfully',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    } else if (acceptOrderApiResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Order Acknowledged Failed',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [acceptOrderApiResponse]);
 
   return {
     poDetailsData,
@@ -294,5 +331,7 @@ export const useOrderDetailsApi = ({
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
+    onAcceptDraftOrder,
+    acceptOrderApiResponse,
   };
 };

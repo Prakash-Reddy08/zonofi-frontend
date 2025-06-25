@@ -132,16 +132,16 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
             </Text>
 
             <View className="order-details-promotions">
-              {lineItem?.promotionNames.length > 0 && (
+              {lineItem?.promotionNames?.length > 0 && (
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
               {!lineItem?.lineDiscount?.discount && (
                 <AddDiscount
                   showDot={
-                    lineItem?.promotionNames.filter(
+                    lineItem?.promotionNames?.filter(
                       (name) => name !== 'Inline Discount'
-                    ).length > 0
+                    )?.length > 0
                   }
                   onPress={() => {}}
                 />
@@ -202,7 +202,10 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               onPlusPress={onPlusPress}
               onRemovePress={() => onRemovePress?.(lineItem)}
               disable={inputState.quantity <= productMOQ}
-              showRemoveLine={showRemoveLine}
+              showRemoveLine={
+                lineItem?.productVariantId ? showRemoveLine : false
+              }
+              hideQuantity={!lineItem?.productVariantId}
             />
           </View>
         </View>

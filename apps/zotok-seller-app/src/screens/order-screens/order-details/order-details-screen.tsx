@@ -12,7 +12,7 @@ import {
   useOrderDetailsInfo,
   useOrderDetailsApi,
 } from '@zonofi/zotok-app';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   getScreenOrientation,
   PoOrderDetailsResponse,
@@ -24,6 +24,8 @@ import { isEmpty } from 'lodash';
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
+  const { state } = useLocation();
+
   const screenOrientation = useAppSelector(getScreenOrientation);
 
   const {
@@ -35,6 +37,8 @@ export const OrderDetailsScreen: React.FC = () => {
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
+    acceptOrderApiResponse,
+    onAcceptDraftOrder,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
@@ -96,26 +100,41 @@ export const OrderDetailsScreen: React.FC = () => {
         )}
       </View>
 
-      <View className="order-details-button-view">
-        <CommonButton
-          text="Cancel Order"
-          buttonStyle="cancel-button-view"
-          onPress={onCancelOrder}
-          spinnerColor={'white'}
-          spinnerStyle="cancel-button-view-spinner"
-          loading={cancelOrderRes.isLoading}
-          spinnerSize={20}
-        />
-        <CommonButton
-          text="Accept Order"
-          buttonStyle="accept-button-view"
-          onPress={onAcceptOrder}
-          icon={SVGS.ArrowRightWhite}
-          spinnerStyle="accept-button-view-spinner"
-          spinnerColor={'white'}
-          spinnerSize={20}
-          loading={approvePoResponse.isLoading}
-        />
+      <View className={`order-details-button-view ${state?.orderStatus}`}>
+        {state?.orderStatus === 'submitted' ? (
+          <>
+            <CommonButton
+              text="Cancel Order"
+              buttonStyle="cancel-button-view"
+              onPress={onCancelOrder}
+              spinnerColor={'white'}
+              spinnerStyle="cancel-button-view-spinner"
+              loading={cancelOrderRes.isLoading}
+              spinnerSize={20}
+            />
+            <CommonButton
+              text="Accept Order"
+              buttonStyle="accept-button-view"
+              onPress={onAcceptOrder}
+              icon={SVGS.ArrowRightWhite}
+              spinnerStyle="accept-button-view-spinner"
+              spinnerColor={'white'}
+              spinnerSize={20}
+              loading={approvePoResponse.isLoading}
+            />
+          </>
+        ) : (
+          <CommonButton
+            text="Accept Order"
+            buttonStyle="accept-button-view"
+            onPress={onAcceptDraftOrder}
+            icon={SVGS.ArrowRightWhite}
+            spinnerStyle="accept-button-view-spinner"
+            spinnerColor={'white'}
+            spinnerSize={20}
+            loading={acceptOrderApiResponse.isLoading}
+          />
+        )}
       </View>
     </ScreenWrapper>
   );

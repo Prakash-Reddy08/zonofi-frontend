@@ -15,6 +15,7 @@ interface QuantityEditorCardProps {
   onRemovePress?: () => void;
   disable?: boolean;
   showRemoveLine?: boolean;
+  hideQuantity?: boolean;
 }
 
 export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
@@ -27,6 +28,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   onRemovePress,
   disable,
   showRemoveLine = true,
+  hideQuantity = false,
 }) => {
   return (
     <View className="quantity-editor-container">
@@ -36,30 +38,32 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
         </Text>
       )}
 
-      <View className="quantity-editor-controls">
-        <TouchableOpacity
-          className="quantity-editor-minus"
-          onPress={onMinusPress}
-          disabled={disable}
-        >
-          <img src={SVGS.MinusIcon} />
-        </TouchableOpacity>
+      {!hideQuantity && (
+        <View className="quantity-editor-controls">
+          <TouchableOpacity
+            className="quantity-editor-minus"
+            onPress={onMinusPress}
+            disabled={disable}
+          >
+            <img src={SVGS.MinusIcon} />
+          </TouchableOpacity>
 
-        <input
-          type="text"
-          className="quantity-editor-input font-semibold"
-          value={quantity?.toString()}
-          onChange={(e) => onQuantityChange?.(Number(e.target.value))}
-          onBlur={onInputBlur}
-        />
+          <input
+            type="text"
+            className="quantity-editor-input font-semibold"
+            value={quantity?.toString()}
+            onChange={(e) => onQuantityChange?.(Number(e.target.value))}
+            onBlur={onInputBlur}
+          />
 
-        <TouchableOpacity
-          className="quantity-editor-plus"
-          onPress={onPlusPress}
-        >
-          <img src={SVGS.PlusIcon} />
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity
+            className="quantity-editor-plus"
+            onPress={onPlusPress}
+          >
+            <img src={SVGS.PlusIcon} />
+          </TouchableOpacity>
+        </View>
+      )}
 
       {showRemoveLine && (
         <TouchableOpacity
