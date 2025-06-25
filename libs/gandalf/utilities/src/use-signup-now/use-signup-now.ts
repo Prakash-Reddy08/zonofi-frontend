@@ -408,16 +408,6 @@ export const useSignUpNow = ({
   }, [resendOTPResponse]);
 
   useEffect(() => {
-    sessionStorage.removeItem('pageVisited');
-    if (
-      isAuthenticated &&
-      (mobileOtpFromStore !== '' || emailOtpFromStore !== '')
-    ) {
-      dispatch(logOut());
-    }
-  }, []);
-
-  useEffect(() => {
     if (sellerDetails.phoneNumber || sellerDetails.emailId) {
       setShowOtpInput(true);
     }
