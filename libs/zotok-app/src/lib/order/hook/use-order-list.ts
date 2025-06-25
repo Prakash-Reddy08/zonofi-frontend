@@ -35,7 +35,7 @@ export const useOrderList = () => {
         customerId: '',
         skip: pageParams.pageNo,
         sortBy: 'orderPlacedAt',
-        sortDirection: SortDirection.ASCENDING,
+        sortDirection: SortDirection.DESCENDING,
         includeSummary: true,
         includeInvoice: true,
         includeProductInfo: true,
