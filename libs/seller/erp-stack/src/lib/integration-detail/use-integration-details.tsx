@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import {
   AppListCodes,
+  AppTabList,
   dispatch,
   ErrorVariants,
   GetAppsListResponse,
@@ -34,7 +35,7 @@ interface UseIntegrationDetailProps {
   isInstallView?: boolean;
   navigateToDataSyncTab?: () => void;
   navigateToAppsTab?: () => void;
-  appListData?: GetAppsListResponse[];
+  appListData?: AppTabList[];
 }
 
 export const useIntegrationDetail = ({

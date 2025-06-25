@@ -85,6 +85,11 @@ export interface AudienceRequest {
   sortDirection?: 'ASC' | 'DESC'; // default: "ASC"
   dontIncludePagination?: boolean;
   excludedAudience?: boolean;
+  isActive?: 0 | 1; // default: true
+  divisionIds?: string[]; // default: []
+  customer_segment?: string[]; // default: []
+  routes?: string[]; // default: []
+  onboardingStatus?: string[]; // default: []
 }
 export interface AudienceResponse {
   customers: AudienceCustomer[];

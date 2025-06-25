@@ -56,6 +56,7 @@ export const useCampaingScreen = () => {
     updatePreferences,
     getPreferences,
     getUserViewPreferenceResponse,
+    pageNo,
   } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
 
   const appliedSiftFilters = useAppSelector(
@@ -78,7 +79,7 @@ export const useCampaingScreen = () => {
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
   );
-  const { pageNo, pageSize, dateRange } = useMemo(() => {
+  const { pageSize, dateRange } = useMemo(() => {
     const { pageNo, pageSize, dateRange } = userViewPreference;
     return {
       pageNo: pageNo || 1,

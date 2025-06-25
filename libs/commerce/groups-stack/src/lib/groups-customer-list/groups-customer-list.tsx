@@ -15,11 +15,16 @@ import { GroupsFooter } from '../groups-footer/groups-footer';
 import { GetString, ZoCustomerDetails } from '@zonofi/zo-components';
 import {
   AppliedSiftFilterView,
+  AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { titleTruncate } from '@zonofi/common';
 import { Button } from '@mui/material';
-import { CustomerGroupType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  CustomerGroupType,
+  ListInputItemOptions,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 import './groups-customer-list.scss';
 import _ from 'lodash';
 
@@ -39,6 +44,7 @@ interface GroupsCustomerListProps {
   >;
   setSearchSelectCustomerDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addGroupMemberResponse: any;
+  fetchAllGroups: any;
 }
 
 export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
@@ -48,6 +54,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   setSearchSelectCustomerDrawer,
   selectedMember,
   addGroupMemberResponse,
+  fetchAllGroups,
 }) => {
   const {
     onDeleteGroupMembers,
@@ -68,6 +75,7 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
   } = useGroupCustomerList({
     selectedMember,
     addGroupMemberResponse,
+    fetchAllGroups,
   });
 
   const getGroupsCustomerData = () => {
@@ -78,18 +86,18 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         '-';
       return {
         sNo: {
-          title: startRecord + index,
+          title: (startRecord + index).toString(),
           image: (
             <img
               src={
                 selectedIds?.includes(item?.customerId)
                   ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
+                  : SHARED_SVGS.CheckBoxDefault
               }
               width={'15px'}
               height={'15px'}
               style={{
-                paddingLeft: '4px',
+                paddingLeft: '6px',
                 paddingRight: '12px',
                 cursor: 'pointer',
               }}
@@ -147,23 +155,29 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
               />
             </Tooltip>
           ) : (
-            address
+            <GetString text={address} />
           ),
         actions: (
           <CustomSvg
             svg={SHARED_SVGS.DeleteIcon}
             colors={{
-              fill: '#DD360C',
+              fill: selectedIds?.length > 0 ? '#F0A997' : '#DD360C',
             }}
             height={22}
             width={22}
-            style={{ marginRight: '8px', cursor: 'pointer' }}
-            onClick={() => {
-              onDeleteGroupMembers({
-                groupId: selectedMember.id,
-                customerIds: [item?.customerId],
-              });
+            style={{
+              marginRight: '8px',
+              cursor: selectedIds?.length > 0 ? 'not-allowed' : 'pointer',
             }}
+            onClick={
+              selectedIds?.length > 0
+                ? undefined
+                : () =>
+                    onDeleteGroupMembers({
+                      groupId: selectedMember.id,
+                      customerIds: [item?.customerId],
+                    })
+            }
           />
         ),
       };
@@ -174,22 +188,20 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
       style={{
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
-        width: '100%',
+        ...globalStyles.flex1,
       }}
     >
       {!_.isUndefined(selectedMember) && (
         <>
           <div
             style={{
-              height: 52,
-              width: '100%',
               borderBottom: '1px solid #d9d9d9',
               padding: '8px 16px',
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenter,
             }}
           >
-            <GetString text="Assigned Customers to" />
+            <GetString text="Assigned Customers to" fontStyle="semibold" />
 
             <div className="MuiListItemIcon__emoji">
               {selectedMember?.emojiId}
@@ -215,7 +227,10 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
                 text: `Customers`,
               }}
               filter={{
-                listInputItemOptions: [],
+                listInputItemOptions: [
+                  ListInputItemOptions.cfa,
+                  ListInputItemOptions.divisions,
+                ],
               }}
               search={{
                 handleKeyEnter: handleKeyEnter,
@@ -269,7 +284,8 @@ export const GroupsCustomerList: React.FC<GroupsCustomerListProps> = ({
         </>
       )}
 
-      <AppliedSiftFilterView />
+      {/* <AppliedSiftFilterView /> */}
+      <AppliedSmartFilterView />
       {groupMembersData?.isLoading ? (
         <TableSkeleton columnCount={4} />
       ) : groupMembersData?.data?.length === 0 &&

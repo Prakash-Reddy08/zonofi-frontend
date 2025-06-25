@@ -494,6 +494,14 @@ import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.sv
 import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
 import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
+import { ReactComponent as OnBoardingpopuptopIcon } from './svgs/onBoardingpopuptopIcon.svg';
+import { ReactComponent as GrowRevenuWhatsAppIcon } from './svgs/GrowRevenuWhatsAppIcon.svg';
+import { ReactComponent as IncreaseGrowthIcon } from './svgs/IncreaseGrowthIcon.svg';
+import IncreaseGrowthBg from './svgs/increaseGrowth_bg.svg';
+import GrowRevenueBg from './svgs/GrowRevenueBg.svg';
+import ImproveCollectionBg from './svgs/ImproveCollectionBg.svg';
+import { ReactComponent as ImproveCollectionPaymentIcon } from './svgs/ImproveCollectionPaymentIcon.svg';
+import { ReactComponent as AutomateCustomerResponseIcon } from './svgs/AutomateCustomerResponseIcon.svg';
 import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
 import { ReactComponent as ChecklistDrawerBackground } from './svgs/ChecklistDrawerBackground.svg';
 import { ReactComponent as RightArrowComp } from './svgs/right_arrow.svg';
@@ -565,6 +573,9 @@ import AgentKnowledge1 from './pngs/agent-knowledge-placeholder-1.png';
 import AgentKnowledge2 from './pngs/agent-knowledge-placeholder-2.png';
 import AgentKnowledge3 from './pngs/agent-knowledge-placeholder-3.png';
 import PdfIcon from './svgs/pdf.svg';
+import CSVIcon from './svgs/CSV.svg';
+import CloseRedIconRounded from './svgs/CloseRed.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -714,11 +725,21 @@ export const SHARED_SVGS = {
   SetupWABA,
   Task_Done,
   CheckComp,
+  OnBoardingpopuptopIcon,
+  GrowRevenuWhatsAppIcon,
+  IncreaseGrowthIcon,
+  ImproveCollectionPaymentIcon,
+  AutomateCustomerResponseIcon,
+  IncreaseGrowthBg,
+  GrowRevenueBg,
+  ImproveCollectionBg,
   BuildCustomerListComp,
   CustomersTabIconComponent,
   ChecklistDrawerBackground,
   ChecklistCloseComp,
   RightArrowComp,
+  CSVIcon,
+  CloseRedIconRounded: CloseRedIconRounded,
   PlaceholderComp,
   ChecklistCompletedComp,
   ChecklistCompletion: ChecklistCompletion,
@@ -1140,6 +1161,7 @@ export const SHARED_SVGS = {
   TickDoneCheckGreen,
   FolderIcon,
   PdfIcon,
+  DeleteNewIcon: DeleteNewIconComponent,
 };
 
 export * from './svgs/sidebar-icons';

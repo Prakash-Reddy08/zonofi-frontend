@@ -1,3 +1,15 @@
+.date-range-container {
+  width: 80vw;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: 8px;
+
+  &-text {
+    font-size: 14px;
+    color: var(--black);
+  }
+}
+
 /* === CUSTOM STYLES FOR REACT-DATE-RANGE === */
 .rdrDayNumber span {
   color: var(--black);

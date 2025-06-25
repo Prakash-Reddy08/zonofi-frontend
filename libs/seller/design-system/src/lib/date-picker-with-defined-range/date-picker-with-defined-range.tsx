@@ -35,6 +35,7 @@ export const DatePickerWithDefinedRange: React.FC<
   const handleChange = (ranges) => {
     const newRange = ranges['selection'];
     setDate(newRange);
+    setSelectedDate && setSelectedDate(ranges);
   };
 
   return (

@@ -1,7 +1,8 @@
 // Gives all the alterIds within the given date range
 export const getTallyVoucherAlterIdsWithinDateRange = (
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ) => {
   return `
         <ENVELOPE>
@@ -16,6 +17,11 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
                   <STATICVARIABLES>
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                             ${
+                               companyName
+                                 ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                                 : ''
+                             }
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
@@ -30,7 +36,10 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
       </ENVELOPE>`;
 };
 
-export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
+export const getTallyVoucherAlterIdsWithinDateRangeAfter = (
+  maxId: string,
+  companyName?: string
+) => {
   return `
         <ENVELOPE>
           <HEADER>
@@ -41,6 +50,13 @@ export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
           </HEADER>
           <BODY>
               <DESC>
+                <STATICVARIABLES>
+                          ${
+                            companyName
+                              ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                              : ''
+                          }
+                  </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
                           <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMVOUCHERDATA">
@@ -59,7 +75,8 @@ export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
 export const getTallyVouchersWithinAlterIds = (
   alterId1: string,
   alterId2: string,
-  voucherTypeNames: string[]
+  voucherTypeNames: string[],
+  companyName?: string
 ) => {
   const groupCondition = voucherTypeNames
     .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
@@ -75,6 +92,13 @@ export const getTallyVouchersWithinAlterIds = (
           </HEADER>
           <BODY>
               <DESC>
+                <STATICVARIABLES>
+                           ${
+                             companyName
+                               ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                               : ''
+                           }
+                  </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
                           <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMVOUCHERDATA">
@@ -94,7 +118,8 @@ export const getTallyVouchersWithinAlterIds = (
 // Gives data > given alterId
 export const getTallyVouchersWithAlterId = (
   alterId: string,
-  voucherTypeNames: string[]
+  voucherTypeNames: string[],
+  companyName?: string
 ) => {
   const groupCondition = voucherTypeNames
     .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
@@ -110,6 +135,13 @@ export const getTallyVouchersWithAlterId = (
           </HEADER>
           <BODY>
               <DESC>
+                  <STATICVARIABLES>
+                      ${
+                        companyName
+                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                          : ''
+                      }
+                  </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>
                           <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMVOUCHERDATA">
@@ -149,6 +181,7 @@ export const getTallyVouchersWithDateRange = (
                   <STATICVARIABLES>
                       <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                       <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
+                       <SVCURRENTCOMPANY>$$CurrentCompany</SVCURRENTCOMPANY>
                   </STATICVARIABLES>
                   <TDL>
                       <TDLMESSAGE>

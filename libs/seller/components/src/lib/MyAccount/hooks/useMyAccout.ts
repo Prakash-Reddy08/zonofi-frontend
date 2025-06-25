@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { SVGS } from '../../Assets';
 import {
   getWorkspace,
+  TrackEventType,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const useMyAccount = () => {
@@ -16,6 +18,7 @@ export const useMyAccount = () => {
   ];
   const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
     useLazyGetBillingAndPlanDetailsQuery();
+  const [trackEventApi] = useTrackEventMutation();
   const [selectedTab, setSelectedTab] = useState(0);
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
@@ -57,6 +60,12 @@ export const useMyAccount = () => {
   useEffect(() => {
     getCreditAndBillilngAPICall();
   }, []);
+
+  useEffect(() => {
+    if (modalState.isOpen) {
+      trackEventApi({ eventType: TrackEventType.SETTINGS_VIEW_EDIT });
+    }
+  }, [modalState.isOpen]);
 
   return {
     tabs,

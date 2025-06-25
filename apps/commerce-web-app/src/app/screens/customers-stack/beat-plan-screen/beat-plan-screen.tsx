@@ -2,7 +2,12 @@ import React from 'react';
 import './beat-plan-screen.scss';
 import { useBeatPlan } from './hooks/use-beat-plan-screen';
 import { BeatPlanCalendarView, BeatPlanHeader } from '@zonofi/beat-plans-stack';
-import { BeatPlanViewType, SiftScreenEnum } from '@zonofi/seller-rtk-store';
+import {
+  BeatPlanViewType,
+  SiftScreenEnum,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
   CustomSvg,
@@ -12,6 +17,10 @@ import {
   TableSkeleton,
   globalStyles,
   Avatar,
+  Hoverable,
+  WarningModal,
+  ToastNew,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -21,6 +30,8 @@ import './beat-plan-screen.scss';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { titleTruncate } from '@zonofi/common';
+import _ from 'lodash';
 
 export const BeatPlanScreen: React.FC = () => {
   const {
@@ -54,6 +65,12 @@ export const BeatPlanScreen: React.FC = () => {
     nextMonth,
     getRange,
     goToCustomers,
+    navigateToBeatPlanDetails,
+    actionToastData,
+    warningModal,
+    setWarningModal,
+    onDeleteBeatPlan,
+    navigate,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -80,28 +97,39 @@ export const BeatPlanScreen: React.FC = () => {
             {option}
           </div>
         ))}
-        <div
-          style={{
-            height: 24,
-            width: 1,
-            ...globalStyles.mL12,
-            ...globalStyles.mR12,
-            backgroundColor: '#BFBFBF',
-          }}
-        />
-        <div className="beat-plan-date-nav">
-          <button className="beat-plan-date-nav-arrow" onClick={prevMonth}>
-            <ArrowBackIos fontSize="small" />
-          </button>
+        {isPeriodic && (
+          <>
+            <div
+              style={{
+                height: 24,
+                width: 1,
+                ...globalStyles.mL12,
+                ...globalStyles.mR12,
+                backgroundColor: '#BFBFBF',
+              }}
+            />
+            <div className="beat-plan-date-nav">
+              <button
+                className="beat-plan-date-nav-arrow"
+                onClick={prevMonth}
+                style={{ marginRight: -3 }}
+              >
+                <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
+              </button>
 
-          <span className="beat-plan-date-month-year primary-font-regular">
-            {currentMonth.format('MMMM YYYY')}
-          </span>
+              <span className="beat-plan-date-month-year primary-font-regular">
+                {currentMonth.format('MMMM YYYY')}
+              </span>
 
-          <button className="nav-arrow" onClick={nextMonth}>
-            <ArrowForwardIos fontSize="small" />
-          </button>
-        </div>
+              <button className="beat-plan-date-nav-arrow" onClick={nextMonth}>
+                <ArrowForwardIos
+                  fontSize="small"
+                  sx={{ width: 16, height: 16 }}
+                />
+              </button>
+            </div>
+          </>
+        )}
       </div>
     );
   };
@@ -113,6 +141,7 @@ export const BeatPlanScreen: React.FC = () => {
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenter,
+            cursor: 'pointer',
           }}
         >
           <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} />
@@ -123,10 +152,32 @@ export const BeatPlanScreen: React.FC = () => {
               ...globalStyles.mL8,
             }}
           >
-            <GetString
-              text={item?.employeeName ?? '<Not-Available>'}
-              fontSize="14px"
-            />
+            <Hoverable>
+              {(hovered) => (
+                <GetString
+                  onClick={() => {
+                    navigateToBeatPlanDetails(item?.id);
+                  }}
+                  text={
+                    item?.employeeName && !_.isEmpty(item?.employeeName)
+                      ? titleTruncate(item?.employeeName, 35)
+                      : '<Not-Available>'
+                  }
+                  fontSize="14px"
+                  style={{
+                    cursor: 'pointer',
+                    ...(hovered
+                      ? {
+                          color: '#32A7E8',
+                          textDecoration: 'underline',
+                          textDecorationColor: '#32A7E8',
+                        }
+                      : {}),
+                  }}
+                />
+              )}
+            </Hoverable>
+
             <div
               style={{
                 ...globalStyles.displayFlex,
@@ -153,7 +204,7 @@ export const BeatPlanScreen: React.FC = () => {
         startDate: item?.startDate,
         endDate: item?.endDate,
       }),
-      routes: item?.routesCount ?? '-',
+      routes: item?.routeCount ?? '-',
       customers: item?.customerCount ?? '-',
 
       actions: (
@@ -163,7 +214,7 @@ export const BeatPlanScreen: React.FC = () => {
               icon: SHARED_SVGS.EditIcon,
               text: 'Edit',
               onClick: () => {
-                // navigate(CFA_COMMERCE_ROUTES_VARIABLES.SEGMENT_EDIT(item?.id));
+                navigateToBeatPlanDetails(item?.id);
               },
               fontColor: 'black',
             },
@@ -171,15 +222,15 @@ export const BeatPlanScreen: React.FC = () => {
               icon: SHARED_SVGS.DeleteIcon,
               text: 'Delete',
               onClick: () => {
-                // setWarningModal({
-                //   open: true,
-                //   heading: `Delete Segment`,
-                //   description: `Are you sure you want to proceed delete ${item?.name}?`,
-                //   onClick: () => {
-                //     onDeleteSegment(item?.id);
-                //   },
-                //   varient: 'delete',
-                // });
+                setWarningModal({
+                  open: true,
+                  heading: `Delete Beat Plan`,
+                  description: `Are you sure you want to delete ${item?.employeeName} beat plan?`,
+                  onClick: () => {
+                    onDeleteBeatPlan(item?.id);
+                  },
+                  varient: 'delete',
+                });
               },
               fontColor: 'black',
             },
@@ -227,7 +278,7 @@ export const BeatPlanScreen: React.FC = () => {
         >
           <CustomHeader
             left={['other']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={['search', 'break', 'pagination']}
             pagination={{
               startRecord: startRecord,
               endRecord: endRecord,
@@ -277,7 +328,7 @@ export const BeatPlanScreen: React.FC = () => {
               />
             ) : beatPlansListViewData?.data?.length === 0 ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoReportsImage}
+                imageUrl={SHARED_PNGS.NoRoutes}
                 heading={'No Beat Plans'}
                 text={'We do not found any beat plans scheduled this month'}
                 textContainerStyles={{
@@ -301,7 +352,11 @@ export const BeatPlanScreen: React.FC = () => {
                           }}
                         />
                       }
-                      onClick={() => {}}
+                      onClick={() => {
+                        navigate(
+                          CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE
+                        );
+                      }}
                       sx={{
                         color: '#fff',
                         textTransform: 'none',
@@ -348,7 +403,11 @@ export const BeatPlanScreen: React.FC = () => {
                           }}
                         />
                       }
-                      onClick={() => {}}
+                      onClick={() => {
+                        navigate(
+                          CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER
+                        );
+                      }}
                       sx={{
                         color: '#32A7E8',
                         textTransform: 'none',
@@ -395,6 +454,34 @@ export const BeatPlanScreen: React.FC = () => {
           </div>
         </div>
       )}
+
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
+
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.DeleteFolder}
+      />
     </div>
   );
 };

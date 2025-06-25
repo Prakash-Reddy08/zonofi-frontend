@@ -1,20 +1,18 @@
 import React from 'react';
 import './divider.scss';
 import { View } from '../../common';
+import { DividerColorVariant } from '../../constants';
 
 interface DividerProps {
-  dividerColor?: string;
-  style?: React.CSSProperties;
+  colorVariant?: DividerColorVariant;
+  className?: string;
 }
 
 export const Divider: React.FC<DividerProps> = ({
-  dividerColor = '#dfe0e0',
-  style,
+  colorVariant = DividerColorVariant.DEFAULT,
+  className = '',
 }) => {
   return (
-    <View
-      className="divider-container"
-      style={{ backgroundColor: dividerColor, ...style }}
-    />
+    <View className={`divider-container ${colorVariant} ${className}`.trim()} />
   );
 };

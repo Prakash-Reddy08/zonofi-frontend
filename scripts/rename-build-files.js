@@ -8,6 +8,8 @@ if (appName === 'web-app') {
   directoryPath = `./dist/apps/web-app`;
 } else if (appName === 'gandalf') {
   directoryPath = `./dist/apps/gandalf-web-app/assets`;
+} else if (appName === 'zotok-seller-app') {
+  directoryPath = `./dist/apps/zotok-seller-app/assets`;
 } else {
   directoryPath = `./dist/apps/${appName}-web-app`;
 }

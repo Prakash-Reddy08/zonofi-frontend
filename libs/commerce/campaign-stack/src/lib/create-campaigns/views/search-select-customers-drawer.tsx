@@ -246,16 +246,16 @@ export const SearchSelectCustomersDrawer: React.FC<
             />
           )}
         </div>
+        <CustomerSearchFooter
+          selectedIds={customersIds ?? []}
+          setSelectedIds={(ids) => {
+            onChange('draftCustomerIds', ids);
+          }}
+          searchAddCustomers={searchAddCustomers}
+          isMappingLoading={isMappingLoading}
+          assignedCustomerIds={assignedCustomerIds ?? []}
+        />
       </div>
-      <CustomerSearchFooter
-        selectedIds={customersIds ?? []}
-        setSelectedIds={(ids) => {
-          onChange('draftCustomerIds', ids);
-        }}
-        searchAddCustomers={searchAddCustomers}
-        isMappingLoading={isMappingLoading}
-        assignedCustomerIds={assignedCustomerIds ?? []}
-      />
     </DrawerWrapperNew>
   );
 };

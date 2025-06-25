@@ -72,6 +72,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setPopup(false);
+        setSelectedAction('');
       }
     };
 
@@ -85,6 +86,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
           setPopup(!popup);
+          setSelectedAction('');
           setFormEdited(false);
           finService.trackEvent('customer-add', {
             user_id: userData?.id,

@@ -11,8 +11,25 @@ import FirmIcon from './firm-icon.svg';
 import Location from './location.svg';
 import PhoneIcon from './phone-icon.svg';
 import UserIcon from './user-icon.svg';
+import OrderWhatsAppSource from './whatsapp-source.svg';
+import TagIcon from './tag-icon.svg';
+import NoCustomer from './no-customers.svg';
+import NoAcceptOrder from './no-accept-order.svg';
+import NoDraftOrder from './no-draft-order.svg';
+import CheckDone from './check-done.svg';
+import DangerIcon from './danger-icon.svg';
+import UrlErrorIcon from './url-error-icon.svg';
+import ZotokLogo from './zotok-logo-green.svg';
+import OrderSuccess from './order_success.svg';
 
 export const SVGS = {
+  UrlErrorIcon,
+  DangerIcon,
+  CheckDone,
+  NoDraftOrder,
+  NoAcceptOrder,
+  NoCustomer,
+  TagIcon,
   CodeIcon,
   Envelope,
   FirmIcon,
@@ -26,4 +43,7 @@ export const SVGS = {
   ArrowLeft,
   ExcludeIcon,
   BackArrow,
+  OrderWhatsAppSource,
+  ZotokLogo,
+  OrderSuccess,
 };
