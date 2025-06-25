@@ -22,7 +22,6 @@
     align-items: center;
     gap: 12px;
     cursor: pointer;
-
     &:hover {
       background-color: #e8f4fa;
     }
@@ -34,6 +33,11 @@
   display: flex;
   justify-content: start;
   gap: 8px;
+  padding: 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+
 }
 .custom-date-drop-down-select-date {
   justify-content: space-between;
