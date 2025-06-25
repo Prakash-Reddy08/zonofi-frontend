@@ -316,6 +316,7 @@ export interface UpdateBeatPlanRequest {
 export interface GetScheduleRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
+  searchKey?: string;
 }
 
 interface PhysicalAddress {
