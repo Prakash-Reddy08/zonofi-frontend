@@ -67,6 +67,14 @@ export const useSyncData = () => {
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
+
+      if (!selectedCompany && pref?.settings?.companyNamePrev) {
+        selectedCompany = {
+          name: pref?.settings?.companyNamePrev,
+          guid: pref?.settings?.companyGuidPrev,
+        };
+      }
+
       // @ts-ignore
       const activeCompaniesResponse = await window.electron.getActiveCompanies({
         hostname: pref?.settings?.ipAddress
@@ -389,6 +397,13 @@ export const useSyncData = () => {
           'Please select a sales order to export data on the settings!',
           { position: 'top-right' }
         );
+      }
+
+      if (!selectedCompany && configOrder?.settings?.companyNamePrev) {
+        selectedCompany = {
+          name: configOrder?.settings?.companyNamePrev,
+          guid: configOrder?.settings?.companyGuidPrev,
+        };
       }
 
       // Fetch active company GUID

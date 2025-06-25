@@ -124,7 +124,7 @@ export const Companies: React.FC = () => {
           </ul>
           <div className="head_right">
             <ul>
-              {/* <li className="syncnow">
+              <li className="syncnow">
                 <ToolTip
                   title={
                     Syncing
@@ -133,7 +133,7 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncData(true, false, companiesList[0])}
+                    onClick={() => SyncData(true, false)}
                     disabled={Syncing}
                   >
                     {Syncing ? 'Syncing...' : 'Import Data'}
@@ -157,7 +157,7 @@ export const Companies: React.FC = () => {
                 </ToolTip>
               </li>
 
-              <span className="Refreshpipeline">|</span> */}
+              <span className="Refreshpipeline">|</span>
               <li className="refresh">
                 <ToolTip title="Click to get available company">
                   <button onClick={fetchCompaniesData}>
