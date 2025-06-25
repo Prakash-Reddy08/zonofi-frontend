@@ -25,9 +25,9 @@ export const LineDiscountCard: React.FC<LineDiscountCardProps> = ({
       <img src={SVGS.DiscountIcon} />
       <Text className="order-details-discount-v1-text font-medium">
         {isPercent
-          ? `₹${discount} Offer Applied`
-          : `${discount}% Offer Applied`}
-        {!isPercent && (
+          ? `${discount}% Offer Applied`
+          : `₹${discount} Offer Applied`}
+        {isPercent && (
           <Text className="order-details-discount-v2-text font-medium">{` worth ₹${discountAmount}`}</Text>
         )}
       </Text>

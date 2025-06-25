@@ -76,6 +76,7 @@ export const useOrderList = () => {
       appliedDateRange[0].startDate.toString(),
       appliedDateRange[0].endDate.toString(),
     ],
+    isError: ordersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
