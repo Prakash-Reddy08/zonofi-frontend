@@ -60,17 +60,17 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   return (
     <>
-      <ScreenWrapper>
-        <Header
-          title="Active Customers"
-          subtitle={getTextFromRange(appliedDateRange[0])}
-          onLeftPress={() => {}}
-          rightIcons={[SVGS.CalenderIcon]}
-          onRightPress={(index) => {
+      <ScreenWrapper
+        headerProps={{
+          title: 'Active Customers',
+          subtitle: getTextFromRange(appliedDateRange[0]),
+          onLeftPress: () => {},
+          rightIcons: [SVGS.CalenderIcon],
+          onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
-          }}
-        />
-
+          },
+        }}
+      >
         <View
           onScroll={onScroll}
           className={`active-customers-content 

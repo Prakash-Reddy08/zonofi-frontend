@@ -16,15 +16,13 @@ import {
   UnauthorizedScreen,
 } from '../../screens';
 import {
-  CatalogueView,
-  ConfigModule,
   dispatch,
   OnGuestUserAuthenticated,
-  updateCatalogConfig,
-  useGetConfigDetailsMutation,
   updateCustomerId,
   updateSellerWorkspaceId,
   updateTeamMemberId,
+  updateScreenOrientation,
+  ScreenOrientationType,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -55,6 +53,29 @@ export const AppNavigator: React.FC = () => {
     }
     clearParams();
   }, [token, sellerWorkspaceId, teamMemberId, customerId]);
+
+  useEffect(() => {
+    const handleOrientationChange = () => {
+      const rawOrientation =
+        window.screen.orientation?.type || ScreenOrientationType.PORTRAIT;
+
+      const normalizedOrientation = rawOrientation.includes('landscape')
+        ? ScreenOrientationType.LANDSCAPE
+        : ScreenOrientationType.PORTRAIT;
+
+      dispatch(updateScreenOrientation(normalizedOrientation));
+    };
+
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('resize', handleOrientationChange);
+
+    handleOrientationChange();
+
+    return () => {
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      window.removeEventListener('resize', handleOrientationChange);
+    };
+  }, []);
 
   return (
     <Routes>
