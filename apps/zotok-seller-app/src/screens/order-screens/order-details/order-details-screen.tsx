@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import './order-details-screen.scss';
 import {
   Header,
@@ -8,278 +8,38 @@ import {
   Text,
   OrderStatusBadge,
   OrderInfoCard,
-  SortDirection,
   ProductLineCard,
-  OrderProductUpdateType,
-  patchOrderLines,
-  patchRemovedOrderLines,
   CommonButton,
-  OrderProductActionType,
+  useOrderDetailsInfo,
+  useOrderDetailsApi,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  dispatch,
-  ErrorVariants,
-  getSellerWorkspaceId,
-  LineDiscount,
-  POLine,
-  PoOrderDetailsResponse,
-  showToast,
   useAppSelector,
-  useCancelOrderMutation,
-  useEditOrderMutation,
-  useGetTrackPODetailsMutation,
-  useUpdateDiscountAndPriceOrderMutation,
-  useUpdatePOStatusMutation,
+  getSellerWorkspaceId,
+  PoOrderDetailsResponse,
 } from '@zonofi/zono-money-store';
-import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
-import { isEmpty, isUndefined } from 'lodash';
+import { isEmpty } from 'lodash';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
-  const [fetchPODetailsApi, pODetailsApiResponse] =
-    useGetTrackPODetailsMutation();
-  const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
-    useUpdateDiscountAndPriceOrderMutation();
-  const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
-  const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
-  const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
-  const [actionType, setActionType] = useState<OrderProductActionType>();
-  const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
+  const {
+    poDetailsData,
+    handleUpdate,
+    onRemovePress,
+    onCancelOrder,
+    onAcceptOrder,
+    onLineDiscountRemove,
+    cancelOrderRes,
+    approvePoResponse,
+  } = useOrderDetailsApi({ orderId, sellerWorkspaceId });
 
-  useEffect(() => {
-    if (orderId) {
-      fetchPODetailsApi({
-        workspaceId: sellerWorkspaceId,
-        body: {
-          pofileId: orderId,
-          includeInvoice: true,
-          includePromotion: true,
-          includeTax: true,
-          sortBy: 'sequence',
-          sortDirection: SortDirection.ASCENDING,
-          includePromotionData: true,
-        },
-      });
-    }
-  }, [orderId]);
-
-  useEffect(() => {
-    if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
-      setPoDetailsData(pODetailsApiResponse.data);
-    }
-  }, [pODetailsApiResponse]);
-
-  const currentOrderId = useMemo(() => {
-    const { lines = [] } = pODetailsApiResponse.data || {};
-    const mappedLines = lines.filter(({ orderId }) => !isUndefined(orderId));
-    return mappedLines?.[0]?.orderId?.toString() || '';
-  }, [pODetailsApiResponse.data]);
-
-  const orderRelatedInfo = useMemo(() => {
-    if (!poDetailsData) return [];
-
-    return [
-      {
-        id: 0,
-        icon: SVGS.OrderIconGray,
-        title: 'Order ID',
-        value: `${poDetailsData.refOrderNumber ?? 'N/A'} • ${
-          poDetailsData.skuCount ?? 0
-        } SKU’s • ${getCalculatedAmount(poDetailsData.total ?? 0) ?? 'N/A'}`,
-      },
-      {
-        id: 1,
-        icon: SVGS.UserIconGray,
-        title: 'Ordered By',
-        value: poDetailsData.orderedBy || 'N/A',
-      },
-      ...(poDetailsData?.tags?.length > 0
-        ? [
-            {
-              id: 2,
-              icon: SVGS.TagIconGray,
-              title: 'Tags',
-              value: poDetailsData.tags,
-            },
-          ]
-        : []),
-    ];
-  }, [poDetailsData]);
-
-  const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
-    setActionType(OrderProductActionType.EDIT);
-
-    const updateOrder =
-      type === OrderProductUpdateType.QUANTITY
-        ? editRemoveOrderApi
-        : updatePriceAndDiscountApi;
-    updateOrder({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        customerId: poDetailsData?.customerId ?? '',
-        lines: [
-          type === OrderProductUpdateType.QUANTITY
-            ? {
-                quantity: Number(item?.newQnty),
-                productVariantId: item?.productVariantId,
-                discount: Number(item?.lineDiscount?.discount),
-                discountType: item?.lineDiscount?.discountType,
-              }
-            : {
-                quantity: Number(item?.quantity),
-                productVariantId: item?.productVariantId,
-                unitPrice: item?.newPrice,
-              },
-        ],
-        orderId: item?.orderId?.toString(),
-      },
-    });
-  };
-
-  const onRemovePress = (item: POLine) => {
-    editRemoveOrderApi({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        customerId: poDetailsData?.customerId ?? '',
-        lines: [
-          {
-            quantity: 0,
-            productVariantId: item?.productVariantId,
-            poFileLineId: item?.poFileLineId,
-          },
-        ],
-        orderId: item?.orderId?.toString(),
-        poFileId: poDetailsData?.pofileId,
-      },
-    });
-  };
-
-  useEffect(() => {
-    if (
-      updatePriceAndDiscountResponse.isSuccess &&
-      updatePriceAndDiscountResponse.data.order
-    ) {
-      patchOrderLines(
-        updatePriceAndDiscountResponse.data,
-        setPoDetailsData,
-        actionType as OrderProductActionType
-      );
-    } else if (
-      updatePriceAndDiscountResponse.isSuccess &&
-      updatePriceAndDiscountResponse.data.errors
-    ) {
-      dispatch(
-        showToast({
-          message: updatePriceAndDiscountResponse.data?.errors[0]?.msg,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
-  }, [updatePriceAndDiscountResponse]);
-
-  useEffect(() => {
-    if (
-      editRemoveOrderResponse.isSuccess &&
-      editRemoveOrderResponse.data.order
-    ) {
-      if (actionType === OrderProductActionType.EDIT) {
-        patchOrderLines(
-          editRemoveOrderResponse.data,
-          setPoDetailsData,
-          OrderProductActionType.EDIT
-        );
-      } else {
-        patchRemovedOrderLines(editRemoveOrderResponse.data, setPoDetailsData);
-      }
-    } else if (
-      editRemoveOrderResponse.isSuccess &&
-      editRemoveOrderResponse.data.errors
-    ) {
-      dispatch(
-        showToast({
-          message: editRemoveOrderResponse.data?.errors[0]?.msg,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
-  }, [editRemoveOrderResponse]);
-
-  const onCancelOrder = () => {
-    cancelOrderApi({
-      workspaceId: sellerWorkspaceId,
-      sellerWorkspaceId: sellerWorkspaceId,
-      orderId: Number(currentOrderId),
-      customerId: String(poDetailsData?.customerId),
-    });
-  };
-
-  useEffect(() => {
-    if (cancelOrderRes.isSuccess) {
-      navigate(-1);
-      dispatch(
-        showToast({
-          message: 'Order Cancelled',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    }
-  }, [cancelOrderRes]);
-
-  const onAcceptOrder = () => {
-    approvePoApi({
-      sellerWorkspaceId,
-      customerId: String(poDetailsData?.customerId),
-      poFileId: String(poDetailsData?.pofileId),
-      status: 'Approved',
-    });
-  };
-
-  useEffect(() => {
-    if (approvePoResponse.isSuccess) {
-      navigate(-1);
-      dispatch(
-        showToast({
-          message: 'Order Approved Successfully',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    }
-  }, [approvePoResponse]);
-
-  const onLineDiscountRemove = (
-    item: LineDiscount,
-    quantity: number,
-    productVariantId: number
-  ) => {
-    setActionType(OrderProductActionType.REMOVE);
-    updatePriceAndDiscountApi({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        customerId: poDetailsData?.customerId ?? '',
-        lines: [
-          {
-            discount: 0,
-            discountType: item?.discountType,
-            quantity,
-            productVariantId,
-          },
-        ],
-        orderId: currentOrderId,
-      },
-    });
-  };
+  const { orderRelatedInfo } = useOrderDetailsInfo(
+    poDetailsData as PoOrderDetailsResponse
+  );
 
   return (
     <ScreenWrapper>
@@ -315,22 +75,21 @@ export const OrderDetailsScreen: React.FC = () => {
             </Text>
 
             <View className="order-details-products-wrapper">
-              {poDetailsData?.lines.map((lineItem, index) => {
-                return (
-                  <ProductLineCard
-                    key={`${lineItem.productVariantId}-${index}`}
-                    lineItem={lineItem}
-                    onRemovePress={onRemovePress}
-                    handleUpdate={handleUpdate}
-                    onLineDiscountRemove={onLineDiscountRemove}
-                    showRemoveLine={poDetailsData?.lines?.length > 1}
-                  />
-                );
-              })}
+              {poDetailsData?.lines.map((lineItem, index) => (
+                <ProductLineCard
+                  key={`${lineItem.productVariantId}-${index}`}
+                  lineItem={lineItem}
+                  onRemovePress={onRemovePress}
+                  handleUpdate={handleUpdate}
+                  onLineDiscountRemove={onLineDiscountRemove}
+                  showRemoveLine={poDetailsData?.lines?.length > 1}
+                />
+              ))}
             </View>
           </View>
         )}
       </View>
+
       <View className="order-details-button-view">
         <CommonButton
           text="Cancel Order"

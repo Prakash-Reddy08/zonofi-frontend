@@ -189,7 +189,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   ? inputState.quantity
                   : Number(lineItem?.quantity)
               }
-              price={lineItem?.linePrice}
+              price={lineItem?.unitPrice}
               onQuantityChange={(val) => {
                 setEditState((prev) => ({ ...prev, quantity: true }));
                 setInputState((prev) => ({ ...prev, quantity: val }));
