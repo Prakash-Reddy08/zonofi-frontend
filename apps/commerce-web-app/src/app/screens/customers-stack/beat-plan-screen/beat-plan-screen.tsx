@@ -219,7 +219,8 @@ export const BeatPlanScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIcon,
+              icon: SHARED_SVGS?.TrashIcon,
+              size: 16,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({
@@ -232,9 +233,10 @@ export const BeatPlanScreen: React.FC = () => {
                   varient: 'delete',
                 });
               },
-              fontColor: 'black',
+              fontColor: '#DD360C',
             },
           ]}
+          styles={{ width: '104px' }}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'right',

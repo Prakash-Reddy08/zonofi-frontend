@@ -64,13 +64,12 @@ export const useSignUpNow = ({
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
-  const [isLoginScreen2, setIsLoginScreen] = useState<boolean>(
+  const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
     location.pathname === '/login'
   );
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
-  const isLoginScreen = location.pathname === '/login';
   // const loggedInUserType = useGetLoggedInUserType();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
@@ -371,6 +370,11 @@ export const useSignUpNow = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+  useEffect(() => {
+    if (location.pathname === '/login') {
+      setIsLoginScreen(true);
+    }
+  }, [location]);
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {

@@ -385,7 +385,7 @@ export function ZoSelect(props: SingleSelectProps) {
             />
           </ListSubheader>
         )}
-        {displayedOptions.map((option) => (
+        {displayedOptions?.map((option) => (
           <MenuItem
             key={option.value}
             value={option.value}

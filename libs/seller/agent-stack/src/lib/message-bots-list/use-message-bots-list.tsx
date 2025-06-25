@@ -136,7 +136,7 @@ export const useMessageBotsList = ({
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
-        action: <KebabMenu styles={{ width: '100%' }} options={kebabOptions} />,
+        action: <KebabMenu options={kebabOptions} />,
       };
     });
   };

@@ -135,7 +135,7 @@ export function useBeatPlanCalendar({
   ];
   const secondaryOptions = (
     sortBy === BeatPlanTypeEnum.Routes ? routesList : teamMembersList
-  ).map((o) => ({
+  )?.map((o) => ({
     label: o?.value,
     value: o?.value,
   }));
