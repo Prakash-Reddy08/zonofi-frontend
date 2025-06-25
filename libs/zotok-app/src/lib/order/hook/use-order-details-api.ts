@@ -11,6 +11,8 @@ import {
   dispatch,
   showToast,
   ErrorVariants,
+  getSellerWorkspaceId,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import {
   OrderProductActionType,
@@ -22,14 +24,13 @@ import { useNavigate } from 'react-router-dom';
 
 export const useOrderDetailsApi = ({
   orderId,
-  sellerWorkspaceId,
 }: {
   orderId: string | undefined;
-  sellerWorkspaceId: string;
 }) => {
   const navigate = useNavigate();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
   const [actionType, setActionType] = useState<OrderProductActionType>();
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
@@ -174,7 +175,11 @@ export const useOrderDetailsApi = ({
     ) {
       dispatch(
         showToast({
-          message: updatePriceAndDiscountResponse.data?.errors[0]?.msg,
+          message:
+            typeof updatePriceAndDiscountResponse.data.errors[0] === 'string'
+              ? updatePriceAndDiscountResponse.data.errors[0]
+              : updatePriceAndDiscountResponse.data.errors[0]?.msg ||
+                'Something went wrong',
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
@@ -203,7 +208,11 @@ export const useOrderDetailsApi = ({
     ) {
       dispatch(
         showToast({
-          message: editRemoveOrderResponse.data?.errors[0]?.msg,
+          message:
+            typeof editRemoveOrderResponse.data.errors[0] === 'string'
+              ? editRemoveOrderResponse.data.errors[0]
+              : editRemoveOrderResponse.data.errors[0]?.msg ||
+                'Something went wrong',
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',

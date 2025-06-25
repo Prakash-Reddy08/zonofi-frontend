@@ -4,6 +4,7 @@ import {
   SendOtpResponse,
   UserAuthResponse,
   UserTokens,
+  ScreenOrientationType,
 } from './userAuth.interface';
 import { userApi } from './userApi';
 import _ from 'lodash';
@@ -28,7 +29,7 @@ export interface UserAuthState {
   isGuestAuthenticated: boolean;
   catalogPreference: undefined | CatalogueView;
   catologueView: CatalogueView;
-  screenOrientation: string;
+  screenOrientation: ScreenOrientationType;
 }
 export const initialUserAuthState: UserAuthState = {
   userData: {
@@ -60,7 +61,7 @@ export const initialUserAuthState: UserAuthState = {
   isGuestAuthenticated: false,
   catalogPreference: undefined,
   catologueView: CatalogueView.ListView,
-  screenOrientation: '',
+  screenOrientation: ScreenOrientationType.PORTRAIT,
 };
 
 export const userAuthSlice = createSlice({
@@ -115,7 +116,10 @@ export const userAuthSlice = createSlice({
     updateCatalogConfig(state, action: PayloadAction<CatalogueView>) {
       state.catologueView = action.payload;
     },
-    updateScreenOrientation(state, action: PayloadAction<string>) {
+    updateScreenOrientation(
+      state,
+      action: PayloadAction<ScreenOrientationType>
+    ) {
       state.screenOrientation = action.payload;
     },
   },

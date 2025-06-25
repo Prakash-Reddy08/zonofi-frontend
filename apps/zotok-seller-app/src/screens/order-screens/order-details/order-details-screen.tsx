@@ -1,7 +1,6 @@
 import React from 'react';
 import './order-details-screen.scss';
 import {
-  Header,
   ScreenWrapper,
   SVGS,
   View,
@@ -15,16 +14,17 @@ import {
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  useAppSelector,
-  getSellerWorkspaceId,
+  getScreenOrientation,
   PoOrderDetailsResponse,
+  ScreenOrientationType,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const screenOrientation = useAppSelector(getScreenOrientation);
 
   const {
     poDetailsData,
@@ -35,21 +35,27 @@ export const OrderDetailsScreen: React.FC = () => {
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
-  } = useOrderDetailsApi({ orderId, sellerWorkspaceId });
+  } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
   );
 
   return (
-    <ScreenWrapper>
-      <Header
-        title="Order Details"
-        onLeftPress={() => navigate(-1)}
-        leftIcon={SVGS.BackArrow}
-      />
-
-      <View className="order-details-container">
+    <ScreenWrapper
+      headerProps={{
+        title: 'Order Details',
+        onLeftPress: () => navigate(-1),
+        leftIcon: SVGS.BackArrow,
+      }}
+    >
+      <View
+        className={
+          screenOrientation === ScreenOrientationType.PORTRAIT
+            ? 'order-details-container'
+            : undefined
+        }
+      >
         <View className="order-details-summary-card">
           {poDetailsData?.orderState && (
             <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />

@@ -619,10 +619,12 @@ interface Zone {
   id: number;
 }
 
+export type ErrorItem = ErrorsRes | string;
+
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: ErrorsRes[];
+  errors: ErrorItem[];
   order: OrderDetailsResponse;
 }
 
