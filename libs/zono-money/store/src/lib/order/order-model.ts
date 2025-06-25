@@ -622,8 +622,12 @@ interface Zone {
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: string[];
+  errors: ErrorsRes[];
   order: OrderDetailsResponse;
+}
+
+export interface ErrorsRes {
+  msg: string;
 }
 
 export interface EditOrderRequest {
