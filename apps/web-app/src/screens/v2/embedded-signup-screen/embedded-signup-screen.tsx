@@ -1,10 +1,14 @@
 import React, { useEffect } from 'react';
 import './embedded-signup-screen.scss';
-import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
+import {
+  useAppSelector,
+  useEmbeddedSignupCallbackMutation,
+} from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
+import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
 import {
   getAgentFlowProgress,
   updateAgentFlowProgress,
@@ -85,6 +89,7 @@ export type EmbeddedSignUpDTO =
   | EmbeddedSignUpErrorDTO;
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
+  const userIdFromStore = useAppSelector(getUserId);
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
@@ -178,7 +183,9 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
-            await updateAgentFlowProgress(userId, 3);
+            if (userIdFromStore && userIdFromStore?.length > 0) {
+              await updateAgentFlowProgress(userIdFromStore, 3);
+            }
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;
@@ -198,6 +205,12 @@ export const EmbeddedSignupScreen: React.FC = () => {
       window.removeEventListener('message', () => {});
     };
   }, []);
+
+  useEffect(() => {
+    if (userId && userId?.length > 0) {
+      dispatch(updateUserId(userId));
+    }
+  }, [userId]);
 
   const launchWhatsAppSignup = () => {
     if (facebookSDKLoaded && typeof window.FB !== 'undefined') {

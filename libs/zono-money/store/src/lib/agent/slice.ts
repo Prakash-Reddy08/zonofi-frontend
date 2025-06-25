@@ -6,10 +6,12 @@ export const AGENT_FEATURE_KEY = 'agent';
 
 interface initialAgentState {
   agentDataFromFirebase: AgentFlowProgress[];
+  userId: string;
 }
 
 export const initialAgentState: initialAgentState = {
   agentDataFromFirebase: [],
+  userId: '',
 };
 
 export const agentSlice = createSlice({
@@ -22,10 +24,13 @@ export const agentSlice = createSlice({
     ) => {
       state.agentDataFromFirebase = action.payload;
     },
+    updateUserId: (state, action: PayloadAction<string>) => {
+      state.userId = action.payload;
+    },
   },
 });
 
-export const { updateAgentDataFromFirebase } = agentSlice.actions;
+export const { updateAgentDataFromFirebase, updateUserId } = agentSlice.actions;
 
 export const getAgentSliceState = (rootState: RootState): initialAgentState =>
   rootState[AGENT_FEATURE_KEY];
@@ -33,4 +38,9 @@ export const getAgentSliceState = (rootState: RootState): initialAgentState =>
 export const getAgentDataFromFirebase = createSelector(
   getAgentSliceState,
   (state) => state.agentDataFromFirebase
+);
+
+export const getUserId = createSelector(
+  getAgentSliceState,
+  (state) => state.userId
 );
