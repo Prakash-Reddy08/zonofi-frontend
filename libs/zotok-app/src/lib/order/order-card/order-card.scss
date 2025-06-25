@@ -35,16 +35,6 @@
     color: var(--gray-600);
   }
 
-  &-status {
-    padding: 4px 7px;
-    border-radius: 2px;
-    flex-shrink: 0;
-
-    &-text {
-      font-size: 14px;
-    }
-  }
-
   &-values-card {
     flex-direction: row;
     justify-content: space-between;
@@ -60,29 +50,4 @@
 
 .divider-view {
   margin: 12px 0;
-}
-
-// Status background styles
-.status-draft-bg {
-  background-color: var(--gray-200);
-}
-
-.status-draft-text {
-  color: var(--gray-700);
-}
-
-.status-pending-bg {
-  background-color: var(--peach-100);
-}
-
-.status-pending-text {
-  color: var(--amber-800);
-}
-
-.status-default-bg {
-  background-color: var(--gray-200);
-}
-
-.status-default-text {
-  color: var(--gray-700);
 }

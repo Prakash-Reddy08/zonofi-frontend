@@ -1,10 +1,8 @@
 import React, { useMemo } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { formatAddress } from '../../../helpers';
-import Icon from 'react-native-easy-icon';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../../constants';
-import { isEmpty, isNull, isUndefined } from 'lodash';
+import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { isUndefined } from 'lodash';
 import {
   useGetChannelDetails,
   useUpdateLastVisitedTime,
@@ -166,35 +164,10 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
         />
         {varient === 'customer' ? (
           <CustomerVariantContents
-            name={companyName}
-            primaryText={getNameAndPhone(customerName, mobile)}
-            secondary={
-              !isNull(address) &&
-              !Object.values(address).every((x) => isEmpty(x)) ? (
-                <View style={[globalStyles.flexRowAlCenter]}>
-                  <Icon
-                    type={'feather'}
-                    name={'map-pin'}
-                    color={colors['lightTheme'].textPrimaryGrey}
-                    style={[globalStyles.mR3]}
-                    size={13}
-                  />
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      {
-                        color: colors['lightTheme'].textPrimaryGrey,
-                        maxWidth: ACTUAL_WIDTH * 0.6,
-                      },
-                    ]}
-                  >
-                    {formatAddress(address)}
-                  </Text>
-                </View>
-              ) : (
-                <View />
-              )
-            }
+            companyName={companyName}
+            customerName={customerName}
+            mobile={mobile}
+            address={address}
             isLoading={isLoading}
           />
         ) : (
@@ -209,11 +182,4 @@ export const CustomerItem: React.FC<CustomerItemProps> = ({
       </View>
     </Pressable>
   );
-};
-
-const getNameAndPhone = (name = '', phone = '') => {
-  let result = name;
-  if (!isEmpty(result)) result = result + ` ${Strings.DOT_SEPERATOR_M} `;
-  result += `+${phone.slice(1, 3)} ${phone.slice(3)}`;
-  return result;
 };

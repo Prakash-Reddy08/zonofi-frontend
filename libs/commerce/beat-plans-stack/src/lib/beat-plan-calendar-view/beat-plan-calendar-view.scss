@@ -1,12 +1,12 @@
 .beatplan-calendar {
-    font-family: 'Segoe-UI-VF';
-    background-color: transparent;
-    height: -webkit-fill-available;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
+  font-family: 'Segoe-UI-VF';
+  background-color: transparent;
+  height: -webkit-fill-available;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 
-    .header {
+  .header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -19,7 +19,7 @@
       border-radius: 4px;
       padding: 4px 6px;
       gap: 8px;
-      background: #F5F5F5;
+      background: #f5f5f5;
 
       .nav-arrow {
         background: none;
@@ -38,7 +38,6 @@
         font-size: 14px;
         color: #000;
         white-space: nowrap;
-        
       }
     }
 
@@ -55,7 +54,7 @@
       .filter-group {
         display: flex;
         gap: 8px;
-        border: 1px solid #D9D9D9;
+        border: 1px solid #d9d9d9;
         border-radius: 10px;
         height: 36px;
 
@@ -74,17 +73,16 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-     overflow: scroll;
+    overflow: scroll;
     .day-name {
       text-align: center;
       font-size: 12px;
       color: #9ca3af;
-      background-color: #F5F5F5;
+      background-color: #f5f5f5;
       padding: 8px 16px;
-      border: 0.6px solid #D9D9D9;
+      border: 0.6px solid #d9d9d9;
       display: flex;
       justify-content: center;
-
     }
 
     .cell {
@@ -95,27 +93,40 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      border: 0.6px solid #D9D9D9;
-      &:hover {
-        background: #EBF6FD;
-      }
-
+      border: 0.6px solid #d9d9d9;
       .label {
         font-size: 15px;
         font-weight: 600;
         margin-bottom: 6px;
         color: #374151;
+        min-height: 28px;
       }
+
+
+      &:hover {
+        background: #ebf6fd;
+        .label {
+          border-radius: 38px;
+          color: #fff;
+          background: #32a7e8;
+          min-height: 28px;
+          min-width: 28px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+
 
       .badge {
         display: inline-flex;
         align-items: center;
         font-size: 13px;
         font-weight: 500;
-        padding: 10px;
+        padding: 5px 10px;
         border-radius: 4px;
-        background: #EBF6FD;
-        border: 1px solid #164B68;
+        background: #ebf6fd;
+        border: 1px solid #164b68;
         margin-bottom: 4px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         white-space: nowrap;
@@ -128,19 +139,16 @@
         font-size: 12px;
         font-weight: 500;
         margin-top: 4px;
-        color: #595959!important;
+        color: #595959 !important;
         cursor: pointer;
       }
     }
   }
-
-
 }
-
 
 .cell-popover {
   border-radius: 8px !important;
-  border: 1px solid  #D9D9D9;
+  border: 1px solid #d9d9d9;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1) !important;
   padding: 24px !important;
 }
@@ -172,7 +180,6 @@
       padding-top: 8px;
       padding-bottom: 8px;
       padding-left: 0px;
-
 
       .MuiListItemIcon-root {
         min-width: 40px;

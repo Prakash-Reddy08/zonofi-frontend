@@ -94,11 +94,12 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
           return (
             <React.Fragment key={index}>
               {items.map((item) => {
-                const { icon, displayText, path, key } = item;
+                const { icon, displayText, path, key, activePaths = [] } = item;
                 const Icon = SidebarIcons?.[icon];
                 const reqPath =
                   typeof path === 'string' ? path : path(selectedPrincipalName);
-                const isSelected = currentPath.includes(reqPath);
+                const isSelected =
+                  currentPath === reqPath || activePaths.includes(currentPath);
                 return (
                   <div
                     key={key}

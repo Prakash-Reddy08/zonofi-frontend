@@ -34,7 +34,7 @@ export const CustomerProfileCard: React.FC<CustomerProfileCardProps> = ({
       <View className="profile-card-main">
         <Avatar
           profileUrl=""
-          title="Demo user"
+          title={name}
           size={40}
           style={{ marginRight: '12px' }}
         />

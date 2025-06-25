@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { uniqBy } from 'lodash';
 
 interface UsePaginatedListProps<T> {
   fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
   apiResponseData: T[];
   isLoading: boolean;
+  isError?: boolean;
   uniqueKey: string;
-  dependencies?: any[];
+  dependencies?: string[];
   pageSize?: number;
 }
 
@@ -16,6 +17,7 @@ export const usePaginatedList = <T>({
   fetchDataApiCall,
   apiResponseData = [],
   isLoading = false,
+  isError = false,
   uniqueKey = '',
   dependencies = [],
   pageSize = DEFAULT_PAGE_SIZE,
@@ -54,27 +56,34 @@ export const usePaginatedList = <T>({
   };
 
   useEffect(() => {
-    if (!fetchedPagesRef.current.has(pageNo) && hasMoreDataRef.current) {
-      fetchedPagesRef.current.add(pageNo);
+    if (
+      !fetchedPagesRef.current.has(pageNo) &&
+      hasMoreDataRef.current &&
+      !isError
+    ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
   }, [pageNo, ...dependencies]);
 
   useEffect(() => {
-    if (!isLoading && apiResponseData) {
+    if (!isLoading && !isError && apiResponseData) {
       setData((prevData) => {
         const merged =
           pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
         return uniqBy(merged, uniqueKey as string);
       });
 
+      fetchedPagesRef.current.add(pageNo);
+
       if (apiResponseData.length < pageSize) {
         hasMoreDataRef.current = false;
       }
 
       setIsPageLoading(false);
+    } else if (isError) {
+      setIsPageLoading(false);
     }
-  }, [apiResponseData, isLoading]);
+  }, [apiResponseData, isLoading, isError]);
 
   const resetAll = () => {
     setPageNo(1);
