@@ -66,7 +66,7 @@ export const AiAgentScreen: React.FC = () => {
     if (currentTab !== -1) {
       setSelectedTab(currentTab);
     } else onSelectTab(0);
-  }, []);
+  }, [location.pathname]);
 
   const onSelectTab = (index: number) => {
     setSelectedTab(index);

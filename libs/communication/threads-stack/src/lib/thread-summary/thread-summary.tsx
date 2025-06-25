@@ -61,9 +61,7 @@ export const ThreadSummary: React.FC<{ onIdentifyPress: () => void }> = ({
   const channel = useAppSelector(getCurrentChannel);
   const showIdentify = useMemo(() => {
     const { segments = [] } = channel?.customerInfo || {};
-    return segments.some(
-      ({ channelName }) => channelName === 'Newly acquired leads'
-    );
+    return segments.some(({ name }) => name === 'Newly acquired leads');
   }, [channel?.customerInfo]);
 
   const customerSegment = channel?.customerInfo?.segments;
