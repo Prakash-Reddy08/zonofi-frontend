@@ -55,6 +55,7 @@ export const useActiveCustomersList = () => {
       appliedDateRange[0].startDate.toString(),
       appliedDateRange[0].endDate.toString(),
     ],
+    isError: activeCustomersApiResponse.isLoading,
   });
 
   const handleSelect = (ranges: any) => {

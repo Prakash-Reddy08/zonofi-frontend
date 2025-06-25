@@ -32,6 +32,7 @@ export const OrderListScreen: React.FC = () => {
     onScroll,
     isPageLoading,
     lastPath,
+    onOrderItemPress,
   } = useOrderList();
 
   return (
@@ -64,7 +65,11 @@ export const OrderListScreen: React.FC = () => {
           )}
 
           {ordersData.map((orderItem: OrderDataResponse) => (
-            <OrderCard key={orderItem.id} orderItem={orderItem} />
+            <OrderCard
+              key={orderItem.id}
+              orderItem={orderItem}
+              onOrderItemPress={onOrderItemPress}
+            />
           ))}
 
           <View ref={lastItemRef} className="last-item-ref" />
