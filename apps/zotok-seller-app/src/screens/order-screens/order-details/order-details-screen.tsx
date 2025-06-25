@@ -44,8 +44,7 @@ export const OrderDetailsScreen: React.FC = () => {
     useGetTrackPODetailsMutation();
   const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
     useUpdateDiscountAndPriceOrderMutation();
-  const [updateEditOrderApi, updateEditOrderResponse] = useEditOrderMutation();
-  const [removeOrderLineApi, removeOrderLineResponse] = useEditOrderMutation();
+  const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [actionType, setActionType] = useState<OrderProductActionType>();
@@ -112,27 +111,28 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [poDetailsData]);
 
   const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
+    setActionType(OrderProductActionType.EDIT);
+
     const updateOrder =
       type === OrderProductUpdateType.QUANTITY
-        ? updateEditOrderApi
+        ? editRemoveOrderApi
         : updatePriceAndDiscountApi;
-    setActionType(OrderProductActionType.EDIT);
     updateOrder({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: poDetailsData?.customerId ?? '',
         lines: [
-          type === OrderProductUpdateType.PRICE
+          type === OrderProductUpdateType.QUANTITY
             ? {
-                quantity: Number(item?.quantity),
-                productVariantId: item?.productVariantId,
-                unitPrice: item?.newPrice,
-              }
-            : {
                 quantity: Number(item?.newQnty),
                 productVariantId: item?.productVariantId,
                 discount: Number(item?.lineDiscount?.discount),
                 discountType: item?.lineDiscount?.discountType,
+              }
+            : {
+                quantity: Number(item?.quantity),
+                productVariantId: item?.productVariantId,
+                unitPrice: item?.newPrice,
               },
         ],
         orderId: item?.orderId?.toString(),
@@ -141,7 +141,7 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onRemovePress = (item: POLine) => {
-    removeOrderLineApi({
+    editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: poDetailsData?.customerId ?? '',
@@ -185,49 +185,32 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (
-      updateEditOrderResponse.isSuccess &&
-      updateEditOrderResponse.data.order
+      editRemoveOrderResponse.isSuccess &&
+      editRemoveOrderResponse.data.order
     ) {
-      patchOrderLines(
-        updateEditOrderResponse.data,
-        setPoDetailsData,
-        OrderProductActionType.EDIT
-      );
+      if (actionType === OrderProductActionType.EDIT) {
+        patchOrderLines(
+          editRemoveOrderResponse.data,
+          setPoDetailsData,
+          OrderProductActionType.EDIT
+        );
+      } else {
+        patchRemovedOrderLines(editRemoveOrderResponse.data, setPoDetailsData);
+      }
     } else if (
-      updateEditOrderResponse.isSuccess &&
-      updateEditOrderResponse.data.errors
+      editRemoveOrderResponse.isSuccess &&
+      editRemoveOrderResponse.data.errors
     ) {
       dispatch(
         showToast({
-          message: updateEditOrderResponse.data?.errors[0]?.msg,
+          message: editRemoveOrderResponse.data?.errors[0]?.msg,
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
         })
       );
     }
-  }, [updateEditOrderResponse]);
-
-  useEffect(() => {
-    if (
-      removeOrderLineResponse.isSuccess &&
-      removeOrderLineResponse.data.order
-    ) {
-      patchRemovedOrderLines(removeOrderLineResponse.data, setPoDetailsData);
-    } else if (
-      removeOrderLineResponse.isSuccess &&
-      removeOrderLineResponse.data.errors
-    ) {
-      dispatch(
-        showToast({
-          message: removeOrderLineResponse.data.errors[0]?.msg,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
-  }, [removeOrderLineResponse]);
+  }, [editRemoveOrderResponse]);
 
   const onCancelOrder = () => {
     cancelOrderApi({
@@ -280,7 +263,7 @@ export const OrderDetailsScreen: React.FC = () => {
     quantity: number,
     productVariantId: number
   ) => {
-    setActionType(OrderProductActionType.DELETE);
+    setActionType(OrderProductActionType.REMOVE);
     updatePriceAndDiscountApi({
       workspaceId: sellerWorkspaceId,
       body: {

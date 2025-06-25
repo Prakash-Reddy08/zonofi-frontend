@@ -27,4 +27,5 @@ export enum OrderProductUpdateType {
 export enum OrderProductActionType {
   EDIT = 'Edit',
   DELETE = 'Delete',
+  REMOVE = 'Remove',
 }

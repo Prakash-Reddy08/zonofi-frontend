@@ -46,11 +46,15 @@ const updateOrderLine = (
           ...line,
           unitPrice: matched.unitPrice ?? line.unitPrice,
           quantity: matched.quantity ?? line.quantity,
+          linePrice: matched.linePrice ?? line.linePrice,
         };
-      } else if (type === OrderProductActionType.DELETE) {
+      } else if (type === OrderProductActionType.REMOVE) {
         return {
           ...line,
           lineDiscount: {} as LineDiscount,
+          unitPrice: matched.unitPrice ?? line.unitPrice,
+          quantity: matched.quantity ?? line.quantity,
+          linePrice: matched.linePrice ?? line.linePrice,
         };
       }
     }
