@@ -177,9 +177,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
-            if (userIdFromStore && userIdFromStore?.length > 0) {
-              console.log('userId : ', userIdFromStore);
-              await updateAgentFlowProgress(userIdFromStore, 3);
+            console.log(userId, 'userIdFromStore');
+            if (userId && userId?.length > 0) {
+              console.log('userId : ', userId);
+              await updateAgentFlowProgress(userId, 3);
             }
             if (data.data) {
               payload.data = {
