@@ -1,13 +1,6 @@
 import React from 'react';
-import { useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-  Outlet,
-} from 'react-router-dom';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import {
   InviteLoadingScreen,
   ViewInvoiceScreen,
@@ -25,14 +18,12 @@ import {
   EmbeddedSignupScreen,
   SurveyFormScreen,
 } from '../../screens';
-import { isGuestAuthenticated } from '@zonofi/zono-money-store';
 
-export const AppNavigator = () => {
+export const AppNavigator: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<UnauthorizedScreen />} />
-        <Route path={'/test'} element={<Opps />} />
         <Route path={WEBROUTES.ES_SCREEN} element={<EmbeddedSignupScreen />} />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
@@ -47,60 +38,50 @@ export const AppNavigator = () => {
         {/* <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />
         </Route> */}
+
+        <Route
+          path={WEBROUTES.ORDER_SUCCESSFULL}
+          element={<OrderSuccessfull />}
+        />
+        <Route
+          path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
+          element={<CatalogImageSearchScreen />}
+        />
         <Route
           path={WEBROUTES.PRODUCT_DETAILS}
           element={<ProductDetailsScreen />}
         >
           <Route path=":productVariantId" element={<ProductDetailsScreen />} />
         </Route>
-        <Route element={<RequireGuestAuth />}>
-          <Route
-            path={WEBROUTES.ORDER_SUCCESSFULL}
-            element={<OrderSuccessfull />}
-          />
-          <Route
-            path={WEBROUTES.INVOICE_SCREEN}
-            element={<ViewInvoiceScreen />}
-          >
-            <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
-          </Route>
-          {/* <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreen />}>
-            <Route path=":orderId" element={<OrderDetailsScreen />} />
-          </Route> */}
-          <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
-            <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
-          </Route>
-          <Route path={WEBROUTES.CART} element={<OrderDetailsScreenV2 />} />
-          <Route
-            path={WEBROUTES.REVIEW_INVOICES}
-            element={<ReviewInvoicesScreen />}
-          />
-          <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen />}>
-            <Route path=":campaignId" element={<CatalogScreen />} />
-          </Route>
-          <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
-            <Route path=":pricelistId" element={<CatalogScreen />} />
-          </Route>
-          {/* <Route
-            path={WEBROUTES.CATALOGUE + '/old'}
-            element={<CatalogueScreen />}
-          /> */}
-          <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
-          <Route path={WEBROUTES.REORDER} element={<ReorderScreen />}>
-            <Route path=":orderId" element={<ReorderScreen />} />
-          </Route>
-          <Route
-            path={WEBROUTES.CATALOGUE_IMAGE_SEARCH}
-            element={<CatalogImageSearchScreen />}
-          />
-          <Route
-            path={WEBROUTES.ORDER_SUCCESSFULL}
-            element={<OrderSuccessfull />}
-          />
+        <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
+          <Route path=":orderId" element={<OrderDetailsScreenV2 />} />
+        </Route>
+        <Route path={WEBROUTES.CART} element={<OrderDetailsScreenV2 />} />
+
+        <Route path={WEBROUTES.CAMPAIGN} element={<CatalogScreen />}>
+          <Route path=":campaignId" element={<CatalogScreen />} />
+        </Route>
+        <Route path={WEBROUTES.PRICELIST} element={<CatalogScreen />}>
+          <Route path=":pricelistId" element={<CatalogScreen />} />
+        </Route>
+        <Route path={WEBROUTES.CATALOGUE} element={<CatalogScreen />} />
+        <Route path={WEBROUTES.REORDER} element={<ReorderScreen />}>
+          <Route path=":orderId" element={<ReorderScreen />} />
         </Route>
         <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
+
+        {/* Not Sure - Start */}
+        <Route path={WEBROUTES.INVOICE_SCREEN} element={<ViewInvoiceScreen />}>
+          <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
+        </Route>
+        <Route
+          path={WEBROUTES.REVIEW_INVOICES}
+          element={<ReviewInvoicesScreen />}
+        />
+        {/* Not Sure - End */}
+
         <Route
           path={WEBROUTES.UNAUTHORIZED_SCREEN}
           element={<UnauthorizedScreen />}
@@ -109,15 +90,4 @@ export const AppNavigator = () => {
       </Routes>
     </BrowserRouter>
   );
-};
-
-const RequireGuestAuth = () => {
-  const isAuthenticated = useAppSelector(isGuestAuthenticated);
-  const location = useLocation();
-
-  if (!isAuthenticated) {
-    return <Navigate to={WEBROUTES.ERROR_SCREEN} state={{ from: location }} />;
-  }
-
-  return <Outlet />;
 };

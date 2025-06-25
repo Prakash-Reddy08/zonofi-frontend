@@ -19,7 +19,7 @@ export const DeployAgent: React.FC<DeployAgentProps> = ({
         />
         <div className="deploy-agent-body-text">
           <span className="deploy-agent-body-text-heading primary-font-bold">
-            Agent is ready to test
+            Agent is ready to deploy
           </span>
           <span className="deploy-agent-body-text-description primary-font-regular"></span>
         </div>
@@ -27,7 +27,7 @@ export const DeployAgent: React.FC<DeployAgentProps> = ({
       <div className="deploy-agent-footer">
         <ZoButton
           onClick={deployAgentClick}
-          label={'Test Your Agent'}
+          label={'Deploy Your Agent'}
           endIcon={<img src={SVGS.HomeWhiteIcon} alt="" />}
           className="deploy-agent-footer-button"
         />

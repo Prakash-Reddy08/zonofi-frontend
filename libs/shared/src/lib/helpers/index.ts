@@ -9,7 +9,6 @@ export * from './constants/routes';
 export * from './fiscal-year';
 export * from './check-route';
 export * from './file-picker';
-export * from './get-query-params';
 export * from './connectivity';
 export * from './text-highlight';
 export * from './formatted-strings';

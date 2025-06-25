@@ -157,8 +157,8 @@ export const groupsApi = Api.injectEndpoints({
 
         const searchParams = new URLSearchParams();
 
-        cfaIds.forEach((id) => searchParams.append('cfaId', id));
-        divisionIds.forEach((id) => searchParams.append('divisionId', id));
+        cfaIds.forEach((id) => searchParams.append('cfaIds', id));
+        divisionIds.forEach((id) => searchParams.append('divisionIds', id));
         Object.entries(rest).forEach(([key, value]) => {
           if (value !== undefined && value !== null) {
             searchParams.append(key, String(value));
@@ -237,13 +237,25 @@ export const groupsApi = Api.injectEndpoints({
               'id',
               'name'
             )?.filter((i: any) => i?.id && i?.value);
+            // dispatch(
+            //   updateSiftByScreen({
+            //     screen: SiftScreenEnum.GROUPS_SCREEN,
+            //     filters: {
+            //       cfa: cfaInputItems,
+            //       division: divisionInputItems,
+            //     },
+            //   })
+            // );
             dispatch(
-              updateSiftByScreen({
-                screen: SiftScreenEnum.GROUPS_SCREEN,
-                filters: {
-                  cfa: cfaInputItems,
-                  division: divisionInputItems,
-                },
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
               })
             );
           });

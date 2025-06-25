@@ -1,19 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   actionToastContent,
   AssignRouterCustomer,
   Channel,
-  CustomerData,
+  CustomerGroupTypeEnum,
   dispatch,
   Folder,
   getUserData,
   getWorkspaceId,
   MultiToastType,
+  RootCustomerGroups,
+  SubFolders,
   updateActionToastData,
   useAddChannelMemberMutation,
+  useAddGroupMemberMutation,
   useAppSelector,
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
+  useLazyGetRoutesSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface UseAssignSegmentsAndRoutes {
@@ -42,6 +46,10 @@ export const useAssignSegmentsAndRoutes = ({
   const inviteId = user?.inviteId;
   const [selectedTab, setSelectedTab] = useState<number>(tab ?? 0);
   const [routes, setRoutes] = useState<Folder>();
+  const [routeFolders, setRoutesFolders] = useState<SubFolders[]>([]);
+  const [routeGroups, setRouteGroups] = useState<RootCustomerGroups[]>([]);
+  const [segmentFolders, setSegmentFolders] = useState<SubFolders[]>([]);
+  const [segmentGroups, setSegmentGroups] = useState<RootCustomerGroups[]>([]);
   const [customerSegments, setCustomerSegments] = useState<Folder>();
   const [routesSearchText, setRoutesSearchText] = useState('');
   const [segmentsSearchText, setSegmentsSearchText] = useState('');
@@ -57,8 +65,9 @@ export const useAssignSegmentsAndRoutes = ({
   >([]);
   const [isAssigningCustomers, setIsAssigningCustomers] = useState(false);
   const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
-  const [addChannelMembers, addChannelMembersResponse] =
-    useAddChannelMemberMutation();
+  const [getRoutesReq, getRoutesRes] = useLazyGetRoutesSegmentsQuery();
+  const [getSegmentsReq, getSegmentsRes] = useLazyGetRoutesSegmentsQuery();
+  const [addGroupMemberReq, addGroupMemberRes] = useAddGroupMemberMutation();
   const clearAllSelected = () => {
     setSelectedCustomerSegments([]);
     setSelectedRouteSegments([]);
@@ -159,22 +168,21 @@ export const useAssignSegmentsAndRoutes = ({
 
     return undefined;
   };
-  const addMembersAndCustomersToChannel = async (
+
+  const addMembersAndCustomers = async (
     channelIds: string[],
     customerIds: string[]
   ) => {
     await Promise.all(
-      channelIds.map((id) => {
-        return addChannelMembers({
-          channelId: id,
-          workspaceId,
-          inviteId,
-          customerIds,
+      channelIds.map((item) =>
+        addGroupMemberReq({
           sellerWorkspaceId: workspaceId,
-          members: [],
-          userId,
-        });
-      })
+          groupId: item,
+          body: {
+            customerIds: customerIds,
+          },
+        })
+      )
     );
   };
 
@@ -216,22 +224,21 @@ export const useAssignSegmentsAndRoutes = ({
   };
   const addCustomersToChannels = async () => {
     triggerOnSave();
-    if (selectedCustomerSegments.length === 0) return onClose();
     const channelIds = [...selectedCustomerSegments, ...selectedRouteSegments];
     try {
       setIsAssigningCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
-      await addMembersAndCustomersToChannel(channelIds, selectedCustomerIds);
       const actionToastContentData = actionToastContent({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
       });
+      addMembersAndCustomers(channelIds, selectedCustomerIds);
 
       dispatch(
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully assigned ${selectedRouteSegments.length} new segments to ${selectedCustomerSegments.length} customers.`,
+          description: `Successfully assigned ${selectedRouteSegments.length} routes and ${selectedCustomerSegments.length} segments to ${selectedCustomerIds.length} customers.`,
           type: MultiToastType.SUCCESS,
         })
       );
@@ -264,24 +271,33 @@ export const useAssignSegmentsAndRoutes = ({
       workspaceId,
       sellerWorkspaceId: workspaceId,
     });
+    getRoutesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        customerGroupType: CustomerGroupTypeEnum.ROUTE,
+      },
+    });
+    getSegmentsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        customerGroupType: CustomerGroupTypeEnum.SEGMENT,
+      },
+    });
   }, []);
 
   useEffect(() => {
-    if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
-      const routesFolder = getChannelsAPIResponse.data.folders.find(
-        (f) => f.name === 'routes'
-      );
-      const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
-        (f) => f.name === 'customer_segment'
-      );
-      if (routesFolder) {
-        setRoutes(routesFolder);
-      }
-      if (customerSegmentFolder) {
-        setCustomerSegments(customerSegmentFolder);
-      }
+    if (getRoutesRes?.isSuccess && getRoutesRes?.data) {
+      setRoutesFolders(getRoutesRes?.data?.folders ?? []);
+      setRouteGroups(getRoutesRes.data?.rootCustomerGroups ?? []);
     }
-  }, [getChannelsAPIResponse]);
+  }, [getRoutesRes]);
+
+  useEffect(() => {
+    if (getSegmentsRes?.isSuccess && getSegmentsRes?.data) {
+      setSegmentFolders(getSegmentsRes?.data?.folders ?? []);
+      setSegmentGroups(getSegmentsRes?.data?.rootCustomerGroups ?? []);
+    }
+  }, [getSegmentsRes]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -336,5 +352,9 @@ export const useAssignSegmentsAndRoutes = ({
     addText,
     setAddText,
     creatingNewChannel,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
   };
 };

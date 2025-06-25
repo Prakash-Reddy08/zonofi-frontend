@@ -451,7 +451,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ? item.customer_segment.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {
@@ -466,7 +466,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ? item.routes.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {

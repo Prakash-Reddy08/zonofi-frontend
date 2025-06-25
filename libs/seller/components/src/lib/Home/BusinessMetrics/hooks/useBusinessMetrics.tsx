@@ -200,7 +200,7 @@ export const useBusinessMetrics = ({
   }, [appliedFiltersData]);
 
   useEffect(() => {
-    fetchBusinessReports([]);
+    fetchBusinessReports(appliedFiltersData);
   }, [
     dateRange?.startDate?.toString(),
     dateRange?.endDate?.toString(),

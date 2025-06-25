@@ -280,14 +280,14 @@ export interface DeleteBeatPlanRequest {
 
 export interface UpdateBeatPlanSchedules {
   beatPlanId: string;
-  scheduleDate: string;
-  dayName: string;
+  scheduleDate: string | null;
+  dayName: string | null;
   teamMemberId: string;
-  scheduleStatus: string;
+  scheduleStatus?: string | null;
   visitOrder: number;
   notes?: any;
-  routeId?: string;
-  customerId?: string;
+  routeId?: string | null;
+  customerId?: string | null;
   id?: string;
 }
 

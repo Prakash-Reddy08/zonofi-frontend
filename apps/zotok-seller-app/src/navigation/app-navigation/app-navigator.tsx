@@ -11,12 +11,15 @@ import {
   ActiveCustomersScreen,
   CustomerDetailsScreen,
   OrderListScreen,
+  SurveyFormScreen,
   UnauthorizedScreen,
 } from '../../screens';
 import {
   dispatch,
   OnGuestUserAuthenticated,
+  updateCustomerId,
   updateSellerWorkspaceId,
+  updateTeamMemberId,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -25,6 +28,8 @@ export const AppNavigator: React.FC = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
+  const teamMemberId = searchParams.get('teamMemberId');
+  const customerId = searchParams.get('customerId');
 
   const clearParams = () => {
     navigate(location.pathname, { replace: true });
@@ -37,8 +42,14 @@ export const AppNavigator: React.FC = () => {
     if (sellerWorkspaceId) {
       dispatch(updateSellerWorkspaceId(sellerWorkspaceId));
     }
+    if (teamMemberId) {
+      dispatch(updateTeamMemberId(teamMemberId));
+    }
+    if (customerId) {
+      dispatch(updateCustomerId(customerId));
+    }
     clearParams();
-  }, [token, sellerWorkspaceId]);
+  }, [token, sellerWorkspaceId, teamMemberId, customerId]);
 
   return (
     <Routes>
@@ -52,7 +63,6 @@ export const AppNavigator: React.FC = () => {
       >
         <Route path=":customerId" element={<CustomerDetailsScreen />} />
       </Route>
-
       <Route
         path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
         element={<OrderListScreen />}
@@ -61,6 +71,12 @@ export const AppNavigator: React.FC = () => {
         path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
         element={<OrderListScreen />}
       />
+      <Route
+        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+        element={<SurveyFormScreen />}
+      >
+        <Route path=":formId" element={<SurveyFormScreen />} />
+      </Route>
       <Route path={'*'} element={<UnauthorizedScreen />} />
     </Routes>
   );

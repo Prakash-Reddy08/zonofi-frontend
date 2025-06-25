@@ -136,13 +136,20 @@ export const PrincipalOrderScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const getSelectedIds = (key: ListInputItemOptions) =>
     getSelectedFilterIds(appliedFilters, key);
-
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
   const [handleCheckBox, setHandleCheckBox] = useState(false);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
+  const startDate = !_.isEmpty(selectedDateFilters)
+    ? moment(dateSelectionRange?.startDate).format().toString()
+    : moment(defaultInitialDates.startDate).format().toString();
+  const endDate = !_.isEmpty(selectedDateFilters)
+    ? moment(addDays(dateSelectionRange?.endDate)).format().toString()
+    : moment(defaultInitialDates.endDate).format().toString();
   console.log('pageState', location?.state);
   const {
     pageSize,
@@ -169,12 +176,7 @@ export const PrincipalOrderScreen: React.FC = () => {
       sortBy: sort?.sortBy || '',
     };
   }, [userViewPreference, defaultInitialDates]);
-  const startDate = `${moment(dateRange?.startDate).format(
-    'YYYY-MM-DD'
-  )}T00:00:00+05:30`;
-  const endDate = `${moment(dateRange?.endDate).format(
-    'YYYY-MM-DD'
-  )}T23:59:00+05:30`;
+
   const handleNavigateOrder = (
     orderId: number,
     customerId?: string,
@@ -607,6 +609,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   useEffect(() => {
     dispatch(clearAppliedFilter());
+    setDateSelectionRange(defaultInitialDates);
     return () => {
       dispatch(clearAppliedFilter());
     };
@@ -669,7 +672,11 @@ export const PrincipalOrderScreen: React.FC = () => {
       </div>
     );
   };
-
+  useEffect(() => {
+    if (_.isEmpty(selectedDateFilters)) {
+      setDateSelectionRange(defaultInitialDates);
+    }
+  }, [appliedFilters?.calendarInputItem]);
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
@@ -727,19 +734,8 @@ export const PrincipalOrderScreen: React.FC = () => {
               tabContent: tabs,
             }}
             calendar={{
-              dateSelectionRange: {
-                startDate: dateRange?.startDate,
-                endDate: dateRange?.endDate,
-              },
-              setDateSelectionRange: (val) => {
-                updatePreferences({
-                  dateRange: {
-                    startDate: val.startDate.toString(),
-                    endDate: val.endDate.toString(),
-                  },
-                  pageNo: 1,
-                });
-              },
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
               open: openCalender,
               setOpen: setOpenCalender,
             }}

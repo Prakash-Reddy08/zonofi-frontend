@@ -1,4 +1,5 @@
 import { Api } from '../api';
+import { getQueryParams } from '../helpers';
 import {
   AgentSettingsUpdateRequest,
   AgentSettingsResponse,
@@ -33,9 +34,10 @@ export const agentApi = Api.injectEndpoints({
     }),
     getAgentAudience: builder.query<AudienceResponse, AudienceRequest>({
       query: (args) => ({
-        url: `hub/orgs/api/agent/audience/${args.sellerWorkspaceId}`,
+        url: `hub/orgs/api/agent/audience/${
+          args.sellerWorkspaceId
+        }?${getQueryParams(args)}`,
         method: 'GET',
-        params: args,
       }),
     }),
     updateAgentAudience: builder.mutation<

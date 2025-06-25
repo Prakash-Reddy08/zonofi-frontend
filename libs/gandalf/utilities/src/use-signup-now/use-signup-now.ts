@@ -64,12 +64,13 @@ export const useSignUpNow = ({
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const location = useLocation();
-  const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
+  const [isLoginScreen2, setIsLoginScreen] = useState<boolean>(
     location.pathname === '/login'
   );
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
+  const isLoginScreen = location.pathname === '/login';
   // const loggedInUserType = useGetLoggedInUserType();
 
   const mobileOtpFromStore = useAppSelector(getOtp);

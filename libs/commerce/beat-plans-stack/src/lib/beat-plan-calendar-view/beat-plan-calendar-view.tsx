@@ -107,8 +107,12 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
     <div className="beatplan-calendar">
       <div className="header">
         <div className="nav">
-          <button className="nav-arrow" onClick={prevMonth}>
-            <ArrowBackIos fontSize="small" />
+          <button
+            className="nav-arrow"
+            onClick={prevMonth}
+            style={{ marginRight: -2 }}
+          >
+            <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
           </button>
 
           <span className="month-year primary-font-regular">
@@ -116,7 +120,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
           </span>
 
           <button className="nav-arrow" onClick={nextMonth}>
-            <ArrowForwardIos fontSize="small" />
+            <ArrowForwardIos fontSize="small" sx={{ width: 16, height: 16 }} />
           </button>
         </div>
         <div className="filters">
