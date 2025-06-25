@@ -19,10 +19,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   dispatch,
   ErrorVariants,
+  getSellerWorkspaceId,
   LineDiscount,
   POLine,
   PoOrderDetailsResponse,
   showToast,
+  useAppSelector,
   useCancelOrderMutation,
   useEditOrderMutation,
   useGetTrackPODetailsMutation,
@@ -35,7 +37,7 @@ import { isEmpty, isUndefined } from 'lodash';
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
-  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
