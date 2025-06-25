@@ -19,6 +19,7 @@ import { DateRangeCalendar } from '../data-range-calendar/data-range-calendar';
 import WeekList from './week-list';
 import moment from 'moment';
 import { GetString } from '@zonofi/zo-components';
+import './styles.scss';
 
 interface SelectedDate {
   label: DateFilter;
@@ -100,7 +101,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
       icon={
         selectedDate?.label === DateFilter.CUSTOM_DATE ? (
           <div
-            className="report-drop-down"
+            className="custom-date-drop-down"
             style={{
               cursor: 'pointer',
               width: 'auto',
@@ -140,7 +141,7 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
           </div>
         ) : (
           <div
-            className="report-drop-down"
+            className="custom-date-drop-down"
             style={{
               cursor: 'pointer',
               backgroundColor: background === 'white' ? '#fff' : '#F5F5F5',
