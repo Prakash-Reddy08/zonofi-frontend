@@ -263,7 +263,21 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [approvePoResponse]);
 
-  const onLineDiscountRemove = () => {};
+  const onLineDiscountRemove = (item) => {
+    // updatePriceAndDiscountApi({
+    //   workspaceId: sellerWorkspaceId,
+    //   body: {
+    //     customerId: poDetailsData?.customerId ?? '',
+    //     lines: [
+    //       {
+    //         discount: 0,
+    //         discountType: item?.discountType,
+    //       },
+    //     ],
+    //     // orderId: item?.orderId?.toString(),
+    //   },
+    // });
+  };
 
   return (
     <ScreenWrapper>

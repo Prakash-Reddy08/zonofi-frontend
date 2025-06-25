@@ -130,7 +130,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {!lineItem?.lineDiscount?.discount && (
+              {/* {!lineItem?.lineDiscount?.discount && (
                 <AddDiscount
                   showDot={
                     lineItem?.promotionNames.filter(
@@ -153,7 +153,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     )
                   }
                 />
-              )}
+              )} */}
             </View>
           </View>
 
