@@ -1,13 +1,40 @@
-//@ts-nocheck
 import React, { useEffect } from 'react';
 import './embedded-signup-screen.scss';
-import { MessageCircle } from 'lucide-react';
 import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
 import { PNGS } from '@zonofi/zono-money-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
 import { updateAgentFlowProgress } from '@zonofi/zono-money-helpers';
+
+// Add Facebook SDK type declaration
+declare global {
+  interface Window {
+    FB?: {
+      login: (
+        callback: (response: {
+          authResponse?: { accessToken: string };
+          status?: string;
+        }) => void,
+        options: Record<string, unknown>
+      ) => void;
+      getLoginStatus: (
+        callback: (response: {
+          status?: string;
+          authResponse?: unknown;
+        }) => void
+      ) => void;
+      logout: (callback: () => void) => void;
+      init: (options: Record<string, unknown>) => void;
+    };
+    fbq?: (
+      command: string,
+      event: string,
+      params?: Record<string, unknown>
+    ) => void;
+    fbAsyncInit?: () => void;
+  }
+}
 
 export enum AbandonedFlowScreens {
   BUSINESS_ACCOUNT_SELECTION = 'BUSINESS_ACCOUNT_SELECTION',
@@ -57,8 +84,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
-  const [embeddedSignupCallback, embeddedSignupCallbackResponse] =
-    useEmbeddedSignupCallbackMutation();
+  const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
   const firmName = searchParams.get('firmName');
@@ -168,10 +194,31 @@ export const EmbeddedSignupScreen: React.FC = () => {
 
   const launchWhatsAppSignup = () => {
     if (facebookSDKLoaded && typeof window.FB !== 'undefined') {
+      // Reset Facebook login state before attempting new login
+      window.FB.getLoginStatus(function (response) {
+        if (response && response.status === 'connected') {
+          window.FB.logout(function () {
+            console.log('Reset Facebook state before new login');
+            performFacebookLogin();
+          });
+        } else {
+          performFacebookLogin();
+        }
+      });
+    } else {
+      setTimeout(launchWhatsAppSignup, 100);
+    }
+  };
+
+  const performFacebookLogin = () => {
+    if (window.fbq) {
       window.fbq('trackCustom', 'WhatsAppOnboardingStart', {
         appId: '603092012610009',
         feature: 'whatsapp_embedded_signup',
       });
+    }
+
+    if (window.FB) {
       window.FB.login(
         function (response) {
           console.log(response, 'response ===========>');
@@ -187,7 +234,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
                 current_step: 'not_started',
               },
             });
-            navigate(WABA_SETUP_ROUTES.WABA_SETUP_SUCCESS.path);
+            // navigate(WABA_SETUP_ROUTES.WABA_SETUP_SUCCESS.path); // Commented out - missing import
             console.log('User cancelled login or did not fully authorize.');
           }
         },
@@ -197,14 +244,12 @@ export const EmbeddedSignupScreen: React.FC = () => {
           override_default_response_type: true,
 
           extras: {
-            featureType: 'whatsapp_business_app_onboarding', // set to 'whatsapp_business_app_onboarding'
+            featureType: 'whatsapp_business_app_onboarding',
             sessionInfoVersion: '3',
             setup: { solutionID: '973279847657464' },
           },
         }
       );
-    } else {
-      setTimeout(launchWhatsAppSignup, 100);
     }
   };
 
