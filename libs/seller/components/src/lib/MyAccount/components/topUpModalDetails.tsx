@@ -11,6 +11,7 @@ import {
 import { SVGS } from '../../Assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { ZoInputText } from '@zonofi/zo-components';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface TopUpModalDetailsProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ interface TopUpModalDetailsProps {
   selectedOrderAmount: string;
   setSelectedOrderAmount: (val: string) => void;
   totalAvaialbleCredits: number;
+  availableCredits?: number | string;
 }
 
 type Error = {
@@ -33,6 +35,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   onConfirm,
   amount,
   setAmount,
+  availableCredits = 0,
   selectedOrderAmount,
   setSelectedOrderAmount,
   totalAvaialbleCredits,
@@ -121,82 +124,171 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
     >
       <div className="top-up-modal-content">
         <div className="head_sec">
-          <span className="icon">
-            <img src={SVGS.TopUpIcon} width={147} height={146} />
-          </span>
-          <h2 className="primary-font-bold">Top up account credits</h2>
-        </div>
-        <div className="topupordercredits">
-          <div className="top_sec">
-            <span className="left">
-              <span className="title primary-font-semibold">
-                Top up credits
-              </span>
-              <span className="desc primary-font-regular">
-                Top up with the desired amount • min topUp amount ₹5000
-              </span>
-            </span>
-            <span className="right">
-              <span className="amount primary-font-bold">
-                {getFormattedAmount(Number(totalAvaialbleCredits))}
-              </span>
-              <span className="desc primary-font-regular">
-                Available Credits
-              </span>
-            </span>
+          <div className="primary-font-semibold head_sec-left">
+            Top up Credits
           </div>
-          <div className="amount_btn_sec order">
-            <ZoInputText
-              title=""
-              required={true}
-              placeholder="Enter Amount"
-              onBlur={(val) => {
-                Number(val) < 5000
-                  ? setError({ minAmount: 'Minimum amount is ₹5000' })
-                  : setError({ minAmount: '' });
-                const formatted = formatCurrency(val);
-                setAmount(formatted);
-              }}
-              error={!!error.minAmount}
-              helperText={error.minAmount}
-              startAdornment={<SVGS.RupeeComp width={20} height={20} />}
-              showIcon
-              containerStyles={{
-                background: 'white',
-                borderRadius: '6px',
-              }}
-              inputFieldProps={{
-                value: amount,
-                onChange: (e: { target: { value: string } }) => {
-                  const raw = e.target.value;
-                  if (
-                    isValidDecimal(raw) &&
-                    ((raw?.split('.') && raw?.split('.')[0]?.length <= 6) ||
-                      (raw?.split('.')?.length > 1 &&
-                        raw?.split('.')[1].length <= 2))
-                  ) {
-                    setAmount(e.target.value); // do not format if valid decimal
-                    setSelectedOrderAmount(e.target.value);
-                  }
-                },
-              }}
-              name={''}
+          <div className="head_sec-right">
+            <span className="primary-font-regular">
+              <CustomSvg
+                svg={SHARED_SVGS.WalletComp}
+                width={16}
+                height={16}
+                colors={{ fill: '#262626' }}
+              />
+              Available Credits: ₹{availableCredits}
+            </span>
+            <span className="primary-font-regular head_sec-right-divider"></span>
+            <span className="primary-font-regular">
+              View Transactions{' '}
+              <CustomSvg
+                svg={SHARED_SVGS.ShareIconComp}
+                width={16}
+                height={16}
+                colors={{ fill: '#262626' }}
+              />
+            </span>
+            <span className="primary-font-regular head_sec-right-divider"></span>
+            <CustomSvg
+              svg={SHARED_SVGS.CloseIconNewComp}
+              width={20}
+              height={20}
+              colors={{ fill: '#000000' }}
             />
-            <div className="increment_amount-container">
-              {incrementAmountOptions?.map((val) => (
-                <span
-                  className="increment_amount-container-options primary-font-regular"
-                  key={val}
-                  onClick={() => {
-                    setAmount(String(Number(amount) + Number(val)));
-                    setSelectedOrderAmount(
-                      String(Number(amount) + Number(val))
-                    );
-                  }}
-                >
-                  + ₹{val}
+          </div>
+        </div>
+        <div className="top-up-modal-content-divider"></div>
+        <div className="topupCredits-container">
+          <div className="topupCredit-container-usage-metrics">
+            <div className="topupCredit-container-usage-metrics-block">
+              <CustomSvg
+                svg={SHARED_SVGS.CustomersIconNewComp}
+                className="topupCredit-container-usage-metrics-block-title"
+                colors={{ fill: '#262626' }}
+              />
+              <div className="topupCredit-container-usage-metrics-block-data">
+                <span className="primary-font-regular topupCredit-container-usage-metrics-block-data-title">
+                  Active Customers
                 </span>
-              ))}
+                <span className="primary-font-semibold topupCredit-container-usage-metrics-block-data-count"></span>
+              </div>
+            </div>
+            <div className="topupCredit-container-usage-metrics-block">
+              <CustomSvg
+                svg={SHARED_SVGS.CustomersIconNewComp}
+                className="topupCredit-container-usage-metrics-block-title"
+                colors={{ fill: '#262626' }}
+              />
+              <div className="topupCredit-container-usage-metrics-block-data">
+                <span className="primary-font-regular topupCredit-container-usage-metrics-block-data-title">
+                  Order Usage
+                </span>
+                <span className="primary-font-semibold topupCredit-container-usage-metrics-block-data-count"></span>
+              </div>
+            </div>
+            <div className="topupCredit-container-usage-metrics-block">
+              <CustomSvg
+                svg={SHARED_SVGS.CustomersIconNewComp}
+                className="topupCredit-container-usage-metrics-block-title"
+                colors={{ fill: '#262626' }}
+              />
+              <div className="topupCredit-container-usage-metrics-block-data">
+                <span className="primary-font-regular topupCredit-container-usage-metrics-block-data-title">
+                  Utility Usage
+                </span>
+                <span className="primary-font-semibold topupCredit-container-usage-metrics-block-data-count"></span>
+              </div>
+            </div>
+            <div className="topupCredit-container-usage-metrics-block">
+              <CustomSvg
+                svg={SHARED_SVGS.CustomersIconNewComp}
+                className="topupCredit-container-usage-metrics-block-title"
+                colors={{ fill: '#262626' }}
+              />
+              <div className="topupCredit-container-usage-metrics-block-data">
+                <span className="primary-font-regular topupCredit-container-usage-metrics-block-data-title">
+                  Marketing Usage
+                </span>
+                <span className="primary-font-semibold topupCredit-container-usage-metrics-block-data-count"></span>
+              </div>
+            </div>
+          </div>
+          <div className="topupCredit-container-user-metrics-divider"></div>
+          <div className="topupordercredits">
+            <SHARED_SVGS.TopupCreditsImage
+              height={120}
+              className="topupordercredits-image"
+            />
+            <div className="top_sec">
+              <span className="left">
+                <span className="title primary-font-semibold">
+                  Top up credits
+                </span>
+                <span className="desc primary-font-regular">
+                  Top up with the desired amount • min topUp amount ₹5000
+                </span>
+              </span>
+              <span className="right">
+                <span className="amount primary-font-bold">
+                  {getFormattedAmount(Number(totalAvaialbleCredits))}
+                </span>
+                <span className="desc primary-font-regular">
+                  Available Credits
+                </span>
+              </span>
+            </div>
+            <div className="amount_btn_sec order">
+              <ZoInputText
+                title=""
+                required={true}
+                placeholder="Enter Amount"
+                onBlur={(val) => {
+                  Number(val) < 5000
+                    ? setError({ minAmount: 'Minimum amount is ₹5000' })
+                    : setError({ minAmount: '' });
+                  const formatted = formatCurrency(val);
+                  setAmount(formatted);
+                }}
+                error={!!error.minAmount}
+                helperText={error.minAmount}
+                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                showIcon
+                containerStyles={{
+                  background: 'white',
+                  borderRadius: '6px',
+                }}
+                inputFieldProps={{
+                  value: amount,
+                  onChange: (e: { target: { value: string } }) => {
+                    const raw = e.target.value;
+                    if (
+                      isValidDecimal(raw) &&
+                      ((raw?.split('.') && raw?.split('.')[0]?.length <= 6) ||
+                        (raw?.split('.')?.length > 1 &&
+                          raw?.split('.')[1].length <= 2))
+                    ) {
+                      setAmount(e.target.value); // do not format if valid decimal
+                      setSelectedOrderAmount(e.target.value);
+                    }
+                  },
+                }}
+                name={''}
+              />
+              <div className="increment_amount-container">
+                {incrementAmountOptions?.map((val) => (
+                  <span
+                    className="increment_amount-container-options primary-font-regular"
+                    key={val}
+                    onClick={() => {
+                      setAmount(String(Number(amount) + Number(val)));
+                      setSelectedOrderAmount(
+                        String(Number(amount) + Number(val))
+                      );
+                    }}
+                  >
+                    + ₹{val}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>

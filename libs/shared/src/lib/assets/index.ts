@@ -235,6 +235,7 @@ import LocationIcon from './svgs/location-icon.svg';
 import KebabMenu from './svgs/kebab-menu.svg';
 import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
+import { ReactComponent as ShareIconComp } from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
@@ -554,6 +555,8 @@ import GroupIcon from './svgs/group-icon.svg';
 import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
+import { ReactComponent as CustomersIconNewComp } from './svgs/customers-icon.svg';
+import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
@@ -576,6 +579,7 @@ import PdfIcon from './svgs/pdf.svg';
 import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
+import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -760,6 +764,9 @@ export const SHARED_SVGS = {
   ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   ShareIcon: ShareIcon,
+  ShareIconComp,
+  WalletComp,
+  TopupCreditsImage,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
@@ -1154,6 +1161,7 @@ export const SHARED_SVGS = {
   CloseIconSmallGrey,
   Filter,
   CustomersIconNew,
+  CustomersIconNewComp,
   RefreshIconBlue,
   AllCfa,
   AllCustomers,
