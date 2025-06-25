@@ -103,8 +103,7 @@
   padding: 20px 34px;
 
   &-spinner {
-    background-image: linear-gradient(to right, #2abb7f, #005532);
-    background-color: unset;
+    background-color: transparent;
     padding: 0px 54px;
   }
 }
