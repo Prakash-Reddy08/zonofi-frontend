@@ -41,7 +41,7 @@ const LoginSignupScreen: React.FC = () => {
     console.log('i am rendering step');
     switch (stepFromPath) {
       case 'get-started':
-      case 'explore':
+      case 'signup-get-started':
         return (
           <SignupSplashScreen
             onUpdateValue={onUpdateValue}
