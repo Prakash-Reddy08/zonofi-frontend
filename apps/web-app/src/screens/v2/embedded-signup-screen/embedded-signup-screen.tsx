@@ -147,6 +147,8 @@ export const EmbeddedSignupScreen: React.FC = () => {
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
 
+        console.log('data.event : ', data.event);
+
         if (data.event === 'FINISH') {
           console.log('getting finish event');
           setIsSuccess(true);
@@ -176,6 +178,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
             if (userIdFromStore && userIdFromStore?.length > 0) {
+              console.log('userId : ', userIdFromStore);
               await updateAgentFlowProgress(userIdFromStore, 3);
             }
             if (data.data) {
