@@ -27,6 +27,7 @@ export interface UserAuthState {
   changeRequest?: boolean;
   isGuestAuthenticated: boolean;
   catalogPreference: undefined | CatalogueView;
+  catologueView: CatalogueView;
 }
 export const initialUserAuthState: UserAuthState = {
   userData: {
@@ -57,6 +58,7 @@ export const initialUserAuthState: UserAuthState = {
   refreshToken: '',
   isGuestAuthenticated: false,
   catalogPreference: undefined,
+  catologueView: CatalogueView.ListView,
 };
 
 export const userAuthSlice = createSlice({
@@ -108,6 +110,9 @@ export const userAuthSlice = createSlice({
     ) {
       state.catalogPreference = action.payload;
     },
+    updateCatalogConfig(state, action: PayloadAction<CatalogueView>) {
+      state.catologueView = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -152,6 +157,7 @@ export const {
   enableChangeRequest,
   OnGuestUserAuthenticated,
   updateCatalogPreference,
+  updateCatalogConfig,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -200,4 +206,10 @@ export const getCatalogPreference = createSelector(
   getUserAuthState,
   (state) => state.catalogPreference
 );
+
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getCatalogConfig = createSelector(
+  getUserAuthState,
+  (state) => state.catologueView
+);

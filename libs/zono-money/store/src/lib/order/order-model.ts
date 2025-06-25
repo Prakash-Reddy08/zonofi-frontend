@@ -73,6 +73,7 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
   uploadedProductName?: string;
@@ -333,6 +334,8 @@ export interface POLine {
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
   lineDiscount?: LineDiscount;
+  newQnty?: number;
+  newPrice?: number;
 }
 
 export interface InvoiceLineSummary {
@@ -635,15 +638,19 @@ export interface EditOrderRequest {
     lines?: UpdatedLine[];
     poFileId?: string;
     discount?: number;
+    discountType?: DiscountType;
   };
 }
 
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   operator?: string;
+  unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface SuggestedProducts {
@@ -971,4 +978,18 @@ export interface POFile {
 export interface Tag {
   id: number;
   name: string;
+}
+
+export interface CancelOrderRequest {
+  customerId: string;
+  orderId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface UpdatePOStatusRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  poFileId: string;
+  status: string;
 }

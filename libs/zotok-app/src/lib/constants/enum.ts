@@ -12,3 +12,14 @@ export enum DividerColorVariant {
   DEFAULT = 'default',
   PRIMARY = 'primary',
 }
+
+export enum CatalogueView {
+  ListWithImagesView = 'ListWithImagesView',
+  ThumbnailView = 'ThumbnailView',
+  ListView = 'ListView',
+}
+
+export enum OrderProductUpdateType {
+  PRICE = 'price',
+  QUANTITY = 'quantity',
+}

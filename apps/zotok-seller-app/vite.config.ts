@@ -40,8 +40,6 @@ export const manifestForPlugIn = {
   },
 };
 
-console.log(__dirname);
-
 export default defineConfig({
   base: '/seller/',
   server: {
