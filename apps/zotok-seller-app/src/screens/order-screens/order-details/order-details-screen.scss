@@ -84,24 +84,31 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+}
+
+.cancel-button-view,
+.accept-button-view {
+  flex: 1;
+  text-align: center;
 }
 
 .cancel-button-view {
   background-color: #dd360c;
-  padding: 20px 48px;
-
-  &-spinner {
-    background-color: #dd360c;
-    padding: 0px 40px;
-  }
+  padding: 16px 0;
 }
 
 .accept-button-view {
   background-image: linear-gradient(to right, #2abb7f, #005532);
-  padding: 20px 34px;
+  padding: 16px 0;
+}
 
-  &-spinner {
-    background-color: transparent;
-    padding: 0px 54px;
-  }
+.cancel-button-view-spinner,
+.accept-button-view-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 100%;
+  background-color: transparent;
 }

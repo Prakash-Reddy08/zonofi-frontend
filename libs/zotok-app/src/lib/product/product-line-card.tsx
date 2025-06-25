@@ -127,7 +127,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
         <View className="order-details-product-info">
           <View>
-            <Text className="order-details-product-info-title font-semibold">
+            <Text className="order-details-product-info-title font-medium">
               {lineItem.productVariant?.translations?.[0]?.name}
             </Text>
 
