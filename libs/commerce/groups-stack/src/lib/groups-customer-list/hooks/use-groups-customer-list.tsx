@@ -10,6 +10,8 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
+  getAppliedFilters,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -39,16 +41,20 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   const [pageNo, setPageNo] = useState(1);
   const workspaceId = useAppSelector(getWorkspaceId);
   const searchText = useAppSelector(getSearchKey);
-  const appliedSiftFilters = useAppSelector(
-    getAppliedFiltersByScreen(SiftScreenEnum.GROUPS_SCREEN)
-  );
+  const appliedSiftFilters = useAppSelector(getAppliedFilters);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const fetchGroupMembers = (searchKey?: string) => {
     if (!selectedMember?.id) return;
 
-    const cfaIds = appliedSiftFilters?.cfa;
-    const divisionIds = appliedSiftFilters?.division;
+    const cfaIds =
+      appliedSiftFilters?.listInputItem?.['CFAs']
+        ?.filter((x) => x?.selected)
+        ?.map((x) => x?.id) || [];
+    const divisionIds =
+      appliedSiftFilters?.listInputItem?.['Divisions']
+        ?.filter((x) => x?.selected)
+        ?.map((x) => x?.id) || [];
     getGroupMembers({
       groupId: selectedMember?.id,
       sellerWorkspaceId: workspaceId,
@@ -89,7 +95,11 @@ export const useGroupCustomerList = (props: CreateGroupDrawerProps) => {
   useEffect(() => {
     setSelectedIds([]);
     setPageNo(1);
-  }, [selectedMember, appliedSiftFilters]);
+    dispatch(clearAppliedFilter());
+  }, [selectedMember]);
+  useEffect(() => {
+    setPageNo(1);
+  }, [appliedSiftFilters]);
 
   useEffect(() => {
     fetchGroupMembers();

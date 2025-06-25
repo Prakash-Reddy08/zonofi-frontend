@@ -20,6 +20,9 @@ import {
   PriceListState,
   useLazySegementQuery,
   useGetLoggedInUserType,
+  useLazyGetAllGroupsQuery,
+  FolderItem,
+  CustomerGroupListItem,
 } from '@zonofi/seller-rtk-store';
 import { Radio } from '@mui/material';
 import moment from 'moment';
@@ -59,7 +62,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   //API for Pincode
 
   //API for Segement
-  const [getSegementReq, segementRes] = useLazySegementQuery();
+  const [getSegementReq, segementRes] = useLazyGetAllGroupsQuery();
   // API for CFA
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   // API for Customers
@@ -108,7 +111,10 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   useEffect(() => {
     cfaRequest({ workspaceId: selectedPrincipal });
     if (!isCfaUser) {
-      getSegementReq({ workspaceId: selectedPrincipal });
+      getSegementReq({
+        sellerWorkspaceId: selectedPrincipal,
+        customerGroupType: 'SEGMENT',
+      });
     }
 
     if (getUpdatePriceListValue() === 'true') {
@@ -175,10 +181,23 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   }, [searchValue]);
   useEffect(() => {
     if (segementRes.isSuccess) {
+      const getAllCustomerGroups = (
+        folders: FolderItem[]
+      ): CustomerGroupListItem[] => {
+        return folders.flatMap((folder) => {
+          const currentGroups = folder.customerGroups || [];
+          const nestedGroups = getAllCustomerGroups(folder?.subFolders || []);
+          return [...currentGroups, ...nestedGroups];
+        });
+      };
+
+      const allCustomerGroups = getAllCustomerGroups(
+        segementRes?.data?.folders
+      );
       setSegmentOptions(
-        segementRes?.data?.map((segment: { channelName: any; id: any }) => {
+        allCustomerGroups?.map((segment) => {
           return {
-            name: segment?.channelName,
+            name: segment?.name,
             id: segment?.id,
           };
         })

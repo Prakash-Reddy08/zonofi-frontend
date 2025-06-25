@@ -8,6 +8,8 @@ import { LoadingSpinner, SVGS } from '@zonofi/zotok-app';
 import { useParams } from 'react-router-dom';
 import {
   getCustomerInvite,
+  getSellerWorkspaceId,
+  getTeamMemberId,
   useAppSelector,
   useLazyGetSurveyFormByIdQuery,
   useSubmitSurveyFormMutation,
@@ -18,7 +20,8 @@ export const SurveyFormScreen: React.FC = () => {
   const params = useParams();
 
   const inviteData = useAppSelector(getCustomerInvite);
-  const workspaceId = inviteData?.seller?.workspaceId;
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const teamMemberId = useAppSelector(getTeamMemberId);
   const customerId = inviteData?.inviteId;
 
   const [formJson, setFormJson] = useState({});
@@ -41,8 +44,8 @@ export const SurveyFormScreen: React.FC = () => {
       fetchSurveyFormAPI({
         formId: formId,
         params: {
-          sellerWorkspaceId: workspaceId,
-          customerId: customerId,
+          sellerWorkspaceId: sellerWorkspaceId,
+          teamMemberId: teamMemberId,
         },
       });
   }, [formId]);
@@ -63,10 +66,11 @@ export const SurveyFormScreen: React.FC = () => {
         submitSurveyFormAPI({
           formId: formId,
           params: {
-            sellerWorkspaceId: workspaceId,
+            sellerWorkspaceId: sellerWorkspaceId,
           },
           body: {
             customerId: customerId,
+            teamMemberId: teamMemberId,
             typebotId: '',
             resultId: '',
             answers: sender.data,

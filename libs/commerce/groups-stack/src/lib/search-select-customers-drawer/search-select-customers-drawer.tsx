@@ -107,7 +107,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           ? item.customer_segment.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {
@@ -122,7 +122,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           ? item.routes.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {

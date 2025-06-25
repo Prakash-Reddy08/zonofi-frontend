@@ -3,7 +3,6 @@ import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
-  CustomerDetailsDrawer,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -42,6 +41,7 @@ import { useCustomerPerformanceReport } from './hooks/useCustomerPerformanceRepo
 import { useNavigate } from 'react-router-dom';
 import { ZoButton } from '@zonofi/zo-components';
 import { isEmpty } from 'lodash';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 export const CustomerPerformanceReportScreen: React.FC = () => {
   const navigate = useNavigate();

@@ -3,7 +3,6 @@ import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
-  CustomerDetailsDrawer,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
@@ -34,6 +33,7 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import { useOrderDetailsReport } from './hooks/useOrderDetailsReport';
 import './order-details-report-screen.scss';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface OrderDetailsReportScreenProps {}
 

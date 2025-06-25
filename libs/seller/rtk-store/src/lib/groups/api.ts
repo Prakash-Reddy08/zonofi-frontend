@@ -237,13 +237,25 @@ export const groupsApi = Api.injectEndpoints({
               'id',
               'name'
             )?.filter((i: any) => i?.id && i?.value);
+            // dispatch(
+            //   updateSiftByScreen({
+            //     screen: SiftScreenEnum.GROUPS_SCREEN,
+            //     filters: {
+            //       cfa: cfaInputItems,
+            //       division: divisionInputItems,
+            //     },
+            //   })
+            // );
             dispatch(
-              updateSiftByScreen({
-                screen: SiftScreenEnum.GROUPS_SCREEN,
-                filters: {
-                  cfa: cfaInputItems,
-                  division: divisionInputItems,
-                },
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
               })
             );
           });

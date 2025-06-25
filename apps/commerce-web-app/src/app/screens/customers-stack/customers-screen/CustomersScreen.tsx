@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useMemo, useRef } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import './customer-screen.scss';
 import {
   CustomerSearchCard,
@@ -7,6 +7,7 @@ import {
   DownloadCustomersDrawer,
   CustomerAttributesDrawer,
   CreateCustomerDropdown,
+  CustomerDetailsDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { StyleSheet, View } from 'react-native';
 import {
@@ -17,7 +18,6 @@ import {
   HeaderFeatures,
   MultiToast,
   Toast,
-  CustomerDetailsDrawer,
 } from '@zonofi/seller-design-system';
 import { ToastType } from '@zonofi/commerce-design-system';
 import {
@@ -30,7 +30,6 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
-  useLazyGetFilterDivisionsQuery,
   dispatch,
   updateCreateReturnFromHome,
   getNavigateFunctions,
@@ -66,13 +65,13 @@ import {
   ColumnKey,
   updateMultipleColumnsState,
   getTourDataFromFirbase,
+  TreeInput,
 } from '@zonofi/seller-rtk-store';
 import {
   AddActionModal,
   Avatar,
   CFA_COMMERCE_APP_ROUTES,
   EmptyViewNew,
-  Environment,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
   SHARED_SVGS,
@@ -116,6 +115,21 @@ interface TostMsg {
   extraComponents?: JSX.Element | null;
 }
 
+const traverseTreeData = (data: TreeInput[]): string[] => {
+  const selectedIds: string[] = [];
+
+  data.forEach((item) => {
+    if (item.selected && (!item.TreeData || item.TreeData?.length === 0)) {
+      selectedIds.push(item.id);
+    }
+    if (item.TreeData && item.TreeData?.length > 0) {
+      selectedIds.push(...traverseTreeData(item.TreeData));
+    }
+  });
+
+  return selectedIds;
+};
+
 const Customers: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
   const [selectedTab, setSelectedTab] = useState(0);
@@ -147,7 +161,6 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [formEdited, setFormEdited] = useState(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -357,33 +370,6 @@ const Customers: React.FC = () => {
     }));
   };
   /* ... assigned team members to customer related END...*/
-  const getCustDivisions = () => {
-    divisionFetch({
-      workspaceId: workspaceId,
-      pageNo: pageNo,
-      dispatchFilter: true,
-    });
-  };
-  const flattenSelectedTreeData = (treeData, parentId = null) => {
-    const selectedItems = [];
-
-    for (const item of treeData) {
-      if (item.selected) {
-        selectedItems.push({
-          ...item,
-          parentId,
-        });
-      }
-
-      // If the item has nested TreeData, recurse into it
-      if (item.TreeData) {
-        selectedItems.push(...flattenSelectedTreeData(item.TreeData, item.id));
-      }
-    }
-
-    return selectedItems;
-  };
-
   const onSelectPage = (pageSize: number) => {
     console.log('calledUpdatePreferences');
     updatePreferences({ pageSize, pageNo: 1 });
@@ -433,7 +419,6 @@ const Customers: React.FC = () => {
   }, [response]);
 
   useEffect(() => {
-    getCustDivisions();
     const params = {
       sellerWorkspaceId: workspaceId,
     };
@@ -447,28 +432,11 @@ const Customers: React.FC = () => {
     };
   }, []);
 
-  const getOnBoardingStatus = () => {
-    const onBoardingStatus: InputItem[] =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.onboardingStatus
-      ]?.filter((x) => x.selected);
-
-    const status = onBoardingStatus?.map((x) => {
-      if (x.value === 'Not Invited') {
-        return 'N';
-      } else if (x.value === 'Invited') {
-        return 'P';
-      } else if (x.value === 'Accepted') {
-        return 'A';
-      } else if (x.value === 'New Entry') {
-        return 'M';
-      }
-      return '';
-    });
-
-    return status;
-  };
+  const onboardingStatus =
+    appliedFilters?.listInputItem &&
+    appliedFilters?.listInputItem[
+      ListInputItemOptions.onboardingStatus
+    ]?.filter((x) => x.selected)?.[0]?.id;
 
   const customerCode =
     appliedFilters?.stringInputItem &&
@@ -507,35 +475,20 @@ const Customers: React.FC = () => {
         (x) => x.selected
       );
 
-    const selectRoutes: any =
-      appliedFilters?.treeInputItem &&
-      appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes].flatMap(
-        (route) => {
-          const topLevelSelection = route.selected ? [route] : [];
+    const selectRoutes =
+      (appliedFilters?.treeInputItem &&
+        traverseTreeData(
+          appliedFilters?.treeInputItem[TreeInputItemOptions.threadRoutes] || []
+        )) ||
+      [];
 
-          const treeDataSelection = route?.TreeData
-            ? flattenSelectedTreeData(route.TreeData, route.id)
-            : [];
-
-          return [...topLevelSelection, ...treeDataSelection];
-        }
-      );
-    const selectedSegement: any =
-      appliedFilters?.treeInputItem &&
-      appliedFilters?.treeInputItem[
-        TreeInputItemOptions.threadSegments
-      ].flatMap((segment) => {
-        // Check if the segment itself is selected at the top level
-        const topLevelSelection = segment.selected ? [segment] : [];
-
-        // Check if TreeData exists and flatten selected items recursively
-        const treeDataSelection = segment.TreeData
-          ? flattenSelectedTreeData(segment.TreeData, segment.id)
-          : [];
-
-        // Combine top-level selections and flattened TreeData selections
-        return [...topLevelSelection, ...treeDataSelection];
-      });
+    const selectedSegment =
+      (appliedFilters?.treeInputItem &&
+        traverseTreeData(
+          appliedFilters?.treeInputItem[TreeInputItemOptions.threadSegments] ||
+            []
+        )) ||
+      [];
 
     if (customerCode?.length > 0) {
       payloadObj = { ...payloadObj, customerCode: customerCode };
@@ -547,14 +500,11 @@ const Customers: React.FC = () => {
         customerGroupIds: selectedRoutes.map((x) => x.id),
       };
     }
-    if (selectRoutes?.length > 0 || selectedSegement?.length > 0) {
-      const routesIds = selectRoutes?.map((x) => x.id);
-      const segmentIds = selectedSegement?.map((x) => x.id);
-
+    if (selectRoutes?.length > 0 || selectedSegment?.length > 0) {
       payloadObj = {
         ...payloadObj,
-        routes: routesIds,
-        customer_segment: segmentIds,
+        routes: selectRoutes,
+        customer_segment: selectedSegment,
       };
     }
     if (selectedCustomers?.length > 0) {
@@ -580,7 +530,6 @@ const Customers: React.FC = () => {
       payloadObj = { ...payloadObj, isActive };
     }
 
-    const onboardingStatus = getOnBoardingStatus();
     if (onboardingStatus) {
       payloadObj = { ...payloadObj, onboardingStatus };
     }
@@ -934,12 +883,12 @@ const Customers: React.FC = () => {
         },
       };
     }
-    if (getOnBoardingStatus()[0]?.length !== 0) {
+    if (onboardingStatus) {
       payload = {
         ...payload,
         body: {
           ...payload?.body,
-          onboardingStatus: getOnBoardingStatus()[0],
+          onboardingStatus,
         },
       };
     }
@@ -1341,52 +1290,7 @@ const Customers: React.FC = () => {
                     />,
                   ]
                 : loggedInUser !== 'distributor'
-                ? [
-                    // <Hoverable>
-                    //   {({ hovered }) => (
-                    //     <TouchableOpacity onClick={goToBulkLedgerUpload}>
-                    //       <View
-                    //         style={[
-                    //           styles.buttonStyle,
-                    //           {
-                    //             width: 140,
-                    //             backgroundColor:
-                    //               hovered || popup ? '#e8f4fb' : 'transparent',
-                    //             borderColor:
-                    //               hovered || popup ? '#78c4ef' : 'transparent',
-                    //           },
-                    //         ]}
-                    //       >
-                    //         <View
-                    //           style={{
-                    //             backgroundColor: '#33A7E8',
-                    //             borderRadius: 15,
-                    //             flexDirection: 'row',
-                    //             justifyContent: 'center',
-                    //             alignItems: 'flex-end',
-                    //             marginRight: 4,
-                    //             paddingBottom: 0.3,
-                    //             height: 18,
-                    //             width: 18,
-                    //           }}
-                    //         >
-                    //           <span style={{ color: '#fff' }}>+</span>
-                    //         </View>
-                    //         <Text
-                    //           style={{
-                    //             color: '#33A7E8',
-                    //             fontFamily: theme.fontConfig.medium.fontFamily,
-                    //             fontSize: 16,
-                    //             marginBottom: 3,
-                    //           }}
-                    //         >
-                    //           Bulk Upload
-                    //         </Text>
-                    //       </View>
-                    //     </TouchableOpacity>
-                    //   )}
-                    // </Hoverable>,
-                  ]
+                ? []
                 : []
             }
           />

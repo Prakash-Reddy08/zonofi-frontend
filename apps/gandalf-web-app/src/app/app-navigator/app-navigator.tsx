@@ -3,6 +3,7 @@ import {
   AgentSetupScreen,
   BuildKnowledgeScreen,
   LoginSignupScreen,
+  SignupSplashScreen,
   TestAgentScreen,
   WabaSetupScreen,
 } from '../screens';
@@ -36,6 +37,10 @@ export const AppNavigator = () => {
             <Route path={route.path} element={<TestAgentScreen />} />
           ))}
           <Route
+            path="/facebook-redirect-handler"
+            element={<WabaSetupScreen />}
+          />
+          <Route
             path="*"
             element={<Navigate to={AGENT_SETUP_ROUTE.path} replace />}
           />
@@ -45,6 +50,11 @@ export const AppNavigator = () => {
           {Object.values(SIGNUP_ROUTES).map((route) => (
             <Route path={route.path} element={<LoginSignupScreen />} />
           ))}
+          <Route
+            path="/facebook-redirect-handler"
+            element={<WabaSetupScreen />}
+          />
+          <Route path="/getStarted" element={<SignupSplashScreen />} />
           <Route path="*" element={<Navigate to="/signup" replace />} />
         </Routes>
       )}
