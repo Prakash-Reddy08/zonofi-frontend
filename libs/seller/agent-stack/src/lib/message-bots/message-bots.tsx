@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import './message-bots.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { MessageBotsList } from '@zonofi/seller-components';
+import { MessageBotsList } from '../message-bots-list/message-bots-list';
 import { useMessageBots } from './use-message-bots';
 import { Button } from '@mui/material';
 import {
