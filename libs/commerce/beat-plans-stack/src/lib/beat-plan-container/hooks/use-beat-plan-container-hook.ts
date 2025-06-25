@@ -37,6 +37,7 @@ export interface ListInputItem {
   id?: string;
   value?: string;
   label?: string;
+  mobile?: string;
 }
 
 export interface BeatPlanningState {
@@ -735,6 +736,7 @@ export const useBeatPlanRouteContainerHook = () => {
             id: eachTeamMember?.id,
             value: eachTeamMember?.name,
             label: eachTeamMember?.name,
+            mobile: eachTeamMember?.mobile,
           };
         });
       setTeamMemberList(deserveTeamData);

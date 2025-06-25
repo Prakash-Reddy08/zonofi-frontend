@@ -106,7 +106,9 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
           options={teamMembersList?.map((x) => ({
             label: x?.label ?? '',
             value: x?.value ?? '',
+            subValue: x?.mobile ?? '',
           }))}
+          showAvatar={true}
           required={true}
           value={beatPlanningState?.teamMember?.value}
           onSelectValue={(value) => {
