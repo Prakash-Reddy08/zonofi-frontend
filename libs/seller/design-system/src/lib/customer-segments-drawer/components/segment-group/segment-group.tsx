@@ -1,24 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import './segment-group.scss';
 import { Channel } from '../channel/channel';
 import { SegmentItem } from '../segment-item/segment-item';
-import { Channel as ChannelType, Folder } from '@zonofi/seller-rtk-store';
+import { RootCustomerGroups, SubFolders } from '@zonofi/seller-rtk-store';
 
 interface SegmentGroupProps {
-  folders?: Folder[];
-  channels?: ChannelType[];
+  folders?: SubFolders[];
+  channels?: RootCustomerGroups[];
   selectedChannelIds: string[];
   toggleChecked: (id: string, value: boolean) => void;
 }
 
 const getSelectedChannelsCount = (
-  folder: Folder,
+  folder: SubFolders,
   selectedChannelIds: string[]
 ): number => {
   let count = 0;
 
-  if (folder.channels) {
-    count += folder.channels.filter((channel) =>
+  if (folder.subFolders) {
+    count += folder.subFolders.filter((channel) =>
       selectedChannelIds.includes(channel.id)
     ).length;
   }
@@ -68,7 +68,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
               <div className="child-segment">
                 <SegmentGroup
                   folders={item.subFolders}
-                  channels={item.channels}
+                  channels={item.customerGroups}
                   selectedChannelIds={selectedChannelIds}
                   toggleChecked={toggleChecked}
                 />
@@ -82,7 +82,7 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
         return (
           <Channel
             id={c.id}
-            name={c.channelName}
+            name={c.name}
             isSelected={checked}
             onClick={() => toggleChecked(c.id, !checked)}
             key={c.id + id}

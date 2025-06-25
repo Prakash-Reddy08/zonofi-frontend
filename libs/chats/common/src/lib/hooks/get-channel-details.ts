@@ -134,5 +134,6 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     channelDetails: response.data,
     channelDetailsIsLoading:
       response?.isLoading || response?.isFetching || isLoading,
+    channelDetailsArgs: response?.originalArgs,
   };
 };

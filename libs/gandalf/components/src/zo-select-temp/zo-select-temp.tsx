@@ -1,7 +1,6 @@
-import React, { useContext, useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
-import Icon from 'react-native-easy-icon';
 import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select-temp.scss';
 import { SVGS } from '../assets';
@@ -101,8 +100,6 @@ interface SingleSelectProps {
   titleClassName?: string;
 }
 
-
-
 // const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
 //     <img
 //         src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
@@ -173,7 +170,7 @@ export function ZoSelect(props: SingleSelectProps) {
     titleClassName,
     fontSize,
   } = props;
- 
+
   const [borderColor, setBorderColor] = useState('#626F86');
   const [val, setVal] = useState('');
   const [open, setOpen] = useState(false);
@@ -338,7 +335,6 @@ export function ZoSelect(props: SingleSelectProps) {
                       : {}
                   }
                 >
-                 
                   {option?.icon && (
                     // <div
                     //   style={{

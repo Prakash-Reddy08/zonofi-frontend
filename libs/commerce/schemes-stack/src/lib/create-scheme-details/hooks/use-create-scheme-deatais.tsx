@@ -48,7 +48,6 @@ export const useCreateSchemeDetails = () => {
   useEffect(() => {
     onSearchProducts('');
   }, [isInputFocused]);
-  
 
   return {
     onSearchProducts,

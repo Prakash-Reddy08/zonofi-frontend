@@ -2,11 +2,11 @@ import React, { forwardRef, Ref, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import {
-  getShowRoutesState,
   getTotalUnreadCountByType,
   getWorkspace,
   TrackEventType,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { TouchableEvent } from '../../common';
@@ -29,7 +29,7 @@ export const ThreadsTabNavigator = forwardRef(
   (props: ThreadsTabNavigatorProps, ref: Ref<ScrollView>) => {
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
-    const showRoutes = useAppSelector(getShowRoutesState);
+    const loggedInUser = useGetLoggedInUserType();
 
     const {
       customerThreadUnreadCount,
@@ -59,7 +59,7 @@ export const ThreadsTabNavigator = forwardRef(
           },
         };
 
-        if (!showRoutes) {
+        if (loggedInUser !== 'sales') {
           delete data[ThreadsScreenTabs.Routes];
         }
         return data;
@@ -68,7 +68,7 @@ export const ThreadsTabNavigator = forwardRef(
         groupThreadUnreadCount,
         isBuyerAndSeller,
         issueThreadUnreadCount,
-        showRoutes,
+        loggedInUser,
       ]);
 
     return (

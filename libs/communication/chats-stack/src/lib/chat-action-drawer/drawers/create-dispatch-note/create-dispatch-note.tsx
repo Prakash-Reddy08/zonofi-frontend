@@ -34,7 +34,7 @@ export interface DispatchNoteState {
   selectedFileType: string;
   uri: string;
   isFileUploading: boolean;
-  isDispatchSelected:boolean;
+  isDispatchSelected: boolean;
   isFileUploaded: boolean;
 }
 
@@ -59,8 +59,8 @@ export const dispatchNoteInitialState: DispatchNoteState = {
   selectedFileType: '',
   uri: '',
   isFileUploading: false,
-  isDispatchSelected:false,
-  isFileUploaded: false
+  isDispatchSelected: false,
+  isFileUploaded: false,
 };
 
 const CreateDispatchNote = () => {

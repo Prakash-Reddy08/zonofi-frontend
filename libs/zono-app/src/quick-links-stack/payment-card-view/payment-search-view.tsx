@@ -13,7 +13,7 @@ export const PaymentSearchView: React.FC<PaymentSearchViewProps> = ({
   onPress,
 }) => {
   const { data, isLoading } = useGetPayment(true);
-  
+
   const renderPaymentCard = (item: PaymentList) => (
     <PaymentCard
       key={item.id}

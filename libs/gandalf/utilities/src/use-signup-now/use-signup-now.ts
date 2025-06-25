@@ -29,6 +29,7 @@ import {
   useLazyGetWorkspaceQuery,
   getWorkspaceId,
   JTBDEventType,
+  onAuthSuccess,
 } from '@zonofi/seller-rtk-store';
 
 import { SellerDetails } from '@zonofi/zo-types';
@@ -45,6 +46,7 @@ import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-co
 import moment from 'moment';
 import _ from 'lodash';
 import { useEventTracking } from '../use-track-event/use-track-event';
+import { AGENT_SETUP_ROUTE } from '../navigation';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -249,12 +251,13 @@ export const useSignUpNow = ({
           email: userData?.email,
           name: userData?.firstName + ' ' + userData?.lastName,
           sellerWorkspaceId: workspaceId,
-          phoneNumber: userData?.mobile
+          phoneNumber: userData?.mobile,
         });
         onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
         const dataToTransfer = verifyOtpAPIResponse?.data;
+        dispatch(onAuthSuccess(dataToTransfer));
 
         // Simple base64 encoding (use proper encryption in production)
         const encodedData = btoa(JSON.stringify(dataToTransfer));
@@ -266,8 +269,9 @@ export const useSignUpNow = ({
           baseUrl = baseUrl.slice(0, -1);
         }
         console.log('baseUrl: ', baseUrl);
-        window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
-        // navigate(ALL_ROUTES.HOME_PAGE.path);
+        // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
+        dispatch(authenticate());
+        navigate(AGENT_SETUP_ROUTE.path);
       }
     }
   }, [verifyOtpAPIResponse]);
@@ -366,6 +370,11 @@ export const useSignUpNow = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+  useEffect(() => {
+    if (location.pathname === '/login') {
+      setIsLoginScreen(true);
+    }
+  }, [location]);
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {

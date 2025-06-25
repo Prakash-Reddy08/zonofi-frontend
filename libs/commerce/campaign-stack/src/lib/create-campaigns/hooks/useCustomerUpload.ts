@@ -10,7 +10,7 @@ import {
   updateActionToastData,
   dispatch,
   MultiToastType,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import {
   Strings,

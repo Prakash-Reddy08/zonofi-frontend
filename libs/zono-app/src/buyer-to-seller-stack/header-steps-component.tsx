@@ -176,10 +176,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           showSearchIcon
           iconColor={colors['lightTheme'].secondaryBlack}
           placeholderTextColor={colors['lightTheme'].textSecondary}
-          placeHolderStyle={[
-            globalStyles.pH10,
-            globalStyles.height40,
-          ]}
+          placeHolderStyle={[globalStyles.pH10, globalStyles.height40]}
           ICON_SIZE={16}
           autoFocus={autoFocus}
           onPress={() => {

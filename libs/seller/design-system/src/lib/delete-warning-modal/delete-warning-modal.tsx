@@ -19,7 +19,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
   onClose,
   warningMessage,
   deleteHandler,
-  buttonText = 'Delete'
+  buttonText = 'Delete',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

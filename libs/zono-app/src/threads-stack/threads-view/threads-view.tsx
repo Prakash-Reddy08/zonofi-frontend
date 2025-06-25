@@ -20,7 +20,7 @@ export const ThreadsView: React.FC<ThreadsViewProps> = React.memo((props) => {
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
 
   if (isDistributor) {
-    return <BuyerThreadsList />;
+    return null;
   }
 
   return <SellerThreadsView {...props} />;

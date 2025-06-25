@@ -31,7 +31,7 @@ export const useThreadApiCalls = () => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
   const [fetchOrders, fetchOrdersResponse] = useListOrdersMutation();
   const [fetchAddTeamMember] = useLazyTeamsSearchQuery();
-  
+
   return {
     getChannelDetails,
     getChannelDetailsResponse,
@@ -53,6 +53,6 @@ export const useThreadApiCalls = () => {
     fetchOrdersResponse,
     updateIssueRoleToMember,
     updateIssueRoleToMemberResponse,
-    fetchAddTeamMember
+    fetchAddTeamMember,
   };
 };

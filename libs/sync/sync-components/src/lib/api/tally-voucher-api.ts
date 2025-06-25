@@ -7,6 +7,7 @@ import {
   getTallyVouchersWithinAlterIds,
 } from '../helpers/tally-voucher-payload';
 import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -15,6 +16,8 @@ interface TallyVoucherAPIProps {
   toDate: string;
   uploadVoucherDataCallback: (data: any) => Promise<any>;
   voucherInterval: number;
+  companyName?: string;
+  companyGuid?: string;
 }
 
 export const TallyVoucherAPI = async ({
@@ -25,6 +28,8 @@ export const TallyVoucherAPI = async ({
   toDate,
   uploadVoucherDataCallback,
   voucherInterval,
+  companyName,
+  companyGuid,
 }: TallyVoucherAPIProps) => {
   let voucherGroupsResponse = null;
   let vouchersResponse = null;
@@ -34,6 +39,8 @@ export const TallyVoucherAPI = async ({
 
   // @ts-ignore
   let pref;
+  // @ts-ignore
+  const preferences = await window.electron?.getPreferences();
 
   if (
     VOUCHERS_ALTERID &&
@@ -43,22 +50,36 @@ export const TallyVoucherAPI = async ({
     // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
-      tallyInvoicesGroupRequestPayload
+      tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
     //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
-      xmlReqData: tallyInvoicesGroupRequestPayload,
+      xmlReqData: tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      ),
+      workspaceId,
+      companyGuid: companyGuid,
     });
 
     //@ts-ignore
     voucherGroupsResponseafter = await window.electron.getVoucherAlterIdsAfter({
       hostname,
-      xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID),
+      xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(
+        VOUCHERS_ALTERID,
+        companyName || preferences?.settings?.currentSyncCompany
+      ),
+      workspaceId,
+      companyGuid: companyGuid,
     });
     console.log(
       'voucherGroupsResponseafter',
-      getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID)
+      getTallyVoucherAlterIdsWithinDateRangeAfter(
+        VOUCHERS_ALTERID,
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
     console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
@@ -120,6 +141,9 @@ export const TallyVoucherAPI = async ({
               voucherTypeNames
             ),
             workspaceId,
+            companyName:
+              companyName || preferences?.settings?.currentSyncCompany,
+            companyGuid: companyGuid,
           });
           if (vouchersResponse) {
             vouchersResponse = await replaceXmlSpecialCharacters(
@@ -181,16 +205,25 @@ export const TallyVoucherAPI = async ({
     }
   } else {
     console.log(
+      'companyNameVoucher',
+      companyName || preferences?.settings?.currentSyncCompany
+    );
+    console.log(
       'Request Payload Invoices Group: ',
-      tallyInvoicesGroupRequestPayload
+      tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
 
     //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
-      xmlReqData: tallyInvoicesGroupRequestPayload,
+      xmlReqData: tallyInvoicesGroupRequestPayload(
+        companyName || preferences?.settings?.currentSyncCompany
+      ),
     });
 
+    console.log('voucherGroupsResponse: ', voucherGroupsResponse);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
     console.log('voucherTypeNames2', voucherTypeNames);
 
@@ -200,16 +233,30 @@ export const TallyVoucherAPI = async ({
 
     console.log(
       'Request Payload VouchersAlterIds: ',
-      getTallyVoucherAlterIdsWithinDateRange(fromDate, toDate)
+      getTallyVoucherAlterIdsWithinDateRange(
+        fromDate,
+        toDate,
+        companyName || preferences?.settings?.currentSyncCompany
+      )
     );
 
     console.log('Calling Tally API - Get all voucher alterIds');
     console.log('Waiting for response...');
+    console.log(
+      'getTallyVoucherAlterIdsWithinDateRange',
+      getTallyVoucherAlterIdsWithinDateRange
+    );
 
     //@ts-ignore
     const vouchersAlterIdsResponse = await window.electron.getVoucherAlterIds({
       hostname,
-      xmlReqData: getTallyVoucherAlterIdsWithinDateRange(fromDate, toDate),
+      xmlReqData: getTallyVoucherAlterIdsWithinDateRange(
+        fromDate,
+        toDate,
+        companyName || preferences?.settings?.currentSyncCompany
+      ),
+      workspaceId,
+      companyGuid: companyGuid,
     });
     console.log('vouchersAlterIdsResponse: ', vouchersAlterIdsResponse);
 
@@ -248,7 +295,8 @@ export const TallyVoucherAPI = async ({
               getTallyVouchersWithinAlterIds(
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
-                voucherTypeNames
+                voucherTypeNames,
+                companyName || preferences?.settings?.currentSyncCompany
               )
             );
 
@@ -267,6 +315,9 @@ export const TallyVoucherAPI = async ({
                 voucherTypeNames
               ),
               workspaceId,
+              companyName:
+                companyName || preferences?.settings?.currentSyncCompany,
+              companyGuid: companyGuid,
             });
             console.log('vouchersResponse: ', vouchersResponse);
 

@@ -267,7 +267,7 @@ export const bulkImportApi = Api.injectEndpoints({
       },
     }),
     getAppsList: builder.query<
-      GetAppsListResponse[],
+      GetAppsListResponse,
       {
         params: {
           sellerWorkspaceId: string;

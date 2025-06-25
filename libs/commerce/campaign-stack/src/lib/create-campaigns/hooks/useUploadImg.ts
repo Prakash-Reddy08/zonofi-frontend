@@ -5,7 +5,7 @@ import { CampaignDataProps } from '../CreateCampaigns';
 interface UploadImageProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  setFileUploaded: React.Dispatch<React.SetStateAction<boolean>>
+  setFileUploaded: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const useUploadImage = (props: UploadImageProps) => {

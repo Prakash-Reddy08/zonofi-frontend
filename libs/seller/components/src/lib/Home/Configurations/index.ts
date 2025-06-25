@@ -1,1 +1,1 @@
-export * from './configurations'
+export * from './configurations';

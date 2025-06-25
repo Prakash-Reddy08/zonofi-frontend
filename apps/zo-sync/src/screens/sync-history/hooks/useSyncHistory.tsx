@@ -160,22 +160,22 @@ export const useSyncHistory = () => {
   };
 
   const columns = {
-    headerLabels: [
-      'Date',
-      'File Name',
-      // 'No. of records',
-      // 'Processed',
-      // 'Not Processed',
-      // 'Failed',
-      'Products',
-      'Customers',
-      'Ledgers',
-      'Invoices',
-      'PriceList',
-      'Failed',
-      'Not Processed',
-      'Status',
-    ],
+    get headerLabels() {
+      const baseHeaders = [
+        'Date',
+        'File Name',
+        'Products',
+        'Customers',
+        'Ledgers',
+        'Invoices',
+        'PriceList',
+      ];
+      if (erpSystemCode === 'CUSTOM') {
+        baseHeaders.push('CFA');
+      }
+      baseHeaders.push('Failed', 'Not Processed', 'Status');
+      return baseHeaders;
+    },
   };
 
   const handleIconClick = () => {
@@ -248,6 +248,7 @@ export const useSyncHistory = () => {
         const ledgerStats = item?.entityTypeStats?.LEDGER_DETAILS;
         const invoiceStats = item?.entityTypeStats?.INVOICE_INBOUND;
         const priceListStats = item?.entityTypeStats?.PRICE_LIST;
+        const cfaStats = item?.entityTypeStats?.CFA_MASTER;
         const failed = item?.failedRecords ?? '-';
         const isNew = index === 0;
 
@@ -287,6 +288,11 @@ export const useSyncHistory = () => {
           priceList: priceListStats
             ? `${priceListStats.processedRecords}/${priceListStats.totalRecords}`
             : '-',
+          ...(erpSystemCode === 'CUSTOM' && {
+            cfa: cfaStats
+              ? `${cfaStats.processedRecords}/${cfaStats.totalRecords}`
+              : '-',
+          }),
           failed,
           notProcessed:
             item?.notProcessedRecords && item?.totalRecords

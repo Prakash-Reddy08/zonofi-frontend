@@ -652,6 +652,8 @@ export interface Settings {
   type: string;
   menuOptions: MenuOption[];
   welcomeMessage: WelcomeMessage;
+  salesParentMenuOptions?: MenuOption[];
+  salesCheckInMenuOptions?: MenuOption[];
 }
 
 export interface MenuOption {
@@ -664,6 +666,7 @@ export interface MenuOption {
     en: string;
     hi: string;
   };
+  name?: string;
 }
 
 export interface WelcomeMessage {
@@ -686,7 +689,7 @@ export interface UpdateMessageBotSettingRequest {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
         };
-        audience: {
+        audience?: {
           operator: DefaultBotOperatorEnum;
           segments: { id: string; name: string }[];
           channels: { id: string; name: string }[];
@@ -721,6 +724,32 @@ export interface UpdateMessageBotSettingRequest {
             hi?: string;
           };
         }[];
+        salesParentMenuOptions?: {
+          id: string;
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+          name?: string;
+        }[];
+        salesCheckInMenuOptions?: {
+          id: string;
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+          name?: string;
+        }[];
+        salesParentFormId?: string;
+        salesCheckInFormId?: string;
       };
     }[];
     scheduleOptions?: {
@@ -840,4 +869,39 @@ export interface RedingtonMediaRequest {
   id: string;
   waConfigId: string;
   workspaceId: string;
+}
+
+export interface RootCustomerGroups {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
+}
+
+export interface SubFolders {
+  id: string;
+  name: string;
+  customerGroups: RootCustomerGroups[];
+  subFolders: SubFolders[];
+}
+
+export enum CustomerGroupTypeEnum {
+  ROUTE = 'ROUTE',
+  SEGMENT = 'SEGMENT',
+}
+
+export interface GetRoutesSegmentsResponse {
+  folders: SubFolders[];
+  rootCustomerGroups: RootCustomerGroups[];
+}
+
+export interface GetRoutesSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    customerGroupType: CustomerGroupTypeEnum;
+  };
 }

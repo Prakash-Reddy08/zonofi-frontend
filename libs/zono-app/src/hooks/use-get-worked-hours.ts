@@ -20,7 +20,7 @@ export const useGetWorkedHours = (
     const currentTime = moment();
     const endTime = moment(clockoutTime ? clockoutTime : currentTime);
     const duration = moment.duration(endTime.diff(startTime));
-   
+
     const totalMinutes =
       ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) % 60;
 

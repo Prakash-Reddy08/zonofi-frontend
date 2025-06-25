@@ -120,7 +120,6 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
     dataToRender = filterTreeBySearchKey(dataToRender, localSearchKey);
   }
 
-
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
       ...prev,
@@ -159,7 +158,10 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               </button>
               <span
                 className="tree-item-text"
-                style={{ fontFamily: 'Segoe-UI-VF', textTransform: 'capitalize' }}
+                style={{
+                  fontFamily: 'Segoe-UI-VF',
+                  textTransform: 'capitalize',
+                }}
               >
                 {item?.value}
               </span>
@@ -174,7 +176,9 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
                   <span className="checkbox-selected">
                     <img
                       src={SHARED_SVGS?.CheckBoxBlueSVG}
-                      width={16} height={16} sizes='16'
+                      width={16}
+                      height={16}
+                      sizes="16"
                       alt="checkBoxBlue"
                     />
                   </span>
@@ -195,7 +199,12 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               />
               <span
                 className="tree-item-text"
-                style={{ padding: 0, fontFamily: 'Segoe-UI-VF', fontSize: 14, textTransform: 'capitalize' }}
+                style={{
+                  padding: 0,
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: 14,
+                  textTransform: 'capitalize',
+                }}
               >
                 {item?.value}
               </span>
@@ -215,7 +224,12 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   return (
     <div>
       <ul
-        style={{ display: 'flex', flexDirection: 'column', paddingLeft: '4px', marginTop: '4px' }}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          paddingLeft: '4px',
+          marginTop: '4px',
+        }}
       >
         {dataToRender &&
           dataToRender.map((item: TreeInput) => renderRecursiveItem(item, 0))}

@@ -34,15 +34,13 @@ export const MappingDonwloadAction: React.FC<Props> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
-  const [downloadMappingReport, downloadMappingReportResponse] = useMappingDownloadMutation();
+  const [downloadMappingReport, downloadMappingReportResponse] =
+    useMappingDownloadMutation();
   const [selectedContentType, setSelectedContentType] = useState(['csv']);
   const popupRef = useRef<PopupActions>();
 
   useEffect(() => {
-    
-
     if (downloadMappingReportResponse.isSuccess) {
-     
       const blob = new Blob([downloadMappingReportResponse.data], {
         type: '',
       });
@@ -50,7 +48,6 @@ export const MappingDonwloadAction: React.FC<Props> = ({
         'DD_MM_YYYY'
       );
       const endDate = moment(dateSelectionRange?.endDate).format('DD_MM_YYYY');
-     
 
       const filename = `mappingReport_${startDate}_to_${endDate}.${selectedContentType[0]}`;
       const url = URL.createObjectURL(blob);
@@ -60,10 +57,11 @@ export const MappingDonwloadAction: React.FC<Props> = ({
       link.click();
       URL.revokeObjectURL(url);
     }
-    
-   
 
-    if (downloadMappingReportResponse.isError || downloadMappingReportResponse.isSuccess) {
+    if (
+      downloadMappingReportResponse.isError ||
+      downloadMappingReportResponse.isSuccess
+    ) {
       popupRef.current?.close();
     }
   }, [downloadMappingReportResponse]);
@@ -101,7 +99,7 @@ export const MappingDonwloadAction: React.FC<Props> = ({
           >
             Download Mapping Report
           </Text>
-         
+
           <CheckListItem
             listItem={{
               id: 'csv',
@@ -116,7 +114,6 @@ export const MappingDonwloadAction: React.FC<Props> = ({
             onPress={() => {
               downloadMappingReport({
                 ...downLoadOptions,
-                
               });
             }}
             disabled={downloadMappingReportResponse.isLoading}

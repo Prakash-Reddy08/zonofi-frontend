@@ -13,6 +13,11 @@ export const DynamicSegmentsReportConfig: Record<
   description: {
     name: 'Description',
   },
+  rule: {
+    name: 'Rule',
+    isComponent: true,
+    isVisible: false,
+  },
   totalCustomers: {
     name: 'Total Customers',
     alignment: 'flex-end',

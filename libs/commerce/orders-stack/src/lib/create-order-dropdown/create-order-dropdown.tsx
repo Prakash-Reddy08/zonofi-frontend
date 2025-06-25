@@ -28,7 +28,6 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/common';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
-
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
   showCheckbox?: boolean;
@@ -328,8 +327,6 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     />
   );
 };
-
-
 
 const styles = EStyleSheet.create({
   listItem: {

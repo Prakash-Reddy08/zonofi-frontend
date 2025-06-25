@@ -12,7 +12,6 @@ interface SchedulerHeader {
   setViewSchedulersDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   resetFilters?: () => void;
   reportHeadingLabel: string;
-
 }
 
 export const SchedulerHeader: React.FC<SchedulerHeader> = ({
@@ -22,7 +21,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
   setCreateScheduleDrawerOpen,
   setViewSchedulersDrawerOpen,
   resetFilters,
-  reportHeadingLabel
+  reportHeadingLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -35,7 +34,7 @@ export const SchedulerHeader: React.FC<SchedulerHeader> = ({
             alt=""
             style={{ height: 24, cursor: 'pointer' }}
             onClick={() => {
-              resetFilters && resetFilters()
+              resetFilters && resetFilters();
               setViewSchedulersDrawerOpen && setViewSchedulersDrawerOpen(true);
             }}
           />

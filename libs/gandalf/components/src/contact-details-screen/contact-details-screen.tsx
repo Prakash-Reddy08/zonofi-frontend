@@ -6,7 +6,12 @@ import { SVGS } from '../assets';
 import './contact-details-screen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails } from '@zonofi/zo-types';
-import { getUserData, getWorkspaceId, JTBDEventType, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  getWorkspaceId,
+  JTBDEventType,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 import { useEventTracking } from '@zonofi/gandalf-utilities';
 import { isEmpty } from 'lodash';
@@ -63,7 +68,9 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
 
   const handleContinue = () => {
     if (validate()) {
-      trackEvent(JTBDEventType.SIGNUP_CONTACT_DETAILS_PROVIDED, { ...sellerDetails});
+      trackEvent(JTBDEventType.SIGNUP_CONTACT_DETAILS_PROVIDED, {
+        ...sellerDetails,
+      });
       console.log('Continue with contact details');
       setBusinessCategory();
     }

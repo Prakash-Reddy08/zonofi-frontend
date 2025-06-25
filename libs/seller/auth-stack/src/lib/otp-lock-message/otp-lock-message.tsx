@@ -44,7 +44,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
 
     const updateTime = () => {
       const currentTime = Date.now();
-      elapsedTime += (currentTime - startTime);
+      elapsedTime += currentTime - startTime;
       startTime = currentTime;
       const updatedTime = reqTime - Math.floor(elapsedTime / 1000);
       if (updatedTime > 0) {
@@ -68,7 +68,6 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
       clearInterval(timer);
     };
   }, [reqTime, location.pathname, error]);
-
 
   useEffect(() => {
     setTime(reqTime);

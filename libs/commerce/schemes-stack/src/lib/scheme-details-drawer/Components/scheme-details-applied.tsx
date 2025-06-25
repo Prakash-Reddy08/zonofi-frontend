@@ -41,8 +41,11 @@ export const SchemeDetailsApplied: React.FC<schemeDetailsApplied> = ({
               </span>
 
               {type !== 'cfa' && (
-                <span style={{ gap: 2}}>
-                  <span className="each-scheme-cfa-customer-details-extra-code"> • </span>
+                <span style={{ gap: 2 }}>
+                  <span className="each-scheme-cfa-customer-details-extra-code">
+                    {' '}
+                    •{' '}
+                  </span>
                   <span className="each-scheme-cfa-customer-details-extra-code">
                     {item?.mobileNo}
                   </span>

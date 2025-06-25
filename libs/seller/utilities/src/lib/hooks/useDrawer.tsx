@@ -262,8 +262,7 @@ export const useDrawer = ({
               onChange={(e) => onChange(e, drawerInput?.name)}
               value={formDetails[drawerInput?.name]}
               disabled={
-                (disabledInputs &&
-                disabledInputs[drawerInput?.name] )||
+                (disabledInputs && disabledInputs[drawerInput?.name]) ||
                 (drawerInput?.label === 'Customer Code' && formDetails?.id)
               }
               style={{

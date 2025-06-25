@@ -366,6 +366,7 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
   SyncFromWhatApp = 'Sync from WhatsApp',
@@ -455,11 +456,19 @@ export interface Route {
   channelId: string;
   channelName: string;
   folderType: string;
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
 }
 export interface CustomerSegment {
   channelId: string;
   channelName: string;
   folderType: string;
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
 }
 export interface AssignedTeamMember {
   id: string;
@@ -903,6 +912,9 @@ export interface CustomerSegment {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerRoute {
@@ -910,6 +922,9 @@ export interface CustomerRoute {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerTeamMember {
@@ -1031,6 +1046,7 @@ export interface CreateCustomerRequest {
   location?: number[];
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
+  isArchive?: boolean;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1063,7 +1079,6 @@ export interface CreateCustomerDetails {
   priceListCriteria?: string;
   languageCode?: string;
   importSource?: string;
-  isArchive?: boolean;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -1422,4 +1437,33 @@ export interface OutstandingCustomerRequest {
     customerIds: string[];
     sellerworkspaceid: string;
   };
+}
+
+export interface CustomerFilters {
+  routes: CustomerGroupFilter[];
+  customerSegment: CustomerGroupFilter[];
+  divisions: Division[];
+}
+
+interface Division {
+  id: string;
+  name: string;
+}
+
+export interface CustomerGroupFilter {
+  id: string;
+  name: string;
+  customerGroups: CustomerGroup[];
+  subFolders: CustomerGroupFilter[];
+}
+
+interface CustomerGroup {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
 }

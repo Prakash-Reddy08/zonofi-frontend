@@ -116,9 +116,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   });
   const channelId = useAppSelector(getCurrentChannelId);
   const currentChannelRes = getChannelById(channelId)(store.getState());
-  const [deleteBankAccountReq, deleteBankAccountRes] =
-    useLazyDeleteBankAccountQuery();
-  const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
 
   const [openQrCodeModal, setOpenQrCodeModal] = useState(false);
 
@@ -186,25 +183,12 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     });
   };
 
-  const onBack = () => {
-    setMode({ ...mode, view: 'select' });
-    setOpenCard(1);
-  };
-
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
     setSelectedUPI('');
     setSelectedBank('');
     setOpenCard(0);
     setMode({ view: 'select', invoices: [], amount: 0 });
-  };
-
-  const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {
-    setEditDetails({
-      id: id,
-      editType: editType,
-    });
-    setIsDrawerOpen(true);
   };
 
   const publishMessage = (amount: number, note?: string) => {
@@ -310,81 +294,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     setIsDrawerOpen(true);
   };
 
-  const onDeleteBankAccountClick = (id: string) => {
-    deleteBankAccountReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      id: id,
-    });
-  };
-
-  const onDeleteUpiIdClick = (id: string) => {
-    deleteUpiIdReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      id: id,
-    });
-  };
-
-  useEffect(() => {
-    if (deleteBankAccountRes?.isSuccess) {
-      getAccountsDetails();
-    }
-  }, [deleteBankAccountRes]);
-
-  useEffect(() => {
-    if (deleteUpiIdRes?.isSuccess) {
-      getAccountsDetails();
-    }
-  }, [deleteUpiIdRes]);
-
-  const upiActions = [
-    {
-      text: 'View',
-      icon: SHARED_SVGS.blackEyeSvg,
-      onClick: (id) => {
-        setOpenQrCodeModal(true);
-        const selectedUpi = upiAccounts?.find((x) => x?.id === id);
-        setSelectedQrDetails({
-          upiName: selectedUpi?.name ?? '',
-          qrCodeUrl: selectedUpi?.qrCodeUrl ?? '',
-        });
-      },
-    },
-    {
-      text: 'Edit',
-      icon: SHARED_SVGS.EditPencilIcon,
-      onClick: (id) => {
-        onEditClick(id, 'upiId');
-      },
-    },
-    {
-      text: 'Delete',
-      icon: SHARED_SVGS.DeleteIcon,
-      onClick: (id) => {
-        onDeleteUpiIdClick(id);
-      },
-    },
-  ];
-  const bankActions = [
-    {
-      text: 'Edit',
-      icon: SHARED_SVGS.EditPencilIcon,
-      onClick: (id) => {
-        onEditClick(id, 'bankAccount');
-      },
-    },
-    {
-      text: 'Delete',
-      icon: SHARED_SVGS.DeleteIcon,
-      onClick: (id) => {
-        onDeleteBankAccountClick(id);
-      },
-    },
-  ];
-
   const onSendPaymentRequest = () => {
     if (!currentChannel?.isLockedCustomer) {
       publishMessage(Number(amountValue), note);
@@ -436,8 +345,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     closeDrawer,
     getAccountsDetails,
     getAccountsLoading: getAccountsRes?.isLoading,
-    upiActions,
-    bankActions,
     onOpenDrawer,
     onSendPaymentRequest,
     buttonDisabled,

@@ -68,6 +68,8 @@ export const useSettings = () => {
     isSyncPriceList: false,
     isSyncInvoices: false,
     isSyncLedger: false,
+    isSyncCfa: false,
+    isSyncDivisions: false,
     isAll: false,
     latestAuditLogDate: null,
     productAlterId: '0',
@@ -112,6 +114,8 @@ export const useSettings = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isCfaMapped, setIsCfaMapped] = useState(false);
+  const [isDivisionMapped, setIsDivisionMapped] = useState(false);
 
   const getDataFromPrefAndUpdateStore = () => {
     // @ts-ignore
@@ -119,20 +123,42 @@ export const useSettings = () => {
       console.log('Preferences Response:', pref);
 
       setProductHideAlterId(
-        Number(pref?.PRODUCT_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.PRODUCT_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
 
       setVoucherProductHideAlterId(
-        Number(pref?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
 
       setCustomerHideAlterId(
-        Number(pref?.CUSTOMER_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.CUSTOMER_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
       setVoucherCustomerHideAlterId(
-        Number(pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) || null
+        Number(
+          pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
       );
-      setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
+      setVouchersAlterId(
+        Number(
+          pref?.VOUCHERS_ALTERID?.[workspaceId]?.[
+            pref?.settings?.previousSyncCompanyGuid
+          ]
+        ) || null
+      );
 
       dispatch(
         updatePreferences({
@@ -170,16 +196,30 @@ export const useSettings = () => {
           isSyncPriceList: pref?.settings?.isSyncPriceList,
           isSyncInvoices: pref?.settings?.isSyncInvoices,
           isSyncLedger: pref?.settings?.isSyncLedger,
+          isSyncDivisions: pref?.settings?.isSyncDivisions,
+          isSyncCfa: pref?.settings?.isSyncCfa,
           isAll: pref?.settings?.isAll,
-          companyName: pref?.settings?.companyName,
-          companyNamePrev: pref?.settings?.companyNamePrev,
           isTallyConnected: pref?.settings?.isTallyConnected,
-          customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
-          productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
-          voucherProductAlterID: pref?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId],
-          voucherAlterId: pref?.VOUCHERS_ALTERID?.[workspaceId],
+          customerAlterId:
+            pref?.CUSTOMER_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
+          productAlterId:
+            pref?.PRODUCT_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
+          voucherProductAlterID:
+            pref?.VOUCHERS_PRODUCTS_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
+          voucherAlterId:
+            pref?.VOUCHERS_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
           voucherCustomerAlterId:
-            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId],
+            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[
+              workspaceId || pref?.userData?.workspaceId
+            ]?.[pref?.settings?.previousSyncCompanyGuid],
         })
       );
     });
@@ -210,50 +250,45 @@ export const useSettings = () => {
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...pref,
-
-          TEMP_PRODUCT_ALTERID: {
-            ...pref?.TEMP_PRODUCT_ALTERID,
-            [workspaceId]: config?.productAlterId,
-          },
           PRODUCT_ALTERID: {
             ...pref?.PRODUCT_ALTERID,
-            [workspaceId]: config?.productAlterId,
+            [workspaceId]: {
+              ...pref?.PRODUCT_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]: config.productAlterId,
+            },
           },
-          TEMP_VOUCHER_PRODUCTS_ALTERID: {
-            ...pref?.TEMP_VOUCHER_PRODUCTS_ALTERID,
-            [workspaceId]: config?.voucherProductAlterID,
-          },
-          VOUCHER_PRODUCTS_ALTERID: {
-            ...pref?.VOUCHER_PRODUCTS_ALTERID,
-            [workspaceId]: config?.voucherProductAlterID,
-          },
-          TEMP_CUSTOMER_ALTERID: {
-            ...pref?.TEMP_CUSTOMER_ALTERID,
-            [workspaceId]: config?.customerAlterId,
+          VOUCHERS_PRODUCTS_ALTERID: {
+            ...pref?.VOUCHERS_PRODUCTS_ALTERID,
+            [workspaceId]: {
+              ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]:
+                config.voucherProductAlterID,
+            },
           },
           CUSTOMER_ALTERID: {
             ...pref?.CUSTOMER_ALTERID,
-            [workspaceId]: config?.customerAlterId,
-          },
-          TEMP_VOUCHERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_ALTERID,
-            [workspaceId]: config?.voucherAlterId,
+            [workspaceId]: {
+              ...pref?.CUSTOMER_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]: config.customerAlterId,
+            },
           },
           VOUCHERS_ALTERID: {
             ...pref?.VOUCHERS_ALTERID,
-            [workspaceId]: config?.voucherAlterId,
-          },
-          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceId]: config?.voucherCustomerAlterId,
+            [workspaceId]: {
+              ...pref?.VOUCHERS_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]: config.voucherAlterId,
+            },
           },
           VOUCHERS_CUSTOMERS_ALTERID: {
             ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
-            [workspaceId]: config?.voucherCustomerAlterId,
+            [workspaceId]: {
+              ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId],
+              [pref?.settings?.previousSyncCompanyGuid]:
+                config.voucherCustomerAlterId,
+            },
           },
-
           settings: {
-            ...pref.settings,
+            ...pref?.settings,
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
@@ -288,16 +323,27 @@ export const useSettings = () => {
             isSyncPriceList: config?.isSyncPriceList,
             isSyncInvoices: config?.isSyncInvoices,
             isSyncLedger: config?.isSyncLedger,
+            isSyncDivisions: config?.isSyncDivisions,
+            isSyncCfa: config?.isSyncCfa,
             isAll: config?.isAll,
             isTallyConnected: config?.isTallyConnected,
-            companyName: config?.companyName,
-            companyNamePrev: config?.companyNamePrev,
           },
         });
       }
 
       // @ts-ignore
       window.electron.initializeAutomaticSync();
+
+      // Get preferences before using them
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+
+      // Update alter ID handler to use preferences
+      // @ts-ignore
+      window.electron.setAlterId4({
+        workspaceId,
+        previousSyncCompany: preferences?.settings?.previousSyncCompany,
+      });
 
       getDataFromPrefAndUpdateStore();
       localStorage.setItem('settingsSaved', 'true');
@@ -396,6 +442,8 @@ export const useSettings = () => {
     !isPriceListMapped && 'Price List',
     !isCustomerMapped && 'Customers',
     !isLedgerMapped && 'Ledgers',
+    !isCfaMapped && 'CFA',
+    // !isDivisionMapped && 'Divisions',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -511,6 +559,8 @@ export const useSettings = () => {
       isSyncPriceList: getSettingsConfig?.isSyncPriceList,
       isSyncInvoices: getSettingsConfig?.isSyncInvoices,
       isSyncLedger: getSettingsConfig?.isSyncLedger,
+      isSyncDivisions: getSettingsConfig?.isSyncDivisions,
+      isSyncCfa: getSettingsConfig?.isSyncCfa,
       isAll: getSettingsConfig?.isAll,
       customerAlterId: getSettingsConfig?.customerAlterId,
       productAlterId: getSettingsConfig?.productAlterId,
@@ -715,6 +765,8 @@ export const useSettings = () => {
     isLedgerMapped,
     isInvoiceMapped,
     isPriceListMapped,
+    isCfaMapped,
+    isDivisionMapped,
     getDataFromPrefAndUpdateStore,
     saveChangesNavigation,
     handleSubmit,

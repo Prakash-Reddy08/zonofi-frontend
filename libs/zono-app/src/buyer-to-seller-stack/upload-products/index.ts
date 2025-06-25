@@ -1,1 +1,1 @@
-export * from './transform-csv-to-product-variant'
+export * from './transform-csv-to-product-variant';

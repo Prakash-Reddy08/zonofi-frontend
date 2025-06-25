@@ -55,105 +55,109 @@ export const TimeZoneAndHierarchyDetails: React.FC<
   setIsSaveActive,
   screenWidth,
 }) => {
-    const hierarchyList = getHierarchyItems();
-    const hierachyData = hierarchyList.map((item) => item.name);
-    const [showCurrency, setShowCurrency] = useState(false);
-    const [showTimeZone, setShowTimeZone] = useState(false);
-    const [showHierarchy, setShowHierarchy] = useState(false);
-    const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
-    const connectedPOD = useGetConnectedPOD();
+  const hierarchyList = getHierarchyItems();
+  const hierachyData = hierarchyList.map((item) => item.name);
+  const [showCurrency, setShowCurrency] = useState(false);
+  const [showTimeZone, setShowTimeZone] = useState(false);
+  const [showHierarchy, setShowHierarchy] = useState(false);
+  const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const connectedPOD = useGetConnectedPOD();
 
-    const [hierarchy, setHierarchy] = useState({
-      hierarchyName: '',
-      routesHierarchyName: '',
+  const [hierarchy, setHierarchy] = useState({
+    hierarchyName: '',
+    routesHierarchyName: '',
+  });
+
+  const getHierarchyNameById = (type) => {
+    const selectId =
+      type === 'communication'
+        ? workspaceData?.businessDetails?.communicationHierarchy
+        : workspaceData?.businessDetails?.routeHierarchy;
+    const items = hierarchyList.filter((item) => item.id === selectId);
+    return items[0]?.name;
+  };
+
+  const getHierarchyIdByName = (type) => {
+    const selectName =
+      type === 'communication'
+        ? hierarchy.hierarchyName
+        : hierarchy.routesHierarchyName;
+    const items = hierarchyList.filter((item) => item.name === selectName);
+    return items[0]?.id;
+  };
+
+  useEffect(() => {
+    setHierarchy_({
+      communicationHierarchy: getHierarchyIdByName('communication'),
+      routeHierarchy: getHierarchyIdByName('routes'),
     });
+  }, [hierarchy]);
 
-    const getHierarchyNameById = (type) => {
-      const selectId =
-        type === 'communication'
-          ? workspaceData?.businessDetails?.communicationHierarchy
-          : workspaceData?.businessDetails?.routeHierarchy;
-      const items = hierarchyList.filter((item) => item.id === selectId);
-      return items[0]?.name;
-    };
+  // const [dropdownStates, setDropdownStates] = useState({
+  //   currency: false,
+  //   timeZone: false,
+  //   hierarchy: false,
+  //   routesHierarchy: false,
+  // });
 
-    const getHierarchyIdByName = (type) => {
-      const selectName =
-        type === 'communication'
-          ? hierarchy.hierarchyName
-          : hierarchy.routesHierarchyName;
-      const items = hierarchyList.filter((item) => item.name === selectName);
-      return items[0]?.id;
-    };
+  // const toggleDropdown = (key: string) => {
+  //   setDropdownStates((prev) => ({
+  //     ...prev,
+  //     [key]: !prev[key],
+  //   }));
+  // };
 
-    useEffect(() => {
-      setHierarchy_({
-        communicationHierarchy: getHierarchyIdByName('communication'),
-        routeHierarchy: getHierarchyIdByName('routes'),
-      });
-    }, [hierarchy]);
+  return (
+    <>
+      <View
+        style={{
+          width: '100%',
+          height: 1,
+          backgroundColor: theme.enableEdit
+            ? 'rgb(41, 41, 51)'
+            : theme.filter.divider,
+        }}
+      />
+      <View>
+        <Text
+          style={{
+            fontSize: 20,
+            color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+            marginTop: 30,
+            marginBottom: 20,
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+          }}
+        >
+          {FirmDetailsConstants.OTHER_DETAILS}
+        </Text>
 
-    // const [dropdownStates, setDropdownStates] = useState({
-    //   currency: false,
-    //   timeZone: false,
-    //   hierarchy: false,
-    //   routesHierarchy: false,
-    // });
-
-    // const toggleDropdown = (key: string) => {
-    //   setDropdownStates((prev) => ({
-    //     ...prev,
-    //     [key]: !prev[key],
-    //   }));
-    // };
-
-    return (
-      <>
+        <Text
+          style={{
+            fontSize: 20,
+            color: theme.enableEdit ? theme.input.label : '#808285',
+            marginVertical: 20,
+            marginBottom: 12,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        >
+          {FirmDetailsConstants.CURRENCY_TIME}
+        </Text>
         <View
           style={{
-            width: '100%',
-            height: 1,
-            backgroundColor: theme.enableEdit
-              ? 'rgb(41, 41, 51)'
-              : theme.filter.divider,
-          }}
-        />
-        <View>
-          <Text
-            style={{
-              fontSize: 20,
-              color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-              marginTop: 30,
-              marginBottom: 20,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            }}
-          >
-            {FirmDetailsConstants.OTHER_DETAILS}
-          </Text>
-
-          <Text
-            style={{
-              fontSize: 20,
-              color: theme.enableEdit ? theme.input.label : '#808285',
-              marginVertical: 20,
-              marginBottom: 12,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          >
-            {FirmDetailsConstants.CURRENCY_TIME}
-          </Text>
-          <View style={{
             flexDirection: 'row',
             // width: '400rem',
             width: '100%',
             gap: 16,
             marginBottom: 10,
             marginTop: screenWidth <= 1010 ? 10 : undefined,
-          }}>
-            <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
-              {/* <SelectDropDown
+          }}
+        >
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
+            {/* <SelectDropDown
               data={currencyOptions}
               title="Currency"
               showDropdown={showCurrency}
@@ -174,24 +178,26 @@ export const TimeZoneAndHierarchyDetails: React.FC<
                 setShowTimeZone(false);
               }}
             /> */}
-              <ZoSelect
-                title="Currency"
-                options={currencyOptions.map((i) => ({
-                  value: i,
-                  label: i,
-                }))}
-                value={details.currency}
-                onSelectValue={(selectedValue) => {
-                  setIsSaveActive(true);
-                  setDetails({ ...details, currency: selectedValue });
-                }}
-                placeholder="Select Currency"
-                disabled={true} // Enable or disable as needed
-                required={false}
-              />
-            </View>
-            <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
-              {/* <SelectDropDown
+            <ZoSelect
+              title="Currency"
+              options={currencyOptions.map((i) => ({
+                value: i,
+                label: i,
+              }))}
+              value={details.currency}
+              onSelectValue={(selectedValue) => {
+                setIsSaveActive(true);
+                setDetails({ ...details, currency: selectedValue });
+              }}
+              placeholder="Select Currency"
+              disabled={true} // Enable or disable as needed
+              required={false}
+            />
+          </View>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
+            {/* <SelectDropDown
               data={timeZoneOptions}
               title="Time Zone"
               showDropdown={showTimeZone}
@@ -218,47 +224,50 @@ export const TimeZoneAndHierarchyDetails: React.FC<
                 setShowState(false);
               }}
             /> */}
-              <ZoSelect
-                title="Time Zone"
-                options={timeZoneOptions.map((option) => ({
-                  value: option,
-                  label: option,
-                }))}
-                value={details.timeZone}
-                onSelectValue={(selectedValue) => {
-                  setIsSaveActive(true);
-                  setDetails({ ...details, timeZone: selectedValue });
-                }}
-                placeholder="Select Time Zone"
-              />
-            </View>
+            <ZoSelect
+              title="Time Zone"
+              options={timeZoneOptions.map((option) => ({
+                value: option,
+                label: option,
+              }))}
+              value={details.timeZone}
+              onSelectValue={(selectedValue) => {
+                setIsSaveActive(true);
+                setDetails({ ...details, timeZone: selectedValue });
+              }}
+              placeholder="Select Time Zone"
+            />
           </View>
         </View>
-        <View style={{ display: 'none' }}>
-          {connectedPOD?.pod === 'zono-india' && (
-            <>
-              <Text
-                style={{
-                  fontSize: 20,
-                  marginVertical: 20,
-                  marginBottom: 12,
-                  color: theme.enableEdit ? theme.input.label : '#808285',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                {FirmDetailsConstants.HIERARCHY}
-              </Text>
+      </View>
+      <View style={{ display: 'none' }}>
+        {connectedPOD?.pod === 'zono-india' && (
+          <>
+            <Text
+              style={{
+                fontSize: 20,
+                marginVertical: 20,
+                marginBottom: 12,
+                color: theme.enableEdit ? theme.input.label : '#808285',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              {FirmDetailsConstants.HIERARCHY}
+            </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                // width: '400rem',
+                width: '100%',
+                gap: 16,
+                marginBottom: 10,
+                marginTop: screenWidth <= 1010 ? 10 : undefined,
+              }}
+            >
               <View
-                style={{
-                  flexDirection: 'row',
-                  // width: '400rem',
-                  width: '100%',
-                  gap: 16,
-                  marginBottom: 10,
-                  marginTop: screenWidth <= 1010 ? 10 : undefined,
-                }}>
-                <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
-                  {/* <SelectDropDown
+                style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+              >
+                {/* <SelectDropDown
                     data={hierachyData}
                     title="Communication Hierarchy"
                     showDropdown={showHierarchy && !_.isEmpty(hierachyData)}
@@ -276,29 +285,33 @@ export const TimeZoneAndHierarchyDetails: React.FC<
                       setShowTimeZone(false);
                     }}
                   /> */}
-                  <ZoSelect
-                    title="Communication Hierarchy"
-                    options={hierachyData?.map((item) => ({
-                      value: item,
-                      label: item,
-                    }))}
-                    value={hierarchy.hierarchyName}
-                    onSelectValue={(selectedValue) => {
-                      setIsSaveActive(true);
-                      setHierarchy({ ...hierarchy, hierarchyName: selectedValue });
-                    }}
-                    placeholder="Select Communication Hierarchy"
+                <ZoSelect
+                  title="Communication Hierarchy"
+                  options={hierachyData?.map((item) => ({
+                    value: item,
+                    label: item,
+                  }))}
+                  value={hierarchy.hierarchyName}
+                  onSelectValue={(selectedValue) => {
+                    setIsSaveActive(true);
+                    setHierarchy({
+                      ...hierarchy,
+                      hierarchyName: selectedValue,
+                    });
+                  }}
+                  placeholder="Select Communication Hierarchy"
                   // onOpen={() => {
                   //   setShowCurrency(false);
                   //   setShowState(false);
                   //   setShowTimeZone(false);
                   //   setShowHierarchy(true); // Explicitly open this dropdown
                   // }}
-                  />
-
-                </View>
-                <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
-                  {/* <SelectDropDown
+                />
+              </View>
+              <View
+                style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+              >
+                {/* <SelectDropDown
                     data={hierachyData}
                     containerStyles={styles.selectContainerStyle}
                     dropDownContainerStyles={styles.dropDownContainerStyles}
@@ -316,18 +329,21 @@ export const TimeZoneAndHierarchyDetails: React.FC<
                       setShowTimeZone(false);
                     }}
                   /> */}
-                  <ZoSelect
-                    title="Routes Hierarchy"
-                    options={hierachyData?.map((item) => ({
-                      value: item,
-                      label: item,
-                    }))}
-                    value={hierarchy.routesHierarchyName}
-                    onSelectValue={(selectedValue) => {
-                      setIsSaveActive(true);
-                      setHierarchy({ ...hierarchy, routesHierarchyName: selectedValue });
-                    }}
-                    placeholder="Select Routes Hierarchy"
+                <ZoSelect
+                  title="Routes Hierarchy"
+                  options={hierachyData?.map((item) => ({
+                    value: item,
+                    label: item,
+                  }))}
+                  value={hierarchy.routesHierarchyName}
+                  onSelectValue={(selectedValue) => {
+                    setIsSaveActive(true);
+                    setHierarchy({
+                      ...hierarchy,
+                      routesHierarchyName: selectedValue,
+                    });
+                  }}
+                  placeholder="Select Routes Hierarchy"
                   // customStyle={{
                   //   containerStyles: styles.selectContainerStyle,
                   //   dropDownContainerStyles: styles.dropDownContainerStyles,
@@ -338,16 +354,15 @@ export const TimeZoneAndHierarchyDetails: React.FC<
                   //   setShowTimeZone(false);
                   //   setShowRoutesHierarchy(true); // Explicitly open this dropdown
                   // }}
-                  />
-
-                </View>
+                />
               </View>
-            </>
-          )}
-        </View>
-      </>
-    );
-  };
+            </View>
+          </>
+        )}
+      </View>
+    </>
+  );
+};
 
 const styles = EStyleSheet.create({
   dropDownContainerStyles: {

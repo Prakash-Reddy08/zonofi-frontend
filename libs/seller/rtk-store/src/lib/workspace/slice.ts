@@ -9,6 +9,7 @@ export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
   selectedPrincipal: Principal | undefined;
+  balance?: number;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -98,6 +99,9 @@ export const workspaceSlice = createSlice({
       state.workspaces = initialWorkspaceState.workspaces;
       state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
     },
+    updateAccountBalance(state, action: PayloadAction<number>) {
+      state.balance = action.payload;
+    },
   },
 });
 
@@ -110,6 +114,7 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
+  updateAccountBalance,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -151,3 +156,8 @@ export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
   if (state.workspace.isSeller) return 'seller';
   return 'buyer';
 });
+
+export const getAccountBalance = createSelector(
+  getWorkspaceState,
+  (state) => state.balance
+);

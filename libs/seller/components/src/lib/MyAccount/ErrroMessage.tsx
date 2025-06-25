@@ -33,6 +33,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginLeft: 2,
     marginTop: 0,
-    marginBottom: 10
+    marginBottom: 10,
   },
 });

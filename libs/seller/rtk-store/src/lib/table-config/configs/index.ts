@@ -43,4 +43,5 @@ export * from './scheduler.config';
 export * from './reports';
 export * from './price-product-list-config2';
 export * from './send-invoiced-products-config';
-
+export * from './agent-audience-config';
+export * from './agent-knowledge-config';

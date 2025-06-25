@@ -11,7 +11,7 @@ import './dynamic-segments-report-screen.scss';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { DynamicSegments } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoButton, ZoTooltip } from '@zonofi/zo-components';
 
 export const DynamicSegmentsReportScreen: React.FC = () => {
   const {
@@ -19,6 +19,7 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
     countdown,
     data,
     downloadSegmentClick,
+    getRulePreview,
     isDownloading,
     isLoading,
     lastUpdatedAt,
@@ -41,6 +42,11 @@ export const DynamicSegmentsReportScreen: React.FC = () => {
           >
             {item?.segmentName || '-'}
           </span>
+        ),
+        rule: (
+          <ZoTooltip title={item?.rule}>
+            <span>{getRulePreview(item?.rule)}</span>
+          </ZoTooltip>
         ),
         description: item?.segmentDescription || '-',
         totalCustomers: item?.totalCustomers || 0,

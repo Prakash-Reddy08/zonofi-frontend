@@ -15,6 +15,7 @@ export interface SliderProps {
   formatLabel?: (value: number) => string;
   setOrdersPerQuarter?: (value: number) => void;
   defaultValue?: number;
+  onUpdatePlan?: (ordersPerQuarter: number) => void;
 }
 
 export const Slider: React.FC<SliderProps> = ({
@@ -31,6 +32,7 @@ export const Slider: React.FC<SliderProps> = ({
   formatLabel,
   setOrdersPerQuarter,
   defaultValue,
+  onUpdatePlan,
 }) => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(866);
@@ -66,15 +68,24 @@ export const Slider: React.FC<SliderProps> = ({
       let newLeft = moveEvent.clientX - sliderLeft;
       newLeft = Math.max(0, Math.min(newLeft, sliderWidth)); // Clamp to bounds
       setPinPosition(newLeft);
+      setOrdersPerQuarter((maxValue / width) * newLeft);
       const value = (maxValue / sliderWidth) * newLeft;
       onChange?.(
         disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
       );
     };
 
-    const finalize = () => {
+    const finalize = (moveEvent: MouseEvent) => {
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', finalize);
+      let currentLeft = moveEvent.clientX - sliderLeft;
+      currentLeft = Math.max(0, Math.min(currentLeft, sliderWidth));
+      setPinPosition(currentLeft);
+      setOrdersPerQuarter((maxValue / width) * currentLeft);
+      const value = (maxValue / sliderWidth) * currentLeft;
+      onUpdatePlan(
+        disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
+      );
       document.removeEventListener('mouseleave', finalize);
     };
 
@@ -88,15 +99,7 @@ export const Slider: React.FC<SliderProps> = ({
       const rect = sliderRef.current.getBoundingClientRect();
       setWidth(rect.width);
     }
-  }, []);
-
-  useEffect(() => {
-    if (pinPosition && maxValue && width) {
-      setOrdersPerQuarter((maxValue / width) * pinPosition);
-    } else {
-      setOrdersPerQuarter(800);
-    }
-  }, [maxValue, pinPosition, width]);
+  }, [sliderRef.current]);
 
   return (
     <div
