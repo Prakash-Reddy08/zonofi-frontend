@@ -14,9 +14,11 @@ import {
   patchOrderLines,
   patchRemovedOrderLines,
   CommonButton,
+  CatalogueView,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  ConfigModule,
   dispatch,
   ErrorVariants,
   getSellerWorkspaceId,
@@ -24,9 +26,11 @@ import {
   POLine,
   PoOrderDetailsResponse,
   showToast,
+  updateCatalogConfig,
   useAppSelector,
   useCancelOrderMutation,
   useEditOrderMutation,
+  useGetConfigDetailsMutation,
   useGetTrackPODetailsMutation,
   useUpdateDiscountAndPriceOrderMutation,
   useUpdatePOStatusMutation,
@@ -39,6 +43,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const { orderId } = useParams();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
+  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
   const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
@@ -49,6 +54,27 @@ export const OrderDetailsScreen: React.FC = () => {
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
 
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
+
+  useEffect(() => {
+    if (getConfigAPIResponse?.isUninitialized) {
+      getConfigAPI({
+        workspaceId: String(sellerWorkspaceId),
+        module: ConfigModule.CATALOGUE,
+        rollback: false,
+      });
+    }
+  }, [getConfigAPIResponse]);
+
+  useEffect(() => {
+    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
+      dispatch(
+        updateCatalogConfig(
+          getConfigAPIResponse.data?.config.catalogueView ??
+            CatalogueView.ListView
+        )
+      );
+    }
+  }, [getConfigAPIResponse]);
 
   useEffect(() => {
     if (orderId) {

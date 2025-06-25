@@ -36,8 +36,6 @@ export const AppNavigator: React.FC = () => {
   const teamMemberId = searchParams.get('teamMemberId');
   const customerId = searchParams.get('customerId');
 
-  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
-
   const clearParams = () => {
     navigate(location.pathname, { replace: true });
   };
@@ -57,27 +55,6 @@ export const AppNavigator: React.FC = () => {
     }
     clearParams();
   }, [token, sellerWorkspaceId, teamMemberId, customerId]);
-
-  useEffect(() => {
-    if (getConfigAPIResponse?.isUninitialized) {
-      getConfigAPI({
-        workspaceId: String(sellerWorkspaceId),
-        module: ConfigModule.CATALOGUE,
-        rollback: false,
-      });
-    }
-  }, [getConfigAPIResponse]);
-
-  useEffect(() => {
-    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
-      dispatch(
-        updateCatalogConfig(
-          getConfigAPIResponse.data?.config.catalogueView ??
-            CatalogueView.ListView
-        )
-      );
-    }
-  }, [getConfigAPIResponse]);
 
   return (
     <Routes>
@@ -117,6 +94,10 @@ export const AppNavigator: React.FC = () => {
       </Route>
 
       {/* Unauthorized/No route */}
+      <Route
+        path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
+        element={<UnauthorizedScreen />}
+      />
       <Route path={'*'} element={<UnauthorizedScreen />} />
     </Routes>
   );
