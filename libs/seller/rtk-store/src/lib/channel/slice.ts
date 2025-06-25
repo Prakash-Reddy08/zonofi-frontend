@@ -306,6 +306,9 @@ export const commsSlice = createSlice({
       const newChannelId = Object.keys(state.channels)[0];
       state.currentChannelId = newChannelId;
     },
+    removeCustomerThreads(state, action: PayloadAction<void>) {
+      state.customerThreads = {};
+    },
     removeThread(state, action: PayloadAction<string>) {
       const channelId = action.payload;
 
@@ -472,6 +475,7 @@ export const {
   updateNotFoundChannelId,
   updateGreaterThanChannelsFetchedForNotFoundChannel,
   updateLessThanChannelsFetchedForNotFoundChannel,
+  removeCustomerThreads,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>

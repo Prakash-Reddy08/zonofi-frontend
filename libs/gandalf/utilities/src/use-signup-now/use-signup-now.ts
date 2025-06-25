@@ -370,6 +370,11 @@ export const useSignUpNow = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+  useEffect(() => {
+    if (location.pathname === '/login') {
+      setIsLoginScreen(true);
+    }
+  }, [location]);
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {

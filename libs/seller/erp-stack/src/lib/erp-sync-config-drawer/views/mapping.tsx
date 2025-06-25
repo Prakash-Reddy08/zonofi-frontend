@@ -421,6 +421,13 @@ export const Mapping: React.FC<MappingProps> = ({
                 sx={{ margin: 0 }}
               />
             </MenuItem>
+            <MenuItem key={'cfa'} value={'Cfa Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Cfa Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
           </Select>
         </div>
       </div>

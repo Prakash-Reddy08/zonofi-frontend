@@ -73,6 +73,7 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
   uploadedProductName?: string;
@@ -333,6 +334,8 @@ export interface POLine {
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
   lineDiscount?: LineDiscount;
+  newQnty?: number;
+  newPrice?: number;
 }
 
 export interface InvoiceLineSummary {
@@ -619,8 +622,12 @@ interface Zone {
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: string[];
+  errors: ErrorsRes[];
   order: OrderDetailsResponse;
+}
+
+export interface ErrorsRes {
+  msg: string;
 }
 
 export interface EditOrderRequest {
@@ -635,15 +642,19 @@ export interface EditOrderRequest {
     lines?: UpdatedLine[];
     poFileId?: string;
     discount?: number;
+    discountType?: DiscountType;
   };
 }
 
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   operator?: string;
+  unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface SuggestedProducts {
@@ -855,4 +866,134 @@ export interface EmbeddedSignupCallbackRequest {
 export interface EmbeddedSignupCallbackResponse {
   message: string;
   requestId: number;
+}
+
+export interface ListOrderRequest {
+  params: {
+    workspaceId: string;
+    customerWorkspaceId?: string;
+  };
+  body: {
+    workspaceId: string;
+    customerId: string;
+    pageNo?: number;
+    pageSize?: number;
+    sortBy: string;
+    sortDirection: string;
+    startDate?: string;
+    endDate?: string;
+    includeSummary?: boolean;
+    filterModel?: {
+      divisionIds?: string[];
+      headDivisionIds?: string[];
+      cfaIds?: string[];
+      status?: string[];
+      customerIds?: string[];
+      importSource?: string;
+      tagIds?: any[];
+      sourceFilter?: string;
+      usertype?: string;
+    };
+    searchKeyword?: string;
+    includeProductInfo?: boolean;
+    includeCustomer?: boolean;
+    includeInvoice?: boolean;
+    includeOrderHistory?: boolean;
+    includeOrderLineHistory?: boolean;
+    includeCFA?: boolean;
+    includeDivision?: boolean;
+    includeStatus?: boolean;
+    skip?: number | boolean;
+  };
+  dispatchFilters?: boolean;
+}
+
+export interface ListOrderResponse {
+  order: OrderDataResponse[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  totalOrderValue?: string;
+  totalAmountSaved?: string;
+  invoicedTotalAmount?: string;
+  invoicedTotalQuantity?: string;
+}
+
+export interface OrderDataResponse {
+  createdBy: string;
+  createdByName: string | null;
+  customerFirmName: string;
+  customerId: string;
+  customerName: string;
+  discount: string;
+  documentDate: string;
+  erpOrderNumber: string | null;
+  fullFillmentLocationId: string;
+  id: number;
+  invoice: OrderInvoice;
+  invoiceLines: any[];
+  invoicedItem: number;
+  totalAmount: string;
+  totalQty: number;
+  invoiceSummary: OrderInvoiceSummary;
+  invoiceCount: number;
+  invoices: any[];
+  isSpecial: boolean;
+  orderMetaData: OrderMetaData;
+  campaignId: string | null;
+  cfa: string;
+  divisionName: string | null;
+  headDivisionName: string | null;
+  poFile: POFile;
+  freshdeskTicketId: string | null;
+  skucount: number;
+  status: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  subTotalWithTaxAmount: string;
+  tags: Tag[];
+  total: string;
+  totalQuantity: number;
+  totalWithTax: string;
+  userType: string;
+}
+
+export interface OrderInvoice {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface OrderMetaData {
+  id: string;
+  refOrderNumber: string;
+  erpOrderNumber: string | null;
+}
+
+export interface POFile {
+  id: string;
+  poNumber: string;
+  importSource: string;
+  isMapped: boolean;
+  isparsed: boolean;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+}
+
+export interface CancelOrderRequest {
+  customerId: string;
+  orderId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface UpdatePOStatusRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  poFileId: string;
+  status: string;
 }

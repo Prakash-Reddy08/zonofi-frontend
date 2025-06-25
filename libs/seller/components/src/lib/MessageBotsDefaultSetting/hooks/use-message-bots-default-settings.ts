@@ -11,12 +11,14 @@ import {
   showToast,
   UpdateMessageBotSettingRequest,
   useAppSelector,
+  useLazyGetConnectedUsersDataApiQuery,
   useLazyListMessageBotsQuery,
+  useLazyListSurveyFormsQuery,
   useUpdateMessageBotSettingMutation,
 } from '@zonofi/seller-rtk-store';
 import dayjs, { Dayjs } from 'dayjs';
 import moment from 'moment';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 // Updated types with Dayjs | string | null support
@@ -47,6 +49,9 @@ export const useMessageBotsDefaultSettings = () => {
     useLazyListMessageBotsQuery();
   const [updateBotDetailsAPI, updateBotDetailsAPIResponse] =
     useUpdateMessageBotSettingMutation();
+  const [surveyFormsListAPI] = useLazyListSurveyFormsQuery();
+  const [getConnectedUsersData, getConnectedUsersDataResponse] =
+    useLazyGetConnectedUsersDataApiQuery();
   const [settingsOptions, setSettingsOptions] = useState<
     DefaultBotSettingsOptionInfo[]
   >([]);
@@ -83,11 +88,11 @@ export const useMessageBotsDefaultSettings = () => {
   const [
     selectedSurveyFormsInWelcomeMenu,
     setSelectedSurveyFormsInWelcomeMenu,
-  ] = useState<{ id: string; name: string }[]>([]);
+  ] = useState<{ id: string; name: string } | null>(null);
   const [
     selectedSurveyFormsInSupportMenu,
     setSelectedSurveyFormsInSupportMenu,
-  ] = useState<{ id: string; name: string }[]>([]);
+  ] = useState<{ id: string; name: string } | null>(null);
   const [audienceOperator, setAudienceOperator] =
     useState<DefaultBotOperatorEnum>(DefaultBotOperatorEnum.AND);
   const [scheduleData, setScheduleData] = useState<ScheduleData>({
@@ -109,7 +114,12 @@ export const useMessageBotsDefaultSettings = () => {
     triggerOnDay: '',
     triggerOnWeekDay: '',
   });
-
+  const configId = useMemo(() => {
+    return (
+      getConnectedUsersDataResponse?.data?.find((item) => item?.isDefault)
+        ?.id || ''
+    );
+  }, [getConnectedUsersDataResponse]);
   const formatDateTime = (
     value: Dayjs | string | null,
     format: string
@@ -301,6 +311,154 @@ export const useMessageBotsDefaultSettings = () => {
       },
       ...(enableScheduling || enableRecurrence ? { scheduleOptions } : {}),
     };
+    if (botId === 'sales-welcome') {
+      body['additionalSettings'] = [
+        {
+          type: 'sales-welcome',
+          waConfigId: configId,
+          settings: {
+            salesParentMenuOptions: [
+              {
+                id: 'clock_in',
+                title: {
+                  en: 'Clock in',
+                  hi: 'कैटलॉग देखें',
+                },
+                description: {
+                  en: 'Log in your attendance',
+                  hi: 'हमारा नवीनतम उत्पाद कैटलॉग और ऑफ़र',
+                },
+              },
+              {
+                id: 'select_customer',
+                title: {
+                  en: 'Select Customer',
+                  hi: 'तुरंत कोट प्राप्त करें',
+                },
+                description: {
+                  en: 'Select customer and start retailing',
+                  hi: 'अपनी आवश्यकताओं के लिए कोटेशन प्राप्त करें',
+                },
+              },
+              ...(enableSurveyFormInWelcomeMenu &&
+              selectedSurveyFormsInWelcomeMenu
+                ? [
+                    {
+                      id: 'survey_form',
+                      title: {
+                        en: selectedSurveyFormsInWelcomeMenu?.name,
+                        hi: selectedSurveyFormsInWelcomeMenu?.name,
+                      },
+                      description: {
+                        en: 'Please fill the form',
+                        hi: 'Please fill the form',
+                      },
+                      name: selectedSurveyFormsInWelcomeMenu?.name,
+                    },
+                  ]
+                : []),
+            ],
+            salesCheckInMenuOptions: [
+              {
+                id: 'order_now',
+                title: {
+                  en: 'Order now',
+                  hi: 'Order now',
+                },
+                description: {
+                  en: 'Order via a catalogue link',
+                  hi: 'Order via a catalogue link',
+                },
+              },
+              {
+                id: 'view_outstanding',
+                title: {
+                  en: 'View outstanding',
+                  hi: 'View outstanding',
+                },
+                description: {
+                  en: 'Get to know your outstanding amount',
+                  hi: 'Get to know your outstanding amount',
+                },
+              },
+              {
+                id: 'repeat_last_order',
+                title: {
+                  en: 'Repeat last order',
+                  hi: 'Repeat last order',
+                },
+                description: {
+                  en: 'Reorder your last ordered items',
+                  hi: 'Reorder your last ordered items',
+                },
+              },
+              {
+                id: 'checkout_customer',
+                title: {
+                  en: 'Checkout customer',
+                  hi: 'Checkout customer',
+                },
+                description: {
+                  en: 'Checkout from a customer',
+                  hi: 'Checkout from a customer',
+                },
+              },
+              {
+                id: 'switch_customer',
+                title: {
+                  en: 'Switch customer',
+                  hi: 'Switch customer',
+                },
+                description: {
+                  en: 'Switch to a different customer',
+                  hi: 'Switch to a different customer',
+                },
+              },
+              {
+                id: 'clock_out',
+                title: {
+                  en: 'Clock out',
+                  hi: 'Clock out',
+                },
+                description: {
+                  en: 'Clock out',
+                  hi: 'Clock out',
+                },
+              },
+              ...(enableSurveyFormInSupportMenu &&
+              selectedSurveyFormsInSupportMenu
+                ? [
+                    {
+                      id: 'survey_form',
+                      title: {
+                        en: selectedSurveyFormsInSupportMenu?.name,
+                        hi: selectedSurveyFormsInSupportMenu?.name,
+                      },
+                      description: {
+                        en: 'Please fill the form',
+                        hi: 'Please fill the form',
+                      },
+                      name: selectedSurveyFormsInSupportMenu?.name,
+                    },
+                  ]
+                : []),
+            ],
+            ...(enableSurveyFormInWelcomeMenu &&
+            selectedSurveyFormsInWelcomeMenu
+              ? {
+                  salesParentFormId: selectedSurveyFormsInWelcomeMenu?.id,
+                }
+              : {}),
+            ...(enableSurveyFormInSupportMenu &&
+            selectedSurveyFormsInSupportMenu
+              ? {
+                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu?.id,
+                }
+              : {}),
+          },
+        },
+      ];
+    }
     if (!areAudienceSettingsEnabled) {
       delete body.settings.whatsApp.audience;
     }
@@ -363,15 +521,32 @@ export const useMessageBotsDefaultSettings = () => {
     });
   };
 
-  const removeWelcomeMenuSurveyFormItem = (id: string) => {
-    setSelectedSurveyFormsInWelcomeMenu((prev) => {
-      return prev.filter((item) => item.id !== id);
-    });
-  };
-  const removeSupportMenuSurveyFormItem = (id: string) => {
-    setSelectedSurveyFormsInSupportMenu((prev) => {
-      return prev.filter((item) => item.id !== id);
-    });
+  //   const removeWelcomeMenuSurveyFormItem = (id: string) => {
+  //     setSelectedSurveyFormsInWelcomeMenu((prev) => {
+  //       return prev.filter((item) => item.id !== id);
+  //     });
+  //   };
+  //   const removeSupportMenuSurveyFormItem = (id: string) => {
+  //     setSelectedSurveyFormsInSupportMenu((prev) => {
+  //       return prev.filter((item) => item.id !== id);
+  //     });
+  //   };
+
+  const fetchData = async (search: string) => {
+    const response = await surveyFormsListAPI({
+      params: {
+        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
+        pageNo: 1,
+        pageSize: 20,
+        searchKey: search,
+      },
+    }).unwrap();
+
+    return (response?.data || []).map((form) => ({
+      id: form.id,
+      title: form.title,
+    }));
   };
   useEffect(() => {
     fetchBotDetailsAPI({
@@ -381,7 +556,11 @@ export const useMessageBotsDefaultSettings = () => {
       includeScheduleOptions: true,
     });
   }, [botId]);
-
+  useEffect(() => {
+    getConnectedUsersData({
+      sellerWorkspaceId: workspaceId,
+    });
+  }, []);
   useEffect(() => {
     if (!addedAudienceToastState.displayToast) return () => {};
     const timeout = setTimeout(() => {
@@ -474,6 +653,36 @@ export const useMessageBotsDefaultSettings = () => {
       } else {
         setEnableAudience(false);
       }
+      if (
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings &&
+        fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.length
+      ) {
+        const settings =
+          fetchBotDetailsAPIResponse.data?.data?.[0]?.additionalSettings?.[0]
+            ?.settings;
+        if (settings) {
+          const surveyFormWelcome = settings?.salesParentMenuOptions?.find(
+            (item) => item.id === 'survey_form'
+          );
+          if (surveyFormWelcome) {
+            setSelectedSurveyFormsInWelcomeMenu({
+              id: surveyFormWelcome.id,
+              name: surveyFormWelcome?.name || '',
+            });
+            setEnableSurveyFormInWelcomeMenu(true);
+          }
+          const surveyFormSupport = settings?.salesCheckInMenuOptions?.find(
+            (item) => item.id === 'survey_form'
+          );
+          if (surveyFormSupport) {
+            setSelectedSurveyFormsInSupportMenu({
+              id: surveyFormSupport.id,
+              name: surveyFormSupport?.name || '',
+            });
+            setEnableSurveyFormInSupportMenu(true);
+          }
+        }
+      }
     }
   }, [fetchBotDetailsAPIResponse]);
 
@@ -549,9 +758,8 @@ export const useMessageBotsDefaultSettings = () => {
     setSelectedSurveyFormsInWelcomeMenu,
     selectedSurveyFormsInSupportMenu,
     setSelectedSurveyFormsInSupportMenu,
-    removeWelcomeMenuSurveyFormItem,
-    removeSupportMenuSurveyFormItem,
     surveyFormModalType,
     setSurveyFormModalType,
+    fetchData,
   };
 };

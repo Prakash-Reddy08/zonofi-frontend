@@ -1,7 +1,7 @@
-import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
+  useAppSelector,
   useGetOrderDetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect } from 'react';

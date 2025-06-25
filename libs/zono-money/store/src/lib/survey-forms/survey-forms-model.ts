@@ -1,7 +1,8 @@
 export interface GetSurveyFormByIdRequest {
   params: {
     sellerWorkspaceId: string;
-    customerId: string;
+    customerId?: string;
+    teamMemberId?: string;
   };
   formId: string;
 }
@@ -26,6 +27,7 @@ export interface SubmitSurveyFormRequest {
   };
   body: {
     customerId: string;
+    teamMemberId?: string;
     typebotId: string;
     resultId: string;
     answers: any;

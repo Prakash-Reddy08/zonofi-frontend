@@ -17,8 +17,6 @@ export const AssignSegmentsAndRoutes: React.FC<
 > = ({ selectedCustomers, refreshCustomerScreen, onClose, type }) => {
   const {
     clearAllSelected,
-    routes,
-    customerSegments,
     selectedTab,
     setSelectedTab,
     tabs,
@@ -33,6 +31,10 @@ export const AssignSegmentsAndRoutes: React.FC<
     isAssigningCustomers,
     createNewChannel,
     creatingNewChannel,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
   } = useAssignSegmentsAndRoutes({ selectedCustomers, refreshCustomerScreen });
   return (
     <SegmentsAndRoutes
@@ -56,19 +58,19 @@ export const AssignSegmentsAndRoutes: React.FC<
         searchText={searchText}
         selectedTab={selectedTab}
       />
-      {selectedTab === 0 && routes ? (
+      {selectedTab === 0 && routeFolders ? (
         <SegmentGroup
-          folders={routes.subFolders}
-          channels={routes.channels}
+          folders={routeFolders}
+          channels={routeGroups}
           selectedChannelIds={selectedRouteSegments}
           toggleChecked={(id, select) =>
             toggleSelectedSegments('routes', id, select)
           }
         />
-      ) : selectedTab === 1 && customerSegments ? (
+      ) : selectedTab === 1 && segmentFolders ? (
         <SegmentGroup
-          folders={customerSegments.subFolders}
-          channels={customerSegments.channels}
+          folders={segmentFolders}
+          channels={segmentGroups}
           selectedChannelIds={selectedCustomerSegments}
           toggleChecked={(id, select) =>
             toggleSelectedSegments('segments', id, select)

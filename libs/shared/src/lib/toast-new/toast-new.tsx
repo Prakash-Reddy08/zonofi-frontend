@@ -26,7 +26,7 @@ export const ToastNew: React.FC<ToastNewProps> = ({
     if (!open) {
       return () => {};
     }
-    const timer = setTimeout(onClose, 8000);
+    const timer = setTimeout(onClose, 5000);
     return () => clearTimeout(timer);
   }, [open, onClose]);
 

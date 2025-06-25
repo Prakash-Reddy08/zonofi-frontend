@@ -16,6 +16,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
 import { customerColumnConfig } from '../../configs/customers';
 import { Chips, ChipsListItem } from '../components/chips';
+import { ZoAvatar, AvatarSizeVariants } from '@zonofi/zo-components';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -71,6 +72,7 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
     cfas: CustomerSchemeSummary[],
     onRemove: (val: CustomerSchemeSummary) => any
   ) => {
+    console.log(cfas, 'return the cafs');
     return cfas?.map((item) => {
       const routeChips: ChipsListItem[] =
         item?.routes && item?.routes.length > 0
@@ -102,7 +104,27 @@ export const useCreateSchemePublish = (props: CreateSchemePublishProps) => {
             ];
       return {
         customer: item?.companyName ? (
-          <TexWithTruncate title={item?.companyName} truncateValue={18} />
+          <div
+            className="schemeDetailsSec"
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+          >
+            <ZoAvatar
+              title={
+                typeof item.companyName === 'string'
+                  ? item.companyName
+                  : 'Default Title'
+              }
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <TexWithTruncate title={item?.companyName} truncateValue={18} />
+              {/* <span>{item?.name}</span> */}
+              <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                {item?.phone}
+              </span>
+            </div>
+          </div>
         ) : (
           '-'
         ),
