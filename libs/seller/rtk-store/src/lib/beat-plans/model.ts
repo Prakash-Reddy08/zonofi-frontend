@@ -320,8 +320,7 @@ export interface GetScheduleRequest {
 }
 
 interface PhysicalAddress {
-  address1: string;
-  address2?: string;
+  address1: { address1: string; address2?: string };
 }
 
 export interface CustomerScheduleResponse {

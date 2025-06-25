@@ -75,7 +75,9 @@ export const ThreadSearchView: React.FC = () => {
   }, [searchKey]);
 
   const customerThreadsCount =
-    searchThreadsRes.data?.customerThreads?.length || 0;
+    searchThreadsRes.data?.customerThreads?.length ||
+    customersResponse?.data?.data?.length ||
+    0;
   const threadsCount =
     searchThreadsRes.data?.groupsAndIssueThreads?.length || 0;
   const membersCount = searchThreadsRes.data?.teamMembers?.length || 0;
@@ -148,7 +150,7 @@ export const ThreadSearchView: React.FC = () => {
             onPress: () => routeToConversationScreen(thread.id),
             isloading: loader && loadingUserId === thread.id,
           })) || [],
-    [searchThreadsRes.data, loader, loadingUserId]
+    [searchThreadsRes.data, loader, loadingUserId, customersResponse]
   );
 
   const threadSearch: ThreadDetailItemProps[] =
