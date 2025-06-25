@@ -59,10 +59,11 @@ export type EmbeddedSignUpDTO =
   | EmbeddedSignUpCancelDTO
   | EmbeddedSignUpErrorDTO;
 export const EmbeddedSignupScreen: React.FC = () => {
-  let facebookSDKLoaded = false;
   const userIdFromStore = useAppSelector(getUserId);
   const appURL = getConfigValue('LOGIN');
   const [isSuccess, setIsSuccess] = React.useState(false);
+  const [facebookSDKLoaded, setFacebookSDKLoaded] =
+    React.useState<boolean>(false);
   const [embeddedSignupCallback] = useEmbeddedSignupCallbackMutation();
   const [searchParams] = useSearchParams();
   const esLinkId = searchParams.get('esLinkId');
@@ -72,6 +73,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
 
   console.log('esLinkId', esLinkId);
   console.log('userId from embedded-signup-screen mobile-zotok', userId);
+
+  useEffect(() => {
+    console.log('isSuccess : ', isSuccess);
+  }, [isSuccess]);
 
   useEffect(() => {
     // Facebook Pixel initialization
@@ -116,7 +121,8 @@ export const EmbeddedSignupScreen: React.FC = () => {
         version: 'v19.0',
       });
 
-      facebookSDKLoaded = true;
+      setFacebookSDKLoaded(true);
+      console.log('facebookSDKLoaded: ', facebookSDKLoaded);
     };
 
     (function (d, s, id) {
@@ -132,14 +138,19 @@ export const EmbeddedSignupScreen: React.FC = () => {
       if (
         event.origin !== 'https://www.facebook.com' &&
         event.origin !== 'https://web.facebook.com'
-      )
+      ) {
+        console.log('event.origin: ', event);
         return;
+      }
       try {
         console.log('event.data: ', event); // remove after testing
         const data = JSON.parse(event.data);
         console.log('message event: ', data); // remove after testing
 
+        console.log('data.event : ', data.event);
+
         if (data.event === 'FINISH') {
+          console.log('getting finish event');
           setIsSuccess(true);
         }
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
@@ -166,8 +177,10 @@ export const EmbeddedSignupScreen: React.FC = () => {
             data.event === 'FINISH' ||
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
-            if (userIdFromStore && userIdFromStore?.length > 0) {
-              await updateAgentFlowProgress(userIdFromStore, 3);
+            console.log(userIdFromStore, 'userIdFromStore');
+            if (userId && userId?.length > 0) {
+              console.log('userId : ', userId);
+              await updateAgentFlowProgress(userId, 3);
             }
             if (data.data) {
               payload.data = {
@@ -198,7 +211,13 @@ export const EmbeddedSignupScreen: React.FC = () => {
   }, [userId]);
 
   const launchWhatsAppSignup = () => {
+    console.log(
+      'launchWhatsAppSignup called : ',
+      typeof (window as any).FB,
+      facebookSDKLoaded
+    );
     if (facebookSDKLoaded && typeof (window as any).FB !== 'undefined') {
+      console.log('launchWhatsAppSignup');
       // Reset Facebook login state before attempting new login
       (window as any).FB.getLoginStatus(function (response: any) {
         if (response && response.status === 'connected') {
@@ -394,8 +413,12 @@ complete the flow.`
               onClick={() => {
                 if (isSuccess) {
                   // Open URL in new tab instead of redirecting current page
+                  console.log('opening url : ', appURL);
                   window.open(appURL, '_blank');
                 } else {
+                  console.log(
+                    'opening url : calling embeddedSignupCallback...'
+                  );
                   embeddedSignupCallback({
                     event: 'START',
                     esLinkID: esLinkId,
