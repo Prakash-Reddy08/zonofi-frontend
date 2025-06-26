@@ -2,7 +2,7 @@ import React from 'react';
 import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import {
   ColumnMapping,
-  ERPCustomersPreview,
+  ERPBeatPreview,
   ColumnMappingWarningModal,
 } from '@zonofi/seller-erp-stack';
 import { UploadFile } from '@zonofi/seller-design-system';
@@ -61,7 +61,7 @@ export const BeatUpload: React.FC = () => {
             columns={columns}
             listData={listData}
             onSelectValue={onSelectValue}
-            activeMaster={'Customers'}
+            activeMaster={'Beat Plan'}
             options={options}
             headerColumnData={headerColumnData}
             columnData={columnData}
@@ -72,7 +72,7 @@ export const BeatUpload: React.FC = () => {
             percentage={percentage}
           />
         ) : activeStep === 'Preview' ? (
-          <ERPCustomersPreview erpBatchId={uploadFileResponse?.data?.id} />
+          <ERPBeatPreview erpBatchId={uploadFileResponse?.data?.id} />
         ) : isScreenLoading ? (
           <TableSkeleton columnCount={5} />
         ) : null}

@@ -13,7 +13,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 type Steps = 'Preview' | 'Column Mapping' | 'Upload File' | 'ERROR';
 
@@ -102,8 +102,13 @@ export const useBeatUpload = () => {
   };
 
   const onFileUpload = (uploadedFile: File) => {
+    const type = params.get('type');
     const formData = new FormData();
-    formData.append('files', uploadedFile, `beat-${uploadedFile?.name}`);
+    formData.append(
+      'files',
+      uploadedFile,
+      `beatplan-${type}-${uploadedFile?.name}`
+    );
 
     uploadFile({
       workspaceId,
@@ -118,7 +123,7 @@ export const useBeatUpload = () => {
   };
 
   const onClickBack = () => {
-    navigate(-1);
+    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN);
   };
 
   const onSelectValue = (selectedIndex: number, selectedValue: any) => {
@@ -183,7 +188,7 @@ export const useBeatUpload = () => {
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
-        master: MasterEnum.CUSTOMER_MASTER,
+        master: MasterEnum.BEATPLAN_MASTER,
         workspaceId,
         ...(tempColumnMapping ? { tempColumnMapping: tempColumnMapping } : {}),
       },
@@ -217,7 +222,7 @@ export const useBeatUpload = () => {
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
-          master: MasterEnum.CUSTOMER_MASTER,
+          master: MasterEnum.BEATPLAN_MASTER,
           workspaceId,
         },
       });
