@@ -7,9 +7,10 @@ import {
   PriceList,
   Orders,
 } from '../views';
-import { MasterEnum, MasterToStepperEnum } from '../model';
+import { MasterToStepperEnum } from '../model';
 import {
   ListErpUploadsStatus,
+  MasterEnum,
   dispatch,
   updateAppliedFilters,
   useErpUploadBatchDetailsMutation,

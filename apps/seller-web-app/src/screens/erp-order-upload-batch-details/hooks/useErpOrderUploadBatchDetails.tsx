@@ -3,6 +3,7 @@ import {
   BulkImportStatus,
   getWorkspace,
   ListErpUploadsStatus,
+  MasterEnum,
   useAppSelector,
   useErpUploadBatchDetailsMutation,
   useErpUploadBatchUpdateMutation,
@@ -14,7 +15,6 @@ import { useContext, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { orderUploadBatchDetailsConfig } from '../order-upload-batch-details-table-config';
-import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
