@@ -139,34 +139,43 @@ export const useAssignSegmentsAndRoutes = ({
       setCreatingNewChannel(false);
     }
   };
+
   const filterFolderByName = (
-    folder: Folder,
+    folders: SubFolders[],
     searchString: string
-  ): Folder | undefined => {
-    const filteredChannels =
-      folder.channels?.filter((channel) =>
-        channel.channelName.toLowerCase().includes(searchString.toLowerCase())
-      ) || [];
+  ): SubFolders[] | undefined => {
+    const lowerSearch = searchString.toLowerCase();
 
-    const filteredSubFolders =
-      folder.subFolders
-        ?.map((subFolder) => filterFolderByName(subFolder, searchString))
-        .filter((subFolder): subFolder is Folder => subFolder !== undefined) ||
-      [];
+    const filtered = folders
+      .map((folder) => {
+        // Match customer groups at this level
+        const matchingCustomerGroups = folder.customerGroups.filter((cg) =>
+          cg.name.toLowerCase().includes(lowerSearch)
+        );
 
-    if (
-      folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
-      filteredChannels.length > 0 ||
-      filteredSubFolders.length > 0
-    ) {
-      return {
-        ...folder,
-        channels: filteredChannels,
-        subFolders: filteredSubFolders,
-      };
-    }
+        // Recursively filter subfolders
+        const filteredSubFolders = filterFolderByName(
+          folder.subFolders,
+          searchString
+        );
 
-    return undefined;
+        // Include this folder only if it has matching groups or matching subfolders
+        if (
+          matchingCustomerGroups.length > 0 ||
+          (filteredSubFolders && filteredSubFolders.length > 0)
+        ) {
+          return {
+            ...folder,
+            customerGroups: matchingCustomerGroups,
+            subFolders: filteredSubFolders || [],
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean) as SubFolders[];
+
+    return filtered.length > 0 ? filtered : undefined;
   };
 
   const addMembersAndCustomers = async (
@@ -301,35 +310,33 @@ export const useAssignSegmentsAndRoutes = ({
 
   useEffect(() => {
     const timeout = setTimeout(() => {
-      const routesFolder = getChannelsAPIResponse.data?.folders.find(
-        (f) => f.name === 'routes'
-      );
-      const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
-        (f) => f.name === 'customer_segment'
-      );
+      const routeFolderList = getRoutesRes?.data?.folders ?? [];
+      const segmentFolderList = getSegmentsRes?.data?.folders ?? [];
+
       if (!searchText) {
-        if (routesFolder) {
-          setRoutes(routesFolder);
-        }
-        if (customerSegmentFolder) {
-          setCustomerSegments(customerSegmentFolder);
-        }
-      } else {
-        if (routesFolder) {
-          const filteredRoutes = filterFolderByName(routesFolder, searchText);
-          setRoutes(filteredRoutes);
-        }
-        if (customerSegmentFolder) {
-          const filteredSegments = filterFolderByName(
-            customerSegmentFolder,
+        setRoutesFolders(routeFolderList);
+        setSegmentFolders(segmentFolderList);
+      }
+
+      if (searchText) {
+        if (routeFolders) {
+          const filteredRoutes = filterFolderByName(
+            routeFolderList,
             searchText
           );
-          setCustomerSegments(filteredSegments);
+          setRoutesFolders(filteredRoutes || []);
+        }
+        if (segmentFolders) {
+          const filteredSegments = filterFolderByName(
+            segmentFolderList,
+            searchText
+          );
+          setSegmentFolders(filteredSegments || []);
         }
       }
     }, 300);
     return () => clearTimeout(timeout);
-  }, [searchText]);
+  }, [searchText, getSegmentsRes, getRoutesRes]);
 
   return {
     clearAllSelected,
