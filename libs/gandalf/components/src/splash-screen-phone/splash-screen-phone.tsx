@@ -44,6 +44,7 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
     goBack,
     goToNextScreen,
     onUpdateValue,
+    screenNumber,
     sellerDetails,
   });
 
