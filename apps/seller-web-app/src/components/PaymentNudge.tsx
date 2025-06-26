@@ -10,7 +10,7 @@ import {
   TrackEventType,
   updateAccountBalance,
   useAppSelector,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -19,8 +19,6 @@ export const PaymentNudge: React.FC = () => {
   const navigate = useNavigate();
 
   const accountBalance = useAppSelector(getAccountBalance);
-
-  const [trackEventApi] = useTrackEventMutation();
 
   const workspacesData = useAppSelector(getWorkspaces);
 
@@ -59,7 +57,7 @@ export const PaymentNudge: React.FC = () => {
           }}
           onClick={() => {
             navigate(ALL_ROUTES.FIRM_DETAILS.path);
-            trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
+            finService.trackEvent(TrackEventType.TOPUP_VIEW);
           }}
         >
           View Account

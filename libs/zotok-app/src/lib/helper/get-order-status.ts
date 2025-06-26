@@ -6,7 +6,9 @@ export const getOrderStatus = (status: string) => {
     case OrderStatusEnum.ADDING_ITEMS:
       return 'Draft';
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
-      return 'Yet to be accepted';
+      return 'Yet to be Accepted';
+    case OrderStatusEnum.APPROVED:
+      return 'To be Billed';
     default:
       return startCase(status);
   }
@@ -23,6 +25,11 @@ export const getOrderStatusStyle = (status: string) => {
       return {
         backgroundClass: 'status-pending-bg',
         textClass: 'status-pending-text',
+      };
+    case OrderStatusEnum.APPROVED:
+      return {
+        backgroundClass: 'status-approved-bg',
+        textClass: 'status-approved-text',
       };
     default:
       return {

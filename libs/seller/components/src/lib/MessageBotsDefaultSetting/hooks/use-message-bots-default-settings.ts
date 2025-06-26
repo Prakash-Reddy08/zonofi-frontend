@@ -452,7 +452,7 @@ export const useMessageBotsDefaultSettings = () => {
             ...(enableSurveyFormInSupportMenu &&
             selectedSurveyFormsInSupportMenu
               ? {
-                  salesCheckInFormId: selectedSurveyFormsInWelcomeMenu?.id,
+                  salesCheckInFormId: selectedSurveyFormsInSupportMenu?.id,
                 }
               : {}),
           },

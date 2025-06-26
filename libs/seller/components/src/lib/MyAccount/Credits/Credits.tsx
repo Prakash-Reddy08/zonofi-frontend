@@ -6,6 +6,8 @@ import {
   TrackEventType,
   useAppSelector,
   useTrackEventMutation,
+  useLazyGetBillingSummaryQuery,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
 import moment from 'moment';
@@ -63,7 +65,7 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
   }, [appliedFilters?.calendarInputItem]);
 
   useEffect(() => {
-    trackEventApi({ eventType: TrackEventType.CREDITS_SUMMARY_VIEW });
+    finService.trackEvent(TrackEventType.CREDITS_SUMMARY_VIEW);
   }, []);
 
   return (

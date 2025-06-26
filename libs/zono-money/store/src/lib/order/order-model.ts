@@ -1,3 +1,5 @@
+import { store } from '../root/ReduxStore.store';
+
 export interface OrderDetailsRequest {
   workspaceId: string;
   orderId: number;
@@ -1004,3 +1006,5 @@ export interface AcceptOrderRequest {
   orderId?: number;
   status: string;
 }
+
+export type OrderRootState = ReturnType<typeof store.getState>;

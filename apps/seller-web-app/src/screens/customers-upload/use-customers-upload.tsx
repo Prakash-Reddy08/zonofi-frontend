@@ -3,6 +3,7 @@ import {
   getWorkspace,
   getWorkspaceId,
   ListData,
+  MasterEnum,
   useAppSelector,
   useErpFileUploadMutation,
   useErpUploadBatchUpdateMutation,
@@ -10,7 +11,6 @@ import {
   useUpdateColumnMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MasterEnum } from '../ERPDataSyncPreview/model';
 import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';

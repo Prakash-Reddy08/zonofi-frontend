@@ -8,7 +8,7 @@ import {
   TrackEventType,
   useAppSelector,
   useTopUpMutation,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import { getFormattedAmount } from '@zonofi/common';
@@ -47,7 +47,6 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
-  const [trackEventApi] = useTrackEventMutation();
 
   const [error, setError] = useState<Error>({ minAmount: '' });
 
@@ -83,7 +82,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 
   const topUpClick = ({ amount }: { amount: string }) => {
     console.log('top up amount entered : ', amount);
-    trackEventApi({ eventType: TrackEventType.TOPUP_INITIATED });
+    finService.trackEvent(TrackEventType.TOPUP_INITIATED);
     topUpReq({
       body: {
         workspaceId: workspaceData.id,

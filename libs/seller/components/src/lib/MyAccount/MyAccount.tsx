@@ -12,10 +12,10 @@ import {
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
   useLazyGetHierarchyListQuery,
-  useTrackEventMutation,
   TrackEventType,
   useLazyGetBillingAndPlanDetailsQuery,
   updateAccountBalance,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -104,7 +104,6 @@ export const MyAccount: React.FC = () => {
   );
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
-  const [trackEventApi] = useTrackEventMutation();
   const [selectedMessageAmount, setSelectedMessageAmount] = useState<
     string | null
   >(null);
@@ -221,7 +220,7 @@ export const MyAccount: React.FC = () => {
         }
         setPaymentProcessing(false);
         setPaymentSuccess(false);
-        trackEventApi({ eventType: TrackEventType.TOPUP_FAILURE });
+        finService.trackEvent(TrackEventType.TOPUP_FAILURE);
         setPaymentStatusModal(true);
       }, 60000);
     }
@@ -238,7 +237,7 @@ export const MyAccount: React.FC = () => {
       setPaymentProcessing(false);
       getCreditAndBillilngAPICall();
       setPaymentSuccess(true);
-      trackEventApi({ eventType: TrackEventType.TOPUP_SUCCESS });
+      finService.trackEvent(TrackEventType.TOPUP_SUCCESS);
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
@@ -389,7 +388,7 @@ export const MyAccount: React.FC = () => {
 
   const openTopupModal = () => {
     setIsTopUpModalOpen(true);
-    trackEventApi({ eventType: TrackEventType.TOPUP_VIEW });
+    finService.trackEvent(TrackEventType.TOPUP_VIEW);
   };
 
   const accountBalance = useMemo(() => {
@@ -451,7 +450,7 @@ export const MyAccount: React.FC = () => {
   }, [updateUserResponse]);
 
   useEffect(() => {
-    trackEventApi({ eventType: TrackEventType.SETTINGS_VIEW });
+    finService.trackEvent(TrackEventType.SETTINGS_VIEW);
   }, []);
 
   return (

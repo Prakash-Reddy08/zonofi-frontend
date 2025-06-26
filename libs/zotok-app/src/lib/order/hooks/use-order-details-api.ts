@@ -24,8 +24,8 @@ import {
   OrderProductUpdateType,
   SortDirection,
 } from '../../constants';
-import { patchOrderLines, patchRemovedOrderLines } from '../../helper';
 import { useNavigate } from 'react-router-dom';
+import { patchOrderLines, patchRemovedOrderLines } from '../helper';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -128,7 +128,6 @@ export const useOrderDetailsApi = ({
   };
 
   const onRemovePress = (item: POLine) => {
-    setActionType(OrderProductActionType.REMOVE);
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {

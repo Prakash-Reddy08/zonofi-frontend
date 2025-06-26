@@ -1,4 +1,4 @@
-import React, { Ref, forwardRef, useEffect } from 'react';
+import React, { Ref, forwardRef, useEffect, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   BooleanFilterKeys,
@@ -17,6 +17,7 @@ import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
 import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
+import { CustomerSuccessModal } from '../customer-stack';
 
 interface ThreadsModalGroupProps {
   filterScreen?: MobileSiftScreen;
@@ -24,47 +25,58 @@ interface ThreadsModalGroupProps {
 
 export const ThreadsModalGroup = forwardRef(
   (
-    {
-      filterScreen = MobileSiftScreen.CUSTOMER_THREADS,
-    }: ThreadsModalGroupProps,
+    { filterScreen }: ThreadsModalGroupProps,
     ref: Ref<ThreadScreenModalRef>
   ) => {
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
+    const customerSuccessModalRef = React.useRef<BottomSheetModal>(null);
 
+    const [customer, setCustomer] = useState<{
+      name: string;
+      address?: string;
+      routeName?: string;
+    }>({
+      name: '',
+    });
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
-      dispatch(
-        updateMobileFiltersByScreen({
-          screen: filterScreen,
-          loading: true,
-          filter: {},
-        })
-      );
-      const channelType =
-        filterScreen === MobileSiftScreen.ISSUE_THREADS
-          ? ChannelTypeEnum.ISSUETHREAD
-          : 'C';
-
-      fetchThreadFilters({
-        workspaceId,
-        body: {
-          filter: { channelType, status: {} },
-        },
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
+      if (filterScreen) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: filterScreen,
+            loading: true,
+            filter: {},
+          })
+        );
+        const channelType =
+          filterScreen === MobileSiftScreen.ISSUE_THREADS
+            ? ChannelTypeEnum.ISSUETHREAD
+            : 'C';
+        fetchThreadFilters({
+          workspaceId,
+          body: {
+            filter: { channelType, status: {} },
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
     }, [filterScreen]);
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
       onOpenActiveCheckInModal: () => activeCheckInModalRef?.current?.present(),
+      onCustomerSuccessModal: (val) => {
+        setCustomer(val);
+        customerSuccessModalRef.current?.present();
+      },
     }));
 
     return (
@@ -74,12 +86,15 @@ export const ThreadsModalGroup = forwardRef(
           entityTypes={[EntityType.Order, EntityType.Claim]}
           navigation={navigation}
         />
-        <SmartFilter
-          ref={filterRef}
-          screen={filterScreen}
-          booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
-        />
+        {filterScreen && (
+          <SmartFilter
+            ref={filterRef}
+            screen={filterScreen}
+            booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
+          />
+        )}
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
+        <CustomerSuccessModal ref={customerSuccessModalRef} {...customer} />
         <Toast />
       </>
     );

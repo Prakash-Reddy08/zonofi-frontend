@@ -71,7 +71,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
             style={loaderStyle}
           />
         ) : (
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
             {icon}
             <Text style={textStyle}>{text}</Text>
           </View>

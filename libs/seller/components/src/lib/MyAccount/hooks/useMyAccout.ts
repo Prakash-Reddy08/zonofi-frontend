@@ -8,6 +8,7 @@ import {
   useLazyGetBillingAndPlanDetailsQuery,
   useGetBillingSummaryMutation,
   useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -76,7 +77,7 @@ export const useMyAccount = () => {
 
   useEffect(() => {
     if (modalState.isOpen) {
-      trackEventApi({ eventType: TrackEventType.SETTINGS_VIEW_EDIT });
+      finService.trackEvent(TrackEventType.SETTINGS_VIEW_EDIT);
     }
   }, [modalState.isOpen]);
 
