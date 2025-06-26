@@ -115,6 +115,29 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     );
   };
 
+  const acceptedOrderInfo = useMemo(
+    () => [
+      {
+        id: 0,
+        title: 'Price',
+        value: Math.ceil(Number(lineItem?.unitPrice)),
+      },
+      {
+        id: 1,
+        title: 'Total',
+        value: getFormattedAmount(
+          (lineItem?.quantity ?? 1) * Number(lineItem?.unitPrice)
+        ),
+      },
+      {
+        id: 2,
+        title: 'Quantity',
+        value: lineItem?.quantity,
+      },
+    ],
+    [lineItem]
+  );
+
   return (
     <View key={lineItem.productVariantId}>
       <View className="order-details-product-line-card">
@@ -139,16 +162,17 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {!lineItem?.lineDiscount?.discount && (
-                <AddDiscount
-                  showDot={
-                    lineItem?.promotionNames?.filter(
-                      (name) => name !== 'Inline Discount'
-                    )?.length > 0
-                  }
-                  onPress={() => {}}
-                />
-              )}
+              {orderStatus !== 'accepted' &&
+                !lineItem?.lineDiscount?.discount && (
+                  <AddDiscount
+                    showDot={
+                      lineItem?.promotionNames?.filter(
+                        (name) => name !== 'Inline Discount'
+                      )?.length > 0
+                    }
+                    onPress={() => {}}
+                  />
+                )}
             </View>
             {lineItem?.lineDiscount?.discount && (
               <View className="order-details-discount-card">
@@ -157,24 +181,35 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   linePrice={Number(lineItem?.linePrice)}
                   discountedLinePrice={Number(lineItem?.discountedLinePrice)}
                   isPercent={lineItem?.lineDiscount?.discountType === 'percent'}
-                  onRemove={() =>
-                    onLineDiscountRemove?.(
-                      lineItem?.lineDiscount as LineDiscount,
-                      Number(lineItem?.quantity),
-                      lineItem?.productVariantId
-                    )
-                  }
+                  {...(orderStatus !== 'accepted' && {
+                    onRemove: () => {
+                      onLineDiscountRemove?.(
+                        lineItem?.lineDiscount as LineDiscount,
+                        Number(lineItem?.quantity),
+                        lineItem?.productVariantId
+                      );
+                    },
+                  })}
                 />
               </View>
             )}
           </View>
 
-          <View className="order-product-botttom-view">
-            {orderStatus === 'accepted' ? (
-              <Text className="order-details-product-info-title font-semibold">
-                {getFormattedAmount(Number(lineItem?.unitPrice))}
-              </Text>
-            ) : (
+          {orderStatus === 'accepted' ? (
+            <View className="order-details-accept-info">
+              {acceptedOrderInfo.map((item) => (
+                <View key={item.id}>
+                  <Text className="order-details-accept-info-title font-medium">
+                    {item.title}
+                  </Text>
+                  <Text className="order-details-accept-info-value font-medium">
+                    {item.value}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View className="order-product-botttom-view">
               <RupeeInputField
                 value={
                   editState.price
@@ -190,15 +225,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   setEditState((prev) => ({ ...prev, price: false }));
                 }}
               />
-            )}
 
-            {orderStatus === 'accepted' ? (
-              <Text className="order-details-product-info-title font-medium">
-                {`Total: ${getFormattedAmount(
-                  (lineItem?.quantity ?? 1) * Number(lineItem?.unitPrice)
-                )} • Qty: ${lineItem?.quantity ?? 0}`}
-              </Text>
-            ) : (
               <QuantityEditorCard
                 quantity={
                   editState.quantity
@@ -223,8 +250,8 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 }
                 hideQuantity={!lineItem?.productVariantId}
               />
-            )}
-          </View>
+            </View>
+          )}
         </View>
       </View>
     </View>
