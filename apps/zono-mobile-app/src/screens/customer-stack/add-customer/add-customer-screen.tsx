@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -18,7 +18,6 @@ import {
   TouchableEvent,
   ZONOAPPROUTES,
   Divider,
-  SuccessModal,
 } from '@zonofi/zono-app';
 import {
   isIos,
@@ -27,19 +26,12 @@ import {
   nameLenValidation,
   valueRequired,
 } from '@zonofi/common';
-import { upperCase } from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
-  const successRef = useRef<BottomSheetModal>(null);
-
-  const onCustomerSuccess = () => {
-    successRef.current?.present();
-  };
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -105,7 +97,7 @@ export const AddCustomerScreen: React.FC<
     onAddCustomerPress,
     hasBothDefaultCfasAndDivision,
     isLoading,
-  } = useAddCustomer({ onCustomerSuccess });
+  } = useAddCustomer(route?.params ?? {});
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
@@ -128,7 +120,7 @@ export const AddCustomerScreen: React.FC<
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
-        subHeaderText={subHeaderText}
+        subHeaderText={route ? route.name : subHeaderText}
         truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
@@ -142,7 +134,7 @@ export const AddCustomerScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {upperCase(Strings.CUSTOMER_DETAILS)}
+          {Strings.CUSTOMER_DETAILS.toUpperCase()}
         </Text>
 
         <View
@@ -244,20 +236,6 @@ export const AddCustomerScreen: React.FC<
           />
         </View>
       </View>
-      <SuccessModal
-        ref={successRef}
-        primaryText={Strings.CUSTOMER_CREATION_SUCCESS}
-        secondaryText={Strings.REACH_OUT_TO_HEAD_OFFICE}
-        primaryBtn={{
-          text: Strings.BACK_TO_THREADS,
-          onPress: () =>
-            // @ts-ignore
-            navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-              screen: ZONOAPPROUTES.THREAD_SCREEN,
-              params: { refetch: true },
-            }),
-        }}
-      />
     </ScreenWrapper>
   );
 };

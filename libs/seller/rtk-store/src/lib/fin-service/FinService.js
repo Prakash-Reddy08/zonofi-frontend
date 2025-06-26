@@ -1,6 +1,8 @@
 // src/services/FinService.js
-import { FIN_EVENTS } from './finEnums';
-import mixpanel from 'mixpanel-browser';
+// Imports for trackEvent
+import { userApi } from '../auth/api';
+import { getWorkspace } from '../workspace';
+
 class FinService {
   constructor() {
     this.isInitialized = false;
@@ -95,15 +97,30 @@ class FinService {
   //   // Add current page to path history before updating
   //   this.userJourney.path.push(this.userJourney.currentPage);
 
-  trackEvent(event: FIN_EVENTS = '', data = {}) {
+  trackEvent(event, data = {}) {
+    import('../root').then(({ dispatch, store }) => {
+      // Get workspace data
+      const workspace = getWorkspace(store.getState());
+
+      dispatch(
+        userApi.endpoints.trackEvent.initiate({
+          eventType: event,
+          event: {
+            ...data,
+            ...workspace,
+            ...workspace.user,
+            ...workspace.businessDetails,
+          },
+          // workspaceId: workspace?.id || data.workspaceId,
+          // workspaceName: workspace?.spaceName
+        })
+      );
+    });
+
     if (!this.isInitialized || !event) return;
     window.Intercom('trackEvent', event);
-    mixpanel.track(event, {
-      user_id: data.user_id,
-      email: data.email,
-      name: data.name,
-      sellerWorkspaceId: data.sellerWorkspaceId,
-    });
+
+    // Use the RTK Query API to track events
   }
 
   // Track page navigation (call this from router)

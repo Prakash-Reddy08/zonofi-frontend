@@ -1,6 +1,7 @@
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import RightArrow from './svgs/RightArrow.svg';
+import RightArrowComponent from './svgs/RightArrow.svg?react';
 import RightArrowIcon from './svgs/right_arrow.svg';
 import CompanyNameIcon from './svgs/CompanyIcon.svg';
 import GstinIcon from './svgs/GST_doc.svg';
@@ -92,6 +93,7 @@ export const SVGS = {
   ZotokLogo: ZotokLogo,
   InfoIcon: InfoIcon,
   RightArrow: RightArrow,
+  RightArrowComponent: RightArrowComponent,
   RightArrowIcon: RightArrowIcon,
   CompanyNameIcon: CompanyNameIcon,
   CompanyNameIconComponent: CompanyNameIconComponent,

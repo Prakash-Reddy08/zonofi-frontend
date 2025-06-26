@@ -21,7 +21,7 @@ on:
 
 jobs:
   build-and-publish:
-    name: ${{inputs.pod}}-Gandalf-Web-App-${{inputs.env}}
+    name: ${{inputs.pod}}-Signup-Web-App-${{inputs.env}}
     runs-on: ubuntu-latest
     environment: ${{'zono-digital'}}-${{ github.event.inputs.env}}
 
@@ -77,7 +77,7 @@ jobs:
         run: |
           yarn check-patches
 
-      - name: Build Gandalf
+      - name: Build Signup
         run: |
           yarn nx reset
           yarn build-gandalf-web-app:${{ github.event.inputs.env }}

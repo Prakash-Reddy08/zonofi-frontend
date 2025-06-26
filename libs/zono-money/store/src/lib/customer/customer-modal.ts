@@ -1,4 +1,4 @@
-import { store } from '@zonofi/zono-money-store';
+import { store } from '../root/ReduxStore.store';
 
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;

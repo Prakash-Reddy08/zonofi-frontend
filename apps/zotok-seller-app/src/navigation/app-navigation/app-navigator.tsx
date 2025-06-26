@@ -101,6 +101,11 @@ export const AppNavigator: React.FC = () => {
         element={<OrderListScreen />}
       />
       <Route
+        path={SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST}
+        element={<OrderListScreen />}
+      />
+
+      <Route
         path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
         element={<OrderDetailsScreen />}
       >
