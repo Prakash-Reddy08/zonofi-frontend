@@ -244,7 +244,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
               >
                 <button
                   type="button"
-                  className="beat-planning-date-container-Input-button"
+                  className="beat-planning-date-container-Input-button primary-font-regular"
                   onClick={(e) => {}}
                 >
                   {selectedDate?.startDate && selectedDate?.endDate ? (
@@ -254,10 +254,10 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
                     })
                   ) : (
                     <span
+                      className="primary-font-regular"
                       style={{
                         color: '#bfbfbf',
                         fontSize: '16px',
-                        fontFamily: 'Segoe-UI',
                       }}
                     >
                       Select

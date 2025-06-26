@@ -102,6 +102,7 @@ export const updateAgentFlowProgress = async (
   userId: string,
   order: number
 ) => {
+  console.log('userId : ', userId, ' order : ', order);
   const agentFlowDataFromFirebase = await getAgentFlowProgress(userId);
   if (
     agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
