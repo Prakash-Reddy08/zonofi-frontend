@@ -8,6 +8,7 @@ interface useSplashScreenPhoneProps {
   goBack: () => void;
   goToNextScreen: () => void;
   onUpdateValue?: (key: string, value: string | boolean) => void;
+  screenNumber: number;
   sellerDetails?: SellerDetails;
 }
 
@@ -15,6 +16,7 @@ export const useSplashScreenPhone = ({
   goBack,
   goToNextScreen,
   onUpdateValue,
+  screenNumber,
   sellerDetails,
 }: useSplashScreenPhoneProps) => {
   const navigate = useNavigate();
@@ -138,8 +140,32 @@ export const useSplashScreenPhone = ({
   }, [sellerDetails?.isEmail, sendOtpRes]);
 
   useEffect(() => {
-    onUpdateValue && onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+    const isEmail = isNaN(Number(loginVal?.[0]));
+    if (isEmail) {
+      onUpdateValue && onUpdateValue('phoneNumber', '');
+    } else {
+      onUpdateValue && onUpdateValue('emailId', '');
+    }
+    onUpdateValue && onUpdateValue('isEmail', isEmail);
   }, [loginVal]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      switch (event.key) {
+        case 'Enter':
+          onGenerateOtp();
+          break;
+        default:
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [screenNumber, goBack, goToNextScreen, onGenerateOtp]);
 
   return {
     inputErrors,
