@@ -27,6 +27,7 @@ interface TopUpModalDetailsProps {
   availableCredits?: number | string;
   primaryBtnText?: string;
   billingSummary?: GetBillingSummaryResponse;
+  setSelectedTab?: (val: number) => void;
 }
 
 type Error = {
@@ -44,6 +45,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   setSelectedOrderAmount,
   primaryBtnText = 'Save',
   billingSummary,
+  setSelectedTab,
 }) => {
   const workspaceData = useAppSelector(getWorkspace);
   const [topUpReq, topUpRes] = useTopUpMutation();
@@ -138,10 +140,13 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
               </span>
             </span>
             <div className="header-divider" />
-            <span className="primary-font-regular">
+            <span
+              className="primary-font-regular"
+              onClick={() => setSelectedTab(2)}
+            >
               View Transactions{' '}
               <CustomSvg
-                svg={SHARED_SVGS.ShareIconComp}
+                svg={SHARED_SVGS.ExternalBlackComp}
                 width={16}
                 height={16}
                 colors={{ fill: '#262626' }}
