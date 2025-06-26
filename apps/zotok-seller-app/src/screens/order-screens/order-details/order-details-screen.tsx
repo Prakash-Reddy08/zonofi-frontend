@@ -12,8 +12,9 @@ import {
   useOrderDetailsInfo,
   useOrderDetailsApi,
 } from '@zonofi/zotok-app';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
+  getOrderStatus,
   getScreenOrientation,
   PoOrderDetailsResponse,
   ScreenOrientationType,
@@ -24,8 +25,7 @@ import { isEmpty } from 'lodash';
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
-  const { state } = useLocation();
-
+  const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
   const {
@@ -93,7 +93,6 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleUpdate={handleUpdate}
                   onLineDiscountRemove={onLineDiscountRemove}
                   showRemoveLine={poDetailsData?.lines?.length > 1}
-                  orderStatus={state?.orderStatus}
                 />
               ))}
             </View>
@@ -101,8 +100,8 @@ export const OrderDetailsScreen: React.FC = () => {
         )}
       </View>
 
-      <View className={`order-details-button-view ${state?.orderStatus}`}>
-        {state?.orderStatus === 'submitted' && (
+      <View className={`order-details-button-view ${orderStatus}`}>
+        {orderStatus === 'submitted' && (
           <>
             <CommonButton
               text="Cancel Order"
@@ -126,7 +125,7 @@ export const OrderDetailsScreen: React.FC = () => {
           </>
         )}
 
-        {state?.orderStatus === 'draft' && (
+        {orderStatus === 'draft' && (
           <CommonButton
             text="Accept Order"
             buttonStyle="accept-button-view"

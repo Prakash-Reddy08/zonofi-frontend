@@ -6,6 +6,8 @@ import {
   OrderDataResponse,
   useAppSelector,
   getSellerWorkspaceId,
+  dispatch,
+  updateOrderStatus,
 } from '@zonofi/zono-money-store';
 import { defaultDateRangeValue } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
@@ -121,11 +123,8 @@ export const useOrderList = () => {
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
-    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`, {
-      state: {
-        orderStatus: lastPath,
-      },
-    });
+    dispatch(updateOrderStatus(lastPath as string));
+    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`);
   };
 
   return {

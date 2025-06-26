@@ -4,6 +4,7 @@ import {
   dispatch,
   ErrorVariants,
   getCatalogConfig,
+  getOrderStatus,
   LineDiscount,
   POLine,
   showToast,
@@ -31,7 +32,6 @@ interface ProductLineCardProps {
     productVariantId: number
   ) => void;
   showRemoveLine?: boolean;
-  orderStatus?: string;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -40,9 +40,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   onRemovePress,
   onLineDiscountRemove,
   showRemoveLine = true,
-  orderStatus = '',
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
+  const orderStatus = useAppSelector(getOrderStatus);
 
   const showImageViaConfig = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
