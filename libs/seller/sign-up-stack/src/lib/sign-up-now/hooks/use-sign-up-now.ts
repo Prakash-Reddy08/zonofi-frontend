@@ -33,8 +33,8 @@ import {
   ALL_ROUTES,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
-  finService,
 } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
@@ -143,15 +143,15 @@ export const useSignUpNow = ({
       };
     }
     if (isValid) {
-      finService.trackEvent(
-        isLoginScreen ? 'login-get-otp' : 'signup-get-otp',
-        {
-          user_id: userData?.id,
-          email: userData?.email,
-          name: userData?.firstName + ' ' + userData?.lastName,
-          sellerWorkspaceId: workspaceId,
-        }
-      );
+      // finService.trackEvent(
+      //   isLoginScreen ? 'login-get-otp' : 'signup-get-otp',
+      //   {
+      //     user_id: userData?.id,
+      //     email: userData?.email,
+      //     name: userData?.firstName + ' ' + userData?.lastName,
+      //     sellerWorkspaceId: workspaceId,
+      //   }
+      // );
       sendOtpAPI({ ...payload });
     }
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
@@ -172,15 +172,6 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-    finService.trackEvent(
-      isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
-      {
-        user_id: userData?.id,
-        email: userData?.email,
-        name: userData?.firstName + ' ' + userData?.lastName,
-        sellerWorkspaceId: workspaceId,
-      }
-    );
   }, [loginVal, otpToLogin]);
   const resendOTPInput = () => {
     !sellerDetails.isEmail
@@ -238,6 +229,15 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      finService.trackEvent(
+        isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
+        {
+          user_id: userData?.id,
+          email: userData?.email,
+          name: userData?.firstName + ' ' + userData?.lastName,
+          sellerWorkspaceId: workspaceId,
+        }
+      );
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (isLoginScreen) {

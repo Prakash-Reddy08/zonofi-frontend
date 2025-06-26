@@ -8,7 +8,7 @@ import {
   getWorkspaceId,
   useEmbeddedSignupCallbackMutation,
   useLazyGenerateEmbeddedSignupLinkQuery,
-  useTrackEventMutation,
+  finService,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
 import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
@@ -30,7 +30,6 @@ export const useWabaSetupScreen = () => {
     useEmbeddedSignupCallbackMutation();
   const [generateEmbeddedSignupLinkReq, generateEmbeddedSignupLinkRes] =
     useLazyGenerateEmbeddedSignupLinkQuery();
-  const [trackEventAPI] = useTrackEventMutation();
 
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
@@ -103,9 +102,7 @@ export const useWabaSetupScreen = () => {
   };
 
   const launchWhatsAppSignup2 = () => {
-    trackEventAPI({
-      eventType: TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED,
-    });
+    finService.trackEvent(TrackEventType.SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED);
     const redirectUrl = 'https://signup-qa.zotok.ai/facebook-redirect-handler';
     const state = JSON.stringify({
       esLinkId: esLinkId,

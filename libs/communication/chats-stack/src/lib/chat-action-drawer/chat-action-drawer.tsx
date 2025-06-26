@@ -11,7 +11,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -58,7 +58,6 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
 
   React.useEffect(() => {
@@ -115,7 +114,7 @@ export const ChatActionDrawer: React.FC = () => {
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
-            trackEventAPI({ eventType: trackEventType });
+            finService.trackEvent(trackEventType);
           }
           if (timetoken)
             pubnub.addMessageAction({
@@ -136,7 +135,7 @@ export const ChatActionDrawer: React.FC = () => {
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
-          trackEventAPI({ eventType: trackEventType });
+          finService.trackEvent(trackEventType);
         }
         await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
