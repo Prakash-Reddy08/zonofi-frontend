@@ -15,7 +15,7 @@ import { defaultDateRangeValue } from '../../helper';
 
 export const useActiveCustomersList = () => {
   const [showCalender, setShowCalender] = useState(false);
-  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState(
+  const [dateRangeSelection, setDateRangeSelection] = useState(
     defaultDateRangeValue
   );
 
@@ -64,7 +64,7 @@ export const useActiveCustomersList = () => {
   });
 
   const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection({
+    setDateRangeSelection({
       key: 'selection',
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
@@ -72,9 +72,7 @@ export const useActiveCustomersList = () => {
   };
 
   const applyNewDateRange = () => {
-    dispatch(
-      updateAppliedDateRange(pendingDateRangeSelection as DateRangeState)
-    );
+    dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
     resetAll();
     setShowCalender(false);
   };
@@ -82,7 +80,7 @@ export const useActiveCustomersList = () => {
   return {
     showCalender,
     setShowCalender,
-    pendingDateRangeSelection,
+    dateRangeSelection,
     handleSelect,
     applyNewDateRange,
     activeCustomer,
@@ -91,7 +89,7 @@ export const useActiveCustomersList = () => {
     onScroll,
     isPageLoading,
     fetchActiveCustomers,
-    setPendingDateRangeSelection,
+    setDateRangeSelection,
     appliedDateRange,
   };
 };

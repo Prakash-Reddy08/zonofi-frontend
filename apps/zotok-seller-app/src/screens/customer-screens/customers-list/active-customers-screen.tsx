@@ -32,7 +32,7 @@ export const ActiveCustomersScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
-    pendingDateRangeSelection,
+    dateRangeSelection,
     handleSelect,
     applyNewDateRange,
     activeCustomer,
@@ -41,7 +41,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     onScroll,
     isPageLoading,
     fetchActiveCustomers,
-    setPendingDateRangeSelection,
+    setDateRangeSelection,
     appliedDateRange,
   } = useActiveCustomersList();
 
@@ -121,12 +121,12 @@ export const ActiveCustomersScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
           onRightAction={() => {
-            setPendingDateRangeSelection(defaultDateRangeValue);
+            setDateRangeSelection(defaultDateRangeValue);
             dispatch(updateAppliedDateRange(defaultDateRangeValue));
           }}
           children={
             <DateRangeSelector
-              dateState={[pendingDateRangeSelection]}
+              dateState={[dateRangeSelection]}
               onDateChange={handleSelect}
             />
           }

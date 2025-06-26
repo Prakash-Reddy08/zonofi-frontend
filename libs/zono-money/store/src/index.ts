@@ -14,3 +14,4 @@ export * from './lib/config';
 export * from './lib/survey-forms';
 export * from './lib/customer';
 export * from './lib/agent';
+export * from './lib/date';

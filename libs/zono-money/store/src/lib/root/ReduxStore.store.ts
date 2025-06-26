@@ -8,7 +8,7 @@ import { invoiceSlice } from '../invoice/invoice-slice';
 import { localAppStorage } from './local-storage';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { orderDataSlice } from '../order';
-import { activeCustomerSlice } from '../customer';
+import { dateStateSlice } from '../date/date-slice';
 
 const persistConfig = {
   key: 'root',
@@ -19,7 +19,7 @@ const persistConfig = {
     customerInviteSlice.name,
     invoiceSlice.name,
     orderDataSlice.name,
-    activeCustomerSlice.name,
+    dateStateSlice.name,
   ],
 };
 

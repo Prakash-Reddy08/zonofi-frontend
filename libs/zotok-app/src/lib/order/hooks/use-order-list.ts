@@ -25,7 +25,7 @@ export const useOrderList = () => {
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
   const [showCalender, setShowCalender] = useState(false);
-  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState(
+  const [dateRangeSelection, setDateRangeSelection] = useState(
     defaultDateRangeValue
   );
 
@@ -106,7 +106,7 @@ export const useOrderList = () => {
   });
 
   const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection({
+    setDateRangeSelection({
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
       key: 'selection',
@@ -114,9 +114,7 @@ export const useOrderList = () => {
   };
 
   const applyNewDateRange = () => {
-    dispatch(
-      updateAppliedDateRange(pendingDateRangeSelection as DateRangeState)
-    );
+    dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
     resetAll();
     setShowCalender(false);
   };
@@ -130,8 +128,8 @@ export const useOrderList = () => {
     showCalender,
     setShowCalender,
     appliedDateRange,
-    pendingDateRangeSelection,
-    setPendingDateRangeSelection,
+    dateRangeSelection,
+    setDateRangeSelection,
     handleSelect,
     applyNewDateRange,
     ordersData,

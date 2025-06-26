@@ -21,8 +21,8 @@ export const OrderListScreen: React.FC = () => {
     showCalender,
     setShowCalender,
     appliedDateRange,
-    pendingDateRangeSelection,
-    setPendingDateRangeSelection,
+    dateRangeSelection,
+    setDateRangeSelection,
     handleSelect,
     applyNewDateRange,
     ordersData,
@@ -77,11 +77,11 @@ export const OrderListScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
           onRightAction={() => {
-            setPendingDateRangeSelection(defaultDateRangeValue);
+            setDateRangeSelection(defaultDateRangeValue);
           }}
           children={
             <DateRangeSelector
-              dateState={[pendingDateRangeSelection]}
+              dateState={[dateRangeSelection]}
               onDateChange={handleSelect}
             />
           }
