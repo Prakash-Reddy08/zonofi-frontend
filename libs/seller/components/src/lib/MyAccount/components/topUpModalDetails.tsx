@@ -167,6 +167,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
                 svg={SHARED_SVGS.CustomersIconNewComp}
+                width={20}
+                height={20}
                 className="top-up-modal-content-main-usage-metrics-block-icon"
                 colors={{ fill: '#262626' }}
               />
@@ -188,6 +190,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
                 svg={SHARED_SVGS.CustomersIconNewComp}
+                width={20}
+                height={20}
                 className="top-up-modal-content-main-usage-metrics-block-icon"
                 colors={{ fill: '#262626' }}
               />
@@ -210,6 +214,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
                 svg={SHARED_SVGS.OrderComp}
+                width={20}
+                height={20}
                 className="top-up-modal-content-main-usage-metrics-block-icon"
                 colors={{ fill: '#262626' }}
               />
@@ -230,6 +236,8 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
                 svg={SHARED_SVGS.CampaignBlackComp}
+                width={20}
+                height={20}
                 className="top-up-modal-content-main-usage-metrics-block-icon"
                 colors={{ fill: '#262626' }}
               />
