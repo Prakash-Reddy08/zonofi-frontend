@@ -146,7 +146,7 @@ export const useBeatPlan = () => {
       sellerWorkspaceId: workspaceId,
       startDate: monthStart,
       endDate: monthEnd,
-      pageNo: pageNo,
+      ...(!_.isEmpty(searchKey) ? { pageNo: 1 } : { pageNo: pageNo }),
       pageSize: pageSize,
       isPeriodic: isPeriodic,
     });
