@@ -7,19 +7,21 @@ import { TagChip } from '../tag-chip';
 import { Divider, KeyValuePair } from '../../components';
 import { TouchableOpacity, View, Text } from '../../common';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
-import { getOrderStatus, getOrderStatusStyle } from '../../helper';
 import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 import { DividerColorVariant } from '../../constants';
+import { OrderStatusBadge } from '../order-status';
 
 const TAGS_SHOW_COUNT = 3;
 
 interface OrderCardProps {
   orderItem: OrderDataResponse;
-  onPress?: () => void;
+  onOrderItemPress?: (orderItem: OrderDataResponse) => void;
 }
 
-export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
-  const orderStyle = getOrderStatusStyle(orderItem?.status || '');
+export const OrderCard: React.FC<OrderCardProps> = ({
+  orderItem,
+  onOrderItemPress,
+}) => {
   const extraTagsCount = orderItem?.tags?.length - TAGS_SHOW_COUNT;
 
   const orderValueInfo = [
@@ -41,7 +43,10 @@ export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
   ];
 
   return (
-    <TouchableOpacity className="order-card" onPress={onPress}>
+    <TouchableOpacity
+      className="order-card"
+      onPress={() => onOrderItemPress?.(orderItem)}
+    >
       <View className="order-card-content">
         <View className="order-card-header">
           <View className="order-card-header-lefview">
@@ -61,13 +66,8 @@ export const OrderCard: React.FC<OrderCardProps> = ({ orderItem, onPress }) => {
               </Text>
             </View>
           </View>
-          <View className={`order-card-status ${orderStyle.backgroundClass}`}>
-            <Text
-              className={`order-card-status-text font-medium ${orderStyle.textClass}`}
-            >
-              {getOrderStatus(orderItem?.status)}
-            </Text>
-          </View>
+
+          <OrderStatusBadge status={orderItem?.status || ''} />
         </View>
 
         <Divider

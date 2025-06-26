@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -8,10 +8,11 @@ import {
   getSellerWorkspaceId,
 } from '@zonofi/zono-money-store';
 import { defaultDateRangeValue } from '../../helper';
-import { SortDirection } from '../../constants';
+import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 
 export const useOrderList = () => {
+  const navigate = useNavigate();
   const { pathname } = useLocation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
@@ -34,7 +35,7 @@ export const useOrderList = () => {
         customerId: '',
         skip: pageParams.pageNo,
         sortBy: 'orderPlacedAt',
-        sortDirection: SortDirection.ASCENDING,
+        sortDirection: SortDirection.DESCENDING,
         includeSummary: true,
         includeInvoice: true,
         includeProductInfo: true,
@@ -75,6 +76,7 @@ export const useOrderList = () => {
       appliedDateRange[0].startDate.toString(),
       appliedDateRange[0].endDate.toString(),
     ],
+    isError: ordersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
@@ -93,6 +95,14 @@ export const useOrderList = () => {
     setShowCalender(false);
   };
 
+  const onOrderItemPress = (order: OrderDataResponse) => {
+    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`, {
+      state: {
+        orderStatus: lastPath,
+      },
+    });
+  };
+
   return {
     showCalender,
     setShowCalender,
@@ -107,5 +117,6 @@ export const useOrderList = () => {
     onScroll,
     isPageLoading,
     lastPath,
+    onOrderItemPress,
   };
 };

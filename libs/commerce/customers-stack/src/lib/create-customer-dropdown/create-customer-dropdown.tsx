@@ -72,6 +72,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setPopup(false);
+        setSelectedAction('');
       }
     };
 
@@ -85,6 +86,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
           setPopup(!popup);
+          setSelectedAction('');
           setFormEdited(false);
           finService.trackEvent('customer-add', {
             user_id: userData?.id,
@@ -140,7 +142,10 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         )}
       </div>
       {popup && (
-        <div className="primary-font-regular create-customer-pop-up">
+        <div
+          className="primary-font-regular create-customer-pop-up"
+          style={{ width: '248px' }}
+        >
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
             onClick={() => {
@@ -221,8 +226,8 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
           >
             <CustomSvg
               svg={SHARED_SVGS.WhatsAppIconComponent}
-              width={18}
-              height={18}
+              width={20}
+              height={20}
               colors={{
                 fill: '#000',
               }}

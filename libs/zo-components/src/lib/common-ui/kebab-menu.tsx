@@ -59,6 +59,7 @@ export interface KebabMenuCampaignProps {
   payload?: any;
   hovered?: boolean;
   kebabMenuCustomStyles?: Record<any, any>;
+
   styles?: React.CSSProperties;
   anchorOrigin?: PopoverOrigin;
   transformOrigin?: PopoverOrigin;
@@ -140,6 +141,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               width: '200px',
               left: '780px',
               height: 'auto',
+              ...(styles ? styles : {}),
             },
           },
         }}

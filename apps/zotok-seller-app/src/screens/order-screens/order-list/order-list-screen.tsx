@@ -32,21 +32,22 @@ export const OrderListScreen: React.FC = () => {
     onScroll,
     isPageLoading,
     lastPath,
+    onOrderItemPress,
   } = useOrderList();
 
   return (
     <>
-      <ScreenWrapper>
-        <Header
-          title={lastPath === 'submitted' ? 'Accept Orders' : 'Draft Orders'}
-          subtitle={getTextFromRange(appliedDateRange[0])}
-          onLeftPress={() => {}}
-          rightIcons={[SVGS.CalenderIcon]}
-          onRightPress={(index) => {
+      <ScreenWrapper
+        headerProps={{
+          title: lastPath === 'submitted' ? 'Accept Orders' : 'Draft Orders',
+          subtitle: getTextFromRange(appliedDateRange[0]),
+          onLeftPress: () => {},
+          rightIcons: [SVGS.CalenderIcon],
+          onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
-          }}
-        />
-
+          },
+        }}
+      >
         <View className="order-list-content" onScroll={onScroll}>
           {isEmpty(ordersData) && (
             <EmptyStateView
@@ -64,7 +65,11 @@ export const OrderListScreen: React.FC = () => {
           )}
 
           {ordersData.map((orderItem: OrderDataResponse) => (
-            <OrderCard key={orderItem.id} orderItem={orderItem} />
+            <OrderCard
+              key={orderItem.id}
+              orderItem={orderItem}
+              onOrderItemPress={onOrderItemPress}
+            />
           ))}
 
           <View ref={lastItemRef} className="last-item-ref" />

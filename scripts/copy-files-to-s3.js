@@ -39,11 +39,11 @@ if (appName === 'web' && env === 'qa') {
 if (appName === 'zotok-seller-app' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money/seller`;
   appName = 'zotok-seller-app';
-  invalidationId = 'E17GARU5VVYD71';
-} else if (appName === 'web' && env === 'prod') {
+  invalidationId = 'E27K3YZF80Q5LX';
+} else if (appName === 'zotok-seller-app' && env === 'prod') {
   s3Bucket = `s3://app.zono.money/seller`;
   appName = 'zotok-seller-app';
-  invalidationId = 'E13R5WA1R0NV16';
+  invalidationId = 'E3TYZII8GE4RBI';
 }
 
 // Define AWS CLI commands

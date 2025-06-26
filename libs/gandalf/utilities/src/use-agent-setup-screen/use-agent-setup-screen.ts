@@ -104,27 +104,27 @@ export const useAgentSetupScreen = () => {
         },
         onStepClick: () => onStepClick(3),
       },
-      {
-        stepNo: 4,
-        totalTasks: 4,
-        completedTasks: 0,
-        heading: 'Announce your Business',
-        description:
-          'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText:
-          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
-          'completed'
-            ? 'Completed'
-            : 'Announce',
-        isSelected: selectedStep === 4,
-        isCompleted: !!(
-          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
-          'completed'
-        ),
-        image: PNGS.Announce,
-        onBtnClick: () => {},
-        onStepClick: () => onStepClick(4),
-      },
+      // {
+      //   stepNo: 4,
+      //   totalTasks: 4,
+      //   completedTasks: 0,
+      //   heading: 'Announce your Business',
+      //   description:
+      //     'Enable WhatsApp Business integration to provide 24/7 automated customer service',
+      //   btnText:
+      //     agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+      //     'completed'
+      //       ? 'Completed'
+      //       : 'Announce',
+      //   isSelected: selectedStep === 4,
+      //   isCompleted: !!(
+      //     agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+      //     'completed'
+      //   ),
+      //   image: PNGS.Announce,
+      //   onBtnClick: () => {},
+      //   onStepClick: () => onStepClick(4),
+      // },
     ];
   }, [selectedStep, agentDataFromFirebase]);
 
