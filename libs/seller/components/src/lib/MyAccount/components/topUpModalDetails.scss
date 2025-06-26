@@ -90,6 +90,11 @@
           align-items: center;
           justify-content: center;
           align-self: flex-start;
+
+          svg {
+            width: 20px !important;
+            height: 20px !important;
+          }
         }
 
         &-data {
