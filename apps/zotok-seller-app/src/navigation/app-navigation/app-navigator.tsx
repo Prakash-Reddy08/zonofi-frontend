@@ -16,15 +16,13 @@ import {
   UnauthorizedScreen,
 } from '../../screens';
 import {
-  CatalogueView,
-  ConfigModule,
   dispatch,
   OnGuestUserAuthenticated,
-  updateCatalogConfig,
-  useGetConfigDetailsMutation,
   updateCustomerId,
   updateSellerWorkspaceId,
   updateTeamMemberId,
+  updateScreenOrientation,
+  ScreenOrientationType,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -35,8 +33,6 @@ export const AppNavigator: React.FC = () => {
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const teamMemberId = searchParams.get('teamMemberId');
   const customerId = searchParams.get('customerId');
-
-  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
 
   const clearParams = () => {
     navigate(location.pathname, { replace: true });
@@ -59,25 +55,27 @@ export const AppNavigator: React.FC = () => {
   }, [token, sellerWorkspaceId, teamMemberId, customerId]);
 
   useEffect(() => {
-    if (getConfigAPIResponse?.isUninitialized) {
-      getConfigAPI({
-        workspaceId: String(sellerWorkspaceId),
-        module: ConfigModule.CATALOGUE,
-        rollback: false,
-      });
-    }
-  }, [getConfigAPIResponse]);
+    const handleOrientationChange = () => {
+      const rawOrientation =
+        window.screen.orientation?.type || ScreenOrientationType.PORTRAIT;
 
-  useEffect(() => {
-    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
-      dispatch(
-        updateCatalogConfig(
-          getConfigAPIResponse.data?.config.catalogueView ??
-            CatalogueView.ListView
-        )
-      );
-    }
-  }, [getConfigAPIResponse]);
+      const normalizedOrientation = rawOrientation.includes('landscape')
+        ? ScreenOrientationType.LANDSCAPE
+        : ScreenOrientationType.PORTRAIT;
+
+      dispatch(updateScreenOrientation(normalizedOrientation));
+    };
+
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('resize', handleOrientationChange);
+
+    handleOrientationChange();
+
+    return () => {
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      window.removeEventListener('resize', handleOrientationChange);
+    };
+  }, []);
 
   return (
     <Routes>
@@ -117,6 +115,10 @@ export const AppNavigator: React.FC = () => {
       </Route>
 
       {/* Unauthorized/No route */}
+      <Route
+        path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
+        element={<UnauthorizedScreen />}
+      />
       <Route path={'*'} element={<UnauthorizedScreen />} />
     </Routes>
   );
