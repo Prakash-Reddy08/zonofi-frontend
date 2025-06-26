@@ -17,7 +17,7 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useLogoutMutation,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,
@@ -31,7 +31,6 @@ export const useAgentSetupScreen = () => {
   const [logoutApi] = useLogoutMutation();
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
-  const [trackEventAPI] = useTrackEventMutation();
 
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
@@ -155,7 +154,7 @@ export const useAgentSetupScreen = () => {
 
   useEffect(() => {
     fetchWorkspacesReq();
-    trackEventAPI({ eventType: TrackEventType.SIGNUP_ONBOARDING_STARTED });
+    finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
   }, []);
 
   useEffect(() => {
