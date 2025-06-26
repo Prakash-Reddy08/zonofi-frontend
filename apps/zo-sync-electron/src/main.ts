@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { app, BrowserWindow, Tray, Menu, dialog } from 'electron';
+import { app, BrowserWindow, Tray, Menu, dialog, Notification } from 'electron';
 import AutoLaunch from 'auto-launch';
 import SquirrelEvents from './app/events/squirrel.events';
 import ElectronEvents from './app/events/electron.events';
@@ -114,7 +114,7 @@ export default class Main {
           App.mainWindow.hide();
         } else {
           App.mainWindow.show();
-          UpdateEvents.initAutoUpdateService(true);
+          UpdateEvents.checkForUpdateInBackground();
         }
       }
     });
@@ -146,7 +146,10 @@ export default class Main {
         console.log('Periodic update check (every 5 minutes) - app is open...');
         UpdateEvents.initAutoUpdateService(true);
       } else {
-        console.log('Periodic update check skipped - app is in tray');
+        console.log(
+          'Periodic update check (every 5 minutes) - app is in tray...'
+        );
+        UpdateEvents.checkForUpdateInBackground();
       }
     }, 5 * 60 * 1000);
 
