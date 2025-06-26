@@ -80,7 +80,7 @@ export const useLoginSignupScreen = () => {
   const resetData = () => {
     setSellerDetails((prev) => ({
       ...prev,
-      ...(prev.emailId ? { phoneNumber: '' } : { emailId: '' }),
+      ...(prev.isEmail ? { phoneNumber: '' } : { emailId: '' }),
       contactName: '',
       category: undefined,
       industry: undefined,
