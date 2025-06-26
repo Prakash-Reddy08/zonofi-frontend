@@ -13,10 +13,10 @@ import {
   ErrorVariants,
   getSellerWorkspaceId,
   useAppSelector,
-  useAcceptOrderMutation,
   useGetConfigDetailsMutation,
   ConfigModule,
   updateCatalogConfig,
+  useCheckoutOrdersMutation,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -45,7 +45,7 @@ export const useOrderDetailsApi = ({
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
-  const [acceptOrderApi, acceptOrderApiResponse] = useAcceptOrderMutation();
+  const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
 
   const currentOrderId = useMemo(() => {
     const { lines = [] } = poDetailsData || {};
@@ -186,15 +186,11 @@ export const useOrderDetailsApi = ({
     });
   };
 
-  const onAcceptDraftOrder = () => {
-    acceptOrderApi({
-      workspaceId: sellerWorkspaceId,
-      body: [
-        {
-          orderId: Number(currentOrderId),
-          status: 'Approved',
-        },
-      ],
+  const onPlaceOrder = () => {
+    checkoutApi({
+      sellerWorkspaceId: sellerWorkspaceId,
+      customerId: String(poDetailsData?.customerId),
+      poFileIds: [String(poDetailsData?.pofileId)],
     });
   };
 
@@ -325,27 +321,27 @@ export const useOrderDetailsApi = ({
   }, [approvePoResponse]);
 
   useEffect(() => {
-    if (acceptOrderApiResponse.isSuccess) {
+    if (checkoutApiResponse.isSuccess) {
       navigate(-1);
       dispatch(
         showToast({
-          message: 'Order Acknowledged Successfully',
+          message: 'Order Placed Successfully',
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
         })
       );
-    } else if (acceptOrderApiResponse.isError) {
+    } else if (checkoutApiResponse.isError) {
       dispatch(
         showToast({
-          message: 'Order Acknowledged Failed',
+          message: 'Order Placing Failed',
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
         })
       );
     }
-  }, [acceptOrderApiResponse]);
+  }, [checkoutApiResponse]);
 
   return {
     poDetailsData,
@@ -356,7 +352,7 @@ export const useOrderDetailsApi = ({
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
-    onAcceptDraftOrder,
-    acceptOrderApiResponse,
+    onPlaceOrder,
+    checkoutApiResponse,
   };
 };
