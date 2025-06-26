@@ -74,14 +74,14 @@ jobs:
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: Build Zono Money
+      - name: Build Zotok Seller App
         run: |
           yarn nx reset
           yarn build-zotok-seller-app:${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: Publish Zono Money
+      - name: Publish Zotok Seller App
         if: github.event.inputs.pod == 'zono-digital'
         run: |
           yarn nx reset
