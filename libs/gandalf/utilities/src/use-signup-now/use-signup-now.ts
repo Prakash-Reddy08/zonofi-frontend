@@ -412,14 +412,21 @@ export const useSignUpNow = ({
   }, [resendOTPResponse]);
 
   useEffect(() => {
-    sessionStorage.removeItem('pageVisited');
-    if (
-      !isAuthenticated &&
-      (mobileOtpFromStore !== '' || emailOtpFromStore !== '')
-    ) {
-      dispatch(logOut());
+    if (sellerDetails.phoneNumber || sellerDetails.emailId) {
+      setShowOtpInput(true);
+    }
+  }, [sellerDetails.isEmail, sellerDetails.phoneNumber, sellerDetails.emailId]);
+
+  useEffect(() => {
+    if (sellerDetails.phoneNumber) {
+      setShowOtpInput(true);
+      setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
+    } else if (sellerDetails?.emailId) {
+      setShowOtpInput(true);
+      setLoginVal(sellerDetails.emailId);
     }
   }, []);
+
   return {
     loginVal,
     setLoginVal,

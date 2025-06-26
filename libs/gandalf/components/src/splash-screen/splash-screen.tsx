@@ -4,10 +4,10 @@ import { SVGS } from '../assets';
 import './splash-screen.scss';
 
 interface SplashScreenProps {
-  description: string;
+  description: JSX.Element;
   goBack: () => void;
   goToNextScreen: () => void;
-  heading: string;
+  heading: JSX.Element;
   imageUrl: string;
   primaryBtnText: string;
   screenNumber: number;
@@ -41,16 +41,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
       </div>
       <div className="splash-screen-footer">
         <div className="splash-screen-footer-text">
-          {heading.split('<br />').map((item) => (
-            <span className="splash-screen-footer-text-heading primary-font-bold">
-              {item}
-            </span>
-          ))}
-          {description.split('<br />').map((item) => (
-            <span className="splash-screen-footer-text-description primary-font-regular">
-              {item}
-            </span>
-          ))}
+          {heading}
+          {description}
         </div>
         <div className="splash-screen-footer-buttons">
           <ZoButton
