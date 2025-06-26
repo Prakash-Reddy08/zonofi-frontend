@@ -316,14 +316,32 @@ export interface UpdateBeatPlanRequest {
 export interface GetScheduleRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
+  searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
 }
 
 interface PhysicalAddress {
-  address1: string;
-  address2?: string;
+  address1: { address1: string; address2?: string };
 }
 
 export interface CustomerScheduleResponse {
+  data: CustomerScheduleData[];
+  pagination: CustomerSchedulePagination;
+}
+
+interface CustomerSchedulePagination {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  startIndex: number;
+  endIndex: number;
+}
+
+export interface CustomerScheduleData {
   id: string;
   name: string;
   isActive: boolean;

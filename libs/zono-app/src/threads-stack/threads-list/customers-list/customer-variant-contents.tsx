@@ -89,9 +89,9 @@ export const CustomerVariantContents: React.FC<
 
 const getNameAndPhone = (name = '', phone = '') => {
   let result = name;
-  if (!isEmpty(result))
-    result =
-      result + ` ${Strings.DOT_SEPERATOR_M}${result.length < 30 ? ' ' : '\n'}`;
-  result += `+${phone.slice(1, 3)} ${phone.slice(3)}`;
+  if (!isNil(result) && !isEmpty(result)) {
+    result += ` ${Strings.DOT_SEPERATOR_M}${result.length < 30 ? ' ' : '\n'}`;
+    result += `+${phone.slice(1, 3)} ${phone.slice(3)}`;
+  } else result = `+${phone.slice(1, 3)} ${phone.slice(3)}`;
   return result;
 };
