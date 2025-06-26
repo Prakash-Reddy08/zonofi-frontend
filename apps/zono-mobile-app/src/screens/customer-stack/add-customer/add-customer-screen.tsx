@@ -97,7 +97,7 @@ export const AddCustomerScreen: React.FC<
     onAddCustomerPress,
     hasBothDefaultCfasAndDivision,
     isLoading,
-  } = useAddCustomer(route.params);
+  } = useAddCustomer(route?.params ?? {});
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;

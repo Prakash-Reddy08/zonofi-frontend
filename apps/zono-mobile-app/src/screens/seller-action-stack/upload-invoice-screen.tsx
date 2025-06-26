@@ -176,12 +176,12 @@ export const UploadInvoiceScreen: React.FC<
         pageNo: 1,
         pageSize: 20,
         searchKeyword: '',
-        includeSummary: true,
-        includeInvoice: true,
-        includeCustomer: true,
-        includeStatus: true,
-        includeCFA: true,
-        includeDivision: true,
+        includeSummary: false,
+        includeInvoice: false,
+        includeCustomer: false,
+        includeStatus: false,
+        includeCFA: false,
+        includeDivision: false,
         skip: 1,
         sortBy: 'orderPlacedAt',
         sortDirection: 'DESC',
@@ -253,11 +253,12 @@ export const UploadInvoiceScreen: React.FC<
 
   const onUploadInvoicePress = () => {
     setUploadButtonLoading(true);
+    console.log({ invoiceDetails });
     createInvoice({
       workspaceId: workspaceId,
       invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
-      invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
-      dueDate: invoiceDetails?.dueDate?.toISOString(),
+      invoiceDate: formatDate(invoiceDetails?.invoiceDate),
+      dueDate: formatDate(invoiceDetails?.dueDate),
       docNumber: invoiceDetails?.invoiceNumber,
       inviteId: customerId,
       description: invoiceDetails?.note,
@@ -308,8 +309,8 @@ export const UploadInvoiceScreen: React.FC<
       workspaceId: workspaceId,
       docs: presignedUrls?.join(','),
       invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
-      invoiceDate: invoiceDetails?.invoiceDate?.toISOString(),
-      dueDate: invoiceDetails?.dueDate?.toISOString(),
+      invoiceDate: formatDate(invoiceDetails?.invoiceDate),
+      dueDate: formatDate(invoiceDetails?.dueDate),
       docNumber: invoiceDetails?.invoiceNumber,
       inviteId: customerId,
       description: invoiceDetails?.note,
@@ -623,3 +624,12 @@ export const UploadInvoiceScreen: React.FC<
     </ScreenWrapper>
   );
 };
+
+function formatDate(date?: string | Date): string | undefined {
+  if (date) {
+    if (date.toString().includes('/'))
+      return moment(date, 'DD/MM/YYYY').toISOString();
+    return moment(date).toISOString();
+  }
+  return undefined;
+}
