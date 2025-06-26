@@ -48,8 +48,9 @@ export const OrderListScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
+        onScroll={onScroll}
       >
-        <View className="order-list-content" onScroll={onScroll}>
+        <View className="order-list-content">
           {isEmpty(ordersData) && (
             <EmptyStateView
               imageSrc={emptyStateMap[lastPath as string]?.image}

@@ -71,9 +71,9 @@ export const ActiveCustomersScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
+        onScroll={onScroll}
       >
         <View
-          onScroll={onScroll}
           className={`active-customers-content 
             ${
               excludedCustomerIds?.length > 0
