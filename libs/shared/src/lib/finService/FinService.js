@@ -1,5 +1,5 @@
 // src/services/FinService.js
-import { FIN_EVENTS } from './finEnums';
+// import { FIN_EVENTS } from './finEnums';
 import mixpanel from 'mixpanel-browser';
 class FinService {
   constructor() {
@@ -95,7 +95,7 @@ class FinService {
   //   // Add current page to path history before updating
   //   this.userJourney.path.push(this.userJourney.currentPage);
 
-  trackEvent(event: FIN_EVENTS = '', data = {}) {
+  trackEvent(event = '', data = {}) {
     if (!this.isInitialized || !event) return;
     window.Intercom('trackEvent', event);
     mixpanel.track(event, {
