@@ -33,13 +33,15 @@ export const OrderListScreen: React.FC = () => {
     isPageLoading,
     lastPath,
     onOrderItemPress,
+    titleMap,
+    emptyStateMap,
   } = useOrderList();
 
   return (
     <>
       <ScreenWrapper
         headerProps={{
-          title: lastPath === 'submitted' ? 'Accept Orders' : 'Draft Orders',
+          title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange[0]),
           onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],
@@ -51,16 +53,8 @@ export const OrderListScreen: React.FC = () => {
         <View className="order-list-content" onScroll={onScroll}>
           {isEmpty(ordersData) && (
             <EmptyStateView
-              imageSrc={
-                lastPath === 'submitted'
-                  ? SVGS.NoAcceptOrder
-                  : SVGS.NoDraftOrder
-              }
-              message={
-                lastPath === 'submitted'
-                  ? 'No Orders Found'
-                  : 'No Draft Orders Found'
-              }
+              imageSrc={emptyStateMap[lastPath as string]?.image}
+              message={emptyStateMap[lastPath as string]?.message}
             />
           )}
 
