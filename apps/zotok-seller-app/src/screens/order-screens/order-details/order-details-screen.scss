@@ -88,6 +88,10 @@
     justify-content: space-between;
     gap: 12px;
   }
+
+  &.accepted {
+    padding: 0;
+  }
 }
 
 .cancel-button-view,

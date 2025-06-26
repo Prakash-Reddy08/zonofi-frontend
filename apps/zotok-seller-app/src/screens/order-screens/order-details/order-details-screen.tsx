@@ -93,6 +93,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   handleUpdate={handleUpdate}
                   onLineDiscountRemove={onLineDiscountRemove}
                   showRemoveLine={poDetailsData?.lines?.length > 1}
+                  orderStatus={state?.orderStatus}
                 />
               ))}
             </View>
@@ -101,7 +102,7 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
 
       <View className={`order-details-button-view ${state?.orderStatus}`}>
-        {state?.orderStatus === 'submitted' ? (
+        {state?.orderStatus === 'submitted' && (
           <>
             <CommonButton
               text="Cancel Order"
@@ -123,7 +124,9 @@ export const OrderDetailsScreen: React.FC = () => {
               loading={approvePoResponse.isLoading}
             />
           </>
-        ) : (
+        )}
+
+        {state?.orderStatus === 'draft' && (
           <CommonButton
             text="Accept Order"
             buttonStyle="accept-button-view"

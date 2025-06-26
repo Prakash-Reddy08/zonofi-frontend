@@ -10,6 +10,7 @@ import {
 import { defaultDateRangeValue } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
+import { SVGS } from '../../assets';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
@@ -26,6 +27,27 @@ export const useOrderList = () => {
   ]);
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
+
+  const titleMap: Record<string, string> = {
+    submitted: 'Orders to Accept',
+    draft: 'Active Carts',
+    accepted: 'Fulfil Orders',
+  };
+
+  const emptyStateMap: Record<string, { image: string; message: string }> = {
+    submitted: {
+      image: SVGS.NoAcceptOrder,
+      message: 'No Orders Found',
+    },
+    draft: {
+      image: SVGS.NoDraftOrder,
+      message: 'No Draft Orders Found',
+    },
+    accepted: {
+      image: SVGS.NoDraftOrder,
+      message: 'No Approved Orders Found',
+    },
+  };
 
   const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
     const statusMap: Record<string, string[]> = {
@@ -121,5 +143,7 @@ export const useOrderList = () => {
     isPageLoading,
     lastPath,
     onOrderItemPress,
+    titleMap,
+    emptyStateMap,
   };
 };

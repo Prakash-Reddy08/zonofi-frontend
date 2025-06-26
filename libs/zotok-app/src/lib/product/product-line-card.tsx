@@ -19,6 +19,7 @@ import {
   QuantityEditorCard,
   RupeeInputField,
 } from '../order';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductLineCardProps {
   lineItem: POLine;
@@ -30,6 +31,7 @@ interface ProductLineCardProps {
     productVariantId: number
   ) => void;
   showRemoveLine?: boolean;
+  orderStatus?: string;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -38,6 +40,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   onRemovePress,
   onLineDiscountRemove,
   showRemoveLine = true,
+  orderStatus = '',
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
 
@@ -167,46 +170,60 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
           </View>
 
           <View className="order-product-botttom-view">
-            <RupeeInputField
-              value={
-                editState.price
-                  ? inputState.price
-                  : String(Math.ceil(Number(lineItem?.unitPrice)))
-              }
-              onChange={(val) => {
-                setEditState((prev) => ({ ...prev, price: true }));
-                setInputState((prev) => ({ ...prev, price: val }));
-              }}
-              onInputBlur={() => {
-                onInputPriceUpdate();
-                setEditState((prev) => ({ ...prev, price: false }));
-              }}
-            />
+            {orderStatus === 'accepted' ? (
+              <Text className="order-details-product-info-title font-semibold">
+                {getFormattedAmount(Number(lineItem?.unitPrice))}
+              </Text>
+            ) : (
+              <RupeeInputField
+                value={
+                  editState.price
+                    ? inputState.price
+                    : String(Math.ceil(Number(lineItem?.unitPrice)))
+                }
+                onChange={(val) => {
+                  setEditState((prev) => ({ ...prev, price: true }));
+                  setInputState((prev) => ({ ...prev, price: val }));
+                }}
+                onInputBlur={() => {
+                  onInputPriceUpdate();
+                  setEditState((prev) => ({ ...prev, price: false }));
+                }}
+              />
+            )}
 
-            <QuantityEditorCard
-              quantity={
-                editState.quantity
-                  ? inputState.quantity
-                  : Number(lineItem?.quantity)
-              }
-              price={lineItem?.unitPrice}
-              onQuantityChange={(val) => {
-                setEditState((prev) => ({ ...prev, quantity: true }));
-                setInputState((prev) => ({ ...prev, quantity: val }));
-              }}
-              onInputBlur={() => {
-                onInputQuantityUpdate();
-                setEditState((prev) => ({ ...prev, quantity: false }));
-              }}
-              onMinusPress={onMinusPresss}
-              onPlusPress={onPlusPress}
-              onRemovePress={() => onRemovePress?.(lineItem)}
-              disable={inputState.quantity <= productMOQ}
-              showRemoveLine={
-                lineItem?.productVariantId ? showRemoveLine : false
-              }
-              hideQuantity={!lineItem?.productVariantId}
-            />
+            {orderStatus === 'accepted' ? (
+              <Text className="order-details-product-info-title font-medium">
+                {`Total: ${getFormattedAmount(
+                  (lineItem?.quantity ?? 1) * Number(lineItem?.unitPrice)
+                )} • Qty: ${lineItem?.quantity ?? 0}`}
+              </Text>
+            ) : (
+              <QuantityEditorCard
+                quantity={
+                  editState.quantity
+                    ? inputState.quantity
+                    : Number(lineItem?.quantity)
+                }
+                price={lineItem?.unitPrice}
+                onQuantityChange={(val) => {
+                  setEditState((prev) => ({ ...prev, quantity: true }));
+                  setInputState((prev) => ({ ...prev, quantity: val }));
+                }}
+                onInputBlur={() => {
+                  onInputQuantityUpdate();
+                  setEditState((prev) => ({ ...prev, quantity: false }));
+                }}
+                onMinusPress={onMinusPresss}
+                onPlusPress={onPlusPress}
+                onRemovePress={() => onRemovePress?.(lineItem)}
+                disable={inputState.quantity <= productMOQ}
+                showRemoveLine={
+                  lineItem?.productVariantId ? showRemoveLine : false
+                }
+                hideQuantity={!lineItem?.productVariantId}
+              />
+            )}
           </View>
         </View>
       </View>
