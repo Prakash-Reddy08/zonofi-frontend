@@ -3,7 +3,6 @@ import './order-list-screen.scss';
 import {
   CommonModal,
   DateRangeSelector,
-  Header,
   ScreenWrapper,
   SVGS,
   View,
@@ -42,7 +41,7 @@ export const OrderListScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: titleMap[lastPath as string],
-          subtitle: getTextFromRange(appliedDateRange[0]),
+          subtitle: getTextFromRange(appliedDateRange),
           onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],
           onRightPress: (index) => {
@@ -78,11 +77,11 @@ export const OrderListScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
           onRightAction={() => {
-            setPendingDateRangeSelection([defaultDateRangeValue]);
+            setPendingDateRangeSelection(defaultDateRangeValue);
           }}
           children={
             <DateRangeSelector
-              dateState={pendingDateRangeSelection}
+              dateState={[pendingDateRangeSelection]}
               onDateChange={handleSelect}
             />
           }

@@ -1,14 +1,21 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ActiveCustRootState } from '@zonofi/zono-money-store';
+import { ActiveCustRootState, DateRangeState } from '@zonofi/zono-money-store';
+import moment from 'moment';
 
 export const ACTIVE_CUSTOMER_FEATURE_KEY = 'activeCustomerData';
 
 export interface ActiveCustomerState {
   selectedItemIds: string[];
+  appliedDateRange: DateRangeState;
 }
 
 export const initialActiveCustomerState: ActiveCustomerState = {
   selectedItemIds: [],
+  appliedDateRange: {
+    key: 'selection',
+    startDate: moment().startOf('day').toDate(),
+    endDate: moment().startOf('day').toDate(),
+  },
 };
 
 export const activeCustomerSlice = createSlice({
@@ -28,13 +35,19 @@ export const activeCustomerSlice = createSlice({
     clearSelectedItemIds(state) {
       state.selectedItemIds = [];
     },
+    updateAppliedDateRange(state, action: PayloadAction<DateRangeState>) {
+      state.appliedDateRange = action.payload;
+    },
   },
 });
 
 export const activeCustomerReducer = activeCustomerSlice.reducer;
 
-export const { updateSelectedItemIds, clearSelectedItemIds } =
-  activeCustomerSlice.actions;
+export const {
+  updateSelectedItemIds,
+  clearSelectedItemIds,
+  updateAppliedDateRange,
+} = activeCustomerSlice.actions;
 
 export const getActiveCustomersSliceState = (
   rootState: ActiveCustRootState
@@ -43,4 +56,9 @@ export const getActiveCustomersSliceState = (
 export const getSelectedItemIds = createSelector(
   getActiveCustomersSliceState,
   (state) => state.selectedItemIds
+);
+
+export const getAppliedDateRange = createSelector(
+  getActiveCustomersSliceState,
+  (state) => state.appliedDateRange
 );

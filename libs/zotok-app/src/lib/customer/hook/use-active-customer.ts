@@ -2,7 +2,11 @@ import { useState, useCallback } from 'react';
 import moment from 'moment';
 import {
   ActiveCustomer,
+  DateRangeState,
+  dispatch,
+  getAppliedDateRange,
   getSellerWorkspaceId,
+  updateAppliedDateRange,
   useAppSelector,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
@@ -10,15 +14,16 @@ import { usePaginatedList } from '../../hooks';
 import { defaultDateRangeValue } from '../../helper';
 
 export const useActiveCustomersList = () => {
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [showCalender, setShowCalender] = useState(false);
-  const [appliedDateRange, setAppliedDateRange] = useState([
-    defaultDateRangeValue,
-  ]);
-  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
-    defaultDateRangeValue,
-  ]);
+  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState(
+    defaultDateRangeValue
+  );
 
+  const appliedDateRange = useAppSelector(getAppliedDateRange);
+  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+  // useAppSelector(getSellerWorkspaceId);
+
+  console.log('appliedDateRange=-=-=-=-=<>>>', appliedDateRange);
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
 
@@ -26,10 +31,10 @@ export const useActiveCustomersList = () => {
     (params: { pageNo: number; pageSize: number }) => {
       getActiveCustomersApi({
         sellerWorkspaceId,
-        startDate: moment(appliedDateRange[0].startDate)
+        startDate: moment(appliedDateRange?.startDate)
           .startOf('day')
           .format('YYYY-MM-DD'),
-        endDate: moment(appliedDateRange[0].endDate)
+        endDate: moment(appliedDateRange?.endDate)
           .add(1, 'day')
           .startOf('day')
           .format('YYYY-MM-DD'),
@@ -52,24 +57,24 @@ export const useActiveCustomersList = () => {
     isLoading: activeCustomersApiResponse.isLoading,
     uniqueKey: 'inviteId',
     dependencies: [
-      appliedDateRange[0].startDate.toString(),
-      appliedDateRange[0].endDate.toString(),
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
     ],
     isError: activeCustomersApiResponse.isLoading,
   });
 
   const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection([
-      {
-        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-        key: 'selection',
-      },
-    ]);
+    setPendingDateRangeSelection({
+      key: 'selection',
+      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+    });
   };
 
   const applyNewDateRange = () => {
-    setAppliedDateRange(pendingDateRangeSelection);
+    dispatch(
+      updateAppliedDateRange(pendingDateRangeSelection as DateRangeState)
+    );
     resetAll();
     setShowCalender(false);
   };
@@ -77,7 +82,6 @@ export const useActiveCustomersList = () => {
   return {
     showCalender,
     setShowCalender,
-    appliedDateRange,
     pendingDateRangeSelection,
     handleSelect,
     applyNewDateRange,
@@ -88,5 +92,6 @@ export const useActiveCustomersList = () => {
     isPageLoading,
     fetchActiveCustomers,
     setPendingDateRangeSelection,
+    appliedDateRange,
   };
 };

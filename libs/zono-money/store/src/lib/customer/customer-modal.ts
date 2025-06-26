@@ -179,3 +179,9 @@ export interface CustomerPriceList {
   endDate: string;
   channelId: number;
 }
+
+export interface DateRangeState {
+  key?: string;
+  startDate: string | Date;
+  endDate: string | Date;
+}

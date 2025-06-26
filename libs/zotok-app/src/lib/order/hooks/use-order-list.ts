@@ -8,6 +8,9 @@ import {
   getSellerWorkspaceId,
   dispatch,
   updateOrderStatus,
+  getAppliedDateRange,
+  updateAppliedDateRange,
+  DateRangeState,
 } from '@zonofi/zono-money-store';
 import { defaultDateRangeValue } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
@@ -17,16 +20,14 @@ import { SVGS } from '../../assets';
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const appliedDateRange = useAppSelector(getAppliedDateRange);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
   const [showCalender, setShowCalender] = useState(false);
-  const [appliedDateRange, setAppliedDateRange] = useState([
-    defaultDateRangeValue,
-  ]);
-  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
-    defaultDateRangeValue,
-  ]);
+  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState(
+    defaultDateRangeValue
+  );
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
@@ -72,10 +73,8 @@ export const useOrderList = () => {
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment(appliedDateRange[0].startDate)
-          .startOf('day')
-          .format(),
-        endDate: moment(appliedDateRange[0].endDate)
+        startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
+        endDate: moment(appliedDateRange?.endDate)
           .add(1, 'days')
           .startOf('day')
           .format(),
@@ -100,24 +99,24 @@ export const useOrderList = () => {
     isLoading: ordersApiResponse.isLoading,
     uniqueKey: 'id',
     dependencies: [
-      appliedDateRange[0].startDate.toString(),
-      appliedDateRange[0].endDate.toString(),
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
     ],
     isError: ordersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection([
-      {
-        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-        key: 'selection',
-      },
-    ]);
+    setPendingDateRangeSelection({
+      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+      key: 'selection',
+    });
   };
 
   const applyNewDateRange = () => {
-    setAppliedDateRange(pendingDateRangeSelection);
+    dispatch(
+      updateAppliedDateRange(pendingDateRangeSelection as DateRangeState)
+    );
     resetAll();
     setShowCalender(false);
   };

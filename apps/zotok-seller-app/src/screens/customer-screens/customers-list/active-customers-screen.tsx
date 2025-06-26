@@ -21,6 +21,7 @@ import {
   clearSelectedItemIds,
   dispatch,
   getSelectedItemIds,
+  updateAppliedDateRange,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
@@ -31,7 +32,6 @@ export const ActiveCustomersScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
-    appliedDateRange,
     pendingDateRangeSelection,
     handleSelect,
     applyNewDateRange,
@@ -42,6 +42,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     isPageLoading,
     fetchActiveCustomers,
     setPendingDateRangeSelection,
+    appliedDateRange,
   } = useActiveCustomersList();
 
   const {
@@ -63,7 +64,7 @@ export const ActiveCustomersScreen: React.FC = () => {
       <ScreenWrapper
         headerProps={{
           title: 'Active Customers',
-          subtitle: getTextFromRange(appliedDateRange[0]),
+          subtitle: getTextFromRange(appliedDateRange),
           onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],
           onRightPress: (index) => {
@@ -120,11 +121,12 @@ export const ActiveCustomersScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
           onRightAction={() => {
-            setPendingDateRangeSelection([defaultDateRangeValue]);
+            setPendingDateRangeSelection(defaultDateRangeValue);
+            dispatch(updateAppliedDateRange(defaultDateRangeValue));
           }}
           children={
             <DateRangeSelector
-              dateState={pendingDateRangeSelection}
+              dateState={[pendingDateRangeSelection]}
               onDateChange={handleSelect}
             />
           }
