@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   actionToastContent,
   AssignRouterCustomer,
@@ -58,7 +58,6 @@ export const useAssignSegmentsAndRoutes = ({
   const [selectedRouteSegments, setSelectedRouteSegments] = useState<string[]>(
     []
   );
-  const renderCount = useRef(false);
   const [creatingNewChannel, setCreatingNewChannel] = useState(false);
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const [selectedCustomerSegments, setSelectedCustomerSegments] = useState<
@@ -299,7 +298,6 @@ export const useAssignSegmentsAndRoutes = ({
     if (getRoutesRes?.isSuccess && getRoutesRes?.data) {
       setRoutesFolders(getRoutesRes?.data?.folders ?? []);
       setRouteGroups(getRoutesRes.data?.rootCustomerGroups ?? []);
-      renderCount.current = true;
     }
   }, [getRoutesRes]);
 
@@ -307,7 +305,6 @@ export const useAssignSegmentsAndRoutes = ({
     if (getSegmentsRes?.isSuccess && getSegmentsRes?.data) {
       setSegmentFolders(getSegmentsRes?.data?.folders ?? []);
       setSegmentGroups(getSegmentsRes?.data?.rootCustomerGroups ?? []);
-      renderCount.current = true;
     }
   }, [getSegmentsRes]);
 
