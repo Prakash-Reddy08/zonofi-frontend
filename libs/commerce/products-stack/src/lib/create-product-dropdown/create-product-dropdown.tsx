@@ -2,7 +2,6 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  finService,
   CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
@@ -17,8 +16,10 @@ import {
   useAppSelector,
   getUserData,
   getWorkspaceId,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
@@ -81,7 +82,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
-          finService.trackEvent('product-add', {
+          finService.trackEvent(JTBDEventType.PRODUCT_ADD, {
             user_id: userData?.id,
             email: userData?.email,
             name: userData?.firstName + ' ' + userData?.lastName,

@@ -1,4 +1,5 @@
-import { SHARED_SVGS, finService } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import { useState } from 'react';
 import {
   PublishStatus,
