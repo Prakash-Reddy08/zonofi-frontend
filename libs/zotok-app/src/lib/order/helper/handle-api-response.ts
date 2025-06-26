@@ -25,8 +25,8 @@ export const handleApiResponse = <T = any>({
           showToast({
             message: successMessage,
             type: ErrorVariants.SUCCESS,
-            responseStatus: 'Success',
             canDisplay: true,
+            responseStatus: 'Success',
           })
         );
       }
@@ -40,20 +40,20 @@ export const handleApiResponse = <T = any>({
         showToast({
           message,
           type: ErrorVariants.DANGER,
-          responseStatus: 'Error',
           canDisplay: true,
+          responseStatus: 'Error',
         })
       );
     }
-  } else if (response?.isSuccess && successMessage) {
+  } else if (response?.isSuccess && !response.data.order && successMessage) {
     // Case: Success but → just show success toast
     if (navigate && navigateBack) navigate(-1);
     dispatch(
       showToast({
         message: successMessage,
+        canDisplay: true,
         type: ErrorVariants.SUCCESS,
         responseStatus: 'Success',
-        canDisplay: true,
       })
     );
   } else if (response?.isError) {
@@ -61,8 +61,8 @@ export const handleApiResponse = <T = any>({
       showToast({
         message: errorMessage,
         type: ErrorVariants.DANGER,
-        responseStatus: 'Error',
         canDisplay: true,
+        responseStatus: 'Error',
       })
     );
   }
