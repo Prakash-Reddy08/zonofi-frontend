@@ -63,6 +63,14 @@ export const MyAccount: React.FC = () => {
     openOtherDetailsEdit,
     getCreditAndBillilngAPICall,
     getCreditAndBillilngAPIResponse,
+    getBillingSummary,
+    billingSummary,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    dateSelectionRange,
+    setDateSelectionRange,
   } = useMyAccount();
 
   useEffect(() => {
@@ -94,8 +102,6 @@ export const MyAccount: React.FC = () => {
   const [selectedOrderAmount, setSelectedOrderAmount] = useState<string | null>(
     null
   );
-  const [planDetailsApi, planDetailsApiRes] =
-    useLazyGetBillingAndPlanDetailsQuery();
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [trackEventApi] = useTrackEventMutation();
@@ -230,9 +236,7 @@ export const MyAccount: React.FC = () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setPaymentProcessing(false);
-      planDetailsApi({
-        sellerWorkspaceId: workspaceId,
-      });
+      getCreditAndBillilngAPICall();
       setPaymentSuccess(true);
       trackEventApi({ eventType: TrackEventType.TOPUP_SUCCESS });
       setPaymentStatusModal(true);
@@ -240,14 +244,17 @@ export const MyAccount: React.FC = () => {
   }, [paymentStatusRes]);
 
   useEffect(() => {
-    if (planDetailsApiRes?.data && planDetailsApiRes?.data?.accountBalance) {
+    if (
+      getCreditAndBillilngAPIResponse?.data &&
+      getCreditAndBillilngAPIResponse?.data?.accountBalance
+    ) {
       dispatch(
         updateAccountBalance(
-          Number(planDetailsApiRes?.data?.accountBalance?.balance)
+          Number(getCreditAndBillilngAPIResponse?.data?.accountBalance?.balance)
         )
       );
     }
-  }, [planDetailsApiRes]);
+  }, [getCreditAndBillilngAPIResponse]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -575,9 +582,10 @@ export const MyAccount: React.FC = () => {
               }}
               amount={topUpAmount}
               setAmount={setTopUpAmount}
-              totalAvaialbleCredits={accountBalance}
+              totalAvailableCredits={accountBalance}
               selectedOrderAmount={selectedOrderAmount}
               setSelectedOrderAmount={setSelectedOrderAmount}
+              billingSummary={billingSummary?.data}
             />
           )}
           {paymentProcessing && <TopUpPaymentLoader />}
@@ -603,7 +611,17 @@ export const MyAccount: React.FC = () => {
         <ManagePlans />
       ) : selectedTab === 2 ? (
         <>
-          <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
+          <Credits
+            setIsTopUpModalOpen={setIsTopUpModalOpen}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            dateSelectionRange={dateSelectionRange}
+            setDateSelectionRange={setDateSelectionRange}
+            billingSummary={billingSummary}
+            getBillingSummary={getBillingSummary}
+          />
           {isTopUpModalOpen && (
             <TopUpModalDetails
               isOpen={isTopUpModalOpen}
@@ -613,11 +631,13 @@ export const MyAccount: React.FC = () => {
                 setIsTopUpModalOpen(false);
                 // handle actual top-up logic
               }}
-              totalAvaialbleCredits={accountBalance}
+              totalAvailableCredits={accountBalance}
               amount={topUpAmount}
               setAmount={setTopUpAmount}
               selectedOrderAmount={selectedOrderAmount}
               setSelectedOrderAmount={setSelectedOrderAmount}
+              primaryBtnText={'Pay'}
+              billingSummary={billingSummary?.data}
             />
           )}
         </>
