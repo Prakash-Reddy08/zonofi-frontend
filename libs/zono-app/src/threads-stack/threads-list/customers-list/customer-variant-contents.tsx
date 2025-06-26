@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { formatAddress, getFormattedName } from '../../../helpers';
@@ -17,6 +17,12 @@ interface CustomerVariantContentsProps {
 export const CustomerVariantContents: React.FC<
   CustomerVariantContentsProps
 > = ({ isLoading = false, companyName, customerName, mobile, address }) => {
+  const [isNameTruncated, setIsNameTruncated] = useState(false);
+
+  const getFormattedPhone = (phone = '') => {
+    if (!phone) return '';
+    return `+${phone.slice(1, 3)} ${phone.slice(3)}`;
+  };
   return (
     <>
       <View
@@ -32,18 +38,51 @@ export const CustomerVariantContents: React.FC<
             globalStyles.mR4,
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
+          numberOfLines={1}
         >
           {getFormattedName(companyName)}
         </Text>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium12,
-            { color: colors['lightTheme'].textPrimaryGrey },
-          ]}
-          numberOfLines={2}
-        >
-          {getNameAndPhone(customerName, mobile)}
-        </Text>
+        <View style={[globalStyles.flexRowAlCenter]}>
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            onTextLayout={(e) => {
+              if (e.nativeEvent.lines && e.nativeEvent.lines.length > 0) {
+                setIsNameTruncated(e.nativeEvent.lines[0].text.length > 45);
+              }
+            }}
+          >
+            {customerName
+              ? `${getFormattedName(customerName)} ${
+                  !isNameTruncated ? Strings.DOT_SEPERATOR_M : ''
+                } `
+              : ''}
+          </Text>
+          {!isNameTruncated && mobile && (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium12,
+                { color: colors['lightTheme'].textPrimaryGrey },
+              ]}
+            >
+              {getFormattedPhone(mobile)}
+            </Text>
+          )}
+        </View>
+        {isNameTruncated && mobile && (
+          <Text
+            style={[
+              globalStyles.ttHovesMedium12,
+              { color: colors['lightTheme'].textPrimaryGrey },
+            ]}
+          >
+            {getFormattedPhone(mobile)}
+          </Text>
+        )}
         {!isNil(address) && !Object.values(address).every((x) => isEmpty(x)) ? (
           <View style={[globalStyles.flexRowAlCenter]}>
             <Icon
@@ -85,13 +124,4 @@ export const CustomerVariantContents: React.FC<
       )}
     </>
   );
-};
-
-const getNameAndPhone = (name = '', phone = '') => {
-  let result = name;
-  if (!isNil(result) && !isEmpty(result)) {
-    result += ` ${Strings.DOT_SEPERATOR_M}${result.length < 30 ? ' ' : '\n'}`;
-    result += `+${phone.slice(1, 3)} ${phone.slice(3)}`;
-  } else result = `+${phone.slice(1, 3)} ${phone.slice(3)}`;
-  return result;
 };
