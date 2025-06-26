@@ -31,14 +31,16 @@ export const LineDiscountCard: React.FC<LineDiscountCardProps> = ({
           <Text className="order-details-discount-v2-text font-medium">{` worth ₹${discountAmount}`}</Text>
         )}
       </Text>
-      <TouchableOpacity
-        className="order-details-discount-remove-view"
-        onPress={onRemove}
-      >
-        <Text className="order-details-discount-remove-text font-medium">
-          {'Remove'}
-        </Text>
-      </TouchableOpacity>
+      {onRemove && (
+        <TouchableOpacity
+          className="order-details-discount-remove-view"
+          onPress={onRemove}
+        >
+          <Text className="order-details-discount-remove-text font-medium">
+            {'Remove'}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

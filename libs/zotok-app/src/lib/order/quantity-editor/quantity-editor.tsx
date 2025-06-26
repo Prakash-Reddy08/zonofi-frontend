@@ -31,47 +31,48 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
   hideQuantity = false,
 }) => {
   return (
-    <View className="quantity-editor-container">
+    <View>
+      <View className="quantity-editor-container">
+        {!hideQuantity && (
+          <View className="quantity-editor-controls">
+            <TouchableOpacity
+              className="quantity-editor-minus"
+              onPress={onMinusPress}
+              disabled={disable}
+            >
+              <img src={SVGS.MinusIcon} />
+            </TouchableOpacity>
+
+            <input
+              type="text"
+              className="quantity-editor-input font-semibold"
+              value={quantity?.toString()}
+              onChange={(e) => onQuantityChange?.(Number(e.target.value))}
+              onBlur={onInputBlur}
+            />
+
+            <TouchableOpacity
+              className="quantity-editor-plus"
+              onPress={onPlusPress}
+            >
+              <img src={SVGS.PlusIcon} />
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {showRemoveLine && (
+          <TouchableOpacity
+            className="quantity-editor-remove"
+            onPress={onRemovePress}
+          >
+            <img src={SVGS.DeleteIcon} />
+          </TouchableOpacity>
+        )}
+      </View>
       {!isUndefined(price) && (
         <Text className="quantity-editor-container-text font-medium">
-          {getFormattedAmount((quantity ?? 1) * Number(price))}
+          {`Total: ${getFormattedAmount((quantity ?? 1) * Number(price))}`}
         </Text>
-      )}
-
-      {!hideQuantity && (
-        <View className="quantity-editor-controls">
-          <TouchableOpacity
-            className="quantity-editor-minus"
-            onPress={onMinusPress}
-            disabled={disable}
-          >
-            <img src={SVGS.MinusIcon} />
-          </TouchableOpacity>
-
-          <input
-            type="text"
-            className="quantity-editor-input font-semibold"
-            value={quantity?.toString()}
-            onChange={(e) => onQuantityChange?.(Number(e.target.value))}
-            onBlur={onInputBlur}
-          />
-
-          <TouchableOpacity
-            className="quantity-editor-plus"
-            onPress={onPlusPress}
-          >
-            <img src={SVGS.PlusIcon} />
-          </TouchableOpacity>
-        </View>
-      )}
-
-      {showRemoveLine && (
-        <TouchableOpacity
-          className="quantity-editor-remove"
-          onPress={onRemovePress}
-        >
-          <img src={SVGS.DeleteIcon} />
-        </TouchableOpacity>
       )}
     </View>
   );

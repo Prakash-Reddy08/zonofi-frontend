@@ -4,7 +4,7 @@ import {
   POLine,
   PoOrderDetailsResponse,
 } from '@zonofi/zono-money-store';
-import { OrderProductActionType } from '../constants';
+import { OrderProductActionType } from '../../constants';
 
 export const patchOrderLines = (
   responseData: any,

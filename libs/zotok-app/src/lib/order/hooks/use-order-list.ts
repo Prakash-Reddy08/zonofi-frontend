@@ -6,10 +6,13 @@ import {
   OrderDataResponse,
   useAppSelector,
   getSellerWorkspaceId,
+  dispatch,
+  updateOrderStatus,
 } from '@zonofi/zono-money-store';
 import { defaultDateRangeValue } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
+import { SVGS } from '../../assets';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
@@ -27,7 +30,34 @@ export const useOrderList = () => {
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
+  const titleMap: Record<string, string> = {
+    submitted: 'Orders to Accept',
+    draft: 'Active Carts',
+    accepted: 'Fulfil Orders',
+  };
+
+  const emptyStateMap: Record<string, { image: string; message: string }> = {
+    submitted: {
+      image: SVGS.NoAcceptOrder,
+      message: 'No Orders Found',
+    },
+    draft: {
+      image: SVGS.NoDraftOrder,
+      message: 'No Draft Orders Found',
+    },
+    accepted: {
+      image: SVGS.NoDraftOrder,
+      message: 'No Approved Orders Found',
+    },
+  };
+
   const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
+    const statusMap: Record<string, string[]> = {
+      submitted: ['SubmittedByCustomer'],
+      draft: ['AddingItems'],
+      accepted: ['Approved'],
+    };
+
     fetchOrdersApi({
       params: { workspaceId: sellerWorkspaceId },
       body: {
@@ -50,10 +80,7 @@ export const useOrderList = () => {
           .startOf('day')
           .format(),
         filterModel: {
-          status:
-            lastPath === 'submitted'
-              ? ['SubmittedByCustomer']
-              : ['AddingItems'],
+          status: statusMap[lastPath as string],
         },
         ...pageParams,
       },
@@ -96,11 +123,8 @@ export const useOrderList = () => {
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
-    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`, {
-      state: {
-        orderStatus: lastPath,
-      },
-    });
+    dispatch(updateOrderStatus(lastPath as string));
+    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`);
   };
 
   return {
@@ -118,5 +142,7 @@ export const useOrderList = () => {
     isPageLoading,
     lastPath,
     onOrderItemPress,
+    titleMap,
+    emptyStateMap,
   };
 };
