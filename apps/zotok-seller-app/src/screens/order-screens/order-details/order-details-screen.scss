@@ -1,6 +1,4 @@
 .order-details-container {
-  flex: 1;
-  background-color: var(--gray-100);
   overflow: hidden;
 }
 
@@ -83,27 +81,37 @@
   padding: 10px 14px;
   box-shadow: 0px -2px 6px 0px var(--black-20);
   background-color: var(--white);
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
+
+  &.submitted {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+.cancel-button-view,
+.accept-button-view {
+  flex: 1;
+  text-align: center;
 }
 
 .cancel-button-view {
   background-color: #dd360c;
-  padding: 20px 48px;
-
-  &-spinner {
-    background-color: #dd360c;
-    padding: 0px 40px;
-  }
+  padding: 16px 0;
 }
 
 .accept-button-view {
   background-image: linear-gradient(to right, #2abb7f, #005532);
-  padding: 20px 34px;
+  padding: 16px 0;
+}
 
-  &-spinner {
-    background-color: transparent;
-    padding: 0px 54px;
-  }
+.cancel-button-view-spinner,
+.accept-button-view-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 100%;
+  background-color: transparent;
 }

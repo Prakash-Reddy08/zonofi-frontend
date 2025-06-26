@@ -23,3 +23,9 @@ export enum OrderProductUpdateType {
   PRICE = 'price',
   QUANTITY = 'quantity',
 }
+
+export enum OrderProductActionType {
+  EDIT = 'Edit',
+  DELETE = 'Delete',
+  REMOVE = 'Remove',
+}

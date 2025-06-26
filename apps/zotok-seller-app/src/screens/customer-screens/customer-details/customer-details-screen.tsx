@@ -33,13 +33,13 @@ export const CustomerDetailsScreen: React.FC = () => {
   });
 
   return (
-    <ScreenWrapper>
-      <Header
-        title="Customer Profile"
-        onLeftPress={() => navigate(-1)}
-        leftIcon={SVGS.BackArrow}
-      />
-
+    <ScreenWrapper
+      headerProps={{
+        title: 'Customer Profile',
+        onLeftPress: () => navigate(-1),
+        leftIcon: SVGS.BackArrow,
+      }}
+    >
       <View className="customer-details-container">
         <CustomerProfileCard
           name={customerCompany}

@@ -112,10 +112,10 @@ export const useBeatPlan = () => {
   const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
 
   const getAllRoutesList = (folders: FolderItem[]): CustomerGroupListItem[] => {
-    return folders.reduce<CustomerGroupListItem[]>((acc, folder) => {
+    return folders?.reduce<CustomerGroupListItem[]>((acc, folder) => {
       acc.push(...folder?.customerGroups);
       if (folder?.subFolders.length) {
-        acc.push(...getAllRoutesList(folder.subFolders));
+        acc.push(...getAllRoutesList(folder?.subFolders));
       }
       return acc;
     }, []);

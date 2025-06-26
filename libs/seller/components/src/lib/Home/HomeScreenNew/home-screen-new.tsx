@@ -21,24 +21,34 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
 
-  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  // const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
-  const [showPopup, setShowPopup] = useState<boolean>(false);
+  // const [showPopup, setShowPopup] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (
-      tourDataFromFirebase &&
-      tourDataFromFirebase?.length > 0 &&
-      tourDataFromFirebase?.every((i) => i?.status === 'pending')
-    ) {
-      setShowPopup(true);
-    } else {
-      setShowPopup(false);
-    }
-  }, [tourDataFromFirebase]);
+  // useEffect(() => {
+  //   if (
+  //     tourDataFromFirebase &&
+  //     tourDataFromFirebase?.length > 0 &&
+  //     tourDataFromFirebase?.every((i) => i?.status === 'pending')
+  //   ) {
+  //     setShowPopup(true);
+  //   } else {
+  //     setShowPopup(false);
+  //   }
+  // }, [tourDataFromFirebase]);
+
+  // const handleClosePopup = () => {
+  //   setShowPopup(false);
+  // };
+
+  const [showPopup, setShowPopup] = useState(() => {
+    const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
+    return !hasSeenPopup;
+  });
 
   const handleClosePopup = () => {
     setShowPopup(false);
+    localStorage.setItem('hasSeenOnboardingPopup', 'true');
   };
 
   return (

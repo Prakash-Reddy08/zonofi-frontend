@@ -32,10 +32,12 @@ export const baseQueryWithReAuth: BaseQueryFn<
   any,
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
-  let result = await baseQuery(args, api, extraOptions);
+  const result = await baseQuery(args, api, extraOptions);
   if (result?.error?.status === 401) {
     //using js redirect to /error-screen
-    window.location.href = '/error-screen';
+    if (window.location.pathname.includes('seller'))
+      window.location.href = '/seller/error-screen';
+    else window.location.href = '/error-screen';
   }
   return result;
 };
