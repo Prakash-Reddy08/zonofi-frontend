@@ -297,6 +297,7 @@ export const useWabaSetupScreen = () => {
             data.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING'
           ) {
             navigate(WABA_SETUP_ROUTES.WABA_SUCCESS.path);
+            updateAgentFlowProgress(3);
             if (data.data) {
               payload.data.phone_number_id = data.data.phone_number_id;
               payload.data.waba_id = data.data.waba_id;

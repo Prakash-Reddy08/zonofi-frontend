@@ -619,11 +619,17 @@ interface Zone {
   id: number;
 }
 
+export type ErrorItem = ErrorsRes | string;
+
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: string[];
+  errors: ErrorItem[];
   order: OrderDetailsResponse;
+}
+
+export interface ErrorsRes {
+  msg: string;
 }
 
 export interface EditOrderRequest {
@@ -991,5 +997,10 @@ export interface UpdatePOStatusRequest {
   sellerWorkspaceId: string;
   customerId: string;
   poFileId: string;
+  status: string;
+}
+
+export interface AcceptOrderRequest {
+  orderId?: number;
   status: string;
 }

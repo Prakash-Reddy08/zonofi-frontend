@@ -78,7 +78,7 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
 
   return (
     <div
-      className="date-picker-with-defined-range"
+      className="date-picker-with-defined-range primary-font-regular"
       style={{
         ...containerStyle,
         backgroundColor: '#fff',
@@ -96,6 +96,7 @@ export const BeatPlanDatePicker: React.FC<BeatPlanDatePickerProps> = ({
         direction="vertical"
         staticRanges={customStaticRanges}
         inputRanges={[]}
+        className="primary-font-regular"
       />
       <ZoButton
         label="Apply"

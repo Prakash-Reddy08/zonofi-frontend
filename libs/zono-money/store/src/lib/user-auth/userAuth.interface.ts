@@ -4,6 +4,11 @@ export enum AppType {
   SELLER = 'seller',
 }
 
+export enum ScreenOrientationType {
+  LANDSCAPE = 'landscape-primary',
+  PORTRAIT = 'portrait-primary',
+}
+
 export interface UserAuthResponse {
   address: string;
   city: string;

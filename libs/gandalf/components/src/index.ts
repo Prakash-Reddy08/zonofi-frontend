@@ -14,3 +14,4 @@ export * from './contact-us-screen/contact-us-screen';
 export * from './agent-setup';
 export * from './assets';
 export * from './splash-screen/splash-screen';
+export * from './splash-screen-phone/splash-screen-phone';
