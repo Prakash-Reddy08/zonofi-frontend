@@ -53,8 +53,8 @@ export const useOrderList = () => {
       message: 'No Draft Orders Found',
     },
     accepted: {
-      image: SVGS.NoDraftOrder,
-      message: 'No Approved Orders Found',
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders to fulfil',
     },
   };
 
