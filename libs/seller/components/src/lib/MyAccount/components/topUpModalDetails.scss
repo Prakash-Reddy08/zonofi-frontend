@@ -225,6 +225,10 @@
           width: 100%;
           line-height: 20px;
           background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+
+          &-disabled {
+            background: #b3b3b3 !important;
+          }
         }
       }
     }
