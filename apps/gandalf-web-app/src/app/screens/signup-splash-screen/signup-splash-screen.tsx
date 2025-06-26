@@ -1,8 +1,13 @@
-import { PNGS, SplashScreen } from '@zonofi/gandalf-components';
-import React, { useState } from 'react';
+import {
+  PNGS,
+  SplashScreen,
+  SplashScreenPhone,
+} from '@zonofi/gandalf-components';
+import React, { useMemo, useState } from 'react';
 import './signup-splash-screen.scss';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { SIGNUP_ROUTES } from '@zonofi/gandalf-utilities';
+import { SellerDetails } from '@zonofi/zo-types';
 
 const SPLASH_SCREENS: {
   description: string;
@@ -40,15 +45,30 @@ const SPLASH_SCREENS: {
   },
 ];
 
-export const SignupSplashScreen: React.FC = () => {
+interface SignupSplashScreenProps {
+  onUpdateValue?: (key: string, value: string | boolean) => void;
+  sellerDetails?: SellerDetails;
+}
+
+export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
+  onUpdateValue,
+  sellerDetails,
+}) => {
+  const location = useLocation();
   const navigate = useNavigate();
   const [screenNumber, setScreenNumber] = useState<number>(0);
   const splashScreen = SPLASH_SCREENS[screenNumber];
+  const path = location.pathname;
+  const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   const goBack = () => {
     screenNumber === 0
       ? navigate(SIGNUP_ROUTES.SIGNUP.path)
       : setScreenNumber((prev) => prev - 1);
+  };
+
+  const goNext = () => {
+    screenNumber !== 4 && setScreenNumber((prev) => prev + 1);
   };
 
   const goToNextScreen = () => {
@@ -57,18 +77,37 @@ export const SignupSplashScreen: React.FC = () => {
       : setScreenNumber((prev) => prev + 1);
   };
 
+  const goToPreviousScreen = () => {
+    screenNumber !== 0 && setScreenNumber((prev) => prev - 1);
+  };
+
   return (
     <div className="signup-splash-screen">
-      <SplashScreen
-        description={splashScreen.description}
-        goBack={goBack}
-        goToNextScreen={goToNextScreen}
-        heading={splashScreen.heading}
-        imageUrl={splashScreen.imageUrl}
-        primaryBtnText={screenNumber === 4 ? 'Signup' : 'Next'}
-        screenNumber={screenNumber}
-        secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
-      />
+      {stepFromPath === 'get-started' ? (
+        <SplashScreen
+          description={splashScreen.description}
+          goBack={goBack}
+          goToNextScreen={goToNextScreen}
+          heading={splashScreen.heading}
+          imageUrl={splashScreen.imageUrl}
+          primaryBtnText={screenNumber === 4 ? 'Signup' : 'Next'}
+          screenNumber={screenNumber}
+          secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
+        />
+      ) : (
+        <SplashScreenPhone
+          description={splashScreen.description}
+          goBack={goToPreviousScreen}
+          goToNextScreen={goNext}
+          heading={splashScreen.heading}
+          imageUrl={splashScreen.imageUrl}
+          onUpdateValue={onUpdateValue}
+          primaryBtnText={screenNumber === 4 ? 'Signup' : 'Next'}
+          screenNumber={screenNumber}
+          secondaryBtnText={screenNumber === 0 ? 'Skip' : 'Back'}
+          sellerDetails={sellerDetails}
+        />
+      )}
     </div>
   );
 };
