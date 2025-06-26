@@ -56,7 +56,10 @@ export const AppNavigator = () => {
           />
           <Route path="/get-started" element={<SignupSplashScreen />} />
           <Route path="/signup-get-started" element={<LoginSignupScreen />} />
-          <Route path="*" element={<Navigate to="/signup" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to="/signup-get-started" replace />}
+          />
         </Routes>
       )}
     </div>
