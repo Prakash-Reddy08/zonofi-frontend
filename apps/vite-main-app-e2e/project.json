@@ -1,0 +1,33 @@
+{
+  "name": "vite-main-app-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/vite-main-app-e2e/src",
+  "targets": {
+    "e2e": {
+      "executor": "@nx/cypress:cypress",
+      "options": {
+        "cypressConfig": "apps/vite-main-app-e2e/cypress.config.ts",
+        "testingType": "e2e",
+        "devServerTarget": "vite-main-app:serve"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "vite-main-app:serve:production"
+        },
+        "ci": {
+          "devServerTarget": "vite-main-app:serve-static"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/vite-main-app-e2e/**/*.{js,ts}"]
+      }
+    }
+  },
+  "implicitDependencies": ["vite-main-app"],
+  "tags": []
+}

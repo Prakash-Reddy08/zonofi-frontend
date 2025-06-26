@@ -110,6 +110,7 @@
     "@legendapp/list": "^1.1.0",
     "@lottiefiles/react-lottie-player": "^3.6.0",
     "@microsoft/fetch-event-source": "^2.0.1",
+    "@module-federation/vite": "^1.5.0",
     "@mui/base": "^5.0.0-beta.60",
     "@mui/icons-material": "^5.15.20",
     "@mui/lab": "^5.0.0-alpha.144",

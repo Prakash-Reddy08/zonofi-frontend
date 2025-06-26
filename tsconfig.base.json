@@ -142,7 +142,8 @@
       ],
       "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"],
       "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
-      "groups-stack": ["commerce/src/index.ts"]
+      "groups-stack": ["commerce/src/index.ts"],
+      "@zonofi/my-vite-lib": ["libs/my-vite-lib/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
