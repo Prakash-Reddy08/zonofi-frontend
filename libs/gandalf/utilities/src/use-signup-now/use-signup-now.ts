@@ -180,7 +180,8 @@ export const useSignUpNow = ({
     //   name: userData?.firstName + ' ' + userData?.lastName,
     //   sellerWorkspaceId: workspaceId,
     // });
-  }, [loginVal, otpToLogin]);
+  }, [loginVal, otpToLogin, sellerDetails.isEmail]);
+
   const resendOTPInput = () => {
     !sellerDetails.isEmail
       ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
@@ -414,6 +415,7 @@ export const useSignUpNow = ({
   }, [sellerDetails.isEmail, sellerDetails.phoneNumber, sellerDetails.emailId]);
 
   useEffect(() => {
+    onUpdateValue('isEmail', sellerDetails.isEmail);
     if (sellerDetails.phoneNumber) {
       setShowOtpInput(true);
       setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
