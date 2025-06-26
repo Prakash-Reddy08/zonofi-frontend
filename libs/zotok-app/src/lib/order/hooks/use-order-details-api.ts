@@ -9,8 +9,6 @@ import {
   POLine,
   LineDiscount,
   dispatch,
-  showToast,
-  ErrorVariants,
   getSellerWorkspaceId,
   useAppSelector,
   useAcceptOrderMutation,
@@ -24,8 +22,12 @@ import {
   OrderProductUpdateType,
   SortDirection,
 } from '../../constants';
-import { patchOrderLines, patchRemovedOrderLines } from '../../helper';
 import { useNavigate } from 'react-router-dom';
+import {
+  handleApiResponse,
+  patchOrderLines,
+  patchRemovedOrderLines,
+} from '../helper';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -128,7 +130,6 @@ export const useOrderDetailsApi = ({
   };
 
   const onRemovePress = (item: POLine) => {
-    setActionType(OrderProductActionType.REMOVE);
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -200,152 +201,58 @@ export const useOrderDetailsApi = ({
   };
 
   useEffect(() => {
-    if (
-      updatePriceAndDiscountResponse.isSuccess &&
-      updatePriceAndDiscountResponse.data.order
-    ) {
-      patchOrderLines(
-        updatePriceAndDiscountResponse.data,
-        setPoDetailsData,
-        actionType as OrderProductActionType
-      );
-    } else if (
-      updatePriceAndDiscountResponse.isSuccess &&
-      updatePriceAndDiscountResponse.data.errors
-    ) {
-      dispatch(
-        showToast({
-          message:
-            typeof updatePriceAndDiscountResponse.data.errors[0] === 'string'
-              ? updatePriceAndDiscountResponse.data.errors[0]
-              : updatePriceAndDiscountResponse.data.errors[0]?.msg ||
-                'Something went wrong',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    } else if (updatePriceAndDiscountResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Something went wrong',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    handleApiResponse({
+      response: updatePriceAndDiscountResponse,
+      errorMessage: 'Something went wrong',
+      onSuccess: (data) => {
+        patchOrderLines(
+          data,
+          setPoDetailsData,
+          actionType as OrderProductActionType
+        );
+      },
+    });
   }, [updatePriceAndDiscountResponse]);
 
   useEffect(() => {
-    if (
-      editRemoveOrderResponse.isSuccess &&
-      editRemoveOrderResponse.data.order
-    ) {
-      if (actionType === OrderProductActionType.EDIT) {
-        patchOrderLines(
-          editRemoveOrderResponse.data,
-          setPoDetailsData,
-          OrderProductActionType.EDIT
-        );
-      } else {
-        patchRemovedOrderLines(editRemoveOrderResponse.data, setPoDetailsData);
-      }
-    } else if (
-      editRemoveOrderResponse.isSuccess &&
-      editRemoveOrderResponse.data.errors.length > 0
-    ) {
-      dispatch(
-        showToast({
-          message:
-            typeof editRemoveOrderResponse.data.errors[0] === 'string'
-              ? editRemoveOrderResponse.data.errors[0]
-              : editRemoveOrderResponse.data.errors[0]?.msg ||
-                'Something went wrong',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    } else if (editRemoveOrderResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Something went wrong',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    handleApiResponse({
+      response: editRemoveOrderResponse,
+      errorMessage: 'Something went wrong',
+      onSuccess: (data) => {
+        if (actionType === OrderProductActionType.EDIT) {
+          patchOrderLines(data, setPoDetailsData, OrderProductActionType.EDIT);
+        } else {
+          patchRemovedOrderLines(data, setPoDetailsData);
+        }
+      },
+    });
   }, [editRemoveOrderResponse]);
 
   useEffect(() => {
-    if (cancelOrderRes.isSuccess) {
-      navigate(-1);
-      dispatch(
-        showToast({
-          message: 'Order Cancelled',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (cancelOrderRes.isError) {
-      dispatch(
-        showToast({
-          message: 'Order Cancellation Failed',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    handleApiResponse({
+      response: cancelOrderRes,
+      successMessage: 'Order Cancelled',
+      errorMessage: 'Order Cancellation Failed',
+      navigate,
+    });
   }, [cancelOrderRes]);
 
   useEffect(() => {
-    if (approvePoResponse.isSuccess) {
-      navigate(-1);
-      dispatch(
-        showToast({
-          message: 'Order Acknowledged Successfully',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (approvePoResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Order Acknowledged Failed',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    handleApiResponse({
+      response: approvePoResponse,
+      successMessage: 'Order Acknowledged Successfully',
+      errorMessage: 'Order Acknowledged Failed',
+      navigate,
+    });
   }, [approvePoResponse]);
 
   useEffect(() => {
-    if (acceptOrderApiResponse.isSuccess) {
-      navigate(-1);
-      dispatch(
-        showToast({
-          message: 'Order Acknowledged Successfully',
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
-        })
-      );
-    } else if (acceptOrderApiResponse.isError) {
-      dispatch(
-        showToast({
-          message: 'Order Acknowledged Failed',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
-    }
+    handleApiResponse({
+      response: acceptOrderApiResponse,
+      successMessage: 'Order Acknowledged Successfully',
+      errorMessage: 'Order Acknowledged Failed',
+      navigate,
+    });
   }, [acceptOrderApiResponse]);
 
   return {
