@@ -64,6 +64,8 @@ export const ThreadSearchView: React.FC = () => {
           sellerWorkspaceId: workspaceId,
           teamMemberId,
           searchKey,
+          pageNo: 1,
+          pageSize: 40,
         });
       } else {
         fetchSearchThreads({
