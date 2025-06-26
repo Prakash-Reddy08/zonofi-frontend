@@ -585,6 +585,7 @@ export const MyAccount: React.FC = () => {
               selectedOrderAmount={selectedOrderAmount}
               setSelectedOrderAmount={setSelectedOrderAmount}
               billingSummary={billingSummary?.data}
+              setSelectedTab={setSelectedTab}
             />
           )}
           {paymentProcessing && <TopUpPaymentLoader />}
@@ -637,6 +638,7 @@ export const MyAccount: React.FC = () => {
               setSelectedOrderAmount={setSelectedOrderAmount}
               primaryBtnText={'Pay'}
               billingSummary={billingSummary?.data}
+              setSelectedTab={setSelectedTab}
             />
           )}
         </>

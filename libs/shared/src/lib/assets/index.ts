@@ -431,6 +431,7 @@ import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import { ReactComponent as SettingsIconComponent } from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import { ReactComponent as ExternalBlackComp } from './svgs/external-link-black.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
 import DiscountOfferSVG from './svgs/discount_offer.svg';
@@ -1126,6 +1127,7 @@ export const SHARED_SVGS = {
   SettingsBlack,
   SettingsIconComponent,
   ExternalBlack,
+  ExternalBlackComp,
   SearchIcon,
   EnterIcon,
   DiscountOfferSVG,
