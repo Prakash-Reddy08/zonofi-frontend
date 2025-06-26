@@ -141,8 +141,11 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </span>
             <div className="header-divider" />
             <span
-              className="primary-font-regular"
-              onClick={() => setSelectedTab(2)}
+              className="primary-font-regular top-up-modal-content-header-right-view-transactions"
+              onClick={() => {
+                onClose();
+                setSelectedTab(2);
+              }}
             >
               View Transactions{' '}
               <CustomSvg
