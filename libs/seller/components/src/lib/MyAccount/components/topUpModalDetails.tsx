@@ -346,7 +346,11 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                   variant="primary"
                   disabled={!!(Number(amount) < 5000)}
                   label={amount ? `Pay ₹${amount}` : 'Pay'}
-                  className="primary-font-semibold top-up-modal-content-main-topup-footer-btn"
+                  className={`primary-font-semibold top-up-modal-content-main-topup-footer-btn ${
+                    Number(amount) < 5000 || undefined
+                      ? 'top-up-modal-content-main-topup-footer-btn-disabled'
+                      : ''
+                  }`}
                 />
               )}
             </div>
