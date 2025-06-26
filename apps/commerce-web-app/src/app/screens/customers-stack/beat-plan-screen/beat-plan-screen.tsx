@@ -109,7 +109,11 @@ export const BeatPlanScreen: React.FC = () => {
               }}
             />
             <div className="beat-plan-date-nav">
-              <button className="beat-plan-date-nav-arrow" onClick={prevMonth}>
+              <button
+                className="beat-plan-date-nav-arrow"
+                onClick={prevMonth}
+                style={{ marginRight: -3 }}
+              >
                 <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
               </button>
 
@@ -215,7 +219,8 @@ export const BeatPlanScreen: React.FC = () => {
               fontColor: 'black',
             },
             {
-              icon: SHARED_SVGS.DeleteIcon,
+              icon: SHARED_SVGS?.TrashIcon,
+              size: 16,
               text: 'Delete',
               onClick: () => {
                 setWarningModal({
@@ -228,9 +233,10 @@ export const BeatPlanScreen: React.FC = () => {
                   varient: 'delete',
                 });
               },
-              fontColor: 'black',
+              fontColor: '#DD360C',
             },
           ]}
+          styles={{ width: '104px' }}
           anchorOrigin={{
             vertical: 'bottom',
             horizontal: 'right',
@@ -324,7 +330,7 @@ export const BeatPlanScreen: React.FC = () => {
               />
             ) : beatPlansListViewData?.data?.length === 0 ? (
               <EmptyViewNew
-                imageUrl={SHARED_PNGS.NoReportsImage}
+                imageUrl={SHARED_PNGS.NoRoutes}
                 heading={'No Beat Plans'}
                 text={'We do not found any beat plans scheduled this month'}
                 textContainerStyles={{

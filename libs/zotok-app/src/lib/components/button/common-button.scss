@@ -1,4 +1,5 @@
 .button-view {
+  flex: 1;
   background-color: var(--black);
   align-items: center;
   justify-content: center;
@@ -10,4 +11,10 @@
     color: var(--white);
     text-align: center;
   }
+}
+
+.button-item-view {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
 }

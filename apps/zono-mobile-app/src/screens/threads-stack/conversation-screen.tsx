@@ -111,9 +111,8 @@ export const ConversationScreen: React.FC<
   );
 
   const onGoBack = React.useCallback(() => {
-    if (isSales && isCustomerThread) {
-      if (isCheckedIn) onCheckInOrOut(true);
-      if (route.params.fromRoutes) navigation.goBack();
+    if (isSales && isCustomerThread && isCheckedIn) {
+      onCheckInOrOut(true);
       return true;
     } else {
       if (prevChannelIdRef.current) {
@@ -138,10 +137,14 @@ export const ConversationScreen: React.FC<
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.THREAD_SCREEN,
-      });
+      if (route.params?.fromRoutes) {
+        navigation.goBack();
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        });
+      }
       return true;
     }
   }, [

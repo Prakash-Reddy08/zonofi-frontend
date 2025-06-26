@@ -81,7 +81,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           style={[
             conversationStyles.flexRowAlCenter,
             styles.leftSection,
-            { flex: 1 },
+            { flex: 0.9 },
           ]}
         >
           <TouchableEvent onPress={onGoBack}>
@@ -90,7 +90,10 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           <View>
             <View style={[conversationStyles.flexRowAlCenter, styles.titleGap]}>
               <Text
-                style={[chatStyles.fontSemiBold16Primary, { flexShrink: 1 }]}
+                style={[
+                  chatStyles.fontSemiBold16Primary,
+                  { flexShrink: 1, marginRight: 8 },
+                ]}
                 numberOfLines={2}
               >
                 {title}
@@ -159,7 +162,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           status={issueThreadData?.issueStatus || IssueStatusEnum.OPEN}
         />
       )}
-      <Tooltip
+      {/* <Tooltip
         showToolTip={showToolTip}
         onClose={onToolTipClose}
         top={tooltipPosition.top + tooltipPosition.height + 5}
@@ -170,7 +173,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           position={tooltipPosition}
           onPress={onToolTipClose}
         />
-      </Tooltip>
+      </Tooltip> */}
     </>
   );
 };

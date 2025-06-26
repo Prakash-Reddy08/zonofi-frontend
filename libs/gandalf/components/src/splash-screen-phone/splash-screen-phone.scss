@@ -1,0 +1,212 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.splash-screen-phone {
+  @include flexGap(column, 0px);
+  background-color: #ffebc2;
+  flex: 1;
+  overflow: hidden;
+
+  &-header {
+    background-color: #ffffff;
+    box-sizing: border-box;
+    padding: 8px 16px;
+    padding-top: 16px;
+    position: fixed;
+    width: 100%;
+
+    &-image {
+      height: 25px;
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 0px);
+    overflow: hidden;
+    align-items: center;
+    padding-top: 62px;
+    padding-left: 8%;
+    padding-right: 8%;
+    position: relative;
+
+    .navigate-left {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50px;
+      border: 1px solid #000000;
+      cursor: pointer;
+      width: 35px;
+      height: 35px;
+      position: absolute;
+      left: 30px;
+      top: 230px;
+
+      &-icon {
+        width: 16px;
+        height: 16px;
+        transform: rotate(180deg);
+      }
+    }
+
+    .navigate-right {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50px;
+      border: 1px solid #000000;
+      cursor: pointer;
+      width: 35px;
+      height: 35px;
+      position: absolute;
+      right: 30px;
+      top: 240px;
+
+      &-icon {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    &-image {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &-footer {
+    @include flexGap(column, 16px);
+    align-items: center;
+    align-self: stretch;
+    background-color: #ffffff;
+    justify-content: space-between;
+    width: 100%;
+    position: fixed;
+    bottom: 0;
+    box-sizing: border-box;
+
+    &-text {
+      @include flexGap(column, 2px);
+      justify-content: center;
+      align-items: space-between;
+      align-self: stretch;
+      padding: 20px;
+      padding-bottom: 0px;
+      text-align: center;
+      white-space: nowrap;
+      flex: 1;
+
+      .line-break {
+        display: inline;
+      }
+
+      &-heading {
+        color: #262626;
+        font-size: 18px;
+        line-height: 24px;
+      }
+
+      &-description {
+        color: #595959;
+        font-size: 16px;
+        line-height: 22px;
+      }
+    }
+
+    &-identifier {
+      @include flexGap(row, 4px);
+      align-items: center;
+
+      .identifier-circle {
+        background-color: #d9d9d9;
+        height: 8px;
+        width: 8px;
+        border-radius: 50px;
+      }
+    }
+
+    &-buttons {
+      @include flexGap(column, 16px);
+      justify-content: space-between;
+      align-items: center;
+      align-self: stretch;
+      flex: 1;
+      justify-self: flex-end;
+    }
+
+    &-input {
+      @include flexGap(row, 8px);
+      flex: 1;
+      width: 100%;
+      padding: 20px;
+      box-sizing: border-box;
+      background-color: #132c45;
+      align-items: flex-end;
+
+      .input-button {
+        border: 0px;
+        width: fit-content;
+      }
+    }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .splash-screen-phone {
+    border-radius: 8px;
+    position: relative;
+    flex: unset;
+    height: 760px;
+    width: 100%;
+
+    &-header {
+      position: unset;
+    }
+
+    &-body {
+      flex-direction: row;
+      justify-content: center;
+
+      .navigate-left {
+        display: flex;
+      }
+
+      .navigate-right {
+        display: flex;
+      }
+
+      &-image {
+        width: unset;
+      }
+    }
+
+    &-footer {
+      position: absolute;
+
+      .line-break {
+        display: none;
+      }
+
+      &-navigation {
+        .navigate-left {
+          display: flex;
+        }
+
+        .navigate-right {
+          display: flex;
+        }
+      }
+
+      &-text {
+        flex: unset;
+      }
+
+      &-buttons {
+        flex: unset;
+      }
+    }
+  }
+}

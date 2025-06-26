@@ -53,7 +53,8 @@ export const AppNavigator = () => {
             path="/facebook-redirect-handler"
             element={<WabaSetupScreen />}
           />
-          <Route path="*" element={<Navigate to="/signup" replace />} />
+          <Route path="/get-started" element={<LoginSignupScreen />} />
+          <Route path="*" element={<Navigate to="/get-started" replace />} />
         </Routes>
       )}
     </div>

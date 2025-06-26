@@ -96,7 +96,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
   const badgeBorderColor =
     sortBy === BeatPlanTypeEnum.Routes ? '#002E73' : '#734D00';
   const badgeBgColor =
-    sortBy === BeatPlanTypeEnum.Routes ? '#E6F0FF' : '#FFF7E6';
+    sortBy === BeatPlanTypeEnum.Routes ? '#EBF6FD' : '#FFF7E6';
 
   const selectedTeamMember = teamMemberData?.find(
     (x) => x?.id === selectedData?.id
@@ -107,7 +107,11 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
     <div className="beatplan-calendar">
       <div className="header">
         <div className="nav">
-          <button className="nav-arrow" onClick={prevMonth}>
+          <button
+            className="nav-arrow"
+            onClick={prevMonth}
+            style={{ marginRight: -2 }}
+          >
             <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
           </button>
 
@@ -227,7 +231,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
             >
               {day && <div className="label">{day}</div>}
 
-              {events.slice(0, 3).map((ev) => (
+              {events.slice(0, 2).map((ev) => (
                 <div
                   key={ev.id}
                   className="badge"
@@ -240,7 +244,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                     backgroundColor:
                       sortBy === BeatPlanTypeEnum.TeamMembers &&
                       ev.resource?.isCutomersIncludes
-                        ? '#E6F0FF'
+                        ? '#EBF6FD'
                         : badgeBgColor,
                   }}
                 >
@@ -249,7 +253,7 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
               ))}
 
               {events.length > 3 && (
-                <div className="more">+{events.length - 3} more</div>
+                <div className="more">+{events.length - 2} more</div>
               )}
             </div>
           );
@@ -339,8 +343,8 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
                 >
                   <GetString
                     text={
-                      hoveredEvents?.[0]?.resource?.member?.employeeName
-                        ?.phone ?? '+91 XXXXX XXXXX'
+                      hoveredEvents?.[0]?.resource?.member?.phone ??
+                      '+91 XXXXX XXXXX'
                     }
                     fontColor="#8C8C8C"
                     fontSize="12px"
@@ -421,7 +425,6 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
               const isCustomersIncludes =
                 sortBy === BeatPlanTypeEnum.TeamMembers &&
                 ev.resource?.isCutomersIncludes;
-              console.log('route', route);
               return (
                 <ListItem key={ev.id}>
                   {sortBy === BeatPlanTypeEnum.TeamMembers ? (

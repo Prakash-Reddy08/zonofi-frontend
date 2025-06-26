@@ -191,7 +191,7 @@ export const customersApi = Api.injectEndpoints({
               })
             );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => console.log('customer filter error', error));
       },
     }),
 

@@ -39,7 +39,10 @@ export const RouteItem: React.FC<RouteItemProps> = ({ id, routeName }) => {
         ]}
       >
         <View style={[styles.locationCircle]}>
-          <SVGS.LocationBlack />
+          <SVGS.LocationBlack
+            // @ts-ignore
+            fill={colors['lightTheme'].black}
+          />
         </View>
         <Text
           style={[

@@ -17,7 +17,6 @@ import {
   Tooltip,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
-  finService,
   CustomBeacon,
 } from '@zonofi/shared';
 import {
@@ -56,6 +55,7 @@ import { ProductTitleWithImage } from '../product-title-with-image/product-title
 import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { finService } from '@zonofi/seller-rtk-store';
 
 export interface ProductsListProps {
   data: ProductVariants[];

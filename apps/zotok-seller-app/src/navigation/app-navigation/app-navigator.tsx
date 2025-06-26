@@ -10,6 +10,7 @@ import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
 import {
   ActiveCustomersScreen,
   CustomerDetailsScreen,
+  OrderDetailsScreen,
   OrderListScreen,
   SurveyFormScreen,
   UnauthorizedScreen,
@@ -20,6 +21,8 @@ import {
   updateCustomerId,
   updateSellerWorkspaceId,
   updateTeamMemberId,
+  updateScreenOrientation,
+  ScreenOrientationType,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -51,8 +54,32 @@ export const AppNavigator: React.FC = () => {
     clearParams();
   }, [token, sellerWorkspaceId, teamMemberId, customerId]);
 
+  useEffect(() => {
+    const handleOrientationChange = () => {
+      const rawOrientation =
+        window.screen.orientation?.type || ScreenOrientationType.PORTRAIT;
+
+      const normalizedOrientation = rawOrientation.includes('landscape')
+        ? ScreenOrientationType.LANDSCAPE
+        : ScreenOrientationType.PORTRAIT;
+
+      dispatch(updateScreenOrientation(normalizedOrientation));
+    };
+
+    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('resize', handleOrientationChange);
+
+    handleOrientationChange();
+
+    return () => {
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      window.removeEventListener('resize', handleOrientationChange);
+    };
+  }, []);
+
   return (
     <Routes>
+      {/* Customers route */}
       <Route
         path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
         element={<ActiveCustomersScreen />}
@@ -63,6 +90,8 @@ export const AppNavigator: React.FC = () => {
       >
         <Route path=":customerId" element={<CustomerDetailsScreen />} />
       </Route>
+
+      {/* Orders route */}
       <Route
         path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
         element={<OrderListScreen />}
@@ -72,11 +101,29 @@ export const AppNavigator: React.FC = () => {
         element={<OrderListScreen />}
       />
       <Route
+        path={SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST}
+        element={<OrderListScreen />}
+      />
+
+      <Route
+        path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
+        element={<OrderDetailsScreen />}
+      >
+        <Route path=":orderId" element={<OrderDetailsScreen />} />
+      </Route>
+
+      <Route
         path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
         element={<SurveyFormScreen />}
       >
         <Route path=":formId" element={<SurveyFormScreen />} />
       </Route>
+
+      {/* Unauthorized/No route */}
+      <Route
+        path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
+        element={<UnauthorizedScreen />}
+      />
       <Route path={'*'} element={<UnauthorizedScreen />} />
     </Routes>
   );

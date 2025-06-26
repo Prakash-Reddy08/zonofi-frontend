@@ -4,7 +4,7 @@ import {
   TrackEventType,
   useAppSelector,
   useGetIndexingStatusMutation,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -16,7 +16,6 @@ export const useAgentTraining = ({ s3Keys }: { s3Keys: string[] }) => {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [getIndexingStatusReq, getIndexingStatusRes] =
     useGetIndexingStatusMutation();
-  const [trackEventAPI] = useTrackEventMutation();
 
   useEffect(() => {
     const pollApi = async () => {
@@ -61,7 +60,7 @@ export const useAgentTraining = ({ s3Keys }: { s3Keys: string[] }) => {
       if (allIndexed) {
         if (intervalRef.current) clearInterval(intervalRef.current);
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
-        trackEventAPI({ eventType: TrackEventType.SIGNUP_BUILD_KNOWLEDGE });
+        finService.trackEvent(TrackEventType.SIGNUP_BUILD_KNOWLEDGE);
         navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_READY.path, { replace: true });
       }
     }

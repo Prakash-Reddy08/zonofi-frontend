@@ -1,6 +1,7 @@
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import RightArrow from './svgs/RightArrow.svg';
+import RightArrowComponent from './svgs/RightArrow.svg?react';
 import RightArrowIcon from './svgs/right_arrow.svg';
 import CompanyNameIcon from './svgs/CompanyIcon.svg';
 import GstinIcon from './svgs/GST_doc.svg';
@@ -79,11 +80,20 @@ import NoUploadedFiles from './pngs/no-uploaded-files.png';
 import WarningIcon from './pngs/warning-icon.png';
 import CopyIcon from './svgs/copy.svg';
 import ShareIcon from './svgs/share.svg';
+import SignupIcon1 from './pngs/signup-icon-1.png';
+import SignupIcon2 from './pngs/signup-icon-2.png';
+import SignupIcon3 from './pngs/signup-icon-3.png';
+import Splash1 from './pngs/splash-1.png';
+import Splash2 from './pngs/splash-2.png';
+import Splash3 from './pngs/splash-3.png';
+import Splash4 from './pngs/splash-4.png';
+import Splash5 from './pngs/splash-5.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
   InfoIcon: InfoIcon,
   RightArrow: RightArrow,
+  RightArrowComponent: RightArrowComponent,
   RightArrowIcon: RightArrowIcon,
   CompanyNameIcon: CompanyNameIcon,
   CompanyNameIconComponent: CompanyNameIconComponent,
@@ -161,6 +171,14 @@ export const PNGS = {
   WhatsappBig,
   NoUploadedFiles,
   WarningIcon,
+  SignupIcon1,
+  SignupIcon2,
+  SignupIcon3,
+  Splash1,
+  Splash2,
+  Splash3,
+  Splash4,
+  Splash5,
 };
 export const GIFS = {
   DeployAgent,

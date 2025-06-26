@@ -17,7 +17,7 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useLogoutMutation,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,
@@ -31,7 +31,6 @@ export const useAgentSetupScreen = () => {
   const [logoutApi] = useLogoutMutation();
   const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
   const [fetchWorkspacesReq, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
-  const [trackEventAPI] = useTrackEventMutation();
 
   const stepsObjects: StepObject[] = useMemo(() => {
     return [
@@ -104,27 +103,27 @@ export const useAgentSetupScreen = () => {
         },
         onStepClick: () => onStepClick(3),
       },
-      {
-        stepNo: 4,
-        totalTasks: 4,
-        completedTasks: 0,
-        heading: 'Announce your Business',
-        description:
-          'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText:
-          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
-          'completed'
-            ? 'Completed'
-            : 'Announce',
-        isSelected: selectedStep === 4,
-        isCompleted: !!(
-          agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
-          'completed'
-        ),
-        image: PNGS.Announce,
-        onBtnClick: () => {},
-        onStepClick: () => onStepClick(4),
-      },
+      // {
+      //   stepNo: 4,
+      //   totalTasks: 4,
+      //   completedTasks: 0,
+      //   heading: 'Announce your Business',
+      //   description:
+      //     'Enable WhatsApp Business integration to provide 24/7 automated customer service',
+      //   btnText:
+      //     agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+      //     'completed'
+      //       ? 'Completed'
+      //       : 'Announce',
+      //   isSelected: selectedStep === 4,
+      //   isCompleted: !!(
+      //     agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+      //     'completed'
+      //   ),
+      //   image: PNGS.Announce,
+      //   onBtnClick: () => {},
+      //   onStepClick: () => onStepClick(4),
+      // },
     ];
   }, [selectedStep, agentDataFromFirebase]);
 
@@ -155,7 +154,7 @@ export const useAgentSetupScreen = () => {
 
   useEffect(() => {
     fetchWorkspacesReq();
-    trackEventAPI({ eventType: TrackEventType.SIGNUP_ONBOARDING_STARTED });
+    finService.trackEvent(TrackEventType.SIGNUP_ONBOARDING_STARTED);
   }, []);
 
   useEffect(() => {

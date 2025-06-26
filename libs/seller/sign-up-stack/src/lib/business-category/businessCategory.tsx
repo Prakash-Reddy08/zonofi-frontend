@@ -11,7 +11,7 @@ import {
   getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { finService } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface BusinessCategoryProps {
   goBack: () => void;

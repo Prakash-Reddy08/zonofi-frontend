@@ -558,6 +558,7 @@ export enum JTBDEventType {
 
 export interface TrackEventRequest {
   eventType: TrackEventType;
+  event?: Record<string, unknown>;
 }
 
 interface workspace {

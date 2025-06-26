@@ -31,7 +31,6 @@ import {
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
-  finService,
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, KebabMenu, ZoButton } from '@zonofi/zo-components';
@@ -42,6 +41,7 @@ import { WABACreateDropdown } from './waba-create-dropdown';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { getConfigValue } from '@zonofi/common';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface ERPEventResponse {
   sellerWorkspaceId: string;

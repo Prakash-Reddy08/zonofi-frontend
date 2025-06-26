@@ -179,7 +179,8 @@ export const useSignUpNow = ({
     //   name: userData?.firstName + ' ' + userData?.lastName,
     //   sellerWorkspaceId: workspaceId,
     // });
-  }, [loginVal, otpToLogin]);
+  }, [loginVal, otpToLogin, sellerDetails.isEmail]);
+
   const resendOTPInput = () => {
     !sellerDetails.isEmail
       ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
@@ -370,6 +371,11 @@ export const useSignUpNow = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+  useEffect(() => {
+    if (location.pathname === '/login') {
+      setIsLoginScreen(true);
+    }
+  }, [location]);
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
@@ -407,14 +413,22 @@ export const useSignUpNow = ({
   }, [resendOTPResponse]);
 
   useEffect(() => {
-    sessionStorage.removeItem('pageVisited');
-    if (
-      !isAuthenticated &&
-      (mobileOtpFromStore !== '' || emailOtpFromStore !== '')
-    ) {
-      dispatch(logOut());
+    if (sellerDetails.phoneNumber || sellerDetails.emailId) {
+      setShowOtpInput(true);
+    }
+  }, [sellerDetails.isEmail, sellerDetails.phoneNumber, sellerDetails.emailId]);
+
+  useEffect(() => {
+    onUpdateValue('isEmail', sellerDetails.isEmail);
+    if (sellerDetails.phoneNumber) {
+      setShowOtpInput(true);
+      setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
+    } else if (sellerDetails?.emailId) {
+      setShowOtpInput(true);
+      setLoginVal(sellerDetails.emailId);
     }
   }, []);
+
   return {
     loginVal,
     setLoginVal,

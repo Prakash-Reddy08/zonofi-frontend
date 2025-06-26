@@ -18,7 +18,6 @@ import {
   Button,
   Environment,
   CFA_COMMERCE_APP_ROUTES,
-  finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -56,6 +55,7 @@ import { SegmentActionsFooter } from './components/segment-actions-footer';
 import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import './customers-data.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface SortBy {
   sortBy: string;

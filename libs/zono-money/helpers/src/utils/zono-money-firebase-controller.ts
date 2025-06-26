@@ -1,10 +1,8 @@
 import {
   AgentFlowProgress,
   dispatch,
-  getUserId,
-  store,
   updateAgentDataFromFirebase,
-} from '@zonofi/seller-rtk-store';
+} from '@zonofi/zono-money-store';
 import {
   collection,
   getDocs,
@@ -66,9 +64,8 @@ export const initializeAgentFlow = async (userId: string) => {
 };
 
 /** fetches latest agent flow data from firebase : "users_<env>/<userId>/agent_flow" and returns the data. */
-export const getAgentFlowProgress = async () => {
+export const getAgentFlowProgress = async (userId: string) => {
   console.log('Getting firebase agent_flow data');
-  const userId = getUserId(store.getState());
 
   console.log('userId from firebasecontroller :', userId);
 
@@ -101,9 +98,12 @@ export const getAgentFlowProgress = async () => {
 /** Updates the agent flow items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
  * @param {string} itemId - The id of the checklist item to update
  */
-export const updateAgentFlowProgress = async (order: number) => {
-  const userId = getUserId(store.getState());
-  const agentFlowDataFromFirebase = await getAgentFlowProgress();
+export const updateAgentFlowProgress = async (
+  userId: string,
+  order: number
+) => {
+  console.log('userId : ', userId, ' order : ', order);
+  const agentFlowDataFromFirebase = await getAgentFlowProgress(userId);
   if (
     agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
     'completed'
@@ -130,7 +130,7 @@ export const updateAgentFlowProgress = async (order: number) => {
         updatedAt: new Date().toISOString(),
       });
 
-      getAgentFlowProgress();
+      getAgentFlowProgress(userId);
     } else {
       console.error('itemId not found !');
     }
@@ -138,13 +138,12 @@ export const updateAgentFlowProgress = async (order: number) => {
 };
 
 /** Resets the agent flow items's status from completed to pending in users_<env>/<userId>/agent_flow in firebase.userId>/agent_flow". */
-export const resetAgentFlowProgress = async () => {
-  const userId = getUserId(store.getState());
+export const resetAgentFlowProgress = async (userId: string) => {
   const batch = writeBatch(globalThis.sellerFirebasedb);
 
   const now = new Date().toISOString();
 
-  const agentFlowDataFromFirebase = await getAgentFlowProgress();
+  const agentFlowDataFromFirebase = await getAgentFlowProgress(userId);
   const itemIds = agentFlowDataFromFirebase?.map((i) => i?.id);
 
   itemIds.forEach((itemId) => {
@@ -162,5 +161,5 @@ export const resetAgentFlowProgress = async () => {
   });
 
   await batch.commit();
-  getAgentFlowProgress();
+  getAgentFlowProgress(userId);
 };
