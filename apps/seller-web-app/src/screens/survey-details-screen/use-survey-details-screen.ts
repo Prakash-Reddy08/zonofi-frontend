@@ -111,7 +111,6 @@ export const useSurveyDetailsScreen = () => {
 
     return allData.map((item, index) => {
       let responseBy = '';
-      console.log(item?.submittedBy, item?.teamMemberId, item?.customerId);
       if (item?.submittedBy !== null) {
         if (item?.submittedBy === item?.teamMemberId) {
           responseBy = item?.teamMemberName;
