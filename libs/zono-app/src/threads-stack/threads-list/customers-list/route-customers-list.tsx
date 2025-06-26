@@ -104,7 +104,10 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
     />
   );
 
-  if (routeMembersResponse.isFetching || routeMembersResponse.isLoading)
+  if (
+    (routeMembersResponse.isFetching || routeMembersResponse.isLoading) &&
+    pageNo === 1
+  )
     return <ThreadsListLoader />;
 
   return (

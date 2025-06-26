@@ -180,7 +180,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
   if (
     isSalesList
-      ? pageNo === 1 && config.loading
+      ? pageNo === 1 &&
+        (customerScheduleResponse.isUninitialized ||
+          customerScheduleResponse.isFetching ||
+          customerScheduleResponse.isLoading)
       : threads.length === 0 && isLoadingThreads
   )
     return <ThreadsListLoader />;
