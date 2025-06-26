@@ -253,7 +253,6 @@ export const UploadInvoiceScreen: React.FC<
 
   const onUploadInvoicePress = () => {
     setUploadButtonLoading(true);
-    console.log({ invoiceDetails });
     createInvoice({
       workspaceId: workspaceId,
       invoiceAmount: Number(invoiceDetails?.invoiceAmount?.replace(/,/g, '')),
