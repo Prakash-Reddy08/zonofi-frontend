@@ -114,7 +114,7 @@ export const ChatActionDrawer: React.FC = () => {
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
-            trackEventAPI({ eventType: trackEventType });
+            finService.trackEvent(trackEventType);
           }
           if (timetoken)
             pubnub.addMessageAction({
