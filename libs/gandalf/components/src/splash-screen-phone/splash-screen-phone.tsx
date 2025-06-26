@@ -5,12 +5,13 @@ import './splash-screen-phone.scss';
 import { ZoInputText } from '../zo-input-text-temp/zo-input-text-temp';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useSplashScreenPhone } from './hooks/use-splash-screen-phone';
+import { CustomSvg } from '@zonofi/shared/custom-svg/custom-svg';
 
 interface SplashScreenProps {
-  description: string;
+  description: JSX.Element;
   goBack: () => void;
   goToNextScreen: () => void;
-  heading: string;
+  heading: JSX.Element;
   imageUrl: string;
   onUpdateValue?: (key: string, value: string | boolean) => void;
   primaryBtnText: string;
@@ -60,20 +61,42 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
         style={screenNumber === 0 ? { paddingTop: '70px' } : {}}
         {...imageHandlers}
       >
+        <div
+          className="navigate-left"
+          onClick={goBack}
+          style={screenNumber === 0 ? { visibility: 'hidden' } : {}}
+        >
+          <CustomSvg
+            svg={SVGS.RightArrowComponent}
+            colors={{
+              fill: '#000000',
+              stroke: '#000000',
+            }}
+            className="navigate-left-icon"
+          />
+        </div>
         <img src={imageUrl} alt="" className="splash-screen-phone-body-image" />
+        <div
+          className="navigate-right"
+          onClick={goToNextScreen}
+          style={screenNumber === 4 ? { visibility: 'hidden' } : {}}
+        >
+          <CustomSvg
+            svg={SVGS.RightArrowComponent}
+            colors={{
+              fill: '#000000',
+              stroke: '#000000',
+            }}
+            className="navigate-right-icon"
+          />
+        </div>
       </div>
       <div className="splash-screen-phone-footer">
         <div className="splash-screen-phone-footer-text" {...textHandlers}>
-          {heading.split('<br />').map((item) => (
-            <span className="splash-screen-phone-footer-text-heading primary-font-bold">
-              {item}
-            </span>
-          ))}
-          {description.split('<br />').map((item) => (
-            <span className="splash-screen-phone-footer-text-description primary-font-regular">
-              {item}
-            </span>
-          ))}
+          <div className="splash-screen-footer-text">
+            {heading}
+            {description}
+          </div>
         </div>
         <div className="splash-screen-phone-footer-buttons">
           <div className="splash-screen-phone-footer-identifier">
