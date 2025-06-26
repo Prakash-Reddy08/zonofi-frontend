@@ -297,14 +297,14 @@ export const useAssignSegmentsAndRoutes = ({
   useEffect(() => {
     if (getRoutesRes?.isSuccess && getRoutesRes?.data) {
       setRoutesFolders(getRoutesRes?.data?.folders ?? []);
-      setRouteGroups(getRoutesRes.data?.rootCustomerGroups ?? []);
+      setRouteGroups([]);
     }
   }, [getRoutesRes]);
 
   useEffect(() => {
     if (getSegmentsRes?.isSuccess && getSegmentsRes?.data) {
       setSegmentFolders(getSegmentsRes?.data?.folders ?? []);
-      setSegmentGroups(getSegmentsRes?.data?.rootCustomerGroups ?? []);
+      setSegmentGroups([]);
     }
   }, [getSegmentsRes]);
 
