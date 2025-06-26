@@ -6,7 +6,6 @@ import {
   TrackEventType,
   useAppSelector,
   useTrackEventMutation,
-  useLazyGetBillingSummaryQuery,
   finService,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
