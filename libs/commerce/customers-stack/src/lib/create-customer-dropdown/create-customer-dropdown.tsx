@@ -11,12 +11,8 @@ import {
   getUserData,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomBeacon,
-  CustomSvg,
-  SHARED_SVGS,
-  finService,
-} from '@zonofi/shared';
+import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 

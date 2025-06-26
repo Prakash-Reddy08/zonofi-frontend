@@ -15,7 +15,7 @@ import {
   useLazyGetUserChannelGroupsQuery,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import { finService } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
