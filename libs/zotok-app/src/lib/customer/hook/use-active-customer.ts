@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import moment from 'moment';
 import {
   ActiveCustomer,
@@ -11,7 +11,7 @@ import {
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
 import { usePaginatedList } from '../../hooks';
-import { defaultDateRangeValue } from '../../helper';
+import { defaultDateRangeValue, isValidDateRangeObject } from '../../helper';
 
 export const useActiveCustomersList = () => {
   const [showCalender, setShowCalender] = useState(false);
@@ -20,12 +20,16 @@ export const useActiveCustomersList = () => {
   );
 
   const appliedDateRange = useAppSelector(getAppliedDateRange);
-  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
-  // useAppSelector(getSellerWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
-  console.log('appliedDateRange=-=-=-=-=<>>>', appliedDateRange);
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
+
+  useEffect(() => {
+    if (isValidDateRangeObject(appliedDateRange)) {
+      setDateRangeSelection(appliedDateRange);
+    }
+  }, [appliedDateRange]);
 
   const fetchActiveCustomers = useCallback(
     (params: { pageNo: number; pageSize: number }) => {
@@ -73,8 +77,8 @@ export const useActiveCustomersList = () => {
 
   const applyNewDateRange = () => {
     dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
-    resetAll();
     setShowCalender(false);
+    resetAll();
   };
 
   return {

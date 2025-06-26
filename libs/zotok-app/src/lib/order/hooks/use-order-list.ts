@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import {
@@ -12,7 +12,7 @@ import {
   updateAppliedDateRange,
   DateRangeState,
 } from '@zonofi/zono-money-store';
-import { defaultDateRangeValue } from '../../helper';
+import { defaultDateRangeValue, isValidDateRangeObject } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
@@ -28,6 +28,12 @@ export const useOrderList = () => {
   const [dateRangeSelection, setDateRangeSelection] = useState(
     defaultDateRangeValue
   );
+
+  useEffect(() => {
+    if (isValidDateRangeObject(appliedDateRange)) {
+      setDateRangeSelection(appliedDateRange);
+    }
+  }, [appliedDateRange]);
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
@@ -115,8 +121,8 @@ export const useOrderList = () => {
 
   const applyNewDateRange = () => {
     dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
-    resetAll();
     setShowCalender(false);
+    resetAll();
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
