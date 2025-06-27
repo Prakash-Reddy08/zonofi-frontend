@@ -1,3 +1,6 @@
+import { type } from 'node:os';
+import { string } from 'prop-types';
+
 export interface AgentSettingsGetRequest {
   sellerWorkspaceId: string;
   includeTasks?: boolean;
@@ -66,13 +69,19 @@ export interface BaseAudience {
   name: string;
 }
 
-export interface AgentFlowProgress {
-  id: string;
-  title: string;
-  status: string;
-  order: number;
-  createdAt: string;
-}
+export type AgentFlowProgress =
+  | {
+      id: string;
+      title: string;
+      status: string;
+      order: number;
+      createdAt: string;
+    }
+  | {
+      id: string;
+      optedIn: boolean;
+      createdAt: string;
+    };
 
 export type GuidanceAudience = Record<GuidanceAudienceEnum, BaseAudience[]>;
 
