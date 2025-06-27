@@ -137,17 +137,17 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email',
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen2 ? true : false,
+        isSelfOnboarding: !isLoginScreen ? true : false,
       };
     } else {
       payload = {
         authChannel: 'mobile',
         mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen2 ? true : false,
+        isSelfOnboarding: !isLoginScreen ? true : false,
       };
     }
     if (isValid) {
-      // finService.trackEvent( isLoginScreen2 ? 'login-get-otp' : 'signup-get-otp', {
+      // finService.trackEvent( isLoginScreen ? 'login-get-otp' : 'signup-get-otp', {
       //   user_id: userData?.id,
       //   email: userData?.email,
       //   name: userData?.firstName + ' ' + userData?.lastName,
@@ -155,7 +155,7 @@ export const useSignUpNow = ({
       // });
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail, isLoginScreen2]);
+  }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
 
   const onVerifyOtp = useCallback(() => {
     if (sellerDetails.isEmail) {
@@ -173,7 +173,7 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-    // finService.trackEvent( isLoginScreen2 ? 'login-verify-otp' : 'signup-verify-otp', {
+    // finService.trackEvent( isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp', {
     //   user_id: userData?.id,
     //   email: userData?.email,
     //   name: userData?.firstName + ' ' + userData?.lastName,
@@ -239,7 +239,7 @@ export const useSignUpNow = ({
     if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (!isLoginScreen2) {
+      } else if (!isLoginScreen) {
         if (!sellerDetails.isEmail) {
           onUpdateValue('phoneNumber', loginVal || '');
         } else {
@@ -255,7 +255,7 @@ export const useSignUpNow = ({
           phoneNumber: userData?.mobile,
         });
         onOtpVerified();
-      } else if (isLoginScreen2) {
+      } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
         const dataToTransfer = verifyOtpAPIResponse?.data;
         dispatch(onAuthSuccess(dataToTransfer));
@@ -451,7 +451,7 @@ export const useSignUpNow = ({
     inputErrors,
     validateInput,
     setInputErrors,
-    isLoginScreen2,
+    isLoginScreen,
     setIsLoginScreen,
   };
 };
