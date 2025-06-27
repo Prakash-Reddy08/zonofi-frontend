@@ -559,7 +559,6 @@ import CloseIconSmallGrey from './svgs/close-small-grey.svg';
 import Filter from './svgs/filter.svg';
 import CustomersIconNew from './svgs/customers-icon.svg';
 import { ReactComponent as CustomersIconNewComp } from './svgs/customers-icon.svg';
-import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
 import RefreshIconBlue from './svgs/refresh-icon-blue.svg';
 import AllCfa from './svgs/all-cfa.svg';
 import AllCustomers from './svgs/all-customer.svg';
@@ -583,6 +582,7 @@ import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
+import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -868,6 +868,7 @@ export const SHARED_SVGS = {
   PromotionPurplePath,
   AddButton,
   TickIcon,
+  WalletComp,
   KebabMenuIcon,
   KebabMenuIconFC: KebabMenuIconFC,
   CrossIcon,
@@ -1163,6 +1164,7 @@ export const SHARED_SVGS = {
   ConnectIcon,
   CloseIconSmall,
   ToggleOff,
+  TopupCreditsImage,
   ViewEye,
   CloseIconSmallGrey,
   Filter,
