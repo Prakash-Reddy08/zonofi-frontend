@@ -13,6 +13,7 @@ interface ThreadSegmentGroupProps {
   selectedChannelIds: string[];
   toggleChecked: (id: string, checked: boolean) => void;
   level?: number;
+  path?: string; // Added to track full path
 }
 
 const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
@@ -21,10 +22,10 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
   selectedChannelIds,
   toggleChecked,
   level = 0,
+  path,
 }) => {
   const [expanded, setExpanded] = useState(true);
 
-  // Ensure tree always expands when the node changes:
   useEffect(() => {
     setExpanded(true);
   }, [node]);
@@ -32,13 +33,15 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
   const children = node?.children || {};
   const hasChildren = Object.keys(children).length > 0;
 
+  const currentPath = path ? `${path}#${nodeName}` : nodeName;
+
   return (
     <div
       style={{ marginLeft: level * 16, marginTop: 4 }}
-      className="thread-filter-group-container "
+      className="thread-filter-group-container"
     >
       {hasChildren ? (
-        <div className="thread-filter-group-container-childern">
+        <div className="thread-filter-group-container-children">
           <div
             style={{
               display: 'flex',
@@ -60,7 +63,7 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
                 color="#000"
               />
             </span>
-            <span className="thread-filter-group-container-children-each-node primary-font-semibold ">
+            <span className="thread-filter-group-container-children-each-node primary-font-semibold">
               {nodeName}
             </span>
             <span
@@ -79,6 +82,7 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
                 selectedChannelIds={selectedChannelIds}
                 toggleChecked={toggleChecked}
                 level={level + 1}
+                path={currentPath} // Pass updated path to children
               />
             ))}
         </div>
@@ -89,15 +93,18 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
         >
           <input
             type="checkbox"
-            checked={selectedChannelIds.includes(nodeName)}
+            checked={selectedChannelIds.includes(currentPath)}
             onChange={() =>
-              toggleChecked(nodeName, !selectedChannelIds.includes(nodeName))
+              toggleChecked(
+                currentPath,
+                !selectedChannelIds.includes(currentPath)
+              )
             }
             className="thread-filter-group-input-container-input"
           />
           <span
             style={{ marginLeft: 8 }}
-            className="thread-filter-group-input-container-node primary-font-regular "
+            className="thread-filter-group-input-container-node primary-font-regular"
           >
             {nodeName} ({node?.count})
           </span>
