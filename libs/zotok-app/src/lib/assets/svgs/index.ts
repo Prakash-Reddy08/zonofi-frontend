@@ -30,8 +30,10 @@ import DeleteIcon from './delete-icon.svg';
 import ZotokLogo from './zotok-logo-green.svg';
 import OrderSuccess from './order_success.svg';
 import ArrowRightWhite from './arrow_right-white.svg';
+import NoFulfillOrder from './no-fulfill-order.svg';
 
 export const SVGS = {
+  NoFulfillOrder,
   ArrowRightWhite,
   DeleteIcon,
   MinusIcon,

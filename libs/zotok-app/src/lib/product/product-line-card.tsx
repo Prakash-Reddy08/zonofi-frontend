@@ -142,11 +142,24 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     <View key={lineItem.productVariantId}>
       <View className="order-details-product-line-card">
         {showImageViaConfig && (
-          <View className="order-details-image">
+          <View
+            className={
+              lineItem.productVariant?.assetUrl
+                ? 'order-details-image'
+                : 'order-details-image placeholder-background'
+            }
+          >
             <img
-              src={lineItem.productVariant?.assetUrl ?? SVGS.EmptyProduct}
-              width={74}
-              height={86}
+              className={
+                lineItem.productVariant?.assetUrl
+                  ? 'order-image product-image'
+                  : 'order-image placeholder-image'
+              }
+              src={
+                lineItem.productVariant?.assetUrl
+                  ? lineItem.productVariant?.assetUrl
+                  : SVGS.EmptyProduct
+              }
             />
           </View>
         )}
