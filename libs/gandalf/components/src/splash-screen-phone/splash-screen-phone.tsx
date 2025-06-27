@@ -37,6 +37,7 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
     imageHandlers,
     isSendingOtp,
     loginVal,
+    navigateToLogin,
     onChange,
     onGenerateOtp,
     textHandlers,
@@ -55,6 +56,23 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
           src={SVGS.ZotokLogo}
           alt=""
           className="splash-screen-phone-header-image"
+        />
+        <ZoButton
+          onClick={navigateToLogin}
+          label={'Login'}
+          endIcon={
+            <CustomSvg
+              svg={SVGS.RightArrowComponent}
+              colors={{
+                fill: '#32A7E8',
+                stroke: '#32A7E8',
+              }}
+              width={15}
+              height={13}
+              className="navigate-right-icon"
+            />
+          }
+          className="splash-screen-phone-header-button primary-font-semibold"
         />
       </div>
       <div
@@ -110,38 +128,45 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
             ))}
           </div>
           <div className="splash-screen-phone-footer-input">
-            <ZoInputText
-              name=""
-              focusInput={true}
-              inputFieldProps={{
-                name: 'loginVal',
-                value: loginVal,
-                onChange: onChange,
-                maxLength: !sellerDetails?.isEmail ? 10 : undefined,
-              }}
-              onBlur={() => {}}
-              placeholder="Enter Mobile no / Email"
-              startAdornment={sellerDetails?.isEmail ? '' : '+91'}
-              containerStyles={{
-                backgroundColor: '#ffffff',
-                borderRadius: '6px',
-              }}
-              error={inputErrors?.isError}
-              helperText={inputErrors?.errorMsg}
-              helperTextProps={{
-                style: {
-                  color: '#DD360C',
-                },
-              }}
-              showIcon={inputErrors?.isError}
-            />
-            <ZoButton
-              className="input-button"
-              label={''}
-              isLoading={isSendingOtp}
-              onClick={onGenerateOtp}
-              startIcon={<img src={SVGS.RightArrowIcon} alt="" />}
-            />
+            <div className="input-container">
+              <ZoInputText
+                name=""
+                focusInput={true}
+                inputFieldProps={{
+                  name: 'loginVal',
+                  value: loginVal,
+                  onChange: onChange,
+                  maxLength: !sellerDetails?.isEmail ? 10 : undefined,
+                }}
+                error={inputErrors?.isError}
+                onBlur={() => {}}
+                placeholder="Enter Mobile no / Email"
+                startAdornment={sellerDetails?.isEmail ? '' : '+91'}
+                containerStyles={{
+                  backgroundColor: '#ffffff',
+                  borderRadius: '6px',
+                }}
+              />
+              <ZoButton
+                className="input-button"
+                label={''}
+                isLoading={isSendingOtp}
+                onClick={onGenerateOtp}
+                startIcon={<img src={SVGS.RightArrowIcon} alt="" />}
+              />
+            </div>
+            {inputErrors?.isError && (
+              <div className="splash-screen-phone-footer-error">
+                <img
+                  src={SVGS.InputInfoError}
+                  alt=""
+                  className="splash-screen-phone-footer-error-icon"
+                />
+                <span className="splash-screen-phone-footer-error-text primary-font-regular">
+                  {inputErrors?.errorMsg}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>

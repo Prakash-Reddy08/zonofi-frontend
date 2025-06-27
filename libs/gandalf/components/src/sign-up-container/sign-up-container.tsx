@@ -11,6 +11,7 @@ interface SignUpContainerProps {
   setShowOtpInput?: (value: boolean) => void;
   setErrorMessage?: (message: string) => void;
   setInputErrors?: (errors: { isError: boolean; errorMsg: string }) => void;
+  setIsLoginScreen?: (val: boolean) => void;
 }
 
 export const SignUpContainer: React.FC<SignUpContainerProps> = ({
@@ -20,6 +21,7 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
   setShowOtpInput,
   setErrorMessage,
   setInputErrors,
+  setIsLoginScreen,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,6 +47,7 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
                     errorMsg: '',
                   });
                 setShowOtpInput(false);
+                setIsLoginScreen(false);
                 navigate('/signup');
               }}
               className="sign-up-container-terms seller-font-size-regular"

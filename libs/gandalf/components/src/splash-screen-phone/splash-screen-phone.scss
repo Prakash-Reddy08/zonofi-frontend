@@ -11,15 +11,32 @@
   overflow: hidden;
 
   &-header {
+    display: flex;
     background-color: #ffffff;
     box-sizing: border-box;
     padding: 8px 16px;
     padding-top: 16px;
     position: fixed;
     width: 100%;
+    justify-content: space-between;
+    z-index: 9;
 
     &-image {
       height: 25px;
+    }
+
+    &-button {
+      background-color: transparent;
+      width: fit-content;
+      color: #32a7e8;
+      border: 0px;
+      height: fit-content;
+      padding: 0px;
+      font-weight: 700;
+
+      &:hover {
+        background-color: transparent;
+      }
     }
   }
 
@@ -138,17 +155,35 @@
     }
 
     &-input {
-      @include flexGap(row, 8px);
-      flex: 1;
+      @include flexGap(column, 8px);
       width: 100%;
-      padding: 20px;
+      padding: 10px 20px;
+      height: 100px;
       box-sizing: border-box;
       background-color: #132c45;
-      align-items: flex-end;
+      justify-content: center;
+
+      .input-container {
+        @include flexGap(row, 8px);
+      }
 
       .input-button {
         border: 0px;
         width: fit-content;
+      }
+    }
+
+    &-error {
+      @include flexGap(row, 4px);
+      align-items: center;
+
+      &-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      &-text {
+        color: #dd360c;
       }
     }
   }

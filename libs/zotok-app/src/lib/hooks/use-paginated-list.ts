@@ -77,6 +77,8 @@ export const usePaginatedList = <T>({
 
       if (apiResponseData.length < pageSize) {
         hasMoreDataRef.current = false;
+      } else {
+        hasMoreDataRef.current = true;
       }
 
       setIsPageLoading(false);
