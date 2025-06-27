@@ -98,6 +98,7 @@ import Document from './svgs/document.svg';
 import Star from './svgs/star.svg';
 import Media from './svgs/media.svg';
 import Invoice from './svgs/invoice.svg';
+import { ReactComponent as OrderComp } from './svgs/order.svg';
 import Order from './svgs/order.svg';
 import Payment from './svgs/payment.svg';
 import Message from './svgs/message.svg';
@@ -295,6 +296,7 @@ import Image from './svgs/image.svg';
 import Loader from './svgs/loader.svg';
 import CampaignDefaultImg from './svgs/campaign-default.svg';
 import Campaign from './svgs/campaign.svg';
+import { ReactComponent as CampaignBlack } from './svgs/CampaignBlack.svg';
 import DefaultPicture from './svgs/default-picture.svg';
 import TimeIcon from './svgs/time-icon.svg';
 import ArrowLeftIcon from './svgs/arrowLeft.svg';
@@ -428,6 +430,7 @@ import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import { ReactComponent as SettingsIconComponent } from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import { ReactComponent as ExternalBlackComp } from './svgs/external-link-black.svg';
 import SearchIcon from './svgs/searchIcon.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
 import DiscountOfferSVG from './svgs/discount_offer.svg';
@@ -745,6 +748,7 @@ export const SHARED_SVGS = {
   ChecklistCompletion: ChecklistCompletion,
   plusIconComponent,
   SearchNew: SearchNew,
+  CampaignBlackComp: CampaignBlack,
   NoTemplates,
   NotificationThreadIcon,
   NotificationZoeyIcon,
@@ -941,6 +945,7 @@ export const SHARED_SVGS = {
   Message,
   Media,
   Order,
+  OrderComp,
   Invoice,
   Payment,
   Minus,
@@ -1115,6 +1120,7 @@ export const SHARED_SVGS = {
   SettingsBlack,
   SettingsIconComponent,
   ExternalBlack,
+  ExternalBlackComp,
   SearchIcon,
   EnterIcon,
   DiscountOfferSVG,
