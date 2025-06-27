@@ -84,6 +84,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       setInputErrors={() => {}}
       setShowOtpInput={() => {}}
       otpScreen={true}
+      setIsLoginScreen={setIsLoginScreen}
     >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
