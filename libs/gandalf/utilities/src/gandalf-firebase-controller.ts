@@ -131,39 +131,40 @@ export const getAgentFlowProgress = async () => {
 /** Updates the agent flow items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
  * @param {string} itemId - The id of the checklist item to update
  */
-export const updateAgentFlowProgress = async (order: number) => {
+export const updateAgentFlowProgressAlt = async (order: number) => {
   const userId = getUserId(store.getState());
   const agentFlowDataFromFirebase = await getAgentFlowProgress();
+
+  const targetItem = agentFlowDataFromFirebase?.find(
+    (i) => 'order' in i && i.order === order
+  );
+
   if (
-    agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
-    'completed'
+    targetItem &&
+    'order' in targetItem &&
+    targetItem.status !== 'completed'
   ) {
-    const itemId = agentFlowDataFromFirebase?.find(
-      (i) => i?.order === order
-    )?.id;
     console.log(
       'item id from updateAgentFlowProgress: ',
-      itemId,
+      targetItem.id,
       'item status from updateAgentFlowProgress: ',
-      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status
+      targetItem.status
     );
-    if (itemId) {
-      const itemRef = doc(
-        globalThis.sellerFirebasedb,
-        IS_PROD_ENV ? 'users_prod' : 'users_qa',
-        userId,
-        'agent_flow',
-        itemId
-      );
-      await updateDoc(itemRef, {
-        status: 'completed',
-        updatedAt: new Date().toISOString(),
-      });
 
-      getAgentFlowProgress();
-    } else {
-      console.error('itemId not found !');
-    }
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow',
+      targetItem.id
+    );
+
+    await updateDoc(itemRef, {
+      status: 'completed',
+      updatedAt: new Date().toISOString(),
+    });
+
+    getAgentFlowProgress();
   }
 };
 
