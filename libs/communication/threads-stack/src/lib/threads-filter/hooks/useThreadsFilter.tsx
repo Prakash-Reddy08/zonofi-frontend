@@ -878,10 +878,6 @@ export const useThreadsFilter = () => {
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
         ? 'THT'
         : 'THG';
-    const prefixedRoutes = selectedRoutes?.map((route) => `Routes#${route}`);
-    const prefixedCustomers = selectedSegments?.map(
-      (segment) => `Segments#${segment}`
-    );
 
     applyThreadFilter({
       workspaceId,
@@ -896,8 +892,8 @@ export const useThreadsFilter = () => {
             transactionType: localAppliedFilters?.issueThreadTransaction,
           },
 
-          routes: prefixedRoutes,
-          customerSegment: prefixedCustomers,
+          routes: selectedRoutes,
+          customerSegment: selectedSegments,
           customers: localAppliedFilters?.customer,
         },
       },
