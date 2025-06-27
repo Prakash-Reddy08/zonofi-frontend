@@ -13,6 +13,7 @@ export const SignUpContainer: React.FC<any> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
+  console.log('isLoginScreen: ', isLoginScreen);
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
       <img src={SVGS.ZotokLogo} className="sign-up-container-img" />

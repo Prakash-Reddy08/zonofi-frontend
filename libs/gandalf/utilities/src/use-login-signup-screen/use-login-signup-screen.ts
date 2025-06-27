@@ -67,9 +67,10 @@ export const useLoginSignupScreen = () => {
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   const onUpdateValue = (key: string, value: string | boolean) => {
-    const temp = { ...sellerDetails };
-    temp[key] = value;
-    setSellerDetails({ ...temp });
+    setSellerDetails((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
   };
 
   const goToStep = (step: SignUpStepType) => {

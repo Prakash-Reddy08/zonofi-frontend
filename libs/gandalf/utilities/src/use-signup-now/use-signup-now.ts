@@ -70,7 +70,6 @@ export const useSignUpNow = ({
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
-  const isLoginScreen = location.pathname === '/login';
   // const loggedInUserType = useGetLoggedInUserType();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
@@ -138,17 +137,17 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email',
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        isSelfOnboarding: !isLoginScreen2 ? true : false,
       };
     } else {
       payload = {
         authChannel: 'mobile',
         mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        isSelfOnboarding: !isLoginScreen2 ? true : false,
       };
     }
     if (isValid) {
-      // finService.trackEvent( isLoginScreen ? 'login-get-otp' : 'signup-get-otp', {
+      // finService.trackEvent( isLoginScreen2 ? 'login-get-otp' : 'signup-get-otp', {
       //   user_id: userData?.id,
       //   email: userData?.email,
       //   name: userData?.firstName + ' ' + userData?.lastName,
@@ -156,7 +155,7 @@ export const useSignUpNow = ({
       // });
       sendOtpAPI({ ...payload });
     }
-  }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
+  }, [loginVal, sellerDetails.isEmail, isLoginScreen2]);
 
   const onVerifyOtp = useCallback(() => {
     if (sellerDetails.isEmail) {
@@ -174,7 +173,7 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-    // finService.trackEvent( isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp', {
+    // finService.trackEvent( isLoginScreen2 ? 'login-verify-otp' : 'signup-verify-otp', {
     //   user_id: userData?.id,
     //   email: userData?.email,
     //   name: userData?.firstName + ' ' + userData?.lastName,
@@ -240,7 +239,7 @@ export const useSignUpNow = ({
     if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (!isLoginScreen) {
+      } else if (!isLoginScreen2) {
         if (!sellerDetails.isEmail) {
           onUpdateValue('phoneNumber', loginVal || '');
         } else {
@@ -256,7 +255,7 @@ export const useSignUpNow = ({
           phoneNumber: userData?.mobile,
         });
         onOtpVerified();
-      } else if (isLoginScreen) {
+      } else if (isLoginScreen2) {
         // Encrypt sensitive data before redirect
         const dataToTransfer = verifyOtpAPIResponse?.data;
         dispatch(onAuthSuccess(dataToTransfer));
@@ -415,13 +414,14 @@ export const useSignUpNow = ({
   }, [sellerDetails.isEmail, sellerDetails.phoneNumber, sellerDetails.emailId]);
 
   useEffect(() => {
-    onUpdateValue('isEmail', sellerDetails.isEmail);
     if (sellerDetails.phoneNumber) {
       setShowOtpInput(true);
       setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
+      onUpdateValue?.('isEmail', false);
     } else if (sellerDetails?.emailId) {
       setShowOtpInput(true);
       setLoginVal(sellerDetails.emailId);
+      onUpdateValue?.('isEmail', true);
     }
   }, []);
 
@@ -446,7 +446,7 @@ export const useSignUpNow = ({
     inputErrors,
     validateInput,
     setInputErrors,
-    isLoginScreen,
+    isLoginScreen2,
     setIsLoginScreen,
   };
 };
