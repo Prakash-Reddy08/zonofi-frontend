@@ -874,18 +874,13 @@ export const useThreadsFilter = () => {
   };
 
   const onApplyFilter = () => {
-    console.log('onAppliedFilter');
     let channelType =
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
         ? 'THT'
         : 'THG';
-    setLocalAppliedFilters((prev) => ({
-      ...prev,
-      routes: selectedRoutes,
-      customerSegment: selectedSegments,
-    }));
+
     applyThreadFilter({
       workspaceId,
       body: {
@@ -906,7 +901,6 @@ export const useThreadsFilter = () => {
       },
       sellerWorkspaceId: workspaceId,
     });
-    console.log(selectedRoutes, 'selectedRoutes');
 
     dispatch(
       updateAppliedThreadsFitler({ threadsFilters: localAppliedFilters })
