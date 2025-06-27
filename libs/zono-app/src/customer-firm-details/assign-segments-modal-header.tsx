@@ -72,19 +72,14 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
         </TouchableOpacity>
 
         <View
-          style={[
-            globalStyles.alCentJcCenter,
-            {
-              pointerEvents: 'none', // allows clicks to pass through
-            },
-          ]}
+          style={[globalStyles.alCentJcCenter, globalStyles.pointerEventNone]}
         >
           <Text
             style={[
               globalStyles.ttHovesDemiBold18,
+              globalStyles.textAlignCenter,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                textAlign: 'center',
               },
               headerStyle,
             ]}
@@ -94,9 +89,9 @@ export const AssignSegmentsModalHeader: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesRegular14,
+              globalStyles.textAlignCenter,
               {
                 color: colors['lightTheme'].primaryTextBlack,
-                textAlign: 'center',
               },
               headerStyle,
             ]}

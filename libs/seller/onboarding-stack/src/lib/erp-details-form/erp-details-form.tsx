@@ -78,7 +78,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
           <InputField
             label={Strings.ERP_NAME}
             initialValue={data.erpName}
-            containerStyle={{width: 362}}
+            containerStyle={{ width: 362 }}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setData({ ...data, erpName: text });
@@ -108,7 +108,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
           <InputField
             label={Strings.ERP_VERSION}
             initialValue={data.erpVersion}
-            containerStyle={{width: 362}}
+            containerStyle={{ width: 362 }}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setData({ ...data, erpVersion: text });
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginHorizontal: wp(5),
-    marginLeft: 20
+    marginLeft: 20,
   },
   left: { paddingRight: wp(1), width: wp(30) },
   right: { paddingLeft: wp(0), width: wp(20) },

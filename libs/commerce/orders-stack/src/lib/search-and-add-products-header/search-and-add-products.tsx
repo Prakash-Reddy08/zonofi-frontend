@@ -8,10 +8,9 @@ export interface SearchAndAddProductsHeaderProps {
   goBackText: string;
 }
 
-export const SearchAndAddProductsHeader: React.FC<SearchAndAddProductsHeaderProps> = ({
-  goBack,
-  goBackText,
-}) => {
+export const SearchAndAddProductsHeader: React.FC<
+  SearchAndAddProductsHeaderProps
+> = ({ goBack, goBackText }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -70,7 +69,6 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     fontSize: 22,
   },
-
 });
 
 export default SearchAndAddProductsHeader;

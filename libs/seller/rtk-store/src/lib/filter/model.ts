@@ -31,6 +31,7 @@ export enum ListInputItemOptions {
   paymentStatus = 'Payment Status',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
+  segmentRoutes = 'Routes ',
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type',
@@ -80,6 +81,7 @@ export enum ListInputItemOptions {
   messageStatus = ' Status',
   customerSegments = 'Customer Segments',
   segment = 'segment',
+  segments = 'segments',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
   promotionsbyType = 'By Type',
@@ -243,6 +245,8 @@ export enum EpochScreenType {
   REPORT = 'REPORT',
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
+  SEGMENT_LIST = 'SEGMENT_LIST',
+  BEAT_PLANS = 'BEAT_PLANS',
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
@@ -252,6 +256,7 @@ export enum EpochScreenType {
   CAMPAIGN_DAY_WISE = 'CAMPAIGN_DAY_WISE',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
+  CREATE_BEAT_PLAN = 'CREATE_BEAT_PLAN',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
   CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
 }
@@ -277,10 +282,17 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  SEGMENTS_SCREEN = 'SEGMENTS_SCREEN',
+  GROUPS_SCREEN = 'GROUPS_SCREEN',
+  SEGMENTS_DETAILS_SCREEN = 'SEGMENTS_DETAILS_SCREEN',
   PRODUCTS_SCREEN = 'PRODUCTS_SCREEN',
+  DYNAMIC_SEGMENT_SCREEN = 'DYNAMIC_SEGMENT_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  DYNAMIC_SEGMENTS_REPORTS = 'DYNAMIC_SEGMENTS_REPORTS',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS = 'DYNAMIC_SEGMENTS_REPORTS_DETAILS',
+  BEAT_PLANS_SCREEN = 'BEAT_PLANS_SCREEN',
 }
 
 type SiftScreenValueType = {
@@ -503,4 +515,5 @@ export interface Mappings<T> {
   filterKey: ListFilterKeys;
   multiSelect?: boolean;
   updateValues?: boolean;
+  appliedFilterIds?: string[];
 }

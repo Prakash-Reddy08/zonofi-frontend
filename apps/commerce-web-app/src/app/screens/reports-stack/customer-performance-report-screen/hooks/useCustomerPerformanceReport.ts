@@ -100,7 +100,7 @@ export const useCustomerPerformanceReport = () => {
     // ]
     //   ?.filter((i) => i.selected)
     //   ?.map((item) => item.value);
-    const pincodes = appliedSiftFilters?.pincodes;
+    const pincodes = appliedSiftFilters?.pincode;
     const districts = appliedSiftFilters?.districts;
     const states = appliedSiftFilters?.state;
     const customers = appliedSiftFilters?.customer;

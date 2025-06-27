@@ -34,7 +34,6 @@ interface ActivityDownloadModalProps {
 }
 const screen = MobileSiftScreen.DAYBOOK;
 const DOWNLOAD_FORMAT = 'xlsx';
-const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
 
 export const ActivityDownloadModal = React.forwardRef(
   (props: ActivityDownloadModalProps, ref: Ref<BottomSheetModal>) => {
@@ -58,7 +57,6 @@ export const ActivityDownloadModal = React.forwardRef(
     // File Download Hook
     const { downloadFile, isLoading } = useDownloadFile({
       downloadFormat: DOWNLOAD_FORMAT,
-      saveFilePath: downloadDirPath,
       onClose: () => {},
       onSuccess: () => ref?.current?.close(),
       errorMessage: Strings.DOWNLOAD_FAILED,

@@ -366,9 +366,14 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  BeatPlans = `Beat Plans`,
   AssignSegments = 'Assign Segments',
   RemoveSegments = 'Remove Segments',
   SyncFromWhatApp = 'Sync from WhatsApp',
+}
+
+export enum DynamicSegmentActions {
+  CreateSegment = 'Create Segment',
 }
 
 export interface CustomerData {
@@ -403,6 +408,7 @@ export interface CustomerData {
   sellerWorkspaceId: string;
   inviteId: string;
   city: string;
+  grossCreditLimit?: number;
   totalDebit: number;
   totalCredit: number;
   outStandingBalance: number;
@@ -437,15 +443,32 @@ export interface CustomerData {
   teamMemberCount?: number;
 }
 
+export interface CustomerSchemeSummary {
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
+  companyName: string;
+  distributorCode: string;
+  phone?: string;
+  id: string;
+}
+
 export interface Route {
   channelId: string;
   channelName: string;
   folderType: string;
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
 }
 export interface CustomerSegment {
   channelId: string;
   channelName: string;
   folderType: string;
+  customerGroupType: string;
+  id: string;
+  name: string;
+  parentId: string;
 }
 export interface AssignedTeamMember {
   id: string;
@@ -764,6 +787,8 @@ export interface InvitedCustomerRecord {
   address: null;
   profilePic: null;
   wgstin: null;
+  routes?: Route[];
+  customer_segment?: CustomerSegment[];
 }
 export interface InvitedCustomer {
   customers: InvitedCustomerRecord[];
@@ -777,6 +802,10 @@ export type CustomerByIdResponse = InvitedCustomer;
 export interface CustomerByIdRequest {
   inviteId: string;
   workspaceId: string;
+}
+export interface customersByCode {
+  workspaceId: string;
+  customerCodeRes: string[];
 }
 
 export type MessageHistoryRequest = CustomerByIdRequest;
@@ -883,6 +912,9 @@ export interface CustomerSegment {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerRoute {
@@ -890,6 +922,9 @@ export interface CustomerRoute {
   channelName: string;
   folderId: string;
   type: string;
+  customerGroupType: string;
+  name: string;
+  parentId: string;
 }
 
 export interface CustomerTeamMember {
@@ -1011,6 +1046,7 @@ export interface CreateCustomerRequest {
   location?: number[];
   priceListCode?: string;
   customAttributes?: Record<string, string | string[] | number>;
+  isArchive?: boolean;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1019,8 +1055,8 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  name: string;
-  companyName: string;
+  name?: string;
+  companyName?: string;
   telephone?: string;
   email?: string;
   inviteId?: string;
@@ -1046,16 +1082,16 @@ export interface CreateCustomerDetails {
 }
 
 export interface CreateCustomerShippingAddress {
-  shippingAddress1: string;
-  shippingAddress2: string;
-  city: string;
-  state: string;
-  pincode: string;
+  shippingAddress1?: string;
+  shippingAddress2?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
   countryCode: string;
 }
 
 export interface CreateCustomerPhysicalAddress {
-  address1: string;
+  address1?: string;
   address2?: string;
 }
 
@@ -1215,10 +1251,12 @@ interface PhysicalAddress {
 }
 
 export interface NewCustomerData {
-  firmName: string | null;
+  companyName: string | null;
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
+  email: string | null;
+  address: string | null;
 }
 
 export interface NewCustomerDetails {
@@ -1381,4 +1419,51 @@ export interface OutputCfa {
   salesOrg: string;
   cfaCode: string;
   divisionCodes: { code: string }[];
+}
+
+export interface OutstandingCustomersResponse {
+  inviteid: string;
+  customername: string;
+  customerfirmname: string;
+  outstandingamount: string;
+  sellerworkspaceid: string;
+}
+
+export interface OutstandingCustomerRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerIds: string[];
+    sellerworkspaceid: string;
+  };
+}
+
+export interface CustomerFilters {
+  routes: CustomerGroupFilter[];
+  customerSegment: CustomerGroupFilter[];
+  divisions: Division[];
+}
+
+interface Division {
+  id: string;
+  name: string;
+}
+
+export interface CustomerGroupFilter {
+  id: string;
+  name: string;
+  customerGroups: CustomerGroup[];
+  subFolders: CustomerGroupFilter[];
+}
+
+interface CustomerGroup {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
 }

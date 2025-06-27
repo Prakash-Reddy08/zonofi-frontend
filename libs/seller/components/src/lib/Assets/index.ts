@@ -208,7 +208,8 @@ import TrashCan from './pngs/trash-can.png';
 import RightArrowBlack from './svgs/right-arrow-black.svg';
 import { ReactComponent as ManageAccount } from './svgs/manage-account.svg';
 import { ReactComponent as WalletIconComponent } from './svgs/WalletIcon.svg';
-
+import { ReactComponent as TouchIcon } from './svgs/touch.svg';
+import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -275,6 +276,7 @@ export const SVGS = {
   CircleIconSVG: CircleIconSVG,
   CircleColor: CircleColor,
   CircleDown: CircleDown,
+  RupeeComp,
   CloseIconSVG: CloseIconSVG,
   CloseDrawer: CloseDrawer,
   CopyLink: CopyLink,
@@ -419,4 +421,5 @@ export const SVGS = {
   SelectedRadio,
   RightArrowBlack,
   ManageAccount,
+  TouchIcon,
 };

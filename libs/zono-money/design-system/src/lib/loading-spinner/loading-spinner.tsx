@@ -1,8 +1,5 @@
 import React from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
-
-import { ActivityIndicator } from 'react-native-paper';
-import { colors } from '../colors/colors';
 import { TailSpin } from 'react-loader-spinner';
 import { isNumber } from 'lodash';
 

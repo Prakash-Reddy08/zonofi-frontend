@@ -35,14 +35,29 @@ export const CHECKLIST_NAV_MAP: Record<
     params: '',
     openDrawer: 'add',
   },
-  'Generate WABA Link': {
-    route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
-    params: '',
-    openDrawer: 'add',
-  },
+  // 'Generate WABA Link': {
+  //   route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+  //   params: '',
+  //   openDrawer: 'add',
+  // },
+  // 'WABA SignUp': {
+  //   route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+  //   params: 'add',
+  //   openDrawer: null,
+  // },
   'Review Campaign List': {
     route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
     params: '',
+    openDrawer: null,
+  },
+  'View and Edit Campaign': {
+    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    params: 'edit',
+    openDrawer: null,
+  },
+  'Launch Campaign': {
+    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    params: 'publish',
     openDrawer: null,
   },
 };

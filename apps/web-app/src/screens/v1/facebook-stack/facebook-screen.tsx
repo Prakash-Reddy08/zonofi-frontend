@@ -1,8 +1,7 @@
 import { getConfigValue } from '@zonofi/common';
-import { getAllConnectedWabaAccounts, useAppSelector, useLazyGetConnectedUsersDataApiQuery } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Helmet } from 'react-helmet';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 declare global {
   interface Window {
@@ -20,18 +19,15 @@ export const FacebookScreen: React.FC = () => {
   const queryParams = new URLSearchParams(location.search);
   const name = queryParams.get('name');
   const wabaNumber = queryParams.get('wabaNumber');
-  
-  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
- 
 
-  
+  const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
+
   React.useEffect(() => {
     window.location.href = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
-      wabaNumber ||  wapp_platform_number || ''
+      wabaNumber || wapp_platform_number || ''
     )}&text=Hi I would like to know more about the campaign ${name}`;
   }, [campaignId, wabaNumber, wapp_platform_number]);
 
-  
   return (
     <div>
       <Helmet>

@@ -7,7 +7,11 @@ import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import {
   SellerDetails,
   SellerDetailsBusinessCategory,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface BusinessCategoryProps {
   goBack: () => void;
@@ -47,6 +51,8 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
   sellerDetails,
 }) => {
   const [showWarning, setShowWarning] = useState<boolean>(false);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
@@ -57,9 +63,19 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
           Select the option that best describes your business type.
         </p>
         {showWarning && (
-          <span className="primary-font-regular" style={{ color: 'red' }}>
-            Please select a business category
-          </span>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: '8px',
+              alignItems: 'center',
+            }}
+          >
+            <SVGS.InfoErrorIconComponent />
+            <span className="primary-font-regular" style={{ color: '#DD360C' }}>
+              Please select a business category
+            </span>
+          </div>
         )}
 
         <div className="businessCategory">
@@ -119,6 +135,12 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
             }
             onClick={() => {
               if (sellerDetails?.category) {
+                finService.trackEvent('signup-business-category-selected', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
                 setShowWarning(false);
                 setYourIndustry();
               } else {

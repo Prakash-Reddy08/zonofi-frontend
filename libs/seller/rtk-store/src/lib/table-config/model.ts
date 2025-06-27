@@ -442,9 +442,9 @@ export type PrincipalSchemesColumnKey =
   | 'schemeName'
   | 'schemeCode'
   | 'status'
-  | 'skuCode'
+  // | 'skuCode'
   | 'schemeTitle'
-  | 'schemeType'
+  // | 'schemeType'
   | 'pts'
   | 'minQty'
   | 'freeQty'
@@ -516,7 +516,10 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'creditLimit'
+  | 'outstanding'
+  | 'city';
 // | 'priceList';
 // | 'gstNumber'
 
@@ -1202,6 +1205,32 @@ export type CustomFieldsDrawerTabelColumnKey =
   | 'type'
   | 'actions';
 
+export type DynamicSegmentsReportColumnKey =
+  | 'sNo'
+  | 'segmentsName'
+  | 'description'
+  | 'totalCustomers'
+  | 'rule'
+  | 'actions';
+
+export type CustomerSegmentColumnKey =
+  | 'sNo'
+  | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
+  | 'totalOrderValue'
+  | 'avgOrderValue'
+  | 'avgItemsPerOrder'
+  | 'totalInvoiceValue'
+  | 'avgInvoiceValue'
+  | 'dueDate'
+  | 'noOfSkus'
+  | 'dispatchDocNumber'
+  | 'noOrdersSince'
+  | 'dispatchDate';
+
 export type TableKey =
   | 'priceProductListConfig'
   | 'priceProductListConfig2'
@@ -1325,7 +1354,11 @@ export type TableKey =
   | 'productCFATableKey'
   | 'credits'
   | 'customFieldsDrawerTableConfig'
-  | 'productCFATableKey';
+  | 'dynamicSegmentsReportConfig'
+  | 'customerSegmentsReportConfig'
+  | 'productCFATableKey'
+  | 'agentAudienceConfig'
+  | 'agentKnowledgeConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1335,13 +1368,13 @@ export type BankAccountColumnKey =
   | 'alias'
   | 'settings';
 
-export type CreditsColumnKey = 
-| 'date'
-| 'type'
-| 'count'
-| 'credit'
-| 'debit'
-| 'balance'
+export type CreditsColumnKey =
+  | 'date'
+  | 'type'
+  | 'count'
+  | 'credit'
+  | 'debit'
+  | 'balance';
 
 export type UPIIdColumnKey =
   | 'UPIId'
@@ -1423,6 +1456,17 @@ export type PaymentRequestKey =
   | 'invoiceAmount'
   | 'action';
 
+export type AgentAudienceKey =
+  | 'checkBox'
+  | 'sno'
+  | 'customer'
+  | 'customerCode'
+  | 'routes'
+  | 'segments'
+  | 'status';
+
+export type AgentKnowledgeKey = 'docName' | 'status' | 'tags' | 'actions';
+
 export interface ColumnConfig {
   name: string;
   field?: string;
@@ -1453,7 +1497,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
     onClick?: any;
     disabled?: boolean;
-    iconTextArray?:any[]
+    iconTextArray?: any[];
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

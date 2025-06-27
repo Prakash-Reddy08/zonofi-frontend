@@ -32,6 +32,7 @@ interface usePaymentDetailsButtonProps {
   paymentId: string;
   collectPaymentModalRef: RefObject<CollectPaymentModalRef>;
   customer_Id?: string;
+  type?: 'daybook' | 'thread';
 }
 
 export const usePaymentDetailsButton = ({
@@ -40,6 +41,7 @@ export const usePaymentDetailsButton = ({
   paymentId,
   collectPaymentModalRef,
   customer_Id = '',
+  type = 'thread',
 }: usePaymentDetailsButtonProps) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -64,7 +66,7 @@ export const usePaymentDetailsButton = ({
 
   useEffect(() => {
     if (confirmPaymentTransactionAPIResponse.isSuccess) {
-      collectPaymentModalRef?.current?.viewSuccessModal();
+      collectPaymentModalRef?.current?.viewSuccessModal(type);
     } else if (confirmPaymentTransactionAPIResponse.isError) {
       dispatch(
         showToast({
@@ -137,7 +139,7 @@ export const usePaymentDetailsButton = ({
       channelId: channelId || '',
       inviteId: customerId,
       workspaceId,
-      text: 'Reject Payment',
+      text: Strings.REJECT_PAYMENT,
       paymentId: String(paymentId),
     };
 

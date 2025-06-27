@@ -21,6 +21,8 @@ import {
 import { SVGS } from '../../assets';
 import { getFileSize } from '../../helpers';
 import { Strings } from '../../locales';
+import { isIos } from '@zonofi/common';
+
 interface Props {
   onCloseHandler: () => void;
 }
@@ -51,7 +53,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Image size should be less than 2MB!',
+          message: Strings.IMAGE_SIZE_LIMIT,
           responseStatus: '',
           type: ErrorVariants.DANGER,
         })
@@ -113,9 +115,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
         onLayout={handleContentLayout}
         style={[
           globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].cloudedPearl,
-          },
+          { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >
         <BottomSheetModalHeader
@@ -131,11 +131,11 @@ export const ProductSearchWithImageModal = React.forwardRef<
         />
         <View
           style={[
-            globalStyles.m16,
+            globalStyles.mT10,
+            globalStyles.mH16,
             globalStyles.borderRd12,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            isIos() ? globalStyles.mB50 : globalStyles.mB20,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           {actions.map((item, index) => (
@@ -152,9 +152,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
+                    { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
                   {item.text}

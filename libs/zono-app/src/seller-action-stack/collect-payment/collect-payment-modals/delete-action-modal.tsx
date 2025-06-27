@@ -10,6 +10,7 @@ import { colors, globalStyles } from '../../../styles';
 import { ACTUAL_WIDTH } from '../../../constants';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../locales';
+import { isIos } from '@zonofi/common';
 
 interface DeleteFileActionProps {
   onCancel: () => void;
@@ -70,7 +71,11 @@ export const DeleteFileAction = React.forwardRef(
             </Text>
 
             <View
-              style={[globalStyles.pH16, globalStyles.mT22, globalStyles.mB20]}
+              style={[
+                globalStyles.pH16,
+                globalStyles.mT22,
+                isIos() ? globalStyles.mB40 : globalStyles.mB24,
+              ]}
             >
               <DualButtonRow
                 leftButtonText={Strings.CANCEL}

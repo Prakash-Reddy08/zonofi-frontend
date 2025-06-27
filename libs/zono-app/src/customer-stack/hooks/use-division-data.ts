@@ -73,7 +73,7 @@ export const useDivisionData = (data: any) => {
       phone: '091' + (newCustomerInfo?.mobile || ''),
       customerDetails: {
         name: String(newCustomerInfo?.contactName),
-        companyName: String(newCustomerInfo?.firmName),
+        companyName: String(newCustomerInfo?.companyName),
         telephone: '091' + newCustomerInfo?.mobile,
         customerCode: String(newCustomerInfo?.customerCode),
         importSource: ImportSourceEnum.MANUAL,

@@ -117,7 +117,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
         {
           borderRadius: 10,
         },
-        globalStyles.shadowGrey90Effect,
+        globalStyles.shadowEffect,
       ]}
       shimmerStyle={{ marginVertical: 16, marginLeft: 10 }}
       shimmerColors={[

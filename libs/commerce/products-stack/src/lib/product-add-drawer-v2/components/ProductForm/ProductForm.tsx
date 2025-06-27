@@ -7,16 +7,15 @@ import {
   dispatch,
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
-  getChecklistSidebarCompletionStatus,
   getIsTourActive,
   getPrincipalWorkspaceDetails,
-  getShowChecklistSidebar,
   getTourDataFromFirbase,
   getUserId,
   getWorkspaceId,
   getWorkspaces,
   Product,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -35,10 +34,14 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Hoverable } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 import { validate } from 'uuid';
 import { getFormattedAmount } from '@zonofi/common';
 import { Spinner } from '@zonofi/commerce-common';
+import _ from 'lodash';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -55,6 +58,7 @@ const initialErrors = {
   productTitle: '',
   price: '',
   skuCode: '',
+  priceWithMargin: '',
 };
 export const ProductForm: React.FC<ProductFormProps> = ({
   formData,
@@ -177,9 +181,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       errors.skuCode = 'Sku code is required';
       isFormValid = false;
     }
-    if (parseFloat(formData.price || '0') < parseFloat(formData.ptr || '0')) {
-      errors.price =
-        'Price should be greater than or equal to Price with Margin';
+    if (
+      formData.ptr &&
+      parseFloat(formData.ptr || '0') < parseFloat(formData.price || '0')
+    ) {
+      errors.priceWithMargin =
+        'Price with Margin should be greater than or equal to Price';
       isFormValid = false;
     }
 
@@ -235,6 +242,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
         <div
+          className="product-form-header-right"
           style={{
             ...globalStyles.flexRowAlCenter,
             ...globalStyles.displayFlex,
@@ -242,72 +250,95 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         >
           {!isEdit && isHulkFlow ? (
             <Tooltip title="Auto Fill Data" arrow>
-              <div
-                className="create-product-auto-fill-data primary-font-semibold"
-                style={{
-                  cursor: 'pointer',
-                  color: '#32A7E8',
-                  ...globalStyles.mR10,
-                  background: 'var(--primary-cyan-prim-c1);',
-                }}
-                onClick={() => {
-                  setFormData({
-                    ...formData,
-                    title: 'Zot Test',
-                    sku: 'ZOT-P001',
-                    price: '499.99',
-                    categories: categories
-                      ?.find(
-                        (category) =>
-                          category.name === 'Trial' || category.name === 'Trail'
-                      )
-                      ?.id?.toString()
-                      ? [
-                          categories
-                            ?.find(
-                              (category) =>
-                                category.name === 'Trial' ||
-                                category.name === 'Trail'
-                            )
-                            ?.id?.toString() ?? '',
-                        ]
-                      : [],
-                  });
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
-                }}
-              >
-                Auto Fill Data
+              <div style={{ position: 'relative' }}>
+                <div
+                  className="create-product-auto-fill-data primary-font-semibold"
+                  style={{
+                    cursor: 'pointer',
+                    color:
+                      isTourActive && currentTourStepIndex !== 10
+                        ? '#32A7E8'
+                        : '#8C8C8C',
+                    ...globalStyles.mR10,
+                    background: 'var(--primary-cyan-prim-c1);',
+                  }}
+                  onClick={() => {
+                    if (isTourActive && currentTourStepIndex !== 10) {
+                      setFormData({
+                        ...formData,
+                        title: 'Zot Test',
+                        sku: 'ZOT-P001',
+                        price: '499.99',
+                        categories: categories
+                          ?.find(
+                            (category) =>
+                              category.name === 'Trial' ||
+                              category.name === 'Trail'
+                          )
+                          ?.id?.toString()
+                          ? [
+                              categories
+                                ?.find(
+                                  (category) =>
+                                    category.name === 'Trial' ||
+                                    category.name === 'Trail'
+                                )
+                                ?.id?.toString() ?? '',
+                            ]
+                          : [],
+                      });
+                      if (isTourActive && currentTourStepIndex === 9) {
+                        dispatch(
+                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                        );
+                      }
+                    }
+                  }}
+                >
+                  Auto Fill Data
+                </div>
+                {currentTourStepIndex === 9 && isTourActive && (
+                  <CustomBeacon style={{ top: 0, left: '-25%' }} />
+                )}
               </div>
             </Tooltip>
           ) : null}
           <Tooltip title="Close" arrow>
-            {/* <img
-                        src={SHARED_SVGS.CloseIconNew}
-                        alt=""
-                        onClick={onClose}
-                        className="product-details-header-close-icon"
-                      /> */}
             <div
-              className="product-details-header-right-close-icon tour-product-drawer-close-icon"
+              className={`product-form-header-right-close-button${
+                [4, 9, 10].includes(currentTourStepIndex) ? '-disabled' : ''
+              } tour-product-drawer-close-icon`}
               onClick={() => {
-                onCancel();
                 if (isTourActive) {
-                  [4, 6].includes(currentTourStepIndex) &&
-                    dispatch(
-                      updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                    );
+                  if (![4, 9, 10].includes(currentTourStepIndex)) {
+                    onCancel();
+                    if (currentTourStepIndex === 6) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (tour) => tour.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                    }
+                  }
+                } else {
+                  updateTourItemsThroughNormalFlow(
+                    false,
+                    tourDataFromFirebase,
+                    isEdit ? 5 : 6
+                  );
+                  onCancel();
                 }
               }}
             >
               <CustomSvg
                 svg={SHARED_SVGS.CloseIconNewComp}
-                className="product-details-header-close-icon icon-button"
                 colors={{
-                  fill: [4, 6].includes(currentTourStepIndex)
-                    ? '#8C8C8C'
-                    : 'black',
+                  fill:
+                    isTourActive && [4, 6, 9, 10].includes(currentTourStepIndex)
+                      ? '#8C8C8C'
+                      : 'black',
                 }}
               />
             </div>
@@ -368,8 +399,22 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 inputFieldProps={{
                   name: 'title',
                   value: formData.title,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('title', e.target.value),
+                  onChange: (e: { target: { value: string } }) => {
+                    const input = e.target.value;
+                    handleInputChange('title', input);
+                  },
+                  onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+                    const input = e.target.value;
+                    const formatted = input
+                      .split(' ')
+                      .map(
+                        (word) =>
+                          word.charAt(0).toUpperCase() +
+                          word.slice(1).toLowerCase()
+                      )
+                      .join(' ');
+                    handleInputChange('title', formatted);
+                  },
                 }}
                 name={''}
               />
@@ -401,7 +446,19 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 title="Description"
                 placeholder="Enter description"
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                onBlur={(e) => {
+                  setIsFocused(false);
+                  const input = e.target.value;
+                  const formatted = input
+                    .split(' ')
+                    .map(
+                      (word) =>
+                        word.charAt(0).toUpperCase() +
+                        word.slice(1).toLowerCase()
+                    )
+                    .join(' ');
+                  handleInputChange('description', formatted);
+                }}
                 // onBlur={(value) => {
                 //   // setIsFocused(false);
                 //   console.log('Description blurred with value:', value);
@@ -409,12 +466,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
                 //   throw new Error('Function not implemented.');
                 // }}
-                onChange={(e) =>
-                  handleInputChange('description', e.target.value)
-                }
+                onChange={(e) => {
+                  const input = e.target.value;
+
+                  handleInputChange('description', input);
+                }}
                 inputFieldProps={{
                   name: 'description',
                   value: formData.description,
+
                   // onChange: (e: { target: { value: string } }) =>
                   //   handleInputChange('description', e.target.value),
                   maxLength: 250,
@@ -470,6 +530,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                     }
                   },
                 }}
+                error={!!errors.priceWithMargin}
+                showIcon
+                helperText={errors?.priceWithMargin}
                 onBlur={() => {
                   const formatted = formatCurrency(displayPTR);
                   setDisplayPTR(formatted);
@@ -623,30 +686,33 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={() => {
-              isTourActive &&
-                (() => {
+              if (isTourActive) {
+                if (currentTourStepIndex === 4) {
+                  dispatch(updateActiveTourTooltipIndex(7));
+                }
+                if ([9, 10].includes(currentTourStepIndex)) {
+                  onCancel();
+                  dispatch(
+                    updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                  );
+                  dispatch(updateShowChecklistCompletionModal(2));
+                }
+                if ([4, 9, 10].includes(currentTourStepIndex)) {
                   const checklistItemId = tourDataFromFirebase?.find(
-                    (tour) => tour?.order === activeChecklistItemIndex
+                    (tour) => tour.order === activeChecklistItemIndex
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
-                })();
-              onCancel();
+                }
+              } else {
+                updateTourItemsThroughNormalFlow(
+                  false,
+                  tourDataFromFirebase,
+                  isEdit ? 5 : 6
+                );
+                onCancel();
+              }
             }}
           />
-
-          {/* <button
-            style={{ width: '40%', display: 'flex', justifyContent: 'center' }}
-            type="submit"
-            className="submit-button"
-            disabled={isLoading}
-          >
-            <Check size={18} />
-            {isLoading
-              ? 'Adding...'
-              : isEdit
-                ? 'Update Product'
-                : 'Add Product'}
-          </button> */}
           <div style={{ position: 'relative', flex: 1 }}>
             <ZoButton
               className="font-semiBold add-product-submit-button tour-product-add-button"
@@ -685,7 +751,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       listDivisionAPIResponse={listDivisionAPIResponse}
       onBack={() => setIsOtherDetailsOpen(false)}
       onContinue={() => {
-        setIsOtherDetailsOpen(false);
+        if (validateForm()) {
+          onSubmit(formData);
+        } else {
+          setIsOtherDetailsOpen(false);
+        }
       }}
     />
   );

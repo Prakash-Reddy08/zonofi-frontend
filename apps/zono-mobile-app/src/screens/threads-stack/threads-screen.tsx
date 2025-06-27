@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   BottomNavigationStackNavProps,
   ScreenWrapper,
@@ -23,16 +23,18 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { isAndroid } from '@zonofi/common';
 
-const THREADS_FILTER_SCREEN: Record<
-  ThreadsScreenTabs,
-  MobileSiftScreen | undefined
-> = {
+const THREADS_FILTER_SCREEN = (
+  isSales: boolean
+): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
   [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
-  [ThreadsScreenTabs.Customers]: MobileSiftScreen.CUSTOMER_THREADS,
+  [ThreadsScreenTabs.Customers]: isSales
+    ? undefined
+    : MobileSiftScreen.CUSTOMER_THREADS,
   [ThreadsScreenTabs.Routes]: undefined,
   [ThreadsScreenTabs.Groups]: undefined,
-};
+});
 
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
@@ -41,6 +43,7 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const isSales = loggedInUser === InviteUserType.SALES_LOWER;
   const [selectedTab, setSelectedTab] = React.useState(0);
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
   const showRoutes = useAppSelector(getShowRoutesState);
@@ -53,9 +56,9 @@ export const ThreadsScreen: React.FC<
     const tab = Object.values(ThreadsScreenTabs).slice(showRoutes ? 0 : 1)[
       selectedTab
     ];
-    const screen = THREADS_FILTER_SCREEN?.[tab];
+    const screen = THREADS_FILTER_SCREEN(isSales)?.[tab];
     return screen;
-  }, [selectedTab, showRoutes]);
+  }, [selectedTab, showRoutes, isSales]);
 
   const handleSearchModalPress = () => {
     //@ts-ignore
@@ -75,13 +78,17 @@ export const ThreadsScreen: React.FC<
     ref.current?.onOpenActiveCheckInModal();
   };
 
+  useEffect(() => {
+    if (route.params.newCustomer) {
+      ref.current?.onCustomerSuccessModal(route.params.newCustomer);
+    }
+  }, []);
+
   return (
     <ScreenWrapper
       containerStyle={[
         { backgroundColor: colors['lightTheme'].background },
-        {
-          marginBottom: route?.params?.bottomInsets,
-        },
+        { marginBottom: isAndroid() ? route?.params?.bottomInsets : 0 },
       ]}
     >
       <TopHeader

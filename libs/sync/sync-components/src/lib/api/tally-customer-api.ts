@@ -4,6 +4,7 @@ import {
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
+import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
@@ -11,6 +12,7 @@ interface TallyCustomerAPIProps {
   workspaceId: string;
   fromDate: string;
   toDate: string;
+  companyName?: string;
 }
 
 export const TallyCustomerAPI = async ({
@@ -19,64 +21,70 @@ export const TallyCustomerAPI = async ({
   workspaceId,
   fromDate,
   toDate,
+  companyName,
 }: TallyCustomerAPIProps) => {
-console.log('TallyCustomerAPIcalled');  
+  console.log('TallyCustomerAPIcalled');
   let customerGroupsResponse = null;
   let customersResponse = null;
   let groupNames = null;
-  if (CUSTOMER_ALTERID && CUSTOMER_ALTERID !== undefined && CUSTOMER_ALTERID > "0" ) {
+  // @ts-ignore
+  const pref = await window.electron?.getPreferences();
+  if (
+    CUSTOMER_ALTERID &&
+    CUSTOMER_ALTERID !== undefined &&
+    CUSTOMER_ALTERID > '0'
+  ) {
     console.log(
       'Request Payload Customers Group: ',
-      tallyCustomersGroupRequestPayload
+      tallyCustomersGroupRequestPayload(
+        companyName || pref?.settings?.currentSyncCompany
+      )
     );
     //@ts-ignore
     customerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload,
+      xmlReqData: tallyCustomersGroupRequestPayload(companyName),
     });
-    console.log('customerGroupsResponse',customerGroupsResponse);
+    console.log('customerGroupsResponse', customerGroupsResponse);
 
     groupNames = await extractGroupNames(customerGroupsResponse);
-    console.log('groupNames',groupNames);
+    console.log('groupNames', groupNames);
 
     console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomersWithAlterId(CUSTOMER_ALTERID)
+      getTallyCustomersWithAlterId(
+        CUSTOMER_ALTERID,
+        companyName || pref?.settings?.currentSyncCompany
+      )
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID),
-      workspaceId, 
+      xmlReqData: getTallyCustomersWithAlterId(
+        CUSTOMER_ALTERID,
+        companyName || pref?.settings?.currentSyncCompany
+      ),
+      workspaceId,
     });
   } else {
     console.log(
-      'Request Payload Customers Group: ',
-      tallyCustomersGroupRequestPayload
-    );
-    customerGroupsResponse =
-      //@ts-ignore
-      await window.electron.getCustomerGroups({
-        hostname,
-        xmlReqData: tallyCustomersGroupRequestPayload,
-      });
-
-    console.log('customerGroupsResponse: ', customerGroupsResponse);
-
-    groupNames = await extractGroupNames(customerGroupsResponse);
-    console.log(
       'Request Payload Customers(Ledger): ',
-      getTallyCustomerWithDateRange(fromDate, toDate)
-      // getTallyCustomerWithDateRange(fromDate, toDate)
+      getTallyCustomerWithDateRange(
+        fromDate,
+        toDate,
+        companyName || pref?.settings?.currentSyncCompany
+      )
     );
-
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate),
+      xmlReqData: getTallyCustomerWithDateRange(
+        fromDate,
+        toDate,
+        companyName || pref?.settings?.currentSyncCompany
+      ),
       workspaceId,
     });
-    console.log('customersResponse: ', customersResponse);
   }
 
   return {

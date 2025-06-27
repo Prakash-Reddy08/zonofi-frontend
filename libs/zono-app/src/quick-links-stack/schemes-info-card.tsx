@@ -4,6 +4,7 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
+import { ACTUAL_WIDTH } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
 import { AddToCartVariant, SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
@@ -27,11 +28,10 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
     schemeItem?.startsAt,
     schemeItem?.endsAt
   );
-  const {
-    status: statusText,
-    color: statusColor,
-    backgroundColor: statusBackgroundColor,
-  } = getSchemeStatusConfig(schemeItem?.startsAt, schemeItem?.endsAt);
+  const { status: statusText } = getSchemeStatusConfig(
+    schemeItem?.startsAt,
+    schemeItem?.endsAt
+  );
 
   const promotionType = schemeItem.promotionType;
 
@@ -61,18 +61,21 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-            <Text
-              style={[
-                globalStyles.textSecondaryGreyHmedium14,
-                { fontSize: 12 },
-              ]}
-            >
-              {`${Strings.SKU_X.replace('X', '')}`}
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium12]}>
+                {`${Strings.SKU_X.replace('X', '')}`}
+              </Text>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey },
+                  {
+                    color: colors['lightTheme'].textPrimaryGrey,
+                    maxWidth: isBuyXGetY
+                      ? ACTUAL_WIDTH * 0.5
+                      : ACTUAL_WIDTH * 0.41,
+                  },
                 ]}
+                numberOfLines={1}
               >
                 {isBuyXGetY
                   ? schemeItem?.skusX?.toString()
@@ -80,7 +83,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   ? schemeItem?.sku?.toString()
                   : '-'}
               </Text>
-            </Text>
+            </View>
             {Status.ACTIVE === statusText ? (
               <Icon
                 type="material-community"

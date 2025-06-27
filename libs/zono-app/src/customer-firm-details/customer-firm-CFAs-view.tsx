@@ -1,14 +1,13 @@
 import React, { useCallback } from 'react';
 import { ScrollView, View, FlatList } from 'react-native';
 import { DivisionDaum, Location } from '@zonofi/seller-rtk-store';
-import { globalStyles, colors } from '../styles';
-import { Text } from '../common';
-import { Strings } from '../locales';
-import { SVGS } from '../assets';
+import { useCustomerFirmCfaDivision } from '../hooks';
+import { Divider, EmptyStateView, Text } from '../common';
+import { colors, globalStyles } from '../styles';
 import { DivisionItemView } from './division-item-view';
 import { CFADivisonListItem } from './cfa-divisions-list-item';
-import { EmptyStateView, Divider } from '../common';
-import { useCustomerFirmCfaDivision } from '../hooks';
+import { Strings } from '../locales';
+import { SVGS } from '../assets';
 
 interface CustomerFirmCFAsDivisionViewProps {
   onCfasDivisionSave: (item: any) => void;
@@ -50,8 +49,8 @@ export const CustomerFirmCFAsDivisionView: React.FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {divisions?.map((item) => {
-              const division = item as DivisionDaum;
+            {divisions?.map((dItem) => {
+              const division = dItem as DivisionDaum;
               return (
                 <DivisionItemView
                   key={division.id}
@@ -60,16 +59,16 @@ export const CustomerFirmCFAsDivisionView: React.FC<
                   onPress={() => {
                     const cfa = {
                       id: item.id,
-                      supplierName: item?.supplierName,
+                      supplierName: item.supplierName,
                       fulfillmentLocationCode:
-                        item?.fulfillmentLocationCode ?? item?.cfaCode,
+                        item.fulfillmentLocationCode ?? item.cfaCode,
                     };
 
                     const selectedDivision = {
                       id: division.id,
                       name: division.name,
                       code: division.code,
-                      isActive: division.isActive ?? true,
+                      isActive: division?.isActive ?? true,
                     };
                     onDivisionSelection?.(cfa, selectedDivision);
                   }}

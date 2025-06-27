@@ -5,6 +5,7 @@ import { ImageBox } from './image-box';
 import { Text } from '../../common';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../../locales';
+import { isIos } from '@zonofi/common';
 
 interface FooterProps {
   onSubmit: () => void;
@@ -26,6 +27,7 @@ export const Footer: React.FC<FooterProps> = ({
       style={[
         globalStyles.flex1,
         globalStyles.p16,
+        isIos() ? globalStyles.pB50 : globalStyles.pB30,
         globalStyles.gap16,
         {
           backgroundColor: colors['lightTheme'].black,
@@ -62,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({
             globalStyles.pH6,
             {
               color: colors['lightTheme'].white,
-              backgroundColor: '#404040',
+              backgroundColor: colors['lightTheme'].blackOlive,
             },
           ]}
         >

@@ -41,7 +41,6 @@ interface CustomerFormProps {
   onSubmit: (formData: CompleteCustomerFormData) => void;
   onCancel: () => void;
   isLoading: boolean;
-  existingCustomer?: Customer;
   isLoadingCustomer: boolean;
   isEdit: boolean;
   isSwitchOn: boolean;
@@ -91,7 +90,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   onSubmit,
   onCancel,
   isLoading,
-  existingCustomer,
   isLoadingCustomer,
   isEdit,
   isSwitchOn,
@@ -108,24 +106,10 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   const [customerDetailsValidation, setCustomerDetailsValidation] =
     useState<CustomerDetailsValidation>(customerDetailsValidationInitialState);
   const [isFocused, setIsFocused] = useState(false);
-  const [listCategoriesAPI, listCategoriesAPIResponse] =
-    useGetCategoriesMutation();
-  const [categories, setCategories] = useState<
-    Array<{ id: number; name: string }>
-  >([]);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  useEffect(() => {
-    // Fetch categories when component mounts
-    listCategoriesAPI({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
 
   const workspaces = useAppSelector(getWorkspaces);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -146,17 +130,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       });
     }
   }, [selectedPrincipal?.sellerId]);
-
-  useEffect(() => {
-    if (listCategoriesAPIResponse?.data?.individualCategories) {
-      const formattedCategories =
-        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
-          id: cat.id,
-          name: cat.name,
-        }));
-      setCategories(formattedCategories);
-    }
-  }, [listCategoriesAPIResponse]);
 
   const validationRules: Record<
     string,
@@ -261,30 +234,36 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 className="create-customers-auto-fill-data semi-bold-14"
                 style={{
                   cursor: 'pointer',
-                  color: '#32A7E8',
+                  color:
+                    isTourActive && currentTourStepIndex !== 9
+                      ? '#32A7E8'
+                      : '#8C8C8C',
                   marginRight: '16px',
                 }}
                 onClick={() => {
                   // handleInputChange('firmName', 'Zotok');
                   // handleInputChange('code', 'Zo100');
                   // handleInputChange('mobile', '9881217192');
-
-                  setFormData({
-                    ...formData,
-                    firmName: 'Zotok',
-                    code: 'Zo100',
-                    mobile: '9881217192',
-                    name: 'Zotok',
-                  });
-                  dispatch(
-                    updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                  );
+                  if (isTourActive && currentTourStepIndex !== 9) {
+                    setFormData({
+                      ...formData,
+                      firmName: 'Zotok',
+                      code: 'Zo100',
+                      mobile: '9881217192',
+                      name: 'Zotok',
+                    });
+                    if (isTourActive && currentTourStepIndex === 8) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                      );
+                    }
+                  }
                 }}
               >
                 Auto Fill Data
               </div>
               {currentTourStepIndex === 8 && isTourActive && (
-                <CustomBeacon style={{ top: '50%', left: '-10%' }} />
+                <CustomBeacon style={{ top: 0, left: '-25%' }} />
               )}
             </div>
           ) : null}
@@ -296,11 +275,17 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 ? '#8C8C8C'
                 : '#000',
             }}
-            className="close-button tour-customer-drawer-close-icon"
+            className={`customer-add-drawer-close-button ${
+              [4, 8, 9].includes(currentTourStepIndex) && isTourActive
+                ? 'customer-add-drawer-close-button-disabled'
+                : ''
+            } tour-customer-drawer-close-icon`}
             onClick={() => {
-              [4, 8, 9].includes(currentTourStepIndex) &&
-                isTourActive &&
+              if (isTourActive) {
+                ![4, 8, 9].includes(currentTourStepIndex) && onCancel();
+              } else {
                 onCancel();
+              }
             }}
           />
         </div>
@@ -612,35 +597,42 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             backgroundColor: '#132c45',
           }}
         >
-          <ZoButton
-            className="font-semiBold"
-            style={{ width: '48%' }}
-            label="Cancel"
-            variant="secondaryDanger"
-            size="medium"
-            shape="squared"
-            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
-            // endIcon={<ArrowForwardIcon />}
-            onClick={() => {
-              onCancel();
-              isTourActive &&
-                (() => {
+          <div style={{ width: '48%' }}>
+            <ZoButton
+              className="font-semiBold"
+              style={{ width: '100%' }}
+              label="Cancel"
+              variant="secondaryDanger"
+              size="medium"
+              shape="squared"
+              startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
+              // endIcon={<ArrowForwardIcon />}
+              onClick={() => {
+                if (isTourActive) {
+                  if (currentTourStepIndex === 4) {
+                    dispatch(updateActiveTourTooltipIndex(6));
+                  }
+                  if ([8, 9].includes(currentTourStepIndex)) {
+                    onCancel();
+                    dispatch(
+                      updateActiveTourTooltipIndex(currentTourStepIndex + 2)
+                    );
+                    dispatch(updateShowChecklistCompletionModal(1));
+                  }
                   const checklistItemId = tourDataFromFirebase?.find(
                     (tour) => tour.order === activeChecklistItemIndex
                   )?.id;
                   checklistItemId && updateTourProgress(checklistItemId);
-                })();
-              if (isTourActive) {
-                dispatch(
-                  updateActiveTourTooltipIndex(currentTourStepIndex + 2)
-                );
-                dispatch(updateShowChecklistCompletionModal(1));
-              }
-            }}
-          />
-          <div style={{ position: 'relative', flex: 1 }}>
+                } else {
+                  onCancel();
+                }
+              }}
+            />
+          </div>
+          <div style={{ position: 'relative', flex: 1, width: '48%' }}>
             <ZoButton
               className="customer-details-add-customer-button font-semiBold"
+              style={{ width: '100%' }}
               label={
                 isLoading
                   ? 'Adding...'

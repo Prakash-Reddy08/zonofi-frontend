@@ -55,7 +55,10 @@ export function getTallyStockitemRequestPayload(alterId: string): string {
     </ENVELOPE>`;
 }
 
-export function getTallyCustomerRequestPayload(alterId: string): string {
+export function getTallyCustomerRequestPayload(
+  alterId: string,
+  companyName?: string
+): string {
   return `
     <ENVELOPE>
         <HEADER>
@@ -68,6 +71,11 @@ export function getTallyCustomerRequestPayload(alterId: string): string {
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -150,7 +158,8 @@ export function getCustomStockItemPayload(
 
 export function getCustomerDataPayload(
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ): string {
   return `
     <ENVELOPE>
@@ -166,6 +175,11 @@ export function getCustomerDataPayload(
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
@@ -262,7 +276,7 @@ export const tallyActiveCompanyRequestPayload = `
   </BODY>
 </ENVELOPE>`;
 
-export const tallyInvoicesGroupRequestPayload = `
+export const tallyInvoicesGroupRequestPayload = (companyName?: string) => `
 <ENVELOPE>
     <HEADER>
         <VERSION>1</VERSION>
@@ -274,6 +288,11 @@ export const tallyInvoicesGroupRequestPayload = `
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -316,7 +335,7 @@ export const tallyInvoicesGroupRequestPayload = `
 //     </BODY>
 // </ENVELOPE>`;
 
-export const tallyCustomersGroupRequestPayload = `
+export const tallyCustomersGroupRequestPayload = (companyName?: string) => `
 <ENVELOPE>
     <HEADER>
         <VERSION>1</VERSION>
@@ -328,6 +347,11 @@ export const tallyCustomersGroupRequestPayload = `
         <DESC>
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -341,7 +365,19 @@ export const tallyCustomersGroupRequestPayload = `
     </BODY>
 </ENVELOPE>`;
 
-export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
+export const getTallySalesOrderInsert = (
+  orders: GetSalesOrderResponse[],
+  companyName: string
+) => {
+  const escapeXml = (str: string) => {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
   return `
             <ENVELOPE>
                 <HEADER>
@@ -351,6 +387,13 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                     <IMPORTDATA>
                         <REQUESTDESC>
                             <REPORTNAME>Vouchers</REPORTNAME>
+                            <STATICVARIABLES>
+                      ${
+                        companyName
+                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                          : ''
+                      }
+                </STATICVARIABLES>
                         </REQUESTDESC>
                         <REQUESTDATA>
                             ${orders
@@ -366,13 +409,13 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                 }">
                                     <DATE>${order?.date}</DATE>   
                                     <VCHDATE>${order?.date}</VCHDATE>
-                                    <PARTYNAME>${
-                                      order?.customerFirmName
-                                    }</PARTYNAME>
+                                    <PARTYNAME>${escapeXml(
+                                      order?.customerFirmName || ''
+                                    )}</PARTYNAME>
                                     <VOUCHERTYPENAME>Sales Order</VOUCHERTYPENAME>
-                                    <PARTYLEDGERNAME>${
-                                      order?.customerFirmName
-                                    }</PARTYLEDGERNAME>
+                                    <PARTYLEDGERNAME>${escapeXml(
+                                      order?.customerFirmName || ''
+                                    )}</PARTYLEDGERNAME>
                                     <REFERENCE>${
                                       order?.refOrderNumber
                                     }</REFERENCE>
@@ -381,9 +424,9 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                       .map(
                                         (item) => `
                                     <ALLINVENTORYENTRIES.LIST>
-                                        <STOCKITEMNAME>${
-                                          item?.name
-                                        }</STOCKITEMNAME>
+                                        <STOCKITEMNAME>${escapeXml(
+                                          item?.name || ''
+                                        )}</STOCKITEMNAME>
                                         <RATE>${item?.listPrice}${
                                           item?.uom || ''
                                         }</RATE>
@@ -412,9 +455,9 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                       )
                                       .join('')}
                                         <LEDGERENTRIES.LIST>
-                                        <LEDGERNAME>${
-                                          order?.customerFirmName
-                                        }</LEDGERNAME>
+                                        <LEDGERNAME>${escapeXml(
+                                          order?.customerFirmName || ''
+                                        )}</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
                                         <AMOUNT>-${order?.total}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
@@ -430,7 +473,10 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
             `;
 };
 
-export const getTallySalesOrderVoucher = (date: string) => {
+export const getTallySalesOrderVoucher = (
+  date: string,
+  companyName: string
+) => {
   return `
           <ENVELOPE>
     <HEADER>
@@ -446,8 +492,42 @@ export const getTallySalesOrderVoucher = (date: string) => {
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                 <SVFROMDATE Type="DATE">${date}</SVFROMDATE>
                 <SVTODATE Type="DATE">${date}</SVTODATE>
+                ${
+                  companyName
+                    ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                    : ''
+                }
             </STATICVARIABLES>
         </DESC>
     </BODY>
 </ENVELOPE>`;
+};
+
+/**
+ * Safely handles XML content by properly escaping special characters
+ * @param content The content to be escaped
+ * @returns Promise that resolves to properly escaped XML content
+ */
+export const handleXmlContent = async (content: string): Promise<string> => {
+  if (!content) return '';
+
+  // First decode any existing entities to prevent double encoding
+  const decodedContent = await Promise.resolve(
+    content
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#039;/g, "'")
+  );
+
+  // Then properly encode the content
+  return Promise.resolve(
+    decodedContent
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;')
+  );
 };

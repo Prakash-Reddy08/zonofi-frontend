@@ -12,7 +12,7 @@ import { useChannelDetails } from '../useChannelDetails';
 import { CustomerActionsInfoScroll } from './customer-actions-info-component';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { Strings } from '../../locales';
+import { isIos } from '@zonofi/common';
 
 interface CustomerHeaderComponentInterface {
   isShowLoader: boolean;
@@ -88,9 +88,10 @@ export const CustomerHeaderComponent: React.FC<
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pL10,
           globalStyles.pR16,
-          globalStyles.pV16,
+          isIos() ? globalStyles.pT6 : globalStyles.pT12,
+          globalStyles.pB16,
           {
-            marginTop: insets.top,
+            marginTop: isIos() ? 0 : insets.top,
             backgroundColor: colors['lightTheme'].grayishblue,
           },
         ]}
@@ -102,7 +103,7 @@ export const CustomerHeaderComponent: React.FC<
         <Text
           style={[
             globalStyles.ttHovesDemiBold16,
-            globalStyles.pL24,
+            globalStyles.mL45,
             { color: colors['lightTheme'].richBlack },
           ]}
         >
@@ -121,10 +122,13 @@ export const CustomerHeaderComponent: React.FC<
               globalStyles.alCentJcCenter,
               globalStyles.mL10,
               {
-                backgroundColor: formattedPhone ? '#B3B9C4' : '#E0E0E0',
+                backgroundColor: formattedPhone
+                  ? colors['lightTheme'].midGrey
+                  : colors['lightTheme'].chineseWhite,
                 opacity: formattedPhone ? 1 : 0.5,
               },
             ]}
+            hitSlop={globalStyles.hitSlopStyle}
           >
             <SVGS.PhoneBlack />
           </TouchableOpacity>

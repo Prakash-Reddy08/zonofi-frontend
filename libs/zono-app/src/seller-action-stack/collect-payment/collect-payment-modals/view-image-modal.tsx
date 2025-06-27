@@ -7,6 +7,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../../locales';
+import { isIos } from '@zonofi/common';
 
 interface ViewImageModalProps {
   item: CollectMediaItem | null;
@@ -29,10 +30,12 @@ export const ViewImageModal = React.forwardRef(
         }}
         enablePanDownToClose={false}
         onBackdropPress={onClose}
+        handleIndicatorStyle={{ width: 0 }}
       >
         <BottomSheetView
           style={[
             globalStyles.flex1,
+            isIos() && globalStyles.pT36,
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
@@ -46,7 +49,7 @@ export const ViewImageModal = React.forwardRef(
               headerText={Strings.VIEW_IMAGE}
               subHeaderText={currentChannel?.channelName}
               onGoBack={onClose}
-              containerStyles={{ marginTop: 5 }}
+              containerStyles={{ marginTop: isIos() ? 0 : 5 }}
             />
             {item?.path && (
               <View style={[globalStyles.flex1, globalStyles.alCentJcCenter]}>

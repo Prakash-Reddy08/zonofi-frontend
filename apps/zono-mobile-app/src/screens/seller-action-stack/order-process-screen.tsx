@@ -80,9 +80,7 @@ export const OrderProcessScreen: React.FC<
     <ScreenWrapper
       containerStyle={[
         globalStyles.alCentJcCenter,
-        {
-          backgroundColor: colors['lightTheme'].background,
-        },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <View style={[globalStyles.alCentJcCenter, globalStyles.gap12]}>

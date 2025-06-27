@@ -22,7 +22,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
@@ -609,6 +608,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </Tooltip>
       ),
     },
+    // {
+    //   id: 'download',
+    //   content: (
+    //     <Tooltip title="Download History">
+    //       <div
+    //         onClick={download?.onClick}
+    //         style={{
+    //           display: 'flex',
+    //           padding: 8,
+    //           alignItems: 'center',
+    //           justifyContent: 'center',
+    //         }}
+    //       >
+    //         <CustomSvg
+    //           svg={Z_SVGS.DownloadHistoryIcon}
+    //           colors={{}}
+    //           height={24}
+    //           width={24}
+    //         />
+    //       </div>
+    //     </Tooltip>
+    //   ),
+    // },
     {
       id: 'download',
       content: (
@@ -793,13 +815,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'break',
       content: (
-        <View
+        <div
           style={{
             width: 2,
-            height: hp(2.8),
+            height: 20,
             backgroundColor: theme.filter.divider,
-            marginLeft: 14,
-            marginRight: 14,
+            marginLeft: 8,
+            marginRight: 8,
+            display: 'inline-block',
           }}
         />
       ),
@@ -823,9 +846,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
-  useEffect(() => {
-    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
-  }, [tabs?.selectedTab]);
+  //   useEffect(() => {
+  //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  //   }, [tabs?.selectedTab]);
 
   return (
     <View
@@ -952,6 +975,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     // @ts-ignore
     cursor: 'pointer',
+    marginLeft: 12,
   },
   margin: {
     marginHorizontal: 6,

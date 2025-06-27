@@ -18,7 +18,16 @@ export const Channel: React.FC<ChannelProps> = ({
   onClick,
 }) => {
   return (
-    <div className="channel primary-font-regular" style={{cursor:'pointer', gap:'8px', marginTop:'4px', marginBottom:'4px'}} onClick={onClick}>
+    <div
+      className="channel primary-font-regular"
+      style={{
+        cursor: 'pointer',
+        gap: '8px',
+        marginTop: '4px',
+        marginBottom: '4px',
+      }}
+      onClick={onClick}
+    >
       <CustomSvg
         svg={isSelected ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
         colors={{}}
@@ -26,12 +35,10 @@ export const Channel: React.FC<ChannelProps> = ({
         width={15}
       />
       {/* <Avatar title={name} cfa={true} profileUrl={''} size={24} /> */}
-      <ZoAvatar
-        title={name}
-        shape="round"
-        variant={AvatarSizeVariants.LARGE}
-      />
-      <span className="label" style={{ textTransform: 'capitalize' }}>{name}</span>
+      <ZoAvatar title={name} shape="round" variant={AvatarSizeVariants.LARGE} />
+      <span className="label" style={{ textTransform: 'capitalize' }}>
+        {name}
+      </span>
     </div>
   );
 };

@@ -1,6 +1,5 @@
-// hooks/useCreateOrderActions.ts
 import { useNavigation } from '@react-navigation/native';
-import DocumentPicker from 'react-native-document-picker';
+import DocumentPicker, { types } from 'react-native-document-picker';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import {
   ErrorVariants,
@@ -16,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ZONOAPPROUTES } from '../../../constants';
 import { Strings } from '../../../locales';
+import { Platform } from 'react-native';
 
 const imagePickerConfig = {
   cropping: true,
@@ -84,7 +84,10 @@ export const useCreateOrderActions = (onModalClose?: () => void) => {
     try {
       const response = await DocumentPicker.pickSingle({
         presentationStyle: 'fullScreen',
-        type: ['text/comma-separated-values', 'text/csv', 'application/pdf'],
+        type: Platform.select({
+          ios: [types.csv, types.pdf],
+          android: ['text/comma-separated-values', 'text/csv', types.pdf],
+        }),
       });
       const file = {
         fileSource: response?.uri,

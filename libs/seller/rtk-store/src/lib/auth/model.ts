@@ -1,4 +1,4 @@
-import { Permission } from '../sent-team-invites';
+import { Permission } from '../sent-team-invites/model';
 
 export enum AppName {
   SELLER = 'SELLER',
@@ -105,9 +105,12 @@ export interface IDivision {
   name: string;
   headDivisionId: string;
 }
+
+export type AuthChannel = 'mobile' | 'email';
+
 export interface SendOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
   isSelfOnboarding?: boolean;
@@ -115,14 +118,14 @@ export interface SendOTPRequest {
 }
 export interface ResendOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   inviteId?: string;
 }
 
 export interface VerifyOTPRequest {
   mobile?: string;
-  authChannel?: 'email' | 'mobile';
+  authChannel?: AuthChannel;
   email?: string;
   otp: string;
   mfaStatus: boolean;
@@ -504,10 +507,58 @@ export enum TrackEventType {
   SEND_DISPATCH_NOTES = 'send_disptach_note',
   SEND_ORDER_RECEIPT = 'send_order_receipt',
   SEND_PAYMENT_RECEIPT = 'send_payment-receipt',
+  SIGNUP_ONBOARDING_STARTED = 'signup-onboarding-started',
+  SIGNUP_BUILD_KNOWLEDGE = 'signup-build-knowledge',
+  SIGNUP_TESTED_KNOWLEDGE = 'signup-tested-knowledge',
+  SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started',
+  SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete',
+  TOPUP_VIEW = 'topup-view',
+  TOPUP_INITIATED = 'topup-intiated',
+  TOPUP_SUCCESS = 'topup-success',
+  TOPUP_FAILURE = 'topup-failure',
+  CREDITS_SUMMARY_VIEW = 'credits-summary-view',
+  PLANS_SUBSCRIPTION_VIEW = 'plans-subscription-view',
+  PLANS_UPGRADE_INITIATED = 'plan-upgrade-initiated',
+  PLANS_UPGRADE_SUCCESS = 'plan-upgrade-success',
+  PLANS_UPGRADE_FAILURE = 'plan-upgrade-failure',
+  SETTINGS_VIEW = 'settings-view',
+  SETTINGS_VIEW_EDIT = 'settings-view-edit',
+}
+
+export enum JTBDEventType {
+  CUSTOMER_LIST_VIEW = 'customer-list-view',
+  CUSTOMER_VIEW_EDIT = 'customer-view-edit',
+  CUSTOMER_ADD = 'customer-add',
+  PRODUCT_LIST_VIEW = 'product-list-view',
+  PRODUCT_VIEW_EDIT = 'product-view-edit',
+  PRODUCT_ADD = 'product-add',
+  WABA_GENERATE_LINK = 'waba-generate-link',
+  WABA_SIGNED_UP = 'waba-signed-up',
+  CAMPAIGN_LIST_VIEW = 'campaign-list-view',
+  CAMPAIGN_VIEW_EDIT = 'campaign-view-edit',
+  CAMPAIGN_PUBLISH = 'campaign-publish',
+  SIGNUP_GET_OTP = 'signup-get-otp',
+  SIGNUP_VERIFY_OTP = 'signup-verify-otp',
+  SIGNUP_GSTIN_PROVIDED = 'signup-gstin-provided',
+  SIGNUP_GSTIN_NOT_PROVIDED = 'signup-gstin-not-provided',
+  SIGNUP_FIRM_DETAILS_PROVIDED = 'signup-firm-details-provided',
+  SIGNUP_COMPANY_DETAILS_PROVIDED = 'signup-company-details-provided',
+  SIGNUP_CONTACT_DETAILS_PROVIDED = 'signup-contact-details-provided',
+  SIGNUP_BUSINESS_CATEGORY_SELECTED = 'signup-business-category-selected',
+  SIGNUP_INDUSTRY_SELECTED = 'signup-industry-selected',
+  SIGNUP_COMPLETE = 'signup-complete',
+  JTBD_VIEW = 'jtbd-view',
+  JTBD_CAMPAIGN_STARTED = 'jtbd-campaign-started',
+  LOGIN_GET_OTP = 'login-get-otp',
+  LOGIN_SUCCESS = 'login-success',
+  LOGIN_VERIFY_OTP = 'login-verify-otp',
+  SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started ',
+  SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete ',
 }
 
 export interface TrackEventRequest {
   eventType: TrackEventType;
+  event?: Record<string, unknown>;
 }
 
 interface workspace {

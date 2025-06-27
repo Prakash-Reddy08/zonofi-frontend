@@ -136,11 +136,11 @@ export const MoreOptionBottomSheetModal = forwardRef(
         onClose={onBackDropClick}
         enablePanDownToClose
         handleIndicatorStyle={{ width: 0 }}
-        backgroundStyle={{ backgroundColor: 'transparent' }}
+        backgroundStyle={{ backgroundColor: colors['lightTheme'].transparent }}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
-          style={[{ marginBottom: 100, alignItems: 'center' }]}
+          style={[globalStyles.mB100, globalStyles.alignItemsCenter]}
         >
           <View
             style={[

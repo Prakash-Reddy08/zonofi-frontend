@@ -142,7 +142,6 @@ export interface ConversationModalRef {
   onModifyTags: () => void;
 }
 
-
 export interface AssignSegmentsOrRoutesModalRef {
   onShowSegmentsOrRoutesModal: () => void;
 }
@@ -151,6 +150,11 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenActiveCheckInModal: () => void;
+  onCustomerSuccessModal: (val: {
+    name: string;
+    address?: string;
+    routeName?: string;
+  }) => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -164,6 +168,8 @@ export interface HomeModalGroupRef {
   showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
   showActiveCheckinModal: () => void;
+  showWorkspaceModal: () => void;
+  closeWorkspaceModal: () => void;
 }
 
 export interface RouteDataType {
@@ -290,7 +296,12 @@ export interface DaybookScreenModalRef {
   onActivityDownload: () => void;
 }
 
-export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins' | 'dispatch';
+export type DaybookRoutes =
+  | 'orders'
+  | 'invoices'
+  | 'payments'
+  | 'checkins'
+  | 'dispatch';
 
 export interface SmartFilterRef {
   openFilterModal: () => void;
@@ -361,7 +372,7 @@ export interface CollectPaymentModalRef {
   deleteActionModal: () => void;
   closeDeleteActionModal: () => void;
   viewImageModal: (item: CollectMediaItem) => void;
-  viewSuccessModal: () => void;
+  viewSuccessModal: (type?: string) => void;
 }
 
 export type PaymentDetailValue = string | number | undefined;

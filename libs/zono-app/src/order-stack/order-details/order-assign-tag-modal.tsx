@@ -325,7 +325,7 @@ export const OrderAssignTagModal = React.forwardRef(
                           dispatch(
                             showToast({
                               canDisplay: true,
-                              message: 'Failed to assign tags',
+                              message: Strings.FAILED_TO_ASSIGN_TAGS,
                               responseStatus: '',
                               type: ErrorVariants.DANGER,
                             })
@@ -336,7 +336,7 @@ export const OrderAssignTagModal = React.forwardRef(
                       dispatch(
                         showToast({
                           canDisplay: true,
-                          message: 'Failed to assign tags',
+                          message: Strings.FAILED_TO_ASSIGN_TAGS,
                           responseStatus: '',
                           type: ErrorVariants.DANGER,
                         })
@@ -346,7 +346,7 @@ export const OrderAssignTagModal = React.forwardRef(
                       setIsLoading(false);
                     });
                 }}
-                text={'Assign Tags'}
+                text={Strings.ASSIGN_TAGS}
                 gradientColor={Object.values(
                   colors['lightTheme'].secondaryGradient
                 )}

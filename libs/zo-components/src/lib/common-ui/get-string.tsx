@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Avatar, ThemeContext } from '@zonofi/shared';
+import { Avatar } from '@zonofi/shared';
 interface getStringProps {
   text: string;
   fontSize?: string;
@@ -10,7 +10,13 @@ interface getStringProps {
   showTextUnderLine?: boolean;
   onClick?: () => void;
   className?: string;
-  icon?: string;
+  Icon?:
+    | React.FunctionComponent<
+        React.SVGProps<SVGSVGElement> & {
+          title?: string;
+        }
+      >
+    | string;
   isTextCentered?: boolean;
   size?: number;
 }
@@ -26,15 +32,14 @@ export const GetString: React.FC<getStringProps> = ({
   showAvatar = false,
   showTextUnderLine = false,
   className,
-  icon = null,
+  Icon = null,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const fontConfig =
     fontStyle === 'bold'
-      ? theme.fontConfig.bold
+      ? 'primary-font-bold'
       : fontStyle === 'semibold'
-      ? { ...theme.fontConfig.semiBold }
-      : { ...theme.fontConfig.regular };
+      ? 'primary-font-semibold'
+      : 'primary-font-regular';
   return (
     <div
       className={className && className}
@@ -47,17 +52,21 @@ export const GetString: React.FC<getStringProps> = ({
       onClick={() => onClick && onClick()}
     >
       {showAvatar && <Avatar size={24} cfa={true} title={text} />}
-      {icon && <img alt="img" src={icon} width={size} height={size} />}
+      {Icon && typeof Icon === 'string' ? (
+        <img alt="img" src={Icon} width={size} height={size} />
+      ) : (
+        Icon && <Icon width={size} height={size} color={fontColor} />
+      )}
       <span
         style={{
-          ...fontConfig,
           fontSize: fontSize || '14px',
-          color: fontColor || '#2E333C',
+          color: fontColor || '#000',
           overflowWrap: 'anywhere',
           // textTransform: 'capitalize',
           textDecoration: showTextUnderLine ? 'underline' : '',
           ...style,
         }}
+        className={fontConfig}
       >
         {text}
       </span>

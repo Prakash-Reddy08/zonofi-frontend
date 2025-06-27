@@ -24,6 +24,7 @@ import {
   clearAppliedFilter,
   getAppliedFilters,
   dispatch,
+  getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -50,6 +51,7 @@ import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
+import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -62,7 +64,6 @@ export const ProductsScreen: React.FC = () => {
     loggedInUserType,
     headerRight,
     activeResponse,
-    setPageNo,
     pageNo,
     pageSize,
     onSelectPage,
@@ -133,22 +134,18 @@ export const ProductsScreen: React.FC = () => {
     showBulkUploadSuccessModal,
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
+    updatePreferences,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
-
-  const navigate = useNavigate();
-  const location = useLocation();
-  const locationStates = location?.state;
-
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchActive = useAppSelector(getSearchActive);
 
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
@@ -188,11 +185,20 @@ export const ProductsScreen: React.FC = () => {
       if (![2, 3, 5]?.includes(activeTourTooltipIndex)) {
         setIsOpenDeatilsDrawer(false);
       }
-      if (![4, 9, 10].includes(activeTourTooltipIndex)) {
+      if (![4, 6, 9, 10].includes(activeTourTooltipIndex)) {
         setIsOpenDrawer({ open: false, type: 'new' });
       }
     }
-  }, [activeTourTooltipIndex, isTourActive]);
+  }, [
+    activeTourTooltipIndex,
+    isTourActive,
+    setIsOpenDeatilsDrawer,
+    setIsOpenDrawer,
+  ]);
+
+  useEffect(() => {
+    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
+  }, [tourDataFromFirebase]);
 
   return (
     <>
@@ -220,17 +226,14 @@ export const ProductsScreen: React.FC = () => {
             style={{
               ...(getProductStatus && getProductStatus.length > 0
                 ? {
-                    paddingBlock: '8px',
                     paddingInline: '12px',
                     boxSizing: 'border-box',
                   }
                 : {
                     paddingLeft: searchActive ? 12 : 0,
-                    paddingBlock: '8px',
                     paddingRight: '12px',
                     boxSizing: 'border-box',
                   }),
-              // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
             <CustomHeader
@@ -259,7 +262,9 @@ export const ProductsScreen: React.FC = () => {
                 startRecord: activeResponse?.startRecord ?? 0,
                 endRecord: activeResponse?.endRecord ?? 0,
                 totalRecords: activeResponse?.total ?? 0,
-                setPageNo: setPageNo,
+                setPageNo: (number) => {
+                  updatePreferences({ pageNo: number });
+                },
                 pageNo: pageNo,
                 lastPage: Math.ceil(activeResponse?.total / pageSize),
                 setPageSize: onSelectPage,
@@ -299,7 +304,7 @@ export const ProductsScreen: React.FC = () => {
                   // ListInputItemOptions.cfaInventory,
                   // ListInputItemOptions.stockLevel,
                   ListInputItemOptions.cfa,
-                  ListInputItemOptions.schemeType,
+                  // ListInputItemOptions.schemeType,
                 ],
                 sales: salesView || cfaView,
               }}

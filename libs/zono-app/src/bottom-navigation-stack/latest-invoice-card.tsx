@@ -138,7 +138,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                   color: invoiceStyle.text,
                   backgroundColor: invoiceItem?.status
                     ? invoiceStyle.backgroundColor
-                    : 'transparent',
+                    : colors['lightTheme'].transparent,
                 },
               ]}
             >
@@ -213,7 +213,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 globalStyles.pH12,
                 globalStyles.pV8,
                 globalStyles.flexColumnAlFlexEnd,
-                { backgroundColor: 'white' },
+                { backgroundColor: colors['lightTheme'].white },
               ]}
             >
               <DownloadButton onPressDownload={onDownloadPress} />

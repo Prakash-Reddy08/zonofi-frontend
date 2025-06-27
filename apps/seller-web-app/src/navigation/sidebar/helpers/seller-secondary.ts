@@ -20,6 +20,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Threads',
       section: 'section1',
+      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
     },
     {
       key: 'campaigns',
@@ -28,6 +29,28 @@ export const SecondarySidebar: Record<
       displayText: 'Campaign',
       icon: 'Campaign',
       section: 'section1',
+      trackFinEvent: 'campaign-list-view',
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+        CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS,
+      ],
+    },
+    {
+      key: 'ai-agent',
+      path: ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+      permissions: [],
+      displayText: 'AI Agent',
+      icon: 'AiAgent',
+      section: 'section1',
+      activePaths: [
+        ALL_ROUTES.AI_AGENT_WORKFLOWS.path,
+        ALL_ROUTES.AI_AGENT_TASKS.path,
+        ALL_ROUTES.AI_AGENT_KNOWLEDGE.path,
+        ALL_ROUTES.AI_AGENT_GUIDANCE.path,
+        ALL_ROUTES.AI_AGENT_AUDIENCE.path,
+        ALL_ROUTES.AI_AGENT_SETTINGS.path,
+        ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
+      ],
     },
     {
       key: 'customers',
@@ -36,6 +59,15 @@ export const SecondarySidebar: Record<
       displayText: 'Customers',
       icon: 'Customers',
       section: 'section1',
+      trackFinEvent: 'customer-list-view',
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+        CFA_COMMERCE_APP_ROUTES.GROUPS,
+        CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
+        CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
+        CFA_COMMERCE_APP_ROUTES.SEGMENT_EDIT,
+      ],
     },
     {
       key: 'products',
@@ -44,6 +76,8 @@ export const SecondarySidebar: Record<
       displayText: 'Products',
       icon: 'Products',
       section: 'section1',
+      trackFinEvent: 'product-list-view',
+      activePaths: [CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST],
     },
     {
       key: 'orders',
@@ -52,6 +86,14 @@ export const SecondarySidebar: Record<
       displayText: 'Orders',
       icon: 'Orders',
       section: 'section1',
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
+        CFA_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS,
+        CFA_COMMERCE_APP_ROUTES.MANUAL_ORDER_SELECT_CUSTOMER,
+        CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER,
+        ALL_ROUTES.ORDER_UPLOAD.path,
+      ],
     },
     {
       key: 'invoices',
@@ -60,6 +102,7 @@ export const SecondarySidebar: Record<
       icon: 'Invoice',
       permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
       section: 'section2',
+      activePaths: [CFA_COMMERCE_APP_ROUTES.INVOICES_LIST],
     },
     {
       key: 'payments',
@@ -68,6 +111,7 @@ export const SecondarySidebar: Record<
       icon: 'Payments',
       permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
       section: 'section2',
+      activePaths: [CFA_COMMERCE_APP_ROUTES.PAYMENTS_LIST],
     },
     {
       key: 'ledgers',
@@ -76,6 +120,7 @@ export const SecondarySidebar: Record<
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
       icon: 'Ledger',
       section: 'section2',
+      activePaths: [CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST],
     },
     {
       key: 'channels',
@@ -84,6 +129,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Channels',
       section: 'section3',
+      activePaths: [ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path],
     },
     {
       key: 'schemes',
@@ -92,6 +138,7 @@ export const SecondarySidebar: Record<
       displayText: 'Schemes',
       icon: 'Schemes',
       section: 'section3',
+      activePaths: [CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST],
     },
     {
       key: 'pricelist',
@@ -100,6 +147,7 @@ export const SecondarySidebar: Record<
       displayText: 'Price List',
       icon: 'Pricelist',
       section: 'section3',
+      activePaths: [CFA_COMMERCE_APP_ROUTES.PRICE_LIST],
     },
     {
       key: 'surveys',
@@ -108,6 +156,7 @@ export const SecondarySidebar: Record<
       displayText: 'Forms',
       icon: 'Surveys',
       section: 'section3',
+      activePaths: [ALL_ROUTES.SURVEYS_SCREEN.path],
     },
   ],
   [SellerPrimarySidebarKeys.Reports]: [
@@ -117,6 +166,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Customers',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_PERFORMACE_REPORTS],
     },
     {
       key: 'productAnalysis',
@@ -124,6 +174,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Products',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCT_PERFORMACE_REPORTS],
     },
     {
       key: 'salesTeamActivity',
@@ -131,6 +182,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'SalesTeam',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_LEADERBOARD_REPORTS],
     },
     {
       key: 'checkins',
@@ -138,6 +190,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Checkins',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM_CHECKIN_REPORTS],
     },
     {
       key: 'orderReport',
@@ -145,6 +198,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Orders',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS],
     },
     {
       key: 'orderItemsReport',
@@ -152,6 +206,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'OrderItem',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS],
     },
     {
       key: 'invoiceReport',
@@ -159,6 +214,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Invoice',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.INVOICE_REPORTS],
     },
     {
       key: 'paymentReport',
@@ -166,6 +222,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Payments',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_REPORTS],
     },
     {
       key: 'supplyTracker',
@@ -173,6 +230,15 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'SupplyTracker',
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS],
+    },
+    {
+      key: 'dynamicSegments',
+      displayText: 'Dynamic Segments',
+      permissions: [],
+      icon: 'DynamicSegments',
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS,
+      activePaths: [PRINCIPAL_COMMERCE_APP_ROUTES.DYNAMIC_SEGMENTS_REPORTS],
     },
   ],
   [SellerPrimarySidebarKeys.Settings]: [
@@ -183,6 +249,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Customers',
       path: ALL_ROUTES.FIRM_DETAILS.path,
+      activePaths: [ALL_ROUTES.FIRM_DETAILS.path],
     },
     {
       key: 'myTeam',
@@ -191,6 +258,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Team',
       path: ALL_ROUTES.TEAM_INVITES_LIST.path,
+      activePaths: [ALL_ROUTES.TEAM_INVITES_LIST.path],
     },
     {
       key: 'whatsApp',
@@ -199,14 +267,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Whatsapp',
       path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
-    },
-    {
-      key: 'bots',
-      section: 'section1',
-      displayText: 'Bots',
-      permissions: [],
-      icon: 'Bots',
-      path: ALL_ROUTES.MESSAGE_BOTS.path,
+      activePaths: [ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path],
     },
     {
       key: 'import',
@@ -215,6 +276,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'AppsConsent',
       path: ALL_ROUTES.BULK_IMPORTS.path,
+      activePaths: [ALL_ROUTES.BULK_IMPORTS.path],
     },
     {
       key: 'cfa',
@@ -223,6 +285,7 @@ export const SecondarySidebar: Record<
       permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
       icon: 'Cfa',
       path: ALL_ROUTES.CFA_LIST.path,
+      activePaths: [ALL_ROUTES.CFA_LIST.path],
     },
     {
       key: 'divisions',
@@ -231,14 +294,7 @@ export const SecondarySidebar: Record<
       permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
       icon: 'Divisions',
       path: ALL_ROUTES.DIVISIONS_LIST.path,
-    },
-    {
-      key: 'appsAndConsent',
-      section: 'section2',
-      displayText: 'Apps & Consent',
-      permissions: [],
-      icon: 'AppsConsent',
-      path: ALL_ROUTES.CONFIGURATIONS.path,
+      activePaths: [ALL_ROUTES.DIVISIONS_LIST.path],
     },
     {
       key: 'notification',
@@ -247,6 +303,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Notification',
       path: ALL_ROUTES.NOTIFICATIONS.path,
+      activePaths: [ALL_ROUTES.NOTIFICATIONS.path],
     },
     {
       key: 'bankDetails',
@@ -255,15 +312,25 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Bank',
       path: ALL_ROUTES.BANK_DETAILS.path,
+      activePaths: [ALL_ROUTES.BANK_DETAILS.path],
     },
     {
-      key: 'gstPortal',
+      key: 'fileManager',
       section: 'section2',
-      displayText: 'GST Portal',
+      displayText: 'File Manager',
       permissions: [],
-      icon: 'GstPortal',
-      path: ALL_ROUTES.CREDENTIALS.path,
+      icon: 'FileManager',
+      path: ALL_ROUTES.FILE_MANAGER.path,
+      activePaths: [ALL_ROUTES.FILE_MANAGER.path],
     },
+    // {
+    //   key: 'gstPortal',
+    //   section: 'section2',
+    //   displayText: 'GST Portal',
+    //   permissions: [],
+    //   icon: 'GstPortal',
+    //   path: ALL_ROUTES.CREDENTIALS.path,
+    // },
     {
       key: 'configSettings',
       section: 'section2',
@@ -271,6 +338,7 @@ export const SecondarySidebar: Record<
       permissions: [],
       icon: 'Config',
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
+      activePaths: [ALL_ROUTES.WORKSPACE_SETTINGS.path],
     },
   ],
   [SellerPrimarySidebarKeys.Principals]: [
@@ -280,20 +348,22 @@ export const SecondarySidebar: Record<
       displayText: 'Threads',
       permissions: [],
       icon: 'Threads',
+      activePaths: [ALL_ROUTES.THREAD_BASE_ROUTE.path],
     },
-    {
-      key: 'channels',
-      path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-      displayText: 'Channels',
-      permissions: [],
-      icon: 'Channels',
-    },
+    // {
+    //   key: 'channels',
+    //   path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    //   displayText: 'Channels',
+    //   permissions: [],
+    //   icon: 'Channels',
+    // },
     {
       key: 'orders',
       path: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method,
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
       displayText: 'Orders',
       icon: 'Orders',
+      activePaths: [],
     },
     {
       key: 'invoices',
@@ -301,6 +371,7 @@ export const SecondarySidebar: Record<
       displayText: 'Invoices',
       icon: 'Invoice',
       permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+      activePaths: [ALL_ROUTES.INVOICES_LIST_COMMERCE.method],
     },
     {
       key: 'payments',
@@ -308,6 +379,7 @@ export const SecondarySidebar: Record<
       displayText: 'Payments',
       icon: 'Payments',
       permissions: PERMISSIONS_LIST.INVOICES_LIST.permissions,
+      activePaths: [],
     },
     {
       key: 'ledgers',
@@ -315,6 +387,7 @@ export const SecondarySidebar: Record<
       displayText: 'Ledger',
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
       icon: 'Ledger',
+      activePaths: [],
     },
     {
       key: 'products',
@@ -322,6 +395,7 @@ export const SecondarySidebar: Record<
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
       displayText: 'Products',
       icon: 'Products',
+      activePaths: [],
     },
     {
       key: 'schemes',
@@ -329,6 +403,7 @@ export const SecondarySidebar: Record<
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
       displayText: 'Schemes',
       icon: 'Schemes',
+      activePaths: [],
     },
     {
       key: 'returns',
@@ -336,6 +411,7 @@ export const SecondarySidebar: Record<
       permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
       displayText: 'Returns',
       icon: 'Returns',
+      activePaths: [],
     },
   ],
 };

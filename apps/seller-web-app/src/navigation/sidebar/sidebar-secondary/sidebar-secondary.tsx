@@ -16,6 +16,9 @@ import {
   updateSearchKey,
   useAppSelector,
   useGetLoggedInUserType,
+  getWorkspaceId,
+  getUserData,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { isString } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -47,7 +50,8 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
   const location = useLocation();
   const loggedInUserType = useGetLoggedInUserType();
   const currentPath = location.pathname;
-
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipalName = useAppSelector(
     getSelectedPrincipalAccount
   ).spaceName;
@@ -60,13 +64,22 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
     return groupBySection(items);
   }, [loggedInUserType, selectedKey]);
 
-  const onItemPress = ({ path }: SecondarySidebarItem) => {
+  const onItemPress = ({ path, trackFinEvent }: SecondarySidebarItem) => {
     dispatch(clearAppliedFilter());
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateCurrentChannel(''));
     dispatch(clearAllMessageData());
     dispatch(closeChatActionDrawer());
+
+    if (trackFinEvent) {
+      finService.trackEvent(trackFinEvent, {
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
 
     if (isString(path)) {
       navigate(path);
@@ -82,11 +95,12 @@ export const SidebarSecondary: React.FC<SidebarSecondaryProps> = ({
           return (
             <React.Fragment key={index}>
               {items.map((item) => {
-                const { icon, displayText, path, key } = item;
+                const { icon, displayText, path, key, activePaths = [] } = item;
                 const Icon = SidebarIcons?.[icon];
                 const reqPath =
                   typeof path === 'string' ? path : path(selectedPrincipalName);
-                const isSelected = currentPath.includes(reqPath);
+                const isSelected =
+                  currentPath === reqPath || activePaths.includes(currentPath);
                 return (
                   <div
                     key={key}

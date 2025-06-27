@@ -2,6 +2,7 @@ import React, { PropsWithChildren } from 'react';
 import { useState, useEffect } from 'react';
 import {
   colors,
+  CustomSvg,
   DetailsItem,
   EmptySectionView,
   PriceLists,
@@ -14,11 +15,12 @@ import {
   CustomerRoute,
   CustomerSegment,
   getActiveTourTooltipIndex,
+  getIsTourActive,
   getWorkspaceId,
   useAppSelector,
   useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
-import { DetailsSection } from '@zonofi/commerce-common';
+import { DetailsSection } from '@zonofi/shared';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { FormControl, Button } from '@mui/material';
 import './customer-details.scss';
@@ -29,8 +31,8 @@ import { ZoTooltip } from '@zonofi/zo-components';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import Tooltip from '@mui/material/Tooltip';
-import { CustomerDetailsTooltip } from '../cutomer-details-tooltip/customer-details-tooltip';
 import { getFormattedAmount } from '@zonofi/common';
+import { CustomerDetailsTooltip } from './cutomer-details-tooltip/customer-details-tooltip';
 
 const getInitials = (name = '') => {
   if (!name) return ''; // Handle undefined names safely
@@ -72,6 +74,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [deleteTeamMeberReq] = useDeleteTeamMemberOrCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isTourActive = useAppSelector(getIsTourActive);
 
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
@@ -91,14 +94,30 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     setActiveIndex(null);
   };
 
+  // const handleConfirmDelete = (id: string, customerId: string) => {
+  //   deleteTeamMeberReq({
+  //     customerIds: [customerId],
+  //     teamMemberIds: [id],
+  //     workspaceId: workspaceId,
+  //   });
+  //   setActiveIndex(null);
+  //   handleGetCustomerDetails();
+  // };
+
   const handleConfirmDelete = (id: string, customerId: string) => {
+    setActiveIndex(null);
+    setCustomerTeamMembers((prevMembers) =>
+      prevMembers.filter((member) => member.id !== id)
+    );
     deleteTeamMeberReq({
       customerIds: [customerId],
       teamMemberIds: [id],
       workspaceId: workspaceId,
-    });
-    setActiveIndex(null);
-    handleGetCustomerDetails();
+    })
+      .unwrap()
+      .catch((error) => {
+        handleGetCustomerDetails();
+      });
   };
 
   // Segement
@@ -633,13 +652,20 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   <CustomerDetailsTooltip tooltipKey="segments" />
                 </div>
                 <Tooltip title="Add">
-                  <img
-                    src={SHARED_SVGS.AddCircle}
-                    alt=""
-                    className="head_sec_icon"
+                  <CustomSvg
+                    svg={SHARED_SVGS.AddCircleComp}
+                    colors={{
+                      fill: ![2, 3].includes(activeTourStepIndex)
+                        ? '#32A7E8'
+                        : '#BFBFBF',
+                    }}
+                    className={`head_sec_icon${
+                      isTourActive && [2, 3].includes(activeTourStepIndex)
+                        ? '-disabled'
+                        : ''
+                    }`}
                     onClick={() => {
-                      ![2, 3].includes(activeTourStepIndex) &&
-                        handleAddSegment();
+                      !isTourActive && handleAddSegment();
                     }}
                   />
                 </Tooltip>
@@ -657,12 +683,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           <li
                             key={index}
                             className="segment_item"
-                            title={segment?.channelName}
+                            title={segment?.name}
                             style={getSegmentStyle(index)}
                           >
-                            {segment?.channelName.length > 15
-                              ? `${segment?.channelName.slice(0, 15)}...`
-                              : segment?.channelName}
+                            {segment?.name.length > 15
+                              ? `${segment?.name.slice(0, 15)}...`
+                              : segment?.name}
                           </li>
                         ))}
                     </ul>
@@ -676,7 +702,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             {customerSegments
                               .slice(visibleSegments)
                               .map((segment, index) => (
-                                <li key={index}>{segment?.channelName}</li>
+                                <li key={index}>{segment?.name}</li>
                               ))}
                           </ul>
                         </div>
@@ -728,13 +754,20 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   <CustomerDetailsTooltip tooltipKey="routes" />
                 </div>
                 <Tooltip title="Add">
-                  <img
-                    src={SHARED_SVGS.AddCircle}
-                    alt=""
-                    className="head_sec_icon"
+                  <CustomSvg
+                    svg={SHARED_SVGS.AddCircleComp}
+                    colors={{
+                      fill: ![2, 3].includes(activeTourStepIndex)
+                        ? '#32A7E8'
+                        : '#BFBFBF',
+                    }}
+                    className={`head_sec_icon${
+                      isTourActive && [2, 3].includes(activeTourStepIndex)
+                        ? '-disabled'
+                        : ''
+                    }`}
                     onClick={() => {
-                      ![2, 3].includes(activeTourStepIndex) &&
-                        handleAddRoutes();
+                      !isTourActive && handleAddRoutes();
                     }}
                   />
                 </Tooltip>
@@ -752,12 +785,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           <li
                             key={index}
                             className="segment_item"
-                            title={route?.channelName}
+                            title={route?.name}
                             style={getRouteStyle(index)}
                           >
-                            {route?.channelName.length > 15
-                              ? `${route?.channelName.slice(0, 15)}...`
-                              : route?.channelName}
+                            {route?.name.length > 15
+                              ? `${route?.name.slice(0, 15)}...`
+                              : route?.name}
                           </li>
                         ))}
                     </ul>
@@ -771,7 +804,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             {customerRoutes
                               .slice(visibleRoutes)
                               .map((route, index) => (
-                                <li key={index}>{route?.channelName}</li>
+                                <li key={index}>{route?.name}</li>
                               ))}
                           </ul>
                         </div>
@@ -820,21 +853,30 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             <span className="title">Team Members</span>
             <CustomerDetailsTooltip tooltipKey="teamMember" />
           </div>
-          <span
-            className="add_teamMember"
-            onClick={() =>
-              ![2, 3].includes(activeTourStepIndex) &&
-              assignActionHandler &&
-              assignActionHandler({
-                customerId: customerDetails?.inviteId || '',
-                actionType: 'Assign',
-                name: customerDetails.companyName || '',
-                memberList: [],
-              })
-            }
-          >
-            <span className="icon">+</span> <span className="text">Add</span>
-          </span>
+          <Tooltip title="Add">
+            <CustomSvg
+              className={`head_sec_icon${
+                [2, 3].includes(activeTourStepIndex) ? '-disabled' : ''
+              }`}
+              svg={SHARED_SVGS.AddCircleComp}
+              colors={{
+                fill:
+                  isTourActive && ![2, 3].includes(activeTourStepIndex)
+                    ? '#32A7E8'
+                    : '#BFBFBF',
+              }}
+              onClick={() =>
+                !isTourActive &&
+                assignActionHandler &&
+                assignActionHandler({
+                  customerId: customerDetails?.inviteId || '',
+                  actionType: 'Assign',
+                  name: customerDetails.companyName || '',
+                  memberList: [],
+                })
+              }
+            />
+          </Tooltip>
         </div>
         <FormControl fullWidth>
           <div

@@ -6,7 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { InvoiceInfoCard } from '../invoice-info-card';
+import { InvoiceInfoCard } from '../invoice-card-view/invoice-info-card';
 import { Strings } from '../../locales';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 

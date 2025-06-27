@@ -1,0 +1,12 @@
+.empty-state-view {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+
+  &-text {
+    font-size: 16px;
+    color: var(--black);
+    margin-top: 12px;
+    text-align: center;
+  }
+}

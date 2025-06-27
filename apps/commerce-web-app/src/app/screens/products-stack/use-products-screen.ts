@@ -46,11 +46,13 @@ import {
   CatalogueView,
   getUserId,
   getSearchActive,
+  ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
+  useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
@@ -66,6 +68,14 @@ interface TostMsg {
 
 export const useProductScreen = ({ extraComponents }) => {
   const navigate = useNavigate();
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.PRODUCT_LIST);
+
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -102,8 +112,6 @@ export const useProductScreen = ({ extraComponents }) => {
   const userId = useAppSelector(getUserId);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
@@ -149,6 +157,14 @@ export const useProductScreen = ({ extraComponents }) => {
   ];
   const productsConfig = UseTableConfigSelector('Products');
   const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
+
+  const { pageSize } = useMemo(() => {
+    const { pageNo, pageSize } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+    };
+  }, [userViewPreference]);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
 
@@ -218,13 +234,16 @@ export const useProductScreen = ({ extraComponents }) => {
       productsResponse?.isUninitialized ||
       productsResponse?.isLoading ||
       getConfigAPIResponse?.isFetching ||
-      getConfigAPIResponse?.isLoading
+      getConfigAPIResponse?.isLoading ||
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
     );
   }, [
     productsResponse,
     productsResponse,
     getConfigAPIResponse,
     getConfigAPIResponse,
+    getUserViewPreferenceResponse,
   ]);
 
   const getProductStatus = useMemo(() => {
@@ -248,9 +267,8 @@ export const useProductScreen = ({ extraComponents }) => {
   );
 
   const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
+    // dispatch(updatePaginationKey(pageSize));
+    updatePreferences({ pageSize, pageNo: 1 });
   };
 
   const postAddToCartItems = () => {
@@ -415,7 +433,7 @@ export const useProductScreen = ({ extraComponents }) => {
           .map((x) => x.id),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
-        promotionType: selectedSchemes
+        schemeType: selectedSchemes
           ?.filter((x) => x.selected)
           .map((x) => {
             if (x.value === 'Free Product') {
@@ -527,7 +545,7 @@ export const useProductScreen = ({ extraComponents }) => {
         inventoryFilter: '',
         stockFilter: '',
         divisionIds: [],
-        promotionType: getSelectedIds(ListInputItemOptions.schemeType),
+        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
         cfaIds: [],
         categoryCodes: [],
         statusFilter: '',
@@ -552,7 +570,7 @@ export const useProductScreen = ({ extraComponents }) => {
         sortBy: '',
         inventoryFilter: '',
         stockFilter: '',
-        promotionType: getSelectedIds(ListInputItemOptions.schemeType),
+        schemeType: getSelectedIds(ListInputItemOptions.schemeType),
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         categoryCodes: getSelectedIds(ListInputItemOptions.categories),
@@ -800,15 +818,22 @@ export const useProductScreen = ({ extraComponents }) => {
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
+    getPreferences();
   }, []);
 
   useEffect(() => {
     console.log(selectedPrincipal?.sellerId, 'selectedPrincipal?.sellerId');
-
+    if (
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
+    ) {
+      return;
+    }
     if (selectedTab === 0 && _.isEmpty(searchKey)) {
       getProducts();
     }
   }, [
+    getUserViewPreferenceResponse,
     selectedPrincipal.sellerId,
     pageNo,
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -829,11 +854,11 @@ export const useProductScreen = ({ extraComponents }) => {
       getProducts();
     }
   }, [searchKey, pageNo, showSearchCard, pageSize]);
-  useEffect(() => {
-    if (!searchActive) {
-      setPageNo(1);
-    }
-  }, [searchActive]);
+  //   useEffect(() => {
+  //     if (!searchActive) {
+  //       updatePreferences({ pageNo: 1 });
+  //     }
+  //   }, [searchActive]);
   useEffect(() => {
     setResponse(productsResponse);
 
@@ -895,12 +920,12 @@ export const useProductScreen = ({ extraComponents }) => {
     }
   }, [searchKey]);
 
-  useEffect(() => {
-    setPageNo(1);
-  }, [appliedFilters, pageSize]);
+  //   useEffect(() => {
+  //     setPageNo(1);
+  //   }, [appliedFilters, pageSize]);
 
   useEffect(() => {
-    setPageNo(1);
+    // setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
@@ -967,7 +992,6 @@ export const useProductScreen = ({ extraComponents }) => {
     loggedInUserType,
     headerRight,
     activeResponse,
-    setPageNo,
     pageNo,
     pageSize,
     onSelectPage,
@@ -1037,5 +1061,6 @@ export const useProductScreen = ({ extraComponents }) => {
     showBulkUploadSuccessModal,
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
+    updatePreferences,
   };
 };

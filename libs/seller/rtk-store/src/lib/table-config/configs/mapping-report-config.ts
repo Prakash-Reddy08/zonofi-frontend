@@ -38,7 +38,7 @@ export const mappingReportConfig: Record<MappingReportColumnKey, ColumnConfig> =
     sellercode: {
       name: 'Seller Code',
     },
-    
+
     buyercode: {
       name: 'Buyer Code',
     },

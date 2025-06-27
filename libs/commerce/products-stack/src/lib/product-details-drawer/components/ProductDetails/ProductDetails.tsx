@@ -5,6 +5,7 @@ import ImagesTab from './Images/ImagesTab';
 import CFAsTab from './CFAs/CFAsTab';
 import {
   dispatch,
+  getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   getIsTourActive,
   getSelectedCustomerDetails,
@@ -51,6 +52,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const currentChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
 
@@ -181,29 +183,35 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         </span>
         <div className="product-details-header-right">
           <Tooltip title="Edit" arrow>
-            <div className="product-details-drawer-edit-icon tour-product-drawer-edit-icon">
-              <CustomSvg
-                svg={SHARED_SVGS.EditPencilBlackComp}
-                colors={{
-                  fill: activeTourTooltipIndex === 2 ? '#8c8c8c' : 'black',
-                }}
-                className="edit-button-product"
-                style={{
-                  height: 20,
-                  cursor: 'pointer',
-                  padding: 8,
-                }}
+            <div
+              className={`product-details-header-right-edit-icon ${
+                [2, 5].includes(activeTourTooltipIndex) && isTourActive
+                  ? 'product-details-header-right-edit-icon-disabled'
+                  : ''
+              } tour-product-drawer-edit-icon`}
+            >
+              <SHARED_SVGS.EditIcon
+                color={
+                  [2, 5].includes(activeTourTooltipIndex) ? '#8c8c8c' : 'black'
+                }
                 onClick={() => {
-                  if (activeTourTooltipIndex === 3 && isTourActive) {
-                    dispatch(
-                      updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                    );
+                  if (isTourActive) {
+                    if (![2, 5].includes(activeTourTooltipIndex)) {
+                      activeTourTooltipIndex === 3 &&
+                        dispatch(
+                          updateActiveTourTooltipIndex(
+                            activeTourTooltipIndex + 1
+                          )
+                        );
+                      onOpenEditDrawer?.();
+                    }
+                  } else {
+                    onOpenEditDrawer?.();
                   }
-                  onOpenEditDrawer?.();
                 }}
               />
               {activeTourTooltipIndex === 3 && isTourActive && (
-                <CustomBeacon style={{ top: '10%', left: '-10%' }} />
+                <CustomBeacon style={{ top: '16.5%', left: '-70%' }} />
               )}
             </div>
           </Tooltip>
@@ -215,18 +223,26 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon product-details-drawer-close-icon tour-product-drawer-close-icon"
+              className={`product-details-header-right-close-icon ${
+                [2, 3].includes(activeTourTooltipIndex) && isTourActive
+                  ? 'product-details-header-right-close-icon-disabled'
+                  : ''
+              } tour-product-drawer-close-icon`}
               onClick={() => {
-                if (![2, 3].includes(activeTourTooltipIndex)) {
-                  if (isTourActive) {
+                if (isTourActive) {
+                  if (![2, 3].includes(activeTourTooltipIndex)) {
                     const checklistItemId = tourDataFromFirebase?.find(
-                      (tour) => tour.order === activeTourTooltipIndex
+                      (tour) => tour.order === currentChecklistItemIndex
                     )?.id;
-                    checklistItemId && updateTourProgress(checklistItemId);
+                    if (activeTourTooltipIndex === 5) {
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
+                      );
+                    }
+                    onClose?.();
                   }
-                  dispatch(
-                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 2)
-                  );
+                } else {
                   onClose?.();
                 }
               }}
@@ -238,8 +254,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
                     ? '#8c8c8c'
                     : '#000',
                 }}
-                className="close-button-product"
               />{' '}
+              {activeTourTooltipIndex === 4 && isTourActive && (
+                <CustomBeacon style={{ top: '85%', left: '50%' }} />
+              )}
             </div>
           </Tooltip>
         </div>

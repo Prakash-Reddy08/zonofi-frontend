@@ -567,8 +567,21 @@ export interface ListMessageBotsRequest {
   orderDirection?: 'asc' | 'desc';
   includeAnalytics?: boolean;
   timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
+  includeScheduleOptions?: boolean;
 }
 
+export interface ScheduleOptions {
+  occurrence: 'one-off' | 'recurring';
+  startDate: string;
+  endDate: string;
+  recurringType?: 'rate' | 'cron';
+  repeatFrequency?: number;
+  repeatType?: RateUnit;
+  date?: string;
+  time?: string;
+  weekDays?: string;
+  triggerOnDay?: string;
+}
 export interface ListMessageBotsResponse {
   data: ListMessageBotsData[];
   meta: {
@@ -602,6 +615,7 @@ export interface ListMessageBotsData {
     dropRate: number;
     timeFilter: string;
   };
+  scheduleOptions?: ScheduleOptions;
 }
 
 export interface MessageBotSettings {
@@ -616,6 +630,17 @@ export interface MessageBotSettings {
     };
     sessionExpiryTimeout: number;
     startConditionDescription?: string;
+    audience: {
+      operator: DefaultBotOperatorEnum;
+      segments: { id: string; name: string }[];
+      channels: { id: string; name: string }[];
+      customers: {
+        id: string;
+        name: string;
+        phoneNumber: string;
+        distributorCode: string;
+      }[];
+    };
   };
 }
 export interface AdditionalSetting {
@@ -627,6 +652,8 @@ export interface Settings {
   type: string;
   menuOptions: MenuOption[];
   welcomeMessage: WelcomeMessage;
+  salesParentMenuOptions?: MenuOption[];
+  salesCheckInMenuOptions?: MenuOption[];
 }
 
 export interface MenuOption {
@@ -639,6 +666,7 @@ export interface MenuOption {
     en: string;
     hi: string;
   };
+  name?: string;
 }
 
 export interface WelcomeMessage {
@@ -660,6 +688,17 @@ export interface UpdateMessageBotSettingRequest {
         startCondition?: {
           logicalOperator: string;
           comparisons: DefaultBotSettingsOptionInfo[];
+        };
+        audience?: {
+          operator: DefaultBotOperatorEnum;
+          segments: { id: string; name: string }[];
+          channels: { id: string; name: string }[];
+          customers: {
+            id: string;
+            name: string;
+            phoneNumber: string;
+            distributorCode: string;
+          }[];
         };
       };
       general?: {
@@ -685,11 +724,54 @@ export interface UpdateMessageBotSettingRequest {
             hi?: string;
           };
         }[];
+        salesParentMenuOptions?: {
+          id: string;
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+          name?: string;
+        }[];
+        salesCheckInMenuOptions?: {
+          id: string;
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+          name?: string;
+        }[];
+        salesParentFormId?: string;
+        salesCheckInFormId?: string;
       };
     }[];
+    scheduleOptions?: {
+      occurrence: 'one-off' | 'recurring';
+      recurringType?: 'rate' | 'cron';
+      repeatFrequency?: number;
+      repeatType?: RateUnit;
+      startDate?: string;
+      endDate?: string;
+      date?: string;
+      time?: string;
+      weekDays?: string;
+      triggerOnDay?: string;
+    };
   };
 }
 
+export enum RateUnit {
+  DAY = 'Day',
+  WEEK = 'Week',
+  MONTH = 'Month',
+}
 export interface BotSettingsOptionInfo {
   id: string;
   title: {
@@ -729,4 +811,97 @@ export interface DefaultBotSettingsOptionInfo {
 export interface DeleteMessageBotRequest {
   id: string;
   sellerWorkspaceId: string;
+}
+
+export interface GetDynamicSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    searchKey?: string;
+    pageSize?: number;
+    pageNo?: number;
+    startDate?: string;
+    endDate?: string;
+  };
+}
+
+export interface GetDynamicSegmentsResponse {
+  segments: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    name: string;
+    description: string;
+    isActive: boolean;
+    workspaceId: string;
+    customerCount: string;
+    segmentLastRefreshedAt: string;
+  }[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalPages: number;
+}
+
+export const WeekDayTriggerOn = [
+  {
+    label: 'First',
+    value: '1',
+  },
+  {
+    label: 'Second',
+    value: '2',
+  },
+  {
+    label: 'Third',
+    value: '3',
+  },
+  {
+    label: 'Fourth',
+    value: '4',
+  },
+  {
+    label: 'Last',
+    value: '4',
+  },
+];
+
+export interface RedingtonMediaRequest {
+  id: string;
+  waConfigId: string;
+  workspaceId: string;
+}
+
+export interface RootCustomerGroups {
+  id: string;
+  name: string;
+  description: string;
+  workspaceId: string;
+  customerGroupType: string;
+  parentId: string;
+  customerCount: number;
+  emojiId: string;
+}
+
+export interface SubFolders {
+  id: string;
+  name: string;
+  customerGroups: RootCustomerGroups[];
+  subFolders: SubFolders[];
+}
+
+export enum CustomerGroupTypeEnum {
+  ROUTE = 'ROUTE',
+  SEGMENT = 'SEGMENT',
+}
+
+export interface GetRoutesSegmentsResponse {
+  folders: SubFolders[];
+  rootCustomerGroups: RootCustomerGroups[];
+}
+
+export interface GetRoutesSegmentsRequest {
+  params: {
+    sellerWorkspaceId: string;
+    customerGroupType: CustomerGroupTypeEnum;
+  };
 }

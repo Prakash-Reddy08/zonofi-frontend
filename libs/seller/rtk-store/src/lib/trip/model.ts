@@ -15,6 +15,8 @@ export interface TripCheckinRequest {
       pincode: string;
     };
     tripId: string;
+    beatPlanScheduleRouteId?: string;
+    beatPlanScheduleCustomerId?: string;
   };
 }
 
@@ -107,6 +109,7 @@ export interface StockProductItem {
   variantProductId: number;
   productName: string;
   quantity: number;
+  price: number;
 
   // fetch
   id?: string;
@@ -116,6 +119,7 @@ export interface StockProductItem {
   assets?: Asset[];
   categories?: CategoryFilterItem[];
   promotions?: Promotion[];
+  enabled?: boolean;
 }
 
 export interface CheckinCustomer {

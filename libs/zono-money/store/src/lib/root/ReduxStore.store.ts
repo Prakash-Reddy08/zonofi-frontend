@@ -5,8 +5,10 @@ import { zonoApi } from '../api';
 import { userAuthSlice } from '../user-auth';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
 import { invoiceSlice } from '../invoice/invoice-slice';
-import { fieldCollectionUserAuthSlice } from '../field-collection-user-auth/user-slice';
 import { localAppStorage } from './local-storage';
+import { TypedUseSelectorHook, useSelector } from 'react-redux';
+import { orderDataSlice } from '../order';
+import { dateStateSlice } from '../date/date-slice';
 
 const persistConfig = {
   key: 'root',
@@ -16,7 +18,8 @@ const persistConfig = {
     userAuthSlice.name,
     customerInviteSlice.name,
     invoiceSlice.name,
-    fieldCollectionUserAuthSlice.name,
+    orderDataSlice.name,
+    dateStateSlice.name,
   ],
 };
 
@@ -38,3 +41,5 @@ const reduxStore = configureStore({
 export type RootState = ReturnType<typeof store.getState>;
 export const persistor = persistStore(reduxStore);
 export const store = reduxStore;
+export const dispatch = reduxStore?.dispatch;
+export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

@@ -41,6 +41,7 @@ export interface ListSurveyFormsRequest {
     createdBy?: string;
     type?: string;
     status?: string;
+    searchKey?: string;
   };
 }
 
@@ -137,6 +138,9 @@ export interface SurveyDetailsResponseFormAnswer {
   customerId: string;
   customerName: string;
   typebotId?: string;
+  teamMemberId?: string;
+  teamMemberName?: string;
+  submittedBy?: string;
   resultId: string;
   answers: any;
   submittedAt: string;

@@ -8,8 +8,11 @@ import {
   useAppSelector,
   getActiveTourTooltipIndex,
   getIsTourActive,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { CustomBeacon, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { finService } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
 import { Button } from '@mui/material';
 
@@ -30,6 +33,9 @@ interface CreateCustomerDropdownProps {
   setAssignSegments: React.Dispatch<React.SetStateAction<boolean>>;
   setBulkInvite: React.Dispatch<React.SetStateAction<boolean>>;
   setRemoveSegments: React.Dispatch<React.SetStateAction<boolean>>;
+  openCustomFieldsDrawer: () => void;
+  onClickDownloadHistory: () => void;
+  navigateToBeatPlans: () => void;
 }
 
 export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
@@ -47,16 +53,22 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
   setAssignSegments,
   setBulkInvite,
   setRemoveSegments,
+  openCustomFieldsDrawer,
+  onClickDownloadHistory,
+  navigateToBeatPlans,
 }) => {
   const dropdownRef = useRef(null);
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setPopup(false);
+        // setSelectedAction('');
       }
     };
 
@@ -64,24 +76,39 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isOpenDrawer.open && isOpenDrawer.type === 'new') {
+      setSelectedAction('');
+    }
+  }, [isOpenDrawer.open, isOpenDrawer.type]);
+
   return (
     <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
           setPopup(!popup);
+          // setSelectedAction('');
+          if (!isOpenDrawer.open && isOpenDrawer.type === 'new') {
+            setSelectedAction('');
+          }
           setFormEdited(false);
+          finService.trackEvent('customer-add', {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
         }}
       >
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.AddCircleIconBlue}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               width={18}
               height={18}
-              alt=""
             />
           }
           endIcon={
@@ -120,7 +147,10 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
         )}
       </div>
       {popup && (
-        <div className="primary-font-regular create-customer-pop-up">
+        <div
+          className="primary-font-regular create-customer-pop-up"
+          style={{ width: '248px' }}
+        >
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text tour-customer-dropdown-add-button"
             onClick={() => {
@@ -132,9 +162,11 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               );
               setPopup(false);
               setTimeout(() => {
-                dispatch(
-                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                );
+                isTourActive &&
+                  activeTourTooltipIndex === 7 &&
+                  dispatch(
+                    updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                  );
               }, 300);
             }}
           >
@@ -146,7 +178,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               {CustomerActions.AddCustomer}
             </Text>
             {activeTourTooltipIndex === 7 && isTourActive && (
@@ -174,7 +208,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -197,15 +231,15 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
           >
             <CustomSvg
               svg={SHARED_SVGS.WhatsAppIconComponent}
-              width={18}
-              height={18}
+              width={20}
+              height={20}
               colors={{
                 fill: '#000',
               }}
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -228,7 +262,9 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#3E3C3C',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Bulk Upload History
             </Text>
           </div>
@@ -251,10 +287,74 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
                 fill: '#000',
               }}
             />
-            <Text style={[{ paddingLeft: 8, fontSize: 16 }]}>
+            <Text
+              style={[{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }]}
+            >
               Download Customers
             </Text>
           </div>
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              setSelectedAction(
+                selectedAction === CustomerActions.BeatPlans
+                  ? ''
+                  : CustomerActions.BeatPlans
+              );
+              navigateToBeatPlans();
+            }}
+          >
+            <img src={SHARED_SVGS.BeatPlanIcon} style={{ height: 20 }} />
+            <div
+              style={{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }}
+            >
+              Beat Plans
+            </div>
+          </div>
+
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              onClickDownloadHistory();
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.DownloadHistoryIcon}
+              colors={{ fill: '#000' }}
+              height={22}
+              width={22}
+              style={{ marginLeft: -2 }}
+            />
+
+            <div
+              style={{ paddingLeft: 5, fontSize: 16, fontFamily: 'inherit' }}
+            >
+              Download History
+            </div>
+          </div>
+
+          <div
+            className="create-customer-pop-up-item"
+            onClick={() => {
+              openCustomFieldsDrawer();
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.SettingsIconComponent}
+              width={24}
+              height={24}
+              colors={{
+                fill: '#000000',
+              }}
+              style={{ marginLeft: -4 }}
+            />
+            <div
+              style={{ paddingLeft: 5, fontSize: 16, fontFamily: 'inherit' }}
+            >
+              Create Custom Fields
+            </div>
+          </div>
+
           <div
             className="create-customer-pop-up-item"
             onClick={() => {
@@ -281,7 +381,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   paddingLeft: 8,
                 },
@@ -322,7 +422,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             />
             <Text
               style={[
-                { paddingLeft: 8, fontSize: 16 },
+                { paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' },
                 {
                   color: '#DD360C',
 

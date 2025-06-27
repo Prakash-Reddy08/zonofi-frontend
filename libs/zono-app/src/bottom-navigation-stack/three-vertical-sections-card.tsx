@@ -34,7 +34,6 @@ export const ThreeVerticalSectionsCard: React.FC<
 }) => {
   return (
     <TouchableEvent
-      activeOpacity={0.8}
       disabled={disabled ? disabled : isUndefined(onPress)}
       onPress={onPress}
       eventType={eventType}
@@ -47,7 +46,7 @@ export const ThreeVerticalSectionsCard: React.FC<
         {
           backgroundColor: needBackgroundConatiner
             ? colors['lightTheme'].secondary
-            : 'transparent',
+            : colors['lightTheme'].transparent,
         },
       ]}
     >

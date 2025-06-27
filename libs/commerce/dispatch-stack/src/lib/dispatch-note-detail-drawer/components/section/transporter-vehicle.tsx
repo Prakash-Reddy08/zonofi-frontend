@@ -1,7 +1,7 @@
 import React from 'react';
 import HeaderWithIcon from '../header-with-icon';
-import { SHARED_SVGS } from '../../../../../../../shared/src/lib/assets';
 import { DispatchNoteDetailState } from '../../dispatch-note-detail-drawer';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface TransporterVehicleDetailsProps {
   dispatchNoteDetails: DispatchNoteDetailState;

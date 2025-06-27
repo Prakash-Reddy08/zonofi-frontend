@@ -16,7 +16,7 @@ export const getPromotionDetails = (
   switch (type) {
     case SchemeTypes.PRODUCTDISCOUNT:
       backgroundColor = colors['lightTheme'].white;
-      textColor = colors['lightTheme'].red70Opacity;
+      textColor = colors['lightTheme'].limeGreen;
       text = Strings.BUY_X_GET_Y_PERCENT_OFF.replace(
         'X',
         baseQty.toString()

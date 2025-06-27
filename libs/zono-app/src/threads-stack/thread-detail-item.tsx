@@ -41,7 +41,6 @@ export const ThreadDetailItem = (props: ThreadDetailItemProps) => {
   } = props;
   return (
     <TouchableEvent
-      activeOpacity={0.7}
       onPress={() => onPress && onPress()}
       eventType={eventType}
       style={[

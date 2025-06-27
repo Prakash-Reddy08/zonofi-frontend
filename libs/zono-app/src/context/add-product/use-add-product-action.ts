@@ -250,7 +250,7 @@ export const useAddProductAction = () => {
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to upload file(s)',
+          message: Strings.FAILED_TO_UPLOAD,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
         })
@@ -445,7 +445,6 @@ export const useAddProductAction = () => {
           console.log('s3 response');
           createProduct({
             workspaceId: sellerWorkspaceId || workspaceId || '',
-            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
             body: {
               ...defaultProductBody,
               productVariants: [defaultProductVariant],
@@ -458,7 +457,6 @@ export const useAddProductAction = () => {
     } else {
       createProduct({
         workspaceId: sellerWorkspaceId || workspaceId || '',
-        // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
         body: {
           ...defaultProductBody,
           productVariants: [defaultProductVariant],

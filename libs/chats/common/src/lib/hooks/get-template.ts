@@ -239,21 +239,25 @@ const getNoIntentTemplate = (
 
 const getMediaTemplateFromObject = (
   media: Media[],
-  text: string
+  text: string,
+  fileUrl?: string
 ): MsgTemplate => {
   const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
     type: 'header',
     parameters: [
-      cntType.includes('image') || ImageFileExtentions.includes(cntType)
-        ? { type: 'image', image: { link: path || cUrl, filename: name } }
+      cntType?.includes('image') || ImageFileExtentions.includes(cntType)
+        ? {
+            type: 'image',
+            image: { link: path || cUrl || fileUrl, filename: name },
+          }
         : {
             type: 'document',
-            document: { link: path || cUrl, filename: name },
+            document: { link: path || cUrl || fileUrl, filename: name },
           },
     ],
   })) as TemplateParams;
   const mediaComponents = media.map(({ cntType }) =>
-    cntType.includes('image')
+    cntType?.includes('image')
       ? {
           type: 'HEADER',
           format: 'IMAGE',
@@ -766,6 +770,7 @@ export const useGetTemplateFromData = (
     inviteId,
     sType,
     intent,
+    fileUrl,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -814,7 +819,7 @@ export const useGetTemplateFromData = (
     },
     view_campaign: {
       customerId: msgCustomerId,
-      entityId: msgData?.id,
+      entityId: msgData?.id || msgData?.campaignId,
     },
     create_order: {
       customerId: msgCustomerId,
@@ -921,10 +926,8 @@ export const useGetTemplateFromData = (
       const temp = getNoIntentTemplate(url, type, caption, filename);
       return { template: temp, buttons: [] };
     }
-    const mediaLink = media?.[0]?.cUrl;
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
-      mediaLink,
       templateName
     );
     if (messageTemplateSchema.safeParse(template).success) {
@@ -986,7 +989,10 @@ export const useGetTemplateFromData = (
     } as Record<TemplateKeys, TemplateParams>;
 
     if (templateName === 'media') {
-      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+      return {
+        template: getMediaTemplateFromObject(media, text, fileUrl),
+        buttons: [],
+      };
     } else if (templateName === 'unknown' && !isEmpty(text)) {
       return { template: getUnknownTemplate(text), buttons: [] };
     }
@@ -1005,7 +1011,10 @@ export const useGetTemplateFromData = (
     }
   }
   if (media.length > 0) {
-    return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+    return {
+      template: getMediaTemplateFromObject(media, text, fileUrl),
+      buttons: [],
+    };
   }
   return { template: getUnknownTemplate(text), buttons: [] };
 };

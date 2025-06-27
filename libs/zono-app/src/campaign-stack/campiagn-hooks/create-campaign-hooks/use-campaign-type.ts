@@ -19,7 +19,7 @@ export const useCampaignType = (campaignDetails?: CampaignDetails) => {
       {
         id: 2,
         title: Strings.BOOK_ENQUIRIES,
-        description: Strings.DISPLAY_PRODUCTS_PRICE,
+        description: Strings.DISPLAY_WITHOUT_PRODUCTS_PRICE,
         selected: false,
         last: true,
         value: 'enquiry',

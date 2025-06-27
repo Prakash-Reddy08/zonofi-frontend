@@ -11,7 +11,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -58,7 +58,6 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
 
   React.useEffect(() => {
@@ -115,7 +114,7 @@ export const ChatActionDrawer: React.FC = () => {
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
-            trackEventAPI({ eventType: trackEventType });
+            finService.trackEvent(trackEventType);
           }
           if (timetoken)
             pubnub.addMessageAction({
@@ -136,7 +135,7 @@ export const ChatActionDrawer: React.FC = () => {
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
-          trackEventAPI({ eventType: trackEventType });
+          finService.trackEvent(trackEventType);
         }
         await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
@@ -173,10 +172,6 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionCreateOrder />;
     case ChatActionType.ACCEPT_PAYMENT:
       return <ChatActionAcceptPaymentDrawer />;
-    // case ChatActionType.VIEW_ORDER:
-    //   return <x />;
-    // case ChatActionType.VIEW_INVOICE:
-    //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
       return <ChatActionProductDetails />;
     case ChatActionType.ACCEPT_CUSTOMER:
@@ -195,12 +190,7 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
       return <ChatActionReviewInvoiceDrawer />;
     case ChatActionType.SEND_PRICE_LIST:
-      return (
-        <ChatActionSendPriceListDrawer
-        // suggestions={suggestions ?? ['']}
-        // publishMessage={onPublishMessage}
-        />
-      );
+      return <ChatActionSendPriceListDrawer />;
     case ChatActionType.SEND_DISPATCH_NOTES:
       return (
         <ChatActionSendDispatchNotesDrawer publishMessage={onPublishMessage} />
@@ -213,8 +203,6 @@ export const ChatActionDrawer: React.FC = () => {
       return <CreateDispatchNote />;
     case ChatActionType.SEND_PAYMENT_RECEIPT:
       return <ChatActionSendPaymentReceipt publishMessage={onPublishMessage} />;
-    // case ChatActionType.VIEW_ISSUE_THREAD:
-    //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:
       return (
         <DispatchNoteDetailDrawer

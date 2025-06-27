@@ -5,10 +5,14 @@ import { styled } from '@mui/system';
 interface SwitchComponentProps {
   checked: boolean;
   onClick: () => void;
+  color?: string;
 }
 
-export const ZoSwitch = (props: SwitchComponentProps) => {
-  const { onClick, checked } = props;
+export const ZoSwitch: React.FC<SwitchComponentProps> = ({
+  onClick,
+  checked,
+  color = '#32A7E8',
+}) => {
   const AntSwitch = styled(Switch)(({ theme }) => ({
     width: 28,
     height: 16,
@@ -29,9 +33,9 @@ export const ZoSwitch = (props: SwitchComponentProps) => {
         color: '#fff',
         '& + .MuiSwitch-track': {
           opacity: 1,
-          backgroundColor: '#32A7E8',
+          backgroundColor: color,
           ...theme.applyStyles('dark', {
-            backgroundColor: '#32A7E8',
+            backgroundColor: color,
           }),
         },
       },

@@ -1,29 +1,100 @@
 .msgDetails {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #595959;
+  margin: 8px 0 0;
+
+  .utility {
+    display: flex;
+    gap: 4px;
+
+    .dots {
+      color: #8c3cff;
+      font-size: 28px;
+    }
+  }
+
+  .marketing {
+    display: flex;
+    gap: 4px;
+
+    .dots {
+      color: #2abb7f;
+      font-size: 28px;
+    }
+  }
+}
+
+.credit-metrics-headers {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  &-text {
+    display: flex;
+    color: #8c8c8c;
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+    line-height: 20px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 2px;
+  }
+  &-balance {
+    font-family: 'Segoe-UI';
+    font-size: 16px;
+    line-height: 22px;
+    color: #0067ff;
+  }
+}
+
+.render-metrics-container {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+}
+.each-metrics-container {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-title {
+    font-size: 14px;
+    line-height: 20px;
+    color: #454545;
+    font-family: 'Segoe-UI';
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  &-amount {
+    font-family: 'Segoe-UI';
+    font-size: 20px;
+    line-height: 28px;
+    color: #454545;
+    font-weight: 600;
+  }
+  &-message {
+    font-family: 'Segoe-UI';
     font-size: 12px;
     line-height: 16px;
     color: #595959;
-    margin: 8px 0 0;
-
-    .utility {
-      display: flex;
-      gap: 4px;
-
-      .dots {
-        color: #8C3CFF;
-        font-size: 28px;
-      }
-    }
-
-    .marketing {
-      display: flex;
-      gap: 4px;
-
-      .dots {
-        color: #2ABB7F;
-        font-size: 28px;
-      }
-    }
   }
+}
+
+.credit-metrics-bar {
+  width: 100%;
+  height: 10px;
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #d9d9d9;
+  margin-top: 28px;
+}

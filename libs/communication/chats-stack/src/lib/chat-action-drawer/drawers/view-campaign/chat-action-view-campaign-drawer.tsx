@@ -256,7 +256,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     onClick={handleCustomersObj}
                     className="view-campaign-custom-footer-assign-button"
                   >
-                    <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                    <SHARED_SVGS.AddCircleUnfilled color="#33a7e8" />
                     <span
                       className="view-campaign-custom-footer-button-text"
                       style={{ ...theme.fontConfig.regular, fontSize: 14 }}
@@ -330,11 +330,8 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     fontColor: 'white',
                     borderRadius: '4px',
                     icon: (
-                      <CustomSvg
-                        svg={SHARED_SVGS?.minusComponent}
-                        colors={{
-                          fill: 'white',
-                        }}
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
                         height={20}
                         width={20}
                       />

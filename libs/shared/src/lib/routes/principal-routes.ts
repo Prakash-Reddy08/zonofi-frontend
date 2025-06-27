@@ -21,6 +21,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   INVOICE_REPORTS: '/admin/invoice-reports',
   SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
+  DYNAMIC_SEGMENTS_REPORTS: '/admin/dynamic-segments-reports',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS: '/admin/dynamic-segment-reports-details',
   PAYMENT_SCREEN: '/admin/payments',
   CFA_LIST: '/admin/cfa',
   DIVISIONS_LIST: '/admin/divisions',
@@ -43,6 +45,10 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
   PRODUCTS_UPLOAD_HISTORY: '/admin/products/history',
   CUSTOMERS_UPLOAD_HISTORY: '/admin/customers/history',
+  CUSTOMER_BEAT_PLAN_SCREEN: '/admin/beat-plan',
+  CUSTOMER_BEAT_PLAN_ROUTE: '/admin/beat-plan/create/route',
+  CUSTOMER_BEAT_PLAN_CUSTOMER: '/admin/beat-plan/create/customer',
+  CUSTOMER_BEAT_PLAN_EDIT: '/admin/beat-plan/edit/:id',
   //   CUSTOMERS_UPLOAD: '/admin/customers/upload',
 };
 
@@ -50,6 +56,7 @@ export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: any) => `/admin/sales/track-po/${id}`,
   RETURNS_VIEW_DETAILS: (id: any) => `/admin/sales/returns/${id}`,
+  CUSTOMER_BEAT_PLAN_EDIT: (id: any) => `/admin/beat-plan/edit/${id}`,
   LEDGERS_PAYMENT_DETAILS: (paymentId: any) =>
     `/admin/sales/ledgers/${paymentId}`,
 };

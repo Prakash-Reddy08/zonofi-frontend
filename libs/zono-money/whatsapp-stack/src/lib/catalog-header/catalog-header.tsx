@@ -49,8 +49,6 @@ export const CatalogHeader: React.FC<CatalogHeaderProps> = ({
   const inviteData = useAppSelector(getCustomerInvite);
   const campaignName = getCampaignDetailsResponse?.data?.data?.campaignName;
 
-  console.log('inviteData: ', inviteData);
-
   if (showSearch) {
     return (
       <div

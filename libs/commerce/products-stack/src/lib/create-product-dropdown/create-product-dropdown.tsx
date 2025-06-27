@@ -1,8 +1,8 @@
 import {
-  CustomBeacon,
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
+  CustomBeacon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -13,10 +13,13 @@ import {
   getIsTourActive,
   isOpenDrawerProps,
   updateActiveTourTooltipIndex,
-  updateIsTourActive,
   useAppSelector,
+  getUserData,
+  getWorkspaceId,
+  JTBDEventType,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
@@ -56,6 +59,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const dropdownRef = useRef(null);
 
@@ -77,16 +82,21 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         onClick={() => {
           setPopup(!popup);
           dispatch(updateActiveTourTooltipIndex(activeTourTooltipIndex + 1));
+          finService.trackEvent(JTBDEventType.PRODUCT_ADD, {
+            user_id: userData?.id,
+            email: userData?.email,
+            name: userData?.firstName + ' ' + userData?.lastName,
+            sellerWorkspaceId: workspaceId,
+          });
         }}
       >
         <Button
           variant="outlined"
           startIcon={
-            <img
-              src={SHARED_SVGS.AddCircleIconBlue}
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
               width={18}
               height={18}
-              alt=""
             />
           }
           endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}

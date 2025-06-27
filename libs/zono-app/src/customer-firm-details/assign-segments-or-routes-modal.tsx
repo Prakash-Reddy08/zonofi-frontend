@@ -37,8 +37,7 @@ interface AssignSegmentsOrRoutesModalProps {
 
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
-    const { backdrop, onBackDropClick, customerId, title, addedChannelData } =
-      props;
+    const { onBackDropClick, customerId, title, addedChannelData } = props;
     const { inviteId, id } = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const snapPoints = useMemo(() => ['90%'], []);
@@ -297,10 +296,9 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               .flatMap((section) => section.data.map((item) => item.id))
           );
           onBackDropClick();
-          
         }}
         enablePanDownToClose={false}
-        onBackAction={()=>{
+        onBackAction={() => {
           onSearchTextChange('', true);
           onBackDropClick();
         }}
@@ -322,7 +320,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             isContainerFlex={false}
             onClose={() => {
               onBackDropClick();
-              onSearchTextChange('', true)
+              onSearchTextChange('', true);
               setSelectedChannelIds(
                 addedChannelData
                   .filter((section) => section.title === title)
@@ -335,7 +333,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               );
             }}
             headerText={
-              title === 'Routes'
+              title === Strings.ROUTES
                 ? Strings.ASSIGN_ROUTES
                 : Strings.ASSIGN_SEGMENTS
             }
@@ -348,7 +346,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             ]}
             isRightBtn={true}
             rightBtnText={Strings.SAVE}
-            subHeaderText={`${selectedChannelIds.length} selected`}
+            subHeaderText={`${selectedChannelIds.length} ${Strings.SELECTED}`}
             onSearchTextChange={onSearchTextChange}
             searchText={searchText}
             onPressRightBtn={addMembersAndCustomersToChannel}
@@ -358,22 +356,21 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               globalStyles.flex1,
               globalStyles.mT16,
               globalStyles.mH16,
+              globalStyles.borderRdTop12,
+              globalStyles.flexGrow1,
               {
-                flexGrow: 1,
                 backgroundColor: colors['lightTheme'].white,
-                borderTopLeftRadius: 12,
-                borderTopRightRadius: 12,
               },
             ]}
           >
             <AddSegmentsTreeFilter
               folders={
-                title === 'Routes'
+                title === Strings.ROUTES
                   ? routes?.subFolders || []
                   : customerSegments?.subFolders || []
               }
               channels={
-                title === 'Routes'
+                title === Strings.ROUTES
                   ? routes?.channels
                   : customerSegments?.channels
               }
@@ -399,9 +396,9 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             style={[
               {
                 ...StyleSheet.absoluteFillObject,
-                zIndex: 999, // ensure it sits on top
               },
               globalStyles.alCentJcCenter,
+              globalStyles.zIndex9999,
             ]}
             pointerEvents="auto" // ensures touches don’t pass through
           >

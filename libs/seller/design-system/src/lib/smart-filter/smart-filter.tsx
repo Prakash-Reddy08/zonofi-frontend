@@ -97,6 +97,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const scrollViewRef = useRef() as any;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const storeFilterInputs = useAppSelector(getFilters);
 
   let filtersToRenderFromSift: any;
   if (SiftScreenType) {
@@ -118,25 +119,38 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     },
     ...(isPharmConnect
       ? [
-        {
-          id: 'e-mail',
-          value: 'Email Order',
-          selected: false,
-          eitherOr: true,
-        },
-        {
-          id: 'dt-erp',
-          value: 'DT-ERP Order',
-          selected: false,
-          eitherOr: true,
-        },
-      ]
+          {
+            id: 'e-mail',
+            value: 'Email Order',
+            selected: false,
+            eitherOr: true,
+          },
+          {
+            id: 'dt-erp',
+            value: 'DT-ERP Order',
+            selected: false,
+            eitherOr: true,
+          },
+        ]
       : []),
   ];
 
   useEffect(() => {
+    console.log('changes listInputItemOptions : ', listInputItemOptions);
+
     listInputItemOptions &&
       listInputItemOptions?.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.listInputItem &&
+          storeFilterInputs.listInputItem[x] &&
+          storeFilterInputs.listInputItem[x].length > 0;
+
+        if (filterExists) {
+          console.log(
+            `ListInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         switch (x) {
           case ListInputItemOptions.ledgerTransactionType:
             dispatch(
@@ -407,26 +421,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  // {
-                  //   id: 'NotInvited',
-                  //   value: 'Not Invited',
-                  //   selected: false,
-                  //   eitherOr: true,
-                  // },
-                  // {
-                  //   id: 'Invited',
-                  //   value: 'Invited',
-                  //   selected: false,
-                  //   eitherOr: true,
-                  // },
-                  // {
-                  //   id: 'Accepted',
-                  //   value: 'Accepted',
-                  //   selected: false,
-                  //   eitherOr: true,
-                  // },
                   {
-                    id: 'New Entry',
+                    id: 'M',
                     value: 'New Entry',
                     selected: false,
                     eitherOr: true,
@@ -785,6 +781,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
     booleanInputItemOptions &&
       booleanInputItemOptions.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.booleanInputItem &&
+          storeFilterInputs.booleanInputItem[x];
+
+        if (filterExists) {
+          console.log(
+            `BooleanInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         dispatch(
           addBooleanInputItem({
             key: x,
@@ -794,6 +800,17 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
     stringInputItemOptions &&
       stringInputItemOptions?.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.stringInputItem &&
+          storeFilterInputs.stringInputItem[x] &&
+          storeFilterInputs.stringInputItem[x].length > 0;
+
+        if (filterExists) {
+          console.log(
+            `StringInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         dispatch(
           addStringInputItems({
             key: x,
@@ -803,6 +820,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       });
     arithmeticInputItemOptions &&
       arithmeticInputItemOptions?.forEach((x) => {
+        const filterExists =
+          storeFilterInputs.arithmeticOperatorInputItem &&
+          storeFilterInputs.arithmeticOperatorInputItem[x];
+
+        if (filterExists) {
+          console.log(
+            `ArithmaticInput Filter ${x} already exists, skipping initialization`
+          );
+          return; // Skip initialization if filter already exists
+        }
         dispatch(
           addOperationInputItem({
             key: x,
@@ -811,9 +838,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, [salesPage, selectedPrincipal, workspaceId, listInputItemOptions]);
-
-  const storeFilterInputs = useAppSelector(getFilters);
+  }, [salesPage, selectedPrincipal, workspaceId]);
 
   const getBooleanInputItem = () => {
     return booleanInputItemOptions?.map((key) => {
@@ -866,14 +891,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     const newValue = filterArr?.map((item: any) => {
                       return item?.eitherOr
                         ? {
-                          ...item,
-                          selected: item.id === id ? !item.selected : false,
-                        }
+                            ...item,
+                            selected: item.id === id ? !item.selected : false,
+                          }
                         : {
-                          ...item,
-                          selected:
-                            item.id === id ? isSelected : item.selected,
-                        };
+                            ...item,
+                            selected:
+                              item.id === id ? isSelected : item.selected,
+                          };
                     });
                     if (item.eitherOr) {
                       setListKey(Math.random());
@@ -949,15 +974,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         const newValue = inputitem?.map((item: any) => {
                           return item?.eitherOr
                             ? {
-                              ...item,
-                              selected:
-                                item.id === id ? !item.selected : false,
-                            }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                             : {
-                              ...item,
-                              selected:
-                                item.id === id ? isSelected : item.selected,
-                            };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                         });
                         if (item.eitherOr) {
                           setListKey(Math.random());
@@ -1120,8 +1145,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               highlight
                 ? theme.filterButton.selected
                 : baseColor
-                  ? { backgroundColor: baseColor, borderColor: baseColor }
-                  : theme.filterButton.unselected,
+                ? { backgroundColor: baseColor, borderColor: baseColor }
+                : theme.filterButton.unselected,
             ]}
           >
             {icon ?? (
@@ -1130,7 +1155,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : "#262626",
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}

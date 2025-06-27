@@ -6,13 +6,17 @@ import { View } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
-import { AnimatedTextInput, Text } from '../../common';
-import { DatePickerInput } from 'react-native-paper-dates';
-import { Picker } from '@react-native-picker/picker';
-import Icon from 'react-native-easy-icon';
-import { valueRequired } from '@zonofi/common';
 import { Strings } from '../../locales';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
+import {
+  AnimatedDatePicker,
+  AnimatedPicker,
+  AnimatedTextInput,
+  Text,
+} from '../../common';
+import Icon from 'react-native-easy-icon';
+import moment from 'moment';
+import { ValidationRule, valueRequired } from '@zonofi/common';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -25,6 +29,19 @@ interface InvoiceInputsProps {
 }
 const numbersArray = Array.from({ length: 5 }, (_, index) => index + 1);
 
+interface InputFields {
+  type: string;
+  key: string;
+  label: string;
+  validationRules?: ValidationRule[];
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
+  textInputheight?: number;
+  multiline?: boolean;
+}
+
+const getMandatoryString = (value: string) => `${value}*`;
+
 export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   invoiceDetails,
   onUpdateInvoiceDetails,
@@ -32,6 +49,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   isDisableOrderSelection,
   orderList,
 }) => {
+  const [pickerState, setPickerState] = React.useState({
+    showDatePicker: false,
+    selectedDateKey: '',
+  });
+
   const onUpdateOrderNumber = (orderId: number) => {
     const foundOrderNumber = orderList.find(
       (order) => order.orderId === orderId
@@ -42,17 +64,17 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
   };
 
   const inputs = React.useMemo(() => {
-    const items: any[] = [
+    const items: InputFields[] = [
       {
         type: 'text',
         key: 'invoiceNumber',
-        label: 'Invoice Number*',
+        label: getMandatoryString(Strings.INVOICE_NUMBER),
         validationRules: [valueRequired],
       },
       {
         type: 'text',
         key: 'invoiceAmount',
-        label: 'Invoice Amount*',
+        label: getMandatoryString(Strings.INVOICE_AMOUNT),
         prefix: '₹',
         keyboardType: InputKeyboardType.NUMBER,
         validationRules: [valueRequired],
@@ -60,27 +82,51 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
       {
         type: 'date',
         key: 'invoiceDate',
-        label: 'Invoice Date*',
+        label: getMandatoryString(Strings.INVOICE_DATE),
       },
       {
         type: 'date',
         key: 'dueDate',
-        label: 'Due Date',
+        label: Strings.DUE_DATE,
       },
       {
         type: 'text',
         key: 'note',
-        label: 'Note(if any)',
+        label: Strings.NOTE,
         textInputheight: 100,
         multiline: true,
       },
       {
         type: 'select',
         key: 'orderNumbers',
+        label: '',
       },
     ];
     return items;
   }, [invoiceDetails, isDisableOrderSelection]);
+
+  const onDatePress = (key: string) => {
+    setPickerState({
+      showDatePicker: true,
+      selectedDateKey: key,
+    });
+  };
+
+  const onDismissDate = () => {
+    setPickerState({
+      showDatePicker: false,
+      selectedDateKey: '',
+    });
+  };
+
+  const onConfirmDate = (params: any) => {
+    const { selectedDateKey } = pickerState;
+    onDismissDate();
+    const formattedDate = new Date(params.date).toISOString();
+    const finalDate = moment(formattedDate).format('DD/MM/YYYY');
+    onUpdateInvoiceDetails(selectedDateKey, finalDate);
+  };
+
   return (
     <View
       style={[
@@ -88,6 +134,7 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         isLoading && globalStyles.gap12,
         globalStyles.p16,
         globalStyles.borderRd12,
+        globalStyles.mB20,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
@@ -95,10 +142,10 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
         ? numbersArray.map((val) => (
             <ShimmerView
               key={val}
-              height={ACTUAL_HEIGHT * 0.1}
-              width={ACTUAL_WIDTH * 0.8}
+              height={ACTUAL_HEIGHT * 0.06}
+              width={ACTUAL_WIDTH * 0.84}
               visible={false}
-              shimmerStyle={{ marginVertical: 10, borderRadius: 20 }}
+              shimmerStyle={[globalStyles.borderRd6]}
             />
           ))
         : inputs.map((inputProps) => {
@@ -107,7 +154,11 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                 return (
                   <AnimatedTextInput
                     {...inputProps}
-                    value={invoiceDetails?.[inputProps.key]}
+                    value={
+                      invoiceDetails?.[
+                        inputProps.key as keyof UploadInvoiceInputs
+                      ] as string
+                    }
                     onChangeText={(text) => {
                       const changedText =
                         inputProps?.key === 'invoiceAmount'
@@ -122,30 +173,38 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                     checkFocus={false}
                   />
                 );
-              case 'date':
+              case 'date': {
+                const currentValue = invoiceDetails?.[inputProps.key];
+                const displayValue = currentValue
+                  ? moment(currentValue).isValid()
+                    ? moment(currentValue).format('DD/MM/YYYY')
+                    : currentValue
+                  : '';
+
                 return (
-                  <DatePickerInput
-                    locale="en"
-                    label={inputProps.label}
-                    value={invoiceDetails?.[inputProps.key]}
-                    onChange={(date) => {
-                      onUpdateInvoiceDetails(inputProps.key, date);
-                    }}
-                    inputMode="start"
-                    style={[
-                      globalStyles.borderWidth1,
-                      {
-                        backgroundColor: colors['lightTheme'].white,
-                        borderColor: colors['lightTheme'].textSecondary,
-                      },
-                    ]}
-                    calendarIcon="calendar-month-outline"
-                    underlineColor={'transparent'}
-                    activeUnderlineColor={colors['lightTheme'].textSecondary}
-                    underlineColorAndroid="transparent"
-                    // withDateFormatInLabel={false}
+                  <AnimatedDatePicker
+                    key={inputProps.key}
+                    title={inputProps.label}
+                    dateValue={displayValue}
+                    date={
+                      displayValue
+                        ? moment(displayValue, 'DD/MM/YYYY').toDate()
+                        : new Date()
+                    }
+                    onDatePress={() => onDatePress(inputProps.key)}
+                    containerStyle={[globalStyles.width100]}
+                    labeltextColor={colors['lightTheme'].dimGray}
+                    borderColor={colors['lightTheme'].dimGray}
+                    labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+                    visible={
+                      pickerState.showDatePicker &&
+                      pickerState.selectedDateKey === inputProps.key
+                    }
+                    onDismissSingle={onDismissDate}
+                    onConfirmSingle={(params) => onConfirmDate(params)}
                   />
                 );
+              }
               default:
                 return (
                   <View style={globalStyles.gap12}>
@@ -167,53 +226,21 @@ export const InvoiceInputs: React.FC<InvoiceInputsProps> = ({
                         color={colors['lightTheme'].brandiesBlue}
                       />
                     </View>
-                    <View
-                      style={[
-                        globalStyles.borderWidth1,
-                        globalStyles.borderRd12,
-                        {
-                          borderColor: colors['lightTheme'].textSecondary,
-                        },
-                      ]}
-                    >
-                      <Picker
-                        key={inputProps.key}
-                        dropdownIconColor={colors['lightTheme'].black}
-                        selectedValue={invoiceDetails.orderNumbers.orderId}
-                        enabled={!isDisableOrderSelection}
-                        mode="dropdown"
-                        onValueChange={(itemValue, itemIndex) => {
-                          onUpdateOrderNumber(Number(itemValue));
-                        }}
-                        style={[
-                          globalStyles.ttHovesMedium16,
-                          {
-                            color: colors['lightTheme'].primaryTextBlack,
-                          },
-                        ]}
-                        itemStyle={[
-                          globalStyles.ttHovesMedium16,
-                          {
-                            color: colors['lightTheme'].primaryTextBlack,
-                          },
-                        ]}
-                        placeholder="Order Number"
-                      >
-                        {orderList.map((item) => (
-                          <Picker.Item
-                            label={item.refOrderNumber}
-                            value={item.orderId}
-                            style={[
-                              globalStyles.ttHovesMedium16,
-                              {
-                                color: colors['lightTheme'].primaryTextBlack,
-                                backgroundColor: colors['lightTheme'].white,
-                              },
-                            ]}
-                          />
-                        ))}
-                      </Picker>
-                    </View>
+                    <AnimatedPicker
+                      key={inputProps.key}
+                      dataList={orderList}
+                      selectedValue={invoiceDetails.orderNumbers.orderId}
+                      onValueChange={(itemValue) => {
+                        onUpdateOrderNumber(Number(itemValue));
+                      }}
+                      label={` ${Strings.OTHER_DETAILS} `}
+                      containerStyle={globalStyles.width100}
+                      labeltextColor={colors['lightTheme'].textSecondary}
+                      borderColor={colors['lightTheme'].textSecondary}
+                      labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+                      labelType="refOrderNumber"
+                      valueType="orderId"
+                    />
                   </View>
                 );
             }

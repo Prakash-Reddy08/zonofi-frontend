@@ -4,6 +4,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { Text } from 'react-native';
 import { Strings } from '../../locales';
+import { isIos } from '@zonofi/common';
 
 interface UploadInvoiceButtonProps {
   isDisable: boolean;
@@ -22,11 +23,13 @@ export const UploadInvoiceButton: React.FC<UploadInvoiceButtonProps> = ({
       onPress={onPress}
       style={[
         globalStyles.pV16,
-        globalStyles.mB12,
+        isIos() ? globalStyles.mB0 : globalStyles.mB12,
         globalStyles.mH16,
         globalStyles.borderRd12,
         {
-          backgroundColor: colors['lightTheme'][isDisable ? 'grey' : 'black'],
+          backgroundColor: isDisable
+            ? colors['lightTheme'].grey
+            : colors['lightTheme'].black,
         },
       ]}
     >

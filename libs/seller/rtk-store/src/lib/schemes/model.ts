@@ -1,4 +1,4 @@
-import { CustomerData } from '../customers';
+import { CustomerData, CustomerSchemeSummary } from '../customers';
 import { ProductVariants } from '../products';
 import { Location } from '../cfa';
 
@@ -71,6 +71,7 @@ export interface SchemesRequest {
   sortBy?: string;
   sortDirection?: string;
   promotionType?: string;
+  includeProducts?: boolean;
   startDate?: string | Date;
   endDate?: string | Date;
   skuCode?: string;
@@ -127,6 +128,20 @@ export interface SchemeDivision {
   divisionId?: string;
 }
 
+export interface SchemeProduct {
+  sku: string;
+  name: string;
+  price: number;
+  MRP: number;
+  PTR: number;
+  id: number;
+  packsize: number;
+  minOrderQty: number;
+  maxOrderQty: number;
+  qtyMultiplier: number;
+  assetUrl: string;
+}
+
 export interface Scheme {
   startsAt: string;
   endsAt: string;
@@ -150,6 +165,7 @@ export interface Scheme {
   qtyX?: string;
   qtyY?: string;
   minimumQty: number;
+  product?: SchemeProduct;
   productVariantIds?: string;
   title: string;
   qtyXFrom?: string;
@@ -203,6 +219,11 @@ export interface CreateSchemeInputs {
   SkusY?: string[];
   promotionCode: string;
 }
+interface schemeCustomerDetails {
+  companyName: string;
+  customerCode: string;
+  mobileNo: string;
+}
 
 export interface GetScheme {
   productVariantId: number;
@@ -230,12 +251,16 @@ export interface GetScheme {
   ptr: number;
   mrp: number | string | null;
   upc: any;
+  category?: string;
   maximumQty: number | string;
   freeQty?: string;
   cfaDetails: SchemeCfaData[];
   schemeMinQty: number;
   schemeMaxQty: number;
   isExclusive: boolean;
+  productImageLink?: string;
+  customersRes: schemeCustomerDetails[];
+  schemeappliedStatus: string;
   slabs: Slab[];
 }
 
@@ -291,16 +316,15 @@ export interface FetchSchemesSearchParams {
   };
 }
 
-
 export interface CreateSchemeInitialState {
   schemeName: string;
   schemeCode: string;
   schemeType: string;
   slabs: {
-    minOrderQuantity: number[]|null[];
-    maxOrderQuantity: number[]|null[];
-    freeProduct: number[]|null[];
-    discountPercentage: number[]|null[];
+    minOrderQuantity: number[] | null[];
+    maxOrderQuantity: number[] | null[];
+    freeProduct: number[] | null[];
+    discountPercentage: number[] | null[];
   };
   startDate: any;
   endDate: any;
@@ -309,7 +333,6 @@ export interface CreateSchemeInitialState {
   applySchemeFor: string;
   isSpecific: boolean;
   cfas: Location[];
-  customers: CustomerData[];
+  customers: CustomerSchemeSummary[];
   stateCodes: any[];
-
 }

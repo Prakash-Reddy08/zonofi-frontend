@@ -37,6 +37,9 @@ import {
   AssignedTeamMember as MemberList,
   updateActiveTourTooltipIndex,
   getActiveTourTooltipIndex,
+  getUserData,
+  getWorkspaceId,
+  OutstandingCustomersResponse,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -45,13 +48,14 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
 import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import './customers-data.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface SortBy {
   sortBy: string;
@@ -101,6 +105,7 @@ interface CustomerListProps {
   invitationSent?: boolean;
   selectedRows: CustomerData[];
   setSelectedRows: React.Dispatch<React.SetStateAction<CustomerData[]>>;
+  customerOutstandingResponse?: OutstandingCustomersResponse[];
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -132,8 +137,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   invitationSent,
   selectedRows,
   setSelectedRows,
+  customerOutstandingResponse,
 }) => {
   const navigateFunctions = useAppSelector(getNavigateFunctions);
+  const userData = useAppSelector(getUserData);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
@@ -443,7 +451,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ? item.customer_segment.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {
@@ -458,7 +466,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ? item.routes.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {
@@ -576,10 +584,19 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 newEntry: item?.status === 'M' ?? false,
                 isLocked: item?.isActive === 0,
               }}
+              index={index}
               onClick={() => {
                 setSelectedId && setSelectedId(item?.id);
+                finService.trackEvent('customer-view-edit', {
+                  user_id: userData?.id,
+                  email: userData?.email,
+                  name: userData?.firstName + ' ' + userData?.lastName,
+                  sellerWorkspaceId: workspaceId,
+                });
                 setIsCustomerDetailsDrawerOpen?.(true);
-                dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                );
               }}
             />
 
@@ -654,10 +671,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           companyName: item?.companyName ? item.companyName : item.name,
           profilePic: item.profilePic,
           status: item.status,
+          rootStyle: { position: 'relative' },
+          rowIndex: index,
           onClick: () => {
             setSelectedId && setSelectedId(item?.id);
             setIsCustomerDetailsDrawerOpen?.(true);
-            dispatch(updateActiveTourTooltipIndex(currentTourStepIndex + 1));
+            setTimeout(
+              () =>
+                dispatch(
+                  updateActiveTourTooltipIndex(currentTourStepIndex + 1)
+                ),
+              100
+            );
           },
           textOverflowLimit: 40,
         },
@@ -800,7 +825,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           },
           onClickEdit: () =>
             onClickEdit &&
-            onClickEdit(item?.id ?? '', item?.distributorCode ?? ''),
+            onClickEdit(item?.id ?? '', item?.distributorCode ?? '') &&
+            finService.trackEvent('customer-view-edit', {
+              user_id: userData?.id,
+              email: userData?.email,
+              name: userData?.firstName + ' ' + userData?.lastName,
+              sellerWorkspaceId: workspaceId,
+            }),
         },
         cfaAction: [
           {
@@ -922,6 +953,15 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             }
           },
         },
+        creditLimit: item?.grossCreditLimit || 0,
+        city: item?.city,
+        outstanding: getFormattedAmount(
+          Number(
+            (customerOutstandingResponse || [])?.find(
+              (customer) => customer?.inviteid === item?.inviteId
+            )?.outstandingamount || 0
+          )
+        ),
       };
     });
   };

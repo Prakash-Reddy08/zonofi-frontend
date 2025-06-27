@@ -4,12 +4,11 @@ import { Survey } from 'survey-react-ui';
 import 'survey-core/survey-core.css';
 import 'survey-creator-core/survey-creator-core.css';
 import './survey-form-screen.scss';
-import testForm from './test-form';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useParams } from 'react-router-dom';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   getCustomerInvite,
+  useAppSelector,
   useLazyGetSurveyFormByIdQuery,
   useSubmitSurveyFormMutation,
 } from '@zonofi/zono-money-store';

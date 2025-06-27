@@ -1,6 +1,7 @@
 import {
   DashboardAppliedFilter,
   SegmentAnalysisEnum,
+  SegmentAnalysisRequest,
   SegmentAnalysisResponse,
   SegmentDimension,
 } from '@zonofi/seller-rtk-store';
@@ -16,6 +17,7 @@ import {
 import { HorizantalBarGraph } from '../HorizantalBarGraph/HorizantalBarGraph';
 import ReactECharts from 'echarts-for-react';
 import { HorizontalBarGraph } from '../HorizantalBarGraph/HorizontalBarGraph1';
+import { AppliedDrilldownDataByLevel } from '../SegmentAnalysis/hooks/useSegmentAnalysis';
 
 interface SegmentAnalysisCardProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -38,6 +40,8 @@ interface SegmentAnalysisCardProps {
   metric: any;
   compare: boolean;
   setDefaultDrillDown?: (value: boolean) => void;
+  appliedDrilldownDataByLevel?: AppliedDrilldownDataByLevel;
+  transactionType: SegmentAnalysisRequest['transactionType'];
 }
 
 export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
@@ -52,13 +56,15 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   compare,
   setDefaultDrillDown,
   initialData,
+  appliedDrilldownDataByLevel,
+  transactionType,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
     pieChartData,
     hoveredLabel,
-    setDrillDown,
-    drilldown,
+    setDrillDownLevel,
+    drilldownLevel,
     headerText,
     subHeaderText,
     selectedDrilldownObj,
@@ -75,13 +81,15 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     metric,
     defaultDrillDown,
     initialData,
+    appliedDrilldownDataByLevel,
+    transactionType,
   });
 
   useEffect(() => {
-    setDrillDown(false);
+    setDrillDownLevel(0);
     setDefaultDrillDown?.(false);
-    drilldownRef.current = false;
-  }, [selectedDate, compare, metric, appliedFiltersData]);
+    drilldownRef.current = 0;
+  }, [selectedDate, compare, metric, appliedFiltersData, transactionType]);
 
   if (isLoading) {
     return (
@@ -129,11 +137,11 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         return (
           <div className="segment-analysis-card-empty">
             <span className="segment-analysis-card-empty-heading primary-font-semibold">
-              Channel Dimensions
+              Customer Dimensions
             </span>
             <EmptyViewNew
               imageUrl={SHARED_PNGS.NoChannelDimensions}
-              heading="No Channel Dimensions"
+              heading="No Customer Dimensions"
               text="Understand which channels—like General Trade, Modern Trade, or Online—drive the most revenue. Insights appear once transactional data is available"
               textContainerStyles={{
                 width: '300px',
@@ -146,7 +154,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
 
   return (
     <div className="segment-analysis-card-root">
-      {pieChartData?.length > 0 && (
+      {pieChartData?.length === 0 && drilldownLevel === 0 ? null : (
         <div
           className="segment-analysis-card-header-container"
           style={{ minHeight: '41px' }}
@@ -157,18 +165,16 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           >
             {headerText}
           </div>
-          {drilldown && (
+          {drilldownLevel > 0 && (
             <div
               className="segment-analysis-card-sub-header seller-font-size-medium"
               style={theme.fontConfig.semiBold}
               onClick={() => {
-                drilldownRef.current = false;
-                setDrillDown(false);
                 updateChartToDefaultData();
               }}
             >
               <span className="sub-header-span">
-                {selectedDrilldownObj?.name}
+                {selectedDrilldownObj?.[drilldownLevel]?.name}
               </span>
               {subHeaderText}
             </div>
@@ -176,7 +182,9 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
         </div>
       )}
 
-      {pieChartData?.length > 0 && (
+      {pieChartData?.length <= 0 && drilldownLevel === 0 ? (
+        renderEmptyView()
+      ) : (
         <ReactECharts
           option={chartOptions}
           className="segment-analysis-card-pie-chart"
@@ -185,7 +193,6 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           }}
         />
       )}
-      {pieChartData?.length <= 0 && renderEmptyView()}
       {/* <HorizantalBarGraph data={pieChartData} /> */}
       {compare && <HorizontalBarGraph data={pieChartData} />}
     </div>

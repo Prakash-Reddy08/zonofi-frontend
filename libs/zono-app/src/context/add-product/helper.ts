@@ -1,5 +1,6 @@
 import { CategoryTreeItem } from '@zonofi/seller-rtk-store';
 import { AddProductCategory, IAddProduct } from './add-product-context';
+import { Strings } from '../../constants';
 
 /*
    some filepath doesn't have ext at the end so need to append it the end. 
@@ -18,19 +19,18 @@ const getValidateProductPayload = (
   payload: IAddProduct,
   excludeValidation?: (keyof IAddProduct)[]
 ) => {
-  console.log('product validation => ', payload);
   const errors = [];
   if (!payload.title && !excludeValidation?.includes('title')) {
-    errors.push(`Product title is required`);
+    errors.push(Strings.PRODUCT_TITLE_REQUIRED);
   }
   if (!payload.sku && !excludeValidation?.includes('sku')) {
-    errors.push(`Sku code is required`);
+    errors.push(Strings.SKU_CODE_REQUIRED);
   }
   if (!payload.price && !excludeValidation?.includes('price')) {
-    errors.push(`Selling price is required`);
+    errors.push(Strings.SELLING_PRICE_REQUIRED);
   }
   if (!payload.category.length && !excludeValidation?.includes('category')) {
-    errors.push(`Category  is required`);
+    errors.push(Strings.CATEGORY_REQUIRED);
   }
   return errors;
 };

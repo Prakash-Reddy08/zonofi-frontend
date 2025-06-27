@@ -307,7 +307,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                   {item.name}
                 </Text>
               )}
-              icon={({ focused }) => item.icon}
+              icon={() => item.icon}
               onPress={item.onPress}
             />
           ))}
@@ -317,12 +317,12 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
             <DrawerItem
               key={index}
               label={() => (
-                <View>
+                <View style={[globalStyles.flexRowAlCenter]}>
                   <Text
                     style={[
                       globalStyles.ttHovesMedium18,
                       {
-                        color: item?.color || '#626F86',
+                        color: item?.color || colors['lightTheme'].darkGrey,
                         opacity: isLoggingOut ? 0.5 : 1,
                       },
                     ]}
@@ -332,13 +332,13 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                   {isLoggingOut && (
                     <ActivityIndicator
                       size="small"
-                      color={item?.color || '#626F86'}
+                      color={item?.color || colors['lightTheme'].darkGrey}
                       style={[
                         globalStyles.posAbsolute,
-                        globalStyles.alignSelfCenter,
-                        globalStyles.justifyContentCenter,
                         globalStyles.posTop0,
                         globalStyles.posBottom0,
+                        globalStyles.posRight0,
+                        globalStyles.posLeft0,
                       ]}
                     />
                   )}
@@ -358,7 +358,8 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                   globalStyles.ttHovesRegular16,
                   globalStyles.lineHeight16,
                   globalStyles.mB18,
-                  { color: colors['lightTheme'].midGrey, letterSpacing: -0.14 },
+                  globalStyles.letterSpaceMinusZeroPointOneFour,
+                  { color: colors['lightTheme'].midGrey },
                 ]}
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(

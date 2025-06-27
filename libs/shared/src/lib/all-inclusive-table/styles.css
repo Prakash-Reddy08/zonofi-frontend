@@ -68,7 +68,7 @@
   border-left: 1px;
   border-left-style: solid;
   border-left-color: #dfe0e0;
-  box-shadow: -2px 2px 6px #0000001F;
+  box-shadow: -2px 2px 6px #0000001f;
 }
 
 .fixActionColumn2 .generic-table thead th:nth-last-child(1),
@@ -96,45 +96,62 @@
   height: 55px;
 }
 
-
 .fixActionColumn.custom-table .generic-table.table tr td {
-	background-color: transparent !important;
-	border-bottom: 1px solid #f0f0f0 !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
 }
 
 .fixActionColumn.custom-table .generic-table.table tr th {
-	border-top: 1px solid #D9D9D9 !important;
-	border-bottom: 1px solid #D9D9D9 !important;
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
 }
 
 .fixActionColumn.custom-table .generic-table.table tr:hover {
-	background-color: #ebf6fd;
+  background-color: #ebf6fd;
 }
 
 .customercode_data:hover .tooltip-text {
-	visibility: visible !important;
+  visibility: visible !important;
 }
 
 @media screen and (max-width: 1440px) {
-	.fixActionColumn.custom-table .customer-details_sec .customer_informaion .custmerdata .top_sec .company_name {
-		font-size: 14px;
-	}
-	.fixActionColumn.custom-table .customer-details_sec .customer_informaion .custmerdata .bottom_sec {
-		font-size: 12px;
-	}
-	.fixActionColumn.custom-table .generic-table.table tr td {
-		font-size: 14px;
-	}
+  .fixActionColumn.custom-table
+    .customer-details_sec
+    .customer_informaion
+    .custmerdata
+    .top_sec
+    .company_name {
+    font-size: 14px;
+  }
+  .fixActionColumn.custom-table
+    .customer-details_sec
+    .customer_informaion
+    .custmerdata
+    .bottom_sec {
+    font-size: 12px;
+  }
+  .fixActionColumn.custom-table .generic-table.table tr td {
+    font-size: 14px;
+  }
 }
 
 @media screen and (min-width: 1441px) {
-	.fixActionColumn.custom-table .customer-details_sec .customer_informaion .custmerdata .top_sec .company_name {
-		font-size: 16px;
-	}
-	.fixActionColumn.custom-table .customer-details_sec .customer_informaion .custmerdata .bottom_sec {
-		font-size: 14px;
-	}
-	.fixActionColumn.custom-table .generic-table.table tr td {
-		font-size: 16px;
-	}
+  .fixActionColumn.custom-table
+    .customer-details_sec
+    .customer_informaion
+    .custmerdata
+    .top_sec
+    .company_name {
+    font-size: 16px;
+  }
+  .fixActionColumn.custom-table
+    .customer-details_sec
+    .customer_informaion
+    .custmerdata
+    .bottom_sec {
+    font-size: 14px;
+  }
+  .fixActionColumn.custom-table .generic-table.table tr td {
+    font-size: 16px;
+  }
 }

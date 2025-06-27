@@ -1,11 +1,12 @@
+import React from 'react';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React from 'react';
 import { TooltipRenderProps } from 'react-joyride';
 import {
   useAppSelector,
   getActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
+import { arrowDirectionMap } from '../constants';
 
 export const TourToolip: React.FC<TooltipRenderProps> = ({
   step,
@@ -18,16 +19,22 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
 
   return (
     step?.content && (
-      <div className="tour-guide-popup-container" {...tooltipProps}>
-        {!step?.data?.tooltip && (
-          <>
-            <div className="tour-guide-popup-container-border" />
-            <div className="tour-guide-popup-container-header">
-              <span className="primary-font-semibold tour-guide-popup-container-header-steps">
-                STEP {step?.data?.step}/{step?.data?.totalSteps}
-              </span>
-            </div>
-          </>
+      <div
+        className={`tour-guide-popup-container ${
+          !step?.data?.showBorder && step?.data?.tooltip && 'tooltip'
+        }`}
+        {...tooltipProps}
+        style={{ maxWidth: step?.data?.maxWidth || '306px' }}
+      >
+        {!(step?.data?.tooltip && !step?.data?.showBorder) && (
+          <div className="tour-guide-popup-container-border" />
+        )}
+        {step?.data?.step && step?.data?.totalSteps && (
+          <div className="tour-guide-popup-container-header">
+            <span className="primary-font-semibold tour-guide-popup-container-header-steps">
+              STEP {step?.data?.step}/{step?.data?.totalSteps}
+            </span>
+          </div>
         )}
         {step?.content}
         {!step?.data?.tooltip && (
@@ -117,11 +124,10 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                   label={'Skip'}
                   style={{
                     padding: '12px 16px',
-                    borderRadius: '4px',
                     fontSize: '14px',
+                    background: 'transparent',
                     lineHeight: '20px',
-                    background: '#32A7E8',
-                    color: '#FFFFFF',
+                    color: '#32A7E8',
                   }}
                 />
               )}
@@ -147,9 +153,8 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
                     color: '#FFFFFF',
                   }}
                   endIcon={
-                    <CustomSvg
-                      svg={SHARED_SVGS.EditPencilIconWhiteComp}
-                      colors={{ fill: 'white' }}
+                    <SHARED_SVGS.EditIcon
+                      color="white"
                       width={20}
                       height={20}
                     />
@@ -176,13 +181,19 @@ export const TourToolip: React.FC<TooltipRenderProps> = ({
         )}
         {step?.data?.tooltipButton && (
           <span
-            className="primary-font-semibold tour-guide-popup-container-buttons-secondary"
+            className="primary-font-semibold tour-guide-popup-container-buttons-tooltip"
             onClick={(e) =>
               step?.data?.onTooltipClick(e, primaryProps, backProps, skipProps)
             }
           >
             {step?.data?.tooltipButton}
           </span>
+        )}
+        {step?.data?.arrowDirection && (
+          <div
+            className="arrow-container"
+            style={{ ...arrowDirectionMap[step?.data?.arrowDirection] }}
+          />
         )}
       </div>
     )

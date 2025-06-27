@@ -8,7 +8,6 @@ import {
   CatalogListData,
   CatalogueOrderSummary,
   CatalogueView,
-  CategoryFilterItem,
   ConfigModule,
   LineInOrder,
   POLineData,
@@ -26,7 +25,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -47,6 +46,8 @@ export const useCatalogScreen = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const hidePrice = searchParams.get('hp');
+  const queryPvIds = searchParams.get('pvIds');
+  const pvIds = queryPvIds?.split(',');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -275,6 +276,7 @@ export const useCatalogScreen = () => {
       }
     }
   };
+
   const getProductsList = (isPageChange?: boolean) => {
     setError({
       show: false,
@@ -289,6 +291,10 @@ export const useCatalogScreen = () => {
     ) {
       return;
     }
+    let pvIdsPayload = [];
+    if (searchKey?.length === 0) {
+      pvIdsPayload = pvIds?.map(Number);
+    }
     listProductsAPI({
       workspaceId,
       params: {
@@ -298,9 +304,11 @@ export const useCatalogScreen = () => {
       },
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
+        sortBy: 'sortOrder',
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
+        productVariantIds: pvIdsPayload,
         ...(searchKey?.length === 0
           ? {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
@@ -370,7 +378,7 @@ export const useCatalogScreen = () => {
           customerId,
           lines: [
             {
-              quantity: '1',
+              quantity: 1,
               productVariantId: item?.productVariantId,
               operator: 'add',
             },
@@ -454,7 +462,9 @@ export const useCatalogScreen = () => {
             minOrderQty: product?.minOrderQty,
             pts: product?.price,
             ptr: product?.PTR,
+            mrp: product?.MRP,
             margin: product?.PTR - product?.price,
+            isActiveForOrderCfaIds: product?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -498,7 +508,17 @@ export const useCatalogScreen = () => {
       }
 
       if (searchKey?.length !== 0) {
-        productsToAdd?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
+        if (productsToAdd?.length === 0) return setIsEmpty(true);
+        setIsEmpty(false);
+        if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...productsToAdd];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...productsToAdd];
+          });
+        }
         return;
       } else {
         if (productsToAdd?.length === 0 && productsList?.length === 0) {
@@ -794,6 +814,8 @@ export const useCatalogScreen = () => {
             sku: pv?.sku,
             minOrderQty: pv?.minOrderQty,
             pts: pv?.price,
+            mrp: pv?.MRP,
+            isActiveForOrderCfaIds: pv?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -805,11 +827,17 @@ export const useCatalogScreen = () => {
         }
       );
       if (searchKey?.length !== 0) {
-        newData?.length === 0 ? setIsEmpty(true) : setIsEmpty(false);
-
-        setProductsList((prevState) => {
-          return [...newData];
-        });
+        if (newData?.length === 0) return setIsEmpty(true);
+        setIsEmpty(false);
+        if (getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...newData];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...newData];
+          });
+        }
         return;
       } else {
         if (newData?.length === 0 && productsList?.length === 0) {
@@ -834,7 +862,6 @@ export const useCatalogScreen = () => {
           return [...prevState, ...newData];
         });
       } else {
-        setIsEmpty(false);
         if (getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1) {
           setProductsList((prevState) => {
             return [...prevState, ...newData];
@@ -879,7 +906,9 @@ export const useCatalogScreen = () => {
             minOrderQty: item?.minOrderQty,
             pts: item?.price,
             ptr: item?.PTR,
+            mrp: item?.MRP,
             margin: item?.PTR - item?.price,
+            isActiveForOrderCfaIds: item?.isActiveForOrderCfaIds,
             isAddedToCart: false,
             addedQty: null,
             lineInOrder: undefined,
@@ -1093,8 +1122,6 @@ export const useCatalogScreen = () => {
       });
     }
   }, [addItemToSubmittedOrderAPIResponse]);
-
-  console.log('products: ', productsList);
 
   return {
     showSearch,

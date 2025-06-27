@@ -173,8 +173,9 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
           open: false,
           type: ChatActionType.SEND_PAYMENT_REQUEST,
         })
-      );    };
-    }, []);
+      );
+    };
+  }, []);
 
   return (
     <>

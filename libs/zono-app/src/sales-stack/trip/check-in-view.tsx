@@ -29,6 +29,7 @@ import {
   updateOngoingTrip,
   getCurrentChannel,
   getCurrentTripId,
+  getCurrentBeat,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';
@@ -90,6 +91,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
+  const { beatPlanScheduleCustomerId, beatPlanScheduleRouteId } =
+    useAppSelector(getCurrentBeat);
   const [checkin, checkinResponse] = useTripCheckinMutation();
   const [fetchCustomerDetails, customerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -184,6 +187,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
           pincode: salesmanAddress.pincode,
         },
         tripId: tripId || '',
+        beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId,
       },
     });
   };

@@ -1,5 +1,5 @@
 import { DrawerWrapperNew } from '@zonofi/zo-components';
-import React, { useContext, useState,useMemo } from 'react';
+import React, { useContext, useState, useMemo } from 'react';
 import {
   PriceListItemForPayload,
   useChatActionSendPriceList,
@@ -39,7 +39,7 @@ export const SearchAndAddProductsDrawer: React.FC<
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [filterDropDown, setFilterDropDown] = useState<any[]>([]);
-  
+
   const {
     currentStep,
     setCurrentStep,
@@ -101,7 +101,7 @@ export const SearchAndAddProductsDrawer: React.FC<
 
   React.useEffect(() => {
     if (categoryList.length === 0 && getProductsListResponse.isSuccess) {
-      const filterDrownRes = getProductsListResponse?.data?.categoryCodes
+      const filterDrownRes = getProductsListResponse?.data?.categoryCodes;
       setFilterDropDown(filterDrownRes);
     }
   }, [getProductsListResponse]);
@@ -114,14 +114,14 @@ export const SearchAndAddProductsDrawer: React.FC<
   React.useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (searchQuery) {
-        setDebouncedSearchQuery(searchQuery); 
-        handleSearch(); 
+        setDebouncedSearchQuery(searchQuery);
+        handleSearch();
       }
-    }, 300); 
-  
-    return () => clearTimeout(timeoutId); 
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
   }, [searchQuery]);
-  
+
   // React.useEffect(() => {
   //   handleSearch();
   //   console.log('return the handleSearch');

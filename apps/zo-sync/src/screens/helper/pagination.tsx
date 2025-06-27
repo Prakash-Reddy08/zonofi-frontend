@@ -6,7 +6,11 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPageChange }) => {
+const Pagination: React.FC<PaginationProps> = ({
+  currentPage,
+  totalPages,
+  onPageChange,
+}) => {
   const handlePrevious = () => {
     if (currentPage > 1) onPageChange(currentPage - 1);
   };
@@ -24,7 +28,9 @@ const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPage
         &lt;
       </span>
       <span
-        className={`pagination-arrow ${currentPage === totalPages ? 'disabled' : ''}`}
+        className={`pagination-arrow ${
+          currentPage === totalPages ? 'disabled' : ''
+        }`}
         onClick={handleNext}
       >
         &gt;

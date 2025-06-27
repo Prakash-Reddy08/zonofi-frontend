@@ -1,4 +1,5 @@
 import React from 'react';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
   ChatSVGS,
@@ -22,13 +23,11 @@ import {
   getFieldAutomationConfig,
   getActiveVisitCustomer,
 } from '@zonofi/seller-rtk-store';
-import { Pressable, TouchableOpacity, View } from 'react-native';
 import { Avatar, Tag, Text } from '../../common';
 import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
-import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
 import { Strings } from '../../locales';
 import { isUndefined } from 'lodash';
@@ -42,7 +41,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   data,
   onActiveCheckIn,
 }) => {
-  const pubnub = usePubNub();
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
@@ -133,6 +131,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
         globalStyles.width100,
         globalStyles.pR16,
         globalStyles.pV16,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
       onPress={onPress}
     >
@@ -164,7 +163,11 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
                 >
                   {titleTruncate(channelTitle || '-', 20)}
                 </Text>
-                {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
+                {optedOut && (
+                  <ChatSVGS.Unsubscribe
+                    color={colors['lightTheme'].red70Opacity}
+                  />
+                )}
               </View>
               {isIssueThread && !!companyName && (
                 <Text
@@ -200,9 +203,9 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
               style={[
                 globalStyles.ttHovesRegular14,
                 globalStyles.lineHeight24,
+                globalStyles.overflowHidden,
                 {
                   color: colors['lightTheme'].darkGrey,
-                  overflow: 'hidden',
                   maxWidth: ACTUAL_WIDTH * 0.5,
                 },
               ]}

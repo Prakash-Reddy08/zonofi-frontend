@@ -64,7 +64,6 @@ export const AddProductToOrderModal = forwardRef(
           style={[
             { backgroundColor: colors['lightTheme'].white },
             globalStyles.bottomBorderR12,
-            globalStyles.pT10,
           ]}
         >
           <AnimatedSearchBar

@@ -21,6 +21,9 @@
       "@zonofi/bank-details-stack": [
         "libs/seller/bank-details-stack/src/index.ts"
       ],
+      "@zonofi/beat-plans-stack": [
+        "libs/commerce/beat-plans-stack/src/index.ts"
+      ],
       "@zonofi/chats-common": ["libs/chats/common/src/index.ts"],
       "@zonofi/chats-native": ["libs/chats/mobile/src/index.ts"],
       "@zonofi/chats-web": ["libs/chats/web/src/index.ts"],
@@ -44,6 +47,9 @@
       ],
       "@zonofi/commerce-divisions-stack": [
         "libs/commerce/divisions-stack/src/index.ts"
+      ],
+      "@zonofi/commerce-groups-stack": [
+        "libs/commerce/groups-stack/src/index.ts"
       ],
       "@zonofi/commerce-invoices-stack": [
         "libs/commerce/invoices-stack/src/index.ts"
@@ -76,6 +82,7 @@
         "libs/commerce/schemes-stack/src/index.ts"
       ],
       "@zonofi/common": ["libs/common/src/index.ts"],
+      "@zonofi/common/*": ["libs/common/src/lib/*"],
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
@@ -83,13 +90,19 @@
       "@zonofi/comms-threads-stack": [
         "libs/communication/threads-stack/src/index.ts"
       ],
+      "@zonofi/comms-threads-stack/*": [
+        "libs/communication/threads-stack/src/lib/*"
+      ],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],
       "@zonofi/communication-zoey-stack": [
         "libs/communication/zoey-stack/src/index.ts"
       ],
+      "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
+      "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
+      "@zonofi/seller-agent-stack": ["libs/seller/agent-stack/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-design-system": [
@@ -100,18 +113,24 @@
         "libs/seller/onboarding-stack/src/index.ts"
       ],
       "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
+      "@zonofi/seller-rtk-store/*": ["libs/seller/rtk-store/src/lib/*"],
       "@zonofi/seller-sign-up-stack": [
         "libs/seller/sign-up-stack/src/index.ts"
       ],
+      "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
+      "@zonofi/shared/*": ["libs/shared/src/lib/*"],
       "@zonofi/super-admin-components": [
         "libs/super-admin/components/src/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
+      "@zonofi/svg-kit/*": ["libs/svg-kit/src/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
+      "@zonofi/zo-components/*": ["libs/zo-components/src/lib/*"],
+      "@zonofi/zo-types": ["libs/zo-types/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
         "libs/zono-money/design-system/src/index.ts"
@@ -121,7 +140,9 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/seller-tour-stack": ["libs/seller/tour-stack/src/index.ts"]
+      "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"],
+      "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
+      "groups-stack": ["commerce/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

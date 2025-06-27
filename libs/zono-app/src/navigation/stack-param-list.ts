@@ -141,6 +141,11 @@ export type BottomNavigationStackParamList = {
   ThreadsScreen: {
     bottomInsets: number;
     refetch?: boolean;
+    newCustomer?: {
+      name: string;
+      address?: string;
+      routeName?: string;
+    };
   };
   MoreOptionsScreen: {
     bottomInsets: number;
@@ -524,10 +529,12 @@ export type ThreadsStackParamList = {
     // to identify issue thread
     id?: string;
     fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   IssueThreadScreen: {
     id: string;
     fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
@@ -543,6 +550,11 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    name: string;
+    newCustomer?: {
+      name: string;
+      address?: string;
+    };
   };
 };
 
@@ -576,6 +588,7 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
   CustomerFirmDetailsScreen: {
+    initialPage?: number;
     inviteId?: string;
   };
   CustomerSelectionScreen: {
@@ -583,11 +596,12 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
-  AddCustomerScreen: undefined;
+  AddCustomerScreen: { route?: { id: string; name: string } };
   AssignCfaScreen: undefined;
   AssignDivisionScreen: { data: any };
   AssignTeamMemberScreen: { inviteId: string };
-  SegementsScreen: { screen: string };
+  SegmentsScreen: { screen: string };
+  AddressLocationScreen: undefined;
 };
 
 /**
@@ -628,23 +642,18 @@ export type SellerActionStackParamList = {
   };
   PaymentRequestScreen: undefined;
   ListScreen: {
-    screenName: string;
-    type: string;
     isHideAddToCartOrOrder?: boolean;
   };
   PreviewScreen: {
     data: any[];
     channel: any;
     isHideAddToCartOrOrder?: boolean;
-    type?: string;
   };
-  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
+  ListSearchScreen: { isHideAddToCartOrOrder?: boolean };
   OrderProcessScreen: {
     fileSource: string;
     contentType: string;
   };
-  PriceListScreen: undefined;
-  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };

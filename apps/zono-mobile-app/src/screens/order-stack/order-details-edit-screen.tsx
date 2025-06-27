@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list/src';
+import { isIos } from '@zonofi/common';
 import {
   ComOrderData,
   ComOrderDataLine,
@@ -221,6 +222,7 @@ export const OrderDetailsEditScreen: React.FC<
   const showAddProductModal = React.useCallback(() => {
     orderDetailsEditModalGroupRef?.current?.showAddProductModal();
   }, []);
+
   const showDiscountModal = () => {
     orderDetailsEditModalGroupRef?.current?.showDiscountModal();
   };
@@ -257,6 +259,7 @@ export const OrderDetailsEditScreen: React.FC<
     setOrderDiscountType(discountType);
     showDiscountModal();
   };
+
   const onOpenOrderLineDetailModal = (line: ComOrderDataLine) => {
     setSelectedLine(line);
     showOrderLineDetailModal();
@@ -304,7 +307,7 @@ export const OrderDetailsEditScreen: React.FC<
   const renderHeader = () => (
     <View>
       {isLoading ? (
-        <ListShimmerLoader paddingTop={16} listItemCount={1} />
+        <ListShimmerLoader listItemCount={1} />
       ) : (
         <>
           <OrderDetailSummaryCard
@@ -357,6 +360,7 @@ export const OrderDetailsEditScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
+      backgroundColor={colors['lightTheme'].white}
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
@@ -419,6 +423,7 @@ export const OrderDetailsEditScreen: React.FC<
             <ActivityIndicator size={'small'} style={globalStyles.mT16} />
           ) : null
         }
+        showsVerticalScrollIndicator={false}
       />
       {isRenderFooter && renderFooter()}
       <OrderDetailsEditModalGroup
@@ -432,7 +437,7 @@ export const OrderDetailsEditScreen: React.FC<
         onRemapProduct={onRemapProduct}
         onApplyDiscount={onApplyDiscount}
         orderDiscountType={orderDiscountType}
-        selectedLine={selectedLine}
+        selectedLine={selectedLine as ComOrderDataLine}
         orderSummary={orderDetailsSummary}
         orderId={currentOrderId}
         getOrder={getOrder}
@@ -440,9 +445,7 @@ export const OrderDetailsEditScreen: React.FC<
       />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
-        onClose={() => {
-          setMoreOptionsOpen(false);
-        }}
+        onClose={() => setMoreOptionsOpen(false)}
         tooltipItems={moreOptionActionItems}
       />
     </ScreenWrapper>

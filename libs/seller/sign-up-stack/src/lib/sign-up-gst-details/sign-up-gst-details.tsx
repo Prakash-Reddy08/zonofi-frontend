@@ -111,22 +111,14 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               <span className="primary-font-regular text-btn">
                 I don't have GSTIN
               </span>
-              <img
-                src={SVGS.RightArrow}
-                width={16}
-                height={16}
-                className="rightarrow"
-              />
             </Button>
           </span>
         </div>
       </div>
       <span className="primary-font-regular seller-font-size-regular gst-text">
         We only use GSTIN to fetch your business info for a faster seller
-        account <br />
-        setup. Your data is protected with industry-standard encryption and will{' '}
-        <br />
-        never be shared or leaked.
+        account setup. Your data is protected with industry-standard encryption
+        and will never be shared or leaked.
       </span>
     </SignUpContainer>
   );

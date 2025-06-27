@@ -1,31 +1,66 @@
 .week-list-option {
-    width: 250px;
-    max-height: 400px;
-    z-index: 100;
-    padding: 12px 0px;
-    background-color: #FFFFFF;
-    border: 1px solid #DFE0E0;
-    box-shadow: 0px 3px 12px #00000029;
+  width: 250px;
+  max-height: 400px;
+  z-index: 100;
+  padding: 12px 0px;
+  background-color: #ffffff;
+  border: 1px solid #dfe0e0;
+  box-shadow: 0px 3px 12px #00000029;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  &-list {
+    overflow: auto;
     display: flex;
+    overflow: auto;
     flex-direction: column;
-    border-radius: 6px;
-    &-list {
-      overflow: auto;
-      display: flex;
-      overflow: auto;
-      flex-direction: column;
-    }
-  
-    &-item {
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-  
-      &:hover {
-        background-color: #E8F4FA;
-      }
+  }
+
+  &-item {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    &:hover {
+      background-color: #e8f4fa;
     }
   }
-  
+}
+
+
+.custom-date-drop-down {
+  display: flex;
+  justify-content: start;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+
+}
+.custom-date-drop-down-select-date {
+  justify-content: space-between;
+}
+.campare-check-box-container {
+  z-index: 100;
+  margin-left: 12px;
+  padding: 8px;
+  background-color: #ffffff;
+  border: 1px solid #dcdfe4;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+
+  &:hover {
+    border: 1px solid #32a7e8;
+  }
+  .campare-check-box-icon {
+    cursor: pointer;
+  }
+  .campare-check-box-text {
+    font-size: 14px;
+    margin-left: 8px;
+    cursor: pointer;
+  }
+}

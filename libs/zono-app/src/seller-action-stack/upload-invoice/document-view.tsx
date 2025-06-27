@@ -139,9 +139,7 @@ export const DocumentView: React.FC<{
             globalStyles.flex1,
             globalStyles.p8,
             globalStyles.borderRdBottom12,
-            {
-              backgroundColor: colors['lightTheme'].textSecondaryGRey,
-            },
+            { backgroundColor: colors['lightTheme'].textSecondaryGRey },
             viewComponentStyle,
           ]}
           onPress={() => {

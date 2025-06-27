@@ -1,8 +1,8 @@
-import { colors, globalStyles } from '../../../styles';
-import { Text } from '../../../common';
-import { Strings } from '../../../locales';
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { colors, globalStyles } from '../../../styles';
+import { Strings } from '../../../locales';
+import { View, StyleSheet } from 'react-native';
+import { Text, TouchableEvent } from '../../../common';
 import { Divider } from 'react-native-paper';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { OrderDiscountLevel } from '../../../types';
@@ -22,21 +22,21 @@ export const OrderSummarySection: React.FC<OrderSummarySectionProps> = ({
   onOpenDiscountModal,
 }) => (
   <View style={styles.container}>
-    <TouchableOpacity onPress={onShowOrderSummary}>
-      <Text style={styles.summaryText}>{Strings.VIEW_ORDER_SUMMARY}</Text>
-    </TouchableOpacity>
+    <TouchableEvent onPress={onShowOrderSummary}>
+      <Text style={styles.textStyle}>{Strings.VIEW_ORDER_SUMMARY}</Text>
+    </TouchableEvent>
     {isUserPermittedToEditPrice && (
       <>
         <Divider style={styles.divider} />
-        <TouchableOpacity
+        <TouchableEvent
           onPress={() =>
             onOpenDiscountModal(undefined, OrderDiscountLevel.ORDER)
           }
         >
-          <Text style={styles.discountText}>
+          <Text style={styles.textStyle}>
             {`+${Strings.ADD_ORDER_LEVEL_DISC}`}
           </Text>
-        </TouchableOpacity>
+        </TouchableEvent>
       </>
     )}
   </View>
@@ -46,10 +46,10 @@ const styles = StyleSheet.create({
   container: {
     ...globalStyles.flexRowAlCenterJcCenter,
     ...globalStyles.gap4,
-    ...globalStyles.pV8,
+    ...globalStyles.pV10,
   },
-  summaryText: {
-    ...globalStyles.ttHovesMedium10,
+  textStyle: {
+    ...globalStyles.ttHovesDemiBold10,
     color: colors.lightTheme.brandiesBlue,
   },
   divider: {
@@ -57,9 +57,5 @@ const styles = StyleSheet.create({
     height: 10,
     width: 1,
     backgroundColor: colors.lightTheme.midGrey,
-  },
-  discountText: {
-    ...globalStyles.ttHovesMedium10,
-    color: colors.lightTheme.brandiesBlue,
   },
 });

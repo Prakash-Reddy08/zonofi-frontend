@@ -50,6 +50,10 @@ import {
   FetchSingleAttributeResponse,
   DeleteAttributeRequest,
   DeleteAttributeResponse,
+  customersByCode,
+  OutstandingCustomersResponse,
+  OutstandingCustomerRequest,
+  CustomerFilters,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -69,14 +73,12 @@ import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
 import {
   ListInputItemOptions,
-  TreeInput,
   TreeInputItemOptions,
   addListInputItems,
   addTreeInputItems,
   mapDataToInputItems,
 } from '../filter';
-import { handleConvertToTreeInput } from '../thread/helper';
-import { ThreadFilterChannels } from '../thread';
+import { traverseFilterTree } from './helpers';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -140,39 +142,56 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
-    getCustomerFilter: builder.query<any, any>({
-      query(params: any) {
-        const { sellerWorkspaceId } = params;
+    getCustomerFilter: builder.query<
+      CustomerFilters,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
         return {
           url: `/hub/orgs/api/customers/filters?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const routesData = handleConvertToTreeInput(
-              data?.routes as ThreadFilterChannels
-            );
-
+            const {
+              customerSegment = [],
+              divisions = [],
+              routes = [],
+            } = data || {};
+            const divisionsInputItems = divisions.map(({ id, name }) => ({
+              id,
+              value: name,
+              selected: false,
+              eitherOr: false,
+            }));
             dispatch(
-              addTreeInputItems({
-                inputItems: routesData?.TreeData as TreeInput[],
-                key: TreeInputItemOptions.threadRoutes,
+              addListInputItems({
+                inputItems: divisionsInputItems,
+                key: ListInputItemOptions.divisions,
               })
             );
-            const segmentData = handleConvertToTreeInput(
-              data?.customerSegment as ThreadFilterChannels
+            const customerSegmentInput = traverseFilterTree(
+              customerSegment,
+              'Segments'
             );
             dispatch(
               addTreeInputItems({
-                inputItems: segmentData?.TreeData as TreeInput[],
+                inputItems: customerSegmentInput,
                 key: TreeInputItemOptions.threadSegments,
               })
             );
+            const routesInput = traverseFilterTree(routes, 'Routes');
+            dispatch(
+              addTreeInputItems({
+                inputItems: routesInput,
+                key: TreeInputItemOptions.threadRoutes,
+              })
+            );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => console.log('customer filter error', error));
       },
     }),
 
@@ -370,6 +389,22 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomersByParams: builder.query<CustomerByIdResponse, customersByCode>({
+      query(params: customersByCode) {
+        const { workspaceId, customerCodeRes } = params;
+        const searchParams = new URLSearchParams();
+        customerCodeRes.forEach((code) => {
+          searchParams.append('customerCodes', code);
+        });
+
+        return {
+          url: `customers/${workspaceId}`,
+          method: 'GET',
+          params: searchParams,
+        };
+      },
+    }),
+
     downloadLedger: builder.query<any, DownloadLedgerRequest>({
       query(params: DownloadLedgerRequest) {
         return {
@@ -680,7 +715,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query: (args) => {
         return {
-          url: '/hub/orgs/api/customer-attributes/',
+          url: '/hub/orgs/api/customer-attributes',
           method: 'GET',
           params: args.params,
         };
@@ -736,6 +771,19 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerOutstanding: builder.mutation<
+      OutstandingCustomersResponse[],
+      OutstandingCustomerRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v1/customer-outstanding-report`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -757,6 +805,7 @@ export const {
   useLazyGetInvoicesTableListQuery,
   useUpdateMobileNumberMutation,
   useGetCustomerByIdQuery,
+  useLazyGetCustomersByParamsQuery,
   useLazyGetCustomerByIdQuery,
   useDownloadLedgerQuery,
   useLazyDownloadLedgerQuery,
@@ -787,4 +836,5 @@ export const {
   useLazyDeleteAttributeQuery,
   useLazyFetchAllAttributesQuery,
   useLazyFetchSingleAttributeQuery,
+  useGetCustomerOutstandingMutation,
 } = customersApi;

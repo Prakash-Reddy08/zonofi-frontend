@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import {
   AppListCodes,
+  AppTabList,
   dispatch,
   ErrorVariants,
   GetAppsListResponse,
   getWorkspace,
   getWorkspaceId,
+  MasterEnum,
   showToast,
   useAppSelector,
   useChangeApiKeyStatusMutation,
@@ -21,7 +23,6 @@ import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
-import { MasterEnum } from './integration-detail';
 import { capitalize } from 'lodash';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<
@@ -34,7 +35,7 @@ interface UseIntegrationDetailProps {
   isInstallView?: boolean;
   navigateToDataSyncTab?: () => void;
   navigateToAppsTab?: () => void;
-  appListData?: GetAppsListResponse[];
+  appListData?: AppTabList[];
 }
 
 export const useIntegrationDetail = ({
@@ -342,7 +343,7 @@ export const useIntegrationDetail = ({
                   onClick: () => onChangeStatus(item?.clientId, !item.isActive),
                 },
                 {
-                  icon: SHARED_SVGS.DeleteIconRed,
+                  icon: SHARED_SVGS.DeleteIcon,
                   text: 'Delete',
                   onClick: () => onDeleteApiKey(item?.clientId),
                 },

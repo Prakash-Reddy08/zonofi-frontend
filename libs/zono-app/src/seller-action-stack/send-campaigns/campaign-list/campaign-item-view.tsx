@@ -147,7 +147,6 @@ export const CampaignItemView: React.FC<CampaignItemProps> = ({
       ]}
     >
       <TouchableEvent
-        activeOpacity={0.7}
         eventType={TrackEventType.SELECTS_CAMPAIGN}
         onPress={() => onCampaignItemPress(item)}
         style={[{ backgroundColor: colors['lightTheme'].white }]}

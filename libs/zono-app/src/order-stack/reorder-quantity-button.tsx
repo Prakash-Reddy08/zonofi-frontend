@@ -113,7 +113,7 @@ export const QuantityHandler: React.FC<QuantityHandlerProps> = ({
             borderWidth: 1.5,
             borderBottomWidth: 3,
             borderRadius: 50,
-            borderColor: 'black',
+            borderColor: colors['lightTheme'].black,
           },
         ]}
         gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}

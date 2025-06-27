@@ -1,10 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  EmptyStateView,
   FeedsListItem,
+  SVGS,
   ScreenWrapper,
   Strings,
   Text,
@@ -149,7 +150,14 @@ export const FeedsScreen: React.FC<QuickLinksStackNavProps<'FeedsScreen'>> = ({
           onEndReachedThreshold={0.6}
           extraData={notifications}
           stickyHeaderIndices={dateIndices}
-          ListEmptyComponent={<ActivityIndicator size={'small'} />}
+          ListEmptyComponent={() =>
+            !loading && (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={'Sorry, no notification found'}
+              />
+            )
+          }
           showsVerticalScrollIndicator={false}
         />
       )}

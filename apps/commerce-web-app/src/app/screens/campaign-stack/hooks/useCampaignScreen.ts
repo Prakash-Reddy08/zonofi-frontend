@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   useGetIsUserPermitted,
   useReactTableCell,
+  useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
 import { campaignConfig } from '../config/campaign';
 import { KebabMenuCampaignProps } from '@zonofi/zo-components';
@@ -34,6 +35,7 @@ import {
   useLazyGetWabaUsersListQuery,
   getAllConnectedWabaAccounts,
   useLazyGetConnectedUsersDataApiQuery,
+  ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -45,6 +47,14 @@ export const useCampaingScreen = () => {
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.CAMPAIGN_LIST);
+
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
@@ -65,7 +75,21 @@ export const useCampaingScreen = () => {
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
   );
-
+  const { pageSize, dateRange } = useMemo(() => {
+    const { pageNo, pageSize, dateRange } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+      dateRange: {
+        startDate: dateRange?.startDate
+          ? new Date(dateRange?.startDate)
+          : dateSelectionRange?.startDate,
+        endDate: dateRange?.endDate
+          ? new Date(dateRange?.endDate)
+          : dateSelectionRange?.endDate,
+      },
+    };
+  }, [userViewPreference, dateSelectionRange]);
   const campaignRevenuDateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_REVENUE)
   );
@@ -82,8 +106,6 @@ export const useCampaingScreen = () => {
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
   const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
-  const [pageSize, setPageSize] = useState(pagination);
-  const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
@@ -169,6 +191,10 @@ export const useCampaingScreen = () => {
     }
   }, []);
 
+  // useEffect(() => {
+  //   finService.trackEvent('campaign-list-view');
+  // }.[])
+
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {
       options: [
@@ -250,12 +276,10 @@ export const useCampaingScreen = () => {
         pageNo: pageNo,
         pageSize: pageSize,
 
-        startDate: `${moment(dateSelectionRange?.startDate).format(
+        startDate: `${moment(dateRange?.startDate).format(
           'YYYY-MM-DD'
         )} 00:00:00`,
-        endDate: `${moment(dateSelectionRange?.endDate).format(
-          'YYYY-MM-DD'
-        )} 23:59:59`,
+        endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
 
         ...(customerId ? { customerId } : {}),
       },
@@ -328,18 +352,27 @@ export const useCampaingScreen = () => {
   }, [campaignDayWiseReportSelectionRange]);
 
   useEffect(() => {
+    if (
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
+    )
+      return;
     getAllCampaignList();
   }, [
     pageNo,
     pageSize,
     JSON.stringify(appliedSiftFilters),
-    JSON.stringify(dateSelectionRange),
+    userViewPreference,
+    getUserViewPreferenceResponse,
   ]);
 
-  useEffect(() => {
-    setPageNo(1);
-  }, [appliedSiftFilters]);
+  //   useEffect(() => {
+  //     setPageNo(1);
+  //   }, [appliedSiftFilters]);
 
+  useEffect(() => {
+    getPreferences();
+  }, []);
   useEffect(() => {
     if (searchKey !== '') {
       debounceSearch(searchKey);
@@ -449,11 +482,9 @@ export const useCampaingScreen = () => {
     pageSize,
     pageNo,
     openCalender,
-    dateSelectionRange,
+    dateRange,
     setOpenCalender,
     getAllCampaignList,
-    setPageNo,
-    setPageSize,
     openCreateCampaign,
     setOpenCreateCampaign,
     getColor,
@@ -469,6 +500,7 @@ export const useCampaingScreen = () => {
     publishNow,
     setPublishNow,
     searchKey,
-    setCampaignId
+    setCampaignId,
+    updatePreferences,
   };
 };

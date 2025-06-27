@@ -734,7 +734,7 @@ export interface DownloadProductListRequest {
     inventoryFilter: string;
     stockFilter: string;
     divisionIds: any[];
-    promotionType: string[];
+    schemeType: string[];
     cfaIds: any[];
     categoryCodes: any[];
     statusFilter: string;

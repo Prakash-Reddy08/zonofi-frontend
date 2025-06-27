@@ -11,6 +11,7 @@ import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useCreateSchemePublish } from './hooks/useCreateSchemePublish';
 import './create-scheme-publish.scss';
+import dayjs from 'dayjs';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;
@@ -97,6 +98,11 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
               onChange={(val) => {
                 onChange('endDate', val);
               }}
+              minDate={
+                createSchemeData?.startDate
+                  ? dayjs(createSchemeData.startDate)
+                  : undefined
+              }
               height={38}
               isRequired={true}
               value={createSchemeData?.endDate ?? ''}
@@ -130,7 +136,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
             width: '95%',
           }}
         >
-          <Hoverable style={{width: '44.5%', marginRight: '12%' }}>
+          <Hoverable style={{ width: '44.5%', marginRight: '12%' }}>
             {(hovered) => (
               <div
                 style={{
@@ -288,7 +294,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
         </div>
 
         <GetString
-          text={'Apply scheme to all Customer or only to specific Customers?'}
+          text={`Apply scheme to all ${createSchemeData.applySchemeFor} or only to specific ${createSchemeData.applySchemeFor}?`}
           fontSize="12px"
           style={globalStyles.mT20}
         />
@@ -527,6 +533,7 @@ export const CreateSchemePublish: React.FC<CreateSchemePublishProps> = ({
                         createSchemeData?.customers || [],
                         (item: any) =>
                           onChange('customers', [
+                            // eslint-disable-next-line no-unsafe-optional-chaining
                             ...createSchemeData?.customers?.filter(
                               (customer) => customer?.id !== item?.id
                             ),

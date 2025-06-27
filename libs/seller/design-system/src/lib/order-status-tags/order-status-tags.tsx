@@ -102,7 +102,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   inList,
   outerStyle,
   fontSize = 12,
-  isBold
+  isBold,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

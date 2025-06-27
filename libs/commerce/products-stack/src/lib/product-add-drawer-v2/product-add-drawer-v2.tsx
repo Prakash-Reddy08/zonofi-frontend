@@ -13,19 +13,23 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   CreateProductRequest,
-  useGetProductsDetailsMutation,
   useGetProductsListMutation,
   updateShowChecklistCompletionModal,
   getTourDataFromFirbase,
   getIsTourActive,
   getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
-import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
 
 interface TostMsg {
@@ -73,6 +77,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const isTourActive = useAppSelector(getIsTourActive);
@@ -321,6 +326,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         checklistItemId && updateTourProgress(checklistItemId);
         isOpenDrawer.type !== 'edit' &&
           dispatch(updateShowChecklistCompletionModal(2));
+      } else {
+        isOpenDrawer.type !== 'edit' &&
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 6);
       }
       createProductResponse?.data &&
         assignCategoriesToProduct({
@@ -338,8 +346,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
             (tour) => tour.order === activeChecklistItemIndex
           )?.id;
           console.log('checklistItemId', checklistItemId);
-          checklistItemId && updateTourProgress(checklistItemId);
+          if (activeTourTooltipIndex === 4) {
+            checklistItemId && updateTourProgress(checklistItemId);
+            dispatch(updateActiveTourTooltipIndex(7));
+          }
         } else {
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 5);
           setIsOpenDeatilsDrawer(true);
         }
         getProducts();

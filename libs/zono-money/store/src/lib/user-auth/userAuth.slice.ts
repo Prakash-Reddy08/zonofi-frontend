@@ -4,6 +4,7 @@ import {
   SendOtpResponse,
   UserAuthResponse,
   UserTokens,
+  ScreenOrientationType,
 } from './userAuth.interface';
 import { userApi } from './userApi';
 import _ from 'lodash';
@@ -27,6 +28,8 @@ export interface UserAuthState {
   changeRequest?: boolean;
   isGuestAuthenticated: boolean;
   catalogPreference: undefined | CatalogueView;
+  catologueView: CatalogueView;
+  screenOrientation: ScreenOrientationType;
 }
 export const initialUserAuthState: UserAuthState = {
   userData: {
@@ -57,6 +60,8 @@ export const initialUserAuthState: UserAuthState = {
   refreshToken: '',
   isGuestAuthenticated: false,
   catalogPreference: undefined,
+  catologueView: CatalogueView.ListView,
+  screenOrientation: ScreenOrientationType.PORTRAIT,
 };
 
 export const userAuthSlice = createSlice({
@@ -108,6 +113,15 @@ export const userAuthSlice = createSlice({
     ) {
       state.catalogPreference = action.payload;
     },
+    updateCatalogConfig(state, action: PayloadAction<CatalogueView>) {
+      state.catologueView = action.payload;
+    },
+    updateScreenOrientation(
+      state,
+      action: PayloadAction<ScreenOrientationType>
+    ) {
+      state.screenOrientation = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -152,6 +166,8 @@ export const {
   enableChangeRequest,
   OnGuestUserAuthenticated,
   updateCatalogPreference,
+  updateCatalogConfig,
+  updateScreenOrientation,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -200,4 +216,15 @@ export const getCatalogPreference = createSelector(
   getUserAuthState,
   (state) => state.catalogPreference
 );
+
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getCatalogConfig = createSelector(
+  getUserAuthState,
+  (state) => state.catologueView
+);
+
+export const getScreenOrientation = createSelector(
+  getUserAuthState,
+  (state) => state.screenOrientation
+);

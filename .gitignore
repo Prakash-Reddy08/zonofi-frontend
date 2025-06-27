@@ -35,6 +35,9 @@
 !.vscode/launch.json
 !.vscode/extensions.json
 
+# IDE - Cursor
+.cursor/
+
 # misc
 /.sass-cache
 /connect.lock
@@ -156,6 +159,12 @@ node_modules/
 ## Nested node_modules
 
 node_modules/
+## Nested node_modules
+
+node_modules/
+## Nested node_modules
+
+node_modules/
 
 .nx/cache
 ## Nested node_modules
@@ -166,3 +175,9 @@ apps/zono-mobile-app-e2e/artifacts
 ## Nested node_modules
 
 node_modules/
+
+# ignore caching for seller pwa app
+/apps/zotok-seller-app/dev-dist
+
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md

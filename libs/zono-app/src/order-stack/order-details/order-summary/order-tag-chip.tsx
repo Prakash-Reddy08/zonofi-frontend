@@ -1,6 +1,7 @@
-import { colors, globalStyles } from '../../../styles';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { colors, globalStyles } from '../../../styles';
+import { SVGS } from '../../../assets';
 
 interface Props {
   tagName: string;
@@ -8,18 +9,24 @@ interface Props {
 
 export const OrderTagChip: React.FC<Props> = ({ tagName }) => {
   return (
-    <View style={[globalStyles.borderR45, styles.container]}>
-      <LeftTail position="top" />
-      <LeftTail position="bottom" />
+    <View
+      style={[
+        globalStyles.borderWidth1,
+        globalStyles.flexRowAlCenterJcCenter,
+        globalStyles.pH4,
+        globalStyles.pV2,
+        globalStyles.borderRd6,
+        { borderColor: colors['lightTheme'].ashGray },
+      ]}
+    >
+      <View style={{ transform: [{ rotate: `90deg` }] }}>
+        <SVGS.TagBlackSmall />
+      </View>
       <Text
         style={[
-          styles.textBox,
-          globalStyles.ttHovesMedium10,
-          globalStyles.borderWidth1,
-          globalStyles.borderR45,
-          globalStyles.pH12,
-          globalStyles.pV2,
-          globalStyles.pL16,
+          globalStyles.ttHovesRegular10,
+          globalStyles.mL2,
+          { color: colors['lightTheme'].black },
         ]}
       >
         {tagName}
@@ -27,43 +34,3 @@ export const OrderTagChip: React.FC<Props> = ({ tagName }) => {
     </View>
   );
 };
-
-const LeftTail = ({ position }: { position: string }) => {
-  return (
-    <View
-      style={[
-        position === 'top' ? styles.leftTailTop : styles.leftTailBottom,
-        styles.leftTail,
-        globalStyles.pH12,
-        globalStyles.pV8,
-        globalStyles.borderWidth1,
-        globalStyles.posAbsolute,
-      ]}
-    />
-  );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    overflow: 'hidden',
-  },
-  leftTail: {
-    borderColor: colors['lightTheme'].pineGreen,
-  },
-  leftTailTop: {
-    top: -14,
-    borderBottomWidth: 0,
-    transform: [{ rotate: '-45deg' }],
-  },
-  leftTailBottom: {
-    top: 16,
-    borderTopWidth: 0,
-    transform: [{ rotate: '45deg' }],
-  },
-  textBox: {
-    borderLeftWidth: -0.6,
-    color: colors['lightTheme'].disabledGrey,
-    borderColor: colors['lightTheme'].pineGreen,
-    borderLeftColor: colors['lightTheme'].white,
-  },
-});

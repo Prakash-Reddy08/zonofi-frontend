@@ -5,7 +5,11 @@ import { CustomersList } from '../views/customers';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
-import { CampaignActionType, CampaignCustomer, CampaignDataProps } from '@zonofi/seller-rtk-store';
+import {
+  CampaignActionType,
+  CampaignCustomer,
+  CampaignDataProps,
+} from '@zonofi/seller-rtk-store';
 import { TemplatePreview } from '@zonofi/shared';
 import _ from 'lodash';
 
@@ -62,7 +66,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   setOpenProductsDrawer,
   openProductsDrawer,
   addProductSuccess,
-  getCampaignFrequencyText
+  getCampaignFrequencyText,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -98,7 +102,11 @@ export const Campaign: React.FC<CampaignProps> = ({
           )}
 
           {currentStep === 'Preview' && (
-            <CampaignPreview campaignData={campaignData} onChange={onChange} getCampaignFrequencyText={getCampaignFrequencyText} />
+            <CampaignPreview
+              campaignData={campaignData}
+              onChange={onChange}
+              getCampaignFrequencyText={getCampaignFrequencyText}
+            />
           )}
 
           <CampaignMobilePreview

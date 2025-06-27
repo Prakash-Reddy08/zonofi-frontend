@@ -133,7 +133,8 @@ export interface GetBillingSummaryRequest {
 }
 
 export interface GetBillingSummaryResponse {
-  Balance: BalanceItem[];
+  activeCustomerReport: CustomerReport[];
+  Balance: BalanceItem;
   transactionList: Transaction[];
   consumptionReport: ConsumptionReport;
   orderConsumptionReport: OrderConsumptionReport;
@@ -145,6 +146,7 @@ export interface GetBillingSummaryResponse {
 }
 
 export interface BalanceItem {
+  balance?: number;
   balanceType: 'transactions' | 'consumptions';
   amount: number;
   totalCredit: number;
@@ -160,26 +162,35 @@ export interface Transaction {
   absoluteAmount: number;
   transactionType: string;
   balanceType: string;
-  additionalTransactionDetails: WhatsAppTransactionDetails | null;
+  additionalTransactionDetails: AdditionalTransactionDetails | null;
   expiresOn: string | null;
   transactionDate: string;
   closingBalance: number;
 }
 
-export interface WhatsAppTransactionDetails {
-  date: string;
-  projectId: string;
-  whatsAppId: string;
-  auth_conversation_count: number;
+export interface CustomerReport {
+  workspaceId: string;
+  activeCustomersCount: string;
+}
+
+export interface AdditionalTransactionDetails {
+  ordersCount: string;
+  transactionDate: string;
+  workspaceId: string;
   auth_conversation_charge: number;
-  total_conversation_count: number;
-  total_conversation_charge: number;
-  service_conversation_count: number;
-  utility_conversation_count: number;
-  service_conversation_charge: number;
-  utility_conversation_charge: number;
-  marketing_conversation_count: number;
+  auth_conversation_count: number;
+  date: string;
   marketing_conversation_charge: number;
+  marketing_conversation_count: number;
+  projectId: number;
+  service_conversation_charge: number;
+  service_conversation_count: number;
+  total_conversation_charge: number;
+  total_conversation_count: number;
+  utility_conversation_charge: number;
+  utility_conversation_count: number;
+  whatsAppId: string;
+  count: number;
 }
 
 export interface ConsumptionReport {
@@ -198,4 +209,5 @@ export interface ConsumptionReport {
 export interface OrderConsumptionReport {
   sellerWorkspaceId: string;
   totalOrderCount: string;
+  amountSpent: string;
 }

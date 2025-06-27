@@ -1,3 +1,5 @@
+import React from 'react';
+import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -6,8 +8,6 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React from 'react';
-import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
 import MapView, { MapPressEvent, Marker } from 'react-native-maps';
@@ -94,7 +94,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     }[] = [
       {
         icon: <SVGS.ZotokLocation style={globalStyles.mT8} />,
-        title: 'Location',
+        title: Strings.LOCATION,
         isLoading: isAddressLoading,
         val: `${address ? `${address}\n` : ''}Lat & Long: ${
           location.latitude
@@ -102,7 +102,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
       },
       {
         icon: <SVGS.TimeWithCalender style={globalStyles.mT16} />,
-        title: 'Date & Time',
+        title: Strings.DATE_TIME,
         isLoading: false,
         val: `${moment().format('dddd, DD MMM YYYY')} - ${formatTime(
           currentTime
@@ -139,7 +139,6 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        bottomInset={bottomInsets}
         onBackdropPress={onClose}
         onDismiss={onClose}
         handleIndicatorStyle={[
@@ -164,14 +163,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
           >
             {isClockOutType ? Strings.CONFIRM_CLOCK_OUT : clockInHeadingTxt}
           </Text>
-          <View
-            style={[
-              styles.container,
-              {
-                overflow: 'hidden',
-              },
-            ]}
-          >
+          <View style={[styles.container, globalStyles.overflowHidden]}>
             <MapView
               style={styles.map}
               onPress={handleMapPress} // Capture map click
@@ -306,6 +298,6 @@ const formatTime = (date: Date) => {
   const secondsPadded = seconds < 10 ? `0${seconds}` : seconds;
   const hoursPadded = hours < 10 ? `0${hours}` : hours;
 
-  const amPm = isAM ? 'AM' : 'PM';
+  const amPm = isAM ? Strings.AM : Strings.PM;
   return `${hoursPadded} : ${minutesPadded} : ${secondsPadded} ${amPm}`;
 };

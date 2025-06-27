@@ -106,6 +106,11 @@ export const useERPDataSyncSetup = (goToList) => {
       title: 'Order Master',
       onClick: () => onSelectAnyMaster('order'),
     },
+    {
+      id: 'cfa',
+      title: 'Cfa Master',
+      onClick: () => onSelectAnyMaster('cfa'),
+    },
   ];
 
   const openFileSelector = (selectedMaster?: string) => {

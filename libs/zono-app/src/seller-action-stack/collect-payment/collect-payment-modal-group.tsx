@@ -31,7 +31,7 @@ export const CollectPaymentModalGroup = forwardRef(
     } = props;
     const [selectedMediaFile, setSelectedMediaFile] =
       useState<CollectMediaItem | null>(null);
-
+    const [type, setType] = useState<string>('');
     const navigation = useNavigation();
     const uploadRef = useRef<BottomSheetModal>(null);
     const filesRef = useRef<BottomSheetModal>(null);
@@ -50,7 +50,10 @@ export const CollectPaymentModalGroup = forwardRef(
         setSelectedMediaFile(item);
         viewImageRef.current?.present();
       },
-      viewSuccessModal: () => successModalRef.current?.present(),
+      viewSuccessModal: (type) => {
+        setType(String(type));
+        successModalRef.current?.present();
+      },
     }));
 
     return (
@@ -87,13 +90,26 @@ export const CollectPaymentModalGroup = forwardRef(
           primaryText={Strings.PAYMENT_ACCEPTED}
           secondaryText={Strings.SUCCESSFULLY_ACCEPTED_PAYMENT}
           primaryBtn={{
-            text: Strings.GO_TO_THREAD,
+            text:
+              type === 'daybook'
+                ? Strings.GO_TO_PAYMENT_LIST
+                : Strings.GO_TO_THREAD,
             onPress: () => {
               successModalRef.current?.dismiss();
-              //@ts-ignore
-              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-                screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-              });
+              if (type === 'daybook') {
+                //@ts-ignore
+                navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                  screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+                  params: {
+                    id: 2,
+                  },
+                });
+              } else {
+                //@ts-ignore
+                navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                  screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+                });
+              }
             },
           }}
           secondaryBtn={{

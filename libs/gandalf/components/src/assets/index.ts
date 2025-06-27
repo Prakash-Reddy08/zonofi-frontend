@@ -1,0 +1,188 @@
+import ZotokLogo from './svgs/ZoTok_Logo.svg';
+import InfoIcon from './svgs/infoIcon.svg';
+import RightArrow from './svgs/RightArrow.svg';
+import RightArrowComponent from './svgs/RightArrow.svg?react';
+import RightArrowIcon from './svgs/right_arrow.svg';
+import CompanyNameIcon from './svgs/CompanyIcon.svg';
+import GstinIcon from './svgs/GST_doc.svg';
+import CalendarIcon from './svgs/calendar.svg';
+import TradeIcon from './svgs/TradeIcon.svg';
+import Info from './svgs/Info.svg';
+import Location from './svgs/Location.svg';
+import ArrowRight from './svgs/arrow_right.svg';
+import ArrowLeft from './svgs/arrow_left.svg';
+import ArrowLeftComponent from './svgs/arrow_left.svg?react';
+import SuccessTick from './svgs/Success_Tick.svg';
+import PhoneIcon from './svgs/Phone.svg';
+import UserIcon from './svgs/user.svg';
+import EmailIcon from './svgs/email.svg';
+import ErrorIcon from './svgs/Error.svg';
+import BrandManufacturerIcon from './svgs/brandManufacturerIcon.svg';
+import DistributionIcon from './svgs/Distribution_Icon.svg';
+import RetailerIcon from './svgs/StoreIcon.svg';
+import RadioUncheckIcon from './svgs/RadioUncheckIcon.svg';
+import RadioCheckedIcon from './svgs/RadioCheckedIcon.svg';
+import RegistredImage from './svgs/registredImage.svg';
+import CheckIcon from './svgs/Check.svg';
+import Loader from './pngs/loader.png';
+import LoaderGif from './gifs/loading-animation.gif';
+import ErrorWhite from './svgs/error-white.svg';
+import CloseWhite from './svgs/close-white.svg';
+import InfoGreyFillIcon from './svgs/info-grey-fill.svg';
+import InfoGreyFillIconComponent from './svgs/info-grey-fill.svg?react';
+import CompanyNameIconComponent from './svgs/CompanyIcon.svg?react';
+import CalendarIconComponent from './svgs/calendar.svg?react';
+import GstinIconComponent from './svgs/GST_doc.svg?react';
+import TradeIconComponent from './svgs/TradeIcon.svg?react';
+import LocationIconComponent from './svgs/Location.svg?react';
+import UserIconComponent from './svgs/user.svg?react';
+import EmailIconComponent from './svgs/email.svg?react';
+import PhoneIconComponent from './svgs/Phone.svg?react';
+import CompletedIconComp from './svgs/Success_Tick.svg';
+import InputInfo from './svgs/input_info.svg';
+import InputInfoError from './svgs/infput_info_error.svg';
+import SelectArrowUp from './svgs/select_arrow_up.svg';
+import SelectArrowDown from './svgs/select_arrow_down.svg';
+import InfoNew from './svgs/info_new.svg';
+import InfoError from './svgs/info-error.svg';
+import InfoBlueIcon from './svgs/info-blue.svg';
+import InfoGreenIcon from './svgs/info-green.svg';
+import AddGradient from './svgs/add-gradient.svg';
+import RightArrowBlack from './svgs/right-arrow-black.svg';
+import LeftArrowBlue from './svgs/left-arrow-blue.svg';
+import Document from './svgs/document.svg';
+import MoreIcon from './svgs/more-icon.svg';
+import RefreshIcon from './svgs/refresh-icon.svg';
+import ZotokIcon from './svgs/zotok-icon.svg';
+import MetaIcon from './svgs/meta-icon.svg';
+import WebsiteEmail from './svgs/website-email.svg';
+import LegalDocuments from './svgs/legal-documents.svg';
+import Announce from './pngs/announce.png';
+import BuildKnowledge from './pngs/build-knowledge.png';
+import Factory from './pngs/factory.png';
+import TestAndDeploy from './pngs/test-and-deploy.png';
+import Whatsapp from './pngs/whatsapp.png';
+import HomeIcon from './svgs/home-icon.svg';
+import UploadKnowledge from './pngs/upload-knowledge.png';
+import AgentTraining from './pngs/agent-training.png';
+import AnnounceYourBusiness from './pngs/announce-your-business.png';
+import WabaSetupIcon from './pngs/waba-setup-icon.png';
+import HomeWhiteIcon from './svgs/home-white-icon.svg';
+import EducationalRobot from './gifs/educational-robot.gif';
+import ExcitedRobot from './gifs/excited-robot.gif';
+import WhatsappBig from './pngs/whatsapp-big.png';
+import DeployAgent from './gifs/deploy-agent.gif';
+import LogoutIcon from './svgs/logout.svg';
+import DeleteIcon from './svgs/delete-icon.svg';
+import EyeIcon from './svgs/eye-icon.svg';
+import TickGreenIcon from './svgs/tick-green-icon.svg';
+import NoUploadedFiles from './pngs/no-uploaded-files.png';
+import WarningIcon from './pngs/warning-icon.png';
+import CopyIcon from './svgs/copy.svg';
+import ShareIcon from './svgs/share.svg';
+import SignupIcon1 from './pngs/signup-icon-1.png';
+import SignupIcon2 from './pngs/signup-icon-2.png';
+import SignupIcon3 from './pngs/signup-icon-3.png';
+import Splash1 from './pngs/splash-1.png';
+import Splash2 from './pngs/splash-2.png';
+import Splash3 from './pngs/splash-3.png';
+import Splash4 from './pngs/splash-4.png';
+import Splash5 from './pngs/splash-5.png';
+
+export const SVGS = {
+  ZotokLogo: ZotokLogo,
+  InfoIcon: InfoIcon,
+  RightArrow: RightArrow,
+  RightArrowComponent: RightArrowComponent,
+  RightArrowIcon: RightArrowIcon,
+  CompanyNameIcon: CompanyNameIcon,
+  CompanyNameIconComponent: CompanyNameIconComponent,
+  GstinIcon: GstinIcon,
+  GstinIconComponent: GstinIconComponent,
+  CalendarIcon: CalendarIcon,
+  CalendarIconComponent: CalendarIconComponent,
+  TradeIcon: TradeIcon,
+  TradeIconComponent: TradeIconComponent,
+  Info: Info,
+  Location: Location,
+  LocationIconComponent: LocationIconComponent,
+  ArrowRight: ArrowRight,
+  ArrowLeft: ArrowLeft,
+  ArrowLeftComponent: ArrowLeftComponent,
+  SuccessTick: SuccessTick,
+  PhoneIcon: PhoneIcon,
+  PhoneIconComponent: PhoneIconComponent,
+  UserIcon: UserIcon,
+  CompletedIconComp,
+  UserIconComponent: UserIconComponent,
+  EmailIcon: EmailIcon,
+  EmailIconComponent: EmailIconComponent,
+  ErrorIcon: ErrorIcon,
+  BrandManufacturerIcon: BrandManufacturerIcon,
+  DistributionIcon: DistributionIcon,
+  RetailerIcon: RetailerIcon,
+  RadioUncheckIcon: RadioUncheckIcon,
+  RadioCheckedIcon: RadioCheckedIcon,
+  RegistredImage: RegistredImage,
+  CheckIcon: CheckIcon,
+  ErrorWhite,
+  CloseWhite,
+  InfoGreyFillIcon,
+  InfoGreyFillIconComponent,
+  InputInfo,
+  InputInfoError,
+  SelectArrowUp,
+  SelectArrowDown,
+  InfoNew,
+  HomeIcon,
+  AddGradient,
+  RightArrowBlack,
+  LeftArrowBlue,
+  Document,
+  MoreIcon,
+  RefreshIcon,
+  ZotokIcon,
+  MetaIcon,
+  WebsiteEmail,
+  LegalDocuments,
+  InfoError,
+  InfoBlueIcon,
+  InfoGreenIcon,
+  HomeWhiteIcon,
+  LogoutIcon,
+  DeleteIcon,
+  EyeIcon,
+  TickGreenIcon,
+  CopyIcon,
+  ShareIcon,
+};
+export const PNGS = {
+  Loader,
+  Announce,
+  BuildKnowledge,
+  TestAndDeploy,
+  Whatsapp,
+  Factory,
+  UploadKnowledge,
+  AgentTraining,
+  SuccessTick,
+  AnnounceYourBusiness,
+  WabaSetupIcon,
+  WhatsappBig,
+  NoUploadedFiles,
+  WarningIcon,
+  SignupIcon1,
+  SignupIcon2,
+  SignupIcon3,
+  Splash1,
+  Splash2,
+  Splash3,
+  Splash4,
+  Splash5,
+};
+export const GIFS = {
+  DeployAgent,
+  EducationalRobot,
+  ExcitedRobot,
+  LoaderGif,
+};

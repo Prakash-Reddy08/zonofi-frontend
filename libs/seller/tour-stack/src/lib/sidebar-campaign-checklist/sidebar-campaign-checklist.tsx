@@ -6,6 +6,7 @@ import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { SidebarChecklistProps } from '../types';
 import {
   getActiveChecklistItemIndex,
+  getActiveTourModuleIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -17,35 +18,32 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
   handleChecklistItemClick,
 }) => {
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
-  return expanded !== 'panel4' ? (
+  const activeTourModuleIndex = useAppSelector(getActiveTourModuleIndex);
+  return expanded !== 'panel3' ? (
     <div
       className="sidebar-campaign-checklist-container"
       style={{
-        padding: isChecklistCompleted('Launch Your Campaign') ? '2px' : 0,
-        background: isChecklistCompleted('Launch Your Campaign')
+        padding: isChecklistCompleted(3) ? '2px' : 0,
+        background: isChecklistCompleted(3)
           ? 'linear-gradient(140.86deg,#8c3cff -1.16%,#32a7e8 27.59%,#2abb7f 50.59%,#0067ff 76.72%,#000000 103.37%)'
           : 'transparent',
       }}
     >
       <SpotlightCard
         className={`primary-font-semibold ${
-          isChecklistCompleted('Launch Your Campaign')
-            ? 'card-spotlight-completed'
-            : ''
+          isChecklistCompleted(3) ? 'card-spotlight-completed' : ''
         }`}
         spotlightColor={`rgba(214, 228, 230, 0.6)`}
       >
         <div
           className="sidebar-campaign-checklist-card-wrapper"
           style={{
-            padding: isChecklistCompleted('Launch Your Campaign')
-              ? '2px'
-              : '0px',
+            padding: isChecklistCompleted(3) ? '2px' : '0px',
           }}
         >
           <Accordion
             expanded={false}
-            onChange={handleChange('panel4')}
+            onChange={handleChange('panel3')}
             className="sidebar-campaign-checklist-accordion"
             sx={{
               background: 'transparent',
@@ -56,9 +54,9 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
               className="sidebar-campaign-checklist-summary"
             >
               <div className="sidebar-campaign-checklist-summary-content">
-                {isChecklistCompleted('Launch Your Campaign') && (
+                {isChecklistCompleted(3) && (
                   <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
-                    STEP 4 - Completed
+                    STEP 3 - COMPLETED
                   </span>
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
@@ -78,7 +76,7 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
       <div className="sidebar-campaign-checklist-card-wrapper">
         <Accordion
           expanded={true}
-          onChange={handleChange('panel4')}
+          onChange={handleChange('panel3')}
           className="sidebar-campaign-checklist-accordion"
         >
           <AccordionSummary
@@ -86,9 +84,16 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
             className="sidebar-campaign-checklist-summary "
           >
             <div className="sidebar-campaign-checklist-summary-content">
-              {isChecklistCompleted('Launch Your Campaign') && (
+              {expanded === 'panel3' && (
                 <span className="primary-font-semibold sidebar-campaign-checklist-step-tag">
-                  STEP 1 - Completed
+                  STEP 3{' '}
+                  {`${
+                    isChecklistCompleted(3)
+                      ? ' - COMPLETED'
+                      : activeTourModuleIndex === 3
+                      ? ' - IN PROGRESS'
+                      : ''
+                  }`}
                 </span>
               )}
               <div className="sidebar-campaign-checklist-title-row">
@@ -97,14 +102,14 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                   Publish Campaign
                 </span>
               </div>
-              {expanded === 'panel4' && (
+              {expanded === 'panel3' && (
                 <div className="sidebar-campaign-checklist-divider" />
               )}
             </div>
           </AccordionSummary>
           <AccordionDetails className="sidebar-campaign-checklist-details ">
             <div className="primary-font-semibold sidebar-campaign-checklist-items-container">
-              {checklistData?.slice(8, 11)?.map((item) => (
+              {checklistData?.slice(6, 9)?.map((item) => (
                 <div
                   key={item?.id}
                   className="sidebar-campaign-checklist-item-container"
@@ -147,17 +152,17 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                     >
                       {item?.title}
                     </span>
+                    {activeChecklistItemIndex === item?.order && (
+                      <div className="sidebar-campaign-checklist-item-active">
+                        <CustomSvg
+                          colors={{ fill: '#32A7E8' }}
+                          svg={SHARED_SVGS.RightArrowComp}
+                          width={16}
+                          height={16}
+                        />
+                      </div>
+                    )}
                   </div>
-                  {activeChecklistItemIndex === item?.order && (
-                    <div className="sidebar-campaign-checklist-item-active">
-                      <CustomSvg
-                        colors={{ fill: '#32A7E8' }}
-                        svg={SHARED_SVGS.RightArrowComp}
-                        width={16}
-                        height={16}
-                      />
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

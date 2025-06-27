@@ -155,8 +155,8 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
           })),
     }));
     listInputItemsData = listInputItemsData?.map((data) => {
-      if(appliedFilters?.listInputItem?.[data?.key]){
-        data.value = appliedFilters?.listInputItem?.[data?.key]
+      if (appliedFilters?.listInputItem?.[data?.key]) {
+        data.value = appliedFilters?.listInputItem?.[data?.key];
       }
       dispatch(
         addListInputItems({
@@ -168,7 +168,7 @@ export const CustomFilters: React.FC<CustomFiltersProps> = ({
     });
     setSelectedListInputItems(listInputItemsData);
   };
-  console.log(selectedListInputItems, 'debug hoga 2')
+  console.log(selectedListInputItems, 'debug hoga 2');
 
   useEffect(() => {
     setInitializer();

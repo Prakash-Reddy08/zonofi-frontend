@@ -13,11 +13,11 @@ export const SignUpContainer: React.FC<any> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
+  console.log('isLoginScreen: ', isLoginScreen);
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
       <img src={SVGS.ZotokLogo} className="sign-up-container-img" />
       {children}
-      
 
       {otpScreen && (
         <div className="sign-up-container-terms-body">
@@ -25,17 +25,26 @@ export const SignUpContainer: React.FC<any> = ({
             <span
               onClick={() => {
                 setErrorMessage && setErrorMessage('');
-                setInputErrors && setInputErrors({
-                  isError: false,
-                  errorMsg: '',
-                });
+                setInputErrors &&
+                  setInputErrors({
+                    isError: false,
+                    errorMsg: '',
+                  });
                 setShowOtpInput(false);
                 navigate('/signup');
               }}
               className="sign-up-container-terms seller-font-size-regular"
             >
               Don't have an account yet!
-              <a target="_blank" style={{ textDecoration: 'underline', marginLeft: '4px', cursor: 'pointer' , fontWeight: 600}}>
+              <a
+                target="_blank"
+                style={{
+                  textDecoration: 'underline',
+                  marginLeft: '4px',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                }}
+              >
                 Signup now
               </a>
             </span>

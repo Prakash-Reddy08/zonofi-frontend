@@ -89,7 +89,7 @@ export const CustomerKebabMenu: React.FC<
             <GetString
               className="customer-kebab-menu-option"
               text={option.text}
-              icon={option.icon}
+              Icon={option.icon}
               fontColor={option.text === 'Remove Customer' ? 'red' : 'black'}
             />
           </MenuItem>

@@ -28,7 +28,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   isLoading = false,
   text,
   icon,
-  gradientColor = [colors['lightTheme'].black, colors['lightTheme'].black],
+  gradientColor,
   containerStyle = [
     globalStyles.alignItemsCenter,
     globalStyles.borderRd10,
@@ -43,17 +43,25 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   loaderSize = 20,
   eventType,
 }) => {
+  const defaultGradient = [
+    colors['lightTheme'].black,
+    colors['lightTheme'].black,
+  ];
+
+  const safeGradientColor =
+    Array.isArray(gradientColor) && gradientColor.every(Boolean)
+      ? gradientColor
+      : defaultGradient;
+
   return (
     <TouchableEvent
       onPress={onPress}
       disabled={disabled}
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
-      activeOpacity={0.7}
       eventType={eventType}
-      hitSlop={globalStyles.hitSlopStyle}
     >
       <LinearGradient
-        colors={gradientColor}
+        colors={safeGradientColor}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 0.3 }}
         angle={200}
@@ -66,7 +74,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
             style={loaderStyle}
           />
         ) : (
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
             {icon}
             <Text style={textStyle}>{text}</Text>
           </View>

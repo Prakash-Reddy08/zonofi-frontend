@@ -13,11 +13,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { CHECKLIST_NAV_MAP } from './checklist-nav-map';
 import { TourTooltipData } from '@zonofi/seller-tour-stack';
 
-const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3', 'panel4'];
+const ExpandedArray: Expanded[] = ['panel1', 'panel2', 'panel3'];
 
 export const useChecklistDrawer = () => {
   const [expanded, setExpanded] = useState<Expanded>();
@@ -79,16 +79,16 @@ export const useChecklistDrawer = () => {
       setExpanded(isExpanded ? panel : null);
     };
 
-  const isChecklistCompleted = (item: any) => {
+  const isChecklistCompleted = (item: number) => {
     switch (item) {
-      case 'Build Customer List':
+      case 1:
         return checklistData?.slice(0, 3)?.every((item) => item?.isCompleted);
-      case 'Create Your Digital Catalog':
+      case 2:
         return checklistData?.slice(3, 6)?.every((item) => item?.isCompleted);
-      case 'Set Up WABA':
-        return checklistData?.slice(6, 8)?.every((item) => item?.isCompleted);
-      case 'Launch Your Campaign':
-        return checklistData?.slice(8, 11)?.every((item) => item?.isCompleted);
+      case 3:
+        return checklistData?.slice(6, 9)?.every((item) => item?.isCompleted);
+      // case 4:
+      //   return checklistData?.slice(8, 11)?.every((item) => item?.isCompleted);
       default:
         return false;
     }

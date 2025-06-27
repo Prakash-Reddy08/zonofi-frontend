@@ -7,7 +7,6 @@ import {
   SidebarCustomerChecklist,
   SidebarProductChecklist,
   SidebarTourHeader,
-  SidebarWABAChecklist,
 } from '@zonofi/seller-tour-stack';
 import { useChecklistDrawer } from '../helpers/use-checklist-drawer';
 
@@ -47,13 +46,13 @@ export const ChecklistDrawer: React.FC = () => {
             handleChecklistItemClick={handleChecklistItemClick}
           />
 
-          <SidebarWABAChecklist
+          {/* <SidebarWABAChecklist
             expanded={expanded}
             checklistData={checklistData}
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-          />
+          /> */}
 
           <SidebarCampaignChecklist
             expanded={expanded}

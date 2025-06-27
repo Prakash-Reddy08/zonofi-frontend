@@ -8,18 +8,31 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
+import { isIos } from '@zonofi/common';
 
 type ScreenWrapperProps = PropsWithChildren<{
   containerStyle?: StyleProp<ViewStyle>;
+  statusColor?: string;
+  backgroundColor?: string;
 }>;
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   children,
   containerStyle,
+  statusColor = colors['lightTheme'].white,
+  backgroundColor = colors['lightTheme'].background,
 }) => {
   return (
     <ErrorBoundary>
-      <SafeAreaView style={[globalStyles.flex1]}>
+      {isIos() && (
+        <SafeAreaView
+          style={[globalStyles.flex0, { backgroundColor: statusColor }]}
+        />
+      )}
+
+      <SafeAreaView
+        style={[globalStyles.flex1, { backgroundColor: backgroundColor }]}
+      >
         <View
           style={[
             globalStyles.flex1,

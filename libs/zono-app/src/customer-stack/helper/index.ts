@@ -1,1 +1,1 @@
-export * from './handle-customer-creation'
+export * from './handle-customer-creation';

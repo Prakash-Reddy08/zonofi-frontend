@@ -34,7 +34,8 @@ interface CreateSchemeDetailsProps {
   fromSchemes: boolean;
   setSelectedProductId: React.Dispatch<React.SetStateAction<number>>;
   selectedProductId: number;
-  fromSchemeEdit: boolean
+  fromSchemeEdit: boolean;
+  schemeFormRef: React.MutableRefObject<any>;
 }
 
 export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
@@ -45,7 +46,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemes,
   setSelectedProductId,
   selectedProductId,
-  fromSchemeEdit
+  fromSchemeEdit,
+  schemeFormRef,
 }) => {
   const columns = useReactTableCell(
     productList,
@@ -79,8 +81,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         ),
         image: null,
       },
-      buyingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
-      sellingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
+      buyingPrice: getFormattedAmount(Number(item?.price || '0') / 100),
+      sellingPrice: getFormattedAmount(Number(item?.PTR || '0') / 100),
       packSize: item?.packSize ?? '1',
       status: (
         <Tag
@@ -120,7 +122,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
         )}
 
         <div className="create-scheme-form-wrapper">
-          <div className="create-scheme-form">
+          <div className="create-scheme-form" ref={schemeFormRef}>
             {currentStep === 'Details' ? (
               <>
                 <div className="create-scheme-form-card">
@@ -166,13 +168,22 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                           value: createSchemeData.schemeCode,
                           onChange: (e) =>
                             onChange('schemeCode', e.target.value),
+                          maxLength: 10,
                           type: 'text',
+                          style: {
+                            textTransform: 'uppercase',
+                          },
                         }}
                         disabled={fromSchemeEdit}
                         placeholder="Enter"
                         required={true}
                         onFocus={() => {}}
                         onBlur={() => {}}
+                        endAdornment={
+                          <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                            {createSchemeData.schemeCode?.length || 0}/10
+                          </span>
+                        }
                         extraTitle={
                           <div>
                             <Tooltip title="Unique identifier for your scheme. Use letters and numbers only (no spaces). This code helps track and manage your scheme easily.">
@@ -267,7 +278,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                           Number(option?.price || '0') / 100
                                         )} | Selling Price: ${getFormattedAmount(
                                           Number(option?.PTR || '0') / 100
-                                        ) } |  Pack Size: ${
+                                        )} |  Pack Size: ${
                                           option?.packSize ?? '1'
                                         }`}
                                       </span>
@@ -297,7 +308,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                         </div>
                       </div>
                       {productListApiResponse?.data?.products &&
-                        productListApiResponse?.data?.products?.length > 0 && !hideDropdown && (
+                        productListApiResponse?.data?.products?.length > 0 &&
+                        !hideDropdown && (
                           <div
                             style={{
                               position: 'absolute',
@@ -337,7 +349,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                   <div>
                     <GetString text="Scheme Type" fontStyle="semibold" />
                     <GetString
-                      text="Select one scheme type for you customer"
+                      text="Select one scheme type for your customer"
                       fontStyle="regular"
                       style={{ color: '#8C8C8C' }}
                     />
@@ -406,7 +418,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                       </div>
 
                       <div className="create-scheme-form-radio-text">
-                        <GetString text="freeProduct" fontStyle="semibold" />
+                        <GetString text="Free Product" fontStyle="semibold" />
                         <GetString
                           text="Example, Buy 20, Get 1 Free gives one extra item free with two purchases."
                           fontSize="12px"
@@ -704,11 +716,8 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                   ...(index === 0 ? globalStyles.mT16 : {}),
                                 }}
                               >
-                                <CustomSvg
-                                  svg={SHARED_SVGS.DeleteIconComponent}
-                                  colors={{
-                                    fill: '#DD360C',
-                                  }}
+                                <SHARED_SVGS.DeleteIcon
+                                  color={'#DD360C'}
                                   onClick={() => {
                                     const maxOrderQuantity =
                                       createSchemeData?.slabs?.maxOrderQuantity?.filter(

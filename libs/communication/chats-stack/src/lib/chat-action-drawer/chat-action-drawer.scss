@@ -191,9 +191,8 @@
         font-size: 14px;
       }
 
-
       .action-button {
-        background-color: #2ABB7F;  
+        background-color: #2abb7f;
         border-radius: 4px;
         padding: 8px 28px;
         color: #fff;
@@ -205,9 +204,9 @@
         cursor: pointer;
       }
       .action-button-reject {
-        background-color: #DD360C;   
+        background-color: #dd360c;
       }
-      
+
       button {
         background: var(--chat--light__hover--1);
         border-radius: 54px;
@@ -241,14 +240,14 @@
       .button-outline {
         background: #fff;
         color: var(--chat--light__hover--1);
-        border: 1px soild  var(--chat--light__hover--1);
-        border-style: solid!important;
+        border: 1px soild var(--chat--light__hover--1);
+        border-style: solid !important;
       }
       .button-outline-reject {
         background: #fff;
-        color: #DD360C;
-        border: 1px soild  #DD360C;
-        border-style: solid!important;
+        color: #dd360c;
+        border: 1px soild #dd360c;
+        border-style: solid !important;
       }
     }
 

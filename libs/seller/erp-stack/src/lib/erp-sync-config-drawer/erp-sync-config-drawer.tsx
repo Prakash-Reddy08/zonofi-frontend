@@ -6,7 +6,7 @@ import { Configure } from './views/configure';
 import { Mapping } from './views/mapping';
 import { Download } from './views/download';
 import './erp-sync-config-drawer.scss';
-import { MasterEnum } from '../integration-detail/integration-detail';
+import { MasterEnum } from '@zonofi/seller-rtk-store';
 
 interface ErpSyncConfigDrawerProps {
   open: boolean;
@@ -86,7 +86,7 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
       onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '75%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '40%', overflowX: 'hidden', zIndex: 999999 },
       }}
       style={{
         backdropFilter: 'blur(8px)',

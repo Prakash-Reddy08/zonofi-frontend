@@ -1,9 +1,10 @@
-import { User } from '../auth';
+import { User } from '../auth/model';
 
 export interface Workspace {
   id: string;
   spaceName: string;
   location: number[];
+  balance?: number;
   address?: Address;
   userId: string;
   createdDate: string;
@@ -77,7 +78,7 @@ export interface PhysicalAddress {
   formatted?: string;
   address1?: string;
   address2?: string;
-  pincode?: string;
+  pinCode?: string;
 }
 
 export interface WorkspaceMember {
@@ -178,7 +179,7 @@ export interface WorkspacePostRequest {
   principal?: string[];
 }
 
-export interface UploadWorkspaceDocumentRequest {
+export interface DocumentRequest {
   workspaceId: string;
   documentType: string;
   entityId?: string;
@@ -195,8 +196,6 @@ export interface DocumentResponse {
   sequenceNo: string;
   subType: string;
 }
-
-export type DocumentRequest = UploadWorkspaceDocumentRequest;
 
 export interface CreatePrincipalWorkspaceRequest {
   firstName: string;
@@ -280,7 +279,7 @@ export interface BillingAndPlanDetailsRequest {
 
 export interface BillingAndPlanDetailsResponse {
   planAndSubscriptionDetails: PlanAndSubscriptionDetails;
-  accountBalance: AccountBalance[];
+  accountBalance: AccountBalance;
   messageConsumption: MessageConsumption;
   orderConsumption: OrderConsumption;
 }
@@ -293,9 +292,10 @@ export interface PlanAndSubscriptionDetails {
   planId: string;
   name: string;
   email: string;
+  subscriptionStatus: string;
   subscription: Subscription;
   addons: BillingPlanAddon[];
-  perOrderPrice: any;
+  perOrderPrice: string;
 }
 
 export interface Subscription {
@@ -321,13 +321,11 @@ export interface BillingPlanAddon {
 }
 
 export interface AccountBalance {
-  id: string;
   createdDate: string;
   updatedDate: string;
   workspaceId: string;
-  balanceType: string;
-  amount: number;
-  totalCredit: number;
+  balance: number;
+  version: number;
 }
 
 export interface MessageConsumption {
@@ -345,6 +343,7 @@ export interface MessageConsumption {
 
 export interface OrderConsumption {
   sellerWorkspaceId: string;
+  amountSpent: string;
   totalOrderCount: string;
 }
 

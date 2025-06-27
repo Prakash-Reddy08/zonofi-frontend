@@ -266,7 +266,7 @@ export const useReactTableCell = (
               disabled={disableCheckbox}
               style={{
                 paddingRight: 0,
-                paddingLeft: 5,
+                paddingLeft: 0,
               }}
             >
               <img
@@ -274,6 +274,7 @@ export const useReactTableCell = (
                 style={{
                   height: checkboxData?.checkboxHeight || 16,
                   width: checkboxData?.checkboxWidth || 16,
+                  marginRight: '12px',
                 }}
               />
             </TouchableOpacity>
