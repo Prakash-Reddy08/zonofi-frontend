@@ -24,7 +24,9 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
     pageSize,
     onSelectPage,
     columns,
-    getData,
+    columnData,
+    rowIndexToRowSpanCount,
+    rowToColIndexToRender,
     onClickUpdateUploadBatch,
     updateUploadBatchAPIResponse,
   } = useERPBeatPreview();
@@ -67,9 +69,16 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
             <>
               <AllInclusiveTable
                 columns={columns}
-                data={getData() || []}
+                data={columnData || []}
                 wrapperClassName="fixActionColumn"
                 tableContainerStyles={{ flex: 1 }}
+                columnIndicesAllowedToBeSpanned={[1, 2, 3]}
+                rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+                rowToColIndexToRender={rowToColIndexToRender}
+                cellStyles={{
+                  verticalAlign: 'top',
+                  paddingTop: '12px',
+                }}
               />
               <div className="erp-order-list-container-footer">
                 <ZoButton
