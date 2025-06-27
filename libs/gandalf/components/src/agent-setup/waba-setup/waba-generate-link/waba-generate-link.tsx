@@ -6,10 +6,12 @@ import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 interface WabaGenerateLinkProps {
   onBackClick: () => void;
   onContinueClick: () => void;
+  onSkipClick: () => void;
 }
 
 export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
   onBackClick,
+  onSkipClick,
   onContinueClick,
 }) => {
   return (
@@ -50,6 +52,14 @@ export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
                 border: 'none',
               }}
               //   className='waba-generate-link-container-header-button-button'
+            />
+            <ZoButton
+              variant="secondary"
+              isLoading={false}
+              onClick={onSkipClick}
+              label={'I’ll do it Later'}
+              style={{ border: '1px solid #32A7E8' }}
+              className=""
             />
           </div>
         </div>
