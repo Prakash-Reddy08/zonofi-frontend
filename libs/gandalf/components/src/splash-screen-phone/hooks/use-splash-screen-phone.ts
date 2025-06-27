@@ -71,6 +71,15 @@ export const useSplashScreenPhone = ({
     [sellerDetails?.isEmail, setInputErrors]
   );
 
+  const navigateToLogin = () => {
+    if (onUpdateValue) {
+      onUpdateValue('phoneNumber', '');
+      onUpdateValue('emailId', '');
+      onUpdateValue('isEmail', false);
+    }
+    navigate('/login');
+  };
+
   const onChange = (e: { target: { value: string } }) => {
     let value;
     if (!sellerDetails?.isEmail) {
@@ -172,6 +181,7 @@ export const useSplashScreenPhone = ({
     imageHandlers,
     isSendingOtp: sendOtpRes?.isLoading,
     loginVal,
+    navigateToLogin,
     onChange,
     onGenerateOtp,
     textHandlers,

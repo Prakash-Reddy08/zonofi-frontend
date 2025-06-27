@@ -47,7 +47,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     inputErrors,
     setInputErrors,
     validateInput,
-    isLoginScreen,
+    isLoginScreen2,
     setIsLoginScreen,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const navigate = useNavigate();
@@ -84,13 +84,14 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       setInputErrors={() => {}}
       setShowOtpInput={() => {}}
       otpScreen={true}
+      setIsLoginScreen={setIsLoginScreen}
     >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
+            {isLoginScreen2 ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
           </span>
-          {!isLoginScreen && (
+          {!isLoginScreen2 && (
             <span className="primary-font-regular seller-font-size-medium sub-heading-with-icons">
               {signupContent.map((content, index) => (
                 <span
@@ -118,9 +119,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               ))}
             </span>
           )}
-          {isLoginScreen && (
+          {isLoginScreen2 && (
             <span className="primary-font-regular seller-font-size-medium sub-heading">
-              {isLoginScreen
+              {isLoginScreen2
                 ? 'You can do much more than just bulk messages on WhatsApp'
                 : 'Just enter your email or phone number. Try it free for 15 days.'}
             </span>
@@ -314,7 +315,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             )}
         </div>
 
-        {!isLoginScreen && (
+        {!isLoginScreen2 && (
           <span
             style={{
               cursor: 'pointer',

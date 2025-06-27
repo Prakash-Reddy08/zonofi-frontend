@@ -128,6 +128,7 @@ export const useAgentSetupScreen = () => {
   }, [selectedStep, agentDataFromFirebase]);
 
   const logoutUser = () => {
+    navigate('/login');
     logoutApi();
     dispatch(logOut());
   };
