@@ -419,13 +419,14 @@ export const useSignUpNow = ({
   }, [sellerDetails.isEmail, sellerDetails.phoneNumber, sellerDetails.emailId]);
 
   useEffect(() => {
-    onUpdateValue('isEmail', sellerDetails.isEmail);
     if (sellerDetails.phoneNumber) {
       setShowOtpInput(true);
       setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
+      onUpdateValue?.('isEmail', false);
     } else if (sellerDetails?.emailId) {
       setShowOtpInput(true);
       setLoginVal(sellerDetails.emailId);
+      onUpdateValue?.('isEmail', true);
     }
   }, []);
 

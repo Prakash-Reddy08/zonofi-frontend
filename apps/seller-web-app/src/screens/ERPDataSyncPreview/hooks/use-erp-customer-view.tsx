@@ -7,6 +7,7 @@ import {
   ERPMappingSuggested,
   ErrorVariants,
   ListErpUploadsStatus,
+  MasterEnum,
   SiftScreenEnum,
   dispatch,
   getAppliedFilters,
@@ -35,7 +36,6 @@ import {
 } from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getTaskTag } from './getTaskStatus';
-import { MasterEnum } from '../model';
 
 export const useErpCustomerView = (
   onContinue,

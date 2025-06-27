@@ -9,6 +9,7 @@ import {
   BulkImportDataRecord,
   BulkImportStatus,
   ColumnConfig,
+  MasterEnum,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -21,7 +22,6 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncCustomerConfig } from '../customers-upload-batch-details-table-config';
-import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import {
   getHistoryTaskTag,
   PRINCIPAL_COMMERCE_APP_ROUTES,

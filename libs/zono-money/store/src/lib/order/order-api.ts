@@ -35,6 +35,7 @@ import {
   ListOrderResponse,
   CancelOrderRequest,
   UpdatePOStatusRequest,
+  AcceptOrderRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -184,9 +185,12 @@ export const OrderApi = zonoApi.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
         };
       },
     }),
@@ -346,6 +350,20 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
+    acceptOrder: builder.mutation<
+      any,
+      { body: AcceptOrderRequest[]; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: {
+          sellerWorkspaceId: args.workspaceId,
+        },
+      }),
+    }),
   }),
 });
 
@@ -370,4 +388,5 @@ export const {
   useUpdateDiscountAndPriceOrderMutation,
   useCancelOrderMutation,
   useUpdatePOStatusMutation,
+  useAcceptOrderMutation,
 } = OrderApi;

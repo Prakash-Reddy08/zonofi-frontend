@@ -1,19 +1,14 @@
+import { DateRangeState } from '@zonofi/zono-money-store';
 import moment from 'moment';
 const today = moment().startOf('day');
 
-interface DateRange {
-  key?: string;
-  startDate: string | Date;
-  endDate: string | Date;
-}
-
 export const defaultDateRangeValue = {
+  key: 'selection',
   startDate: today.toDate(),
   endDate: today.toDate(),
-  key: 'selection',
 };
 
-export const getTextFromRange = (dateRange: DateRange): string => {
+export const getTextFromRange = (dateRange: DateRangeState): string => {
   const start = moment(dateRange.startDate).startOf('day');
   const end = moment(dateRange.endDate).startOf('day');
 

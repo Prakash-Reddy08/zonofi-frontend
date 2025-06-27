@@ -8,6 +8,7 @@ import {
   GetAppsListResponse,
   getWorkspace,
   getWorkspaceId,
+  MasterEnum,
   showToast,
   useAppSelector,
   useChangeApiKeyStatusMutation,
@@ -22,7 +23,6 @@ import { ALL_ROUTES, getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import { GetString, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
-import { MasterEnum } from './integration-detail';
 import { capitalize } from 'lodash';
 interface UseIntegrationDetailProps {
   availableIntegrations: Omit<

@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
 import './upload-with-zosync-download.scss';
-import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
-import { MasterEnum } from './integration-detail';
+import {
+  dispatch,
+  ErrorVariants,
+  MasterEnum,
+  showToast,
+} from '@zonofi/seller-rtk-store';
 
 interface DropdownOption {
   label: string;
