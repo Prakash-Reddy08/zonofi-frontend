@@ -75,6 +75,7 @@ export const useThreadsFilter = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
+
   const inputRef = React.useRef(null);
   const [selectedFilterTab, setSelectedFilterTab] = useState('');
   const [localAppliedFilters, setLocalAppliedFilters] =
@@ -104,17 +105,21 @@ export const useThreadsFilter = () => {
     id: string,
     checked: boolean
   ) => {
-    if (type === 'Routes') {
-      setSelectedRoutes((prev) =>
-        checked ? [...prev, id] : prev.filter((item) => item !== id)
-      );
-    } else if (type === 'Customer Segments') {
-      setSelectedSegments((prev) =>
-        checked ? [...prev, id] : prev.filter((item) => item !== id)
-      );
-    }
+    setLocalAppliedFilters((prev) => {
+      if (type === 'Routes') {
+        const updatedRoutes = checked
+          ? [...prev.routes, id]
+          : prev.routes.filter((item) => item !== id);
+        return { ...prev, routes: updatedRoutes };
+      } else if (type === 'Customer Segments') {
+        const updatedSegments = checked
+          ? [...prev.customerSegment, id]
+          : prev.customerSegment.filter((item) => item !== id);
+        return { ...prev, customerSegment: updatedSegments };
+      }
+      return prev;
+    });
   };
-
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
 
@@ -616,7 +621,7 @@ export const useThreadsFilter = () => {
               <CustomerSegmentTree
                 node={listThreadFiltersResponse.data?.routes?.Routes}
                 nodeName="Routes"
-                selectedChannelIds={selectedRoutes}
+                selectedChannelIds={localAppliedFilters?.routes}
                 toggleChecked={(id, checked) =>
                   handleToggleChecked('Routes', id, checked)
                 }
@@ -630,7 +635,7 @@ export const useThreadsFilter = () => {
               <CustomerSegmentTree
                 node={listThreadFiltersResponse.data?.customerSegment?.Segments}
                 nodeName="Segments"
-                selectedChannelIds={selectedSegments}
+                selectedChannelIds={localAppliedFilters?.customerSegment}
                 toggleChecked={(id, checked) =>
                   handleToggleChecked('Customer Segments', id, checked)
                 }
@@ -868,10 +873,7 @@ export const useThreadsFilter = () => {
     handleClose();
   };
 
-  console.log('localAppliedFilters 2', localAppliedFilters);
-
   const onApplyFilter = () => {
-    console.log('localAppliedFilters', localAppliedFilters);
     let channelType =
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
@@ -899,6 +901,7 @@ export const useThreadsFilter = () => {
       },
       sellerWorkspaceId: workspaceId,
     });
+
     dispatch(
       updateAppliedThreadsFitler({ threadsFilters: localAppliedFilters })
     );
