@@ -581,6 +581,7 @@ import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
+import { ReactComponent as TopupCreditsImage } from '/.svgs/topup-credits-image.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1159,6 +1160,7 @@ export const SHARED_SVGS = {
   ConnectIcon,
   CloseIconSmall,
   ToggleOff,
+  TopupCreditsImage,
   ViewEye,
   CloseIconSmallGrey,
   Filter,
