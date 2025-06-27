@@ -614,7 +614,7 @@ export const useThreadsFilter = () => {
           return (
             <div style={{ padding: 16 }}>
               <CustomerSegmentTree
-                node={listThreadFiltersResponse.data?.customerSegment?.Segments}
+                node={listThreadFiltersResponse.data?.routes?.Routes}
                 nodeName="Routes"
                 selectedChannelIds={selectedRoutes}
                 toggleChecked={(id, checked) =>
@@ -628,7 +628,7 @@ export const useThreadsFilter = () => {
           return (
             <div style={{ padding: 16 }}>
               <CustomerSegmentTree
-                node={listThreadFiltersResponse.data?.routes?.Routes}
+                node={listThreadFiltersResponse.data?.customerSegment?.Segments}
                 nodeName="Segments"
                 selectedChannelIds={selectedSegments}
                 toggleChecked={(id, checked) =>
