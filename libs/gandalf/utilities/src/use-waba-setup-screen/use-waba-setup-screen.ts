@@ -1,6 +1,10 @@
 //@ts-nocheck
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AGENT_SETUP_ROUTE, WABA_SETUP_ROUTES } from '../navigation';
+import {
+  AGENT_SETUP_ROUTE,
+  SIGNUP_ROUTES,
+  WABA_SETUP_ROUTES,
+} from '../navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAppSelector,
@@ -11,7 +15,10 @@ import {
   finService,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { updateAgentFlowProgress } from '../gandalf-firebase-controller';
+import {
+  updateAgentFlowProgress,
+  updateOptedInstatus,
+} from '../gandalf-firebase-controller';
 import { endsWith } from 'lodash';
 
 export const useWabaSetupScreen = () => {
@@ -95,6 +102,11 @@ export const useWabaSetupScreen = () => {
 
   const goToWabaCopyShortLink = () => {
     navigate(WABA_SETUP_ROUTES.WABA_COPY_SHORT_LINK.path);
+  };
+
+  const navigateToSkipLauchPage = () => {
+    updateOptedInstatus();
+    navigate(WABA_SETUP_ROUTES.WABA_SKIP_LAUNCH.path);
   };
 
   const updateMobileNumber = (phoneNumber: string) => {
@@ -349,5 +361,6 @@ export const useWabaSetupScreen = () => {
     wabaData,
     goToWabaGenerateLink,
     goToWabaCopyShortLink,
+    navigateToSkipLauchPage,
   };
 };

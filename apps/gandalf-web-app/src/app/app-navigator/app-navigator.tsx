@@ -14,6 +14,7 @@ import {
   WABA_SETUP_ROUTES,
 } from '@zonofi/gandalf-utilities';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
+import { LaunchScreen } from '@zonofi/gandalf-components';
 
 export const AppNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);

@@ -9,6 +9,7 @@ import {
   WabaGenerateLink,
   WabaCopyShortLink,
   WabaFailure,
+  SkipWABASetupScreen,
 } from '@zonofi/gandalf-components';
 import { useWabaSetupScreen } from '@zonofi/gandalf-utilities';
 import React, { useEffect, useState } from 'react';
@@ -107,6 +108,7 @@ export const WabaSetupScreen: React.FC = () => {
     wabaData,
     goToWabaGenerateLink,
     goToWabaCopyShortLink,
+    navigateToSkipLauchPage,
   } = useWabaSetupScreen();
 
   const renderStep = () => {
@@ -124,6 +126,7 @@ export const WabaSetupScreen: React.FC = () => {
         return (
           <WabaGenerateLink
             onBackClick={goToWabaRequirements}
+            onSkipClick={navigateToSkipLauchPage}
             onContinueClick={goToWabaCopyShortLink}
           />
         );
@@ -175,6 +178,8 @@ export const WabaSetupScreen: React.FC = () => {
         return <WabaLoader />;
       case 'failure':
         return <WabaFailure onBackClick={goToWabaRequirements} />;
+      case 'skipLaunch':
+        return <SkipWABASetupScreen />;
       default:
         return null;
     }
