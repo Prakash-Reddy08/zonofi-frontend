@@ -69,19 +69,21 @@ export interface BaseAudience {
   name: string;
 }
 
-export type AgentFlowProgress =
-  | {
-      id: string;
-      title: string;
-      status: string;
-      order: number;
-      createdAt: string;
-    }
-  | {
-      id: string;
-      optedIn: boolean;
-      createdAt: string;
-    };
+export type AgentFlowStep = {
+  id: string;
+  title: string;
+  status: string;
+  order: number;
+  createdAt: string;
+};
+
+export type AgentFlowOptIn = {
+  id: string;
+  optedIn: boolean;
+  createdAt: string;
+};
+
+export type AgentFlowProgress = AgentFlowStep | AgentFlowOptIn;
 
 export type GuidanceAudience = Record<GuidanceAudienceEnum, BaseAudience[]>;
 

@@ -1,4 +1,5 @@
 import {
+  AgentFlowOptIn,
   AgentFlowProgress,
   dispatch,
   getAgentDataFromFirebase,
@@ -131,7 +132,7 @@ export const getAgentFlowProgress = async () => {
 /** Updates the agent flow items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
  * @param {string} itemId - The id of the checklist item to update
  */
-export const updateAgentFlowProgressAlt = async (order: number) => {
+export const updateAgentFlowProgress = async (order: number) => {
   const userId = getUserId(store.getState());
   const agentFlowDataFromFirebase = await getAgentFlowProgress();
 
@@ -176,7 +177,10 @@ export const updateOptedInstatus = async () => {
   const optedInDocId = optedInDoc?.find((i) => 'optedIn' in i)?.id;
   console.log('optedIn field id for opted-in state : ', optedInDocId);
 
-  if (optedInDoc?.find((i) => 'optedIn' in i)?.optedIn === true) {
+  if (
+    optedInDoc?.find((i): i is AgentFlowOptIn => 'optedIn' in i)?.optedIn ===
+    true
+  ) {
     console.log('optedIn status already true for user : ', userId);
     return false;
   }
