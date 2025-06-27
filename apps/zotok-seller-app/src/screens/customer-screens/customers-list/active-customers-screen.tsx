@@ -21,6 +21,7 @@ import {
   clearSelectedItemIds,
   dispatch,
   getSelectedItemIds,
+  updateAppliedDateRange,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
@@ -31,8 +32,7 @@ export const ActiveCustomersScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
-    appliedDateRange,
-    pendingDateRangeSelection,
+    dateRangeSelection,
     handleSelect,
     applyNewDateRange,
     activeCustomer,
@@ -41,7 +41,8 @@ export const ActiveCustomersScreen: React.FC = () => {
     onScroll,
     isPageLoading,
     fetchActiveCustomers,
-    setPendingDateRangeSelection,
+    setDateRangeSelection,
+    appliedDateRange,
   } = useActiveCustomersList();
 
   const {
@@ -60,19 +61,19 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   return (
     <>
-      <ScreenWrapper>
-        <Header
-          title="Active Customers"
-          subtitle={getTextFromRange(appliedDateRange[0])}
-          onLeftPress={() => {}}
-          rightIcons={[SVGS.CalenderIcon]}
-          onRightPress={(index) => {
+      <ScreenWrapper
+        headerProps={{
+          title: 'Active Customers',
+          subtitle: getTextFromRange(appliedDateRange),
+          onLeftPress: () => {},
+          rightIcons: [SVGS.CalenderIcon],
+          onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
-          }}
-        />
-
+          },
+        }}
+        onScroll={onScroll}
+      >
         <View
-          onScroll={onScroll}
           className={`active-customers-content 
             ${
               excludedCustomerIds?.length > 0
@@ -120,11 +121,12 @@ export const ActiveCustomersScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
           onRightAction={() => {
-            setPendingDateRangeSelection([defaultDateRangeValue]);
+            setDateRangeSelection(defaultDateRangeValue);
+            dispatch(updateAppliedDateRange(defaultDateRangeValue));
           }}
           children={
             <DateRangeSelector
-              dateState={pendingDateRangeSelection}
+              dateState={[dateRangeSelection]}
               onDateChange={handleSelect}
             />
           }

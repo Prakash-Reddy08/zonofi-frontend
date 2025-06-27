@@ -20,7 +20,7 @@
     "publish-gandalf-web-app-zono-digital:prod": "nx run gandalf:compress-before-publish && node scripts/copy-files-to-s3.js prod gandalf zono-digital",
     "start-seller-mobile-web:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx serve zotok-seller-app",
     "build-seller-mobile-web:qa": "npx env-cmd -f config/web/.env.seller.zono-digital.qa nx build zotok-seller-app",
-    "publish-seller-mobile-web:qa": " nx run zotok-seller-app:compress-before-publish && node scripts/copy-files-to-s3.js qa zotok-seller-app zono-digital",
+    "publish-seller-mobile-web:qa": "nx run zotok-seller-app:compress-before-publish && node scripts/copy-files-to-s3.js qa zotok-seller-app zono-digital",
     "start-seller-mobile-web:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx serve zotok-seller-app",
     "build-seller-mobile-web:prod": "npx env-cmd -f config/web/.env.seller.zono-digital.prod nx build zotok-seller-app",
     "publish-seller-mobile-web:prod": " nx run zotok-seller-app:compress-before-publish && node scripts/copy-files-to-s3.js prod zotok-seller-app zono-digital",

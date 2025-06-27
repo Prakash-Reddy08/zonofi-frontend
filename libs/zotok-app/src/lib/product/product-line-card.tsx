@@ -4,6 +4,7 @@ import {
   dispatch,
   ErrorVariants,
   getCatalogConfig,
+  getOrderStatus,
   LineDiscount,
   POLine,
   showToast,
@@ -19,12 +20,18 @@ import {
   QuantityEditorCard,
   RupeeInputField,
 } from '../order';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductLineCardProps {
   lineItem: POLine;
   handleUpdate: (updatedLine: POLine, type: OrderProductUpdateType) => void;
   onRemovePress?: (lineItem: POLine) => void;
-  onLineDiscountRemove?: (lineDiscount: LineDiscount) => void;
+  onLineDiscountRemove?: (
+    lineDiscount: LineDiscount,
+    quantity: number,
+    productVariantId: number
+  ) => void;
+  showRemoveLine?: boolean;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -32,8 +39,10 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   handleUpdate,
   onRemovePress,
   onLineDiscountRemove,
+  showRemoveLine = true,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
+  const orderStatus = useAppSelector(getOrderStatus);
 
   const showImageViaConfig = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
@@ -106,95 +115,156 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     );
   };
 
+  const acceptedOrderInfo = useMemo(
+    () => [
+      {
+        id: 0,
+        title: 'Price',
+        value: Math.ceil(Number(lineItem?.unitPrice)),
+      },
+      {
+        id: 1,
+        title: 'Total',
+        value: getFormattedAmount(
+          (lineItem?.quantity ?? 1) * Number(lineItem?.unitPrice)
+        ),
+      },
+      {
+        id: 2,
+        title: 'Quantity',
+        value: lineItem?.quantity,
+      },
+    ],
+    [lineItem]
+  );
+
   return (
     <View key={lineItem.productVariantId}>
       <View className="order-details-product-line-card">
         {showImageViaConfig && (
-          <View className="order-details-image">
+          <View
+            className={
+              lineItem.productVariant?.assetUrl
+                ? 'order-details-image'
+                : 'order-details-image placeholder-background'
+            }
+          >
             <img
-              src={lineItem.productVariant?.assetUrl ?? SVGS.EmptyProduct}
-              width={74}
-              height={86}
+              className={
+                lineItem.productVariant?.assetUrl
+                  ? 'order-image product-image'
+                  : 'order-image placeholder-image'
+              }
+              src={
+                lineItem.productVariant?.assetUrl
+                  ? lineItem.productVariant?.assetUrl
+                  : SVGS.EmptyProduct
+              }
             />
           </View>
         )}
 
         <View className="order-details-product-info">
           <View>
-            <Text className="order-details-product-info-title font-semibold">
+            <Text className="order-details-product-info-title font-medium">
               {lineItem.productVariant?.translations?.[0]?.name}
             </Text>
 
             <View className="order-details-promotions">
-              {lineItem?.promotionNames.length > 0 && (
+              {lineItem?.promotionNames?.length > 0 && (
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {/* {!lineItem?.lineDiscount?.discount && (
-                <AddDiscount
-                  showDot={
-                    lineItem?.promotionNames.filter(
-                      (name) => name !== 'Inline Discount'
-                    ).length > 0
-                  }
-                  onPress={() => {}}
-                />
-              )}
-
-              {lineItem?.lineDiscount?.discount && (
+              {orderStatus !== 'accepted' &&
+                !lineItem?.lineDiscount?.discount && (
+                  <AddDiscount
+                    showDot={
+                      lineItem?.promotionNames?.filter(
+                        (name) => name !== 'Inline Discount'
+                      )?.length > 0
+                    }
+                    onPress={() => {}}
+                  />
+                )}
+            </View>
+            {lineItem?.lineDiscount?.discount && (
+              <View className="order-details-discount-card">
                 <LineDiscountCard
                   discount={Number(lineItem?.lineDiscount?.discount)}
                   linePrice={Number(lineItem?.linePrice)}
                   discountedLinePrice={Number(lineItem?.discountedLinePrice)}
                   isPercent={lineItem?.lineDiscount?.discountType === 'percent'}
-                  onRemove={() =>
-                    onLineDiscountRemove?.(
-                      lineItem?.lineDiscount as LineDiscount
-                    )
-                  }
+                  {...(orderStatus !== 'accepted' && {
+                    onRemove: () => {
+                      onLineDiscountRemove?.(
+                        lineItem?.lineDiscount as LineDiscount,
+                        Number(lineItem?.quantity),
+                        lineItem?.productVariantId
+                      );
+                    },
+                  })}
                 />
-              )} */}
+              </View>
+            )}
+          </View>
+
+          {orderStatus === 'accepted' ? (
+            <View className="order-details-accept-info">
+              {acceptedOrderInfo.map((item) => (
+                <View key={item.id}>
+                  <Text className="order-details-accept-info-title font-medium">
+                    {item.title}
+                  </Text>
+                  <Text className="order-details-accept-info-value font-medium">
+                    {item.value}
+                  </Text>
+                </View>
+              ))}
             </View>
-          </View>
+          ) : (
+            <View className="order-product-botttom-view">
+              <RupeeInputField
+                value={
+                  editState.price
+                    ? inputState.price
+                    : String(Math.ceil(Number(lineItem?.unitPrice)))
+                }
+                onChange={(val) => {
+                  setEditState((prev) => ({ ...prev, price: true }));
+                  setInputState((prev) => ({ ...prev, price: val }));
+                }}
+                onInputBlur={() => {
+                  onInputPriceUpdate();
+                  setEditState((prev) => ({ ...prev, price: false }));
+                }}
+              />
 
-          <View className="order-product-botttom-view">
-            <RupeeInputField
-              value={
-                editState.price
-                  ? inputState.price
-                  : String(Math.ceil(Number(lineItem?.unitPrice)))
-              }
-              onChange={(val) => {
-                setEditState((prev) => ({ ...prev, price: true }));
-                setInputState((prev) => ({ ...prev, price: val }));
-              }}
-              onInputBlur={() => {
-                onInputPriceUpdate();
-                setEditState((prev) => ({ ...prev, price: false }));
-              }}
-            />
-
-            <QuantityEditorCard
-              quantity={
-                editState.quantity
-                  ? inputState.quantity
-                  : Number(lineItem?.quantity)
-              }
-              price={lineItem?.unitPrice}
-              onQuantityChange={(val) => {
-                setEditState((prev) => ({ ...prev, quantity: true }));
-                setInputState((prev) => ({ ...prev, quantity: val }));
-              }}
-              onInputBlur={() => {
-                onInputQuantityUpdate();
-                setEditState((prev) => ({ ...prev, quantity: false }));
-              }}
-              onMinusPress={onMinusPresss}
-              onPlusPress={onPlusPress}
-              onRemovePress={() => onRemovePress?.(lineItem)}
-              disable={inputState.quantity <= productMOQ}
-            />
-          </View>
+              <QuantityEditorCard
+                quantity={
+                  editState.quantity
+                    ? inputState.quantity
+                    : Number(lineItem?.quantity)
+                }
+                price={lineItem?.unitPrice}
+                onQuantityChange={(val) => {
+                  setEditState((prev) => ({ ...prev, quantity: true }));
+                  setInputState((prev) => ({ ...prev, quantity: val }));
+                }}
+                onInputBlur={() => {
+                  onInputQuantityUpdate();
+                  setEditState((prev) => ({ ...prev, quantity: false }));
+                }}
+                onMinusPress={onMinusPresss}
+                onPlusPress={onPlusPress}
+                onRemovePress={() => onRemovePress?.(lineItem)}
+                disable={inputState.quantity <= productMOQ}
+                showRemoveLine={
+                  lineItem?.productVariantId ? showRemoveLine : false
+                }
+                hideQuantity={!lineItem?.productVariantId}
+              />
+            </View>
+          )}
         </View>
       </View>
     </View>

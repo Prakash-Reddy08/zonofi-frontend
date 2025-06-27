@@ -1,3 +1,5 @@
+import { store } from '../root/ReduxStore.store';
+
 export interface OrderDetailsRequest {
   workspaceId: string;
   orderId: number;
@@ -619,10 +621,12 @@ interface Zone {
   id: number;
 }
 
+export type ErrorItem = ErrorsRes | string;
+
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: ErrorsRes[];
+  errors: ErrorItem[];
   order: OrderDetailsResponse;
 }
 
@@ -997,3 +1001,10 @@ export interface UpdatePOStatusRequest {
   poFileId: string;
   status: string;
 }
+
+export interface AcceptOrderRequest {
+  orderId?: number;
+  status: string;
+}
+
+export type OrderRootState = ReturnType<typeof store.getState>;

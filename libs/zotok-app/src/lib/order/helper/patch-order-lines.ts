@@ -1,14 +1,17 @@
 import {
+  LineDiscount,
   OrderLine,
   POLine,
   PoOrderDetailsResponse,
 } from '@zonofi/zono-money-store';
+import { OrderProductActionType } from '../../constants';
 
 export const patchOrderLines = (
   responseData: any,
   setData: React.Dispatch<
     React.SetStateAction<PoOrderDetailsResponse | undefined>
-  >
+  >,
+  type?: OrderProductActionType
 ) => {
   if (responseData?.orderLines && responseData?.order) {
     setData((prevData) => {
@@ -21,7 +24,7 @@ export const patchOrderLines = (
         total: updatedOrder.total ?? prevData.total,
         skuCount: updatedOrder.skuCount ?? prevData.skuCount,
         refOrderNumber: updatedOrder.refOrderNumber ?? prevData.refOrderNumber,
-        lines: updateOrderLine(prevData.lines, responseData.orderLines),
+        lines: updateOrderLine(prevData.lines, responseData.orderLines, type),
       };
     });
   }
@@ -29,7 +32,8 @@ export const patchOrderLines = (
 
 const updateOrderLine = (
   existingLines: POLine[],
-  updatedOrderLines: OrderLine[]
+  updatedOrderLines: OrderLine[],
+  type?: OrderProductActionType
 ): POLine[] => {
   return existingLines.map((line) => {
     const matched = updatedOrderLines.find(
@@ -37,11 +41,22 @@ const updateOrderLine = (
     );
 
     if (matched) {
-      return {
-        ...line,
-        unitPrice: matched.unitPrice ?? line.unitPrice,
-        quantity: matched.quantity ?? line.quantity,
-      };
+      if (type === OrderProductActionType.EDIT) {
+        return {
+          ...line,
+          unitPrice: matched.unitPrice ?? line.unitPrice,
+          quantity: matched.quantity ?? line.quantity,
+          linePrice: matched.linePrice ?? line.linePrice,
+        };
+      } else if (type === OrderProductActionType.REMOVE) {
+        return {
+          ...line,
+          lineDiscount: {} as LineDiscount,
+          unitPrice: matched.unitPrice ?? line.unitPrice,
+          quantity: matched.quantity ?? line.quantity,
+          linePrice: matched.linePrice ?? line.linePrice,
+        };
+      }
     }
 
     return line;
