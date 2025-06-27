@@ -29,16 +29,17 @@ import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
 import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
 import { Input, InputAdornment } from '@mui/material';
+import CustomerSegmentTree from '../components/threadSegmentGroup/ThreadSegmentGroup';
 
 const tabsData = [
   { label: 'Transaction Status', value: '' },
   { label: 'Team Members', value: 'Team Members', appliedText: 'teamMember' },
-  //   { label: 'Routes', value: 'Routes', appliedText: 'routes' },
-  //   {
-  //     label: 'Customer Segments',
-  //     value: 'Customer Segments',
-  //     appliedText: 'customerSegment',
-  //   },
+  { label: 'Routes', value: 'Routes', appliedText: 'routes' },
+  {
+    label: 'Customer Segments',
+    value: 'Customer Segments',
+    appliedText: 'customerSegment',
+  },
 
   { label: "CFA's", value: "CFA's", appliedText: 'cfaList' },
   { label: 'Divisions', value: 'Divisions', appliedText: 'divisionList' },
@@ -65,38 +66,11 @@ const otherFilter = {
   Whatsapp: ['Active', 'Disabled'],
 };
 
-const filterFolderByName = (
-  folder: any,
-  searchString: string
-): Folder | undefined => {
-  const filteredChannels =
-    folder.channels?.filter((channel) =>
-      channel.channelName.toLowerCase().includes(searchString.toLowerCase())
-    ) || [];
-
-  const filteredSubFolders =
-    folder.subFolders
-      ?.map((subFolder) => filterFolderByName(subFolder, searchString))
-      .filter((subFolder): subFolder is any => subFolder !== undefined) || [];
-
-  if (
-    folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
-    filteredChannels.length > 0 ||
-    filteredSubFolders.length > 0
-  ) {
-    return {
-      ...folder,
-      channels: filteredChannels,
-      subFolders: filteredSubFolders,
-    };
-  }
-
-  return undefined;
-};
-
 export const useThreadsFilter = () => {
   const { theme } = useContext(ThemeContext);
   const [localSearchKey, setLocalSearchkey] = useState('');
+  const [selectedRoutes, setSelectedRoutes] = useState<string[]>([]);
+  const [selectedSegments, setSelectedSegments] = useState<string[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
@@ -124,6 +98,21 @@ export const useThreadsFilter = () => {
 
   const handleClose = () => {
     setAnchorEl(null);
+  };
+  const handleToggleChecked = (
+    type: 'Routes' | 'Customer Segments',
+    id: string,
+    checked: boolean
+  ) => {
+    if (type === 'Routes') {
+      setSelectedRoutes((prev) =>
+        checked ? [...prev, id] : prev.filter((item) => item !== id)
+      );
+    } else if (type === 'Customer Segments') {
+      setSelectedSegments((prev) =>
+        checked ? [...prev, id] : prev.filter((item) => item !== id)
+      );
+    }
   };
 
   const open = Boolean(anchorEl);
@@ -620,6 +609,35 @@ export const useThreadsFilter = () => {
               </div>
             </div>
           );
+
+        case 'Routes':
+          return (
+            <div style={{ padding: 16 }}>
+              <CustomerSegmentTree
+                node={listThreadFiltersResponse.data?.customerSegment?.Segments}
+                nodeName="Routes"
+                selectedChannelIds={selectedRoutes}
+                toggleChecked={(id, checked) =>
+                  handleToggleChecked('Routes', id, checked)
+                }
+              />
+            </div>
+          );
+
+        case 'Customer Segments':
+          return (
+            <div style={{ padding: 16 }}>
+              <CustomerSegmentTree
+                node={listThreadFiltersResponse.data?.routes?.Routes}
+                nodeName="Segments"
+                selectedChannelIds={selectedSegments}
+                toggleChecked={(id, checked) =>
+                  handleToggleChecked('Customer Segments', id, checked)
+                }
+              />
+            </div>
+          );
+
         // case 'Routes':
         //   if (listThreadFiltersResponse?.data?.routes) {
         //     let routesData: any =
@@ -860,6 +878,10 @@ export const useThreadsFilter = () => {
         : threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD
         ? 'THT'
         : 'THG';
+    const prefixedRoutes = selectedRoutes?.map((route) => `Routes#${route}`);
+    const prefixedCustomers = selectedSegments?.map(
+      (segment) => `Segments#${segment}`
+    );
 
     applyThreadFilter({
       workspaceId,
@@ -874,8 +896,8 @@ export const useThreadsFilter = () => {
             transactionType: localAppliedFilters?.issueThreadTransaction,
           },
 
-          routes: localAppliedFilters?.routes,
-          customerSegment: localAppliedFilters?.customerSegment,
+          routes: prefixedRoutes,
+          customerSegment: prefixedCustomers,
           customers: localAppliedFilters?.customer,
         },
       },

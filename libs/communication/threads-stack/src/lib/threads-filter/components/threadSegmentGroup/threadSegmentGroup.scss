@@ -1,0 +1,16 @@
+.thread-filter-group-container {
+  &-children {
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+    &-each {
+      &-node {
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+  }
+}
+
+
