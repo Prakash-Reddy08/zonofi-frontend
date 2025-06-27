@@ -79,6 +79,7 @@ const MessageTemplateView = forwardRef(
       msgType,
       timetoken,
       generateFileUrlPayload,
+      text,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -129,6 +130,7 @@ const MessageTemplateView = forwardRef(
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
+      actionEvents: { createOrder: () => {} },
     });
 
     return (
