@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import './threadSegmentGroup.scss';
+import './thread-segment-route-filter.scss';
 import Icon from 'react-native-easy-icon';
+import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 
 interface SegmentNode {
   count: number;
   children?: Record<string, SegmentNode>;
 }
 
-interface ThreadSegmentGroupProps {
+interface ThreadSegmentRouteFilterProps {
   node: SegmentNode;
   nodeName: string;
   selectedChannelIds: string[];
@@ -16,7 +17,7 @@ interface ThreadSegmentGroupProps {
   path?: string; // Added to track full path
 }
 
-const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
+const ThreadSegmentRouteFilter: React.FC<ThreadSegmentRouteFilterProps> = ({
   node,
   nodeName,
   selectedChannelIds,
@@ -37,25 +38,16 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
 
   return (
     <div
-      style={{ marginLeft: level * 16, marginTop: 4 }}
+      style={{ marginLeft: level * 10 }}
       className="thread-filter-group-container"
     >
       {hasChildren ? (
         <div className="thread-filter-group-container-children">
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-            }}
             className="thread-filter-group-container-children-each"
             onClick={() => setExpanded(!expanded)}
           >
-            <span
-              className="thread-filter-group-container-children-each-icon"
-              style={{ width: 20, marginRight: 4 }}
-            >
+            <span className="thread-filter-group-container-children-each-icon">
               <Icon
                 type="antdesign"
                 name={expanded ? 'caretdown' : 'caretright'}
@@ -66,16 +58,13 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
             <span className="thread-filter-group-container-children-each-node primary-font-semibold">
               {nodeName}
             </span>
-            <span
-              style={{ marginLeft: 'auto' }}
-              className="thread-filter-group-container-children-each-count"
-            >
+            <span className="thread-filter-group-container-children-each-count primary-font-semiBold">
               ({node.count})
             </span>
           </div>
           {expanded &&
             Object.entries(children).map(([key, child]) => (
-              <ThreadSegmentGroup
+              <ThreadSegmentRouteFilter
                 key={key}
                 node={child}
                 nodeName={key}
@@ -88,24 +77,24 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
         </div>
       ) : (
         <div
-          style={{ display: 'flex', alignItems: 'center' }}
           className="thread-filter-group-input-container"
+          onClick={() =>
+            toggleChecked(
+              currentPath,
+              !selectedChannelIds.includes(currentPath)
+            )
+          }
         >
-          <input
-            type="checkbox"
-            checked={selectedChannelIds.includes(currentPath)}
-            onChange={() =>
-              toggleChecked(
-                currentPath,
-                !selectedChannelIds.includes(currentPath)
-              )
+          <img
+            alt="checkbox"
+            className="thread-filter-item-checkbox"
+            src={
+              selectedChannelIds.includes(currentPath)
+                ? COMMS_SVGS.CheckboxCheckedSVG
+                : COMMS_SVGS.CheckboxUncheckedSVG
             }
-            className="thread-filter-group-input-container-input"
           />
-          <span
-            style={{ marginLeft: 8 }}
-            className="thread-filter-group-input-container-node primary-font-regular"
-          >
+          <span className="thread-filter-group-input-container-node primary-font-regular">
             {nodeName} ({node?.count})
           </span>
         </div>
@@ -114,4 +103,4 @@ const ThreadSegmentGroup: React.FC<ThreadSegmentGroupProps> = ({
   );
 };
 
-export default ThreadSegmentGroup;
+export default ThreadSegmentRouteFilter;

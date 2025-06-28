@@ -1,6 +1,5 @@
 import {
   ChannelTypeEnum,
-  Folder,
   ThreadsFitlers,
   dispatch,
   getAppliedThreadsFilter,
@@ -27,9 +26,7 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { isArray, isNull, isPlainObject } from 'lodash';
 import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
-import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
-import { Input, InputAdornment } from '@mui/material';
-import CustomerSegmentTree from '../components/threadSegmentGroup/ThreadSegmentGroup';
+import ThreadSegmentRouteFilter from '../components/thread-segment-route-filter/thread-segment-route-filter';
 
 const tabsData = [
   { label: 'Transaction Status', value: '' },
@@ -69,14 +66,11 @@ const otherFilter = {
 export const useThreadsFilter = () => {
   const { theme } = useContext(ThemeContext);
   const [localSearchKey, setLocalSearchkey] = useState('');
-  const [selectedRoutes, setSelectedRoutes] = useState<string[]>([]);
-  const [selectedSegments, setSelectedSegments] = useState<string[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
 
-  const inputRef = React.useRef(null);
   const [selectedFilterTab, setSelectedFilterTab] = useState('');
   const [localAppliedFilters, setLocalAppliedFilters] =
     useState<ThreadsFitlers>(threadsFiltersInitialState);
@@ -618,7 +612,7 @@ export const useThreadsFilter = () => {
         case 'Routes':
           return (
             <div style={{ padding: 16 }}>
-              <CustomerSegmentTree
+              <ThreadSegmentRouteFilter
                 node={listThreadFiltersResponse.data?.routes?.Routes}
                 nodeName="Routes"
                 selectedChannelIds={localAppliedFilters?.routes}
@@ -632,7 +626,7 @@ export const useThreadsFilter = () => {
         case 'Customer Segments':
           return (
             <div style={{ padding: 16 }}>
-              <CustomerSegmentTree
+              <ThreadSegmentRouteFilter
                 node={listThreadFiltersResponse.data?.customerSegment?.Segments}
                 nodeName="Segments"
                 selectedChannelIds={localAppliedFilters?.customerSegment}
@@ -894,8 +888,8 @@ export const useThreadsFilter = () => {
             transactionType: localAppliedFilters?.issueThreadTransaction,
           },
 
-          routes: selectedRoutes,
-          customerSegment: selectedSegments,
+          routes: localAppliedFilters?.routes,
+          customerSegment: localAppliedFilters?.customerSegment,
           customers: localAppliedFilters?.customer,
         },
       },
