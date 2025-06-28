@@ -698,7 +698,6 @@ export const useThreadsFilter = () => {
           return noDataElement;
 
         case 'Customer Segments':
-          console.log('segementee');
           if (listThreadFiltersResponse?.data?.customerSegment?.Segments) {
             let searchFilterSegment: any =
               listThreadFiltersResponse?.data?.customerSegment?.Segments;
