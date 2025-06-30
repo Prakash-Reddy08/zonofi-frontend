@@ -31,7 +31,7 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
     updateUploadBatchAPIResponse,
   } = useERPBeatPreview();
 
-  if (false) {
+  if (isProcessing) {
     return (
       <ERPLoading
         erpBatchId={erpBatchId}
@@ -63,9 +63,9 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
       {uploadBatchDetailsAPIResponse?.isFetching ||
       uploadBatchDetailsAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
-      ) : true ? (
+      ) : uploadBatchDetailsAPIResponse?.isSuccess ? (
         <>
-          {true ? (
+          {uploadBatchDetailsAPIResponse?.data?.records?.length !== 0 ? (
             <>
               <AllInclusiveTable
                 columns={columns}
