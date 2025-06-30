@@ -128,6 +128,9 @@ export const Slider: React.FC<SliderProps> = ({
         document.removeEventListener('mouseup', handleMouseUp);
       };
     }
+
+    // Return undefined when not dragging to satisfy TypeScript
+    return undefined;
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
   // Effect to handle slider width changes
