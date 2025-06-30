@@ -6,7 +6,10 @@ import { ChecklistCards } from './components/checklist-cards';
 import { useHomeScreenNew } from './hooks/use-home-screen-new';
 import { OnboardingPopup } from '../../Onboarding-Popup/onboarding-popup';
 import {
+  dispatch,
+  getShowInitialTopupModal,
   getTourDataFromFirbase,
+  updateShowInitialTopupModal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -21,44 +24,35 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
 }) => {
   const { onResetTour, calculateCompletionPercentage } = useHomeScreenNew();
 
-  // const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
-  // const [showPopup, setShowPopup] = useState<boolean>(false);
+  const showPopup = useAppSelector(getShowInitialTopupModal);
 
-  // useEffect(() => {
-  //   if (
-  //     tourDataFromFirebase &&
-  //     tourDataFromFirebase?.length > 0 &&
-  //     tourDataFromFirebase?.every((i) => i?.status === 'pending')
-  //   ) {
-  //     setShowPopup(true);
-  //   } else {
-  //     setShowPopup(false);
-  //   }
-  // }, [tourDataFromFirebase]);
+  const handleClosePopup = () => {
+    dispatch(updateShowInitialTopupModal(false));
+  };
+
+  // const [showPopup, setShowPopup] = useState(() => {
+  //   const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
+  //   return !hasSeenPopup;
+  // });
 
   // const handleClosePopup = () => {
   //   setShowPopup(false);
+  //   localStorage.setItem('hasSeenOnboardingPopup', 'true');
   // };
-
-  const [showPopup, setShowPopup] = useState(() => {
-    const hasSeenPopup = localStorage.getItem('hasSeenOnboardingPopup');
-    return !hasSeenPopup;
-  });
-
-  const handleClosePopup = () => {
-    setShowPopup(false);
-    localStorage.setItem('hasSeenOnboardingPopup', 'true');
-  };
 
   return (
     <div className="home-screen-new-wrapper">
-      {showPopup && (
-        <OnboardingPopup
-          onClose={handleClosePopup}
-          newSellerName={newSellerName}
-        />
-      )}
+      {showPopup &&
+        tourDataFromFirebase &&
+        tourDataFromFirebase?.length > 0 &&
+        tourDataFromFirebase?.some((i) => i?.status === 'pending') && (
+          <OnboardingPopup
+            onClose={handleClosePopup}
+            newSellerName={newSellerName}
+          />
+        )}
 
       <div
         className={`home-screen-new primary-font-regular ${
