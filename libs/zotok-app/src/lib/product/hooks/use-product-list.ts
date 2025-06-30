@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import {
   useGetProductsMutation,
   Product,
@@ -8,6 +7,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
+import { useMemo } from 'react';
 import { debounce } from 'lodash';
 
 export const useProductList = () => {
@@ -17,21 +17,25 @@ export const useProductList = () => {
     useGetProductsMutation();
   const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
-  const fetchProducts = (pageParams: { pageNo: number; pageSize: number }) => {
-    getProductsListApi({
-      workspaceId: sellerWorkspaceId,
-      params: {
-        customerId: orderInfo.customerId,
-        ...pageParams,
-      },
-      body: {
-        ...(searchKey ? { searchKey: searchKey } : {}),
-        sortBy: 'sortOrder',
-        sortDirection: SortDirection.ASCENDING,
-        customerId: orderInfo.customerId,
-      },
-    });
-  };
+  const fetchProducts = useMemo(
+    () =>
+      debounce((pageParams: { pageNo: number; pageSize: number }) => {
+        getProductsListApi({
+          workspaceId: sellerWorkspaceId,
+          params: {
+            customerId: orderInfo.customerId,
+            ...pageParams,
+          },
+          body: {
+            ...(searchKey ? { searchKey: searchKey } : {}),
+            sortBy: 'sortOrder',
+            sortDirection: SortDirection.ASCENDING,
+            customerId: orderInfo.customerId,
+          },
+        });
+      }, 500),
+    []
+  );
 
   const {
     data: productsData,

@@ -17,7 +17,7 @@ export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
 
-  const { productsData, total, pageNo, lastItemRef, isPageLoading } =
+  const { productsData, total, pageNo, lastItemRef, isPageLoading, onScroll } =
     useProductList();
 
   return (
@@ -36,7 +36,7 @@ export const AddProductScreen: React.FC = () => {
         )}
       </View>
 
-      <View className="product-card-container">
+      <View className="product-card-container" onScroll={onScroll}>
         {productsData.map((product, index) => {
           return (
             <AddProductCard
