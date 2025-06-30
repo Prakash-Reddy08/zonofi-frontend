@@ -75,15 +75,6 @@ export const AddProductScreen: React.FC = () => {
 
   const onPress = () => setIsExpanded((prev) => !prev);
 
-  const categoryTagBg = ['#CEEAF9', '#C9E0FF', '#FCE0EC', '#FFEBC2', '#F4ECFF'];
-  const categoryTagText = [
-    '#164B68',
-    '#0D3A6A',
-    '#8A2C52',
-    '#734D00',
-    '#3F1B73',
-  ];
-
   return (
     <ScreenWrapper
       headerProps={{
@@ -108,7 +99,11 @@ export const AddProductScreen: React.FC = () => {
 
           return (
             <View key={product.id} className="product-card-view">
-              <View className="product-image-view">
+              <View
+                className={`product-image-view ${
+                  imageUrl ? 'product-image-bg' : 'placeholder-image-bg'
+                }`}
+              >
                 <img
                   className={imageUrl ? 'product-image' : 'placeholder-image'}
                   src={imageUrl ? imageUrl : SVGS.EmptyProduct}
@@ -128,32 +123,21 @@ export const AddProductScreen: React.FC = () => {
                 </View>
 
                 {productVariant.categories.length > 0 && (
-                  <TouchableOpacity
-                    disabled={remaining <= 0}
-                    onPress={onPress}
+                  <View
+                    onPress={() => setIsExpanded((prev) => !prev)}
                     className="product-category-view"
                   >
                     {productVariant.categories
                       .slice(0, isExpanded ? remaining + 2 : 2)
-                      .map((category, index) => {
-                        const bgColor =
-                          categoryTagBg[
-                            hash(category.categoryName, categoryTagBg.length)
-                          ];
-
-                        const textColor =
-                          categoryTagText[
-                            hash(category.categoryName, categoryTagText.length)
-                          ];
+                      .map((category) => {
+                        const colorIndex = hash(category.categoryName, 5);
 
                         return (
                           <TagChip
                             key={category.categoryId}
                             tagName={category.categoryName}
                             needTagIcon={false}
-                            backgroundColor={bgColor}
-                            tagTextColor={textColor}
-                            borderColor={bgColor}
+                            colorIndex={colorIndex}
                           />
                         );
                       })}
@@ -163,12 +147,10 @@ export const AddProductScreen: React.FC = () => {
                         key="remaining_count"
                         tagName={`+${remaining}`}
                         needTagIcon={false}
-                        backgroundColor={'#F0F0F0'}
-                        tagTextColor={'#000000'}
-                        borderColor={'#F0F0F0'}
+                        isGrayChip={true}
                       />
                     )}
-                  </TouchableOpacity>
+                  </View>
                 )}
 
                 <View className="product-price-view">
