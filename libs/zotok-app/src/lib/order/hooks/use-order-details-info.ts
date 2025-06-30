@@ -12,7 +12,7 @@ export const useOrderDetailsInfo = (poDetailsData: PoOrderDetailsResponse) => {
         id: 0,
         icon: SVGS.OrderIconGray,
         title: 'Order ID',
-        value: `${poDetailsData.refOrderNumber ?? 'N/A'} • ${
+        value: `#${poDetailsData.refOrderNumber ?? 'N/A'} • ${
           poDetailsData.skuCount ?? 0
         } SKU’s • ${getCalculatedAmount(poDetailsData.total ?? 0) ?? 'N/A'}`,
       },

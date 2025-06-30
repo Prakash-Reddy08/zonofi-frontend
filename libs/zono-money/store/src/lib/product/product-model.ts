@@ -1,3 +1,7 @@
+import { store } from '../root/ReduxStore.store';
+
+export type ProductRootState = ReturnType<typeof store.getState>;
+
 export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;

@@ -7,4 +7,5 @@ export const SELLER_WEBAPP_ROUTES = {
   ORDER_DETAILS: '/order/details',
   SURVEY_FORM: '/form',
   ERROR_SCREEN: '/error-screen',
+  ADD_PRODUCT: '/add-product',
 };

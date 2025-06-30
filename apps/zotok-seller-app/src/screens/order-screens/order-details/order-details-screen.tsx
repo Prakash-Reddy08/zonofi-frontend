@@ -11,13 +11,17 @@ import {
   CommonButton,
   useOrderDetailsInfo,
   useOrderDetailsApi,
+  TouchableOpacity,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  dispatch,
   getOrderStatus,
   getScreenOrientation,
   PoOrderDetailsResponse,
   ScreenOrientationType,
+  updateOrderDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -45,12 +49,37 @@ export const OrderDetailsScreen: React.FC = () => {
     poDetailsData as PoOrderDetailsResponse
   );
 
+  const onAddComponentPress = () => {
+    dispatch(
+      updateOrderDetails({
+        customerName: poDetailsData?.customerFirmName ?? 'N/A',
+        orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
+        customerId: poDetailsData?.customerId ?? '',
+      })
+    );
+    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${orderId}`);
+  };
+
+  const RightAddComponent = () => {
+    return (
+      <TouchableOpacity
+        className="header-right-container"
+        onPress={onAddComponentPress}
+      >
+        <Text className="header-right-container-text font-semibold">
+          {'+ Add'}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Order Details',
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.BackArrow,
+        rightComponent: <RightAddComponent />,
       }}
     >
       <View

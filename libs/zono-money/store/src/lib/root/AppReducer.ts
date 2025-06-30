@@ -8,6 +8,8 @@ import { activeCustomerSlice } from '../customer/customer-slice';
 import { agentSlice } from '../agent/slice';
 import { orderDataSlice } from '../order/order-slice';
 import { dateStateSlice } from '../date/date-slice';
+import { productSlice } from '../product/product-slice';
+import { commonDataSlice } from '../common/common-slice';
 
 const appReducer = combineReducers({
   [zonoApi.reducerPath]: zonoApi.reducer,
@@ -19,6 +21,8 @@ const appReducer = combineReducers({
   [agentSlice.name]: agentSlice.reducer,
   [orderDataSlice.name]: orderDataSlice.reducer,
   [dateStateSlice.name]: dateStateSlice.reducer,
+  [productSlice.name]: productSlice.reducer,
+  [commonDataSlice.name]: commonDataSlice.reducer,
 });
 
 export default appReducer;

@@ -9,6 +9,7 @@ import {
 import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
 import {
   ActiveCustomersScreen,
+  AddProductScreen,
   CustomerDetailsScreen,
   OrderDetailsScreen,
   OrderListScreen,
@@ -104,12 +105,18 @@ export const AppNavigator: React.FC = () => {
         path={SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST}
         element={<OrderListScreen />}
       />
-
       <Route
         path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
         element={<OrderDetailsScreen />}
       >
         <Route path=":orderId" element={<OrderDetailsScreen />} />
+      </Route>
+
+      <Route
+        path={SELLER_WEBAPP_ROUTES.ADD_PRODUCT}
+        element={<AddProductScreen />}
+      >
+        <Route path=":orderId" element={<AddProductScreen />} />
       </Route>
 
       <Route

@@ -31,8 +31,14 @@ import ZotokLogo from './zotok-logo-green.svg';
 import OrderSuccess from './order_success.svg';
 import ArrowRightWhite from './arrow_right-white.svg';
 import NoFulfillOrder from './no-fulfill-order.svg';
+import CrossIcon from './cross-icon.svg';
+import CrossRedIcon from './cross-red-icon.svg';
+import SearchIcon from './search-icon.svg';
 
 export const SVGS = {
+  SearchIcon,
+  CrossRedIcon,
+  CrossIcon,
   NoFulfillOrder,
   ArrowRightWhite,
   DeleteIcon,

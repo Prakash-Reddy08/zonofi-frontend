@@ -9,6 +9,8 @@ import { localAppStorage } from './local-storage';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { orderDataSlice } from '../order';
 import { dateStateSlice } from '../date/date-slice';
+import { productSlice } from '../product';
+import { commonDataSlice } from '../common';
 
 const persistConfig = {
   key: 'root',
@@ -20,6 +22,8 @@ const persistConfig = {
     invoiceSlice.name,
     orderDataSlice.name,
     dateStateSlice.name,
+    productSlice.name,
+    commonDataSlice.name,
   ],
 };
 
