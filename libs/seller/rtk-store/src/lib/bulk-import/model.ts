@@ -81,7 +81,7 @@ export interface BeatPlanSchedule {
   beatPlanId: string;
   upload_status: any;
   toBeProcessed: boolean;
-  mdmerror?: Mdmerror;
+  mdmerror?: any;
 }
 
 export interface BulkImportDataRecord {
