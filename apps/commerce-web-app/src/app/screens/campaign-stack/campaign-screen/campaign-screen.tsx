@@ -84,8 +84,11 @@ export const CampaignScreen: React.FC<{}> = () => {
   } = useCampaingScreen();
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive) {
+      console.log('updating step 7 through normal flow');
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
+    }
+  }, [tourDataFromFirebase, isTourActive]);
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item, index) => ({

@@ -97,7 +97,6 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                 <ChartSkeleton />
                 <ChartSkeleton />
                 <ChartSkeleton />
-                <ChartSkeleton />
               </div>
             ) : (
               <>
