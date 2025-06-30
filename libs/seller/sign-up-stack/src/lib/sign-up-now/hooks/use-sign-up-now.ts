@@ -1,3 +1,4 @@
+import { getAgentFlowProgress } from './../../../../../tour-stack/src/lib/firebase-controller';
 import {
   authenticate,
   ConfigModule,
@@ -28,6 +29,8 @@ import {
   getWorkspaceId,
   useLazyGetTeamInviteQuery,
   TeamInvite,
+  getAgentDataFromFirebase,
+  AgentFlowOptIn,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -69,6 +72,7 @@ export const useSignUpNow = ({
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
+  const [firebaseLoading, setFirebaseLoading] = useState(true);
   const [loginVal, setLoginVal] = useState<string>();
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
@@ -91,6 +95,7 @@ export const useSignUpNow = ({
     useLazyGetAllAssignedCustomersQuery();
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -375,8 +380,23 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
-        dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        if (!firebaseLoading) {
+          console.log('firebaseLoading: ', firebaseLoading);
+          if (
+            workspacesResponse.data?.[0]?.isSelfService &&
+            agentDataFromFirebase &&
+            agentDataFromFirebase?.length > 0 &&
+            !agentDataFromFirebase?.find(
+              (i): i is AgentFlowOptIn => 'optedIn' in i
+            )?.optedIn
+          ) {
+            window.location.href = 'https://signup-qa.zotok.ai';
+          } else {
+            dispatch(authenticate());
+            navigate(ALL_ROUTES.HOME_PAGE.path);
+          }
+        }
+
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&
@@ -401,6 +421,16 @@ export const useSignUpNow = ({
 
         // navigate('/team-member-accept-invite');
       }
+    }
+  }, [workspacesResponse, agentDataFromFirebase, firebaseLoading]);
+
+  useEffect(() => {
+    if (workspacesResponse?.isSuccess) {
+      setFirebaseLoading(true);
+      getAgentFlowProgress()?.finally(() => {
+        console.log('setting firebaseloading to false');
+        setFirebaseLoading(false);
+      });
     }
   }, [workspacesResponse]);
 

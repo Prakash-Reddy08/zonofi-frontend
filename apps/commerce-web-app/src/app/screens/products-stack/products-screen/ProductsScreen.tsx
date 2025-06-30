@@ -8,7 +8,6 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
-  finService,
 } from '@zonofi/shared';
 import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';

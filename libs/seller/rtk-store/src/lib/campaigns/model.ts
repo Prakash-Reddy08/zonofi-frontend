@@ -795,6 +795,7 @@ export interface CampaignTemplate {
   productList: {
     imgUrl: string;
     productDescription: string;
+    carouselButtons: string[];
     messages: { id: string; value: string }[];
   }[];
   messages: {
@@ -989,6 +990,7 @@ export interface CampaignDataProps {
     imgUrl: string;
     messages: { id: string; value: string }[];
     productDescription: string;
+    carouselButtons: string[];
   }[];
   dateError: string;
   campaignFrequencyEnable?: boolean;

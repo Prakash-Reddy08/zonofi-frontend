@@ -81,12 +81,12 @@ const generateRemotesMapContent = () => {
   return JSON.stringify(remotesMap, null, 2);
 };
 
-if (shouldUpdate) {
-  fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
-  console.log(
-    `Updated remotes-map.ts with devRemotes: ${devRemotes.join(', ')}`
-  );
+fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
+console.log(
+  `Updated remotes-map.json with devRemotes: ${devRemotes.join(', ')}`
+);
 
+if (shouldUpdate) {
   // 2. Update host/project.json serve target
   projectJson.targets.serve.options.devRemotes = devRemotes;
   projectJson.targets.serve.options.skipRemotes = staticRemotes;
