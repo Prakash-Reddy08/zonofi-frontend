@@ -30,6 +30,7 @@ import {
   useLazyGetTeamInviteQuery,
   TeamInvite,
   getAgentDataFromFirebase,
+  AgentFlowOptIn,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -380,11 +381,14 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         if (!firebaseLoading) {
+          console.log('firebaseLoading: ', firebaseLoading);
           if (
             workspacesResponse.data?.[0]?.isSelfService &&
             agentDataFromFirebase &&
             agentDataFromFirebase?.length > 0 &&
-            agentDataFromFirebase?.find((i) => 'optedIn' in i)?.optedIn
+            !agentDataFromFirebase?.find(
+              (i): i is AgentFlowOptIn => 'optedIn' in i
+            )?.optedIn
           ) {
             window.location.href = 'https://signup-qa.zotok.ai';
           } else {
@@ -418,14 +422,17 @@ export const useSignUpNow = ({
         // navigate('/team-member-accept-invite');
       }
     }
-  }, [workspacesResponse, agentDataFromFirebase]);
+  }, [workspacesResponse, agentDataFromFirebase, firebaseLoading]);
 
   useEffect(() => {
-    setFirebaseLoading(true);
-    getAgentFlowProgress()?.finally((res) => {
-      setFirebaseLoading(false);
-    });
-  }, []);
+    if (workspacesResponse?.isSuccess) {
+      setFirebaseLoading(true);
+      getAgentFlowProgress()?.finally(() => {
+        console.log('setting firebaseloading to false');
+        setFirebaseLoading(false);
+      });
+    }
+  }, [workspacesResponse]);
 
   useEffect(() => {
     if (sellerDetails.isEmail) {
