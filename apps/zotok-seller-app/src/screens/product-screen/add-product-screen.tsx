@@ -8,7 +8,8 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TagChip,
+  PromotionTag,
+  CategoryTags,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -19,7 +20,6 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { debounce } from 'lodash';
-import { hash } from '@zonofi/common/functions/hash';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 export const AddProductScreen: React.FC = () => {
@@ -95,7 +95,6 @@ export const AddProductScreen: React.FC = () => {
           const { productVariants } = product;
           const productVariant = productVariants?.[0];
           const imageUrl = productVariant?.assets?.[0]?.redirectUrl;
-          const remaining = productVariant.categories.length - 2;
 
           return (
             <View key={product.id} className="product-card-view">
@@ -115,7 +114,10 @@ export const AddProductScreen: React.FC = () => {
                   <Text className="product-details-view-title font-medium">
                     {productVariant.name}
                   </Text>
-                  <TouchableOpacity className="product-add-card-view">
+                  <TouchableOpacity
+                    onPress={() => {}}
+                    className="product-add-card-view"
+                  >
                     <Text className="product-add-card-view-text font-medium">
                       {'Add'}
                     </Text>
@@ -123,34 +125,7 @@ export const AddProductScreen: React.FC = () => {
                 </View>
 
                 {productVariant.categories.length > 0 && (
-                  <View
-                    onPress={() => setIsExpanded((prev) => !prev)}
-                    className="product-category-view"
-                  >
-                    {productVariant.categories
-                      .slice(0, isExpanded ? remaining + 2 : 2)
-                      .map((category) => {
-                        const colorIndex = hash(category.categoryName, 5);
-
-                        return (
-                          <TagChip
-                            key={category.categoryId}
-                            tagName={category.categoryName}
-                            needTagIcon={false}
-                            colorIndex={colorIndex}
-                          />
-                        );
-                      })}
-
-                    {!isExpanded && remaining > 0 && (
-                      <TagChip
-                        key="remaining_count"
-                        tagName={`+${remaining}`}
-                        needTagIcon={false}
-                        isGrayChip={true}
-                      />
-                    )}
-                  </View>
+                  <CategoryTags categories={productVariant.categories} />
                 )}
 
                 <View className="product-price-view">
@@ -173,6 +148,19 @@ export const AddProductScreen: React.FC = () => {
                     )}
                   </Text>
                 </View>
+
+                {productVariant.promotions.length > 0 && (
+                  <View className="product-promotion-view">
+                    {productVariant.promotions.map((promotion) => (
+                      <PromotionTag
+                        promotionType={promotion.promotionType}
+                        promotion={promotion?.promotion}
+                        minQtyASC={promotion?.minQtyASC}
+                        freeQtyASC={promotion?.freeQtyASC}
+                      />
+                    ))}
+                  </View>
+                )}
               </View>
             </View>
           );

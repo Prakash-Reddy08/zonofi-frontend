@@ -84,17 +84,9 @@
   }
 }
 
-.product-category-view {
-  flex-direction: row;
-  gap: 4px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 4px;
-}
-
 .product-price-view {
   flex-direction: row;
-  margin-top: 4px;
+  margin-top: 5px;
   align-items: center;
 
   .title {
@@ -115,6 +107,10 @@
   }
 
   .dot-view {
-    margin: 0 6px;
+    margin: 0 8px 0 6px;
   }
+}
+
+.product-promotion-view {
+  margin-top: 4px;
 }

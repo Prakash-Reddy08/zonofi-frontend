@@ -34,8 +34,12 @@ import NoFulfillOrder from './no-fulfill-order.svg';
 import CrossIcon from './cross-icon.svg';
 import CrossRedIcon from './cross-red-icon.svg';
 import SearchIcon from './search-icon.svg';
+import PromotionDiscount from './promotion-discount.svg';
+import FreePromotionIcon from './free-promotion-icon.svg';
 
 export const SVGS = {
+  FreePromotionIcon,
+  PromotionDiscount,
   SearchIcon,
   CrossRedIcon,
   CrossIcon,
