@@ -115,9 +115,7 @@ export const AppNavigator: React.FC = () => {
       <Route
         path={SELLER_WEBAPP_ROUTES.ADD_PRODUCT}
         element={<AddProductScreen />}
-      >
-        <Route path=":orderId" element={<AddProductScreen />} />
-      </Route>
+      />
 
       <Route
         path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}

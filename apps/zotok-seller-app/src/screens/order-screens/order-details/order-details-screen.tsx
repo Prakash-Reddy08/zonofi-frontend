@@ -57,7 +57,7 @@ export const OrderDetailsScreen: React.FC = () => {
         customerId: poDetailsData?.customerId ?? '',
       })
     );
-    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${orderId}`);
+    navigate(SELLER_WEBAPP_ROUTES.ADD_PRODUCT);
   };
 
   const RightAddComponent = () => {

@@ -7,11 +7,9 @@ import {
   SVGS,
   View,
   Text,
-  TouchableOpacity,
-  PromotionTag,
-  CategoryTags,
+  AddProductCard,
 } from '@zonofi/zotok-app';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   getOrderDetails,
   getSearchKey,
@@ -20,13 +18,11 @@ import {
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { debounce } from 'lodash';
-import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
-  const { orderId } = useParams();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();
   const [productsData, setProductsData] = useState<Product[]>([]);
@@ -35,7 +31,6 @@ export const AddProductScreen: React.FC = () => {
   const fetchProductsWithDelay = useMemo(
     () =>
       debounce((searchValue: string) => {
-        if (!orderId) return;
         getProductsListApi({
           workspaceId: sellerWorkspaceId,
           params: {
@@ -51,7 +46,7 @@ export const AddProductScreen: React.FC = () => {
           },
         });
       }, 500),
-    [orderId]
+    []
   );
 
   useEffect(() => {
@@ -71,10 +66,6 @@ export const AddProductScreen: React.FC = () => {
     }
   }, [getProductsListApiResponse]);
 
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
-
-  const onPress = () => setIsExpanded((prev) => !prev);
-
   return (
     <ScreenWrapper
       headerProps={{
@@ -87,83 +78,14 @@ export const AddProductScreen: React.FC = () => {
       <View className="product-details-container">
         <SearchBar placeholderText={'Search for Product'} />
 
-        <Text className="product-details-container-total-text font-semibold">{`${getProductsListApiResponse.data?.total} Products`}</Text>
+        {getProductsListApiResponse.data?.total && (
+          <Text className="product-details-container-total-text font-semibold">{`${getProductsListApiResponse.data?.total} Products`}</Text>
+        )}
       </View>
 
       <View className="product-card-container">
         {productsData.map((product, index) => {
-          const { productVariants } = product;
-          const productVariant = productVariants?.[0];
-          const imageUrl = productVariant?.assets?.[0]?.redirectUrl;
-
-          return (
-            <View key={product.id} className="product-card-view">
-              <View
-                className={`product-image-view ${
-                  imageUrl ? 'product-image-bg' : 'placeholder-image-bg'
-                }`}
-              >
-                <img
-                  className={imageUrl ? 'product-image' : 'placeholder-image'}
-                  src={imageUrl ? imageUrl : SVGS.EmptyProduct}
-                />
-              </View>
-
-              <View className="product-details-view">
-                <View className="product-details-view-heading">
-                  <Text className="product-details-view-title font-medium">
-                    {productVariant.name}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => {}}
-                    className="product-add-card-view"
-                  >
-                    <Text className="product-add-card-view-text font-medium">
-                      {'Add'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-
-                {productVariant.categories.length > 0 && (
-                  <CategoryTags categories={productVariant.categories} />
-                )}
-
-                <View className="product-price-view">
-                  <Text className="title title-color font-medium">
-                    {'Price:'}
-                  </Text>
-                  <Text className="title price-color font-medium">
-                    {getFormattedAmount(productVariant?.price / 100)}
-                  </Text>
-
-                  <Text className="dot-view">{'•'}</Text>
-
-                  <Text className="title title-color font-medium">
-                    {'Margin:'}
-                  </Text>
-                  <Text className="title margin-color font-medium">
-                    {getFormattedAmount(
-                      (Number(productVariant?.PTR) - productVariant?.price) /
-                        100
-                    )}
-                  </Text>
-                </View>
-
-                {productVariant.promotions.length > 0 && (
-                  <View className="product-promotion-view">
-                    {productVariant.promotions.map((promotion) => (
-                      <PromotionTag
-                        promotionType={promotion.promotionType}
-                        promotion={promotion?.promotion}
-                        minQtyASC={promotion?.minQtyASC}
-                        freeQtyASC={promotion?.freeQtyASC}
-                      />
-                    ))}
-                  </View>
-                )}
-              </View>
-            </View>
-          );
+          return <AddProductCard product={product} onAddPress={() => {}} />;
         })}
       </View>
     </ScreenWrapper>
