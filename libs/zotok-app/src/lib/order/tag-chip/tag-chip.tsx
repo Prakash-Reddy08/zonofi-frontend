@@ -5,13 +5,38 @@ import { SVGS } from '../../assets';
 
 interface TagChipProps {
   tagName: string;
+  needTagIcon?: boolean;
+  backgroundColor?: string;
+  tagTextColor?: string;
+  borderColor?: string;
 }
 
-export const TagChip: React.FC<TagChipProps> = ({ tagName = '' }) => {
+export const TagChip: React.FC<TagChipProps> = ({
+  tagName = '',
+  needTagIcon = true,
+  backgroundColor,
+  tagTextColor,
+  borderColor = '#bfbfbf',
+}) => {
+  const containerClass = [
+    'tag-chip-card',
+    backgroundColor ? `bg-${backgroundColor}` : '',
+    borderColor ? `border-${borderColor}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const textClass = [
+    'tag-chip-card-text font-regular',
+    tagTextColor ? `text-${tagTextColor}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <View className="tag-chip-card">
-      <img src={SVGS.TagIcon} />
-      <Text className="tag-chip-card-text font-regular">{tagName}</Text>
+    <View className={containerClass}>
+      {needTagIcon && <img src={SVGS.TagIcon} />}
+      <Text className={textClass}>{tagName}</Text>
     </View>
   );
 };

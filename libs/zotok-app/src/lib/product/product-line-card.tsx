@@ -152,7 +152,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
             <img
               className={
                 lineItem.productVariant?.assetUrl
-                  ? 'order-image product-image'
+                  ? 'order-image'
                   : 'order-image placeholder-image'
               }
               src={
