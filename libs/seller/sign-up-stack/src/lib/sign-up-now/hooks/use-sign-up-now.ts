@@ -1,3 +1,4 @@
+import { getAgentFlowProgress } from './../../../../../tour-stack/src/lib/firebase-controller';
 import {
   authenticate,
   ConfigModule,
@@ -28,6 +29,7 @@ import {
   getWorkspaceId,
   useLazyGetTeamInviteQuery,
   TeamInvite,
+  getAgentDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES,
@@ -91,6 +93,7 @@ export const useSignUpNow = ({
     useLazyGetAllAssignedCustomersQuery();
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const agentDataFromFirebase = useAppSelector(getAgentDataFromFirebase);
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -375,6 +378,14 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
+        if (
+          workspacesResponse.data?.[0]?.isSelfService &&
+          agentDataFromFirebase &&
+          agentDataFromFirebase?.length > 0 &&
+          agentDataFromFirebase?.find((i) => 'optedIn' in i)?.optedIn
+        ) {
+          window.location.href = 'https://signup-qa.zotok.ai';
+        }
         dispatch(authenticate());
         navigate(ALL_ROUTES.HOME_PAGE.path);
         // if (
@@ -402,7 +413,7 @@ export const useSignUpNow = ({
         // navigate('/team-member-accept-invite');
       }
     }
-  }, [workspacesResponse]);
+  }, [workspacesResponse, agentDataFromFirebase]);
 
   useEffect(() => {
     if (sellerDetails.isEmail) {
