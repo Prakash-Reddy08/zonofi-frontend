@@ -71,6 +71,7 @@ export const useSignUpNow = ({
 
   const mobileOtpFromStore = useAppSelector(getOtp);
 
+  const [firebaseLoading, setFirebaseLoading] = useState(true);
   const [loginVal, setLoginVal] = useState<string>();
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
@@ -378,16 +379,20 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
-        if (
-          workspacesResponse.data?.[0]?.isSelfService &&
-          agentDataFromFirebase &&
-          agentDataFromFirebase?.length > 0 &&
-          agentDataFromFirebase?.find((i) => 'optedIn' in i)?.optedIn
-        ) {
-          window.location.href = 'https://signup-qa.zotok.ai';
+        if (!firebaseLoading) {
+          if (
+            workspacesResponse.data?.[0]?.isSelfService &&
+            agentDataFromFirebase &&
+            agentDataFromFirebase?.length > 0 &&
+            agentDataFromFirebase?.find((i) => 'optedIn' in i)?.optedIn
+          ) {
+            window.location.href = 'https://signup-qa.zotok.ai';
+          } else {
+            dispatch(authenticate());
+            navigate(ALL_ROUTES.HOME_PAGE.path);
+          }
         }
-        dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&
@@ -414,6 +419,13 @@ export const useSignUpNow = ({
       }
     }
   }, [workspacesResponse, agentDataFromFirebase]);
+
+  useEffect(() => {
+    setFirebaseLoading(true);
+    getAgentFlowProgress()?.finally((res) => {
+      setFirebaseLoading(false);
+    });
+  }, []);
 
   useEffect(() => {
     if (sellerDetails.isEmail) {
