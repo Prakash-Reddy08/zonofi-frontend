@@ -56,6 +56,7 @@ import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { finService } from '@zonofi/seller-rtk-store';
+import { ProductsTable } from '../products-table/products-table';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -1296,6 +1297,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       listItemRefs: listItemRefs,
     };
   }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
+
+  return <ProductsTable data1={data} />;
 
   return (
     <AllInclusiveTable

@@ -389,6 +389,7 @@ export const ProductsScreen: React.FC = () => {
               flexDirection: 'column',
               zIndex: -1,
               display: 'flex',
+              padding: 15,
             }}
             className="product-screen-list-view"
           >
