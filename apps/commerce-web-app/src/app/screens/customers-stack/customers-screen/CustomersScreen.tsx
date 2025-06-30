@@ -1130,8 +1130,9 @@ const Customers: React.FC = () => {
   }, [customerOutstandingResponse]);
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(isTourActive, tourDataFromFirebase, 1);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive)
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 1);
+  }, [tourDataFromFirebase, isTourActive]);
 
   const leftContent: HeaderFeatures[] =
     selectedAction ||

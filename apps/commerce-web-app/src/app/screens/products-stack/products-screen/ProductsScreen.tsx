@@ -197,8 +197,9 @@ export const ProductsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive)
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
+  }, [tourDataFromFirebase, isTourActive]);
 
   return (
     <>
