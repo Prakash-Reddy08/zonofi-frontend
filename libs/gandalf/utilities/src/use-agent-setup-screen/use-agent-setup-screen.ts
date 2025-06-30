@@ -1,3 +1,4 @@
+import { AgentFlowOptIn } from './../../../../seller/rtk-store/src/lib/agent/model';
 import { useEffect, useMemo, useState } from 'react';
 import { StepObject } from './interface';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +24,7 @@ import {
 import {
   getAgentFlowProgress,
   initializeAgentFlow,
+  updateOptedInstatus,
 } from '../gandalf-firebase-controller';
 
 export const useAgentSetupScreen = () => {
@@ -184,6 +186,24 @@ export const useAgentSetupScreen = () => {
   useEffect(() => {
     getAgentFlowProgress();
   }, []);
+
+  useEffect(() => {
+    if (agentDataFromFirebase) {
+      const wabaSetupStatus = agentDataFromFirebase.find(
+        (i): i is AgentFlowStep => 'order' in i && i?.order === 3
+      )?.status;
+
+      const optedInStatus = agentDataFromFirebase.find(
+        (i): i is AgentFlowOptIn => 'optedIn' in i
+      )?.optedIn;
+      console.log('wabaSetupStatus : ', wabaSetupStatus);
+      console.log('optedInStatus : ', optedInStatus);
+
+      if (wabaSetupStatus === 'completed' && optedInStatus === false) {
+        updateOptedInstatus();
+      }
+    }
+  }, [agentDataFromFirebase]);
 
   return {
     calculateCompletionPercentage,
