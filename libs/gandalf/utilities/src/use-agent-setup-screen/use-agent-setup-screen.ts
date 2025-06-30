@@ -145,11 +145,14 @@ export const useAgentSetupScreen = () => {
       return 0;
     }
 
-    const totalSteps = agentDataFromFirebase.length;
+    const totalSteps = agentDataFromFirebase.filter(
+      (value): value is AgentFlowStep => 'status' in value
+    ).length;
     const completedSteps = agentDataFromFirebase.filter(
       (value): value is AgentFlowStep =>
         'status' in value && value.status === 'completed'
     ).length;
+    console.log('completed Steps : ', completedSteps);
     const res = Math.floor((completedSteps / totalSteps) * 100);
     if (typeof res === 'number') {
       return res;
