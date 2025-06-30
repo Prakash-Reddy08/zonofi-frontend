@@ -24,7 +24,7 @@ export const useBeatUpload = () => {
   const [params, setParams] = useSearchParams();
   const [showWarning, setShowWarning] = useState(false);
   const [listData, setListData] = useState<ListData[]>([]);
-  const [activeStep, setActiveStep] = useState<Steps>('Preview');
+  const [activeStep, setActiveStep] = useState<Steps>('Upload File');
   const [options, setOptions] = useState<
     {
       label: string;
