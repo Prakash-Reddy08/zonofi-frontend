@@ -83,9 +83,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({
         {orderItem?.tags?.length > 0 && (
           <View className="order-card-tags-view">
             {orderItem.tags.slice(0, TAGS_SHOW_COUNT).map((tag: any) => (
-              <TagChip key={tag?.id} tagName={tag?.name} />
+              <TagChip key={tag?.id} tagName={tag?.name} isGrayChip />
             ))}
-            {extraTagsCount > 0 && <TagChip tagName={`+${extraTagsCount}`} />}
+            {extraTagsCount > 0 && (
+              <TagChip tagName={`+${extraTagsCount}`} isGrayChip />
+            )}
           </View>
         )}
       </View>

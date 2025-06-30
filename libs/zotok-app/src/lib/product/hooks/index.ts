@@ -1,1 +1,1 @@
-export * from './use-paginated-product-list';
+export * from './use-product-list';

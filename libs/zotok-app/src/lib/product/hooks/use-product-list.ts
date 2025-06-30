@@ -10,38 +10,28 @@ import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce } from 'lodash';
 
-export const usePaginatedProductList = () => {
+export const useProductList = () => {
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();
   const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
 
-  const fetchProducts = useMemo(
-    () =>
-      debounce(
-        (
-          pageParams: { pageNo: number; pageSize: number },
-          searchValue: string
-        ) => {
-          getProductsListApi({
-            workspaceId: sellerWorkspaceId,
-            params: {
-              customerId: orderInfo.customerId,
-              ...pageParams,
-            },
-            body: {
-              ...(searchValue ? { searchKey: searchValue } : {}),
-              sortBy: 'sortOrder',
-              sortDirection: SortDirection.ASCENDING,
-              customerId: orderInfo.customerId,
-            },
-          });
-        },
-        300
-      ),
-    []
-  );
+  const fetchProducts = (pageParams: { pageNo: number; pageSize: number }) => {
+    getProductsListApi({
+      workspaceId: sellerWorkspaceId,
+      params: {
+        customerId: orderInfo.customerId,
+        ...pageParams,
+      },
+      body: {
+        ...(searchKey ? { searchKey: searchKey } : {}),
+        sortBy: 'sortOrder',
+        sortDirection: SortDirection.ASCENDING,
+        customerId: orderInfo.customerId,
+      },
+    });
+  };
 
   const {
     data: productsData,
@@ -51,8 +41,7 @@ export const usePaginatedProductList = () => {
     resetAll,
     isPageLoading,
   } = usePaginatedList<Product>({
-    fetchDataApiCall: (pageParams) =>
-      fetchProducts(pageParams, searchKey || ''),
+    fetchDataApiCall: fetchProducts,
     apiResponseData: getProductsListApiResponse?.data?.products ?? [],
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
