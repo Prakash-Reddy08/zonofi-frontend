@@ -4,7 +4,7 @@ import { useERPBeatPreview } from './use-erp-beat-preview';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
-
+import './erp-beat-preview.scss';
 interface ERPBeatPreviewProps {
   erpBatchId: string;
 }
@@ -31,7 +31,7 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
     updateUploadBatchAPIResponse,
   } = useERPBeatPreview();
 
-  if (isProcessing) {
+  if (false) {
     return (
       <ERPLoading
         erpBatchId={erpBatchId}
@@ -63,14 +63,14 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
       {uploadBatchDetailsAPIResponse?.isFetching ||
       uploadBatchDetailsAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
-      ) : uploadBatchDetailsAPIResponse?.isSuccess ? (
+      ) : true ? (
         <>
-          {uploadBatchDetailsAPIResponse?.data?.records?.length !== 0 ? (
+          {true ? (
             <>
               <AllInclusiveTable
                 columns={columns}
                 data={columnData || []}
-                wrapperClassName="fixActionColumn"
+                wrapperClassName="fixActionColumn erp-preview-table"
                 tableContainerStyles={{ flex: 1 }}
                 columnIndicesAllowedToBeSpanned={[1, 2, 3]}
                 rowIndexToRowSpanCount={rowIndexToRowSpanCount}
@@ -78,6 +78,8 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
                 cellStyles={{
                   verticalAlign: 'top',
                   paddingTop: '12px',
+                  borderRight: '1px solid #F0F0F0',
+                  borderBottom: '1px solid #F0F0F0',
                 }}
               />
               <div className="erp-order-list-container-footer">

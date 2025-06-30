@@ -836,6 +836,7 @@ export interface GetErpColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    beatPlanType?: string;
   };
 }
 

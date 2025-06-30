@@ -219,11 +219,13 @@ export const useBeatUpload = () => {
 
   useEffect(() => {
     if (activeStep === 'Column Mapping') {
+      const type = params.get('type');
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.BEATPLAN_MASTER,
           workspaceId,
+          beatPlanType: type,
         },
       });
     }

@@ -8,7 +8,7 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/shared';
 import {
   CFA_COMMERCE_APP_ROUTES,
   Chips,
@@ -25,6 +25,7 @@ import React, {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MappingStatusTag } from '../helpers';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
+import moment from 'moment';
 
 export const getTaskTag = (status) => {
   const { theme } = useContext(ThemeContext);
@@ -406,122 +407,238 @@ export const useERPBeatPreview = () => {
       />
     );
   };
-  const dummyData = [
-    {
-      id: 232,
-      teamMember: 'Gavin Peterson',
-      records: 4,
-      startDate: '10/05/2025',
-      endDate: '14/05/2025',
-      scheduleData: [
-        {
-          id: 2,
-          scheduledDate: '11/05/2025',
-          type: 'Scheduled',
-          customers: [
-            'Prakash Reddy',
-            'Customer 2',
-            'Customer 3',
-            'Customer 4',
-          ],
-          taskStatus: 'Failed',
-          reason: 'Date Mismatch',
-          mappingStatus: 'New',
-        },
-        {
-          id: 3,
-          scheduledDate: '12/05/2025',
-          type: 'Scheduled',
-          customers: ['Anjali Verma', 'Customer 2', 'Customer 3'],
-          taskStatus: 'Completed',
-          reason: null,
-          mappingStatus: 'In Progress',
-        },
-        {
-          id: 4,
-          scheduledDate: '13/05/2025',
-          type: 'Scheduled',
-          customers: ['Ravi Kumar', 'Customer 2'],
-          taskStatus: 'Failed',
-          reason: 'Customer Absent',
-          mappingStatus: 'Pending',
-        },
-        {
-          id: 5,
-          scheduledDate: '14/05/2025',
-          type: 'Scheduled',
-          customers: [
-            'Neha Sharma',
-            'Customer 2',
-            'Customer 3',
-            'Customer 4',
-            'Customer 5',
-            'Customer 6',
-          ],
-          taskStatus: 'successful',
-          reason: null,
-          mappingStatus: 'Done',
-        },
-      ],
+  const dummyData = {
+    mappingStatusAndCounts: {
+      EXISTING: 0,
+      MAPPING_FOUND: 0,
+      MAPPED_PARTIALLY: 0,
+      MAPPING_NOT_FOUND: 0,
+      null: 2,
     },
-    {
-      id: 232,
-      teamMember: 'New sd fksd',
-      records: 4,
-      startDate: '10/05/2025',
-      endDate: '14/05/2025',
-      scheduleData: [
-        {
-          id: 2,
-          scheduledDate: '11/05/2025',
-          type: 'Scheduled',
-          customers: [
-            'Prakash Reddy',
-            'Customer 2',
-            'Customer 3',
-            'Customer 4',
-          ],
-          taskStatus: 'Failed',
-          reason: 'Date Mismatch',
-          mappingStatus: 'New',
-        },
-        {
-          id: 3,
-          scheduledDate: '12/05/2025',
-          type: 'Scheduled',
-          customers: ['Anjali Verma', 'Customer 2', 'Customer 3'],
-          taskStatus: 'Completed',
-          reason: null,
-          mappingStatus: 'successful',
-        },
-        {
-          id: 4,
-          scheduledDate: '13/05/2025',
-          type: 'Scheduled',
-          customers: ['Ravi Kumar', 'Customer 2'],
-          taskStatus: 'Failed',
-          reason: 'Customer Absent',
-          mappingStatus: 'Pending',
-        },
-        {
-          id: 5,
-          scheduledDate: '14/05/2025',
-          type: 'Scheduled',
-          customers: [
-            'Neha Sharma',
-            'Customer 2',
-            'Customer 3',
-            'Customer 4',
-            'Customer 5',
-            'Customer 6',
-          ],
-          taskStatus: 'In Progress',
-          reason: null,
-          mappingStatus: 'successful',
-        },
-      ],
-    },
-  ];
+    dateFilter: [],
+    records: [
+      {
+        id: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+        companyCode: 'ZO-T54445',
+        teamMemberName: 'Yasaswini',
+        teamMemberId: 'ae58ad35-8e11-411b-849d-9f2b8e6007d8',
+        startDate: '2025-06-15T18:30:00.000Z',
+        endDate: '2025-06-22T18:30:00.000Z',
+        beatType: '',
+        createdAt: '2025-06-29T01:31:48.000Z',
+        updatedAt: '2025-06-29T09:00:46.000Z',
+        uploadBatchId: '62d719c4-b517-456c-aeb3-55c65a805cf9',
+        messageId: null,
+        isMsgConsumed: false,
+        upload_status: 'ANALYSED',
+        toBeProcessed: true,
+        mapping_status: null,
+        beatPlanSchedules: [
+          {
+            id: '6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a',
+            customerName: 'Vijay P',
+            customerId: null,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-22T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:00:46.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: false,
+            mdmerror: {
+              id: 362721,
+              entity: 'BEATPLAN_MASTER',
+              entityCode: null,
+              message: 'Customer not found',
+              entityObj:
+                '{"data": {"id": "6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a", "beatPlanId": "e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9", "teamMemberId": null}, "metaData": {"module": "BEATPLAN_MASTER", "beatPlanScheduleId": "6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a", "entity": "BEATPLAN_MASTER", "InterfaceName": "Beat Plan Master", "InterfaceId": "ZPHARMA_DISTRIBUTOR", "CorelationId": "", "DistributorId": "1100fefe-8a36-4a99-bb00-1cd315c5fb5a-0000015e"}}',
+              FailedEntity: null,
+              FailedEntityCode: null,
+              companyCode: 'ZO-T54445',
+              messageId: null,
+              beatPlanScheduleId: '6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a',
+              retriggerPayload: false,
+              retriggeredErpSyncId: null,
+              createdAt: '2025-06-29T09:00:46.000Z',
+            },
+          },
+          {
+            id: '530e1fa9-ef88-495f-89a4-c85f4d3fd379',
+            customerName: 'Vijay Purohit ',
+            customerId: true,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-19T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:00:46.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: true,
+            mdmerror: null,
+          },
+          {
+            id: '3d0e2120-13fe-4556-81b2-aea59ddb36c1',
+            customerName: 'Apexxx Traderss',
+            customerId: true,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-15T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:00:46.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: true,
+            mdmerror: null,
+          },
+          {
+            id: '27b6a921-d29a-4496-a1c6-499f1f265b34',
+            customerName: 'Apexxx Traderss',
+            customerId: true,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-18T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:00:46.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: true,
+            mdmerror: null,
+          },
+        ],
+        mdmerror: null,
+      },
+      {
+        id: 'e6bb28e2-5e79-4710-a92d-a8ff2729c4ef',
+        companyCode: '',
+        teamMemberName: 'Yasaswini',
+        teamMemberId: 'ae58ad35-8e11-411b-849d-9f2b8e6007d8',
+        startDate: '2025-06-15T18:30:00.000Z',
+        endDate: null,
+        beatType: '',
+        createdAt: '2025-06-29T01:26:00.000Z',
+        updatedAt: '2025-06-29T09:02:21.000Z',
+        uploadBatchId: '62d719c4-b517-456c-aeb3-55c65a805cf9',
+        messageId: null,
+        isMsgConsumed: false,
+        upload_status: 'ANALYSED',
+        toBeProcessed: true,
+        mapping_status: null,
+        beatPlanSchedules: [
+          {
+            id: 'ff6f3908-3042-4dda-b65d-c6bf64666238',
+            customerName: 'Bala Ramesh',
+            customerId: null,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-27T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:02:21.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: false,
+            mdmerror: {
+              id: 362722,
+              entity: 'BEATPLAN_MASTER',
+              entityCode: null,
+              message:
+                'Scheduled date must be between start date and end date.',
+              entityObj:
+                '{"data": {"id": "ff6f3908-3042-4dda-b65d-c6bf64666238", "beatPlanId": "e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9", "teamMemberId": null}, "metaData": {"module": "BEATPLAN_MASTER", "beatPlanScheduleId": "ff6f3908-3042-4dda-b65d-c6bf64666238", "entity": "BEATPLAN_MASTER", "InterfaceName": "Beat Plan Master", "InterfaceId": "ZPHARMA_DISTRIBUTOR", "CorelationId": "", "DistributorId": "1100fefe-8a36-4a99-bb00-1cd315c5fb5a-0000015e"}}',
+              FailedEntity: null,
+              FailedEntityCode: 'f21c3604-57be-4f20-bdd9-40556b5b0977',
+              companyCode: 'ZO-T54445',
+              messageId: null,
+              beatPlanScheduleId: 'ff6f3908-3042-4dda-b65d-c6bf64666238',
+              retriggerPayload: false,
+              retriggeredErpSyncId: null,
+              createdAt: '2025-06-29T09:02:21.000Z',
+            },
+          },
+
+          {
+            id: '82a4d43d-a25b-4d72-b826-5459610722a4',
+            customerName: 'Apexxx Traderss',
+            customerId: true,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-21T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:02:21.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: true,
+            mdmerror: null,
+          },
+          {
+            id: '6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a',
+            customerName: 'Vijay P',
+            customerId: null,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-22T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:00:46.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: false,
+            mdmerror: {
+              id: 362721,
+              entity: 'BEATPLAN_MASTER',
+              entityCode: null,
+              message: 'Customer not found',
+              entityObj:
+                '{"data": {"id": "6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a", "beatPlanId": "e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9", "teamMemberId": null}, "metaData": {"module": "BEATPLAN_MASTER", "beatPlanScheduleId": "6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a", "entity": "BEATPLAN_MASTER", "InterfaceName": "Beat Plan Master", "InterfaceId": "ZPHARMA_DISTRIBUTOR", "CorelationId": "", "DistributorId": "1100fefe-8a36-4a99-bb00-1cd315c5fb5a-0000015e"}}',
+              FailedEntity: null,
+              FailedEntityCode: null,
+              companyCode: 'ZO-T54445',
+              messageId: null,
+              beatPlanScheduleId: '6bd8c7e0-db29-49f4-9a3b-99223c0bcd3a',
+              retriggerPayload: false,
+              retriggeredErpSyncId: null,
+              createdAt: '2025-06-29T09:00:46.000Z',
+            },
+          },
+          {
+            id: '530e1fa9-ef88-495f-89a4-c85f4d3fd379',
+            customerName: 'Vijay Purohit ',
+            customerId: true,
+            routeName: null,
+            routeId: null,
+            scheduledDate: '2025-06-19T18:30:00.000Z',
+            createdAt: '2025-06-29T01:32:16.000Z',
+            updatedAt: '2025-06-29T09:00:46.000Z',
+            beatPlanId: 'e0fd01f4-e7b8-4745-ab21-6e9fd6a450f9',
+            upload_status: null,
+            toBeProcessed: true,
+            mdmerror: null,
+          },
+        ],
+        mdmerror: null,
+      },
+    ],
+    recordsCount: 2,
+    id: '62d719c4-b517-456c-aeb3-55c65a805cf9',
+    createdAt: '2025-06-29T00:01:51.000Z',
+    updatedAt: '2025-06-29T00:01:51.000Z',
+    totalRecords: 2,
+    processedRecords: 0,
+    notProcessedRecords: 0,
+    failedRecords: 0,
+    successfulRecords: 0,
+    status: 'ANALYSED',
+    entity: 'BEATPLAN_MASTER',
+    companyCode: 'ZO-T54445',
+    workspaceId: '2e622324-6198-4388-a93a-ea858b2934a4',
+    reprocessCount: 0,
+    fileName: 'beatplan-customer-Sample Beat Plan 1.xlsx',
+    parentUploadBatches: null,
+    erpSyncBatchId: 'bd4bf0c4-553c-4cce-8b34-4cbb44e5a699',
+    enqueuedAt: null,
+    queuePositionsCount: 0,
+    startRecord: 1,
+    endRecord: 2,
+  };
 
   const getData = useCallback(() => {
     const rowIndexToRowSpanCount = new Map<number, number>();
@@ -529,77 +646,76 @@ export const useERPBeatPreview = () => {
     const columnData = [];
     let newIndex = 0;
 
-    dummyData?.forEach((item: any) => {
-      let isEdited = editedRecords?.find((i) => i?.id === item?.id);
+    dummyData?.records.forEach((item) => {
+      //   let isEdited = editedRecords?.find((i) => i?.id === item?.id);
 
-      if (isEdited) {
-        item = isEdited;
-      }
-      rowIndexToRowSpanCount.set(newIndex, item?.scheduleData?.length || 1);
+      //   if (isEdited) {
+      //     item = isEdited;
+      //   }
+      rowIndexToRowSpanCount.set(
+        newIndex,
+        (item?.beatPlanSchedules?.length || 1) + 1
+      );
       ++newIndex;
-      const chips = item?.scheduleData?.[0]?.customers?.map((data: any) => ({
-        backgroundColor: '#F5F5F5',
-        color: '#000',
-        text: data,
-      }));
       columnData.push({
         checkBox: <img src={SHARED_SVGS.CheckBoxDefault} />,
         teamMember: (
           <ZoCustomerDetails
             customer={{
-              companyName: item?.name || 'N/A',
-              customerName: (item.records || 0) + ' Records',
+              companyName: item?.teamMemberName || 'N/A',
+              customerName: '',
               id: item?.id,
               isLocked: false,
               mobileNumber: '',
             }}
           />
         ),
-        startDate: item?.startDate,
-        endDate: item?.endDate,
-        scheduleDate: item?.scheduleData?.[0]?.scheduledDate,
-        type: item?.scheduleData?.[0]?.type,
-        taskStatus: item?.scheduleData?.[0]?.taskStatus
-          ? getTaskTag(item?.scheduleData?.[0]?.taskStatus)
-          : '',
-        reason: (
-          <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
-          >
-            {item?.scheduleData?.[0]?.mdmerror?.message ?? '-'}
-          </div>
-        ),
-        customers: <Chips tags={chips} />,
-        mappingStatus: (
+        startDate: item?.startDate
+          ? moment(item?.startDate).format('DD/MM/YYYY')
+          : '-',
+        endDate: item?.endDate
+          ? moment(item?.endDate).format('DD/MM/YYYY')
+          : '-',
+        scheduleDate: null,
+        type: null,
+        taskStatus: null,
+        reason: null,
+        customers: null,
+        mappingStatus: item?.mapping_status ? (
           <MappingStatusTag
             status={
-              item?.scheduleData?.[0]?.mapping_status === 'MAPPING_NOT_FOUND'
+              item?.mapping_status === 'MAPPING_NOT_FOUND'
                 ? 'NEW'
-                : item?.scheduleData?.[0]?.mapping_status
+                : item?.mapping_status
             }
             entity={MasterEnum.BEATPLAN_MASTER}
-            subText={getMappingBasedOnText(
-              item?.scheduleData?.[0]?.mapping_criteria?.criteria || ''
-            )}
           />
+        ) : (
+          '-'
         ),
       });
-      for (let i = 1; i < item?.scheduleData?.length; i++) {
-        const chips = item?.scheduleData?.[i]?.customers?.map((data: any) => ({
-          backgroundColor: '#F5F5F5',
-          color: '#000',
-          text: data,
-        }));
+      for (let i = 0; i < item?.beatPlanSchedules?.length; i++) {
+        const chips = [
+          {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: item?.beatPlanSchedules?.[i]?.customerName,
+          },
+        ];
         ++newIndex;
         columnData.push({
           checkBox: <img src={SHARED_SVGS.CheckBoxDefault} />,
           teamMember: null,
           startDate: null,
           endDate: null,
-          scheduleDate: item?.scheduleData?.[i]?.scheduledDate,
-          type: item?.scheduleData?.[i]?.type,
-          taskStatus: item?.scheduleData?.[i]?.taskStatus
-            ? getTaskTag(item?.scheduleData?.[i]?.taskStatus)
+          scheduleDate: item?.beatPlanSchedules?.[i]?.scheduledDate
+            ? moment(item?.beatPlanSchedules?.[i]?.scheduledDate).format(
+                'DD/MM/YYYY'
+              )
+            : '-',
+          type: '-',
+          taskStatus: item?.beatPlanSchedules?.[i]?.upload_status
+            ? getTaskTag(item?.beatPlanSchedules?.[i]?.upload_status)
             : '',
           reason: (
             <div
@@ -609,23 +725,11 @@ export const useERPBeatPreview = () => {
                 ...theme.fontConfig.regular,
               }}
             >
-              {item?.scheduleData?.[i]?.mdmerror?.message ?? '-'}
+              {item?.beatPlanSchedules?.[i]?.mdmerror?.message ?? '-'}
             </div>
           ),
           customers: <Chips tags={chips} />,
-          mappingStatus: (
-            <MappingStatusTag
-              status={
-                item?.scheduleData?.[i]?.mapping_status === 'MAPPING_NOT_FOUND'
-                  ? 'NEW'
-                  : item?.scheduleData?.[i]?.mapping_status
-              }
-              entity={MasterEnum.BEATPLAN_MASTER}
-              subText={getMappingBasedOnText(
-                item?.scheduleData?.[i]?.mapping_criteria?.criteria || ''
-              )}
-            />
-          ),
+          mappingStatus: null,
         });
         rowToColIndexToRender.set(columnData.length - 1, [0, 4, 5, 6, 7, 8, 9]);
       }
