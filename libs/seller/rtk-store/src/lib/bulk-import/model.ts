@@ -69,6 +69,21 @@ export interface BulkImportDataResponse {
   dateFilter?: string[];
 }
 
+export interface BeatPlanSchedule {
+  id: string;
+  customerName: string;
+  customerId?: boolean;
+  routeName: any;
+  routeId: any;
+  scheduledDate: string;
+  createdAt: string;
+  updatedAt: string;
+  beatPlanId: string;
+  upload_status: any;
+  toBeProcessed: boolean;
+  mdmerror?: Mdmerror;
+}
+
 export interface BulkImportDataRecord {
   id: string;
   name: string;
@@ -265,6 +280,10 @@ export interface BulkImportDataRecord {
   email?: string;
   cityName?: string;
   postalCode?: string;
+  beatPlanSchedules?: BeatPlanSchedule[];
+  teamMemberName?: string;
+  teamMemberId?: string;
+  beatType?: string;
 }
 
 export interface ERPMappingSuggested {
