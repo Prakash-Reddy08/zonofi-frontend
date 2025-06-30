@@ -1,19 +1,48 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import './search-bar.scss';
 import { View } from '../../common';
 import { SVGS } from '../../assets';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
+import {
+  getSearchKey,
+  removeSearchKey,
+  updateSearchKey,
+} from '@zonofi/zono-money-store';
 
-export const SearchBar: React.FC = () => {
+interface SearchBarProps {
+  placeholderText: string;
+}
+
+export const SearchBar: React.FC<SearchBarProps> = ({
+  placeholderText = '',
+}) => {
+  const dispatch = useDispatch();
+  const searchKey = useSelector(getSearchKey);
+  const location = useLocation();
+
+  useEffect(() => {
+    return () => {
+      dispatch(removeSearchKey());
+    };
+  }, [location.pathname]);
+
   return (
     <View className="search-bar">
       <img src={SVGS.SearchIcon} />
       <input
         type="text"
         className="search-input"
-        placeholder={'Search'}
-        // value={''}
-        onChange={() => {}}
+        placeholder={placeholderText}
+        value={searchKey}
+        onChange={(e) => dispatch(updateSearchKey(e.target.value))}
       />
+      {searchKey && (
+        <img
+          src={SVGS.CrossRedIcon}
+          onClick={() => dispatch(removeSearchKey())}
+        />
+      )}
     </View>
   );
 };

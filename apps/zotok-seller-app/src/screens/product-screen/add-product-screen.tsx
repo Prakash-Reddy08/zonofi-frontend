@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './add-product-screen.scss';
 import {
   ScreenWrapper,
@@ -6,40 +6,67 @@ import {
   SortDirection,
   SVGS,
   View,
+  Text,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   getOrderDetails,
+  getSearchKey,
+  Product,
   useAppSelector,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
+import { debounce } from 'lodash';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
+  const searchKey = useAppSelector(getSearchKey);
   const { orderId } = useParams();
-  const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
-  const sellerWorkspceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+  const [getProductsListApi, getProductsListApiResponse] =
+    useGetProductsMutation();
+  const [productsData, setProductsData] = useState<Product[]>([]);
+  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+
+  const fetchProductsWithDelay = useMemo(
+    () =>
+      debounce((searchValue: string) => {
+        if (!orderId) return;
+        getProductsListApi({
+          workspaceId: sellerWorkspaceId,
+          params: {
+            customerId: orderInfo.customerId,
+            pageNo: 1,
+            pageSize: 20,
+          },
+          body: {
+            ...(searchValue ? { searchKey: searchValue } : {}),
+            sortBy: 'sortOrder',
+            sortDirection: SortDirection.ASCENDING,
+            includeCategoryCodesList: false,
+            includeCategoryTreeList: true,
+          },
+        });
+      }, 500),
+    [orderId]
+  );
 
   useEffect(() => {
-    if (orderId) {
-      listProductsAPI({
-        workspaceId: sellerWorkspceId,
-        params: {
-          customerId: orderInfo.customerId,
-          pageNo: 1,
-          pageSize: 20,
-        },
-        body: {
-          searchKey: '',
-          sortBy: 'sortOrder',
-          sortDirection: SortDirection.ASCENDING,
-          includeCategoryCodesList: false,
-          includeCategoryTreeList: true,
-        },
-      });
+    fetchProductsWithDelay(searchKey || '');
+
+    return () => {
+      fetchProductsWithDelay.cancel();
+    };
+  }, [searchKey, fetchProductsWithDelay]);
+
+  useEffect(() => {
+    if (
+      getProductsListApiResponse.isSuccess &&
+      getProductsListApiResponse.data
+    ) {
+      setProductsData(getProductsListApiResponse.data.products);
     }
-  }, [orderId]);
+  }, [getProductsListApiResponse]);
 
   return (
     <ScreenWrapper
@@ -51,7 +78,15 @@ export const AddProductScreen: React.FC = () => {
       }}
     >
       <View className="product-details-container">
-        <SearchBar />
+        <SearchBar placeholderText={'Search for Product'} />
+
+        <Text className="product-details-container-total-text font-semibold">{`${getProductsListApiResponse.data?.total} Products`}</Text>
+      </View>
+
+      <View>
+        {productsData.map(() => {
+          return <View className="product-card-container"></View>;
+        })}
       </View>
     </ScreenWrapper>
   );
