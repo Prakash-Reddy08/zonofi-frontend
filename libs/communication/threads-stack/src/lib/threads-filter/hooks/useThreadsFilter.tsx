@@ -1,6 +1,5 @@
 import {
   ChannelTypeEnum,
-  Folder,
   ThreadsFitlers,
   dispatch,
   getAppliedThreadsFilter,
@@ -13,7 +12,7 @@ import {
   useGetThreadsListMutation,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, Avatar } from '@zonofi/shared';
+import { ThemeContext, Avatar, SHARED_SVGS } from '@zonofi/shared';
 import React, {
   MouseEvent,
   SyntheticEvent,
@@ -27,18 +26,18 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { isArray, isNull, isPlainObject } from 'lodash';
 import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
-import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
-import { Input, InputAdornment } from '@mui/material';
+import ThreadSegmentRouteFilter from '../components/thread-segment-route-filter/thread-segment-route-filter';
+import { ZoInputText } from '@zonofi/zo-components';
 
 const tabsData = [
   { label: 'Transaction Status', value: '' },
   { label: 'Team Members', value: 'Team Members', appliedText: 'teamMember' },
-  //   { label: 'Routes', value: 'Routes', appliedText: 'routes' },
-  //   {
-  //     label: 'Customer Segments',
-  //     value: 'Customer Segments',
-  //     appliedText: 'customerSegment',
-  //   },
+  { label: 'Routes', value: 'Routes', appliedText: 'routes' },
+  {
+    label: 'Customer Segments',
+    value: 'Customer Segments',
+    appliedText: 'customerSegment',
+  },
 
   { label: "CFA's", value: "CFA's", appliedText: 'cfaList' },
   { label: 'Divisions', value: 'Divisions', appliedText: 'divisionList' },
@@ -65,35 +64,6 @@ const otherFilter = {
   Whatsapp: ['Active', 'Disabled'],
 };
 
-const filterFolderByName = (
-  folder: any,
-  searchString: string
-): Folder | undefined => {
-  const filteredChannels =
-    folder.channels?.filter((channel) =>
-      channel.channelName.toLowerCase().includes(searchString.toLowerCase())
-    ) || [];
-
-  const filteredSubFolders =
-    folder.subFolders
-      ?.map((subFolder) => filterFolderByName(subFolder, searchString))
-      .filter((subFolder): subFolder is any => subFolder !== undefined) || [];
-
-  if (
-    folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
-    filteredChannels.length > 0 ||
-    filteredSubFolders.length > 0
-  ) {
-    return {
-      ...folder,
-      channels: filteredChannels,
-      subFolders: filteredSubFolders,
-    };
-  }
-
-  return undefined;
-};
-
 export const useThreadsFilter = () => {
   const { theme } = useContext(ThemeContext);
   const [localSearchKey, setLocalSearchkey] = useState('');
@@ -101,7 +71,7 @@ export const useThreadsFilter = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const threadTabNavigationValue = useAppSelector(getThreadTabNavigationValue);
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
-  const inputRef = React.useRef(null);
+
   const [selectedFilterTab, setSelectedFilterTab] = useState('');
   const [localAppliedFilters, setLocalAppliedFilters] =
     useState<ThreadsFitlers>(threadsFiltersInitialState);
@@ -124,6 +94,56 @@ export const useThreadsFilter = () => {
 
   const handleClose = () => {
     setAnchorEl(null);
+  };
+  const handleToggleChecked = (
+    type: 'Routes' | 'Customer Segments',
+    id: string,
+    checked: boolean
+  ) => {
+    setLocalAppliedFilters((prev) => {
+      if (type === 'Routes') {
+        const updatedRoutes = checked
+          ? [...prev.routes, id]
+          : prev.routes.filter((item) => item !== id);
+        return { ...prev, routes: updatedRoutes };
+      } else if (type === 'Customer Segments') {
+        const updatedSegments = checked
+          ? [...prev.customerSegment, id]
+          : prev.customerSegment.filter((item) => item !== id);
+        return { ...prev, customerSegment: updatedSegments };
+      }
+      return prev;
+    });
+  };
+  const filterRoutesByName = (
+    node: any,
+    searchKey: string
+  ): any | undefined => {
+    const normalizedSearch = searchKey.toLowerCase();
+
+    const filteredChildren: Record<string, any> = {};
+
+    for (const [childName, childNode] of Object.entries(node?.children || {})) {
+      // Check if the current child name matches the search
+      const nameMatches = childName.toLowerCase().includes(normalizedSearch);
+
+      // Recursively check if any of this child’s descendants match
+      const filteredChild = filterRoutesByName(childNode, searchKey);
+
+      if (nameMatches || filteredChild) {
+        // Keep this child — either it matches or has matching descendants
+        filteredChildren[childName] = filteredChild || childNode;
+      }
+    }
+
+    if (Object.keys(filteredChildren).length > 0) {
+      return {
+        ...node,
+        children: filteredChildren,
+      };
+    }
+
+    return undefined;
   };
 
   const open = Boolean(anchorEl);
@@ -459,6 +479,17 @@ export const useThreadsFilter = () => {
     appliedFilters?.teamMember,
   ]);
 
+  const noDataElement = (
+    <div className="threads-filter-empty-popup">
+      <span
+        style={{ ...theme.fontConfig.regular }}
+        className="comms-font-size-regular"
+      >
+        No filters found
+      </span>
+    </div>
+  );
+
   const getCustomersFilters = useMemo(() => {
     let result: any[] = [];
     if (
@@ -620,183 +651,99 @@ export const useThreadsFilter = () => {
               </div>
             </div>
           );
-        // case 'Routes':
-        //   if (listThreadFiltersResponse?.data?.routes) {
-        //     let routesData: any =
-        //       listThreadFiltersResponse?.data?.routes?.folders[0];
-        //     if (localSearchKey) {
-        //       routesData = filterFolderByName(
-        //         listThreadFiltersResponse?.data?.routes?.folders[0],
-        //         localSearchKey
-        //       );
-        //     }
-        //     return (
-        //       <div>
-        //         <Input
-        //           value={localSearchKey}
-        //           onChange={(e) => {
-        //             setLocalSearchkey(e.target.value);
-        //           }}
-        //           style={{
-        //             display: 'flex',
-        //             justifyContent: 'center',
-        //             flex: 1,
-        //             margin: '10px 12px 10px 16px',
-        //             width: 'auto',
-        //             border: '1px solid #5281B0',
-        //             borderRadius: 6,
-        //           }}
-        //           disableUnderline={true}
-        //           inputRef={inputRef}
-        //           startAdornment={
-        //             <InputAdornment
-        //               position="end"
-        //               style={{
-        //                 marginLeft: 10,
-        //                 marginRight: 10,
-        //                 cursor: 'pointer',
-        //               }}
-        //             >
-        //               <COMMS_SVGS.Search color="#808285" />
-        //             </InputAdornment>
-        //           }
-        //           endAdornment={
-        //             <InputAdornment
-        //               onClick={() => {
-        //                 setLocalSearchkey('');
-        //               }}
-        //               position="end"
-        //               style={{
-        //                 marginLeft: 10,
-        //                 marginRight: 15,
-        //                 cursor: 'pointer',
-        //               }}
-        //             >
-        //               {localSearchKey?.length !== 0 ? (
-        //                 <COMMS_SVGS.CloseCross
-        //                   color="#808285"
-        //                   width={13}
-        //                   height={13}
-        //                 />
-        //               ) : null}
-        //             </InputAdornment>
-        //           }
-        //         />
-        //         {routesData && (
-        //           <div className="thread-filter-teamMember-dropdown ">
-        //             <div className="routes-segment">
-        //               <SegmentGroup
-        //                 folders={routesData.subFolders}
-        //                 channels={routesData.channels}
-        //                 selectedChannelIds={localAppliedFilters?.routes}
-        //                 toggleChecked={(id, select) =>
-        //                   toggleSelectedSegments('routes', id, select)
-        //                 }
-        //               />
-        //             </div>
-        //           </div>
-        //         )}
-        //       </div>
-        //     );
-        //   }
 
-        //   return <></>;
-        // case 'Customer Segments':
-        //   if (listThreadFiltersResponse?.data?.customerSegment) {
-        //     const routesData =
-        //       listThreadFiltersResponse?.data?.customerSegment?.folders;
-        //     return (
-        //       <div>
-        //         <Input
-        //           value={localSearchKey}
-        //           onChange={(e) => {
-        //             setLocalSearchkey(e.target.value);
-        //           }}
-        //           style={{
-        //             display: 'flex',
-        //             justifyContent: 'center',
-        //             flex: 1,
-        //             margin: '10px 12px 10px 16px',
-        //             width: 'auto',
-        //             border: '1px solid #5281B0',
-        //             borderRadius: 6,
-        //           }}
-        //           disableUnderline={true}
-        //           inputRef={inputRef}
-        //           startAdornment={
-        //             <InputAdornment
-        //               position="end"
-        //               style={{
-        //                 marginLeft: 10,
-        //                 marginRight: 10,
-        //                 cursor: 'pointer',
-        //               }}
-        //             >
-        //               <COMMS_SVGS.Search color="#808285" />
-        //             </InputAdornment>
-        //           }
-        //           endAdornment={
-        //             <InputAdornment
-        //               onClick={() => {
-        //                 setLocalSearchkey('');
-        //               }}
-        //               position="end"
-        //               style={{
-        //                 marginLeft: 10,
-        //                 marginRight: 15,
-        //                 cursor: 'pointer',
-        //               }}
-        //             >
-        //               {localSearchKey?.length !== 0 ? (
-        //                 <COMMS_SVGS.CloseCross
-        //                   color="#808285"
-        //                   width={13}
-        //                   height={13}
-        //                 />
-        //               ) : null}
-        //             </InputAdornment>
-        //           }
-        //         />
+        case 'Routes':
+          if (listThreadFiltersResponse?.data?.routes?.Routes) {
+            let searchFilterRoute: any =
+              listThreadFiltersResponse?.data?.routes?.Routes;
+            if (localSearchKey) {
+              searchFilterRoute = filterRoutesByName(
+                listThreadFiltersResponse?.data?.routes?.Routes,
+                localSearchKey
+              );
+            }
 
-        //         <div className="thread-filter-teamMember-dropdown ">
-        //           <div className="routes-segment">
-        //             {routesData?.map((eachRoute) => {
-        //               return (
-        //                 <SegmentGroup
-        //                   folders={eachRoute.subFolders}
-        //                   channels={eachRoute.channels}
-        //                   selectedChannelIds={
-        //                     localAppliedFilters?.customerSegment
-        //                   }
-        //                   toggleChecked={(id, select) =>
-        //                     toggleSelectedSegments(
-        //                       'customerSegment',
-        //                       id,
-        //                       select
-        //                     )
-        //                   }
-        //                 />
-        //               );
-        //             })}
-        //           </div>
-        //         </div>
-        //       </div>
-        //     );
-        //   }
+            return (
+              <div className="thread-segment-route-filter">
+                <ZoInputText
+                  name={'Routes'}
+                  value={localSearchKey}
+                  inputFieldProps={{
+                    onChange: (e) => {
+                      setLocalSearchkey(e?.target.value);
+                    },
+                    style: {
+                      height: 14,
+                    },
+                  }}
+                  startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
+                  onBlur={() => {}}
+                  placeholder="Search Channel or Folder"
+                />
+                {searchFilterRoute ? (
+                  <ThreadSegmentRouteFilter
+                    node={searchFilterRoute}
+                    nodeName="Routes"
+                    selectedChannelIds={localAppliedFilters?.routes}
+                    toggleChecked={(id, checked) =>
+                      handleToggleChecked('Routes', id, checked)
+                    }
+                  />
+                ) : (
+                  noDataElement
+                )}
+              </div>
+            );
+          }
+          return noDataElement;
 
-        //   return <></>;
+        case 'Customer Segments':
+          if (listThreadFiltersResponse?.data?.customerSegment?.Segments) {
+            let searchFilterSegment: any =
+              listThreadFiltersResponse?.data?.customerSegment?.Segments;
+            if (localSearchKey) {
+              searchFilterSegment = filterRoutesByName(
+                listThreadFiltersResponse?.data?.customerSegment?.Segments,
+                localSearchKey
+              );
+            }
+
+            return (
+              <div className="thread-segment-route-filter">
+                <ZoInputText
+                  name={'Segment'}
+                  value={localSearchKey}
+                  inputFieldProps={{
+                    onChange: (e) => {
+                      setLocalSearchkey(e?.target.value);
+                    },
+                    style: {
+                      height: 14,
+                    },
+                  }}
+                  startAdornment={<img src={SHARED_SVGS?.searchIcon} />}
+                  onBlur={() => {}}
+                  placeholder="Search Channel or Folder"
+                />
+                {searchFilterSegment ? (
+                  <ThreadSegmentRouteFilter
+                    node={searchFilterSegment}
+                    nodeName="Segments"
+                    selectedChannelIds={localAppliedFilters?.customerSegment}
+                    toggleChecked={(id, checked) =>
+                      handleToggleChecked('Customer Segments', id, checked)
+                    }
+                  />
+                ) : (
+                  noDataElement
+                )}
+              </div>
+            );
+          }
+          return noDataElement;
 
         default:
-          return (
-            <div className="threads-filter-empty-popup">
-              <span
-                style={{ ...theme.fontConfig.regular }}
-                className="comms-font-size-regular"
-              >
-                No Filters found
-              </span>
-            </div>
-          );
+          return noDataElement;
       }
     } else if (threadTabNavigationValue === ChannelTypeEnum.ISSUETHREAD) {
       switch (selectedFilterTab) {
@@ -813,29 +760,9 @@ export const useThreadsFilter = () => {
             return getCustomersFilters;
           }
           return <></>;
-        // default:
-        //   return (
-        //     <div className="threads-filter-empty-popup">
-        //       <span
-        //         style={{ ...theme.fontConfig.regular }}
-        //         className="comms-font-size-regular"
-        //       >
-        //         No Filters found
-        //       </span>
-        //     </div>
-        //   );
       }
     }
-    return (
-      <div className="threads-filter-empty-popup">
-        <span
-          style={{ ...theme.fontConfig.regular }}
-          className="comms-font-size-regular"
-        >
-          No Filters found
-        </span>
-      </div>
-    );
+    return noDataElement;
   };
 
   const onClearFilter = () => {
@@ -850,10 +777,7 @@ export const useThreadsFilter = () => {
     handleClose();
   };
 
-  console.log('localAppliedFilters 2', localAppliedFilters);
-
   const onApplyFilter = () => {
-    console.log('localAppliedFilters', localAppliedFilters);
     let channelType =
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
@@ -881,6 +805,7 @@ export const useThreadsFilter = () => {
       },
       sellerWorkspaceId: workspaceId,
     });
+
     dispatch(
       updateAppliedThreadsFitler({ threadsFilters: localAppliedFilters })
     );

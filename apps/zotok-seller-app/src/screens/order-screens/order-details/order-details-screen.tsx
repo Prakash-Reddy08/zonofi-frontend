@@ -37,8 +37,8 @@ export const OrderDetailsScreen: React.FC = () => {
     onLineDiscountRemove,
     cancelOrderRes,
     approvePoResponse,
-    acceptOrderApiResponse,
-    onAcceptDraftOrder,
+    onPlaceOrder,
+    checkoutApiResponse,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
@@ -127,14 +127,11 @@ export const OrderDetailsScreen: React.FC = () => {
 
         {orderStatus === 'draft' && (
           <CommonButton
-            text="Accept Order"
-            buttonStyle="accept-button-view"
-            onPress={onAcceptDraftOrder}
-            icon={SVGS.ArrowRightWhite}
+            text="Place Order"
+            onPress={onPlaceOrder}
             spinnerStyle="accept-button-view-spinner"
+            loading={checkoutApiResponse.isLoading}
             spinnerColor={'white'}
-            spinnerSize={20}
-            loading={acceptOrderApiResponse.isLoading}
           />
         )}
       </View>

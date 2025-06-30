@@ -18,6 +18,7 @@ import {
   getWorkspace,
   getAllConnectedWabaAccounts,
   GetConnectedUsersApiResponse,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
