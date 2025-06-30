@@ -500,6 +500,7 @@ export const useProductsList = (props: ProductsListProps) => {
     columnData: getTableData(
       campaignProductsResponse?.data?.data?.products ?? []
     ),
+    productList: campaignProductsResponse?.data?.data?.products ?? [],
     isLoading: campaignProductsResponse?.isLoading,
     isError: campaignProductsResponse?.isError,
     onCancelSearch: () => dispatch(updateSearchKey('')),
@@ -514,6 +515,7 @@ export const useProductsList = (props: ProductsListProps) => {
     removeProduct,
     listInputItems,
     textInputsItems,
+
     isSuccess: removeProductFromCampaignResponse?.isSuccess,
   };
   return {
