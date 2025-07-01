@@ -31,11 +31,6 @@ export const usePaginatedList = <T>({
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   const hasMoreDataRef = useRef(true);
 
-  const dependenciesKey = useMemo(
-    () => JSON.stringify(dependencies),
-    [dependencies]
-  );
-
   const onScroll = () => {
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
 
@@ -65,7 +60,7 @@ export const usePaginatedList = <T>({
     setData([]);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
-  }, [dependenciesKey]);
+  }, dependencies);
 
   useEffect(() => {
     if (
@@ -75,7 +70,7 @@ export const usePaginatedList = <T>({
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
-  }, [pageNo, dependenciesKey]);
+  }, [pageNo, ...dependencies]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
@@ -97,7 +92,7 @@ export const usePaginatedList = <T>({
     } else if (isError) {
       setIsPageLoading(false);
     }
-  }, [apiResponseData, isLoading, isError]);
+  }, [apiResponseData, isLoading, isError, pageNo]);
 
   const resetAll = () => {
     setPageNo(1);
