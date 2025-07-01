@@ -175,7 +175,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {orderStatus !== 'accepted' &&
+              {/* {orderStatus !== 'accepted' &&
                 !lineItem?.lineDiscount?.discount && (
                   <AddDiscount
                     showDot={
@@ -185,7 +185,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     }
                     onPress={() => {}}
                   />
-                )}
+                )} */}
             </View>
             {lineItem?.lineDiscount?.discount && (
               <View className="order-details-discount-card">
