@@ -540,34 +540,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   };
 
   const getProductRowCellDataMap = (productsResponse: Product[]) => {
-    const rows: any[] = [];
-    let globalIndex = 0;
+    const rows: { parentSku: string; variants: any[] }[] = [];
 
     productsResponse.forEach((product) => {
+      const variants: any[] = [];
       // Add parent row first
-      rows.push({
-        id: `parent-${product.id}`,
-        productId: product.id,
-        parentSku: product.parentSku,
-        skuCode: product.parentSku,
-        isParent: true,
-        enabled: product.enabled,
-        totalOrders: product.totalOrders || 0,
-        totalQuantity: product.totalQuantity || 0,
-        totalOrderValue: product.totalOrderValue || 0,
-        // Empty values for parent row
-        productTitle: '',
-        categories: [],
-        pts: '',
-        ptr: '',
-        currentStock: '',
-        cfaInventory: '',
-        margin: '',
-        marginPrice: '',
-        packSize: '',
-        scheme: '',
-        addToCart: null,
-      });
+      const parentSku = product.parentSku;
 
       // Add variant rows
       if (product.productVariants && product.productVariants.length > 0) {
@@ -606,7 +584,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
           const additionalOffers = allOffers.slice(2);
 
-          rows.push({
+          variants.push({
             id: variant.id,
             productWithImage:
               categoryEdit || enableProducts || disableProducts ? (
@@ -1219,10 +1197,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               </div>
             ),
           });
-
-          globalIndex++;
         });
       }
+      rows.push({ parentSku: parentSku, variants: variants });
     });
 
     return rows;
