@@ -4,6 +4,7 @@ import {
   useAppSelector,
   getOrderDetails,
   getSearchKey,
+  getProductLineItems,
 } from '@zonofi/zono-money-store';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -13,6 +14,7 @@ import { debounce } from 'lodash';
 export const useProductList = () => {
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
+  const productLineItems = useAppSelector(getProductLineItems);
 
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();

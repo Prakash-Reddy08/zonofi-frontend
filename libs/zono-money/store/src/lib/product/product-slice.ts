@@ -4,17 +4,26 @@ import { ProductRootState } from './product-model';
 export const PRODUCT_FEATURE_KEY = 'productData';
 
 export interface ProductState {
-  customerName: string;
-  orderRefCode: string;
-  customerId: string;
-  productVariantId: number;
+  orderDetails: {
+    customerName: string;
+    orderRefCode: string;
+    customerId: string;
+    productVariantId: number;
+  };
+  productLineItems: {
+    productVariantId: number;
+    quantity: number;
+  }[];
 }
 
 export const initialProductState: ProductState = {
-  customerName: '',
-  orderRefCode: '',
-  customerId: '',
-  productVariantId: 0,
+  orderDetails: {
+    customerName: '',
+    orderRefCode: '',
+    customerId: '',
+    productVariantId: 0,
+  },
+  productLineItems: [],
 };
 
 export const productSlice = createSlice({
@@ -23,24 +32,48 @@ export const productSlice = createSlice({
   reducers: {
     updateOrderDetails: (
       state,
-      action: PayloadAction<{
-        customerName: string;
-        orderRefCode: string;
-        customerId: string;
-        productVariantId: number;
-      }>
+      action: PayloadAction<ProductState['orderDetails']>
     ) => {
-      state.customerName = action.payload.customerName;
-      state.orderRefCode = action.payload.orderRefCode;
-      state.customerId = action.payload.customerId;
-      state.productVariantId = action.payload.productVariantId;
+      state.orderDetails = action.payload;
+    },
+    updateProductLineItems: (
+      state,
+      action: PayloadAction<ProductState['productLineItems']>
+    ) => {
+      const newItems = action.payload;
+
+      if (newItems.length === 0) {
+        state.productLineItems = [];
+        return;
+      }
+
+      if (!Array.isArray(state.productLineItems)) {
+        state.productLineItems = [];
+      }
+
+      const updatedItems = [...state.productLineItems];
+
+      newItems.forEach((newItem) => {
+        const existingIndex = updatedItems.findIndex(
+          (item) => item.productVariantId === newItem.productVariantId
+        );
+
+        if (existingIndex !== -1) {
+          updatedItems[existingIndex] = newItem;
+        } else {
+          updatedItems.push(newItem);
+        }
+      });
+
+      state.productLineItems = updatedItems;
     },
   },
 });
 
 export const productReducer = productSlice.reducer;
 
-export const { updateOrderDetails } = productSlice.actions;
+export const { updateOrderDetails, updateProductLineItems } =
+  productSlice.actions;
 
 export const getproductsSliceState = (
   rootState: ProductRootState
@@ -48,10 +81,10 @@ export const getproductsSliceState = (
 
 export const getOrderDetails = createSelector(
   getproductsSliceState,
-  (state) => ({
-    customerName: state.customerName,
-    orderRefCode: state.orderRefCode,
-    customerId: state.customerId,
-    productVariantId: state.productVariantId,
-  })
+  (state) => state.orderDetails
+);
+
+export const getProductLineItems = createSelector(
+  getproductsSliceState,
+  (state) => state.productLineItems
 );

@@ -10,13 +10,13 @@ import {
   useProductList,
   SpinnerLoader,
 } from '@zonofi/zotok-app';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { orderId } = useParams();
   const orderInfo = useAppSelector(getOrderDetails);
-
   const { productsData, total, pageNo, lastItemRef, isPageLoading, onScroll } =
     useProductList();
 
@@ -37,7 +37,7 @@ export const AddProductScreen: React.FC = () => {
       </View>
 
       <View className="product-card-container" onScroll={onScroll}>
-        {productsData.map((product, index) => {
+        {productsData.map((product) => {
           return (
             <AddProductCard
               key={product.id}
