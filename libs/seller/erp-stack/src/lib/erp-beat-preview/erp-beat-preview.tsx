@@ -4,7 +4,7 @@ import { useERPBeatPreview } from './use-erp-beat-preview';
 import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { CustomHeader } from '@zonofi/seller-design-system';
-
+import './erp-beat-preview.scss';
 interface ERPBeatPreviewProps {
   erpBatchId: string;
 }
@@ -24,7 +24,9 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
     pageSize,
     onSelectPage,
     columns,
-    getData,
+    columnData,
+    rowIndexToRowSpanCount,
+    rowToColIndexToRender,
     onClickUpdateUploadBatch,
     updateUploadBatchAPIResponse,
   } = useERPBeatPreview();
@@ -67,9 +69,18 @@ export const ERPBeatPreview: React.FC<ERPBeatPreviewProps> = ({
             <>
               <AllInclusiveTable
                 columns={columns}
-                data={getData() || []}
-                wrapperClassName="fixActionColumn"
+                data={columnData || []}
+                wrapperClassName="fixActionColumn erp-preview-table"
                 tableContainerStyles={{ flex: 1 }}
+                columnIndicesAllowedToBeSpanned={[1, 2, 3]}
+                rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+                rowToColIndexToRender={rowToColIndexToRender}
+                cellStyles={{
+                  verticalAlign: 'top',
+                  paddingTop: '12px',
+                  borderRight: '1px solid #F0F0F0',
+                  borderBottom: '1px solid #F0F0F0',
+                }}
               />
               <div className="erp-order-list-container-footer">
                 <ZoButton

@@ -6,6 +6,7 @@ import {
   useAppSelector,
   useLazyGenerateEmbeddedSignupLinkQuery,
 } from '@zonofi/seller-rtk-store';
+import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 
 export const SkipWABASetupScreen: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -70,9 +71,15 @@ export const SkipWABASetupScreen: React.FC = () => {
           <img src={SVGS.ZotokLogo} alt="" width={100} />
         </div>
         <div className="skip-waba-setup-container-image">
-          <img src={SVGS.NotAccessible} alt="" width={160} />
+          <img src={SVGS.RegistredImage} alt="" width={160} />
         </div>
         <div className="skip-waba-setup-container-text-container">
+          <span className="primary-font-semibold skip-waba-setup-container-text-container-greeting-header">
+            Thank You!
+          </span>
+          <span className="primary-font-regular skip-waba-setup-container-text-container-greeting-text">
+            You have successfully registered as a seller.{' '}
+          </span>
           <span className="primary-font-semibold skip-waba-setup-container-text-container-header">
             ZöTok App is not accessible in the mobile browser.
           </span>
@@ -80,66 +87,79 @@ export const SkipWABASetupScreen: React.FC = () => {
             Please use the below link to login to ZöTok App in the desktop
             chrome browser.
           </span>
-        </div>
-        <div className="skip-waba-setup-container-copy-short-link">
-          <div
-            className="skip-waba-setup-container-copy-short-link-container"
-            onClick={() => {}}
-          >
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="skip-waba-setup-container-copy-short-link-container-link primary-font-regular"
-              style={{
-                textDecoration: 'underline',
-                color: '#000000',
-                display: 'flex',
-                alignItems: 'center',
-                width: '100%',
-                justifyContent: 'space-between',
-              }}
+          <div className="skip-waba-setup-container-text-container-copy-short-link">
+            <div
+              className="skip-waba-setup-container-text-container-copy-short-link-container"
               onClick={() => {}}
             >
-              {link}
-              {/* <FaExternalLinkAlt className="embedded-signup-icon" /> */}
-            </a>
-            <div className="skip-waba-setup-container-copy-short-link-container-icons">
-              <img
-                src={SVGS.CopyIcon}
-                alt=""
-                width={20}
-                height={20}
-                className="skip-waba-setup-container-copy-short-link-container-icons-icon"
-                onClick={handleCopy}
-              />
+              <div className="primary-font-regular skip-waba-setup-container-text-container-copy-short-link-container-link">
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {}}
+                >
+                  {link}
+                  {/* <FaExternalLinkAlt className="embedded-signup-icon" /> */}
+                </a>
+              </div>
+              <div className="skip-waba-setup-container-text-container-copy-short-link-container-icons">
+                <div className="skip-waba-setup-container-text-container-copy-short-link-container-icons-container">
+                  <img
+                    src={SVGS.CopyIcon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="skip-waba-setup-container-text-container-copy-short-link-container-icons-container-icon"
+                    onClick={handleCopy}
+                  />
+                </div>
+                <div className="skip-waba-setup-container-text-container-copy-short-link-container-icons-container">
+                  <img
+                    src={SVGS.ShareIcon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="skip-waba-setup-container-text-container-copy-short-link-container-icons-container-icon"
+                    onClick={handleShare}
+                  />
+                </div>
+              </div>
             </div>
-            <div className="skip-waba-setup-container-copy-short-link-container-icons">
-              <img
-                src={SVGS.ShareIcon}
-                alt=""
-                width={20}
-                height={20}
-                className="skip-waba-setup-container-copy-short-link-container-icons-icon"
-                onClick={handleShare}
-              />
-            </div>
-          </div>
-          <div
-            className="skip-waba-setup-container-notification-space primary-font-regular"
-            style={{
-              height: '24px',
-              marginTop: '8px',
-              fontSize: '14px',
-            }}
-          >
             {copied && (
-              <div className="skip-waba-setup-container-notification-space-text">
-                Link copied to clipboard!
+              <div
+                className="skip-waba-setup-container-copy-short-link-notification-space primary-font-regular"
+                style={{
+                  height: '24px',
+                  marginTop: '8px',
+                  fontSize: '14px',
+                }}
+              >
+                <div className="skip-waba-setup-container-copy-short-link-notification-space-text">
+                  Link copied to clipboard!
+                </div>
               </div>
             )}
           </div>
         </div>
+        <ZoButton
+          label="Launch ZöTok"
+          size="large"
+          endIcon={
+            <span style={{ display: 'flex', alignItems: 'center' }}>
+              <img
+                src={SVGS.RightArrowIcon}
+                width={20}
+                height={21}
+                alt=""
+                className="ArrowRight"
+              />
+            </span>
+          }
+          isLoading={false}
+          onClick={() => {}}
+          className="skip-waba-setup-container-button"
+        />
       </div>
     </div>
   );
