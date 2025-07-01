@@ -14,6 +14,7 @@ import {
   DataFlushRequest,
   FlushChannelDataRequest,
   FlushChannelDataResponse,
+  OrgsDocumentRequest,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -74,6 +75,26 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+
+    uploadOrgsWorkspaceDocuments: builder.mutation<
+      {
+        presignedUrl: {
+          presignedUrl: string;
+        };
+      },
+      OrgsDocumentRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `hub/orgs/api/docs/presignedurl/${sellerWorkspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: body,
+        };
+      },
+    }),
+
     qrCodeWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
       DocumentRequest
@@ -181,4 +202,5 @@ export const {
   useLazyGetBillingAndPlanDetailsQuery,
   useLazyDataFlushQuery,
   useFlushChannelDataMutation,
+  useUploadOrgsWorkspaceDocumentsMutation,
 } = workspaceApi;
