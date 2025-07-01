@@ -28,9 +28,10 @@ export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
         </div>
         <div className="waba-generate-link-container-body">
           <img
-            src={PNGS.WarningIcon}
+            src={SVGS.FacebookIcon}
             alt=""
             className="waba-generate-link-container-header-icon"
+            width={93}
           />
           <div className="waba-generate-link-container-header-text">
             <span className="waba-generate-link-container-header-text-heading primary-font-bold">
@@ -48,6 +49,9 @@ export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
               onClick={onContinueClick}
               variant="primary"
               size="medium"
+              startIcon={
+                <img src={SVGS.Link_URL} alt="" width={20} height={20} />
+              }
               style={{
                 border: 'none',
               }}
