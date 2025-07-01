@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import moment from 'moment';
 import {
   ActiveCustomer,
@@ -48,6 +48,10 @@ export const useActiveCustomersList = () => {
     [appliedDateRange]
   );
 
+  const memoizedActiveCustomers = useMemo(() => {
+    return activeCustomersApiResponse?.data?.activeUsers ?? [];
+  }, [activeCustomersApiResponse?.data?.activeUsers]);
+
   const {
     data: activeCustomer,
     pageNo,
@@ -57,14 +61,14 @@ export const useActiveCustomersList = () => {
     isPageLoading,
   } = usePaginatedList<ActiveCustomer>({
     fetchDataApiCall: fetchActiveCustomers,
-    apiResponseData: activeCustomersApiResponse?.data?.activeUsers ?? [],
+    apiResponseData: memoizedActiveCustomers,
     isLoading: activeCustomersApiResponse.isLoading,
     uniqueKey: 'inviteId',
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
     ],
-    isError: activeCustomersApiResponse.isLoading,
+    isError: activeCustomersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
