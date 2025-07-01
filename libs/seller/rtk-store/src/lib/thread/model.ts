@@ -254,6 +254,16 @@ export interface ThreadFiltersRequest {
     sellerWorkspaceId: string;
   };
 }
+export interface RouteNode {
+  count: number;
+  children: {
+    [key: string]: RouteNode;
+  };
+}
+
+export interface Routes {
+  Routes: RouteNode;
+}
 
 export interface ThreadFilterResponse {
   cfas?: ThreadFilterCfa[];
@@ -261,8 +271,8 @@ export interface ThreadFilterResponse {
   divisions?: ThreadFilterDivision[];
   statusFilter?: ThreadStatusFilter;
   status?: ThreadFilterStatus;
-  routes?: ThreadFilterChannels;
-  customerSegment?: ThreadFilterChannels;
+  routes?: any;
+  customerSegment?: any;
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
@@ -429,6 +439,19 @@ export interface ThreadsFitlers {
     Dispatch: string[];
     Whatsapp: string[];
   };
+}
+
+export interface SegmentNode {
+  count: number;
+  children: { [key: string]: SegmentNode };
+}
+
+export interface CustomerSegmentTreeProps {
+  node: SegmentNode;
+  nodeName: string;
+  selectedChannelIds: string[];
+  toggleChecked: (id: string, checked: boolean) => void;
+  level?: number;
 }
 
 export const threadsFiltersInitialState = {

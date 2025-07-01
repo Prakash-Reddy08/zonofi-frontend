@@ -8,7 +8,6 @@ import {
   KeyboardItemMetaData,
   SHARED_PNGS,
   EmptyViewNew,
-  finService,
 } from '@zonofi/shared';
 import './product-screen.scss';
 import React, { useContext, useEffect } from 'react';
@@ -198,8 +197,9 @@ export const ProductsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive)
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
+  }, [tourDataFromFirebase, isTourActive]);
 
   return (
     <>

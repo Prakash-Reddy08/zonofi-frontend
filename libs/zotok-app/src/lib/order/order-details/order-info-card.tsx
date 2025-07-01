@@ -1,7 +1,7 @@
 import React from 'react';
 import './order-details.scss';
 import { View, Text } from '../../common';
-import { TagChip } from '../tag-chip';
+import { TagChip } from '../../components';
 import { Tag } from '@zonofi/zono-money-store';
 
 const TAGS_SHOW_COUNT = 3;

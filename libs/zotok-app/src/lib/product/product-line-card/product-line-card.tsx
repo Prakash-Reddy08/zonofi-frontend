@@ -10,17 +10,18 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { CatalogueView, OrderProductUpdateType } from '../constants';
-import { SVGS } from '../assets';
-import { View, Text } from '../common';
+import { CatalogueView, OrderProductUpdateType } from '../../constants';
+import { SVGS } from '../../assets';
+import { View, Text } from '../../common';
 import {
   AddDiscount,
   LineDiscountCard,
   PromotionChips,
   QuantityEditorCard,
   RupeeInputField,
-} from '../order';
+} from '../../order';
 import { getFormattedAmount } from '@zonofi/common';
+import { camelCase, startCase } from 'lodash';
 
 interface ProductLineCardProps {
   lineItem: POLine;
@@ -142,27 +143,51 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
     <View key={lineItem.productVariantId}>
       <View className="order-details-product-line-card">
         {showImageViaConfig && (
-          <View className="order-details-image">
+          <View
+            className={
+              lineItem.productVariant?.assetUrl
+                ? 'order-details-image'
+                : 'order-details-image placeholder-background'
+            }
+          >
             <img
-              src={lineItem.productVariant?.assetUrl ?? SVGS.EmptyProduct}
-              width={74}
-              height={86}
+              className={
+                lineItem.productVariant?.assetUrl
+                  ? 'order-image'
+                  : 'order-image placeholder-image'
+              }
+              src={
+                lineItem.productVariant?.assetUrl
+                  ? lineItem.productVariant?.assetUrl
+                  : SVGS.EmptyProduct
+              }
             />
           </View>
         )}
 
         <View className="order-details-product-info">
           <View>
-            <Text className="order-details-product-info-title font-medium">
-              {lineItem.productVariant?.translations?.[0]?.name}
+            <Text
+              className={`order-details-product-info-${
+                lineItem?.productVariantId ? 'title' : 'unmapped-title'
+              } font-medium`}
+            >
+              {lineItem?.productVariantId
+                ? lineItem.productVariant?.translations?.[0]?.name
+                : 'Unmapped'}
             </Text>
+            {!lineItem?.productVariantId && (
+              <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
+                camelCase(lineItem?.uploadedProductName)
+              )}`}</Text>
+            )}
 
             <View className="order-details-promotions">
               {lineItem?.promotionNames?.length > 0 && (
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {orderStatus !== 'accepted' &&
+              {/* {orderStatus !== 'accepted' &&
                 !lineItem?.lineDiscount?.discount && (
                   <AddDiscount
                     showDot={
@@ -172,7 +197,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     }
                     onPress={() => {}}
                   />
-                )}
+                )} */}
             </View>
             {lineItem?.lineDiscount?.discount && (
               <View className="order-details-discount-card">

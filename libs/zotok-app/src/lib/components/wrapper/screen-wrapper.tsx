@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { UIEventHandler } from 'react';
 import './screen-wrapper.scss';
 import { View } from '../../common';
 import { Toast } from '../toast';
@@ -9,6 +9,7 @@ interface ScreenWrapperProps {
   children: React.ReactNode;
   childrenClassName?: string;
   headerProps?: HeaderProps;
+  onScroll?: UIEventHandler<HTMLDivElement>;
 }
 
 export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
@@ -16,11 +17,17 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   childrenClassName = '',
   children,
   headerProps,
+  onScroll,
 }) => {
   return (
     <View className={`screen-container ${containerClassName}`}>
       {headerProps && <Header {...headerProps} />}
-      <View className={`screen-children ${childrenClassName}`}>{children}</View>
+      <View
+        onScroll={onScroll}
+        className={`screen-children ${childrenClassName}`}
+      >
+        {children}
+      </View>
       <Toast />
     </View>
   );

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import {
@@ -8,8 +8,11 @@ import {
   getSellerWorkspaceId,
   dispatch,
   updateOrderStatus,
+  getAppliedDateRange,
+  updateAppliedDateRange,
+  DateRangeState,
 } from '@zonofi/zono-money-store';
-import { defaultDateRangeValue } from '../../helper';
+import { defaultDateRangeValue, isValidDateRangeObject } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
@@ -17,16 +20,20 @@ import { SVGS } from '../../assets';
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const appliedDateRange = useAppSelector(getAppliedDateRange);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
   const [showCalender, setShowCalender] = useState(false);
-  const [appliedDateRange, setAppliedDateRange] = useState([
-    defaultDateRangeValue,
-  ]);
-  const [pendingDateRangeSelection, setPendingDateRangeSelection] = useState([
-    defaultDateRangeValue,
-  ]);
+  const [dateRangeSelection, setDateRangeSelection] = useState(
+    defaultDateRangeValue
+  );
+
+  useEffect(() => {
+    if (isValidDateRangeObject(appliedDateRange)) {
+      setDateRangeSelection(appliedDateRange);
+    }
+  }, [appliedDateRange]);
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
@@ -46,8 +53,8 @@ export const useOrderList = () => {
       message: 'No Draft Orders Found',
     },
     accepted: {
-      image: SVGS.NoDraftOrder,
-      message: 'No Approved Orders Found',
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders to fulfil',
     },
   };
 
@@ -72,10 +79,8 @@ export const useOrderList = () => {
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment(appliedDateRange[0].startDate)
-          .startOf('day')
-          .format(),
-        endDate: moment(appliedDateRange[0].endDate)
+        startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
+        endDate: moment(appliedDateRange?.endDate)
           .add(1, 'days')
           .startOf('day')
           .format(),
@@ -87,6 +92,10 @@ export const useOrderList = () => {
     });
   };
 
+  const memoizedOrderData = useMemo(() => {
+    return ordersApiResponse?.data?.order ?? [];
+  }, [ordersApiResponse?.data?.order]);
+
   const {
     data: ordersData,
     pageNo,
@@ -96,30 +105,28 @@ export const useOrderList = () => {
     isPageLoading,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
-    apiResponseData: ordersApiResponse?.data?.order ?? [],
+    apiResponseData: memoizedOrderData,
     isLoading: ordersApiResponse.isLoading,
     uniqueKey: 'id',
     dependencies: [
-      appliedDateRange[0].startDate.toString(),
-      appliedDateRange[0].endDate.toString(),
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
     ],
     isError: ordersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
-    setPendingDateRangeSelection([
-      {
-        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-        endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-        key: 'selection',
-      },
-    ]);
+    setDateRangeSelection({
+      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
+      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
+      key: 'selection',
+    });
   };
 
   const applyNewDateRange = () => {
-    setAppliedDateRange(pendingDateRangeSelection);
-    resetAll();
+    dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
     setShowCalender(false);
+    resetAll();
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
@@ -131,8 +138,8 @@ export const useOrderList = () => {
     showCalender,
     setShowCalender,
     appliedDateRange,
-    pendingDateRangeSelection,
-    setPendingDateRangeSelection,
+    dateRangeSelection,
+    setDateRangeSelection,
     handleSelect,
     applyNewDateRange,
     ordersData,
