@@ -59,10 +59,16 @@ export const productSlice = createSlice({
           (item) => item.productVariantId === newItem.productVariantId
         );
 
-        if (existingIndex !== -1) {
-          updatedItems[existingIndex] = newItem;
+        if (newItem.quantity > 0) {
+          if (existingIndex !== -1) {
+            updatedItems[existingIndex] = newItem;
+          } else {
+            updatedItems.push(newItem);
+          }
         } else {
-          updatedItems.push(newItem);
+          if (existingIndex !== -1) {
+            updatedItems.splice(existingIndex, 1);
+          }
         }
       });
 

@@ -4,22 +4,38 @@ import {
   useAppSelector,
   getOrderDetails,
   getSearchKey,
+  getSellerWorkspaceId,
+  useEditOrderMutation,
+  dispatch,
+  updateProductLineItems,
+  ErrorVariants,
+  showToast,
+  ProductVariant,
 } from '@zonofi/zono-money-store';
-import { SortDirection } from '../../constants';
+import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { useEffect, useRef, useCallback } from 'react';
 import { debounce } from 'lodash';
+import { useParams } from 'react-router-dom';
 
 export const useProductList = () => {
+  const { orderId } = useParams();
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
-
+  const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();
-  const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
+  const lastActionRef = useRef<'addProduct' | 'updateOrRemove' | null>(null);
   const totalRef = useRef<number | null>(null);
   const searchKeyRef = useRef(searchKey);
+
+  useEffect(() => {
+    return () => {
+      dispatch(updateProductLineItems([]));
+    };
+  }, []);
 
   useEffect(() => {
     searchKeyRef.current = searchKey;
@@ -77,6 +93,87 @@ export const useProductList = () => {
     }
   }, [getProductsListApiResponse?.data?.total]);
 
+  const handleEditOrder = (
+    productVariantId: number,
+    quantity: number,
+    operator?: 'add'
+  ) => {
+    editRemoveOrderApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: orderInfo?.customerId,
+        orderId: orderId,
+        lines: [
+          {
+            ...(operator && { operator }),
+            productVariantId,
+            quantity,
+          },
+        ],
+      },
+    });
+  };
+
+  const onAddProductPress = (product: ProductVariant) => {
+    lastActionRef.current = 'addProduct';
+    handleEditOrder(product.productVariantId, product.minOrderQty, 'add');
+  };
+
+  const onProductRemoveAndUpdate = (
+    product: ProductVariant,
+    type: OrderProductActionType
+  ) => {
+    lastActionRef.current = 'updateOrRemove';
+    if (type === OrderProductActionType.REMOVE) {
+      handleEditOrder(product.productVariantId, 0);
+    } else {
+      handleEditOrder(
+        product.productVariantId,
+        product.newQty as number,
+        'add'
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (
+      editRemoveOrderResponse.isSuccess &&
+      editRemoveOrderResponse.data &&
+      editRemoveOrderResponse.data.orderLines.length > 0
+    ) {
+      const updatedItems = editRemoveOrderResponse.data.orderLines.map(
+        (line) => ({
+          productVariantId: line.productVariantId as number,
+          productMOQ: line.minOrderQty as number,
+          quantity: line.quantity as number,
+        })
+      );
+
+      dispatch(updateProductLineItems(updatedItems));
+      if (lastActionRef.current === 'addProduct') {
+        dispatch(
+          showToast({
+            message: '1 Product added successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }
+
+      lastActionRef.current = null;
+    } else if (editRemoveOrderResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Something went wrong!',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [editRemoveOrderResponse]);
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -85,5 +182,7 @@ export const useProductList = () => {
     onScroll,
     isPageLoading,
     resetAll,
+    onAddProductPress,
+    onProductRemoveAndUpdate,
   };
 };

@@ -15,7 +15,7 @@ import { OrderProductActionType } from '../../constants';
 
 interface AddProductCardProps {
   product: Product;
-  onAddPress?: (productVariant: ProductVariant) => void;
+  onAddProductPress?: (productVariant: ProductVariant) => void;
   onProductRemoveAndUpdate?: (
     productVariant: ProductVariant,
     type?: OrderProductActionType
@@ -24,7 +24,7 @@ interface AddProductCardProps {
 
 export const AddProductCard: React.FC<AddProductCardProps> = ({
   product,
-  onAddPress,
+  onAddProductPress,
   onProductRemoveAndUpdate,
 }) => {
   const productLineItems = useAppSelector(getProductLineItems);
@@ -140,7 +140,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
             </View>
           ) : (
             <TouchableOpacity
-              onPress={() => onAddPress?.(productVariant)}
+              onPress={() => onAddProductPress?.(productVariant)}
               className="product-add-card-view"
             >
               <Text className="product-add-card-view-text font-medium">
