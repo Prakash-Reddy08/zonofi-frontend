@@ -35,7 +35,7 @@ export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
           />
           <div className="waba-generate-link-container-header-text">
             <span className="waba-generate-link-container-header-text-heading primary-font-bold">
-              As Per Facebook Guidelines WABA Signup is not supported in Mobile
+              WABA signup is not supported in mobile browser.
             </span>
             <span className="waba-generate-link-container-header-text-description primary-font-regular">
               This action can’t be completed in a mobile browser as per Facebook
@@ -55,7 +55,6 @@ export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
               style={{
                 border: 'none',
               }}
-              //   className='waba-generate-link-container-header-button-button'
             />
             <ZoButton
               variant="secondary"
