@@ -58,3 +58,89 @@ export interface RecordEngagementRequest {
 export interface RecordEngagementResponse {
   message: string;
 }
+
+export interface Workspace {
+  id: string;
+  teamOwnerInviteId: string;
+  spaceName: string;
+  code: string;
+  location: null;
+  address: null;
+  userId: string;
+  profilePic: string;
+  timeZone: string;
+  isBuyer: null;
+  isSeller: boolean;
+  businessCategory: null;
+  industry: null;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string;
+  isoCountryCode: string;
+  businessDetails: BusinessDetails;
+  role: string;
+  isSelfService: boolean;
+  isSellerTeamOwner: boolean;
+  user: User;
+  gstValidityEndDate: null | string;
+  balance?: string;
+}
+
+interface User {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  city: null;
+  role: null;
+  otp: string;
+  emailOTP: string;
+  profilePic: null;
+  contentType: string;
+  address: null;
+  email: string;
+  isVerified: boolean;
+  isProfileUpdate: boolean;
+  token: string;
+  refreshToken: string;
+  integrationToken: null;
+  subtitle: null;
+  registeredOn: string;
+  createdAt: string;
+  updatedAt: string;
+  id: string;
+  userType: null;
+  isBotUser: boolean;
+  autoPopulateOTP: boolean;
+  isEmailVerified: boolean;
+}
+
+interface BusinessDetails {
+  id: string;
+  companyName: string;
+  referenceCode: null;
+  companyEmail: string;
+  gstin: string;
+  businessPAN: null;
+  mobile: string;
+  physicalAddress: PhysicalAddress;
+  gstPortalUserName: null;
+  gstPortalPassword: null;
+  legalName: string;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
+  isSandBox: boolean;
+  isAutoInvoiceComm: boolean;
+  communicationHierarchy: null | string;
+  routeHierarchy: null | string;
+  companyRefCode: string;
+}
+
+interface PhysicalAddress {
+  postcode: string;
+  city: string;
+  state: string;
+  neighborhood: string;
+  formatted: string;
+  suburb: string;
+  pinCode: string;
+}

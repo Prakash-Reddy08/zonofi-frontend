@@ -1,10 +1,9 @@
 import React, { UIEventHandler } from 'react';
 import './screen-wrapper.scss';
-import { View } from '../../common';
-import { Toast } from '../toast';
-import { Header, HeaderProps } from '../header-comp';
+import { Header, HeaderProps } from '../header/header';
+import { Toast, View } from '@zonofi/zotok-app';
 
-interface ScreenWrapperProps {
+export interface ScreenWrapperProps {
   containerClassName?: string;
   children: React.ReactNode;
   childrenClassName?: string;
