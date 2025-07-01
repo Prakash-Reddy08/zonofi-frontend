@@ -182,7 +182,12 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
           />
-          {selectedTab === 'Analytics' && <Analytics data={campaginDetails} />}
+          {selectedTab === 'Analytics' && (
+            <Analytics
+              data={campaginDetails}
+              productsData={productsdata?.productsList ?? []}
+            />
+          )}
 
           {selectedTab === 'Customers' && (
             <CampaignCustomers
