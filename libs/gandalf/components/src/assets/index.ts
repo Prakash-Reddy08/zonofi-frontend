@@ -89,6 +89,8 @@ import Splash2 from './pngs/splash-2.png';
 import Splash3 from './pngs/splash-3.png';
 import Splash4 from './pngs/splash-4.png';
 import Splash5 from './pngs/splash-5.png';
+import FacebookIcon from './svgs/Facebook.svg';
+import Link_URL from './svgs/link_URL.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -125,6 +127,8 @@ export const SVGS = {
   RadioUncheckIcon: RadioUncheckIcon,
   RadioCheckedIcon: RadioCheckedIcon,
   RegistredImage: RegistredImage,
+  FacebookIcon,
+  Link_URL,
   CheckIcon: CheckIcon,
   ErrorWhite,
   CloseWhite,

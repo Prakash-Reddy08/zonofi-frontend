@@ -131,7 +131,12 @@ export const WabaSetupScreen: React.FC = () => {
           />
         );
       case 'copyShortLink':
-        return <WabaCopyShortLink onBackClick={goToWabaGenerateLink} />;
+        return (
+          <WabaCopyShortLink
+            onBackClick={goToWabaGenerateLink}
+            onSkipClick={navigateToSkipLauchPage}
+          />
+        );
       case 'signUp':
         return (
           <WabaSignup
