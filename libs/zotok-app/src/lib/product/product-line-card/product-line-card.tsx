@@ -10,16 +10,16 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { CatalogueView, OrderProductUpdateType } from '../constants';
-import { SVGS } from '../assets';
-import { View, Text } from '../common';
+import { CatalogueView, OrderProductUpdateType } from '../../constants';
+import { SVGS } from '../../assets';
+import { View, Text } from '../../common';
 import {
   AddDiscount,
   LineDiscountCard,
   PromotionChips,
   QuantityEditorCard,
   RupeeInputField,
-} from '../order';
+} from '../../order';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface ProductLineCardProps {
@@ -152,7 +152,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
             <img
               className={
                 lineItem.productVariant?.assetUrl
-                  ? 'order-image product-image'
+                  ? 'order-image'
                   : 'order-image placeholder-image'
               }
               src={

@@ -120,7 +120,9 @@ export const AddCustomerScreen: React.FC<
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
-        subHeaderText={route ? route.name : subHeaderText}
+        subHeaderText={
+          route?.params?.route ? route?.params?.route?.name : subHeaderText
+        }
         truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />

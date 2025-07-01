@@ -15,6 +15,7 @@ import {
   ConfigModule,
   updateCatalogConfig,
   useCheckoutOrdersMutation,
+  updateProductLineItems,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -97,6 +98,17 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
       setPoDetailsData(pODetailsApiResponse.data);
+
+      const { lines } = pODetailsApiResponse.data;
+      if (lines.length > 0) {
+        const lineItems = lines.map((item) => ({
+          productVariantId: item.productVariantId,
+          productMOQ: item.MOQ,
+          quantity: item.quantity as number,
+        }));
+
+        dispatch(updateProductLineItems(lineItems));
+      }
     }
   }, [pODetailsApiResponse]);
 
@@ -259,5 +271,6 @@ export const useOrderDetailsApi = ({
     approvePoResponse,
     onPlaceOrder,
     checkoutApiResponse,
+    currentOrderId,
   };
 };

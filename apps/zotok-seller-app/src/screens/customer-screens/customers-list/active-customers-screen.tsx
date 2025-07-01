@@ -97,7 +97,7 @@ export const ActiveCustomersScreen: React.FC = () => {
               isLast={index === activeCustomer.length - 1}
             />
           ))}
-          <View ref={lastItemRef} className="last-item-ref" />
+          <View ref={lastItemRef} />
           {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
 

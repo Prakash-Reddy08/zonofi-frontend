@@ -82,7 +82,7 @@ export const ThreadsScreen: React.FC<
     if (route.params.newCustomer) {
       ref.current?.onCustomerSuccessModal(route.params.newCustomer);
     }
-  }, []);
+  }, [route.params]);
 
   return (
     <ScreenWrapper

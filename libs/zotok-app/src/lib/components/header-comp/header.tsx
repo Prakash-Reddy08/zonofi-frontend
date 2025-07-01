@@ -10,6 +10,7 @@ export interface HeaderProps {
   subtitle?: string;
   rightIcons?: string[];
   onRightPress?: (index: number) => void;
+  rightComponent?: React.ReactNode;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -19,6 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
   subtitle = '',
   rightIcons = [],
   onRightPress,
+  rightComponent,
 }) => {
   return (
     <View className="header-container">
@@ -43,6 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </View>
       )}
+      {rightComponent && rightComponent}
     </View>
   );
 };
