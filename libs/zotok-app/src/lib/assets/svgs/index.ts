@@ -36,8 +36,12 @@ import CrossRedIcon from './cross-red-icon.svg';
 import SearchIcon from './search-icon.svg';
 import PromotionDiscount from './promotion-discount.svg';
 import FreePromotionIcon from './free-promotion-icon.svg';
+import MinusBlueIcon from './minus-blue-icon.svg';
+import PlusBlueIcon from './plus-blue-icon.svg';
 
 export const SVGS = {
+  MinusBlueIcon,
+  PlusBlueIcon,
   FreePromotionIcon,
   PromotionDiscount,
   SearchIcon,

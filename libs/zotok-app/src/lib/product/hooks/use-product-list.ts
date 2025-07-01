@@ -4,21 +4,20 @@ import {
   useAppSelector,
   getOrderDetails,
   getSearchKey,
-  getProductLineItems,
 } from '@zonofi/zono-money-store';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { debounce } from 'lodash';
 
 export const useProductList = () => {
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
-  const productLineItems = useAppSelector(getProductLineItems);
 
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();
   const sellerWorkspaceId = '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf';
+
   const totalRef = useRef<number | null>(null);
   const searchKeyRef = useRef(searchKey);
 
@@ -27,27 +26,30 @@ export const useProductList = () => {
     totalRef.current = null;
   }, [searchKey]);
 
-  const fetchProducts = useMemo(
-    () =>
-      debounce((pageParams: { pageNo: number; pageSize: number }) => {
-        getProductsListApi({
-          workspaceId: sellerWorkspaceId,
-          params: {
-            customerId: orderInfo.customerId,
-            ...pageParams,
-          },
-          body: {
-            ...(searchKeyRef.current
-              ? { searchKey: searchKeyRef.current }
-              : {}),
-            sortBy: 'sortOrder',
-            sortDirection: SortDirection.ASCENDING,
-            customerId: orderInfo.customerId,
-          },
-        });
-      }, 500),
+  const fetchProducts = useCallback(
+    debounce((pageParams: { pageNo: number; pageSize: number }) => {
+      getProductsListApi({
+        workspaceId: sellerWorkspaceId,
+        params: {
+          customerId: orderInfo.customerId,
+          ...pageParams,
+        },
+        body: {
+          ...(searchKeyRef.current ? { searchKey: searchKeyRef.current } : {}),
+          sortBy: 'sortOrder',
+          sortDirection: SortDirection.ASCENDING,
+          customerId: orderInfo.customerId,
+        },
+      });
+    }, 500),
     []
   );
+
+  useEffect(() => {
+    return () => {
+      fetchProducts.cancel?.();
+    };
+  }, [fetchProducts]);
 
   const {
     data: productsData,

@@ -103,7 +103,8 @@ export const useOrderDetailsApi = ({
       if (lines.length > 0) {
         const lineItems = lines.map((item) => ({
           productVariantId: item.productVariantId,
-          quantity: item.MOQ,
+          productMOQ: item.MOQ,
+          quantity: item.quantity as number,
         }));
 
         dispatch(updateProductLineItems(lineItems));
@@ -270,5 +271,6 @@ export const useOrderDetailsApi = ({
     approvePoResponse,
     onPlaceOrder,
     checkoutApiResponse,
+    currentOrderId,
   };
 };

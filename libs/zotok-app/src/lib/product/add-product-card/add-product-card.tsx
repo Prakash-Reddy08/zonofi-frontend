@@ -1,24 +1,55 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './add-product-card.scss';
-import { Product } from '@zonofi/zono-money-store';
+import {
+  getProductLineItems,
+  Product,
+  ProductVariant,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { PromotionTag } from '../../components';
 import { CategoryTags } from '../category-tags';
+import { OrderProductActionType } from '../../constants';
 
 interface AddProductCardProps {
   product: Product;
-  onAddPress?: () => void;
+  onAddPress?: (productVariant: ProductVariant) => void;
+  onProductRemoveAndUpdate?: (
+    productVariant: ProductVariant,
+    type?: OrderProductActionType
+  ) => void;
 }
 
 export const AddProductCard: React.FC<AddProductCardProps> = ({
   product,
   onAddPress,
+  onProductRemoveAndUpdate,
 }) => {
-  const { productVariants } = product;
-  const productVariant = productVariants?.[0];
-  const imageUrl = productVariant?.assets?.[0]?.redirectUrl;
+  const productLineItems = useAppSelector(getProductLineItems);
+
+  const productVariant = useMemo(() => product.productVariants?.[0], [product]);
+  const imageUrl = useMemo(
+    () => productVariant?.assets?.[0]?.redirectUrl,
+    [productVariant]
+  );
+
+  const matchedItem = useMemo(() => {
+    return productLineItems.find(
+      (item) => item.productVariantId === productVariant?.productVariantId
+    );
+  }, [productLineItems, productVariant?.productVariantId]);
+
+  const productMOQ = useMemo(() => matchedItem?.productMOQ ?? 0, [matchedItem]);
+
+  const [inputState, setInputState] = useState({ quantity: 0 });
+
+  useEffect(() => {
+    setInputState({
+      quantity: Number(matchedItem?.quantity),
+    });
+  }, [matchedItem?.quantity]);
 
   return (
     <View key={product.id} className="product-card-view">
@@ -38,14 +69,85 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
           <Text className="product-details-view-title font-medium">
             {productVariant?.name}
           </Text>
-          <TouchableOpacity
-            onPress={onAddPress}
-            className="product-add-card-view"
-          >
-            <Text className="product-add-card-view-text font-medium">
-              {'Add'}
-            </Text>
-          </TouchableOpacity>
+          {matchedItem ? (
+            <View className="product-matched-view">
+              <TouchableOpacity
+                onPress={() =>
+                  onProductRemoveAndUpdate?.(
+                    productVariant,
+                    OrderProductActionType.REMOVE
+                  )
+                }
+                className="product-matched-remove"
+              >
+                <img src={SVGS.DeleteIcon} />
+              </TouchableOpacity>
+
+              <View className="product-matched-edit-view">
+                <TouchableOpacity
+                  onPress={() => {
+                    if (inputState.quantity - productMOQ >= productMOQ) {
+                      onProductRemoveAndUpdate?.(
+                        {
+                          ...productVariant,
+                          newQty: inputState?.quantity - productMOQ,
+                        },
+                        OrderProductActionType.EDIT
+                      );
+                    }
+                  }}
+                  className="product-matched-edit-minus"
+                  disabled={inputState.quantity <= productMOQ}
+                >
+                  <img src={SVGS.MinusBlueIcon} />
+                </TouchableOpacity>
+
+                <input
+                  type="text"
+                  className="product-matched-edit-input font-semibold"
+                  value={inputState?.quantity}
+                  onChange={(e) => {
+                    setInputState({
+                      quantity: Number(e.target.value),
+                    });
+                  }}
+                  onBlur={() =>
+                    onProductRemoveAndUpdate?.(
+                      {
+                        ...productVariant,
+                        newQty: inputState?.quantity,
+                      },
+                      OrderProductActionType.EDIT
+                    )
+                  }
+                />
+
+                <TouchableOpacity
+                  onPress={() => {
+                    onProductRemoveAndUpdate?.(
+                      {
+                        ...productVariant,
+                        newQty: inputState?.quantity + productMOQ,
+                      },
+                      OrderProductActionType.EDIT
+                    );
+                  }}
+                  className="product-matched-edit-plus"
+                >
+                  <img src={SVGS.PlusBlueIcon} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => onAddPress?.(productVariant)}
+              className="product-add-card-view"
+            >
+              <Text className="product-add-card-view-text font-medium">
+                {'Add'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {!!productVariant?.categories?.length && (

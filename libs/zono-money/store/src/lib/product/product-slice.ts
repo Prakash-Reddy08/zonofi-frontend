@@ -13,6 +13,7 @@ export interface ProductState {
   productLineItems: {
     productVariantId: number;
     quantity: number;
+    productMOQ: number;
   }[];
 }
 

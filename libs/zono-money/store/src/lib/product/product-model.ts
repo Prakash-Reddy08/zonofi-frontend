@@ -164,6 +164,7 @@ export interface ProductVariant {
   quantity: number;
   popularity: number;
   isDefault?: boolean;
+  newQty?: number;
 }
 
 export interface ProductPromotion {

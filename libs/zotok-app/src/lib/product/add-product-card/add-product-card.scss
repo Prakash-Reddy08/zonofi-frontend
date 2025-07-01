@@ -97,3 +97,49 @@
 .product-promotion-view {
   margin-top: 4px;
 }
+
+.product-matched-view {
+  align-self: flex-start;
+  flex-direction: row;
+  gap: 12px;
+}
+
+.product-matched-remove {
+  width: 24px;
+  height: 24px;
+}
+
+.product-matched-edit-view {
+  flex-direction: row;
+  align-items: center;
+  background-color: #ebf6fd;
+  border-radius: 6px;
+  border: 1px solid #32a7e8;
+  border-radius: 6px;
+  border-bottom-width: 3px;
+}
+
+.product-matched-edit-minus {
+  background-color: #ebf6fd;
+  padding: 10px 4px 10px 10px;
+  border-bottom-left-radius: 6px;
+  border-top-left-radius: 6px;
+}
+
+.product-matched-edit-plus {
+  background-color: #ebf6fd;
+  padding: 10px 10px 10px 4px;
+  border-bottom-right-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.product-matched-edit-input {
+  background-color: #ebf6fd;
+  padding: 10px 2px;
+  font-size: 16px;
+  color: var(--black);
+  border: none;
+  width: 25px;
+  text-align: center;
+  outline: none;
+}

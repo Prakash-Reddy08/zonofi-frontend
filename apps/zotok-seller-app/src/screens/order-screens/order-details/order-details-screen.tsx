@@ -43,6 +43,7 @@ export const OrderDetailsScreen: React.FC = () => {
     approvePoResponse,
     onPlaceOrder,
     checkoutApiResponse,
+    currentOrderId,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
@@ -58,7 +59,7 @@ export const OrderDetailsScreen: React.FC = () => {
         productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
       })
     );
-    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${poDetailsData?.pofileId}`);
+    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
   };
 
   const RightAddComponent = () => {
