@@ -1992,7 +1992,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   return (
     <AllInclusiveTable
       columns={columns}
-      data={getProductRowCellDataMap(productsResponse ?? [])}
+      data={getRowCellDataMap(data ?? [])}
       containerRef={tableParams.containerRef}
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
