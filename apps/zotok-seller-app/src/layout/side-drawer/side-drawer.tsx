@@ -12,7 +12,7 @@ import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
-  open = true,
+  open = false,
   onClose,
 }) => {
   return (

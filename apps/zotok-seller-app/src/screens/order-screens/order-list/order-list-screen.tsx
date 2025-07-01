@@ -3,7 +3,6 @@ import './order-list-screen.scss';
 import {
   CommonModal,
   DateRangeSelector,
-  ScreenWrapper,
   SVGS,
   View,
   OrderCard,
@@ -15,6 +14,7 @@ import {
 } from '@zonofi/zotok-app';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
+import { BaseLayout } from '../../../layout';
 
 export const OrderListScreen: React.FC = () => {
   const {
@@ -38,7 +38,7 @@ export const OrderListScreen: React.FC = () => {
 
   return (
     <>
-      <ScreenWrapper
+      <BaseLayout
         headerProps={{
           title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange),
@@ -48,7 +48,7 @@ export const OrderListScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
-        onScroll={onScroll}
+        screenProps={{ onScroll }}
       >
         <View className="order-list-content">
           {isEmpty(ordersData) && (
@@ -69,7 +69,7 @@ export const OrderListScreen: React.FC = () => {
           <View ref={lastItemRef} className="last-item-ref" />
           {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
-      </ScreenWrapper>
+      </BaseLayout>
 
       {showCalender && (
         <CommonModal

@@ -3,11 +3,9 @@ import './active-customers-screen.scss';
 import {
   View,
   SVGS,
-  Header,
   CommonModal,
   DateRangeSelector,
   CommonButton,
-  ScreenWrapper,
   CustomerCard,
   SpinnerLoader,
   getTextFromRange,
@@ -24,6 +22,7 @@ import {
   updateAppliedDateRange,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { BaseLayout } from '../../../layout';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
@@ -61,17 +60,16 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   return (
     <>
-      <ScreenWrapper
+      <BaseLayout
         headerProps={{
           title: 'Active Customers',
           subtitle: getTextFromRange(appliedDateRange),
-          onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],
           onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
           },
         }}
-        onScroll={onScroll}
+        screenProps={{ onScroll }}
       >
         <View
           className={`active-customers-content 
@@ -112,7 +110,7 @@ export const ActiveCustomersScreen: React.FC = () => {
             />
           </View>
         )}
-      </ScreenWrapper>
+      </BaseLayout>
 
       {showCalender && (
         <CommonModal

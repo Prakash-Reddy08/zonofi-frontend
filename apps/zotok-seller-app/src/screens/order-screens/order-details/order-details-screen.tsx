@@ -1,7 +1,6 @@
 import React from 'react';
 import './order-details-screen.scss';
 import {
-  ScreenWrapper,
   SVGS,
   View,
   Text,
@@ -21,6 +20,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
+import { ScreenWrapper } from '../../../layout';
 
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();

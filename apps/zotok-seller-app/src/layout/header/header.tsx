@@ -1,7 +1,6 @@
 import React from 'react';
 import './header.scss';
-import { TouchableOpacity, View, Text } from '../../common';
-import { SVGS } from '../../assets';
+import { SVGS, TouchableOpacity, View, Text } from '@zonofi/zotok-app';
 
 export interface HeaderProps {
   title?: string;
