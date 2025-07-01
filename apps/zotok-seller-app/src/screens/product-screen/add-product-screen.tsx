@@ -10,9 +10,11 @@ import {
   useProductList,
   SpinnerLoader,
   OrderProductActionType,
+  EmptyStateView,
 } from '@zonofi/zotok-app';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
+import { isEmpty } from 'lodash';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -45,6 +47,13 @@ export const AddProductScreen: React.FC = () => {
       </View>
 
       <View className="product-card-container" onScroll={onScroll}>
+        {isEmpty(productsData) && (
+          <EmptyStateView
+            imageSrc={SVGS.NoProductIcon}
+            message="No Products found"
+          />
+        )}
+
         {productsData?.map((product) => {
           return (
             <AddProductCard

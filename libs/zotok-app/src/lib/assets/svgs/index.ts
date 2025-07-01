@@ -38,8 +38,10 @@ import PromotionDiscount from './promotion-discount.svg';
 import FreePromotionIcon from './free-promotion-icon.svg';
 import MinusBlueIcon from './minus-blue-icon.svg';
 import PlusBlueIcon from './plus-blue-icon.svg';
+import NoProductIcon from './no-products-icon.svg';
 
 export const SVGS = {
+  NoProductIcon,
   MinusBlueIcon,
   PlusBlueIcon,
   FreePromotionIcon,
