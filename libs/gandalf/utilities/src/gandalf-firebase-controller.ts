@@ -1,6 +1,8 @@
 import {
+  AgentFlowOptIn,
   AgentFlowProgress,
   dispatch,
+  getAgentDataFromFirebase,
   getUserId,
   store,
   updateAgentDataFromFirebase,
@@ -14,6 +16,7 @@ import {
   addDoc,
   query,
   limit,
+  where,
 } from 'firebase/firestore';
 
 const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
@@ -35,30 +38,58 @@ export const initializeAgentFlow = async (userId: string) => {
       { title: 'waba_success', order: 3 },
     ];
 
-    const agentFlowItemsSnapshot = await getDocs(
-      query(agentFlowItemsRef, limit(1))
-    );
+    const agentFlowItemsSnapshot = await getDocs(agentFlowItemsRef);
 
-    if (!agentFlowItemsSnapshot.empty) {
-      console.log(`Agent flow already initialized for user ${userId}`);
-      return []; // Or return existing agent flow if needed
-    }
+    // Check if agent flow items exist
+    const hasAgentFlowItems = !agentFlowItemsSnapshot.empty;
+
+    // Check if optedIn field exists
+    const optedInQuery = query(
+      agentFlowItemsRef,
+      where('optedIn', '!=', null),
+      limit(1)
+    );
+    const optedInSnapshot = await getDocs(optedInQuery);
+    const hasOptedInField = !optedInSnapshot.empty;
 
     let agentFlowUpdatedItems = [];
-    for (const agentFlowItem of agentFlowItems) {
-      const agentFlowItemDoc = await addDoc(agentFlowItemsRef, {
-        title: agentFlowItem?.title,
-        status: 'pending',
-        order: agentFlowItem?.order,
+
+    // Initialize agent flow items if they don't exist
+    if (!hasAgentFlowItems) {
+      for (const agentFlowItem of agentFlowItems) {
+        const agentFlowItemDoc = await addDoc(agentFlowItemsRef, {
+          title: agentFlowItem.title,
+          status: 'pending',
+          order: agentFlowItem.order,
+          createdAt: new Date().toISOString(),
+        });
+        agentFlowUpdatedItems.push(agentFlowItemDoc);
+        console.log(
+          `Initialized agent flow item ${agentFlowItem.title} for user ${userId} : `,
+          ' docId : ',
+          agentFlowItemDoc?.id
+        );
+      }
+    } else {
+      console.log(`Agent flow already initialized for user ${userId}`);
+    }
+
+    // Add optedIn field if it doesn't exist
+    if (!hasOptedInField) {
+      const optedInDoc = await addDoc(agentFlowItemsRef, {
+        optedIn: false,
         createdAt: new Date().toISOString(),
       });
-      agentFlowUpdatedItems.push(agentFlowItemDoc);
+      agentFlowUpdatedItems.push(optedInDoc);
       console.log(
-        `Initialized agent flow item ${agentFlowItem} for user ${userId} : `,
+        `Added optedIn field for user ${userId} : `,
         ' docId : ',
-        agentFlowItemDoc?.id
+        optedInDoc?.id
       );
+    } else {
+      console.log(`OptedIn field already exists for user ${userId}`);
     }
+
     return agentFlowUpdatedItems;
   } catch (error) {
     throw new Error(`Error initializing agent flow for user: ${error}`);
@@ -104,36 +135,73 @@ export const getAgentFlowProgress = async () => {
 export const updateAgentFlowProgress = async (order: number) => {
   const userId = getUserId(store.getState());
   const agentFlowDataFromFirebase = await getAgentFlowProgress();
+
+  const targetItem = agentFlowDataFromFirebase?.find(
+    (i) => 'order' in i && i.order === order
+  );
+
   if (
-    agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
-    'completed'
+    targetItem &&
+    'order' in targetItem &&
+    targetItem.status !== 'completed'
   ) {
-    const itemId = agentFlowDataFromFirebase?.find(
-      (i) => i?.order === order
-    )?.id;
     console.log(
       'item id from updateAgentFlowProgress: ',
-      itemId,
+      targetItem.id,
       'item status from updateAgentFlowProgress: ',
-      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status
+      targetItem.status
     );
-    if (itemId) {
-      const itemRef = doc(
-        globalThis.sellerFirebasedb,
-        IS_PROD_ENV ? 'users_prod' : 'users_qa',
-        userId,
-        'agent_flow',
-        itemId
-      );
-      await updateDoc(itemRef, {
-        status: 'completed',
-        updatedAt: new Date().toISOString(),
-      });
 
-      getAgentFlowProgress();
-    } else {
-      console.error('itemId not found !');
-    }
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow',
+      targetItem.id
+    );
+
+    await updateDoc(itemRef, {
+      status: 'completed',
+      updatedAt: new Date().toISOString(),
+    });
+
+    getAgentFlowProgress();
+  }
+};
+
+/** updates agent-flow-status by adding opted-in as true in the agent checklist from firebase : "users_<env>/<userId>/agent_flow" and returns true. */
+export const updateOptedInstatus = async () => {
+  const userId = getUserId(store.getState());
+  const optedInDoc = getAgentDataFromFirebase(store.getState());
+  console.log('updated field for userId for opted-in state : ', userId);
+  const optedInDocId = optedInDoc?.find((i) => 'optedIn' in i)?.id;
+  console.log('optedIn field id for opted-in state : ', optedInDocId);
+
+  if (
+    optedInDoc?.find((i): i is AgentFlowOptIn => 'optedIn' in i)?.optedIn ===
+    true
+  ) {
+    console.log('optedIn status already true for user : ', userId);
+    return false;
+  }
+
+  const itemRef = doc(
+    globalThis.sellerFirebasedb,
+    IS_PROD_ENV ? 'users_prod' : 'users_qa',
+    userId,
+    'agent_flow',
+    optedInDocId!
+  );
+  try {
+    await updateDoc(itemRef, {
+      optedIn: true,
+    });
+    console.log('Opted-in status updated for user : ', userId);
+    getAgentFlowProgress();
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
   }
 };
 

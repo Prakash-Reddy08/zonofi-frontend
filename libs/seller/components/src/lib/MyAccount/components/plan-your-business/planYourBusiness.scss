@@ -289,9 +289,51 @@
       }
     }
 
+    .scroll-to-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      padding: 16px;
+      box-sizing: border-box;
+      width: 32px;
+      height: 32px;
+      background: #32a7e8;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      z-index: 1000;
+
+      &.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      &:hover {
+        background: #ebf6fd;
+        transform: translateY(-5px);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.4);
+      }
+
+      /* Arrow icon */
+      .arrow-down {
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 8px solid white;
+        animation: bounce 2s infinite;
+      }
+    }
+
     .bottom_content {
       font-family: 'Segoe-UI-VF';
-      padding: 24px 0 0;
       text-align: center;
       color: #bfbfbf;
 
