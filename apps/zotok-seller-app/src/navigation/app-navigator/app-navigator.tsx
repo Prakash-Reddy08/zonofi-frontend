@@ -72,7 +72,7 @@ export const AppNavigator: React.FC = () => {
           }
         });
     }
-  }, []);
+  }, [sellerWorkspaceId, token]);
 
   useEffect(() => {
     const handleOrientationChange = () => {

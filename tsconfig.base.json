@@ -125,8 +125,8 @@
         "libs/super-admin/components/src/index.ts"
       ],
       "@zonofi/support": ["libs/support/src/index.ts"],
-      "@zonofi/svg-icons/*": ["libs/svg-icons/src/assets/*"],
-      "@zonofi/svg-kit/*": ["libs/svg-kit/src/*"],
+      "@zonofi/svg-icons/*": ["libs/svg-kit/src/icons/*"],
+      "@zonofi/svg-kit/*": ["libs/svg-kit/src/assets/*"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
