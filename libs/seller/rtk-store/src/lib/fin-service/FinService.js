@@ -7,7 +7,7 @@ class FinService {
   constructor() {
     this.isInitialized = false;
     this.userJourney = {
-      currentPage: window.location.pathname,
+      currentPage: window?.location?.pathname,
       path: [],
       currentAction: null,
       lastUpdated: new Date(),
