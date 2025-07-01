@@ -10,7 +10,7 @@ import {
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { InviteUserType } from '../../types';
 import { isEmpty } from 'lodash';
-import { formatAddress } from '../../helpers';
+import { formatAddress, getModifiedErrorMessage } from '../../helpers';
 
 export const handleCustomerCreation = (
   createCustomersAPIResponse: any,
@@ -72,9 +72,9 @@ export const handleCustomerCreation = (
     dispatch(
       showToast({
         canDisplay: true,
-        message:
-          createCustomersAPIResponse?.error?.data?.message ??
-          Strings.SOMETHING_WENT_WRONG,
+        message: getModifiedErrorMessage(
+          createCustomersAPIResponse?.error?.data
+        ),
         responseStatus: 'ERROR',
         type: ErrorVariants.DANGER,
       })

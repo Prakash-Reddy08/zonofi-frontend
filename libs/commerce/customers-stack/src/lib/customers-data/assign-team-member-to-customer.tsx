@@ -32,8 +32,9 @@ import { StyleSheet } from 'react-native';
 import { isEmpty } from 'lodash';
 import { titleTruncate } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { ZoButton } from '@zonofi/zo-components';
+import { AvatarSizeVariants, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
+import './assign-team-member-to-customer.scss';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';
@@ -51,7 +52,7 @@ const teamMemberColumnConfig = {
   },
   role: { name: 'Roles' },
   action: {
-    name: '',
+    name: 'Actions',
     alignment: 'flex-end',
     isComponent: true,
   },
@@ -131,30 +132,29 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         .map((item: TeamMember) => {
           return {
             member: (
-              <View style={styles.profileContainer}>
-                <Avatar
+              <div className="profileContainer" style={styles.profileContainer}>
+                {/* <Avatar
                   title={item?.name}
                   cfa={true}
                   profileUrl={item?.profilePic}
                   size={35}
-                />
-                <View style={[styles.flexColumn, { marginLeft: 8 }]}>
-                  <View style={styles.flexRow}>
-                    <View>
+                /> */}
+                <ZoAvatar title={item?.name} />
+                <div className="teamCol" style={{ marginLeft: 8 }}>
+                  <div className="teamRow">
+                    <div className="title">
                       <Text
-                        style={[
-                          styles.title,
-                          {
-                            color: theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                          },
-                        ]}
+                        style={{
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                          textTransform: 'capitalize',
+                        }}
                       >
                         {titleTruncate(item?.name, 16) ?? 'NA'}
                       </Text>
-                    </View>
-                  </View>
-                  <View style={styles.flexRow}>
+                    </div>
+                  </div>
+                  <div className="teamRow">
                     <Text
                       style={[
                         styles.text,
@@ -174,14 +174,25 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                           : ''
                       }${item?.userType ? ` | ${item?.userType}` : ''}`}
                     </Text>
-                  </View>
-                </View>
-              </View>
+                  </div>
+                </div>
+              </div>
             ),
-            role:
-              item?.teamMemberRole?.map((x) => x?.title).join(', ') ||
-              // @ts-ignore
-              item?.roles?.join(','),
+            // role:
+            //   item?.teamMemberRole?.map((x) => x?.title).join(', ') ||
+            //   // @ts-ignore
+            //   item?.roles?.join(','),
+            role: (
+              <Text
+                style={{
+                  color: '#595959',
+                  fontWeight: '400',
+                }}
+              >
+                {item?.teamMemberRole?.map((x) => x?.title).join(', ') || 'N/A'}
+              </Text>
+            ),
+
             action: (
               <AddMemberButton
                 type={AssignAction.TO_CUSTOMER}
@@ -214,9 +225,11 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
     <LinearGradientCard
       cardStyle={{
         flex: 1,
-        borderRadius: 4,
+        borderRadius: 8,
         borderColor: colors.chineseWhite.primary,
         borderWidth: 1,
+        margin: 12,
+        marginTop: 0,
         borderTopWidth: actionType === 'Assign' ? 0 : 1,
       }}
     >
@@ -324,6 +337,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         <AllInclusiveTable
           data={getRowCellDataMap(data) ?? []}
           columns={addActionTableConfig}
+          wrapperClassName="assignTeamMemberSec"
         />
       )}
       {actionType === 'Remove' && isEmpty(data) && (

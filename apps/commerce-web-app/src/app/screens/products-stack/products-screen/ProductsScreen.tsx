@@ -374,6 +374,7 @@ export const ProductsScreen: React.FC = () => {
               enableProducts={enableProducts}
               disableProducts={disableProducts}
               setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
+              productsResponse={productsResponse?.data?.products ?? []}
             />
           ) : appliedFilters &&
             !isEmpty(

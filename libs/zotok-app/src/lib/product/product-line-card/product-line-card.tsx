@@ -10,17 +10,18 @@ import {
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { CatalogueView, OrderProductUpdateType } from '../constants';
-import { SVGS } from '../assets';
-import { View, Text } from '../common';
+import { CatalogueView, OrderProductUpdateType } from '../../constants';
+import { SVGS } from '../../assets';
+import { View, Text } from '../../common';
 import {
   AddDiscount,
   LineDiscountCard,
   PromotionChips,
   QuantityEditorCard,
   RupeeInputField,
-} from '../order';
+} from '../../order';
 import { getFormattedAmount } from '@zonofi/common';
+import { camelCase, startCase } from 'lodash';
 
 interface ProductLineCardProps {
   lineItem: POLine;
@@ -152,7 +153,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
             <img
               className={
                 lineItem.productVariant?.assetUrl
-                  ? 'order-image product-image'
+                  ? 'order-image'
                   : 'order-image placeholder-image'
               }
               src={
@@ -166,16 +167,27 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
         <View className="order-details-product-info">
           <View>
-            <Text className="order-details-product-info-title font-medium">
-              {lineItem.productVariant?.translations?.[0]?.name}
+            <Text
+              className={`order-details-product-info-${
+                lineItem?.productVariantId ? 'title' : 'unmapped-title'
+              } font-medium`}
+            >
+              {lineItem?.productVariantId
+                ? lineItem.productVariant?.translations?.[0]?.name
+                : 'Unmapped'}
             </Text>
+            {!lineItem?.productVariantId && (
+              <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
+                camelCase(lineItem?.uploadedProductName)
+              )}`}</Text>
+            )}
 
             <View className="order-details-promotions">
               {lineItem?.promotionNames?.length > 0 && (
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {orderStatus !== 'accepted' &&
+              {/* {orderStatus !== 'accepted' &&
                 !lineItem?.lineDiscount?.discount && (
                   <AddDiscount
                     showDot={
@@ -185,7 +197,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     }
                     onPress={() => {}}
                   />
-                )}
+                )} */}
             </View>
             {lineItem?.lineDiscount?.discount && (
               <View className="order-details-discount-card">

@@ -11,3 +11,6 @@ export * from './spinner';
 export * from './empty-state';
 export * from './toast';
 export * from './loading-spinner';
+export * from './search-bar';
+export * from './promotion';
+export * from './tag-chip';

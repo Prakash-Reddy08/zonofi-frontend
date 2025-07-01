@@ -11,13 +11,18 @@ import {
   CommonButton,
   useOrderDetailsInfo,
   useOrderDetailsApi,
+  TouchableOpacity,
+  SELLER_WEBAPP_ROUTES,
+  EmptyStateView,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  dispatch,
   getOrderStatus,
   getScreenOrientation,
   PoOrderDetailsResponse,
   ScreenOrientationType,
+  updateOrderDetails,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
@@ -39,11 +44,37 @@ export const OrderDetailsScreen: React.FC = () => {
     approvePoResponse,
     onPlaceOrder,
     checkoutApiResponse,
+    currentOrderId,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
   );
+
+  const onAddComponentPress = () => {
+    dispatch(
+      updateOrderDetails({
+        customerName: poDetailsData?.customerFirmName ?? 'N/A',
+        orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
+        customerId: poDetailsData?.customerId ?? '',
+        productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
+      })
+    );
+    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+  };
+
+  const RightAddComponent = () => {
+    return (
+      <TouchableOpacity
+        className="header-right-container"
+        onPress={onAddComponentPress}
+      >
+        <Text className="header-right-container-text font-semibold">
+          {'+ Add'}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <ScreenWrapper
@@ -51,6 +82,7 @@ export const OrderDetailsScreen: React.FC = () => {
         title: 'Order Details',
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.BackArrow,
+        rightComponent: <RightAddComponent />,
       }}
     >
       <View
@@ -78,26 +110,34 @@ export const OrderDetailsScreen: React.FC = () => {
           ))}
         </View>
 
-        {!isEmpty(poDetailsData?.lines) && (
-          <View className="order-details-product-card">
-            <Text className="order-details-product-card-title font-semibold">
-              {`${poDetailsData?.lines.length} Products`}
-            </Text>
+        <View className="order-details-product-card">
+          {isEmpty(poDetailsData?.lines) ? (
+            <EmptyStateView
+              imageSrc={SVGS.NoProductIcon}
+              message="No Products found"
+              className="order-product-empty-view"
+            />
+          ) : (
+            <>
+              <Text className="order-details-product-card-title font-semibold">
+                {`${poDetailsData?.lines.length} Products`}
+              </Text>
 
-            <View className="order-details-products-wrapper">
-              {poDetailsData?.lines.map((lineItem, index) => (
-                <ProductLineCard
-                  key={`${lineItem.productVariantId}-${index}`}
-                  lineItem={lineItem}
-                  onRemovePress={onRemovePress}
-                  handleUpdate={handleUpdate}
-                  onLineDiscountRemove={onLineDiscountRemove}
-                  showRemoveLine={poDetailsData?.lines?.length > 1}
-                />
-              ))}
-            </View>
-          </View>
-        )}
+              <View className="order-details-products-wrapper">
+                {poDetailsData?.lines.map((lineItem, index) => (
+                  <ProductLineCard
+                    key={`${lineItem.productVariantId}-${index}`}
+                    lineItem={lineItem}
+                    onRemovePress={onRemovePress}
+                    handleUpdate={handleUpdate}
+                    onLineDiscountRemove={onLineDiscountRemove}
+                    showRemoveLine={poDetailsData?.lines?.length > 1}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+        </View>
       </View>
 
       <View className={`order-details-button-view ${orderStatus}`}>

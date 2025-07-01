@@ -31,8 +31,24 @@ import ZotokLogo from './zotok-logo-green.svg';
 import OrderSuccess from './order_success.svg';
 import ArrowRightWhite from './arrow_right-white.svg';
 import NoFulfillOrder from './no-fulfill-order.svg';
+import CrossIcon from './cross-icon.svg';
+import CrossRedIcon from './cross-red-icon.svg';
+import SearchIcon from './search-icon.svg';
+import PromotionDiscount from './promotion-discount.svg';
+import FreePromotionIcon from './free-promotion-icon.svg';
+import MinusBlueIcon from './minus-blue-icon.svg';
+import PlusBlueIcon from './plus-blue-icon.svg';
+import NoProductIcon from './no-products-icon.svg';
 
 export const SVGS = {
+  NoProductIcon,
+  MinusBlueIcon,
+  PlusBlueIcon,
+  FreePromotionIcon,
+  PromotionDiscount,
+  SearchIcon,
+  CrossRedIcon,
+  CrossIcon,
   NoFulfillOrder,
   ArrowRightWhite,
   DeleteIcon,

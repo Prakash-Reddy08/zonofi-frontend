@@ -91,7 +91,7 @@ import {
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
-import { ZoButton } from '@zonofi/zo-components';
+import { ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
 
 interface SortBy {
@@ -290,7 +290,7 @@ const Customers: React.FC = () => {
       const { pageNo, pageSize, additionalColumns } = userViewPreference;
       return {
         pageNo: pageNo || 1,
-        pageSize: pageSize || 10,
+        pageSize: pageSize || 20,
         additionalColumns: additionalColumns || [],
       };
     }, [userViewPreference]);
@@ -805,15 +805,32 @@ const Customers: React.FC = () => {
         : 'from customer';
     const textStyle = {
       ...theme.fontConfig.regular,
-      fontSize: 14,
-      color: theme.text.tertiary,
+      fontSize: 16,
+      color: theme.text.primary,
     };
 
     return (
       <div style={styles.addActionSubHeaderContainer}>
-        <div style={textStyle}>{firstText}</div>
-        <Avatar size={24} cfa={true} title={assignedTeamMembers.name} />
-        <div style={textStyle}>{assignedTeamMembers.name}</div>
+        <div
+          style={{
+            fontSize: '16px',
+            ...theme.fontConfig.regular,
+            fontWeight: 400,
+          }}
+        >
+          {firstText}
+        </div>
+        {/* <Avatar size={24} cfa={true} title={assignedTeamMembers.name} /> */}
+        <ZoAvatar title={assignedTeamMembers.name} />
+        <div
+          style={{
+            fontSize: '16px',
+            ...theme.fontConfig.regular,
+            fontWeight: 400,
+          }}
+        >
+          {assignedTeamMembers.name}
+        </div>
       </div>
     );
   };
@@ -1574,7 +1591,7 @@ const styles = StyleSheet.create({
   addActionSubHeaderContainer: {
     display: 'flex',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
   },
   buttonStyle: {
     flexDirection: 'row',
