@@ -82,7 +82,9 @@ export const OrderDetailsScreen: React.FC = () => {
         title: 'Order Details',
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.BackArrow,
-        rightComponent: <RightAddComponent />,
+        ...(poDetailsData?.orderState === 'Approved'
+          ? {}
+          : { rightComponent: <RightAddComponent /> }),
       }}
     >
       <View
