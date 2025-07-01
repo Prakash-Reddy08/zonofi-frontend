@@ -18,6 +18,7 @@ import {
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Cfas } from '../views/cfas';
+import { BeatPlans } from '../views/beatPlans';
 
 export const useERPDataSyncPreview = () => {
   const navigate = useNavigate();
@@ -129,6 +130,18 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
+      case 'Beat Plan':
+        return (
+          <BeatPlans
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.BEATPLAN_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -143,6 +156,7 @@ export const useERPDataSyncPreview = () => {
       'LEDGER_DETAILS',
       'PRICE_LIST',
       'CFA_MASTER',
+      'BEATPLAN_MASTER',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);
