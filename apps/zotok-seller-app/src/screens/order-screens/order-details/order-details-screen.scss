@@ -35,12 +35,17 @@
   border-style: solid;
   border-radius: 50px;
   padding: 8px 12px;
-  
+
   &-text {
     font-size: 14px;
     color: var(--white);
   }
 }
+
+.order-product-empty-view{
+  margin-top: 40%;
+}
+
 .order-details-products-wrapper {
   overflow: scroll;
   padding: 0 12px;
