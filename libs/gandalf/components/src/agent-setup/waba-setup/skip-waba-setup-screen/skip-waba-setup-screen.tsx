@@ -94,13 +94,13 @@ export const SkipWABASetupScreen: React.FC = () => {
             >
               <div className="primary-font-regular skip-waba-setup-container-text-container-copy-short-link-container-link">
                 <a
-                  href={link}
+                  href={`https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital/login`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {}}
                 >
-                  {link}
-                  {/* <FaExternalLinkAlt className="embedded-signup-icon" /> */}
+                  https://app-{process.env.NX_APP_ENV?.toLowerCase()}
+                  .zono.digital/login
                 </a>
               </div>
               <div className="skip-waba-setup-container-text-container-copy-short-link-container-icons">
@@ -142,24 +142,6 @@ export const SkipWABASetupScreen: React.FC = () => {
             )}
           </div>
         </div>
-        <ZoButton
-          label="Launch ZöTok"
-          size="large"
-          endIcon={
-            <span style={{ display: 'flex', alignItems: 'center' }}>
-              <img
-                src={SVGS.RightArrowIcon}
-                width={20}
-                height={21}
-                alt=""
-                className="ArrowRight"
-              />
-            </span>
-          }
-          isLoading={false}
-          onClick={() => {}}
-          className="skip-waba-setup-container-button"
-        />
       </div>
     </div>
   );
