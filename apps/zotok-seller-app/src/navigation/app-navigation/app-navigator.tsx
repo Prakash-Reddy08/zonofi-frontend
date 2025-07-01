@@ -32,6 +32,7 @@ export const AppNavigator: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+
   const token = searchParams.get('token');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const teamMemberId = searchParams.get('teamMemberId');

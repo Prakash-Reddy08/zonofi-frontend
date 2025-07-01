@@ -20,12 +20,14 @@ interface AddProductCardProps {
     productVariant: ProductVariant,
     type?: OrderProductActionType
   ) => void;
+  showImage?: boolean;
 }
 
 export const AddProductCard: React.FC<AddProductCardProps> = ({
   product,
   onAddProductPress,
   onProductRemoveAndUpdate,
+  showImage = true,
 }) => {
   const productLineItems = useAppSelector(getProductLineItems);
 
@@ -53,16 +55,18 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
 
   return (
     <View key={product.id} className="product-card-view">
-      <View
-        className={`product-image-view ${
-          imageUrl ? 'product-image-bg' : 'placeholder-image-bg'
-        }`}
-      >
-        <img
-          className={imageUrl ? 'product-image' : 'placeholder-image'}
-          src={imageUrl ? imageUrl : SVGS.EmptyProduct}
-        />
-      </View>
+      {showImage && (
+        <View
+          className={`product-image-view ${
+            imageUrl ? 'product-image-bg' : 'placeholder-image-bg'
+          }`}
+        >
+          <img
+            className={imageUrl ? 'product-image' : 'placeholder-image'}
+            src={imageUrl ? imageUrl : SVGS.EmptyProduct}
+          />
+        </View>
+      )}
 
       <View className="product-details-view">
         <View className="product-details-view-heading">

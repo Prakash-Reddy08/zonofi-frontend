@@ -92,6 +92,10 @@ export const useOrderList = () => {
     });
   };
 
+  const memoizedOrderData = useMemo(() => {
+    return ordersApiResponse?.data?.order ?? [];
+  }, [ordersApiResponse?.data?.order]);
+
   const {
     data: ordersData,
     pageNo,
@@ -101,7 +105,7 @@ export const useOrderList = () => {
     isPageLoading,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
-    apiResponseData: ordersApiResponse?.data?.order ?? [],
+    apiResponseData: memoizedOrderData,
     isLoading: ordersApiResponse.isLoading,
     uniqueKey: 'id',
     dependencies: [
