@@ -67,4 +67,5 @@ export enum MasterToStepperEnum {
   'RETURN_ORDER_INBOUND' = 'Returns',
   'INVOICE_INBOUND' = 'Invoices',
   'PRICE_LIST' = 'Price List',
+  'BEATPLAN_MASTER' = 'Beat Plan',
 }

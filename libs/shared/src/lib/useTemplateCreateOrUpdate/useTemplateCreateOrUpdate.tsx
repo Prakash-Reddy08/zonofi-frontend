@@ -15,6 +15,7 @@ import {
   useLazyGetTemplateWithIdQuery,
   useTemplateCustomMutation,
   useTemplatListMutation,
+  useUploadOrgsWorkspaceDocumentsMutation,
   WabaTemplateResponse,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -146,6 +147,8 @@ export const useTemplateCreateOrUpdate = () => {
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
   const [templateCustom, templateCustomResponse] = useTemplateCustomMutation();
+  const [getPresignedUrl, getPresignedUrlRespnse] =
+    useUploadOrgsWorkspaceDocumentsMutation();
   const [getTemplateWithId, getTemplateWithIdResponse] =
     useLazyGetTemplateWithIdQuery();
 

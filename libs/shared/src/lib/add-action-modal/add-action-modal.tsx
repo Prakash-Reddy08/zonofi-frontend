@@ -39,8 +39,8 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
           ...globalStyles.displayFlex,
           ...globalStyles.flex1,
           ...globalStyles.flexColumn,
-          ...globalStyles.p32,
-          background: theme.primary,
+          padding: '0px',
+          background: '#ECF0F4',
           overflowY: 'hidden',
         }}
       >

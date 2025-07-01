@@ -1,0 +1,63 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { store } from '../root/ReduxStore.store';
+
+export const COMMON_FEATURE_KEY = 'commonData';
+
+export interface CommonDataState {
+  searchKey: string;
+  selectedItemIds: string[];
+}
+
+export const initialCommonDataState: CommonDataState = {
+  searchKey: '',
+  selectedItemIds: [],
+};
+
+export const commonDataSlice = createSlice({
+  name: COMMON_FEATURE_KEY,
+  initialState: initialCommonDataState,
+  reducers: {
+    updateSearchKey: (state, action: PayloadAction<string>) => {
+      state.searchKey = action.payload;
+    },
+    removeSearchKey: (state) => {
+      state.searchKey = '';
+    },
+    updateSelectedItemIds(state, action: PayloadAction<string>) {
+      const id = action.payload;
+
+      const index = state.selectedItemIds.indexOf(id);
+      if (index > -1) {
+        state.selectedItemIds.splice(index, 1);
+      } else {
+        state.selectedItemIds.push(id);
+      }
+    },
+    clearSelectedItemIds(state) {
+      state.selectedItemIds = [];
+    },
+  },
+});
+
+export const commonDataReducer = commonDataSlice.reducer;
+
+export const {
+  updateSearchKey,
+  removeSearchKey,
+  updateSelectedItemIds,
+  clearSelectedItemIds,
+} = commonDataSlice.actions;
+
+export const getCommonDataSliceState = (
+  rootState: ReturnType<typeof store.getState>
+): CommonDataState => rootState[COMMON_FEATURE_KEY];
+
+export const getSearchKey = createSelector(
+  getCommonDataSliceState,
+  (state) => state.searchKey
+);
+
+export const getSelectedItemIds = createSelector(
+  getCommonDataSliceState,
+  (state) => state.selectedItemIds
+);
