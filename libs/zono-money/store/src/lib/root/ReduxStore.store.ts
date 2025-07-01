@@ -4,7 +4,6 @@ import { configureStore } from '@reduxjs/toolkit';
 import { zonoApi } from '../api';
 import { userAuthSlice } from '../user-auth';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
-import { invoiceSlice } from '../invoice/invoice-slice';
 import { localAppStorage } from './local-storage';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { orderDataSlice } from '../order';
@@ -17,7 +16,6 @@ const persistConfig = {
     'zonoAPI',
     userAuthSlice.name,
     customerInviteSlice.name,
-    invoiceSlice.name,
     orderDataSlice.name,
     dateStateSlice.name,
   ],
