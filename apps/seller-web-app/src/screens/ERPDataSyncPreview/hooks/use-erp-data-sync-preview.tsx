@@ -6,6 +6,7 @@ import {
   Ledger,
   PriceList,
   Orders,
+  Divisions,
 } from '../views';
 import { MasterToStepperEnum } from '../model';
 import {
@@ -142,6 +143,18 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
+      case 'Divisions':
+        return (
+          <Divisions
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.DIVISION_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -157,6 +170,7 @@ export const useERPDataSyncPreview = () => {
       'PRICE_LIST',
       'CFA_MASTER',
       'BEATPLAN_MASTER',
+      'DIVISION_MASTER',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);
