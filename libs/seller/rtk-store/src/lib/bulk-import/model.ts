@@ -921,6 +921,7 @@ export const codeToMaster = {
   PriceList: 'PRICE_LIST',
   Order: 'CART_INBOUND',
   Cfa: 'CFA_MASTER',
+  BeatPlan: 'BEATPLAN_MASTER',
 };
 
 export const mastersToCode = {
@@ -930,6 +931,7 @@ export const mastersToCode = {
   LEDGER_DETAILS: 'Ledger',
   PRICE_LIST: 'PriceList',
   CFA_MASTER: 'Cfa',
+  BEATPLAN_MASTER: 'BeatPlan',
 };
 
 export interface ListData {
