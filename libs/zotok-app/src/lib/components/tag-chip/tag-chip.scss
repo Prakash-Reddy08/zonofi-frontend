@@ -1,0 +1,84 @@
+/* Backgrounds */
+.bg-color-1 {
+  background-color: #ceeaf9;
+}
+.bg-color-2 {
+  background-color: #c9e0ff;
+}
+.bg-color-3 {
+  background-color: #fce0ec;
+}
+.bg-color-4 {
+  background-color: #ffebc2;
+}
+.bg-color-5 {
+  background-color: #f4ecff;
+}
+
+/* Borders */
+.border-color-1 {
+  border: 1px solid #ceeaf9;
+}
+.border-color-2 {
+  border: 1px solid #c9e0ff;
+}
+.border-color-3 {
+  border: 1px solid #fce0ec;
+}
+.border-color-4 {
+  border: 1px solid #ffebc2;
+}
+.border-color-5 {
+  border: 1px solid #f4ecff;
+}
+
+/* Texts */
+.text-color-1 {
+  color: #164b68;
+}
+.text-color-2 {
+  color: #0d3a6a;
+}
+.text-color-3 {
+  color: #8a2c52;
+}
+.text-color-4 {
+  color: #734d00;
+}
+.text-color-5 {
+  color: #3f1b73;
+}
+
+.tag-chip-card {
+  padding: 4px;
+  column-gap: 2px;
+  border-radius: 4px;
+  border-width: 1px;
+  border-style: solid;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+
+  &-text {
+    font-size: 12px;
+  }
+}
+
+/* Default */
+.default-chip {
+  background-color: #ffffff;
+  border: 1px solid #bfbfbf;
+}
+.default-text {
+  color: #000000;
+}
+
+/* Gray Tag Style */
+.bg-gray-tag {
+  background-color: #f0f0f0;
+  border: 1px solid #f0f0f0;
+}
+
+.text-gray-tag {
+  color: #000000;
+}
