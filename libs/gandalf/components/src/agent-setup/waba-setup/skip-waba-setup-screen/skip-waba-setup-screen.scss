@@ -33,11 +33,11 @@
       flex-direction: column;
       text-align: center;
       align-items: center;
-      gap: 2px;
+      gap: 6px;
 
       &-greeting-header {
-        font-size: 24px;
-        line-height: 32px;
+        font-size: 22px;
+        line-height: 28px;
         color: #262626;
       }
 
@@ -48,8 +48,8 @@
       }
 
       &-header {
-        font-size: 24px;
-        line-height: 32px;
+        font-size: 22px;
+        line-height: 28px;
         color: #262626;
       }
 
@@ -90,6 +90,8 @@
 
             a {
               text-align: left;
+              font-size: 14px;
+              line-height: 20px;
               text-decoration: underline;
               color: #000000;
             }
