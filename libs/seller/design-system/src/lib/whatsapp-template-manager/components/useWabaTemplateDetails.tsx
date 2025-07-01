@@ -9,7 +9,7 @@ import {
   PrincipalWorkspaceDetails,
   updateToast,
   useAppSelector,
-  useUploadWorkspaceDocumentsMutation,
+  useUploadOrgsWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
@@ -53,7 +53,7 @@ export const useWabaTemplateDetails = ({
 
   //   Media Uplaod for header
   const [getPresignedUrl, getPresignedUrlRespnse] =
-    useUploadWorkspaceDocumentsMutation();
+    useUploadOrgsWorkspaceDocumentsMutation();
 
   // redux states :
   const templateName = useAppSelector(getTemplateName);
@@ -136,12 +136,14 @@ export const useWabaTemplateDetails = ({
                 } else {
                   let errorOccured = false;
                   let presignedUrl: string = '';
+
                   const response = await getPresignedUrl({
-                    workspaceId: workspaceId,
-                    documentType: 'templates',
-                    entityId: `${templateName}_${templateLanguage}`,
-                    mimeType: uploadedFile?.file?.type,
-                    subType: 'templates',
+                    sellerWorkspaceId: workspaceId,
+                    body: {
+                      documentType: 'template',
+                      entityId: `${templateName}_${templateLanguage}`,
+                      mimeType: uploadedFile?.file?.type,
+                    },
                   })
                     .unwrap()
                     .catch((e) => {
@@ -151,7 +153,7 @@ export const useWabaTemplateDetails = ({
 
                   if (response && response?.presignedUrl) {
                     console.log('Got Presigned URL : ', response.presignedUrl);
-                    presignedUrl = response.presignedUrl;
+                    presignedUrl = response.presignedUrl.presignedUrl;
 
                     try {
                       console.log('Uploading ');

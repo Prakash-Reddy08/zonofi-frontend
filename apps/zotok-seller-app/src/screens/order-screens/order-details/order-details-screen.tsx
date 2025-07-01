@@ -76,7 +76,6 @@ export const OrderDetailsScreen: React.FC = () => {
     );
   };
 
-  console.log('poDetailsData?.lines--->', poDetailsData?.lines);
   return (
     <ScreenWrapper
       headerProps={{

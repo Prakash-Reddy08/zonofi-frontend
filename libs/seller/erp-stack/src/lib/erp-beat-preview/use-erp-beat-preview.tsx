@@ -1,4 +1,5 @@
 import {
+  BeatPlanSchedules,
   BulkImportDataRecord,
   BulkImportStatus,
   ColumnConfig,
@@ -7,6 +8,7 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/shared';
 import {
@@ -114,6 +116,7 @@ export const getTaskTag = (status) => {
         </div>
       );
     case 'skipped':
+    case 'analysed':
       return (
         <div
           style={{
@@ -168,7 +171,11 @@ export const useERPBeatPreview = () => {
   const [editedRecords, setEditedRecords] = useState<BulkImportDataRecord[]>(
     []
   );
-
+  const [itemsToBeUpdated, setItemsToBeUpdated] = useState<
+    Record<string, BeatPlanSchedules[]>
+  >({});
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
   const [uploadBatchDetailsAPI, uploadBatchDetailsAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateUploadBatchAPI, updateUploadBatchAPIResponse] =
@@ -176,23 +183,19 @@ export const useERPBeatPreview = () => {
 
   const isAllChecked = useMemo(() => {
     let res = true;
-    if (uploadBatchDetailsAPIResponse?.data?.records) {
-      for (
-        let i = 0;
-        i < uploadBatchDetailsAPIResponse?.data?.records?.length;
-        i++
-      ) {
-        const element = uploadBatchDetailsAPIResponse?.data?.records?.[i];
-        let isEdited = editedRecords?.find((i) => i?.id === element?.id);
-        if (isEdited) {
-          if (!isEdited?.toBeProcessed) {
-            res = false;
-            break;
-          }
-        } else if (!element?.toBeProcessed) {
+    const length = uploadBatchDetailsAPIResponse?.data?.records?.length || 0;
+    for (let i = 0; i < length; i++) {
+      const element = uploadBatchDetailsAPIResponse?.data?.records?.[i];
+      if (!element) continue;
+      const isEdited = itemsToBeUpdated?.[element?.id];
+      if (isEdited) {
+        if (isEdited.some((i) => !i?.toBeProcessed)) {
           res = false;
           break;
         }
+      } else if (element?.beatPlanSchedules?.some((i) => !i?.toBeProcessed)) {
+        res = false;
+        break;
       }
     }
     return res;
@@ -205,19 +208,14 @@ export const useERPBeatPreview = () => {
   const onClickUpdateUploadBatch = () => {
     updateUploadBatchAPI({
       uploadBatchId: uploadBatchId || '',
-      body:
-        editedRecords?.map((item) => {
-          return {
-            id: item?.id,
-            phone: item?.phone,
-            distributorCode: item?.distributorCode,
-            customerDetails_companyName: item?.customerDetails_companyName,
-            mapping_status: item?.mapping_status,
-            mapping_criteria: item?.mapping_criteria,
-            mapping_selected: item?.mapping_selected,
-            toBeProcessed: item?.toBeProcessed,
-          };
-        }) || [],
+      body: Object.keys(itemsToBeUpdated)?.map((key) => {
+        const value = itemsToBeUpdated[key];
+        return {
+          id: key,
+          beatPlanSchedules: value,
+          toBeProcessed: true,
+        };
+      }),
       params: {
         isConfirmed: true,
       },
@@ -230,73 +228,100 @@ export const useERPBeatPreview = () => {
   };
 
   const selectAll = () => {
-    console.log('called selectAll');
-    let temp = uploadBatchDetailsAPIResponse?.data?.records?.map((i) => {
-      return {
-        ...i,
-        toBeProcessed: true,
-      };
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId || '',
+      params: {
+        entity: MasterEnum.BEATPLAN_MASTER,
+        selectAll: true,
+      },
     });
-
-    let tempEditedRecords = [...editedRecords];
-    if (temp) {
-      for (let i = 0; i < temp?.length; i++) {
-        const element = temp?.[i];
-
-        const originalRecord =
-          uploadBatchDetailsAPIResponse?.data?.records?.filter(
-            (i) => i?.id === element?.id
-          )?.[0];
-
-        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
-
-        if (isEdited) {
-          tempEditedRecords.push(element);
-        } else {
-          tempEditedRecords = tempEditedRecords?.filter(
-            (i) => i?.id !== element?.id
-          );
-        }
-      }
-    }
-
-    setEditedRecords(tempEditedRecords);
   };
 
   const unselectAll = () => {
-    console.log('called unselectAll');
-    let temp = uploadBatchDetailsAPIResponse?.data?.records?.map((i) => {
-      return {
-        ...i,
-        toBeProcessed: false,
-      };
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId || '',
+      params: {
+        entity: MasterEnum.BEATPLAN_MASTER,
+        selectAll: false,
+      },
     });
-
-    let tempEditedRecords = [...editedRecords];
-    if (temp) {
-      for (let i = 0; i < temp?.length; i++) {
-        const element = temp?.[i];
-
-        const originalRecord =
-          uploadBatchDetailsAPIResponse?.data?.records?.filter(
-            (i) => i?.id === element?.id
-          )?.[0];
-
-        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
-
-        if (isEdited) {
-          tempEditedRecords.push(element);
-        } else {
-          tempEditedRecords = tempEditedRecords?.filter(
-            (i) => i?.id !== element?.id
-          );
-        }
-      }
+  };
+  const toggleParentSelection = (
+    beatPlanSchedules: BeatPlanSchedules[],
+    parentId: string
+  ) => {
+    const areAllChildrenChecked = beatPlanSchedules?.every(
+      (i) => i?.toBeProcessed
+    );
+    if (areAllChildrenChecked) {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            return {
+              ...i,
+              toBeProcessed: false,
+            };
+          }),
+        };
+      });
+    } else {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            return {
+              ...i,
+              toBeProcessed: true,
+            };
+          }),
+        };
+      });
     }
-
-    setEditedRecords(tempEditedRecords);
   };
 
+  const toggleChildSelection = (
+    beatPlanSchedules: BeatPlanSchedules[],
+    parentId: string,
+    childId: string | undefined,
+    item: BulkImportDataRecord
+  ) => {
+    const isChildChecked = itemsToBeUpdated?.[parentId]
+      ? itemsToBeUpdated?.[parentId]?.find((i) => i?.id === childId)
+          ?.toBeProcessed
+      : item?.beatPlanSchedules?.find((i) => i?.id === childId)?.toBeProcessed;
+    if (isChildChecked) {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            if (i?.id === childId) {
+              return {
+                ...i,
+                toBeProcessed: false,
+              };
+            }
+            return i;
+          }),
+        };
+      });
+    } else {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            if (i?.id === childId) {
+              return {
+                ...i,
+                toBeProcessed: true,
+              };
+            }
+            return i;
+          }),
+        };
+      });
+    }
+  };
   const erpCustomerColumnConfig: Record<any, ColumnConfig> = {
     checkBox: {
       name: '',
@@ -314,7 +339,7 @@ export const useERPBeatPreview = () => {
     customers: { name: 'Customers', field: 'component' },
     taskStatus: { name: 'Task Status', field: 'component' },
     reason: { name: 'Reason', field: 'component' },
-    mappingStatus: { name: 'Mapping Status', field: 'component' },
+    // mappingStatus: { name: 'Mapping Status', field: 'component' },
   };
 
   const columns = useReactTableCell(
@@ -324,7 +349,12 @@ export const useERPBeatPreview = () => {
     () => {},
     '',
     () => {},
-    undefined,
+    {
+      handleCheckboxClick: isAllChecked ? unselectAll : selectAll,
+      checkboxIcon: isAllChecked
+        ? SHARED_SVGS.CheckBoxZonoBlue
+        : SHARED_SVGS.CheckBoxDefault,
+    },
     isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
 
@@ -408,25 +438,40 @@ export const useERPBeatPreview = () => {
     );
   };
 
-  const getData = useCallback(() => {
+  const getData = () => {
     const rowIndexToRowSpanCount = new Map<number, number>();
     const rowToColIndexToRender = new Map<number, number[]>();
     const columnData = [];
     let newIndex = 0;
 
     uploadBatchDetailsAPIResponse?.data?.records.forEach((item) => {
-      //   let isEdited = editedRecords?.find((i) => i?.id === item?.id);
-
-      //   if (isEdited) {
-      //     item = isEdited;
-      //   }
+      const isEdited = itemsToBeUpdated?.[item?.id];
+      let beatPlanSchedules = item?.beatPlanSchedules;
+      if (isEdited) {
+        beatPlanSchedules = isEdited;
+      }
+      const isParentChecked = itemsToBeUpdated?.[item?.id]?.every(
+        (i) => i?.toBeProcessed
+      );
       rowIndexToRowSpanCount.set(
         newIndex,
         (item?.beatPlanSchedules?.length || 1) + 1
       );
       ++newIndex;
       columnData.push({
-        checkBox: <img src={SHARED_SVGS.CheckBoxDefault} />,
+        checkBox: (
+          <img
+            src={
+              isParentChecked
+                ? SHARED_SVGS.CheckBoxZonoBlue
+                : SHARED_SVGS.CheckBoxDefault
+            }
+            alt=""
+            onClick={() =>
+              toggleParentSelection(beatPlanSchedules || [], item?.id)
+            }
+          />
+        ),
         teamMember: (
           <ZoCustomerDetails
             customer={{
@@ -470,9 +515,31 @@ export const useERPBeatPreview = () => {
             text: item?.beatPlanSchedules?.[i]?.customerName || '',
           },
         ];
+        const isChecked = itemsToBeUpdated?.[item?.id]
+          ? itemsToBeUpdated?.[item?.id]?.find(
+              (idx) => idx?.id === item?.beatPlanSchedules?.[i]?.id
+            )?.toBeProcessed
+          : item?.beatPlanSchedules?.[i]?.toBeProcessed;
         ++newIndex;
         columnData.push({
-          checkBox: <img src={SHARED_SVGS.CheckBoxDefault} />,
+          checkBox: (
+            <img
+              src={
+                isChecked
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              onClick={() =>
+                toggleChildSelection(
+                  beatPlanSchedules || [],
+                  item?.id,
+                  item?.beatPlanSchedules?.[i]?.id,
+                  item
+                )
+              }
+              alt=""
+            />
+          ),
           teamMember: null,
           startDate: null,
           endDate: null,
@@ -481,7 +548,7 @@ export const useERPBeatPreview = () => {
                 'DD/MM/YYYY'
               )
             : '-',
-          type: '-',
+          type: item?.beatPlanSchedules?.[i]?.scheduleStatus || '-',
           taskStatus: item?.beatPlanSchedules?.[i]?.upload_status
             ? getTaskTag(item?.beatPlanSchedules?.[i]?.upload_status)
             : '',
@@ -503,7 +570,7 @@ export const useERPBeatPreview = () => {
       }
     });
     return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
-  }, [uploadBatchDetailsAPIResponse, editedRecords]);
+  };
 
   useEffect(() => {
     if (uploadBatchId && !isProcessing) {
@@ -520,7 +587,13 @@ export const useERPBeatPreview = () => {
         },
       });
     }
-  }, [uploadBatchId, pageSize, pageNo, isProcessing]);
+  }, [
+    uploadBatchId,
+    pageSize,
+    pageNo,
+    isProcessing,
+    updateProcessingStatusAPIResponse,
+  ]);
 
   useEffect(() => {
     if (updateUploadBatchAPIResponse?.isSuccess) {

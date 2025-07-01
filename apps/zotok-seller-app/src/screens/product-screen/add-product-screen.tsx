@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './add-product-screen.scss';
 import {
   SearchBar,
@@ -10,15 +10,26 @@ import {
   SpinnerLoader,
   OrderProductActionType,
   EmptyStateView,
+  CatalogueView,
 } from '@zonofi/zotok-app';
 import { useNavigate } from 'react-router-dom';
-import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
+import {
+  useAppSelector,
+  getOrderDetails,
+  getCatalogConfig,
+} from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { ScreenWrapper } from '../../layout';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+  const showImageViaConfig = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
+
   const {
     productsData,
     total,
@@ -63,6 +74,7 @@ export const AddProductScreen: React.FC = () => {
               onProductRemoveAndUpdate={(item, type) =>
                 onProductRemoveAndUpdate(item, type as OrderProductActionType)
               }
+              showImage={showImageViaConfig}
             />
           );
         })}

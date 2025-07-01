@@ -1,3 +1,4 @@
+import { useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   useGetProductsMutation,
   Product,
@@ -14,7 +15,6 @@ import {
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
-import { useEffect, useRef, useCallback } from 'react';
 import { debounce } from 'lodash';
 import { useParams } from 'react-router-dom';
 
@@ -67,6 +67,10 @@ export const useProductList = () => {
     };
   }, [fetchProducts]);
 
+  const memoizedProducts = useMemo(() => {
+    return getProductsListApiResponse?.data?.products ?? [];
+  }, [getProductsListApiResponse?.data?.products]);
+
   const {
     data: productsData,
     pageNo,
@@ -76,7 +80,7 @@ export const useProductList = () => {
     isPageLoading,
   } = usePaginatedList<Product>({
     fetchDataApiCall: fetchProducts,
-    apiResponseData: getProductsListApiResponse?.data?.products ?? [],
+    apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
     dependencies: [searchKey],
