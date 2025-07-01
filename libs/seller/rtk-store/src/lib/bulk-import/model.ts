@@ -69,6 +69,21 @@ export interface BulkImportDataResponse {
   dateFilter?: string[];
 }
 
+export interface BeatPlanSchedules {
+  id: string;
+  customerName: string;
+  customerId?: boolean;
+  routeName: any;
+  routeId: any;
+  scheduledDate: string;
+  createdAt: string;
+  updatedAt: string;
+  beatPlanId: string;
+  upload_status: any;
+  toBeProcessed: boolean;
+  mdmerror?: BulkImportDataMdmerror;
+}
+
 export interface BulkImportDataRecord {
   id: string;
   name: string;
@@ -265,6 +280,10 @@ export interface BulkImportDataRecord {
   email?: string;
   cityName?: string;
   postalCode?: string;
+  beatPlanSchedules?: BeatPlanSchedules[];
+  teamMemberName?: string;
+  teamMemberId?: string;
+  beatType?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -836,6 +855,7 @@ export interface GetErpColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    beatPlanType?: string;
   };
 }
 
@@ -1092,4 +1112,20 @@ export interface DeleteApiKeyResponse {
     error: string;
     statusCode: number;
   };
+}
+
+export enum MasterEnum {
+  'BATCH_MASTER' = 'BATCH_MASTER',
+  'CFA_MASTER' = 'CFA_MASTER',
+  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
+  'DIVISION_MASTER' = 'DIVISION_MASTER',
+  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
+  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
+  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
+  'ORDER_INBOUND' = 'ORDER_INBOUND',
+  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
+  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
+  'PRICE_LIST' = 'PRICE_LIST',
+  'CART_INBOUND' = 'CART_INBOUND',
+  'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
 }

@@ -1,5 +1,5 @@
 export * from './get-order-status';
 export * from './get-text-from-range';
 export * from './whatsapp-utils';
-export * from './patch-order-lines';
-export * from './patch-removed-order-lines';
+export * from './valid-date-range-object';
+export * from './get-promotion-details';

@@ -3,7 +3,9 @@ export const SELLER_WEBAPP_ROUTES = {
   CUSTOMER_DETAILS: '/active-customer/details',
   ACCEPT_ORDERS_LIST: '/orders/submitted',
   DRAFT_ORDERS_LIST: '/orders/draft',
+  FULFILLED_ORDERS_LIST: '/orders/accepted',
   ORDER_DETAILS: '/order/details',
   SURVEY_FORM: '/form',
   ERROR_SCREEN: '/error-screen',
+  ADD_PRODUCT: '/add-product',
 };

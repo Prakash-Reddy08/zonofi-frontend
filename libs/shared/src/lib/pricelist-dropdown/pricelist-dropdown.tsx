@@ -85,9 +85,22 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     [priceListReq, selectedPrincipal, screen]
   );
 
-  const filteredOptions = options.filter((option) =>
-    option.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // const filteredOptions = options.filter((option) =>
+  //   option.title.toLowerCase().includes(searchTerm.toLowerCase())
+  // );
+
+  const filteredOptions = useMemo(() => {
+    if (
+      selectedOption &&
+      searchTerm.toLowerCase() === selectedOption.title.toLowerCase()
+    ) {
+      return options;
+    }
+    return options.filter((option) =>
+      option.title.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [options, searchTerm, selectedOption]);
+
   const handleSelect = (option: PriceListOption) => {
     setSelectedOption({
       title: option.title,

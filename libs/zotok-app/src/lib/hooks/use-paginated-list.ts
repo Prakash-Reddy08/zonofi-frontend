@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { uniqBy } from 'lodash';
 
 interface UsePaginatedListProps<T> {
@@ -7,7 +7,7 @@ interface UsePaginatedListProps<T> {
   isLoading: boolean;
   isError?: boolean;
   uniqueKey: string;
-  dependencies?: string[];
+  dependencies?: any[];
   pageSize?: number;
 }
 
@@ -30,6 +30,11 @@ export const usePaginatedList = <T>({
   const fetchedPagesRef = useRef<Set<number>>(new Set());
   const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   const hasMoreDataRef = useRef(true);
+
+  const dependenciesKey = useMemo(
+    () => JSON.stringify(dependencies),
+    [dependencies]
+  );
 
   const onScroll = () => {
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
@@ -56,6 +61,13 @@ export const usePaginatedList = <T>({
   };
 
   useEffect(() => {
+    setPageNo(1);
+    setData([]);
+    fetchedPagesRef.current.clear();
+    hasMoreDataRef.current = true;
+  }, [dependenciesKey]);
+
+  useEffect(() => {
     if (
       !fetchedPagesRef.current.has(pageNo) &&
       hasMoreDataRef.current &&
@@ -63,7 +75,7 @@ export const usePaginatedList = <T>({
     ) {
       fetchDataApiCall({ pageNo, pageSize });
     }
-  }, [pageNo, ...dependencies]);
+  }, [pageNo, dependenciesKey]);
 
   useEffect(() => {
     if (!isLoading && !isError && apiResponseData) {
@@ -77,6 +89,8 @@ export const usePaginatedList = <T>({
 
       if (apiResponseData.length < pageSize) {
         hasMoreDataRef.current = false;
+      } else {
+        hasMoreDataRef.current = true;
       }
 
       setIsPageLoading(false);

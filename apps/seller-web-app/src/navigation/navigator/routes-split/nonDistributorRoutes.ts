@@ -48,6 +48,11 @@ const SurveyDetailsScreen = lazy(() =>
 const SurveyCreateScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.SurveyCreateScreen }))
 );
+const BeatUpload = lazy(() =>
+  import('../../../screens/beat-upload/beat-upload').then((m) => ({
+    default: m.BeatUpload,
+  }))
+);
 
 const nonDistrubutorRoutes = [
   {
@@ -114,6 +119,11 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path,
     element: SalesMemberDetailsFromReportScreen,
     permissions: ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.BEAT_UPLOAD_SCREEN.path,
+    element: BeatUpload,
+    permissions: ALL_ROUTES.BEAT_UPLOAD_SCREEN.permissions,
   },
 ];
 

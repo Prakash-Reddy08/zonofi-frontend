@@ -8,7 +8,7 @@ import {
   useLazyGetBillingAndPlanDetailsQuery,
   useGetBillingSummaryMutation,
   useTrackEventMutation,
-  finService
+  finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 

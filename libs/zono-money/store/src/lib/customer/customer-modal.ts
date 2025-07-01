@@ -1,4 +1,4 @@
-import { store } from '@zonofi/zono-money-store';
+import { store } from '../root/ReduxStore.store';
 
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;
@@ -37,8 +37,6 @@ export interface ExludeActiveCustomerRequest {
   exclude: boolean;
   inviteIds: string[];
 }
-
-export type ActiveCustRootState = ReturnType<typeof store.getState>;
 
 export interface CustomerDetailRequest {
   sellerWorkspaceId: string;

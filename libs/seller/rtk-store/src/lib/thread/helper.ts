@@ -314,17 +314,17 @@ export const getThreadFilterItems = (
       multiSelect: true,
       value: otherFiltersData,
     };
-    const appliedTreeFilter = appliedFilters?.treeFilter || {};
-    treeMappings.forEach(({ data, optionKey, root }) => {
-      if (data) {
-        const appliedFilterIds = getAppliedListFilterIds(
-          appliedTreeFilter,
-          optionKey
-        );
-        const reqData = convertToTreeInput(data, root, appliedFilterIds);
-        treeFilter[optionKey] = { applyParent: false, value: reqData };
-      }
-    });
+    // const appliedTreeFilter = appliedFilters?.treeFilter || {};
+    // treeMappings.forEach(({ data, optionKey, root }) => {
+    //   if (data) {
+    //     const appliedFilterIds = getAppliedListFilterIds(
+    //       appliedTreeFilter,
+    //       optionKey
+    //     );
+    //     const reqData = convertToTreeInput(data, root, appliedFilterIds);
+    //     treeFilter[optionKey] = { applyParent: false, value: reqData };
+    //   }
+    // });
   }
 
   return { listFilter, sectionFilter, treeFilter };

@@ -12,6 +12,8 @@ import {
   getIsTourActive,
   InputCfa,
   OutputCfa,
+  getActionToastData,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerListStatusTag,
@@ -32,6 +34,7 @@ import './customer-details-drawer.scss';
 import { CustomFieldsView } from './common';
 import { TailSpin } from 'react-loader-spinner';
 import { updateTourProgress } from '@zonofi/seller-tour-stack';
+import { MultiToast } from '@zonofi/seller-design-system';
 export interface CustomerDetailsDrawer {
   open: boolean;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMemberAction) => void;
@@ -67,6 +70,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   assignActionHandler,
 }) => {
   const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const actionToastData = useAppSelector(getActionToastData);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -430,6 +434,21 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             setSelectedTab={setSelectedTab}
             backgroundColor="white"
           />
+          {actionToastData.visibility && (
+            <MultiToast
+              toastsInfoList={[
+                {
+                  open: actionToastData.visibility,
+                  onClose: () =>
+                    dispatch(updateActionToastDataVisibility(false)),
+                  toastType: actionToastData.type,
+                  title: actionToastData.title,
+                  description: actionToastData.description,
+                  showButton: false,
+                },
+              ]}
+            />
+          )}
         </div>
       )}
     </Drawer>

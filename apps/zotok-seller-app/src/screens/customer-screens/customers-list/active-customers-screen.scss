@@ -1,7 +1,5 @@
 .active-customers-content {
   flex: 1;
-  overflow-y: auto;
-  background-color: var(--gray-100);
   padding: 12px 16px 20px;
 
   &.with-padding-bottom {
@@ -77,13 +75,6 @@
   &-spinner {
     background-color: var(--black);
   }
-}
-
-.last-item-ref {
-  height: 1px;
-  width: 30px;
-  padding: 10px 0;
-  background-color: var(--gray-100);
 }
 
 .active-customer-list-loading {

@@ -28,7 +28,9 @@ export const SkipWABASetupScreen: React.FC = () => {
     e.stopPropagation();
 
     try {
-      await navigator.clipboard.writeText(link!);
+      await navigator.clipboard.writeText(
+        `https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`
+      );
       // Show copied notification
       setCopied(true);
       // Reset after 3 seconds
@@ -51,7 +53,7 @@ export const SkipWABASetupScreen: React.FC = () => {
         await navigator.share({
           title: 'WABA Setup Link',
           text: 'Please open this link on a desktop browser to continue with WABA setup',
-          url: link,
+          url: `https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`,
         });
       } catch (error) {
         console.error('Error sharing:', error);
@@ -94,13 +96,13 @@ export const SkipWABASetupScreen: React.FC = () => {
             >
               <div className="primary-font-regular skip-waba-setup-container-text-container-copy-short-link-container-link">
                 <a
-                  href={link}
+                  href={`https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {}}
                 >
-                  {link}
-                  {/* <FaExternalLinkAlt className="embedded-signup-icon" /> */}
+                  https://app-{process.env.NX_APP_ENV?.toLowerCase()}
+                  .zono.digital
                 </a>
               </div>
               <div className="skip-waba-setup-container-text-container-copy-short-link-container-icons">
@@ -142,24 +144,6 @@ export const SkipWABASetupScreen: React.FC = () => {
             )}
           </div>
         </div>
-        <ZoButton
-          label="Launch ZöTok"
-          size="large"
-          endIcon={
-            <span style={{ display: 'flex', alignItems: 'center' }}>
-              <img
-                src={SVGS.RightArrowIcon}
-                width={20}
-                height={21}
-                alt=""
-                className="ArrowRight"
-              />
-            </span>
-          }
-          isLoading={false}
-          onClick={() => {}}
-          className="skip-waba-setup-container-button"
-        />
       </div>
     </div>
   );

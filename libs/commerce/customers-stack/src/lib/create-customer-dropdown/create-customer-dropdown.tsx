@@ -68,7 +68,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setPopup(false);
-        setSelectedAction('');
+        // setSelectedAction('');
       }
     };
 
@@ -76,13 +76,22 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!isOpenDrawer.open && isOpenDrawer.type === 'new') {
+      setSelectedAction('');
+    }
+  }, [isOpenDrawer.open, isOpenDrawer.type]);
+
   return (
     <div ref={dropdownRef} style={{ position: 'relative' }}>
       <div
         className="create-customer-button tour-add-customer-selector"
         onClick={() => {
           setPopup(!popup);
-          setSelectedAction('');
+          // setSelectedAction('');
+          if (!isOpenDrawer.open && isOpenDrawer.type === 'new') {
+            setSelectedAction('');
+          }
           setFormEdited(false);
           finService.trackEvent('customer-add', {
             user_id: userData?.id,
