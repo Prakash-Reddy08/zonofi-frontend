@@ -6,7 +6,7 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
+import { defaultDateRangeValue, SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
 import {
   ActiveCustomersScreen,
   AddProductScreen,
@@ -24,6 +24,8 @@ import {
   updateTeamMemberId,
   updateScreenOrientation,
   ScreenOrientationType,
+  updateAppliedDateRange,
+  clearSelectedItemIds,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
@@ -75,6 +77,18 @@ export const AppNavigator: React.FC = () => {
     return () => {
       window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('resize', handleOrientationChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      dispatch(updateAppliedDateRange(defaultDateRangeValue));
+      dispatch(clearSelectedItemIds());
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, []);
 
