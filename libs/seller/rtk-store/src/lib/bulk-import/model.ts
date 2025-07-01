@@ -69,6 +69,22 @@ export interface BulkImportDataResponse {
   dateFilter?: string[];
 }
 
+export interface BeatPlanSchedules {
+  id: string;
+  customerName: string;
+  customerId?: boolean;
+  routeName: any;
+  routeId: any;
+  scheduledDate: string;
+  createdAt: string;
+  updatedAt: string;
+  beatPlanId: string;
+  upload_status: any;
+  toBeProcessed: boolean;
+  mdmerror?: BulkImportDataMdmerror;
+  scheduleStatus?: string;
+}
+
 export interface BulkImportDataRecord {
   id: string;
   name: string;
@@ -265,6 +281,10 @@ export interface BulkImportDataRecord {
   email?: string;
   cityName?: string;
   postalCode?: string;
+  beatPlanSchedules?: BeatPlanSchedules[];
+  teamMemberName?: string;
+  teamMemberId?: string;
+  beatType?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -615,6 +635,7 @@ export interface ERPUploadBatchUpdateRequest {
     mapping_criteria?: any;
     mapping_selected?: any;
     toBeProcessed: boolean;
+    beatPlanSchedules?: Partial<BeatPlanSchedules>[];
   }[];
   params: {
     isConfirmed: boolean;
@@ -836,6 +857,7 @@ export interface GetErpColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    beatPlanType?: string;
   };
 }
 
@@ -899,6 +921,7 @@ export const codeToMaster = {
   PriceList: 'PRICE_LIST',
   Order: 'CART_INBOUND',
   Cfa: 'CFA_MASTER',
+  BeatPlan: 'BEATPLAN_MASTER',
 };
 
 export const mastersToCode = {
@@ -908,6 +931,7 @@ export const mastersToCode = {
   LEDGER_DETAILS: 'Ledger',
   PRICE_LIST: 'PriceList',
   CFA_MASTER: 'Cfa',
+  BEATPLAN_MASTER: 'BeatPlan',
 };
 
 export interface ListData {

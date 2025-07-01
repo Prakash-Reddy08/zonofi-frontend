@@ -185,9 +185,12 @@ export const OrderApi = zonoApi.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
         };
       },
     }),

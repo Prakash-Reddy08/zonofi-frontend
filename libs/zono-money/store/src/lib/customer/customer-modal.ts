@@ -38,8 +38,6 @@ export interface ExludeActiveCustomerRequest {
   inviteIds: string[];
 }
 
-export type ActiveCustRootState = ReturnType<typeof store.getState>;
-
 export interface CustomerDetailRequest {
   sellerWorkspaceId: string;
   inviteId: string;

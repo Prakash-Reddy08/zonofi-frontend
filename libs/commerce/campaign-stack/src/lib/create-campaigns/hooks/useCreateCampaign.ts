@@ -3,9 +3,8 @@ import {
   getWorkspace,
   useAppSelector,
   useCreateCampaignMutation,
-  useUpdateCampaignMutation,
   useLazyGetCampaignDetailsQuery,
-  useLazyGetCampaignCustomersQuery,
+  useUploadOrgsWorkspaceDocumentsMutation,
   useGetCampaignProductsMutation,
   showToast,
   dispatch,
@@ -25,7 +24,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { checkIsValidFile } from '@zonofi/common';
+import { UploadToS3, checkIsValidFile } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
 import { useTemplates } from './useTemplates';
@@ -126,6 +125,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [createDraftCampaign, createDraftCampaignResponse] =
+    useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openUploadModal, setOpenUploadModal] = useState(false);
@@ -136,6 +137,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
+  const [s3Url, setS3Url] = useState('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
   const [openProductUploadDrawer, setOpenProductUploadDrawer] = useState(false);
@@ -146,7 +148,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     uri: '',
     type: '',
     data: '',
+    fileName: '',
   });
+
+  const [getPresignedUrl, getPresignedUrlRespnse] =
+    useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
@@ -330,12 +336,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
               ?.header_handle?.[0] ?? '';
           const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
 
           return {
             imgUrl,
             productDescription: productDescription,
+            carouselButtons,
             messages: bodyTextValues?.map((x, index) => ({
               id: `message${index}`,
               value: x,
@@ -524,32 +536,75 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
-    const base64String = dataURI.split(',')[1];
-    const binaryString = window.atob(base64String);
-    const len = binaryString.length;
-    const byteArray = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-    // Map format to MIME type and file extension
-    const formatMap: Record<string, { mime: string; extension: string }> = {
-      IMAGE: { mime: 'image/png', extension: 'png' },
-      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
-      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
-    };
-    // Fallback if unknown
-    const { mime, extension } = formatMap[format] || {
-      mime: 'application/octet-stream',
-      extension: 'bin',
-    };
-    // Sanitize filename and apply correct extension
-    const sanitizedFileName =
-      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
+  // const base64ToFile = (dataURI: string, fileName: string, format: string) => {
+  //   const base64String = dataURI.split(',')[1];
+  //   const binaryString = window.atob(base64String);
+  //   const len = binaryString.length;
+  //   const byteArray = new Uint8Array(len);
+  //   for (let i = 0; i < len; i++) {
+  //     byteArray[i] = binaryString.charCodeAt(i);
+  //   }
+  //   // Map format to MIME type and file extension
+  //   const formatMap: Record<string, { mime: string; extension: string }> = {
+  //     IMAGE: { mime: 'image/png', extension: 'png' },
+  //     VIDEO: { mime: 'video/mp4', extension: 'mp4' },
+  //     DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
+  //   };
+  //   // Fallback if unknown
+  //   const { mime, extension } = formatMap[format] || {
+  //     mime: 'application/octet-stream',
+  //     extension: 'bin',
+  //   };
+  //   // Sanitize filename and apply correct extension
+  //   const sanitizedFileName =
+  //     fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
 
-    const blob = new Blob([byteArray], { type: mime });
-    return new File([blob], sanitizedFileName, { type: mime });
-  };
+  //   const blob = new Blob([byteArray], { type: mime });
+  //   return new File([blob], sanitizedFileName, { type: mime });
+  // };
+
+  useEffect(() => {
+    if (
+      createDraftCampaignResponse?.isSuccess &&
+      createDraftCampaignResponse?.data
+    ) {
+      let presignedUrl: string = '';
+      const response = getPresignedUrl({
+        sellerWorkspaceId: workspace.id,
+        body: {
+          documentType: 'campaigns',
+          entityId: `${createDraftCampaignResponse?.data?.id}/${fileData?.fileName}`,
+          mimeType: fileData?.type,
+        },
+      })
+        .unwrap()
+        .then(async (response) => {
+          presignedUrl = response?.presignedUrl?.presignedUrl;
+          try {
+            console.log('Uploading ');
+            await UploadToS3(presignedUrl, {
+              uri: fileData?.uri?.toString(),
+              type: fileData?.type,
+            });
+            console.log('Uploaded To S3');
+            const urlObject = new URL(presignedUrl);
+            const url = urlObject.origin + urlObject?.pathname;
+            setS3Url(url);
+          } catch (e) {
+            console.error(e);
+          }
+        })
+        .catch((e) => {
+          console.log('Error getting presigned URL : ', e);
+        });
+    }
+  }, [createDraftCampaignResponse]);
+
+  useEffect(() => {
+    if (!_.isEmpty(s3Url)) {
+      onClickPublish(false);
+    }
+  }, [s3Url]);
 
   const onClickPublish = async (publishedNow: boolean) => {
     const formData = new FormData();
@@ -576,7 +631,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       currentStep === 'Details'
     ) {
-      const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
+      // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
@@ -592,21 +647,23 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('postId', campaignData?.postId || '');
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
-        const formatMap = {
-          IMAGE: 'image.png',
-          VIDEO: 'video.mp4',
-          DOCUMENT: 'application.pdf',
-        };
-        const format = campaignData?.headerDetails?.campaignHeaderFormat ?? '';
-        const file = base64ToFile(
-          fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ??
-            formatMap?.[format as CampaignFormat],
-          format
-        );
-        formData.append('files', file);
+        //@ts-ignore
+        formData.append('sendNow', false);
+
+        if (_.isEmpty(s3Url)) {
+          createDraftCampaign({
+            workspaceId: workspace.id,
+            sellerWorkspaceId: workspace.id,
+            body: formData,
+          });
+          return;
+        }
       }
+    }
+    console.log('check47', s3Url);
+    if (!_.isEmpty(s3Url)) {
+      formData.append('urls[]', s3Url);
+      setS3Url('');
     }
 
     if (
@@ -840,10 +897,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         const file = result?.output[0].file;
         setBase64Uri(result?.output[0].uri as string);
 
+        const uri = result?.output[0].uri;
+        const rawName =
+          file?.name ||
+          uri.substring(uri.lastIndexOf('/') + 1) ||
+          'unknown_file';
+
+        // remove the last “.ext” if present
+        const fileName = rawName.includes('.')
+          ? rawName.substring(0, rawName.lastIndexOf('.'))
+          : rawName;
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
+          fileName: fileName,
         });
 
         setUploadedFileDetails(file);

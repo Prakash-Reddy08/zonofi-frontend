@@ -99,7 +99,7 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
       companyName={companyName}
       mobile={phone}
       onActiveCheckIn={onActiveCheckIn}
-      beatPlanScheduleRouteId={routeId}
+      // beatPlanScheduleRouteId={routeId}
       fromRoutes={true}
     />
   );

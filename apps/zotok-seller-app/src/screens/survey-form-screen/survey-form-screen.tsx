@@ -48,7 +48,7 @@ export const SurveyFormScreen: React.FC = () => {
           teamMemberId: teamMemberId,
         },
       });
-  }, [formId]);
+  }, [formId, sellerWorkspaceId, teamMemberId]);
 
   useEffect(() => {
     if (fetchSurveyFormAPIResponse?.isSuccess) {

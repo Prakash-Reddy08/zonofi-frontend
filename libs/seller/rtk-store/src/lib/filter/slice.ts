@@ -28,6 +28,7 @@ import {
   MobileSiftApplied,
   MobileSearch,
   ListInputItemOptionsWithSearch,
+  CalendarInputItem,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -476,6 +477,7 @@ export const filtersSlice = createSlice({
         stringInputItem,
         booleanInputItem,
         treeInputItem,
+        calendarInputItem,
       } = filters;
       if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
         const listInput = { ...listInputItem };
@@ -524,6 +526,12 @@ export const filtersSlice = createSlice({
           treeInput.Segments = clearSelectedTreeFilters(treeInput?.Segments);
         }
         filters.treeInputItem = treeInput;
+      }
+      if (!isUndefined(calendarInputItem) && !isEmpty(calendarInputItem)) {
+        const calendarInput = { ...calendarInputItem };
+        filters.calendarInputItem = Object.fromEntries(
+          Object.entries(calendarInput)?.map(([k, _v]) => [k, ''])
+        ) as CalendarInputItem;
       }
       state.filters = filters;
     },
