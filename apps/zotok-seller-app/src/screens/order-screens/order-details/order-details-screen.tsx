@@ -55,9 +55,10 @@ export const OrderDetailsScreen: React.FC = () => {
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
+        productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
       })
     );
-    navigate(SELLER_WEBAPP_ROUTES.ADD_PRODUCT);
+    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${poDetailsData?.pofileId}`);
   };
 
   const RightAddComponent = () => {

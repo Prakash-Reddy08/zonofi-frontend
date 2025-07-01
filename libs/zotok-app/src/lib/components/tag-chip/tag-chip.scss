@@ -1,51 +1,51 @@
 /* Backgrounds */
-.bg-color-0 {
+.bg-color-1 {
   background-color: #ceeaf9;
 }
-.bg-color-1 {
+.bg-color-2 {
   background-color: #c9e0ff;
 }
-.bg-color-2 {
+.bg-color-3 {
   background-color: #fce0ec;
 }
-.bg-color-3 {
+.bg-color-4 {
   background-color: #ffebc2;
 }
-.bg-color-4 {
+.bg-color-5 {
   background-color: #f4ecff;
 }
 
 /* Borders */
-.border-color-0 {
+.border-color-1 {
   border: 1px solid #ceeaf9;
 }
-.border-color-1 {
+.border-color-2 {
   border: 1px solid #c9e0ff;
 }
-.border-color-2 {
+.border-color-3 {
   border: 1px solid #fce0ec;
 }
-.border-color-3 {
+.border-color-4 {
   border: 1px solid #ffebc2;
 }
-.border-color-4 {
+.border-color-5 {
   border: 1px solid #f4ecff;
 }
 
 /* Texts */
-.text-color-0 {
+.text-color-1 {
   color: #164b68;
 }
-.text-color-1 {
+.text-color-2 {
   color: #0d3a6a;
 }
-.text-color-2 {
+.text-color-3 {
   color: #8a2c52;
 }
-.text-color-3 {
+.text-color-4 {
   color: #734d00;
 }
-.text-color-4 {
+.text-color-5 {
   color: #3f1b73;
 }
 
@@ -60,15 +60,20 @@
   flex-direction: row;
 
   &-text {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
-/* Text */
-.tag-chip-card-text {
-  font-size: 13px;
+/* Default */
+.default-chip {
+  background-color: #ffffff;
+  border: 1px solid #bfbfbf;
+}
+.default-text {
+  color: #000000;
 }
 
+/* Gray Tag Style */
 .bg-gray-tag {
   background-color: #f0f0f0;
   border: 1px solid #f0f0f0;

@@ -13,16 +13,21 @@ interface TagChipProps {
 export const TagChip: React.FC<TagChipProps> = ({
   tagName,
   needTagIcon = true,
-  colorIndex = 0,
+  colorIndex,
   isGrayChip = false,
 }) => {
-  const containerClass = isGrayChip
-    ? `tag-chip-card bg-gray-tag`
-    : `tag-chip-card bg-color-${colorIndex + 1} border-color-${colorIndex + 1}`;
+  let containerClass = 'tag-chip-card default-chip';
+  let textClass = 'tag-chip-card-text font-regular default-text';
 
-  const textClass = isGrayChip
-    ? `tag-chip-card-text font-regular text-gray-tag `
-    : `tag-chip-card-text font-regular text-color-${colorIndex + 1}`;
+  if (isGrayChip) {
+    containerClass = 'tag-chip-card bg-gray-tag';
+    textClass = 'tag-chip-card-text font-regular text-gray-tag';
+  } else if (typeof colorIndex === 'number') {
+    containerClass = `tag-chip-card bg-color-${colorIndex + 1} border-color-${
+      colorIndex + 1
+    }`;
+    textClass = `tag-chip-card-text font-regular text-color-${colorIndex + 1}`;
+  }
 
   return (
     <View className={containerClass}>

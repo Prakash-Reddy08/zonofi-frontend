@@ -29,11 +29,9 @@ export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
       {isTagsSection && tags.length > 0 ? (
         <View className="order-tags-container">
           {tags.slice(0, TAGS_SHOW_COUNT).map((tag) => (
-            <TagChip key={tag.id} tagName={tag.name} isGrayChip />
+            <TagChip key={tag.id} tagName={tag.name} />
           ))}
-          {extraTagsCount > 0 && (
-            <TagChip tagName={`+${extraTagsCount}`} isGrayChip />
-          )}
+          {extraTagsCount > 0 && <TagChip tagName={`+${extraTagsCount}`} />}
         </View>
       ) : (
         typeof value === 'string' && (

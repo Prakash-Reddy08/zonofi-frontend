@@ -7,12 +7,14 @@ export interface ProductState {
   customerName: string;
   orderRefCode: string;
   customerId: string;
+  productVariantId: number;
 }
 
 export const initialProductState: ProductState = {
   customerName: '',
   orderRefCode: '',
   customerId: '',
+  productVariantId: 0,
 };
 
 export const productSlice = createSlice({
@@ -25,11 +27,13 @@ export const productSlice = createSlice({
         customerName: string;
         orderRefCode: string;
         customerId: string;
+        productVariantId: number;
       }>
     ) => {
       state.customerName = action.payload.customerName;
       state.orderRefCode = action.payload.orderRefCode;
       state.customerId = action.payload.customerId;
+      state.productVariantId = action.payload.productVariantId;
     },
   },
 });
@@ -48,5 +52,6 @@ export const getOrderDetails = createSelector(
     customerName: state.customerName,
     orderRefCode: state.orderRefCode,
     customerId: state.customerId,
+    productVariantId: state.productVariantId,
   })
 );
