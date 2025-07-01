@@ -1,0 +1,67 @@
+.side-drawer-root {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  .side-drawer-header {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+  }
+
+  .side-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &-item {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.2s;
+      gap: 8px;
+      font-size: 14px;
+      padding: 8px 4px;
+    }
+  }
+}
+
+.side-drawer-footer {
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .side-drawer-contact-link {
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+.side-drawer-divider {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    #132c45 10%,
+    #ffffff 50%,
+    #132c45 90%
+  );
+  margin: 24px 0;
+}
+.side-drawer-contact-row.email {
+  margin-bottom: 12px;
+}
+
+.side-drawer-powered span {
+  font-weight: 600;
+}
