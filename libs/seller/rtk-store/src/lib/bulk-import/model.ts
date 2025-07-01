@@ -69,7 +69,7 @@ export interface BulkImportDataResponse {
   dateFilter?: string[];
 }
 
-export interface BeatPlanSchedule {
+export interface BeatPlanSchedules {
   id: string;
   customerName: string;
   customerId?: boolean;
@@ -81,7 +81,8 @@ export interface BeatPlanSchedule {
   beatPlanId: string;
   upload_status: any;
   toBeProcessed: boolean;
-  mdmerror?: any;
+  mdmerror?: BulkImportDataMdmerror;
+  scheduleStatus?: string;
 }
 
 export interface BulkImportDataRecord {
@@ -280,7 +281,7 @@ export interface BulkImportDataRecord {
   email?: string;
   cityName?: string;
   postalCode?: string;
-  beatPlanSchedules?: BeatPlanSchedule[];
+  beatPlanSchedules?: BeatPlanSchedules[];
   teamMemberName?: string;
   teamMemberId?: string;
   beatType?: string;
@@ -634,6 +635,7 @@ export interface ERPUploadBatchUpdateRequest {
     mapping_criteria?: any;
     mapping_selected?: any;
     toBeProcessed: boolean;
+    beatPlanSchedules?: Partial<BeatPlanSchedules>[];
   }[];
   params: {
     isConfirmed: boolean;
