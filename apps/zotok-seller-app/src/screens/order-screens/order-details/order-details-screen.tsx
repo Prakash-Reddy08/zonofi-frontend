@@ -13,6 +13,7 @@ import {
   useOrderDetailsApi,
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
+  EmptyStateView,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -75,6 +76,7 @@ export const OrderDetailsScreen: React.FC = () => {
     );
   };
 
+  console.log('poDetailsData?.lines--->', poDetailsData?.lines);
   return (
     <ScreenWrapper
       headerProps={{
@@ -109,26 +111,34 @@ export const OrderDetailsScreen: React.FC = () => {
           ))}
         </View>
 
-        {!isEmpty(poDetailsData?.lines) && (
-          <View className="order-details-product-card">
-            <Text className="order-details-product-card-title font-semibold">
-              {`${poDetailsData?.lines.length} Products`}
-            </Text>
+        <View className="order-details-product-card">
+          {isEmpty(poDetailsData?.lines) ? (
+            <EmptyStateView
+              imageSrc={SVGS.NoProductIcon}
+              message="No Products found"
+              className="order-product-empty-view"
+            />
+          ) : (
+            <>
+              <Text className="order-details-product-card-title font-semibold">
+                {`${poDetailsData?.lines.length} Products`}
+              </Text>
 
-            <View className="order-details-products-wrapper">
-              {poDetailsData?.lines.map((lineItem, index) => (
-                <ProductLineCard
-                  key={`${lineItem.productVariantId}-${index}`}
-                  lineItem={lineItem}
-                  onRemovePress={onRemovePress}
-                  handleUpdate={handleUpdate}
-                  onLineDiscountRemove={onLineDiscountRemove}
-                  showRemoveLine={poDetailsData?.lines?.length > 1}
-                />
-              ))}
-            </View>
-          </View>
-        )}
+              <View className="order-details-products-wrapper">
+                {poDetailsData?.lines.map((lineItem, index) => (
+                  <ProductLineCard
+                    key={`${lineItem.productVariantId}-${index}`}
+                    lineItem={lineItem}
+                    onRemovePress={onRemovePress}
+                    handleUpdate={handleUpdate}
+                    onLineDiscountRemove={onLineDiscountRemove}
+                    showRemoveLine={poDetailsData?.lines?.length > 1}
+                  />
+                ))}
+              </View>
+            </>
+          )}
+        </View>
       </View>
 
       <View className={`order-details-button-view ${orderStatus}`}>
