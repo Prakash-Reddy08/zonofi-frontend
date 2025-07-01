@@ -20,33 +20,35 @@ import {
   dispatch,
   OnGuestUserAuthenticated,
   updateCustomerId,
-  updateSellerWorkspaceId,
   updateTeamMemberId,
   updateScreenOrientation,
   ScreenOrientationType,
   updateAppliedDateRange,
   clearSelectedItemIds,
+  useAppSelector,
+  getToken,
+  useLazyGetWorkspaceQuery,
+  updateWorkspace,
 } from '@zonofi/zono-money-store';
 
 export const AppNavigator: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('token');
+  const queryToken = searchParams.get('token');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const teamMemberId = searchParams.get('teamMemberId');
   const customerId = searchParams.get('customerId');
+  const token = useAppSelector(getToken);
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
 
   const clearParams = () => {
     navigate(location.pathname, { replace: true });
   };
 
   useEffect(() => {
-    if (token) {
-      dispatch(OnGuestUserAuthenticated(token));
-    }
-    if (sellerWorkspaceId) {
-      dispatch(updateSellerWorkspaceId(sellerWorkspaceId));
+    if (queryToken) {
+      dispatch(OnGuestUserAuthenticated(queryToken));
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -55,7 +57,22 @@ export const AppNavigator: React.FC = () => {
       dispatch(updateCustomerId(customerId));
     }
     clearParams();
-  }, [token, sellerWorkspaceId, teamMemberId, customerId]);
+  }, [queryToken, teamMemberId, customerId]);
+
+  useEffect(() => {
+    if (token && sellerWorkspaceId) {
+      fetchWorkspaces()
+        .unwrap()
+        .then((response) => {
+          const workspace = response.find((x) => x.id === sellerWorkspaceId);
+          if (workspace) {
+            dispatch(updateWorkspace(workspace));
+          } else {
+            navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
+          }
+        });
+    }
+  }, []);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -94,51 +111,55 @@ export const AppNavigator: React.FC = () => {
 
   return (
     <Routes>
-      {/* Customers route */}
-      <Route
-        path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
-        element={<ActiveCustomersScreen />}
-      />
-      <Route
-        path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
-        element={<CustomerDetailsScreen />}
-      >
-        <Route path=":customerId" element={<CustomerDetailsScreen />} />
-      </Route>
+      {workspaces.isSuccess && (
+        <>
+          {/* Customers route */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
+            element={<ActiveCustomersScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_DETAILS}
+            element={<CustomerDetailsScreen />}
+          >
+            <Route path=":customerId" element={<CustomerDetailsScreen />} />
+          </Route>
 
-      {/* Orders route */}
-      <Route
-        path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
-        element={<OrderListScreen />}
-      />
-      <Route
-        path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
-        element={<OrderListScreen />}
-      />
-      <Route
-        path={SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST}
-        element={<OrderListScreen />}
-      />
-      <Route
-        path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
-        element={<OrderDetailsScreen />}
-      >
-        <Route path=":orderId" element={<OrderDetailsScreen />} />
-      </Route>
+          {/* Orders route */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
+            element={<OrderListScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
+            element={<OrderListScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST}
+            element={<OrderListScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
+            element={<OrderDetailsScreen />}
+          >
+            <Route path=":orderId" element={<OrderDetailsScreen />} />
+          </Route>
 
-      <Route
-        path={SELLER_WEBAPP_ROUTES.ADD_PRODUCT}
-        element={<AddProductScreen />}
-      >
-        <Route path=":orderId" element={<AddProductScreen />} />
-      </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.ADD_PRODUCT}
+            element={<AddProductScreen />}
+          >
+            <Route path=":orderId" element={<AddProductScreen />} />
+          </Route>
 
-      <Route
-        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
-        element={<SurveyFormScreen />}
-      >
-        <Route path=":formId" element={<SurveyFormScreen />} />
-      </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+            element={<SurveyFormScreen />}
+          >
+            <Route path=":formId" element={<SurveyFormScreen />} />
+          </Route>
+        </>
+      )}
 
       {/* Unauthorized/No route */}
       <Route

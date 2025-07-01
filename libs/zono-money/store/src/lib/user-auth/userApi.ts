@@ -5,6 +5,7 @@ import {
   RecordEngagementResponse,
   ValidateGstInRequest,
   ValidateGstInResponse,
+  Workspace,
 } from './userAuth.interface';
 import { zonoApi } from '../api';
 
@@ -44,6 +45,14 @@ export const userApi = zonoApi.injectEndpoints({
         body: RecordEngagementRequest,
       }),
     }),
+    getWorkspace: build.query<Workspace[], void>({
+      query() {
+        return {
+          url: `workspaces`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -52,4 +61,5 @@ export const {
   useLazyValidateKycGstQuery,
   useLazyGetDocumentsQuery,
   useRecordEngagementMutation,
+  useLazyGetWorkspaceQuery,
 } = userApi;

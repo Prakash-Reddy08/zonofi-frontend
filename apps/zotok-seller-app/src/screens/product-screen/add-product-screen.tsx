@@ -1,7 +1,6 @@
 import React from 'react';
 import './add-product-screen.scss';
 import {
-  ScreenWrapper,
   SearchBar,
   SVGS,
   View,
@@ -15,6 +14,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
+import { ScreenWrapper } from '../../layout';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();

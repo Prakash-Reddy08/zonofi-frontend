@@ -4,17 +4,21 @@ import IconButton from '@mui/material/IconButton';
 import PeopleIcon from '@mui/icons-material/People';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import AssignmentIcon from '@mui/icons-material/Assignment';
-import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
-import PaymentIcon from '@mui/icons-material/Payment';
 import CloseIcon from '@mui/icons-material/Close';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
+import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
+import { useNavigate } from 'react-router-dom';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
   onClose,
 }) => {
+  const navigate = useNavigate();
+  const workspace = useAppSelector(getWorkspace);
+
   return (
     <Drawer
       anchor="left"
@@ -39,13 +43,13 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           <IconButton onClick={onClose} sx={{ color: '#fff' }}>
             <CloseIcon />
           </IconButton>
-          <span className="font-semibold">Sreedhar INC</span>
+          <span className="font-semibold">{workspace?.spaceName}</span>
         </div>
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
-          {navItems.map((item) => (
+          {navItems.map(({ icon, label, route }) => (
             <div
-              key={item.label}
+              key={label}
               className="side-drawer-list-item font-semibold"
               onMouseEnter={(e) =>
                 (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
@@ -53,9 +57,13 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
               onMouseLeave={(e) =>
                 (e.currentTarget.style.background = 'transparent')
               }
+              onClick={() => {
+                navigate(route);
+                onClose?.();
+              }}
             >
-              <div>{item.icon}</div>
-              <span>{item.label}</span>
+              <div>{icon}</div>
+              <span>{label}</span>
             </div>
           ))}
         </div>
@@ -85,9 +93,19 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   );
 };
 const navItems = [
-  { label: 'Active Customers', icon: <PeopleIcon /> },
-  { label: 'Orders to Accept', icon: <AssignmentIcon /> },
-  { label: 'Active Carts', icon: <ShoppingCartIcon /> },
-  { label: 'Manage Pricing', icon: <MonetizationOnIcon /> },
-  { label: 'Payments', icon: <PaymentIcon /> },
+  {
+    label: 'Active Customers',
+    icon: <PeopleIcon />,
+    route: SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST,
+  },
+  {
+    label: 'Orders to Accept',
+    icon: <AssignmentIcon />,
+    route: SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
+  },
+  {
+    label: 'Active Carts',
+    icon: <ShoppingCartIcon />,
+    route: SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST,
+  },
 ];
