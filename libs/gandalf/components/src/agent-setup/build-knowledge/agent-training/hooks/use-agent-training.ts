@@ -1,8 +1,10 @@
 import { BUILD_KNOWLEDGE_ROUTES } from '@zonofi/gandalf-utilities';
 import {
   getWorkspaceId,
+  TrackEventType,
   useAppSelector,
   useGetIndexingStatusMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -58,6 +60,7 @@ export const useAgentTraining = ({ s3Keys }: { s3Keys: string[] }) => {
       if (allIndexed) {
         if (intervalRef.current) clearInterval(intervalRef.current);
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        finService.trackEvent(TrackEventType.SIGNUP_BUILD_KNOWLEDGE);
         navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_READY.path, { replace: true });
       }
     }

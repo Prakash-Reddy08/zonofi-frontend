@@ -26,11 +26,10 @@ import {
   nameLenValidation,
   valueRequired,
 } from '@zonofi/common';
-import { upperCase } from 'lodash';
 
 export const AddCustomerScreen: React.FC<
   CustomerStackNavProps<'AddCustomerScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
 
@@ -98,7 +97,7 @@ export const AddCustomerScreen: React.FC<
     onAddCustomerPress,
     hasBothDefaultCfasAndDivision,
     isLoading,
-  } = useAddCustomer();
+  } = useAddCustomer(route?.params ?? {});
 
   const validateCustomerForm = (): boolean => {
     const { contactName, companyName, mobile, customerCode } = newCustomerInfo;
@@ -121,7 +120,9 @@ export const AddCustomerScreen: React.FC<
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
-        subHeaderText={subHeaderText}
+        subHeaderText={
+          route?.params?.route ? route?.params?.route?.name : subHeaderText
+        }
         truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
@@ -135,7 +136,7 @@ export const AddCustomerScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {upperCase(Strings.CUSTOMER_DETAILS)}
+          {Strings.CUSTOMER_DETAILS.toUpperCase()}
         </Text>
 
         <View

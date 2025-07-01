@@ -67,7 +67,6 @@ export * from './lib/dual-drawer/dual-drawer';
 export * from './lib/upload-order/upload-order';
 export { ErpCustomHeader } from './lib/custom-header/erp-custom-header';
 export * from './lib/chat-mobile-layout/chat-mobile-layout';
-export * from './lib/customer-details-drawer/customer-details-drawer';
 export * from './lib/CampaignCustomerKebabMenu';
 export * from './lib/bulk-upload-success-modal/bulk-upload-success-modal';
 export * from './lib/upload-file/upload-file';
@@ -75,3 +74,4 @@ export * from './lib/customer-segments-drawer/views/assign-segments-and-routes';
 
 export * from './lib/tool-tip/get-tool-tip';
 export * from './lib/border-dot-styles';
+export * from './lib/date-picker-with-defined-range';

@@ -4,8 +4,10 @@ import { CreditsTable } from './CreditsTable/CreditsTable';
 import {
   getAppliedFilters,
   getWorkspaceId,
+  TrackEventType,
   useAppSelector,
   useLazyGetBillingSummaryQuery,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
 import moment from 'moment';
@@ -61,6 +63,10 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
       });
     }
   }, [appliedFilters?.calendarInputItem]);
+
+  useEffect(() => {
+    finService.trackEvent(TrackEventType.CREDITS_SUMMARY_VIEW);
+  }, []);
 
   return (
     <div

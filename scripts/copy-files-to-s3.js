@@ -36,6 +36,16 @@ if (appName === 'web' && env === 'qa') {
   invalidationId = 'E13R5WA1R0NV16';
 }
 
+if (appName === 'zotok-seller-app' && env === 'qa') {
+  s3Bucket = `s3://stage.app.zono.money/seller`;
+  appName = 'zotok-seller-app';
+  invalidationId = 'E27K3YZF80Q5LX';
+} else if (appName === 'zotok-seller-app' && env === 'prod') {
+  s3Bucket = `s3://app.zono.money/seller`;
+  appName = 'zotok-seller-app';
+  invalidationId = 'E3TYZII8GE4RBI';
+}
+
 // Define AWS CLI commands
 let command1 = `aws s3 cp dist/apps/${appName}-web-app/ ${s3Bucket} \
   --cache-control max-age=0 \
@@ -64,6 +74,23 @@ if (appName === '') {
     --region ${region}`;
 
   command2 = `aws s3 cp dist/apps/web-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*' \
+    --include '*.js' \
+    --region ${region} \
+    --content-encoding gzip`;
+}
+
+if (appName === 'zotok-seller-app') {
+  // Modify commands for web app case
+  command1 = `aws s3 cp dist/apps/zotok-seller-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*.js' \
+    --region ${region}`;
+
+  command2 = `aws s3 cp dist/apps/zotok-seller-app/ ${s3Bucket} \
     --cache-control max-age=0 \
     --recursive \
     --exclude '*' \

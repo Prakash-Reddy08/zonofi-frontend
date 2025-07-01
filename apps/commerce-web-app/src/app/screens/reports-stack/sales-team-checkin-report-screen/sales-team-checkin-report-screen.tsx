@@ -35,9 +35,9 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SuccessModal } from '@zonofi/commerce-common';
 import './sales-team-checkin-report-screen.scss';
 import { useSalesTeamCheckinReport } from './hooks/useSalesTeamCheckinReport';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { isEmpty } from 'lodash';
 import { ZoButton } from '@zonofi/zo-components';
+import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 
 interface SalesTeamCheckinReportScreenProps {}
 

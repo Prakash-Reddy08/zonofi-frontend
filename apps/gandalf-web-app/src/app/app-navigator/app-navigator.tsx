@@ -28,9 +28,17 @@ export const AppNavigator = () => {
           {Object.values(WABA_SETUP_ROUTES).map((route) => (
             <Route path={route.path} element={<WabaSetupScreen />} />
           ))}
+          <Route
+            path={WABA_SETUP_ROUTES.WABA_LOADER.path}
+            element={<WabaSetupScreen />}
+          />
           {Object.values(TEST_AGENT_ROUTES).map((route) => (
             <Route path={route.path} element={<TestAgentScreen />} />
           ))}
+          <Route
+            path="/facebook-redirect-handler"
+            element={<WabaSetupScreen />}
+          />
           <Route
             path="*"
             element={<Navigate to={AGENT_SETUP_ROUTE.path} replace />}
@@ -41,7 +49,12 @@ export const AppNavigator = () => {
           {Object.values(SIGNUP_ROUTES).map((route) => (
             <Route path={route.path} element={<LoginSignupScreen />} />
           ))}
-          <Route path="*" element={<Navigate to="/signup" replace />} />
+          <Route
+            path="/facebook-redirect-handler"
+            element={<WabaSetupScreen />}
+          />
+          <Route path="/get-started" element={<LoginSignupScreen />} />
+          <Route path="*" element={<Navigate to="/get-started" replace />} />
         </Routes>
       )}
     </div>

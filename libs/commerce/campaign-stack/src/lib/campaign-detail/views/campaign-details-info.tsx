@@ -14,13 +14,13 @@ import {
   globalStyles,
   TexWithTruncate,
   CustomBeacon,
-  finService,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { Skeleton } from '@mui/material';
 import moment from 'moment';
 import React from 'react';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface CampaignInformationProps {
   campaginDetails: {

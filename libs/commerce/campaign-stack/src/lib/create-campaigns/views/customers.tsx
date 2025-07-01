@@ -100,11 +100,29 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     return customerList?.map((item) => {
       const segmentsChips: ChipsListItem[] =
         item?.customerChannels && item?.customerChannels.length > 0
-          ? item.customerChannels.map((segment) => ({
-              backgroundColor: '#F5F5F5',
-              color: '#000',
-              text: segment.channelName,
-            }))
+          ? item.customerChannels
+              ?.filter((i) => i.folderType === 'SEGMENT')
+              .map((segment) => ({
+                backgroundColor: '#F5F5F5',
+                color: '#000',
+                text: segment.channelName,
+              }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+      const routesChips: ChipsListItem[] =
+        item?.customerChannels && item?.customerChannels.length > 0
+          ? item.customerChannels
+              ?.filter((i) => i.folderType === 'ROUTE')
+              .map((route) => ({
+                backgroundColor: '#F5F5F5',
+                color: '#000',
+                text: route.channelName,
+              }))
           : [
               {
                 backgroundColor: 'transparent',
@@ -168,7 +186,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           ),
         },
 
-        segments: <Chips tags={segmentsChips} />,
+        segments:
+          segmentsChips.length > 0 ? <Chips tags={segmentsChips} /> : '-',
         // segment: (
         //   <TexWithTruncate
         //     title={
@@ -180,7 +199,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         //   />
         // ),
 
-        routes: '-',
+        routes: routesChips.length > 0 ? <Chips tags={routesChips} /> : '-',
         action: (
           <div
             style={{ cursor: 'pointer' }}
@@ -347,11 +366,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
                     height: '44px',
 
                     icon: (
-                      <CustomSvg
-                        svg={SHARED_SVGS?.minusComponent}
-                        colors={{
-                          fill: 'white',
-                        }}
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
                         height={20}
                         width={20}
                       />

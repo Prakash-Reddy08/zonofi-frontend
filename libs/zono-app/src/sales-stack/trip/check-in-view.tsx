@@ -29,6 +29,7 @@ import {
   updateOngoingTrip,
   getCurrentChannel,
   getCurrentTripId,
+  getCurrentBeat,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
@@ -89,6 +90,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
   const { geoFencingRadius, enableGeoTagging } = useAppSelector(
     getFieldAutomationConfig
   );
+  const { beatPlanScheduleCustomerId, beatPlanScheduleRouteId } =
+    useAppSelector(getCurrentBeat);
   const [checkin, checkinResponse] = useTripCheckinMutation();
   const [fetchCustomerDetails, customerDetailsResponse] =
     useLazySearchCustomerQuery();
@@ -183,6 +186,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
           pincode: salesmanAddress.pincode,
         },
         tripId: tripId || '',
+        beatPlanScheduleCustomerId,
+        beatPlanScheduleRouteId,
       },
     });
   };
@@ -453,9 +458,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               globalStyles.mB8,
             ]}
             gradientColor={Array(2).fill(
-              colors['lightTheme'][
-                checkinResponse.isLoading ? 'grey' : colors['lightTheme'].black
-              ]
+              colors['lightTheme'][checkinResponse.isLoading ? 'grey' : 'black']
             )}
             text={Strings.YES_CHECK_IN}
           />

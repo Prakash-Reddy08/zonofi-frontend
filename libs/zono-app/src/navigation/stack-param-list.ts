@@ -141,6 +141,11 @@ export type BottomNavigationStackParamList = {
   ThreadsScreen: {
     bottomInsets: number;
     refetch?: boolean;
+    newCustomer?: {
+      name: string;
+      address?: string;
+      routeName?: string;
+    };
   };
   MoreOptionsScreen: {
     bottomInsets: number;
@@ -524,10 +529,12 @@ export type ThreadsStackParamList = {
     // to identify issue thread
     id?: string;
     fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   IssueThreadScreen: {
     id: string;
     fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
@@ -543,6 +550,11 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    name: string;
+    newCustomer?: {
+      name: string;
+      address?: string;
+    };
   };
 };
 
@@ -584,7 +596,7 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
-  AddCustomerScreen: undefined;
+  AddCustomerScreen: { route?: { id: string; name: string } };
   AssignCfaScreen: undefined;
   AssignDivisionScreen: { data: any };
   AssignTeamMemberScreen: { inviteId: string };

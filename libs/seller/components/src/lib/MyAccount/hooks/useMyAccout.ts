@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { SVGS } from '../../Assets';
 import {
   getWorkspace,
+  TrackEventType,
   useAppSelector,
   useLazyGetBillingAndPlanDetailsQuery,
+  finService,
 } from '@zonofi/seller-rtk-store';
 
 export const useMyAccount = () => {
@@ -57,6 +59,12 @@ export const useMyAccount = () => {
   useEffect(() => {
     getCreditAndBillilngAPICall();
   }, []);
+
+  useEffect(() => {
+    if (modalState.isOpen) {
+      finService.trackEvent(TrackEventType.SETTINGS_VIEW_EDIT);
+    }
+  }, [modalState.isOpen]);
 
   return {
     tabs,

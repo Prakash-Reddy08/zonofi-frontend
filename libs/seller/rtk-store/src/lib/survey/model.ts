@@ -41,6 +41,7 @@ export interface ListSurveyFormsRequest {
     createdBy?: string;
     type?: string;
     status?: string;
+    searchKey?: string;
   };
 }
 

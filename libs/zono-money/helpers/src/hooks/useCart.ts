@@ -67,7 +67,7 @@ export const useCart = () => {
         customerId: customerId,
         lines: [
           {
-            quantity: (selectedLine.quantity + 1)?.toString(),
+            quantity: selectedLine.quantity + 1,
             productVariantId: selectedLine?.productVariantId,
             operator: 'add',
           },
@@ -88,7 +88,7 @@ export const useCart = () => {
         customerId: customerId,
         lines: [
           {
-            quantity: (selectedLine.quantity - 1).toString(),
+            quantity: selectedLine.quantity - 1,
             productVariantId: selectedLine?.productVariantId,
             operator: 'minus',
           },
@@ -142,7 +142,7 @@ export const useCart = () => {
         lines: [
           {
             poFileLineId: selectedLine?.poFileLineId,
-            quantity: '0',
+            quantity: 0,
           },
         ],
         poFileId: selectedLine?.poFileLineId,
@@ -169,7 +169,7 @@ export const useCart = () => {
         customerId: customerId,
         lines: [
           {
-            quantity: qty?.toString(),
+            quantity: qty,
             productVariantId: selectedLine?.productVariantId,
             ...(qty !== 0 && { operator: operator }),
           },

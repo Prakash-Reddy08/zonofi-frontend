@@ -72,7 +72,15 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
+    [EpochScreenType.BEAT_PLANS]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
     [EpochScreenType.SEGMENT_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.CREATE_BEAT_PLAN]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
@@ -126,6 +134,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_CUSTOMER_REPORTS]: undefined,
     [SiftScreenEnum.PAYMENTS_REPORT]: undefined,
     [SiftScreenEnum.SUPPLY_TRACKER]: undefined,
+    [SiftScreenEnum.BEAT_PLANS_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_DETAILS_REPORT]: undefined,
     [SiftScreenEnum.SALES_LEADERBOARD_REPORT]: undefined,
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,

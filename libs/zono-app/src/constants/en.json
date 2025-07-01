@@ -1140,5 +1140,9 @@
   "UPDATE_CUSTOMER_MASTER": "Update the customer master",
   "ENTER_CITY_NAME": "Enter City Name",
   "ENTER_PINCODE": "Enter Pincode",
-  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address"
+  "ENTER_PROVIDE_ADDRESS": "Enter Provide Address",
+  "CUSTOMER_CREATION_SUCCESS": "Customer added successfully!",
+  "REACH_OUT_TO_HEAD_OFFICE": "Contact Head Office to add this retailer to your beat plan for future servicing.",
+  "CUSTOMER_FIRM_NAME": "Customer Firm Name",
+  "SHARE_DETAILS": "Share Details"
 }

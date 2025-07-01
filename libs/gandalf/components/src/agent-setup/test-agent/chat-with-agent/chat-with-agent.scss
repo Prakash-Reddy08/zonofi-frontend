@@ -5,14 +5,22 @@
 }
 
 .chat-with-agent {
+  @include flexGap(column, 0px);
+  flex: 1;
+
+  &-iframe {
+    flex: 1;
+    overflow: hidden;
+  }
+
   &-footer {
     @include flexGap(row, 12px);
     padding: 12px 16px;
     border-top: 1px solid #d9d9d9;
     box-shadow: 0px 0px 6px 0px #00000040;
-    position: sticky;
-    bottom: 0;
+    width: 100vw;
     background-color: #ffffff;
+    box-sizing: border-box;
 
     &-back {
       padding: 12px 16px;
@@ -20,12 +28,29 @@
       border: 1px solid #32a7e8;
       background-color: transparent;
       color: #32a7e8;
+
+      &:hover {
+        background-color: #e6f0ff;
+      }
     }
 
     &-continue {
       flex: 1;
       width: auto;
       border: 0px;
+    }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .chat-with-agent {
+    &-footer {
+      justify-content: space-between;
+
+      &-continue {
+        flex: unset;
+        width: fit-content;
+      }
     }
   }
 }

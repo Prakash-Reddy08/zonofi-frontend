@@ -133,6 +133,7 @@ export interface GetBillingSummaryRequest {
 }
 
 export interface GetBillingSummaryResponse {
+  activeCustomerReport: CustomerReport[];
   Balance: BalanceItem;
   transactionList: Transaction[];
   consumptionReport: ConsumptionReport;
@@ -167,6 +168,11 @@ export interface Transaction {
   closingBalance: number;
 }
 
+export interface CustomerReport {
+  workspaceId: string;
+  activeCustomersCount: string;
+}
+
 export interface AdditionalTransactionDetails {
   ordersCount: string;
   transactionDate: string;
@@ -184,6 +190,7 @@ export interface AdditionalTransactionDetails {
   utility_conversation_charge: number;
   utility_conversation_count: number;
   whatsAppId: string;
+  count: number;
 }
 
 export interface ConsumptionReport {

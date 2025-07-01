@@ -1,0 +1,40 @@
+.impersonate-dropdown-anchor {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.customer-popper {
+  width: 350px;
+  max-height: 350px;
+  overflow: auto;
+}
+
+.customer-search {
+  margin-bottom: 8px;
+
+  .MuiOutlinedInput-root {
+    fieldset {
+      border-color: #ccc;
+    }
+
+    &:hover fieldset {
+      border-color: #999;
+    }
+
+    &.Mui-focused fieldset {
+      border-color: black;
+    }
+  }
+}
+
+.select-customer-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}

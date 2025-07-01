@@ -53,9 +53,10 @@ import {
   customersByCode,
   OutstandingCustomersResponse,
   OutstandingCustomerRequest,
+  CustomerFilters,
 } from './model';
 import { Api } from '../api/root-api';
-import _, { get } from 'lodash';
+import _ from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import {
@@ -72,14 +73,12 @@ import { dispatch } from '../root';
 import { getQueryParams } from '../helpers';
 import {
   ListInputItemOptions,
-  TreeInput,
   TreeInputItemOptions,
   addListInputItems,
   addTreeInputItems,
   mapDataToInputItems,
 } from '../filter';
-import { handleConvertToTreeInput } from '../thread/helper';
-import { ThreadFilterChannels } from '../thread';
+import { traverseFilterTree } from './helpers';
 
 let INVITE_ID: string;
 let USER_ID: string;
@@ -143,39 +142,56 @@ export const customersApi = Api.injectEndpoints({
         }
       },
     }),
-    getCustomerFilter: builder.query<any, any>({
-      query(params: any) {
-        const { sellerWorkspaceId } = params;
+    getCustomerFilter: builder.query<
+      CustomerFilters,
+      { sellerWorkspaceId: string }
+    >({
+      query({ sellerWorkspaceId }) {
         return {
           url: `/hub/orgs/api/customers/filters?sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const routesData = handleConvertToTreeInput(
-              data?.routes as ThreadFilterChannels
-            );
-
+            const {
+              customerSegment = [],
+              divisions = [],
+              routes = [],
+            } = data || {};
+            const divisionsInputItems = divisions.map(({ id, name }) => ({
+              id,
+              value: name,
+              selected: false,
+              eitherOr: false,
+            }));
             dispatch(
-              addTreeInputItems({
-                inputItems: routesData?.TreeData as TreeInput[],
-                key: TreeInputItemOptions.threadRoutes,
+              addListInputItems({
+                inputItems: divisionsInputItems,
+                key: ListInputItemOptions.divisions,
               })
             );
-            const segmentData = handleConvertToTreeInput(
-              data?.customerSegment as ThreadFilterChannels
+            const customerSegmentInput = traverseFilterTree(
+              customerSegment,
+              'Segments'
             );
             dispatch(
               addTreeInputItems({
-                inputItems: segmentData?.TreeData as TreeInput[],
+                inputItems: customerSegmentInput,
                 key: TreeInputItemOptions.threadSegments,
               })
             );
+            const routesInput = traverseFilterTree(routes, 'Routes');
+            dispatch(
+              addTreeInputItems({
+                inputItems: routesInput,
+                key: TreeInputItemOptions.threadRoutes,
+              })
+            );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => console.log('customer filter error', error));
       },
     }),
 

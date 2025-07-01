@@ -7,3 +7,5 @@ export * from './use-waba-setup-screen/use-waba-setup-screen';
 export * from './use-track-event/use-track-event';
 export * from './navigation';
 export * from './use-test-agent-screen/use-test-agent-screen';
+export * from './use-waba-loader/use-waba-loader';
+export * from './gandalf-firebase-controller';

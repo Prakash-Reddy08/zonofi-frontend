@@ -3,8 +3,10 @@ import { TopUpModal } from './topUpModal';
 import './topUpModalDetails.scss';
 import {
   getWorkspace,
+  TrackEventType,
   useAppSelector,
   useTopUpMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import { getFormattedAmount } from '@zonofi/common';
@@ -72,6 +74,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
 
   const topUpClick = ({ amount }: { amount: string }) => {
     console.log('top up amount entered : ', amount);
+    finService.trackEvent(TrackEventType.TOPUP_INITIATED);
     topUpReq({
       body: {
         workspaceId: workspaceData.id,
@@ -103,7 +106,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   return (
     <TopUpModal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        setAmount('');
+      }}
       header=""
       // primaryBtnText="Pay"
       // secondaryBtnText="Cancel"
@@ -126,7 +132,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 Top up credits
               </span>
               <span className="desc primary-font-regular">
-                Top up with the desired amount
+                Top up with the desired amount • min topUp amount ₹5000
               </span>
             </span>
             <span className="right">
@@ -162,7 +168,12 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
                 value: amount,
                 onChange: (e: { target: { value: string } }) => {
                   const raw = e.target.value;
-                  if (isValidDecimal(raw)) {
+                  if (
+                    isValidDecimal(raw) &&
+                    ((raw?.split('.') && raw?.split('.')[0]?.length <= 6) ||
+                      (raw?.split('.')?.length > 1 &&
+                        raw?.split('.')[1].length <= 2))
+                  ) {
                     setAmount(e.target.value); // do not format if valid decimal
                     setSelectedOrderAmount(e.target.value);
                   }
