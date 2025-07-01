@@ -285,6 +285,7 @@ export interface BulkImportDataRecord {
   teamMemberName?: string;
   teamMemberId?: string;
   beatType?: string;
+  headDivisionCode?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -922,6 +923,7 @@ export const codeToMaster = {
   Order: 'CART_INBOUND',
   Cfa: 'CFA_MASTER',
   BeatPlan: 'BEATPLAN_MASTER',
+  Division: 'DIVISION_MASTER',
 };
 
 export const mastersToCode = {
@@ -932,6 +934,7 @@ export const mastersToCode = {
   PRICE_LIST: 'PriceList',
   CFA_MASTER: 'Cfa',
   BEATPLAN_MASTER: 'BeatPlan',
+  DIVISION_MASTER: 'Division',
 };
 
 export interface ListData {
