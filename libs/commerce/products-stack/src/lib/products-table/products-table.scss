@@ -1,13 +1,85 @@
-.product-table {
+.products-table {
+  width: 100%;
+  flex: 1;
+  overflow: auto;
+
   table {
-    font-family: arial, sans-serif;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0px;
     width: 100%;
   }
 
-  td,
-  th {
+  thead th {
+    position: sticky;
+    top: 0;
+    color: #8c8c8c;
+    background-color: #fff;
+  }
+
+  th,
+  td {
     text-align: left;
-    padding: 8px;
+    padding: 12px;
+  }
+
+  &-container {
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: white;
+
+    tr:first-child {
+      background-color: #f5f5f5;
+      td {
+        color: #595959;
+        padding: 6px 12px;
+      }
+    }
+
+    tr {
+      td:first-child {
+        border-left: 1px solid #35fc3b;
+      }
+      td:last-child {
+        border-right: 1px solid #35fc3b;
+      }
+    }
+
+    tr:first-child {
+      td {
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+
+        border: 1px solid #35fc3b;
+        border-bottom: none;
+      }
+    }
+
+    tr:last-child {
+      td {
+        border-bottom: 1px solid #35fc3b;
+      }
+      td:first-child {
+        border-bottom-left-radius: 8px;
+        border-left: 1px solid #35fc3b;
+      }
+      td:last-child {
+        border-bottom-right-radius: 8px;
+        border-right: 1px solid #35fc3b;
+      }
+    }
+
+    td {
+      border-top: 1px solid #eee;
+
+      &:first-child {
+        border-left: none;
+      }
+
+      &:last-child {
+        border-right: none;
+      }
+
+      padding: 12px;
+    }
   }
 }
