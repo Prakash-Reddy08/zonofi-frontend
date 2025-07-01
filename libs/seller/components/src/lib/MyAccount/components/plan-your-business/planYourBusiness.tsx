@@ -213,8 +213,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
       );
 
       // Early return if elements don't exist
-      if (!scrollToBottomBtn || !scrollContainer) return;
-
+      if (!scrollToBottomBtn || !scrollContainer) return undefined;
       // Function to check if user is at the bottom of the container
       const isAtBottom = () => {
         const threshold = 30; // pixels from bottom

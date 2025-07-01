@@ -45,6 +45,7 @@ export * from './zoey';
 export * from './category';
 export * from './sales';
 export * from './visits';
+export { BeatPlanSchedule } from './bulk-import';
 export * from './bulk-import';
 export * from './helpers';
 export * from './price-list';

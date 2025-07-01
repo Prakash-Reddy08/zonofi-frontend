@@ -8,9 +8,10 @@ import {
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/shared';
 import {
   CFA_COMMERCE_APP_ROUTES,
+  Chips,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -23,6 +24,137 @@ import React, {
 } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MappingStatusTag } from '../helpers';
+import { ZoCustomerDetails } from '@zonofi/zo-components';
+import moment from 'moment';
+
+export const getTaskTag = (status) => {
+  const { theme } = useContext(ThemeContext);
+  const parentStyle = {
+    padding: 2,
+    borderRadius: 4,
+    paddingLeft: 4,
+    paddingRight: 4,
+  };
+  switch (status?.toLowerCase()) {
+    case 'processing':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#CBC3E3',
+          }}
+        >
+          <span
+            style={{
+              color: '#5100C6',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'uploading':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#d6d4fa',
+          }}
+        >
+          <span
+            style={{
+              color: '#3356E8',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'failed':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFD6D2',
+          }}
+        >
+          <span
+            style={{
+              color: '#C93631',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'success':
+    case 'successful':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#E0FFD2',
+          }}
+        >
+          <span
+            style={{
+              color: '#4F9E52',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'skipped':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFF3DC',
+          }}
+        >
+          <span
+            style={{
+              color: '#B27800',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'sent_to_queue':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFF3DC',
+          }}
+        >
+          <span
+            style={{
+              color: '#B27800',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            SENT TO QUEUE
+          </span>
+        </div>
+      );
+    default:
+      return <div style={{}}>-</div>;
+  }
+};
 
 export const useERPBeatPreview = () => {
   const { theme } = useContext(ThemeContext);
@@ -166,20 +298,23 @@ export const useERPBeatPreview = () => {
   };
 
   const erpCustomerColumnConfig: Record<any, ColumnConfig> = {
-    update: {
-      name: 'Update Data',
-      field: 'component',
-      headerExtra: {
-        type: 'checkbox',
-        onClick: isAllChecked ? unselectAll : selectAll,
-      },
+    checkBox: {
+      name: '',
+      field: 'checkbox',
+      isCheckboxField: true,
     },
-    firmName: { name: 'Firm Name' },
-    customerId: { name: 'Customer ID' },
-    phone: { name: 'Phone Number' },
-    name: { name: 'Contact Name' },
-    gst: { name: 'GST Number' },
-    mappingStatus: { name: 'Mapping Status' },
+    teamMember: {
+      name: 'Team Member',
+      field: 'component',
+    },
+    startDate: { name: 'Start Date' },
+    endDate: { name: 'End Date' },
+    scheduleDate: { name: 'Schedule Date' },
+    type: { name: 'Type' },
+    customers: { name: 'Customers', field: 'component' },
+    taskStatus: { name: 'Task Status', field: 'component' },
+    reason: { name: 'Reason', field: 'component' },
+    mappingStatus: { name: 'Mapping Status', field: 'component' },
   };
 
   const columns = useReactTableCell(
@@ -274,40 +409,100 @@ export const useERPBeatPreview = () => {
   };
 
   const getData = useCallback(() => {
-    return uploadBatchDetailsAPIResponse?.data?.records?.map(
-      (item: BulkImportDataRecord) => {
-        let isEdited = editedRecords?.find((i) => i?.id === item?.id);
+    const rowIndexToRowSpanCount = new Map<number, number>();
+    const rowToColIndexToRender = new Map<number, number[]>();
+    const columnData = [];
+    let newIndex = 0;
 
-        if (isEdited) {
-          item = isEdited;
-        }
+    uploadBatchDetailsAPIResponse?.data?.records.forEach((item) => {
+      //   let isEdited = editedRecords?.find((i) => i?.id === item?.id);
 
-        return {
-          update: renderCheckbox(item, false),
-          firmName: item?.customerDetails_companyName,
-          customerId:
-            item?.distributorCode || item.customerDetails_distributorCode,
-          phone: item?.phone
-            ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
-            : 'N/A',
-          name: item?.customerDetails_name || 'N/A',
-          gst: item?.customerDetails_gstin || 'N/A',
-          mappingStatus: (
-            <MappingStatusTag
-              status={
-                item?.mapping_status === 'MAPPING_NOT_FOUND'
-                  ? 'NEW'
-                  : item?.mapping_status
-              }
-              entity="CUSTOMER"
-              subText={getMappingBasedOnText(
-                item?.mapping_criteria?.criteria || ''
-              )}
-            />
+      //   if (isEdited) {
+      //     item = isEdited;
+      //   }
+      rowIndexToRowSpanCount.set(
+        newIndex,
+        (item?.beatPlanSchedules?.length || 1) + 1
+      );
+      ++newIndex;
+      columnData.push({
+        checkBox: <img src={SHARED_SVGS.CheckBoxDefault} />,
+        teamMember: (
+          <ZoCustomerDetails
+            customer={{
+              companyName: item?.teamMemberName || 'N/A',
+              customerName: '',
+              id: item?.id,
+              isLocked: false,
+              mobileNumber: '',
+            }}
+          />
+        ),
+        startDate: item?.startDate
+          ? moment(item?.startDate).format('DD/MM/YYYY')
+          : '-',
+        endDate: item?.endDate
+          ? moment(item?.endDate).format('DD/MM/YYYY')
+          : '-',
+        scheduleDate: null,
+        type: null,
+        taskStatus: null,
+        reason: null,
+        customers: null,
+        mappingStatus: item?.mapping_status ? (
+          <MappingStatusTag
+            status={
+              item?.mapping_status === 'MAPPING_NOT_FOUND'
+                ? 'NEW'
+                : item?.mapping_status
+            }
+            entity={MasterEnum.BEATPLAN_MASTER}
+          />
+        ) : (
+          '-'
+        ),
+      });
+      for (let i = 0; i < (item?.beatPlanSchedules?.length || 0); i++) {
+        const chips = [
+          {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: item?.beatPlanSchedules?.[i]?.customerName || '',
+          },
+        ];
+        ++newIndex;
+        columnData.push({
+          checkBox: <img src={SHARED_SVGS.CheckBoxDefault} />,
+          teamMember: null,
+          startDate: null,
+          endDate: null,
+          scheduleDate: item?.beatPlanSchedules?.[i]?.scheduledDate
+            ? moment(item?.beatPlanSchedules?.[i]?.scheduledDate).format(
+                'DD/MM/YYYY'
+              )
+            : '-',
+          type: '-',
+          taskStatus: item?.beatPlanSchedules?.[i]?.upload_status
+            ? getTaskTag(item?.beatPlanSchedules?.[i]?.upload_status)
+            : '',
+          reason: (
+            <div
+              style={{
+                maxWidth: 200,
+                fontSize: 12,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {item?.beatPlanSchedules?.[i]?.mdmerror?.message ?? '-'}
+            </div>
           ),
-        };
+          customers: <Chips tags={chips} />,
+          mappingStatus: null,
+        });
+        rowToColIndexToRender.set(columnData.length - 1, [0, 4, 5, 6, 7, 8, 9]);
       }
-    );
+    });
+    return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
   }, [uploadBatchDetailsAPIResponse, editedRecords]);
 
   useEffect(() => {
@@ -338,7 +533,8 @@ export const useERPBeatPreview = () => {
   }, [updateUploadBatchAPIResponse]);
 
   console.log('editedRecords: ', editedRecords);
-
+  const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
+    getData();
   return {
     isProcessing,
     uploadBatchId,
@@ -354,5 +550,8 @@ export const useERPBeatPreview = () => {
     getData,
     onClickUpdateUploadBatch,
     updateUploadBatchAPIResponse,
+    columnData,
+    rowIndexToRowSpanCount,
+    rowToColIndexToRender,
   };
 };
