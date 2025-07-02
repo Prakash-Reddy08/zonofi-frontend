@@ -82,6 +82,7 @@ export interface BeatPlanSchedules {
   upload_status: any;
   toBeProcessed: boolean;
   mdmerror?: BulkImportDataMdmerror;
+  scheduleStatus?: string;
 }
 
 export interface BulkImportDataRecord {
@@ -284,6 +285,7 @@ export interface BulkImportDataRecord {
   teamMemberName?: string;
   teamMemberId?: string;
   beatType?: string;
+  headDivisionCode?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -634,6 +636,7 @@ export interface ERPUploadBatchUpdateRequest {
     mapping_criteria?: any;
     mapping_selected?: any;
     toBeProcessed: boolean;
+    beatPlanSchedules?: Partial<BeatPlanSchedules>[];
   }[];
   params: {
     isConfirmed: boolean;
@@ -919,6 +922,8 @@ export const codeToMaster = {
   PriceList: 'PRICE_LIST',
   Order: 'CART_INBOUND',
   Cfa: 'CFA_MASTER',
+  BeatPlan: 'BEATPLAN_MASTER',
+  Division: 'DIVISION_MASTER',
 };
 
 export const mastersToCode = {
@@ -928,6 +933,8 @@ export const mastersToCode = {
   LEDGER_DETAILS: 'Ledger',
   PRICE_LIST: 'PriceList',
   CFA_MASTER: 'Cfa',
+  BEATPLAN_MASTER: 'BeatPlan',
+  DIVISION_MASTER: 'Division',
 };
 
 export interface ListData {

@@ -3,20 +3,15 @@ import {
   getWorkspace,
   useAppSelector,
   useCreateCampaignMutation,
-  useUpdateCampaignMutation,
   useLazyGetCampaignDetailsQuery,
-  useLazyGetCampaignCustomersQuery,
-  useGetCampaignProductsMutation,
-  showToast,
+  useUploadOrgsWorkspaceDocumentsMutation,
   dispatch,
-  ErrorVariants,
   actionToastContent,
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
   WhatsappTemplateData,
   CampaignMessage,
-  CampaignCustomer,
   CampaignDataProps,
   RepeatTypeEnum,
   TriggerFinders,
@@ -25,9 +20,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { checkIsValidFile } from '@zonofi/common';
+import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
-import moment from 'moment';
 import { useTemplates } from './useTemplates';
 
 const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
@@ -126,6 +120,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [createDraftCampaign, createDraftCampaignResponse] =
+    useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
   const [openUploadModal, setOpenUploadModal] = useState(false);
@@ -146,7 +142,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     uri: '',
     type: '',
     data: '',
+    fileName: '',
   });
+
+  const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
@@ -530,34 +529,54 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
-    const base64String = dataURI.split(',')[1];
-    const binaryString = window.atob(base64String);
-    const len = binaryString.length;
-    const byteArray = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-    // Map format to MIME type and file extension
-    const formatMap: Record<string, { mime: string; extension: string }> = {
-      IMAGE: { mime: 'image/png', extension: 'png' },
-      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
-      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
-    };
-    // Fallback if unknown
-    const { mime, extension } = formatMap[format] || {
-      mime: 'application/octet-stream',
-      extension: 'bin',
-    };
-    // Sanitize filename and apply correct extension
-    const sanitizedFileName =
-      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
-
-    const blob = new Blob([byteArray], { type: mime });
-    return new File([blob], sanitizedFileName, { type: mime });
+  const UploadFileToS3 = (campaignId: string) => {
+    let presignedUrl: string = '';
+    getPresignedUrl({
+      sellerWorkspaceId: workspace.id,
+      body: {
+        documentType: 'campaigns',
+        entityId: `${campaignId}/${fileData?.fileName}`,
+        mimeType: fileData?.type,
+      },
+    })
+      .unwrap()
+      .then(async (response) => {
+        presignedUrl = response?.presignedUrl?.presignedUrl;
+        try {
+          console.log('Uploading ', uploadedFileDetails);
+          await uploadVideoToS3(presignedUrl, {
+            type: fileData?.type,
+            uri: fileData?.uri,
+          });
+          console.log('Uploaded To S3');
+          const urlObject = new URL(presignedUrl);
+          const url = urlObject.origin + urlObject?.pathname;
+          onClickPublish(false, url, campaignId);
+        } catch (e) {
+          console.error(e);
+        }
+      })
+      .catch((e) => {
+        console.log('Error getting presigned URL : ', e);
+      });
   };
 
-  const onClickPublish = async (publishedNow: boolean) => {
+  useEffect(() => {
+    if (
+      createDraftCampaignResponse?.isSuccess &&
+      createDraftCampaignResponse?.data
+    ) {
+      UploadFileToS3(createDraftCampaignResponse?.data?.id);
+      onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
+      setCampaignId && setCampaignId(createDraftCampaignResponse?.data?.id);
+    }
+  }, [createDraftCampaignResponse]);
+
+  const onClickPublish = async (
+    publishedNow: boolean,
+    s3Url?: string,
+    campId?: string
+  ) => {
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
@@ -582,8 +601,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       currentStep === 'Details'
     ) {
-      const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
-
+      // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
       formData.append('template', JSON.stringify(template));
@@ -597,22 +615,37 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('adId', campaignData?.AddId || '');
         formData.append('postId', campaignData?.postId || '');
       }
-      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
-        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
-        const formatMap = {
-          IMAGE: 'image.png',
-          VIDEO: 'video.mp4',
-          DOCUMENT: 'application.pdf',
-        };
-        const format = campaignData?.headerDetails?.campaignHeaderFormat ?? '';
-        const file = base64ToFile(
-          fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ??
-            formatMap?.[format as CampaignFormat],
-          format
-        );
-        formData.append('files', file);
+      if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
+        //@ts-ignore
+        formData.append('sendNow', false);
+        if (
+          actionType === CampaignActionType.CAMPAIGN_EDIT &&
+          _.isEmpty(s3Url)
+        ) {
+          UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
+          return;
+        } else {
+          if (_.isUndefined(s3Url)) {
+            createDraftCampaign({
+              workspaceId: workspace.id,
+              sellerWorkspaceId: workspace.id,
+              body: formData,
+            });
+            return;
+          }
+        }
       }
+    }
+    if (s3Url && !_.isEmpty(s3Url)) {
+      formData.append('urls[]', s3Url);
+    }
+
+    if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
     }
 
     if (
@@ -789,6 +822,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false);
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
+
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         const actionToastContentData = actionToastContent({
           actionPerformed: 'edited',
@@ -846,10 +880,25 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         const file = result?.output[0].file;
         setBase64Uri(result?.output[0].uri as string);
 
+        const uri = result?.output[0].uri;
+        const rawName =
+          file?.name ||
+          uri.substring(uri.lastIndexOf('/') + 1) ||
+          'unknown_file';
+
+        // remove the last “.ext” if present
+        const fileName = rawName.includes('.')
+          ? rawName.substring(0, rawName.lastIndexOf('.'))
+          : rawName;
+
+        const sanitizedFileName =
+          fileName?.replace(/[^a-zA-Z0-9_-]/g, '') || 'file';
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
+          fileName: sanitizedFileName,
         });
 
         setUploadedFileDetails(file);

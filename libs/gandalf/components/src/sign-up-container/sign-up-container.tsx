@@ -1,6 +1,5 @@
 import React from 'react';
 import './sign-up-container.scss';
-// import { SVGS } from '../assets';
 import ZotokLogoComponent from '@zonofi/svg-kit/zotok-logo.svg';
 import { useNavigate, useLocation } from 'react-router-dom';
 

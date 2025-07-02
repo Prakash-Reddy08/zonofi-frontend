@@ -38,7 +38,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
@@ -243,6 +243,10 @@ export const useSignUpNow = ({
           sellerWorkspaceId: workspaceId,
         }
       );
+
+      const encodedAuthData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+      localStorage.setItem('encodedAuthData', encodedAuthData);
+
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (isLoginScreen) {
@@ -390,7 +394,11 @@ export const useSignUpNow = ({
               (i): i is AgentFlowOptIn => 'optedIn' in i
             )?.optedIn
           ) {
-            window.location.href = 'https://signup-qa.zotok.ai';
+            window.location.href = `https://signup${
+              process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
+            }.zotok.ai?data=${btoa(
+              JSON.stringify(verifyOtpAPIResponse?.data)
+            )}`;
           } else {
             dispatch(authenticate());
             navigate(ALL_ROUTES.HOME_PAGE.path);

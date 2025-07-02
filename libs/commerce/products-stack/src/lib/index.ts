@@ -14,3 +14,4 @@ export * from './product-list-drawer/product-list-drawer';
 export * from './product-add-drawer-v2/product-add-drawer-v2';
 export * from './create-product-dropdown/create-product-dropdown';
 export * from './products-upload-history-list/products-upload-history-list';
+export * from './products-table/products-table';
