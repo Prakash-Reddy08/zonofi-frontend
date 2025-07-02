@@ -1,7 +1,7 @@
 import React from 'react';
-import { View } from '@zonofi/seller-hub';
 import CircularProgress from '@mui/material/CircularProgress';
 import './spinner-loader.scss';
+import { View } from '../../common';
 
 interface SpinnerLoaderProps {
   size?: number;

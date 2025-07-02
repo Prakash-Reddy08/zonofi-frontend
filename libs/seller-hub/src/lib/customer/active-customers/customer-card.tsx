@@ -1,19 +1,14 @@
 import React from 'react';
 import './customer-card.scss';
 import {
-  View,
-  SVGS,
-  Text,
-  Avatar,
-  Divider,
-  TouchableOpacity,
-  DividerColorVariant,
-} from '@zonofi/seller-hub';
-import {
   ActiveCustomer,
   getSelectedItemIds,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { TouchableOpacity, View, Text } from '../../common';
+import { SVGS } from '../../assets';
+import { Avatar, Divider } from '../../components';
+import { DividerColorVariant } from '../../constants';
 
 interface CustomerCardProps {
   customer: ActiveCustomer;
