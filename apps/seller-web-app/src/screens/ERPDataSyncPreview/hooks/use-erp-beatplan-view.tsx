@@ -47,7 +47,7 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   const [columnIndicesAllowedToBeSpanned, setColumnIndicesAllowedToBeSpanned] =
     useState([1, 2, 3]);
   const [columnsToBeRendered, setColumnsToBeRendered] = useState([
-    0, 4, 5, 6, 7, 8, 9,
+    0, 4, 5, 6, 7, 8,
   ]);
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
@@ -134,7 +134,6 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
     };
     if (!isBatchEditable) {
       const { checkBox, ...rest } = ERPDataSyncBeatPlanConfig;
-      setColumnIndicesAllowedToBeSpanned([0, 1, 2]);
       temp = rest;
     }
     if (
@@ -152,9 +151,10 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   useEffect(() => {
     if (!isBatchEditable) {
       setColumnIndicesAllowedToBeSpanned([0, 1, 2]);
-      setColumnsToBeRendered([3, 4, 5, 6, 7, 8, 9]);
+      setColumnsToBeRendered([3, 4, 5, 6, 7, 8]);
     } else {
       setColumnIndicesAllowedToBeSpanned([1, 2, 3]);
+      setColumnsToBeRendered([0, 4, 5, 6, 7, 8]);
     }
   }, [isBatchEditable]);
   const columns = useReactTableCell(

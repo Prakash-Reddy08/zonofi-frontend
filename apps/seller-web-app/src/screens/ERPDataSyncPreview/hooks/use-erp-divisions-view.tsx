@@ -240,7 +240,7 @@ export const useErpDivisionView = (onContinue, uploadBatchId, isLastPage) => {
                 ? BulkRecordMappingStatusEnum.NEW
                 : item?.mapping_status
             }
-            entity="CFAs"
+            entity="Divisions"
             subText={''} // getMappingBasedOnText(item?.mapping_criteria?.criteria)
           />
         ),
