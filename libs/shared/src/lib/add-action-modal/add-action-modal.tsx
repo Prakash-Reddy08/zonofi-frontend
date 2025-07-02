@@ -31,7 +31,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
         style: { zIndex: 13000 },
       }}
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 13001 },
+        sx: { width: '60%', overflowX: 'hidden', zIndex: 13001 },
       }}
     >
       <div
