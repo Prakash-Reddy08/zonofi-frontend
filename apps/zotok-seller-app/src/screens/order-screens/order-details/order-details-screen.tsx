@@ -13,12 +13,15 @@ import {
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
   EmptyStateView,
+  DiscountModal,
+  OrderDiscountLevel,
 } from '@zonofi/zotok-app';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   dispatch,
   getOrderStatus,
   getScreenOrientation,
+  OrderDataLine,
   PoOrderDetailsResponse,
   ScreenOrientationType,
   updateOrderDetails,
@@ -52,6 +55,9 @@ export const OrderDetailsScreen: React.FC = () => {
   );
 
   const [showlDiscountModal, setShowDiscountModal] = useState(false);
+  const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
+  const [orderDiscountType, setOrderDiscountType] =
+    useState<OrderDiscountLevel>();
 
   const onAddComponentPress = () => {
     dispatch(
@@ -137,7 +143,11 @@ export const OrderDetailsScreen: React.FC = () => {
                       handleUpdate={handleUpdate}
                       onLineDiscountRemove={onLineDiscountRemove}
                       showRemoveLine={poDetailsData?.lines?.length > 1}
-                      onAddingLineDiscount={() => setShowDiscountModal(true)}
+                      onAddingLineDiscount={(data, discountType) => {
+                        setLineDiscountData(data);
+                        setShowDiscountModal(true);
+                        setOrderDiscountType(discountType);
+                      }}
                     />
                   ))}
                 </View>
@@ -182,6 +192,14 @@ export const OrderDetailsScreen: React.FC = () => {
           )}
         </View>
       </ScreenWrapper>
+
+      <DiscountModal
+        open={showlDiscountModal}
+        onClose={() => setShowDiscountModal(false)}
+        onApply={() => {}}
+        data={lineDiscountData as OrderDataLine}
+        orderDiscountType={orderDiscountType as OrderDiscountLevel}
+      />
     </>
   );
 };

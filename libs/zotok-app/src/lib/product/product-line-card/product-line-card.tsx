@@ -6,11 +6,16 @@ import {
   getCatalogConfig,
   getOrderStatus,
   LineDiscount,
+  OrderDataLine,
   POLine,
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { CatalogueView, OrderProductUpdateType } from '../../constants';
+import {
+  CatalogueView,
+  OrderDiscountLevel,
+  OrderProductUpdateType,
+} from '../../constants';
 import { SVGS } from '../../assets';
 import { View, Text } from '../../common';
 import {
@@ -33,7 +38,10 @@ interface ProductLineCardProps {
     productVariantId: number
   ) => void;
   showRemoveLine?: boolean;
-  onAddingLineDiscount?: () => void;
+  onAddingLineDiscount?: (
+    data: OrderDataLine,
+    discountType: OrderDiscountLevel
+  ) => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -190,14 +198,26 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
               )}
 
               {orderStatus !== 'accepted' &&
-                !lineItem?.lineDiscount?.discount && (
+                !lineItem?.lineDiscount?.discount &&
+                lineItem?.productVariantId && (
                   <AddDiscount
                     showDot={
                       lineItem?.promotionNames?.filter(
                         (name) => name !== 'Inline Discount'
                       )?.length > 0
                     }
-                    onPress={onAddingLineDiscount}
+                    onPress={() =>
+                      onAddingLineDiscount?.(
+                        {
+                          price: Number(lineItem?.unitPrice),
+                          newQty: inputState.quantity,
+                          quantity: Number(lineItem?.quantity),
+                          title:
+                            lineItem.productVariant?.translations?.[0]?.name,
+                        },
+                        'item'
+                      )
+                    }
                   />
                 )}
             </View>

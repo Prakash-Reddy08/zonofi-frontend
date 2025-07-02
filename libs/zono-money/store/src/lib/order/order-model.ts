@@ -1008,3 +1008,19 @@ export interface AcceptOrderRequest {
 }
 
 export type OrderRootState = ReturnType<typeof store.getState>;
+
+export interface OrderDataLine {
+  price: number;
+  newQty: number;
+  quantity: number;
+  title?: string;
+  packSize?: string | number;
+}
+
+export interface OrderDataSummary {
+  total: number;
+  discount: number;
+  totalWithTax: number;
+  tax: number;
+  lines: OrderDataLine[];
+}

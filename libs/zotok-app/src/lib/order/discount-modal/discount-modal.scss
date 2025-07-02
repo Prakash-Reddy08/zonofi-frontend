@@ -1,34 +1,38 @@
 .discount-modal {
   &__header {
-    color: #222;
+    color: #091e42;
     font-size: 18px;
   }
   &__summary {
     border-radius: 12px;
-    border: 1px solid #e5e5e5;
-    padding: 16px;
+    border: 1px solid #f1f2f4;
+    padding: 16px 20px 18px;
   }
   &__toggle-group {
     display: flex;
     align-items: center;
     border-radius: 8px 0 0 8px;
-    background: #f5f5f5;
-    border-right: 1px solid #e5e5e5;
-    padding: 2px 6px;
+    background: #f1f2f4;
+    border-right: 1px solid #dcdfe4;
+    padding: 4px;
   }
   &__toggle-button {
-    padding: 10px;
+    padding: 10px 14px;
     border-radius: 4px;
     background: none;
     border: none;
     cursor: pointer;
-    color: #888;
-    font-size: 1.125rem;
+    color: #758195;
+    font-size: 20px;
     &--selected {
-      background: #222;
+      background: #000000;
       color: #fff;
       border-radius: 12px;
       padding: 10px 12px;
+    }
+
+    &--rupee-padding {
+      padding: 10px 14px;
     }
   }
   &__input {
@@ -93,33 +97,30 @@
     }
   }
   &__divider {
-    border-bottom: 1px solid #e5e5e5;
-    margin: 8px 0;
+    border-bottom: 1px solid #f1f2f4;
   }
+
   &__item-summary {
-    margin-top: 6px;
-    margin-bottom: 16px;
+    gap: 20px;
+    display: flex;
+    flex-direction: column;
     .discount-modal__item-title {
       font-size: 16px;
-      color: #222;
+      color: #091e42;
     }
-    .discount-modal__item-packsize {
-      font-size: 0.95rem;
-      color: #888;
-    }
+
     .discount-modal__item-row {
       display: flex;
       gap: 60px;
-      margin-top: 8px;
     }
     .discount-modal__item-label {
-      font-size: 0.95rem;
-      color: #888;
+      font-size: 12px;
+      color: #758195;
     }
     .discount-modal__item-value {
-      font-weight: 600;
-      font-size: 1rem;
-      color: #222;
+      font-size: 14px;
+      color: #172b4d;
+      margin-top: 3px;
     }
   }
 }
@@ -127,29 +128,29 @@
 .discount-modal__drawer-paper {
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
-  max-width: 480px;
+  // max-width: 480px;
   margin: 0 auto;
 }
 
 .discount-modal__container {
   background: #fff;
   border-radius: 16px;
-  max-width: 480px;
-  padding: 16px 12px;
+  // max-width: 480px;
+  padding: 24px 12px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .discount-modal__input-section {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .discount-modal__input-label {
   margin-bottom: 8px;
-  color: #888;
-  font-size: 13px;
+  color: #758195;
+  font-size: 12px;
 }
 
 .discount-modal__input-row {
