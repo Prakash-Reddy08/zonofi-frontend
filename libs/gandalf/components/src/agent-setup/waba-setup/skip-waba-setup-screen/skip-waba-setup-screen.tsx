@@ -96,13 +96,12 @@ export const SkipWABASetupScreen: React.FC = () => {
             >
               <div className="primary-font-regular skip-waba-setup-container-text-container-copy-short-link-container-link">
                 <a
-                  href={`https://app-${process.env.NX_APP_ENV.toLowerCase()}.zono.digital`}
+                  href={process.env.NX_APP_ENDPOINT}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {}}
                 >
-                  https://app-{process.env.NX_APP_ENV?.toLowerCase()}
-                  .zono.digital
+                  {process.env.NX_APP_ENDPOINT}
                 </a>
               </div>
               <div className="skip-waba-setup-container-text-container-copy-short-link-container-icons">
