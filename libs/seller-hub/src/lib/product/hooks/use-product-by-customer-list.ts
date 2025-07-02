@@ -1,7 +1,6 @@
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   useGetProductsMutation,
-  Product,
   useAppSelector,
   getOrderDetails,
   getSearchKey,
@@ -18,7 +17,7 @@ import { usePaginatedList } from '../../hooks';
 import { debounce } from 'lodash';
 import { useParams } from 'react-router-dom';
 
-export const useProductList = () => {
+export const useProductByCustomerList = () => {
   const { orderId } = useParams();
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
@@ -68,7 +67,11 @@ export const useProductList = () => {
   }, [fetchProducts]);
 
   const memoizedProducts = useMemo(() => {
-    return getProductsListApiResponse?.data?.products ?? [];
+    return (
+      getProductsListApiResponse?.data?.products?.flatMap(
+        ({ productVariants }) => productVariants
+      ) ?? []
+    );
   }, [getProductsListApiResponse?.data?.products]);
 
   const {
@@ -78,7 +81,7 @@ export const useProductList = () => {
     onScroll,
     resetAll,
     isPageLoading,
-  } = usePaginatedList<Product>({
+  } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,

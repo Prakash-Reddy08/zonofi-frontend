@@ -11,7 +11,7 @@ export const StatusFilters: React.FC<StatusFiltersProps> = ({
   items,
   onItemPress,
 }) => {
-  return (
+  return items.length > 0 ? (
     <div className="status-filters">
       {items.map((item) => (
         <StatusFilterItem
@@ -21,5 +21,5 @@ export const StatusFilters: React.FC<StatusFiltersProps> = ({
         />
       ))}
     </div>
-  );
+  ) : null;
 };

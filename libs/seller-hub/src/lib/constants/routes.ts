@@ -9,4 +9,5 @@ export const SELLER_WEBAPP_ROUTES = {
   SURVEY_FORM: '/form',
   ERROR_SCREEN: '/error-screen',
   ADD_PRODUCT: '/add-product',
+  PRODUCT_AVAILABILITY: '/product/availability',
 };
