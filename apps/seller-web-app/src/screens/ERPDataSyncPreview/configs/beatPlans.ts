@@ -15,6 +15,7 @@ export const ERPDataSyncBeatPlanConfig: Record<any, ColumnConfig> = {
   scheduleDate: { name: 'Schedule Date' },
   type: { name: 'Type' },
   customers: { name: 'Customers', field: 'component' },
+  routes: { name: 'Routes', field: 'component' },
   taskStatus: { name: 'Task Status', field: 'component' },
   reason: { name: 'Reason', field: 'component' },
   mappingStatus: { name: 'Mapping Status', field: 'component' },
