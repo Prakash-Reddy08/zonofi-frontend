@@ -241,6 +241,7 @@ export const OrderDetailsScreen: React.FC = () => {
         data={lineDiscountData as OrderDataLine}
         orderDiscountType={orderDiscountType as OrderDiscountLevel}
         orderSummary={orderLineDiscountData}
+        orderLevelDiscount={poDetailsData?.orderDiscount}
       />
     </>
   );
