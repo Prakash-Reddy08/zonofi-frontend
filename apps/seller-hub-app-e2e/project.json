@@ -1,22 +1,22 @@
 {
-  "name": "zotok-seller-app-e2e",
+  "name": "seller-hub-app-e2e",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "sourceRoot": "apps/zotok-seller-app-e2e/src",
+  "sourceRoot": "apps/seller-hub-app-e2e/src",
   "targets": {
     "e2e": {
       "executor": "@nx/cypress:cypress",
       "options": {
-        "cypressConfig": "apps/zotok-seller-app-e2e/cypress.config.ts",
+        "cypressConfig": "apps/seller-hub-app-e2e/cypress.config.ts",
         "testingType": "e2e",
-        "devServerTarget": "zotok-seller-app:serve"
+        "devServerTarget": "seller-hub-app:serve"
       },
       "configurations": {
         "production": {
-          "devServerTarget": "zotok-seller-app:serve:production"
+          "devServerTarget": "seller-hub-app:serve:production"
         },
         "ci": {
-          "devServerTarget": "zotok-seller-app:serve-static"
+          "devServerTarget": "seller-hub-app:serve-static"
         }
       }
     },
@@ -24,10 +24,10 @@
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["apps/zotok-seller-app-e2e/**/*.{js,ts}"]
+        "lintFilePatterns": ["apps/seller-hub-app-e2e/**/*.{js,ts}"]
       }
     }
   },
-  "implicitDependencies": ["zotok-seller-app"],
+  "implicitDependencies": ["seller-hub-app"],
   "tags": []
 }
