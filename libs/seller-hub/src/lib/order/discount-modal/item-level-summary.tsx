@@ -1,6 +1,7 @@
 import { OrderDataLine } from '@zonofi/zono-money-store';
 import { Divider } from '../../components';
 import './discount-modal.scss';
+import { getCalculatedAmount } from '@zonofi/common/functions/format-amount';
 
 const Strings = {
   QUANTITY: 'Quantity',
@@ -24,7 +25,7 @@ function ItemLevelSummary({ data }: ItemLevelSummaryProps) {
             {Strings.BUYING_PRICE}
           </div>
           <div className="discount-modal__item-value font-semibold">
-            {data?.price}
+            {getCalculatedAmount(String(data?.price))}
           </div>
         </div>
         <div>

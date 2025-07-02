@@ -30,23 +30,19 @@
       border-radius: 12px;
       padding: 10px 12px;
     }
-
-    &--rupee-padding {
-      padding: 10px 14px;
-    }
   }
   &__input {
     flex: 1;
-    font-size: 1rem;
-    color: #222;
+    font-size: 16px;
+    color: #172b4d;
     border: none;
     outline: none;
-    padding: 10px;
+    padding: 16px;
     background: transparent;
   }
   &__error {
     color: #e53935;
-    font-size: 0.9rem;
+    font-size: 14px;
     margin-top: 4px;
   }
   &__actions {
@@ -61,38 +57,48 @@
     justify-content: center;
     padding: 16px 0;
     border-radius: 12px;
-    font-weight: 600;
-    font-size: 1rem;
+    font-size: 16px;
     cursor: pointer;
     border: none;
+
     &--primary {
       background: #222;
       color: #fff;
     }
     &--secondary {
-      background: #f5f5f5;
-      color: #222;
+      background: #dcdfe4;
+      color: #091e42;
     }
     &:disabled {
-      background: #f5f5f5;
-      color: #888;
+      background: #dcdfe4;
+      color: #758195;
       cursor: not-allowed;
     }
   }
   &__estimate {
-    margin-top: 16px;
+    margin-top: 20px;
     .discount-modal__estimate-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 1rem;
-      margin-bottom: 4px;
       &--divider {
-        border-bottom: 1px solid #e5e5e5;
-        margin-bottom: 8px;
+        border-bottom: 1px solid #f1f2f4;
+        margin: 9px 0;
       }
+
       &--highlight {
+        font-size: 14px;
         color: #43a047;
+      }
+
+      &--no-highlight {
+        font-size: 14px;
+        color: #758195;
+      }
+
+      &--value {
+        font-size: 14px;
+        color: #758195;
       }
     }
   }
@@ -122,6 +128,10 @@
       color: #172b4d;
       margin-top: 3px;
     }
+  }
+
+  &__order-summary {
+    margin-bottom: 16px;
   }
 }
 
@@ -157,10 +167,11 @@
   display: flex;
   align-items: center;
   border-radius: 8px;
+  border: 1px solid #758195;
 }
 
 .discount-modal__estimate-label {
-  font-weight: 500;
-  font-size: 13px;
-  margin-bottom: 8px;
+  font-size: 10px;
+  color: #091e42;
+  margin-bottom: 16px;
 }
