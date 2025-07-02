@@ -243,14 +243,14 @@ export const useSignUpNow = ({
           sellerWorkspaceId: workspaceId,
         }
       );
+
+      const encodedAuthData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
+      localStorage.setItem('encodedAuthData', encodedAuthData);
+
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (isLoginScreen) {
         // Update user invite Id
-        const encodedAuthData = Buffer.from(
-          JSON.stringify(verifyOtpAPIResponse?.data)
-        ).toString('base64');
-        localStorage.setItem('encodedAuthData', encodedAuthData);
         dispatch(
           updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
         );
@@ -396,9 +396,9 @@ export const useSignUpNow = ({
           ) {
             window.location.href = `https://signup${
               process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            }.zotok.ai?data=${Buffer.from(
+            }.zotok.ai/login?data=${btoa(
               JSON.stringify(verifyOtpAPIResponse?.data)
-            ).toString('base64')}`;
+            )}`;
           } else {
             dispatch(authenticate());
             navigate(ALL_ROUTES.HOME_PAGE.path);

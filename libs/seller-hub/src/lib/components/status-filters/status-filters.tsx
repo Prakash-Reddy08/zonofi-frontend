@@ -11,11 +11,15 @@ export const StatusFilters: React.FC<StatusFiltersProps> = ({
   items,
   onItemPress,
 }) => {
-  return (
+  return items.length > 0 ? (
     <div className="status-filters">
       {items.map((item) => (
-        <StatusFilterItem {...item} onPress={() => onItemPress(item)} />
+        <StatusFilterItem
+          key={item.id}
+          {...item}
+          onPress={() => onItemPress(item)}
+        />
       ))}
     </div>
-  );
+  ) : null;
 };

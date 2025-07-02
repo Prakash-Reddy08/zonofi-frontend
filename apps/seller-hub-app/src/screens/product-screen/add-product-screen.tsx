@@ -1,34 +1,24 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import './add-product-screen.scss';
 import {
   SearchBar,
   SVGS,
   View,
   Text,
-  AddProductCard,
-  useProductList,
+  useProductByCustomerList,
   SpinnerLoader,
   OrderProductActionType,
   EmptyStateView,
-  CatalogueView,
+  ProductCard,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import {
-  useAppSelector,
-  getOrderDetails,
-  getCatalogConfig,
-} from '@zonofi/zono-money-store';
+import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { ScreenWrapper } from '../../layout';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
-  const catalogueConfig = useAppSelector(getCatalogConfig);
-  const showImageViaConfig = useMemo(
-    () => catalogueConfig === CatalogueView.ListWithImagesView,
-    [catalogueConfig]
-  );
 
   const {
     productsData,
@@ -39,7 +29,7 @@ export const AddProductScreen: React.FC = () => {
     onScroll,
     onAddProductPress,
     onProductRemoveAndUpdate,
-  } = useProductList();
+  } = useProductByCustomerList();
 
   return (
     <ScreenWrapper
@@ -67,14 +57,14 @@ export const AddProductScreen: React.FC = () => {
 
         {productsData?.map((product) => {
           return (
-            <AddProductCard
+            <ProductCard
+              variant="order-add"
               key={product.id}
               product={product}
-              onAddProductPress={(item) => onAddProductPress(item)}
+              onAddProductPress={onAddProductPress}
               onProductRemoveAndUpdate={(item, type) =>
                 onProductRemoveAndUpdate(item, type as OrderProductActionType)
               }
-              showImage={showImageViaConfig}
             />
           );
         })}
