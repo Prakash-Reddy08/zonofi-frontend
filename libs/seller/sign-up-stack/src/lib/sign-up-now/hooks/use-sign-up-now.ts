@@ -38,7 +38,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import { finService } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import _ from 'lodash';
@@ -247,6 +247,10 @@ export const useSignUpNow = ({
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (isLoginScreen) {
         // Update user invite Id
+        const encodedAuthData = Buffer.from(
+          JSON.stringify(verifyOtpAPIResponse?.data)
+        ).toString('base64');
+        localStorage.setItem('encodedAuthData', encodedAuthData);
         dispatch(
           updateUserInviteId(verifyOtpAPIResponse?.data?.inviteId ?? '')
         );
@@ -392,7 +396,9 @@ export const useSignUpNow = ({
           ) {
             window.location.href = `https://signup${
               process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            }.zotok.ai`;
+            }.zotok.ai?data=${Buffer.from(
+              JSON.stringify(verifyOtpAPIResponse?.data)
+            ).toString('base64')}`;
           } else {
             dispatch(authenticate());
             navigate(ALL_ROUTES.HOME_PAGE.path);
