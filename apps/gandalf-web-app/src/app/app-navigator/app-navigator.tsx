@@ -30,6 +30,7 @@ export const AppNavigator = () => {
 
   useEffect(() => {
     if (encodedAuthData) {
+      console.log('encoded auth data : ');
       const decodedString = atob(encodedAuthData);
       const parsedData = JSON.parse(decodedString);
 
