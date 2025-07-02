@@ -11,8 +11,13 @@ import {
   getAppliedDateRange,
   updateAppliedDateRange,
   DateRangeState,
+  useOrdersFiltersMutation,
 } from '@zonofi/zono-money-store';
-import { defaultDateRangeValue, isValidDateRangeObject } from '../../helper';
+import {
+  defaultDateRangeValue,
+  getOrderStatus,
+  isValidDateRangeObject,
+} from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
@@ -49,6 +54,7 @@ export const useOrderList = () => {
   const appliedDateRange = useAppSelector(getAppliedDateRange);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+  const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
 
   const [showCalender, setShowCalender] = useState(false);
   const [dateRangeSelection, setDateRangeSelection] = useState(
@@ -68,6 +74,7 @@ export const useOrderList = () => {
   }, [endDate, startDate]);
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
+  const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
 
   const titleMap: Record<string, string> = {
     submitted: 'Orders to Accept',
@@ -102,14 +109,26 @@ export const useOrderList = () => {
     },
   };
 
-  const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
-    const statusMap: Record<string, string[]> = {
-      submitted: ['SubmittedByCustomer'],
-      draft: ['AddingItems'],
-      accepted: ['Approved'],
-      orders: [],
-    };
+  const statusMap: Record<string, string[]> = {
+    submitted: ['SubmittedByCustomer'],
+    draft: ['AddingItems'],
+    accepted: ['Approved'],
+    orders: [],
+  };
 
+  const statusFilter = useMemo(() => {
+    const status = statusMap[lastPath as string];
+    if (status.length !== 0) return status;
+    return appliedStatus.length > 0 ? appliedStatus : [];
+  }, [appliedStatus, lastPath]);
+
+  const updateStatusFilter = (status: string) => {
+    if (status === '') {
+      setAppliedStatus([]);
+    } else setAppliedStatus([status]);
+  };
+
+  const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
     fetchOrdersApi({
       params: { workspaceId: sellerWorkspaceId },
       body: {
@@ -130,12 +149,49 @@ export const useOrderList = () => {
           .startOf('day')
           .format(),
         filterModel: {
-          status: statusMap[lastPath as string],
+          status: statusFilter,
         },
         ...pageParams,
       },
     });
   };
+
+  useEffect(() => {
+    fetchOrdersFilter({
+      workspaceId: sellerWorkspaceId,
+      customerId: '',
+      startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
+      endDate: moment(appliedDateRange?.endDate)
+        .add(1, 'days')
+        .startOf('day')
+        .format(),
+    });
+  }, [
+    sellerWorkspaceId,
+    appliedDateRange?.startDate,
+    appliedDateRange?.endDate,
+  ]);
+
+  const statusFilters = useMemo(() => {
+    const status = statusMap[lastPath as string] || [];
+    if (status.length !== 0) {
+      return [];
+    } else {
+      const filters =
+        ordersFilterResponse?.data?.status?.map(({ status }) => ({
+          id: status,
+          value: getOrderStatus(status),
+          selected: appliedStatus.includes(status),
+        })) || [];
+      filters.unshift({
+        id: '',
+        value: 'All',
+        selected: appliedStatus.length === 0,
+      });
+
+      return filters;
+    }
+  }, [lastPath, ordersFilterResponse?.data?.status, appliedStatus]);
 
   const memoizedOrderData = useMemo(() => {
     return ordersApiResponse?.data?.order ?? [];
@@ -156,6 +212,7 @@ export const useOrderList = () => {
     dependencies: [
       appliedDateRange?.startDate.toString(),
       appliedDateRange?.endDate.toString(),
+      statusFilter,
     ],
     isError: ordersApiResponse.isError,
   });
@@ -196,5 +253,7 @@ export const useOrderList = () => {
     onOrderItemPress,
     titleMap,
     emptyStateMap,
+    statusFilters,
+    updateStatusFilter,
   };
 };

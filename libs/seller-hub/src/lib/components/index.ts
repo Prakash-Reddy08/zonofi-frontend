@@ -12,3 +12,4 @@ export * from './loading-spinner';
 export * from './search-bar';
 export * from './promotion';
 export * from './tag-chip';
+export * from './status-filters';
