@@ -151,7 +151,7 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   useEffect(() => {
     if (!isBatchEditable) {
       setColumnIndicesAllowedToBeSpanned([0, 1, 2]);
-      setColumnsToBeRendered([3, 4, 5, 6, 7, 8]);
+      setColumnsToBeRendered([3, 4, 5, 6, 7, 8, 9]);
     } else {
       setColumnIndicesAllowedToBeSpanned([1, 2, 3]);
       setColumnsToBeRendered([0, 4, 5, 6, 7, 8]);
@@ -382,11 +382,18 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
         customers: null,
       });
       for (let i = 0; i < (item?.beatPlanSchedules?.length || 0); i++) {
-        const chips = [
+        const customerChips = [
           {
             backgroundColor: '#F5F5F5',
             color: '#000',
             text: item?.beatPlanSchedules?.[i]?.customerName || '',
+          },
+        ];
+        const routeChips = [
+          {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: item?.beatPlanSchedules?.[i]?.routeName || '',
           },
         ];
         const isChecked = itemsToBeUpdated?.[item?.id]
@@ -437,7 +444,16 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
               {item?.beatPlanSchedules?.[i]?.mdmerror?.message ?? '-'}
             </div>
           ),
-          customers: <Chips tags={chips} />,
+          customers: item?.beatPlanSchedules?.[i]?.customerName ? (
+            <Chips tags={customerChips} />
+          ) : (
+            '-'
+          ),
+          routes: item?.beatPlanSchedules?.[i]?.routeName ? (
+            <Chips tags={routeChips} />
+          ) : (
+            '-'
+          ),
           mappingStatus: null,
         });
         rowToColIndexToRender.set(columnData.length - 1, columnsToBeRendered);

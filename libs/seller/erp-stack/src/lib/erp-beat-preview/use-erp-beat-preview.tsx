@@ -342,6 +342,7 @@ export const useERPBeatPreview = () => {
     scheduleDate: { name: 'Schedule Date' },
     type: { name: 'Type' },
     customers: { name: 'Customers', field: 'component' },
+    routes: { name: 'Routes', field: 'component' },
     taskStatus: { name: 'Task Status', field: 'component' },
     reason: { name: 'Reason', field: 'component' },
     // mappingStatus: { name: 'Mapping Status', field: 'component' },
@@ -513,11 +514,18 @@ export const useERPBeatPreview = () => {
         ),
       });
       for (let i = 0; i < (item?.beatPlanSchedules?.length || 0); i++) {
-        const chips = [
+        const customerChips = [
           {
             backgroundColor: '#F5F5F5',
             color: '#000',
             text: item?.beatPlanSchedules?.[i]?.customerName || '',
+          },
+        ];
+        const routeChips = [
+          {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: item?.beatPlanSchedules?.[i]?.routeName || '',
           },
         ];
         const isChecked = itemsToBeUpdated?.[item?.id]
@@ -568,10 +576,22 @@ export const useERPBeatPreview = () => {
               {item?.beatPlanSchedules?.[i]?.mdmerror?.message ?? '-'}
             </div>
           ),
-          customers: <Chips tags={chips} />,
+          customers: item?.beatPlanSchedules?.[i]?.customerName ? (
+            <Chips tags={customerChips} />
+          ) : (
+            '-'
+          ),
+          routes: item?.beatPlanSchedules?.[i]?.routeName ? (
+            <Chips tags={routeChips} />
+          ) : (
+            '-'
+          ),
           mappingStatus: null,
         });
-        rowToColIndexToRender.set(columnData.length - 1, [0, 4, 5, 6, 7, 8, 9]);
+        rowToColIndexToRender.set(
+          columnData.length - 1,
+          [0, 4, 5, 6, 7, 8, 9, 10]
+        );
       }
     });
     return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };

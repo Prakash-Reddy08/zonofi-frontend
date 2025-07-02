@@ -75,6 +75,8 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  discountType?: DiscountType;
+  discount?: number;
   productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
@@ -1009,6 +1011,23 @@ export interface AcceptOrderRequest {
 
 export type OrderRootState = ReturnType<typeof store.getState>;
 
+export interface OrderDataLine {
+  price: number;
+  newQty: number;
+  quantity: number;
+  title?: string;
+  packSize?: string | number;
+  productVariantId: number;
+}
+
+export interface OrderDataSummary {
+  total: number;
+  discount: number;
+  totalWithTax: number;
+  tax: number;
+  lines: OrderDataLine[];
+}
+
 export interface OrderFilterRequest {
   workspaceId: string;
   customerId: string;
@@ -1063,11 +1082,7 @@ export interface OrderFilterResponse {
     customerName: string;
   }[];
   sourceFilter: {
-    selfService: string;
-    erpOrUploadFile: string;
-    campaign: string;
-    sales: string;
-    [key: string]: string; // allows extra properties of string type
+    [key: string]: string;
   };
   userType: {
     [key: string]: string;

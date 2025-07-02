@@ -35,3 +35,6 @@ export enum PromotionTypes {
   PRODUCT_DISCOUNT = 'product_discount',
   BUYXGETY = 'buy_x_get_y_free',
 }
+
+export type DiscountType = 'percent' | 'direct';
+export type OrderDiscountLevel = 'item' | 'order';

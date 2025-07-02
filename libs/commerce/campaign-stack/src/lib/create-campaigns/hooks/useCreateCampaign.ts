@@ -5,17 +5,13 @@ import {
   useCreateCampaignMutation,
   useLazyGetCampaignDetailsQuery,
   useUploadOrgsWorkspaceDocumentsMutation,
-  useGetCampaignProductsMutation,
-  showToast,
   dispatch,
-  ErrorVariants,
   actionToastContent,
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
   WhatsappTemplateData,
   CampaignMessage,
-  CampaignCustomer,
   CampaignDataProps,
   RepeatTypeEnum,
   TriggerFinders,
@@ -24,9 +20,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { UploadToS3, checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
+import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
-import moment from 'moment';
 import { useTemplates } from './useTemplates';
 
 const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
@@ -150,8 +145,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     fileName: '',
   });
 
-  const [getPresignedUrl, getPresignedUrlRespnse] =
-    useUploadOrgsWorkspaceDocumentsMutation();
+  const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
@@ -535,33 +529,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [selectedTemplate]);
 
-  // const base64ToFile = (dataURI: string, fileName: string, format: string) => {
-  //   const base64String = dataURI.split(',')[1];
-  //   const binaryString = window.atob(base64String);
-  //   const len = binaryString.length;
-  //   const byteArray = new Uint8Array(len);
-  //   for (let i = 0; i < len; i++) {
-  //     byteArray[i] = binaryString.charCodeAt(i);
-  //   }
-  //   // Map format to MIME type and file extension
-  //   const formatMap: Record<string, { mime: string; extension: string }> = {
-  //     IMAGE: { mime: 'image/png', extension: 'png' },
-  //     VIDEO: { mime: 'video/mp4', extension: 'mp4' },
-  //     DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
-  //   };
-  //   // Fallback if unknown
-  //   const { mime, extension } = formatMap[format] || {
-  //     mime: 'application/octet-stream',
-  //     extension: 'bin',
-  //   };
-  //   // Sanitize filename and apply correct extension
-  //   const sanitizedFileName =
-  //     fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
-
-  //   const blob = new Blob([byteArray], { type: mime });
-  //   return new File([blob], sanitizedFileName, { type: mime });
-  // };
-
   const UploadFileToS3 = (campaignId: string) => {
     let presignedUrl: string = '';
     getPresignedUrl({
@@ -924,11 +891,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           ? rawName.substring(0, rawName.lastIndexOf('.'))
           : rawName;
 
+        const sanitizedFileName =
+          fileName?.replace(/[^a-zA-Z0-9_-]/g, '') || 'file';
+
         setFileData({
           uri: result?.output[0].uri as string,
           type: result?.output[0].file.type,
           data: result?.output[0].data,
-          fileName: fileName,
+          fileName: sanitizedFileName,
         });
 
         setUploadedFileDetails(file);
