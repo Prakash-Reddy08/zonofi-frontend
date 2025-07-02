@@ -33,6 +33,7 @@ interface ProductLineCardProps {
     productVariantId: number
   ) => void;
   showRemoveLine?: boolean;
+  onAddingLineDiscount?: () => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -41,6 +42,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   onRemovePress,
   onLineDiscountRemove,
   showRemoveLine = true,
+  onAddingLineDiscount,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
@@ -187,7 +189,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {/* {orderStatus !== 'accepted' &&
+              {orderStatus !== 'accepted' &&
                 !lineItem?.lineDiscount?.discount && (
                   <AddDiscount
                     showDot={
@@ -195,9 +197,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                         (name) => name !== 'Inline Discount'
                       )?.length > 0
                     }
-                    onPress={() => {}}
+                    onPress={onAddingLineDiscount}
                   />
-                )} */}
+                )}
             </View>
             {lineItem?.lineDiscount?.discount && (
               <View className="order-details-discount-card">
