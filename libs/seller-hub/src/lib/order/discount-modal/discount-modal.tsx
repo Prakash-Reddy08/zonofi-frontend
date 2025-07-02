@@ -1,45 +1,29 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
-import Divider from '@mui/material/Divider';
 import Box from '@mui/material/Box';
 import clsx from 'clsx';
 import './discount-modal.scss';
-
-// --- Types ---
-export type DiscountType = 'percent' | 'direct';
-export type OrderDiscountLevel = 'item' | 'order';
-
-export interface ComOrderDataLine {
-  price: number;
-  newQty: number;
-  quantity: number;
-  title?: string;
-  packSize?: string | number;
-}
-export interface ComOrderData {
-  total: number;
-  discount: number;
-  totalWithTax: number;
-  tax: number;
-  lines: ComOrderDataLine[];
-}
-export interface OrderDiscount {
-  discount: number;
-}
+import { DiscountType, OrderDiscountLevel } from '../../constants';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import { OrderDataLine, OrderDataSummary } from '@zonofi/zono-money-store';
+import { ItemLevelSummary } from './item-level-summary';
+import { OrderLedgerSummary } from './order-ledger-summary';
 
 interface AddOrderDiscountModalProps {
   open: boolean;
   onClose: () => void;
   onApply: (
-    line: ComOrderDataLine,
+    line: OrderDataLine,
     discountType: DiscountType,
     discount: number,
     orderDiscountType: OrderDiscountLevel
   ) => void;
-  data: ComOrderDataLine;
-  orderSummary?: ComOrderData;
+  data: OrderDataLine;
+  orderSummary?: OrderDataSummary;
   orderDiscountType: OrderDiscountLevel;
-  orderLevelDiscount?: OrderDiscount;
+  orderLevelDiscount?: {
+    discount: number;
+  };
 }
 
 // Dummy constants for web version (replace with real ones as needed)
@@ -60,20 +44,7 @@ const Strings = {
   DISCOUNT_VALUE_MAX: 'Max discount is X',
   ADD_ITEM_LEVEL_DISC: 'Add Item Level Discount',
   ADD_ORDER_LEVEL_DISC: 'Add Order Level Discount',
-  PACK_SIZE: 'Pack Size:',
-  PTS: 'PTS',
 };
-
-// Dummy validation (replace with real one)
-const amountValidate = (val: string): { error: string } => {
-  if (!val || isNaN(Number(val))) return { error: 'Invalid amount' };
-  if (Number(val) < 0) return { error: 'Negative not allowed' };
-  return { error: '' };
-};
-
-function formatNumberWithCommas(number: number): string {
-  return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
 
 // Main Modal Component
 function DiscountModal({
@@ -167,13 +138,14 @@ function DiscountModal({
     {
       text: Strings.CANCEL,
       onClick: handleClose,
-      className: 'discount-modal__button discount-modal__button--secondary',
+      className:
+        'discount-modal__button discount-modal__button--secondary font-semibold',
     },
     {
       text: Strings.APPLY,
       onClick: handleApply,
       className: clsx(
-        'discount-modal__button',
+        'discount-modal__button font-semibold',
         'discount-modal__button--primary'
       ),
       disabled: Boolean(error) || !discountValue,
@@ -189,6 +161,7 @@ function DiscountModal({
           : Number(orderSummary?.total || 0) +
             Number(orderSummary?.discount || 0)
       }`,
+      highlight: false,
     },
     {
       text: `${
@@ -204,35 +177,35 @@ function DiscountModal({
                   Number(discountValue)) / 100
             ).toFixed(2)}`
           : orderDiscountType === 'item'
-          ? `₹${discountPerQnty.toFixed(2)}`
-          : `₹${discountValue}`,
+          ? `- ₹${discountPerQnty.toFixed(2)}`
+          : `- ₹${discountValue}`,
       highlight: true,
       divider: true,
     },
     {
       text: Strings.NEW_PRICE,
       value: `₹${newPrice.toFixed(2)}`,
+      highlight: false,
     },
     {
       text: Strings.QUANTITY,
       value: data?.quantity || '0',
+      highlight: false,
       divider: true,
       level: 'item',
     },
     {
       text: Strings.INLINE_PRICE,
-      value: `₹${formatNumberWithCommas(
+      value: `₹${getFormattedAmount(
         Number(((data?.newQty || 0) * newPrice).toFixed(2))
       )}`,
       level: 'item',
+      highlight: false,
     },
   ];
 
   useEffect(() => {
-    const validation = amountValidate(discountValue);
-    if (validation.error) {
-      setError(validation.error);
-    } else if (discountType === 'percent') {
+    if (discountType === 'percent') {
       if (Number(discountValue) > 100) {
         setError(Strings.PERCENT_DISCOUNT_MAX);
       } else {
@@ -247,7 +220,7 @@ function DiscountModal({
         setError('');
       }
     }
-  }, [discountValue, discountType, orderDiscountType, maxDiscountValue]);
+  }, [discountValue, discountType, maxDiscountValue]);
 
   return (
     <SwipeableDrawer
@@ -266,12 +239,12 @@ function DiscountModal({
         </div>
         <div className="discount-modal__summary">
           {orderDiscountType === 'item' ? (
-            <ItemLevelDiscountSummary data={data} />
+            <ItemLevelSummary data={data} />
           ) : (
-            <OrderLedgerDetails orderSummary={orderSummary} />
+            <OrderLedgerSummary orderSummary={orderSummary} />
           )}
           <div className="discount-modal__input-section">
-            <div className="discount-modal__input-label">
+            <div className="discount-modal__input-label font-medium">
               <span>
                 {discountType === 'percent'
                   ? Strings.DISCOUNT_INFO_LABEL_PERCENT
@@ -280,7 +253,7 @@ function DiscountModal({
             </div>
             <div
               className="discount-modal__input-row"
-              style={{ border: `1px solid ${error ? '#e53935' : '#888'}` }}
+              style={{ border: `1px solid ${error ? '#e53935' : '#758195'}` }}
             >
               <div className="discount-modal__toggle-group">
                 <button
@@ -313,18 +286,22 @@ function DiscountModal({
                 </button>
               </div>
               <input
-                className="discount-modal__input"
+                className="discount-modal__input font-medium"
                 placeholder={Strings.ENTER_VALUE}
                 type="number"
+                inputMode="numeric"
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
                 min={0}
               />
             </div>
-            {error && <div className="discount-modal__error">{error}</div>}
+            {error && (
+              <div className="discount-modal__error font-medium">{error}</div>
+            )}
           </div>
+
           <div className="discount-modal__estimate">
-            <div className="discount-modal__estimate-label">
+            <div className="discount-modal__estimate-label font-semibold">
               {Strings.ESTIMATE}
             </div>
             {estimate
@@ -336,14 +313,25 @@ function DiscountModal({
                   <div
                     className={clsx(
                       'discount-modal__estimate-row',
-                      item.highlight &&
-                        'discount-modal__estimate-row--highlight'
+                      item.highlight
+                        ? 'discount-modal__estimate-row--highlight font-medium'
+                        : 'discount-modal__estimate-row--no-highlight font-regular'
                     )}
                   >
                     {item.text}
-                    <span>{item.value}</span>
+                    <span
+                      className={
+                        item.highlight
+                          ? 'discount-modal__estimate-row--highlight font-medium'
+                          : 'discount-modal__estimate-row--value'
+                      }
+                    >
+                      {item.value}
+                    </span>
                   </div>
-                  {item.divider && <div className="discount-modal__divider" />}
+                  {item.divider && (
+                    <div className="discount-modal__estimate-row--divider" />
+                  )}
                 </React.Fragment>
               ))}
           </div>
@@ -363,55 +351,6 @@ function DiscountModal({
         </div>
       </Box>
     </SwipeableDrawer>
-  );
-}
-
-interface ItemLevelDiscountSummaryProps {
-  data: ComOrderDataLine;
-}
-function ItemLevelDiscountSummary({ data }: ItemLevelDiscountSummaryProps) {
-  return (
-    <div className="discount-modal__item-summary">
-      <div className="discount-modal__item-title font-semibold">
-        {data?.title}
-      </div>
-      <div className="discount-modal__item-packsize">
-        {Strings.PACK_SIZE} {data?.packSize || '0'}
-      </div>
-      <div className="discount-modal__item-row">
-        <div>
-          <div className="discount-modal__item-label">{Strings.PTS}</div>
-          <div className="discount-modal__item-value">{data?.price}</div>
-        </div>
-        <div>
-          <div className="discount-modal__item-label">{Strings.QUANTITY}</div>
-          <div className="discount-modal__item-value">
-            {data?.quantity || '0'}
-          </div>
-        </div>
-      </div>
-      <Divider className="discount-modal__divider" />
-    </div>
-  );
-}
-
-interface OrderLedgerDetailsProps {
-  orderSummary?: ComOrderData;
-}
-function OrderLedgerDetails({ orderSummary }: OrderLedgerDetailsProps) {
-  if (!orderSummary) return null;
-  return (
-    <div style={{ marginBottom: 16 }}>
-      <div>Total Order Value: ₹{orderSummary.total}</div>
-      <div>Scheme Savings: ₹{orderSummary.discount}</div>
-      <div>
-        Gross Order Value: ₹
-        {Number(orderSummary.total) - Number(orderSummary.discount)}
-      </div>
-      <div>Net Order Value: ₹{orderSummary.totalWithTax}</div>
-      <div>Tax: ₹{orderSummary.tax}</div>
-      <Divider className="discount-modal__divider" />
-    </div>
   );
 }
 

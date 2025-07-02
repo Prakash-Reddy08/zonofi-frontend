@@ -16,12 +16,15 @@ import {
   updateCatalogConfig,
   useCheckoutOrdersMutation,
   updateProductLineItems,
+  OrderDataLine,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
+  OrderDiscountLevel,
   OrderProductActionType,
   OrderProductUpdateType,
   SortDirection,
+  DiscountType,
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -47,6 +50,7 @@ export const useOrderDetailsApi = ({
   const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
     useUpdateDiscountAndPriceOrderMutation();
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
+  const [addDiscountApi, addDiscountApiResponse] = useEditOrderMutation();
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
@@ -209,6 +213,29 @@ export const useOrderDetailsApi = ({
     });
   };
 
+  const onApplyDiscount = (
+    line: OrderDataLine,
+    discountType: DiscountType,
+    discount: number,
+    orderDiscountType: OrderDiscountLevel
+  ) => {
+    addDiscountApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: poDetailsData?.customerId ?? '',
+        lines: [
+          {
+            quantity: line?.quantity,
+            productVariantId: line?.productVariantId,
+            discount,
+            discountType,
+          },
+        ],
+        orderId: currentOrderId,
+      },
+    });
+  };
+
   useEffect(() => {
     processOrderPatchResponse(updatePriceAndDiscountResponse, () => {
       patchOrderLines(
@@ -260,6 +287,16 @@ export const useOrderDetailsApi = ({
     );
   }, [checkoutApiResponse]);
 
+  useEffect(() => {
+    processOrderPatchResponse(addDiscountApiResponse, () => {
+      patchOrderLines(
+        addDiscountApiResponse.data,
+        setPoDetailsData,
+        OrderProductActionType.EDIT
+      );
+    });
+  }, [addDiscountApiResponse]);
+
   return {
     poDetailsData,
     handleUpdate,
@@ -272,5 +309,6 @@ export const useOrderDetailsApi = ({
     onPlaceOrder,
     checkoutApiResponse,
     currentOrderId,
+    onApplyDiscount,
   };
 };

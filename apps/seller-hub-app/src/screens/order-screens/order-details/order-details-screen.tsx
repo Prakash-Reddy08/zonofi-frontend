@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './order-details-screen.scss';
 import {
   SVGS,
@@ -13,12 +13,15 @@ import {
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
   EmptyStateView,
+  DiscountModal,
+  OrderDiscountLevel,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   dispatch,
   getOrderStatus,
   getScreenOrientation,
+  OrderDataLine,
   PoOrderDetailsResponse,
   ScreenOrientationType,
   updateOrderDetails,
@@ -45,11 +48,17 @@ export const OrderDetailsScreen: React.FC = () => {
     onPlaceOrder,
     checkoutApiResponse,
     currentOrderId,
+    onApplyDiscount,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
     poDetailsData as PoOrderDetailsResponse
   );
+
+  const [showlDiscountModal, setShowDiscountModal] = useState(false);
+  const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
+  const [orderDiscountType, setOrderDiscountType] =
+    useState<OrderDiscountLevel>();
 
   const onAddComponentPress = () => {
     dispatch(
@@ -77,104 +86,121 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   return (
-    <ScreenWrapper
-      headerProps={{
-        title: 'Order Details',
-        onLeftPress: () => navigate(-1),
-        leftIcon: SVGS.BackArrow,
-        rightComponent: <RightAddComponent />,
-      }}
-    >
-      <View
-        className={
-          screenOrientation === ScreenOrientationType.PORTRAIT
-            ? 'order-details-container'
-            : undefined
-        }
+    <>
+      <ScreenWrapper
+        headerProps={{
+          title: 'Order Details',
+          onLeftPress: () => navigate(-1),
+          leftIcon: SVGS.BackArrow,
+          ...(poDetailsData?.orderState === 'Approved'
+            ? {}
+            : { rightComponent: <RightAddComponent /> }),
+        }}
       >
-        <View className="order-details-summary-card">
-          {poDetailsData?.orderState && (
-            <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
-          )}
-          <Text className="order-details-summary-card-heading font-semibold">
-            {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
-          </Text>
+        <View
+          className={
+            screenOrientation === ScreenOrientationType.PORTRAIT
+              ? 'order-details-container'
+              : undefined
+          }
+        >
+          <View className="order-details-summary-card">
+            {poDetailsData?.orderState && (
+              <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
+            )}
+            <Text className="order-details-summary-card-heading font-semibold">
+              {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
+            </Text>
 
-          {orderRelatedInfo.map((item) => (
-            <OrderInfoCard
-              key={item.id}
-              icon={item.icon}
-              title={item.title}
-              value={item.value}
-            />
-          ))}
+            {orderRelatedInfo.map((item) => (
+              <OrderInfoCard
+                key={item.id}
+                icon={item.icon}
+                title={item.title}
+                value={item.value}
+              />
+            ))}
+          </View>
+
+          <View className="order-details-product-card">
+            {isEmpty(poDetailsData?.lines) ? (
+              <EmptyStateView
+                imageSrc={SVGS.NoProductIcon}
+                message="No Products found"
+                className="order-product-empty-view"
+              />
+            ) : (
+              <>
+                <Text className="order-details-product-card-title font-semibold">
+                  {`${poDetailsData?.lines.length} Products`}
+                </Text>
+
+                <View className="order-details-products-wrapper">
+                  {poDetailsData?.lines.map((lineItem, index) => (
+                    <ProductLineCard
+                      key={`${lineItem.productVariantId}-${index}`}
+                      lineItem={lineItem}
+                      onRemovePress={onRemovePress}
+                      handleUpdate={handleUpdate}
+                      onLineDiscountRemove={onLineDiscountRemove}
+                      showRemoveLine={poDetailsData?.lines?.length > 1}
+                      onAddingLineDiscount={(data, discountType) => {
+                        setLineDiscountData(data);
+                        setShowDiscountModal(true);
+                        setOrderDiscountType(discountType);
+                      }}
+                    />
+                  ))}
+                </View>
+              </>
+            )}
+          </View>
         </View>
 
-        <View className="order-details-product-card">
-          {isEmpty(poDetailsData?.lines) ? (
-            <EmptyStateView
-              imageSrc={SVGS.NoProductIcon}
-              message="No Products found"
-              className="order-product-empty-view"
-            />
-          ) : (
+        <View className={`order-details-button-view ${orderStatus}`}>
+          {orderStatus === 'submitted' && (
             <>
-              <Text className="order-details-product-card-title font-semibold">
-                {`${poDetailsData?.lines.length} Products`}
-              </Text>
-
-              <View className="order-details-products-wrapper">
-                {poDetailsData?.lines.map((lineItem, index) => (
-                  <ProductLineCard
-                    key={`${lineItem.productVariantId}-${index}`}
-                    lineItem={lineItem}
-                    onRemovePress={onRemovePress}
-                    handleUpdate={handleUpdate}
-                    onLineDiscountRemove={onLineDiscountRemove}
-                    showRemoveLine={poDetailsData?.lines?.length > 1}
-                  />
-                ))}
-              </View>
+              <CommonButton
+                text="Cancel Order"
+                buttonStyle="cancel-button-view"
+                onPress={onCancelOrder}
+                spinnerColor={'white'}
+                spinnerStyle="cancel-button-view-spinner"
+                loading={cancelOrderRes.isLoading}
+                spinnerSize={20}
+              />
+              <CommonButton
+                text="Accept Order"
+                buttonStyle="accept-button-view"
+                onPress={onAcceptOrder}
+                icon={SVGS.ArrowRightWhite}
+                spinnerStyle="accept-button-view-spinner"
+                spinnerColor={'white'}
+                spinnerSize={20}
+                loading={approvePoResponse.isLoading}
+              />
             </>
           )}
-        </View>
-      </View>
 
-      <View className={`order-details-button-view ${orderStatus}`}>
-        {orderStatus === 'submitted' && (
-          <>
+          {orderStatus === 'draft' && (
             <CommonButton
-              text="Cancel Order"
-              buttonStyle="cancel-button-view"
-              onPress={onCancelOrder}
-              spinnerColor={'white'}
-              spinnerStyle="cancel-button-view-spinner"
-              loading={cancelOrderRes.isLoading}
-              spinnerSize={20}
-            />
-            <CommonButton
-              text="Accept Order"
-              buttonStyle="accept-button-view"
-              onPress={onAcceptOrder}
-              icon={SVGS.ArrowRightWhite}
+              text="Place Order"
+              onPress={onPlaceOrder}
               spinnerStyle="accept-button-view-spinner"
+              loading={checkoutApiResponse.isLoading}
               spinnerColor={'white'}
-              spinnerSize={20}
-              loading={approvePoResponse.isLoading}
             />
-          </>
-        )}
+          )}
+        </View>
+      </ScreenWrapper>
 
-        {orderStatus === 'draft' && (
-          <CommonButton
-            text="Place Order"
-            onPress={onPlaceOrder}
-            spinnerStyle="accept-button-view-spinner"
-            loading={checkoutApiResponse.isLoading}
-            spinnerColor={'white'}
-          />
-        )}
-      </View>
-    </ScreenWrapper>
+      <DiscountModal
+        open={showlDiscountModal}
+        onClose={() => setShowDiscountModal(false)}
+        onApply={onApplyDiscount}
+        data={lineDiscountData as OrderDataLine}
+        orderDiscountType={orderDiscountType as OrderDiscountLevel}
+      />
+    </>
   );
 };
