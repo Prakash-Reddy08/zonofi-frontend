@@ -24,7 +24,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
-import { UploadToS3, checkIsValidFile } from '@zonofi/common';
+import { UploadToS3, checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
 import { useTemplates } from './useTemplates';
@@ -137,7 +137,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
-  const [s3Url, setS3Url] = useState('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
   const [openProductUploadDrawer, setOpenProductUploadDrawer] = useState(false);
@@ -563,50 +562,54 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   //   return new File([blob], sanitizedFileName, { type: mime });
   // };
 
+  const UploadFileToS3 = (campaignId: string) => {
+    let presignedUrl: string = '';
+    getPresignedUrl({
+      sellerWorkspaceId: workspace.id,
+      body: {
+        documentType: 'campaigns',
+        entityId: `${campaignId}/${fileData?.fileName}`,
+        mimeType: fileData?.type,
+      },
+    })
+      .unwrap()
+      .then(async (response) => {
+        presignedUrl = response?.presignedUrl?.presignedUrl;
+        try {
+          console.log('Uploading ', uploadedFileDetails);
+          await uploadVideoToS3(presignedUrl, {
+            type: fileData?.type,
+            uri: fileData?.uri,
+          });
+          console.log('Uploaded To S3');
+          const urlObject = new URL(presignedUrl);
+          const url = urlObject.origin + urlObject?.pathname;
+          onClickPublish(false, url, campaignId);
+        } catch (e) {
+          console.error(e);
+        }
+      })
+      .catch((e) => {
+        console.log('Error getting presigned URL : ', e);
+      });
+  };
+
   useEffect(() => {
     if (
       createDraftCampaignResponse?.isSuccess &&
       createDraftCampaignResponse?.data
     ) {
-      let presignedUrl: string = '';
-      const response = getPresignedUrl({
-        sellerWorkspaceId: workspace.id,
-        body: {
-          documentType: 'campaigns',
-          entityId: `${createDraftCampaignResponse?.data?.id}/${fileData?.fileName}`,
-          mimeType: fileData?.type,
-        },
-      })
-        .unwrap()
-        .then(async (response) => {
-          presignedUrl = response?.presignedUrl?.presignedUrl;
-          try {
-            console.log('Uploading ');
-            await UploadToS3(presignedUrl, {
-              uri: fileData?.uri?.toString(),
-              type: fileData?.type,
-            });
-            console.log('Uploaded To S3');
-            const urlObject = new URL(presignedUrl);
-            const url = urlObject.origin + urlObject?.pathname;
-            setS3Url(url);
-          } catch (e) {
-            console.error(e);
-          }
-        })
-        .catch((e) => {
-          console.log('Error getting presigned URL : ', e);
-        });
+      UploadFileToS3(createDraftCampaignResponse?.data?.id);
+      onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
+      setCampaignId && setCampaignId(createDraftCampaignResponse?.data?.id);
     }
   }, [createDraftCampaignResponse]);
 
-  useEffect(() => {
-    if (!_.isEmpty(s3Url)) {
-      onClickPublish(false);
-    }
-  }, [s3Url]);
-
-  const onClickPublish = async (publishedNow: boolean) => {
+  const onClickPublish = async (
+    publishedNow: boolean,
+    s3Url?: string,
+    campId?: string
+  ) => {
     const formData = new FormData();
 
     const campaignBody = campaignData?.template?.components?.find(
@@ -632,7 +635,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Details'
     ) {
       // const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
-
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
       formData.append('template', JSON.stringify(template));
@@ -646,24 +648,37 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         formData.append('adId', campaignData?.AddId || '');
         formData.append('postId', campaignData?.postId || '');
       }
-      if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+      if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
         formData.append('sendNow', false);
-
-        if (_.isEmpty(s3Url)) {
-          createDraftCampaign({
-            workspaceId: workspace.id,
-            sellerWorkspaceId: workspace.id,
-            body: formData,
-          });
+        if (
+          actionType === CampaignActionType.CAMPAIGN_EDIT &&
+          _.isEmpty(s3Url)
+        ) {
+          UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
           return;
+        } else {
+          if (_.isUndefined(s3Url)) {
+            createDraftCampaign({
+              workspaceId: workspace.id,
+              sellerWorkspaceId: workspace.id,
+              body: formData,
+            });
+            return;
+          }
         }
       }
     }
-    console.log('check47', s3Url);
-    if (!_.isEmpty(s3Url)) {
+    if (s3Url && !_.isEmpty(s3Url)) {
       formData.append('urls[]', s3Url);
-      setS3Url('');
+    }
+
+    if (
+      campId &&
+      !_.isEmpty(campId) &&
+      actionType !== CampaignActionType.CAMPAIGN_EDIT
+    ) {
+      formData.append('id', campId);
     }
 
     if (
@@ -840,6 +855,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false);
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
+
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         const actionToastContentData = actionToastContent({
           actionPerformed: 'edited',
