@@ -1,30 +1,106 @@
 import './products-table.scss';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import React, { useMemo } from 'react';
+import {
+  useReactTable,
+  getCoreRowModel,
+  flexRender,
+  ColumnDef,
+} from '@tanstack/react-table';
 
-export const ProductsTable: React.FC<{ data1: ProductVariants[] }> = ({
-  data1,
-}) => {
-  const numberOfColumns = 7;
+export const ProductsTable: React.FC<{
+  columns: ColumnDef<ProductVariants, any>[];
+  data: any[];
+}> = ({ columns, data }) => {
+  const table = useReactTable({
+    data: data,
+    columns: columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
+  const rows = useMemo(() => {
+    const temp: any[][] = [];
+    let subRow: any[] = [];
+
+    table.getRowModel().rows.forEach((row) => {
+      if (row.original.type === 'parent') {
+        if (subRow.length) temp.push(subRow);
+        subRow = [];
+        subRow.push(row);
+      } else {
+        subRow.push(row);
+      }
+    });
+
+    return temp;
+  }, [table]);
+
+  console.log('rows: ', rows);
 
   return (
     <div className="products-table">
       <table>
         <thead className="seller-font-size-regular primary-font-semibold">
-          <tr>
-            <th>Image</th>
-            <th>Title + SKU + Tags</th>
-            <th>Tax</th>
-            <th>Price</th>
-            <th>Margin</th>
-            <th>Count</th>
-            <th>Status</th>
-          </tr>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <th key={header.id}>
+                  {flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
+                </th>
+              ))}
+            </tr>
+          ))}
         </thead>
-        <tbody className="products-table-container">
+        <tr>
+          <td colSpan={columns.length}></td>
+        </tr>
+
+        {rows.map((row) => {
+          return (
+            <>
+              <tbody className="products-table-container">
+                {row.map((subRow) => {
+                  if (subRow.original.type === 'parent') {
+                    return (
+                      <tr id={subRow.id}>
+                        <td
+                          colSpan={columns.length}
+                          className="seller-font-size-small primary-font-semibold"
+                        >
+                          {subRow?.original?.parentSku || 'Parent SKU'}
+                        </td>
+                      </tr>
+                    );
+                  }
+                  return (
+                    <tr key={subRow.id}>
+                      {subRow.getVisibleCells().map((cell: any) => (
+                        <td key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+
+              <tr>
+                <td colSpan={columns.length}></td>
+              </tr>
+            </>
+          );
+        })}
+
+        {/* <tbody className="products-table-container">
           <tr>
             <td
-              colSpan={numberOfColumns}
+              colSpan={columns.length}
               className="seller-font-size-small primary-font-semibold"
             >
               SKU: US0000
@@ -37,9 +113,7 @@ export const ProductsTable: React.FC<{ data1: ProductVariants[] }> = ({
                 <td>Title + SKU + Tags</td>
                 <td>Tax</td>
                 <td>Price</td>
-                <td>
-                  MarginMarginMarginMarginMarginMarginMarginMarginMarginMarginMargin
-                </td>
+                <td>Margin</td>
                 <td>Count</td>
                 <td>Status</td>
               </tr>
@@ -47,12 +121,12 @@ export const ProductsTable: React.FC<{ data1: ProductVariants[] }> = ({
           })}
         </tbody>
         <tr>
-          <td colSpan={numberOfColumns}></td>
+          <td colSpan={columns.length}></td>
         </tr>
         <tbody className="products-table-container">
           <tr>
             <td
-              colSpan={numberOfColumns}
+              colSpan={columns.length}
               className="seller-font-size-small primary-font-semibold"
             >
               SKU: BH0000
@@ -63,9 +137,7 @@ export const ProductsTable: React.FC<{ data1: ProductVariants[] }> = ({
               <tr>
                 <td>Image</td>
                 <td>Title + SKU + Tags</td>
-                <td>
-                  TaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTaxTax
-                </td>
+                <td>Tax</td>
                 <td>Price</td>
                 <td>Margin</td>
                 <td>Count</td>
@@ -73,7 +145,7 @@ export const ProductsTable: React.FC<{ data1: ProductVariants[] }> = ({
               </tr>
             );
           })}
-        </tbody>
+        </tbody> */}
       </table>
     </div>
   );

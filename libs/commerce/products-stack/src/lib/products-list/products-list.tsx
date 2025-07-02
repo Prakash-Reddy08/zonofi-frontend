@@ -540,16 +540,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   };
 
   const getProductRowCellDataMap = (productsResponse: Product[]) => {
-    const rows: { parentSku: string; variants: any[] }[] = [];
+    const rows: { type: string; parentSku?: string }[] = [];
 
     productsResponse.forEach((product) => {
-      const variants: any[] = [];
-      // Add parent row first
       const parentSku = product.parentSku;
 
+      rows.push({
+        type: 'parent',
+        parentSku: parentSku,
+      });
+
       // Add variant rows
-      if (product.productVariants && product.productVariants.length > 0) {
-        product.productVariants.forEach((variant, index) => {
+      if (product?.productVariants && product?.productVariants?.length > 0) {
+        product?.productVariants?.forEach((variant, index) => {
           const promotion = variant.promotions?.[0];
 
           // Calculate discount
@@ -584,65 +587,67 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
           const additionalOffers = allOffers.slice(2);
 
-          variants.push({
-            id: variant.id,
-            productWithImage:
-              categoryEdit || enableProducts || disableProducts ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (
+          rows.push({
+            type: 'variant',
+            ...{
+              id: variant.id,
+              productWithImage:
+                categoryEdit || enableProducts || disableProducts ? (
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (
+                          categoryActionType === 'remove' &&
+                          variant?.categories?.length === 0
+                        ) {
+                          return;
+                        }
+
+                        if (selectedIds?.includes(variant?.productVariantId)) {
+                          setSelectedIds(
+                            selectedIds.filter(
+                              (x) => x !== variant?.productVariantId
+                            )
+                          );
+                          setSelectedRows(
+                            selectedRows.filter(
+                              (x) => x?.id !== variant?.productVariantId
+                            )
+                          );
+                        } else {
+                          if (enableProducts && variant.enabled) return;
+                          if (disableProducts && !variant.enabled) return;
+                          setSelectedIds([
+                            ...selectedIds,
+                            variant?.productVariantId,
+                          ]);
+                          setSelectedRows([...selectedRows, variant]);
+                        }
+                      }}
+                      disabled={
                         categoryActionType === 'remove' &&
                         variant?.categories?.length === 0
-                      ) {
-                        return;
                       }
+                      style={{
+                        paddingRight: 20,
+                        paddingLeft: 5,
+                      }}
+                    >
+                      <Image
+                        source={{
+                          uri:
+                            enableProducts && variant.enabled
+                              ? SVGS.CheckboxDisabledNew
+                              : disableProducts && !variant.enabled
+                              ? SVGS.CheckboxDisabledNew
+                              : categoryActionType === 'remove' &&
+                                variant?.categories?.length === 0
+                              ? SVGS.CheckBoxGrey
+                              : selectedIds?.includes(variant?.productVariantId)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
 
-                      if (selectedIds?.includes(variant?.productVariantId)) {
-                        setSelectedIds(
-                          selectedIds.filter(
-                            (x) => x !== variant?.productVariantId
-                          )
-                        );
-                        setSelectedRows(
-                          selectedRows.filter(
-                            (x) => x?.id !== variant?.productVariantId
-                          )
-                        );
-                      } else {
-                        if (enableProducts && variant.enabled) return;
-                        if (disableProducts && !variant.enabled) return;
-                        setSelectedIds([
-                          ...selectedIds,
-                          variant?.productVariantId,
-                        ]);
-                        setSelectedRows([...selectedRows, variant]);
-                      }
-                    }}
-                    disabled={
-                      categoryActionType === 'remove' &&
-                      variant?.categories?.length === 0
-                    }
-                    style={{
-                      paddingRight: 20,
-                      paddingLeft: 5,
-                    }}
-                  >
-                    <Image
-                      source={{
-                        uri:
-                          enableProducts && variant.enabled
-                            ? SVGS.CheckboxDisabledNew
-                            : disableProducts && !variant.enabled
-                            ? SVGS.CheckboxDisabledNew
-                            : categoryActionType === 'remove' &&
-                              variant?.categories?.length === 0
-                            ? SVGS.CheckBoxGrey
-                            : selectedIds?.includes(variant?.productVariantId)
-                            ? SVGS.Checked
-                            : SVGS.DefaultCheck,
-
-                        /**
+                          /**
                          *   ? SVGS.CheckBoxGrey
                           : categoryActionType === 'remove' &&
                             variant?.categories?.length === 0
@@ -651,13 +656,31 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               ? SVGS.Checked
                               : SVGS.DefaultCheck,
                          */
-                      }}
-                      style={{
-                        height: 16,
-                        width: 16,
+                        }}
+                        style={{
+                          height: 16,
+                          width: 16,
+                        }}
+                      />
+                    </TouchableOpacity>
+                    <ProductTitleWithImage
+                      product={variant}
+                      onClick={() => {
+                        finService.trackEvent('product-view-edit', {
+                          user_id: userData?.id,
+                          email: userData?.email,
+                          name: userData?.firstName + ' ' + userData?.lastName,
+                          sellerWorkspaceId: workspaceId,
+                        });
+                        onOpenDrawer(
+                          Number(variant?.id),
+                          Number(variant?.productId)
+                        );
+                        console.log('product678', product);
                       }}
                     />
-                  </TouchableOpacity>
+                  </View>
+                ) : (
                   <ProductTitleWithImage
                     product={variant}
                     onClick={() => {
@@ -667,128 +690,126 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         name: userData?.firstName + ' ' + userData?.lastName,
                         sellerWorkspaceId: workspaceId,
                       });
+                      console.log('product678', product);
+
                       onOpenDrawer(
                         Number(variant?.id),
                         Number(variant?.productId)
                       );
-                      console.log('product678', product);
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                      );
                     }}
                   />
-                </View>
-              ) : (
-                <ProductTitleWithImage
-                  product={variant}
-                  onClick={() => {
+                ),
+              skuCode: categoryEdit ? (
+                {
+                  title: variant.sku,
+                  image: (
+                    <TouchableOpacity
+                      onPress={() => {
+                        if (selectedIds?.includes(variant?.productVariantId)) {
+                          setSelectedIds(
+                            selectedIds.filter(
+                              (x) => x !== variant?.productVariantId
+                            )
+                          );
+                        } else {
+                          setSelectedIds([
+                            ...selectedIds,
+                            variant?.productVariantId,
+                          ]);
+                        }
+                      }}
+                      disabled={
+                        categoryActionType &&
+                        categoryActionType === 'remove' &&
+                        variant?.categories?.length === 0
+                          ? true
+                          : false
+                      }
+                      style={{
+                        paddingRight: 20,
+                        paddingLeft: 5,
+                      }}
+                    >
+                      <Image
+                        source={{
+                          uri:
+                            categoryActionType &&
+                            categoryActionType === 'remove' &&
+                            variant?.categories?.length === 0
+                              ? SVGS.CheckBoxGrey
+                              : selectedIds?.includes(variant?.productVariantId)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
+                        }}
+                        style={[
+                          {
+                            height: 15,
+                            width: 15,
+                          },
+                        ]}
+                      />
+                    </TouchableOpacity>
+                  ),
+                  isHyperLink: true,
+                  navigate: () => {
+                    console.log('product678', variant);
                     finService.trackEvent('product-view-edit', {
                       user_id: userData?.id,
                       email: userData?.email,
                       name: userData?.firstName + ' ' + userData?.lastName,
                       sellerWorkspaceId: workspaceId,
                     });
-                    console.log('product678', product);
-
                     onOpenDrawer(
                       Number(variant?.id),
                       Number(variant?.productId)
                     );
-                    dispatch(
-                      updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                    );
+                  },
+                  textOverflowLimit: 50,
+                }
+              ) : (
+                <div
+                  style={{ position: 'relative' }}
+                  onClick={() => {
+                    console.log('product678 this case is clicked', product);
+                    isTourActive &&
+                      activeTourTooltipIndex === 1 &&
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                      );
                   }}
-                />
+                >
+                  {variant?.sku}
+                  {activeTourTooltipIndex === 1 &&
+                    isTourActive &&
+                    index === 0 && (
+                      <CustomBeacon style={{ top: '15%', left: '120%' }} />
+                    )}
+                </div>
               ),
-            skuCode: categoryEdit ? (
-              {
-                title: variant.sku,
+              skuCodeSelection: {
+                title: variant?.sku,
                 image: (
-                  <TouchableOpacity
+                  <ProtectedTouchableOpacity
+                    permissions={['order_write']}
                     onPress={() => {
-                      if (selectedIds?.includes(variant?.productVariantId)) {
-                        setSelectedIds(
-                          selectedIds.filter(
-                            (x) => x !== variant?.productVariantId
-                          )
-                        );
-                      } else {
-                        setSelectedIds([
-                          ...selectedIds,
-                          variant?.productVariantId,
-                        ]);
-                      }
-                    }}
-                    disabled={
-                      categoryActionType &&
-                      categoryActionType === 'remove' &&
-                      variant?.categories?.length === 0
-                        ? true
-                        : false
-                    }
-                    style={{
-                      paddingRight: 20,
-                      paddingLeft: 5,
-                    }}
-                  >
-                    <Image
-                      source={{
-                        uri:
-                          categoryActionType &&
-                          categoryActionType === 'remove' &&
-                          variant?.categories?.length === 0
-                            ? SVGS.CheckBoxGrey
-                            : selectedIds?.includes(variant?.productVariantId)
-                            ? SVGS.Checked
-                            : SVGS.DefaultCheck,
-                      }}
-                      style={[
-                        {
-                          height: 15,
-                          width: 15,
-                        },
-                      ]}
-                    />
-                  </TouchableOpacity>
-                ),
-                isHyperLink: true,
-                navigate: () => {
-                  console.log('product678', variant);
-                  finService.trackEvent('product-view-edit', {
-                    user_id: userData?.id,
-                    email: userData?.email,
-                    name: userData?.firstName + ' ' + userData?.lastName,
-                    sellerWorkspaceId: workspaceId,
-                  });
-                  onOpenDrawer(Number(variant?.id), Number(variant?.productId));
-                },
-                textOverflowLimit: 50,
-              }
-            ) : (
-              <div
-                style={{ position: 'relative' }}
-                onClick={() => {
-                  console.log('product678 this case is clicked', product);
-                  isTourActive &&
-                    activeTourTooltipIndex === 1 &&
-                    dispatch(
-                      updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
-                    );
-                }}
-              >
-                {variant?.sku}
-                {activeTourTooltipIndex === 1 &&
-                  isTourActive &&
-                  index === 0 && (
-                    <CustomBeacon style={{ top: '15%', left: '120%' }} />
-                  )}
-              </div>
-            ),
-            skuCodeSelection: {
-              title: variant?.sku,
-              image: (
-                <ProtectedTouchableOpacity
-                  permissions={['order_write']}
-                  onPress={() => {
-                    if (editOrder) {
-                      if (!productInOrder) {
+                      if (editOrder) {
+                        if (!productInOrder) {
+                          if (selectedIds?.includes(variant?.id)) {
+                            setSelectedIds(
+                              selectedIds.filter((x) => x !== variant?.id)
+                            );
+                            setSelectedRows(
+                              selectedRows.filter((x) => x?.id !== variant?.id)
+                            );
+                          } else {
+                            setSelectedIds([...selectedIds, variant?.id]);
+                            setSelectedRows([...selectedRows, variant]);
+                          }
+                        }
+                      } else if (productInACart === 0) {
                         if (selectedIds?.includes(variant?.id)) {
                           setSelectedIds(
                             selectedIds.filter((x) => x !== variant?.id)
@@ -801,267 +822,259 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           setSelectedRows([...selectedRows, variant]);
                         }
                       }
-                    } else if (productInACart === 0) {
-                      if (selectedIds?.includes(variant?.id)) {
-                        setSelectedIds(
-                          selectedIds.filter((x) => x !== variant?.id)
-                        );
-                        setSelectedRows(
-                          selectedRows.filter((x) => x?.id !== variant?.id)
-                        );
-                      } else {
-                        setSelectedIds([...selectedIds, variant?.id]);
-                        setSelectedRows([...selectedRows, variant]);
-                      }
-                    }
-                  }}
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
-                  }}
-                >
-                  <Image
-                    source={{
-                      uri: editOrder
-                        ? !productInOrder
+                    }}
+                    style={{
+                      paddingRight: 20,
+                      paddingLeft: 5,
+                    }}
+                  >
+                    <Image
+                      source={{
+                        uri: editOrder
+                          ? !productInOrder
+                            ? selectedIds?.includes(variant?.id)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck
+                            : SVGS.DefaultCheck
+                          : productInACart === 0
                           ? selectedIds?.includes(variant?.id)
                             ? SVGS.Checked
                             : SVGS.DefaultCheck
-                          : SVGS.DefaultCheck
-                        : productInACart === 0
-                        ? selectedIds?.includes(variant?.id)
-                          ? SVGS.Checked
-                          : SVGS.DefaultCheck
-                        : SVGS.DefaultCheck,
-                    }}
-                    style={{
-                      height: 15,
-                      width: 15,
-                    }}
-                  />
-                </ProtectedTouchableOpacity>
-              ),
-              isHyperLink: true,
-              navigate: () => {
-                onOpenDrawer(Number(variant?.id), Number(variant?.productId));
-                finService.trackEvent('product-view-edit', {
-                  user_id: userData?.id,
-                  email: userData?.email,
-                  name: userData?.firstName + ' ' + userData?.lastName,
-                  sellerWorkspaceId: workspaceId,
-                });
-              },
-              textOverflowLimit: 50,
-            },
-            productTitle: [
-              variant?.name && !_.isEmpty(variant?.name) ? (
-                variant?.name?.length < 30 ? (
-                  getProductTitle(
-                    _.startCase(variant?.name.toLowerCase()),
-                    isActiveForOrder,
-                    variant?.id
-                  )
-                ) : (
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <CustomPopUp
-                      icon={
-                        <p
-                          style={{
-                            color:
-                              loggedInUserType === 'cfa'
-                                ? isActiveForOrder
-                                  ? theme.text.primary
-                                  : '#808285'
-                                : theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            padding: 0,
-                            margin: 0,
-                            marginBottom: 3,
-                            marginRight: 5,
-                          }}
-                          id="generic-table-cell-text"
-                        >
-                          {titleTruncate(
-                            _.startCase(variant.name.toLowerCase()) ?? '-',
-                            20
-                          )}
-                        </p>
-                      }
-                      arrow={true}
-                      color={'#9399B0'}
-                      event={'hover'}
-                      content={
-                        <Text
-                          style={{
-                            color: '#fff',
-                            fontSize: 16,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                          }}
-                          nativeID="generic-table-cell-text"
-                        >
-                          {_.startCase(variant?.name.toLowerCase())}
-                        </Text>
-                      }
-                      padding={'10px'}
-                      border={{
-                        borderRadius: 3,
+                          : SVGS.DefaultCheck,
+                      }}
+                      style={{
+                        height: 15,
+                        width: 15,
                       }}
                     />
-                    {!isActiveForOrder &&
-                      loggedInUserType === 'cfa' &&
-                      renderLock(variant?.id)}
-                  </View>
-                )
-              ) : (
-                '-'
+                  </ProtectedTouchableOpacity>
+                ),
+                isHyperLink: true,
+                navigate: () => {
+                  onOpenDrawer(Number(variant?.id), Number(variant?.productId));
+                  finService.trackEvent('product-view-edit', {
+                    user_id: userData?.id,
+                    email: userData?.email,
+                    name: userData?.firstName + ' ' + userData?.lastName,
+                    sellerWorkspaceId: workspaceId,
+                  });
+                },
+                textOverflowLimit: 50,
+              },
+              productTitle: [
+                variant?.name && !_.isEmpty(variant?.name) ? (
+                  variant?.name?.length < 30 ? (
+                    getProductTitle(
+                      _.startCase(variant?.name.toLowerCase()),
+                      isActiveForOrder,
+                      variant?.id
+                    )
+                  ) : (
+                    <View
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
+                      <CustomPopUp
+                        icon={
+                          <p
+                            style={{
+                              color:
+                                loggedInUserType === 'cfa'
+                                  ? isActiveForOrder
+                                    ? theme.text.primary
+                                    : '#808285'
+                                  : theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              fontSize: '14px',
+                              lineHeight: '20px',
+                              padding: 0,
+                              margin: 0,
+                              marginBottom: 3,
+                              marginRight: 5,
+                            }}
+                            id="generic-table-cell-text"
+                          >
+                            {titleTruncate(
+                              _.startCase(variant.name.toLowerCase()) ?? '-',
+                              20
+                            )}
+                          </p>
+                        }
+                        arrow={true}
+                        color={'#9399B0'}
+                        event={'hover'}
+                        content={
+                          <Text
+                            style={{
+                              color: '#fff',
+                              fontSize: 16,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                            }}
+                            nativeID="generic-table-cell-text"
+                          >
+                            {_.startCase(variant?.name.toLowerCase())}
+                          </Text>
+                        }
+                        padding={'10px'}
+                        border={{
+                          borderRadius: 3,
+                        }}
+                      />
+                      {!isActiveForOrder &&
+                        loggedInUserType === 'cfa' &&
+                        renderLock(variant?.id)}
+                    </View>
+                  )
+                ) : (
+                  '-'
+                ),
+                !_.isEmpty(allOffers) ? (
+                  <div
+                    style={{
+                      flexDirection: 'row',
+                      display: 'flex',
+                      marginLeft: -4,
+                    }}
+                  >
+                    {allOffers.slice(0, 2).map((item, index) => {
+                      if (_.isString(item)) {
+                        return item === 'isSpecial'
+                          ? getTag('Special Product', SVGS.Special, index)
+                          : item?.toLowerCase() === 'new'
+                          ? getTag(
+                              item,
+                              item?.toLowerCase() === 'new'
+                                ? SVGS.New
+                                : SVGS.Folder,
+                              index
+                            )
+                          : null;
+                      } else
+                        return (
+                          <OfferTooltip
+                            variant={
+                              item?.promotionType === SchemeTypes.BUYXGETY
+                                ? 'Free Product'
+                                : 'Discount'
+                            }
+                            text={
+                              item?.name
+                              // item?.promotionType === SchemeTypes.BUYXGETY
+                              //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                              //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                            }
+                            promotionId={item?.id}
+                          />
+                        );
+                    })}
+                    {!_.isEmpty(additionalOffers) ? (
+                      <CustomPopUp
+                        icon={
+                          <p
+                            style={{
+                              fontSize: 14,
+                              color: theme.text.primary,
+                              fontFamily: theme.fontConfig.regular.fontFamily,
+                              padding: 0,
+                              margin: 0,
+                              marginBottom: 3,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {`+ ${additionalOffers.length}`}
+                          </p>
+                        }
+                        event="hover"
+                        content={
+                          <div
+                            style={{
+                              flexDirection: 'row',
+                              display: 'flex',
+                            }}
+                          >
+                            {additionalOffers.map((item, index) => {
+                              if (_.isString(item)) {
+                                return getTag(
+                                  item,
+                                  item === 'New' ? SVGS.New : SVGS.Folder,
+                                  index
+                                );
+                              } else {
+                                return (
+                                  <OfferTooltip
+                                    variant={
+                                      item?.promotionType ===
+                                      SchemeTypes.BUYXGETY
+                                        ? 'Free Product'
+                                        : 'Discount'
+                                    }
+                                    promotionId={item?.id}
+                                  />
+                                );
+                              }
+                            })}
+                          </div>
+                        }
+                      />
+                    ) : null}
+                  </div>
+                ) : null,
+              ],
+              scheme: promotion?.promotion ?? 'N.A',
+              pts: (
+                <View style={styles.ptsWrapper}>
+                  <Text>{getFormattedAmount((variant.price ?? 0) / 100)}</Text>
+                </View>
               ),
-              !_.isEmpty(allOffers) ? (
-                <div
+              categories: (
+                <View
                   style={{
+                    maxWidth: 200,
                     flexDirection: 'row',
-                    display: 'flex',
-                    marginLeft: -4,
+                    justifyContent: 'flex-start',
+                    alignItems: 'center',
                   }}
                 >
-                  {allOffers.slice(0, 2).map((item, index) => {
-                    if (_.isString(item)) {
-                      return item === 'isSpecial'
-                        ? getTag('Special Product', SVGS.Special, index)
-                        : item?.toLowerCase() === 'new'
-                        ? getTag(
-                            item,
-                            item?.toLowerCase() === 'new'
-                              ? SVGS.New
-                              : SVGS.Folder,
-                            index
-                          )
-                        : null;
-                    } else
-                      return (
-                        <OfferTooltip
-                          variant={
-                            item?.promotionType === SchemeTypes.BUYXGETY
-                              ? 'Free Product'
-                              : 'Discount'
-                          }
-                          text={
-                            item?.name
-                            // item?.promotionType === SchemeTypes.BUYXGETY
-                            //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                            //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
-                          }
-                          promotionId={item?.id}
-                        />
-                      );
-                  })}
-                  {!_.isEmpty(additionalOffers) ? (
-                    <CustomPopUp
-                      icon={
-                        <p
-                          style={{
-                            fontSize: 14,
-                            color: theme.text.primary,
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            padding: 0,
-                            margin: 0,
-                            marginBottom: 3,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {`+ ${additionalOffers.length}`}
-                        </p>
-                      }
-                      event="hover"
-                      content={
-                        <div
-                          style={{
-                            flexDirection: 'row',
-                            display: 'flex',
-                          }}
-                        >
-                          {additionalOffers.map((item, index) => {
-                            if (_.isString(item)) {
-                              return getTag(
-                                item,
-                                item === 'New' ? SVGS.New : SVGS.Folder,
-                                index
-                              );
-                            } else {
-                              return (
-                                <OfferTooltip
-                                  variant={
-                                    item?.promotionType === SchemeTypes.BUYXGETY
-                                      ? 'Free Product'
-                                      : 'Discount'
-                                  }
-                                  promotionId={item?.id}
-                                />
-                              );
-                            }
-                          })}
-                        </div>
-                      }
-                    />
-                  ) : null}
-                </div>
-              ) : null,
-            ],
-            scheme: promotion?.promotion ?? 'N.A',
-            pts: (
-              <View style={styles.ptsWrapper}>
-                <Text>{getFormattedAmount((variant.price ?? 0) / 100)}</Text>
-              </View>
-            ),
-            categories: (
-              <View
-                style={{
-                  maxWidth: 200,
-                  flexDirection: 'row',
-                  justifyContent: 'flex-start',
-                  alignItems: 'center',
-                }}
-              >
-                {renderItems(
-                  variant?.categories ?? [],
-                  variant,
-                  'categoryName',
-                  20,
-                  2
-                )}
-              </View>
-            ),
-            ptr: (
-              // getFormattedAmount((product.PTR ?? 0) / 100),
-              <View style={styles.ptsWrapper}>
-                {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
-                  <Text>
-                    {getFormattedAmount(
-                      Number(discountedPrice?.toFixed(2)) ?? 0
-                    )}
-                  </Text>
-                ) : (
-                  <Text>{getFormattedAmount((variant.price ?? 0) / 100)}</Text>
-                )}
-              </View>
-            ),
-            currentStock: variant.stock ?? '-',
-            cfaInventory: '-',
-            marginPrice: variant?.PTR ? (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '100%',
-                  height: '100%',
-                }}
-              >
-                <span style={styles.marginWrapper}>
-                  {getFormattedAmount(variant?.PTR / 100)}
-                </span>
-                {/* {!_.isNaN(disc) && (
+                  {renderItems(
+                    variant?.categories ?? [],
+                    variant,
+                    'categoryName',
+                    20,
+                    2
+                  )}
+                </View>
+              ),
+              ptr: (
+                // getFormattedAmount((product.PTR ?? 0) / 100),
+                <View style={styles.ptsWrapper}>
+                  {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
+                    <Text>
+                      {getFormattedAmount(
+                        Number(discountedPrice?.toFixed(2)) ?? 0
+                      )}
+                    </Text>
+                  ) : (
+                    <Text>
+                      {getFormattedAmount((variant.price ?? 0) / 100)}
+                    </Text>
+                  )}
+                </View>
+              ),
+              currentStock: variant.stock ?? '-',
+              cfaInventory: '-',
+              marginPrice: variant?.PTR ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: '100%',
+                    height: '100%',
+                  }}
+                >
+                  <span style={styles.marginWrapper}>
+                    {getFormattedAmount(variant?.PTR / 100)}
+                  </span>
+                  {/* {!_.isNaN(disc) && (
               <span
                 style={{
                   ...styles.notStrikedText,
@@ -1083,123 +1096,123 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   '%'}
               </span>
             )} */}
-              </div>
-            ) : (
-              <View
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                -
-              </View>
-            ),
-            // product?.margin ?
-            //   Math.ceil(
-            //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
-            //     100
-            //   ) / 100 + '%' : '-',
-            packSize: variant.packSize ?? '1',
-            status: (
-              <Tag
-                style={{
-                  // backgroundColor: product.enabled
-                  //   ? theme.status.background.success
-                  //   : theme.status.background.danger,
-                  // text: product.enabled
-                  //   ? theme.status.success
-                  //   : theme.status.danger,
-                  backgroundColor: variant.enabled ? '#CCEFE0' : '#F7CFC5',
-                  text: variant.enabled ? '#135439' : '#631805',
-                  borderColor: colors.transparent.color,
-                  borderRadius: 4,
-                  // paddingVertical:4,
-                  // paddingHorizontal:8,
-                }}
-                isBold={false}
-                label={variant.enabled ? 'Enabled' : 'Disabled'}
-                borderless={true}
-                letterSpacing={false}
-                variant="small"
-              />
-            ),
-            taxCategory: variant?.taxCategory?.name ?? '-',
-            addToCart: {
-              ...variant,
-              keyboardItemMetaData: {
-                ...keyboardItemMetaData,
-                itemIndex: index,
-              },
-              defaultMOQ:
-                variant?.minOrderQty ?? variant?.promotions?.[0]?.minQtyASC,
-            },
-            addToOrder: {
-              product: variant,
-              productInOrder: productInOrder,
-              showDelete: orderData && orderData?.length > 1,
-              setOrderData: setOrderData,
-              editable: true,
-              fromAddProduct: true,
-              addingProductToOrder: addingProductToOrder,
-            },
-            select: (
-              <div
-                style={{
-                  cursor: 'pointer',
-                  color: '#32A7E8',
-                  fontSize: 13,
-                  textAlign: 'center',
-                }}
-                onClick={() => onSelect && onSelect(variant)}
-              >
-                <span style={theme.fontConfig.semiBold}>Select</span>
-                <Icon
-                  type="font-awesome5"
-                  name="arrow-circle-right"
-                  size={12}
+                </div>
+              ) : (
+                <View
                   style={{
-                    marginLeft: 6,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
-                  color={'#32A7E8'}
+                >
+                  -
+                </View>
+              ),
+              // product?.margin ?
+              //   Math.ceil(
+              //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
+              //     100
+              //   ) / 100 + '%' : '-',
+              packSize: variant.packSize ?? '1',
+              status: (
+                <Tag
+                  style={{
+                    // backgroundColor: product.enabled
+                    //   ? theme.status.background.success
+                    //   : theme.status.background.danger,
+                    // text: product.enabled
+                    //   ? theme.status.success
+                    //   : theme.status.danger,
+                    backgroundColor: variant.enabled ? '#CCEFE0' : '#F7CFC5',
+                    text: variant.enabled ? '#135439' : '#631805',
+                    borderColor: colors.transparent.color,
+                    borderRadius: 4,
+                    // paddingVertical:4,
+                    // paddingHorizontal:8,
+                  }}
+                  isBold={false}
+                  label={variant.enabled ? 'Enabled' : 'Disabled'}
+                  borderless={true}
+                  letterSpacing={false}
+                  variant="small"
                 />
-              </div>
-            ),
-            action: (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                }}
-              >
-                <Hoverable>
-                  {({ hovered }) => (
-                    <KebabMenu
-                      options={getProductListActions(variant)}
-                      CamId={variant?.id.toString()}
-                      hovered={hovered}
-                      kebabMenuCustomStyles={{
-                        justifyContent: 'center !important',
-                        alignItems: 'center !important',
-                      }}
-                      anchorOrigin={{
-                        vertical: 'bottom',
-                        horizontal: 'right',
-                      }}
-                      transformOrigin={{
-                        vertical: 'top',
-                        horizontal: 'right',
-                      }}
-                    />
-                  )}
-                </Hoverable>
-              </div>
-            ),
+              ),
+              taxCategory: variant?.taxCategory?.name ?? '-',
+              addToCart: {
+                ...variant,
+                keyboardItemMetaData: {
+                  ...keyboardItemMetaData,
+                  itemIndex: index,
+                },
+                defaultMOQ:
+                  variant?.minOrderQty ?? variant?.promotions?.[0]?.minQtyASC,
+              },
+              addToOrder: {
+                product: variant,
+                productInOrder: productInOrder,
+                showDelete: orderData && orderData?.length > 1,
+                setOrderData: setOrderData,
+                editable: true,
+                fromAddProduct: true,
+                addingProductToOrder: addingProductToOrder,
+              },
+              select: (
+                <div
+                  style={{
+                    cursor: 'pointer',
+                    color: '#32A7E8',
+                    fontSize: 13,
+                    textAlign: 'center',
+                  }}
+                  onClick={() => onSelect && onSelect(variant)}
+                >
+                  <span style={theme.fontConfig.semiBold}>Select</span>
+                  <Icon
+                    type="font-awesome5"
+                    name="arrow-circle-right"
+                    size={12}
+                    style={{
+                      marginLeft: 6,
+                    }}
+                    color={'#32A7E8'}
+                  />
+                </div>
+              ),
+              action: (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <KebabMenu
+                        options={getProductListActions(variant)}
+                        CamId={variant?.id.toString()}
+                        hovered={hovered}
+                        kebabMenuCustomStyles={{
+                          justifyContent: 'center !important',
+                          alignItems: 'center !important',
+                        }}
+                        anchorOrigin={{
+                          vertical: 'bottom',
+                          horizontal: 'right',
+                        }}
+                        transformOrigin={{
+                          vertical: 'top',
+                          horizontal: 'right',
+                        }}
+                      />
+                    )}
+                  </Hoverable>
+                </div>
+              ),
+            },
           });
         });
       }
-      rows.push({ parentSku: parentSku, variants: variants });
     });
 
     return rows;
@@ -1967,7 +1980,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
   }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
 
-  return <ProductsTable data1={data} />;
+  if (productsResponse) {
+    return (
+      <ProductsTable
+        columns={columns}
+        data={getProductRowCellDataMap(productsResponse ?? [])}
+      />
+    );
+  }
 
   return (
     <AllInclusiveTable
