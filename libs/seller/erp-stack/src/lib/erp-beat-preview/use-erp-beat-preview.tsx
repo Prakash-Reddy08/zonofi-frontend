@@ -212,7 +212,12 @@ export const useERPBeatPreview = () => {
         const value = itemsToBeUpdated[key];
         return {
           id: key,
-          beatPlanSchedules: value,
+          beatPlanSchedules: value.map((i) => {
+            return {
+              id: i?.id,
+              toBeProcessed: i?.toBeProcessed,
+            };
+          }),
           toBeProcessed: true,
         };
       }),

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
+import svgr from 'vite-plugin-svgr';
 
 export const manifestForPlugIn = {
   registerType: 'autoUpdate',
@@ -57,6 +58,10 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    svgr({
+      svgrOptions: { exportType: 'named' },
+      include: ['**/svg-kit/src/icons/**/*.svg'],
+    }),
     nxViteTsPaths(),
     VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
   ],

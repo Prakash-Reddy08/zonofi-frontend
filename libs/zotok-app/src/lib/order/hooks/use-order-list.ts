@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -17,9 +17,35 @@ import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
 
+export function isToday(startDate: string, endDate: string): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const today = moment().startOf('day');
+
+  return start.isSame(today) && end.isSame(today);
+}
+
+export function isThisWeek(startDate: string, endDate: string): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const weekStart = moment().startOf('week'); // or 'isoWeek' if your week starts on Monday
+  const weekEnd = moment().endOf('week');
+
+  return start.isSame(weekStart, 'day') && end.isSame(weekEnd, 'day');
+}
+
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const startDateParam = searchParams.get('startDate');
+  const endDateParam = searchParams.get('endDate');
+  const startDate = startDateParam
+    ? moment(startDateParam, 'DD-MM-YYYY').startOf('day').format()
+    : undefined;
+  const endDate = endDateParam
+    ? moment(endDateParam, 'DD-MM-YYYY').endOf('day').format()
+    : undefined;
   const appliedDateRange = useAppSelector(getAppliedDateRange);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
@@ -35,12 +61,26 @@ export const useOrderList = () => {
     }
   }, [appliedDateRange]);
 
+  useEffect(() => {
+    if (startDate && endDate) {
+      dispatch(updateAppliedDateRange({ startDate, endDate }));
+    }
+  }, [endDate, startDate]);
+
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
 
   const titleMap: Record<string, string> = {
     submitted: 'Orders to Accept',
     draft: 'Active Carts',
     accepted: 'Fulfil Orders',
+    orders:
+      startDate && endDate
+        ? isToday(startDate, endDate)
+          ? 'Today’s Orders'
+          : isThisWeek(startDate, endDate)
+          ? 'This Week’s Orders'
+          : 'Orders'
+        : 'Orders',
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
@@ -56,6 +96,10 @@ export const useOrderList = () => {
       image: SVGS.NoFulfillOrder,
       message: 'No orders to fulfil',
     },
+    orders: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders found',
+    },
   };
 
   const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
@@ -63,6 +107,7 @@ export const useOrderList = () => {
       submitted: ['SubmittedByCustomer'],
       draft: ['AddingItems'],
       accepted: ['Approved'],
+      orders: [],
     };
 
     fetchOrdersApi({

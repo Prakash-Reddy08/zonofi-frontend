@@ -1,8 +1,6 @@
 import React from 'react';
 import './customer-details-screen.scss';
 import {
-  Header,
-  ScreenWrapper,
   SVGS,
   View,
   Text,
@@ -13,6 +11,7 @@ import {
   useCustomerDetails,
 } from '@zonofi/zotok-app';
 import { useNavigate } from 'react-router-dom';
+import { ScreenWrapper } from '../../../layout';
 
 export const CustomerDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
