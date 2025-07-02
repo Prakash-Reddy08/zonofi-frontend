@@ -6,7 +6,7 @@ import './discount-modal.scss';
 import { DiscountType, OrderDiscountLevel } from '../../constants';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { OrderDataLine, OrderDataSummary } from '@zonofi/zono-money-store';
-import { ItemLevelSummary } from './ite-level-summary';
+import { ItemLevelSummary } from './item-level-summary';
 import { OrderLedgerSummary } from './order-ledger-summary';
 
 interface AddOrderDiscountModalProps {
