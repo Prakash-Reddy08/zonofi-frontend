@@ -48,6 +48,26 @@ export interface CategoryTreeItem {
   children: CategoryTreeItem[];
 }
 
+export interface Facets {
+  createdAt?: string;
+  updatedAt?: string;
+  isPrivate?: boolean;
+  code?: string;
+  id: number;
+  values: {
+    createdAt?: string;
+    updatedAt?: string;
+    code: string;
+    id: number;
+    productVariantsCount?: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
+  name: string;
+  facetCode?: string;
+}
+
 export interface ProductListResponse {
   total: number;
   startRecord: number;
@@ -56,7 +76,7 @@ export interface ProductListResponse {
   divisionSummary: ProductDivision[];
   categoryCodes: CategoryFilterItem[];
   categoryTree?: CategoryTreeItem[];
-  facets: any[];
+  facets: Facets[];
   cfaSummary: ProductCfa[];
   status: string;
   statusCode: number;
@@ -310,4 +330,24 @@ export interface getProductDetailsRequest {
 
 export interface getProductDetailsResponse {
   products: Product[];
+}
+
+export interface ProductDetails {
+  title: string;
+  price: number;
+  tags: ProductVariantCategory[];
+  description: string;
+  details: {
+    ptr: string;
+    margin: string;
+    moq: number;
+  };
+  images: string[];
+  itemInCart?: {
+    quantity: number;
+    orderId: number;
+  };
+  productVariantId: number;
+  promotions: ProductPromotion[] | undefined;
+  facets: Facets[];
 }

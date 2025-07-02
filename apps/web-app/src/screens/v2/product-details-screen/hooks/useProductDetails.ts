@@ -1,8 +1,7 @@
 import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
 import {
+  ProductDetails,
   getCustomerInvite,
-  ProductPromotion,
-  ProductVariantCategory,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
@@ -11,25 +10,6 @@ import {
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-
-interface ProductDetails {
-  title: string;
-  price: number;
-  tags: ProductVariantCategory[];
-  description: string;
-  details: {
-    ptr: string;
-    margin: string;
-    moq: number;
-  };
-  images: string[];
-  itemInCart?: {
-    quantity: number;
-    orderId: number;
-  };
-  productVariantId: number;
-  promotions: ProductPromotion[] | undefined;
-}
 
 export const useProductDetails = () => {
   const [searchParams] = useSearchParams();
@@ -76,6 +56,7 @@ export const useProductDetails = () => {
     images: [],
     itemInCart: undefined,
     productVariantId: 0,
+    facets: [],
   });
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
@@ -189,6 +170,29 @@ export const useProductDetails = () => {
         // images: product?.assets?.map((i) => i?.redirectUrl),
         images: product?.assets?.map((asset) => asset?.redirectUrl || '') || [],
         productVariantId: product?.productVariantId,
+        facets: [
+          {
+            id: 0,
+            name: 'Color',
+            values: [
+              {
+                code: 'yellow',
+                name: 'Yellow',
+                id: 0,
+              },
+              {
+                code: 'red',
+                name: 'Red',
+                id: 1,
+              },
+              {
+                code: 'blue',
+                name: 'Blue',
+                id: 2,
+              },
+            ],
+          },
+        ],
       });
 
       if (fromSource === 'order') {

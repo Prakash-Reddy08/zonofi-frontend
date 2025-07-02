@@ -1,5 +1,6 @@
 .product-gallery {
-  margin-top: 42px;
+  position: relative;
+
   &-images {
     width: 100vw;
     img {
@@ -8,7 +9,6 @@
       object-fit: cover;
     }
   }
-  position: relative;
   .image-dots {
     position: absolute;
     display: flex;

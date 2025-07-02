@@ -1,32 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
 import { isNumber } from 'lodash';
-import {
-  ProductPromotion,
-  ProductVariantCategory,
-  SchemeTypes,
-} from '@zonofi/zono-money-store';
+import { ProductDetails } from '@zonofi/zono-money-store';
 import './product-details-content.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { ProductDetailsFacets } from '../product-details-facets/product-details-facets';
+
 interface ProductDetailsContentProps {
-  productDetails: {
-    title: string;
-    price: number;
-    tags: ProductVariantCategory[];
-    description: string;
-    promotions: ProductPromotion[];
-    details: {
-      ptr: string;
-      margin: string;
-      moq: number;
-    };
-    images: string[];
-    itemInCart?: {
-      quantity: number;
-      orderId: number;
-    };
-    productVariantId: number;
-  };
+  productDetails: ProductDetails;
   hidePrice: boolean;
   hideImages: boolean;
 }
@@ -87,6 +68,10 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               {hidePrice ? '-' : `₹${productDetails.price.toFixed(2)}`}
             </div>
           </div>
+
+          {productDetails?.facets?.length && false && (
+            <ProductDetailsFacets facets={productDetails?.facets} />
+          )}
 
           <div className="description">
             <div className="description-header font-primary-semibold">
