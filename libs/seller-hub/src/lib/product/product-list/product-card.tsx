@@ -78,7 +78,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Text className="product-details-view-title font-medium">
             {product?.name}
           </Text>
-          {(variant === 'order-add' || variant === 'order-replace') &&
+          {(variant === 'order-add' ||
+            variant === 'order-replace' ||
+            variant === 'order-map') &&
             (matchedItem ? (
               <View className="product-matched-view">
                 <TouchableOpacity

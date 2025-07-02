@@ -18,6 +18,7 @@ import {
   updateProductLineItems,
   OrderDataLine,
   updateOrderDetails,
+  ProductCardVariant,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -295,15 +296,17 @@ export const useOrderDetailsApi = ({
     });
   }, [addDiscountApiResponse]);
 
-  const onReplacePress = () => {
+  const onReplacePress = (lineItem: POLine, type: ProductCardVariant) => {
     dispatch(
       updateOrderDetails({
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
         productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
-        variantType: 'order-replace',
+        variantType: type,
         poFileId: poDetailsData?.pofileId,
+        poFileLineId: lineItem?.poFileLineId,
+        orderLineId: lineItem?.orderLineId,
       })
     );
     navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);

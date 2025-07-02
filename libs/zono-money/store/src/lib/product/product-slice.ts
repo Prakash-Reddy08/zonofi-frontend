@@ -11,6 +11,8 @@ export interface ProductState {
     productVariantId: number;
     variantType: ProductCardVariant;
     poFileId?: string;
+    poFileLineId?: string;
+    orderLineId?: number;
   };
   productLineItems: {
     productVariantId: number;
@@ -26,7 +28,6 @@ export const initialProductState: ProductState = {
     customerId: '',
     productVariantId: 0,
     variantType: 'order-add',
-    poFileId: '',
   },
   productLineItems: [],
 };

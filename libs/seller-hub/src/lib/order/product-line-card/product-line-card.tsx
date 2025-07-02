@@ -8,6 +8,7 @@ import {
   LineDiscount,
   OrderDataLine,
   POLine,
+  ProductCardVariant,
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -42,7 +43,7 @@ interface ProductLineCardProps {
     data: OrderDataLine,
     discountType: OrderDiscountLevel
   ) => void;
-  onReplacePress?: () => void;
+  onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -190,14 +191,17 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   : 'Unmapped'}
               </Text>
 
-              {!lineItem?.productVariantId && (
-                <TouchableOpacity
-                  className="order-details-product-info-replace"
-                  onPress={onReplacePress}
-                >
-                  <img src={SVGS.ReplaceIcon} />
-                </TouchableOpacity>
-              )}
+              <TouchableOpacity
+                className="order-details-product-info-replace"
+                onPress={() =>
+                  onReplacePress?.(
+                    lineItem,
+                    lineItem?.productVariantId ? 'order-replace' : 'order-map'
+                  )
+                }
+              >
+                <img src={SVGS.ReplaceIcon} />
+              </TouchableOpacity>
             </View>
             {!lineItem?.productVariantId && (
               <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(

@@ -181,6 +181,30 @@ export const useProductByCustomerList = () => {
     }
   }, [editRemoveOrderResponse]);
 
+  const onReplaceProductPress = (product: ProductVariant) => {
+    const isOrderReplace = orderInfo.variantType === 'order-replace';
+    const isOrderMap = orderInfo.variantType === 'order-map';
+
+    if (!isOrderMap && !isOrderReplace) return;
+
+    const lineItem = {
+      productVariantId: product.productVariantId,
+      quantity: product.quantity,
+      poFileLineId: orderInfo.poFileLineId,
+      ...(isOrderReplace && { orderLineId: orderInfo.orderLineId }),
+    };
+
+    editRemoveOrderApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: orderInfo.customerId,
+        orderId,
+        poFileId: orderInfo.poFileId,
+        lines: [lineItem],
+      },
+    });
+  };
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -190,6 +214,7 @@ export const useProductByCustomerList = () => {
     isPageLoading,
     resetAll,
     onAddProductPress,
+    onReplaceProductPress,
     onProductRemoveAndUpdate,
   };
 };

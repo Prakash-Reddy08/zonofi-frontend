@@ -14,7 +14,7 @@ export function getTitleByVariant(
     case 'edit-price':
       return `Edit Prices for ${customerName}`;
     case 'order-replace':
-      return `Map Products for ${customerName}`;
+      return `Replace Products for ${customerName}`;
     default:
       return `Order for ${customerName}`;
   }
