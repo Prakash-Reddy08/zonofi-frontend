@@ -394,9 +394,11 @@ export const useSignUpNow = ({
               (i): i is AgentFlowOptIn => 'optedIn' in i
             )?.optedIn
           ) {
-            window.location.href = `https://signup${
-              process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            }.zotok.ai/login?data=${btoa(
+            console.log(
+              'btoa encoded data : ',
+              btoa(JSON.stringify(verifyOtpAPIResponse?.data))
+            );
+            window.location.href = `http://localhost:4212/login?data=${btoa(
               JSON.stringify(verifyOtpAPIResponse?.data)
             )}`;
           } else {
