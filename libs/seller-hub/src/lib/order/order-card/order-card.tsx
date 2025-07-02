@@ -1,7 +1,6 @@
 import React from 'react';
 import './order-card.scss';
 import moment from 'moment';
-import { camelCase, startCase } from 'lodash';
 import { SVGS } from '../../assets';
 import { Divider, KeyValuePair, TagChip } from '../../components';
 import { TouchableOpacity, View, Text } from '../../common';
@@ -49,16 +48,12 @@ export const OrderCard: React.FC<OrderCardProps> = ({
       <View className="order-card-content">
         <View className="order-card-header">
           <View className="order-card-header-lefview">
-            <img src={SVGS.OrderWhatsAppSource} />
+            <img src={SVGS.OrderWhatsAppSource} alt="" />
             <View className="order-card-customer-details">
               <Text className="order-card-customer-name font-medium">
-                {startCase(
-                  camelCase(
-                    orderItem?.customerFirmName ||
-                      orderItem?.customerName ||
-                      '<Not Available>'
-                  )
-                )}
+                {orderItem?.customerFirmName ||
+                  orderItem?.customerName ||
+                  '<Not Available>'}
               </Text>
               <Text className="order-card-reference-number font-medium">
                 {`Order ${orderItem?.orderMetaData?.refOrderNumber || 'N/A'}`}

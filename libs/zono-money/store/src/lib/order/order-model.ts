@@ -1008,3 +1008,68 @@ export interface AcceptOrderRequest {
 }
 
 export type OrderRootState = ReturnType<typeof store.getState>;
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
+  includeDivision?: boolean;
+  searchKeyword?: string;
+  startDate: string;
+  endDate: string;
+  filterModel?: {
+    divisionIds?: string[];
+    headDivisionIds?: string[];
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
+    importSource?: string;
+    tagIds?: number[];
+  };
+  skip?: number;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
+  }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  };
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+  sourceFilter: {
+    selfService: string;
+    erpOrUploadFile: string;
+    campaign: string;
+    sales: string;
+    [key: string]: string; // allows extra properties of string type
+  };
+  userType: {
+    [key: string]: string;
+  };
+}

@@ -64,6 +64,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
           <img
             className={imageUrl ? 'product-image' : 'placeholder-image'}
             src={imageUrl ? imageUrl : SVGS.EmptyProduct}
+            alt=""
           />
         </View>
       )}
@@ -84,7 +85,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                 }
                 className="product-matched-remove"
               >
-                <img src={SVGS.DeleteIcon} />
+                <img src={SVGS.DeleteIcon} alt="" />
               </TouchableOpacity>
 
               <View className="product-matched-edit-view">
@@ -103,7 +104,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                   className="product-matched-edit-minus"
                   disabled={inputState.quantity <= productMOQ}
                 >
-                  <img src={SVGS.MinusBlueIcon} />
+                  <img src={SVGS.MinusBlueIcon} alt="" />
                 </TouchableOpacity>
 
                 <input
@@ -138,7 +139,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                   }}
                   className="product-matched-edit-plus"
                 >
-                  <img src={SVGS.PlusBlueIcon} />
+                  <img src={SVGS.PlusBlueIcon} alt="" />
                 </TouchableOpacity>
               </View>
             </View>
