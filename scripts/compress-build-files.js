@@ -1,29 +1,53 @@
 const { promisify } = require('util');
 const { exec } = require('child_process');
-
-// Promisify the exec function
 const execAsync = promisify(exec);
+
 const appName = process.argv[2];
+
+if (!appName) {
+  console.error('❌ Please provide the app name as an argument.');
+  process.exit(1);
+}
+
 async function compressAndRenameFiles() {
   let compressCommand;
-  if (appName === 'web-app') {
-    compressCommand = `gzip ./dist/apps/web-app/*.js`;
-  } else if (appName === 'gandalf') {
-    compressCommand = `gzip ./dist/apps/gandalf-web-app/assets/*.js`;
-  } else if (appName === 'seller-hub-app') {
-    compressCommand = `gzip ./dist/apps/seller-hub-app/assets/*.js ./dist/apps/seller-hub-app/registerSW.js`;
-  } else {
-    compressCommand = `gzip ./dist/apps/${appName}-web-app/*.js`;
+
+  switch (appName) {
+    case 'web-app':
+      compressCommand = `gzip ./dist/apps/web-app/*.js`;
+      break;
+
+    case 'gandalf':
+      compressCommand = `gzip ./dist/apps/gandalf-web-app/assets/*.js`;
+      break;
+
+    case 'seller-hub-app':
+      compressCommand = [
+        `gzip "./dist/apps/seller-hub-app/assets/*.js"`,
+        `gzip "./dist/apps/seller-hub-app/registerSW.js"`,
+        `gzip "./dist/apps/seller-hub-app/sw.js"`,
+        `gzip "./dist/apps/seller-hub-app/workbox-*.js"`,
+      ].join(' && ');
+      break;
+
+    default:
+      compressCommand = `gzip ./dist/apps/${appName}-web-app/*.js`;
+      break;
   }
 
   try {
-    // Execute compression command
-    const compressResult = await execAsync(compressCommand);
-    console.log('Compression Result:', compressResult.stdout);
+    console.log(`📦 Compressing files for "${appName}"...`);
+    const { stdout, stderr } = await execAsync(compressCommand, {
+      shell: '/bin/sh',
+    });
+
+    if (stdout) console.log(stdout.trim());
+    if (stderr) console.warn(stderr.trim());
+
+    console.log(`✅ Compression complete for "${appName}".`);
   } catch (error) {
-    console.error('Error:', error.message);
+    console.error(`❌ Compression failed: ${error.message}`);
   }
 }
 
-// Run the script
 compressAndRenameFiles();
