@@ -29,7 +29,16 @@ import {
   getToken,
   useLazyGetWorkspaceQuery,
   updateWorkspace,
+  getSellerWorkspaceId,
 } from '@zonofi/zono-money-store';
+import { isEmpty } from 'lodash';
+
+const OrderRoutes = [
+  SELLER_WEBAPP_ROUTES.ORDERS_LIST,
+  SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
+  SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST,
+  SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST,
+];
 
 export const AppNavigator: React.FC = () => {
   const navigate = useNavigate();
@@ -40,10 +49,18 @@ export const AppNavigator: React.FC = () => {
   const teamMemberId = searchParams.get('teamMemberId');
   const customerId = searchParams.get('customerId');
   const token = useAppSelector(getToken);
-  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const workspace = useAppSelector(getSellerWorkspaceId);
 
   const clearParams = () => {
-    navigate(location.pathname, { replace: true });
+    const newParams = new URLSearchParams(searchParams);
+
+    // Remove the ones you don’t want
+    newParams.delete('token');
+    newParams.delete('sellerWorkspaceId');
+
+    // Navigate to same path with cleaned query
+    navigate(`${location.pathname}?${newParams.toString()}`, { replace: true });
   };
 
   useEffect(() => {
@@ -111,7 +128,7 @@ export const AppNavigator: React.FC = () => {
 
   return (
     <Routes>
-      {workspaces.isSuccess && (
+      {!isEmpty(workspace) && (
         <>
           {/* Customers route */}
           <Route
@@ -126,18 +143,9 @@ export const AppNavigator: React.FC = () => {
           </Route>
 
           {/* Orders route */}
-          <Route
-            path={SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST}
-            element={<OrderListScreen />}
-          />
-          <Route
-            path={SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST}
-            element={<OrderListScreen />}
-          />
-          <Route
-            path={SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST}
-            element={<OrderListScreen />}
-          />
+          {OrderRoutes.map((path) => (
+            <Route key={path} path={path} element={<OrderListScreen />} />
+          ))}
           <Route
             path={SELLER_WEBAPP_ROUTES.ORDER_DETAILS}
             element={<OrderDetailsScreen />}
