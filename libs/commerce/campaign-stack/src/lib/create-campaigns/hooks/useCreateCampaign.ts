@@ -600,6 +600,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       createDraftCampaignResponse?.data
     ) {
       UploadFileToS3(createDraftCampaignResponse?.data?.id);
+      onChange('selectedCampaignId', createDraftCampaignResponse?.data?.id);
+      setCampaignId && setCampaignId(createDraftCampaignResponse?.data?.id);
     }
   }, [createDraftCampaignResponse]);
 
@@ -853,7 +855,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           setIsScheduled(createCampaignResponse?.data?.isScheduled ?? false);
         setIsDetailsUpdated && setIsDetailsUpdated(true);
       }
-      console.log('check47', actionType);
+
       if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
         const actionToastContentData = actionToastContent({
           actionPerformed: 'edited',
