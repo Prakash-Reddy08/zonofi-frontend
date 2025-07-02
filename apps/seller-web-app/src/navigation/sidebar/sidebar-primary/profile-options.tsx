@@ -20,6 +20,7 @@ import { isEmpty } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import { Tooltip } from '../tooltip';
+import { clearDataOnWorkspaceSwitch } from '../../../../../../libs/seller/rtk-store/src/lib/helpers/clear-on-workspace-switch';
 
 type AnchorType = 'help' | 'profile';
 
@@ -87,6 +88,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       dispatch(logOut());
       navigate('/login');
     } else {
+      clearDataOnWorkspaceSwitch();
       dispatch(clearWorkspaceData());
       dispatch(switchUserDataToSupperUserData());
       navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
