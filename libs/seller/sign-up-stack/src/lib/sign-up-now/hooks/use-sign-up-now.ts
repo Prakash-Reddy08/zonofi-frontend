@@ -390,7 +390,9 @@ export const useSignUpNow = ({
               (i): i is AgentFlowOptIn => 'optedIn' in i
             )?.optedIn
           ) {
-            window.location.href = 'https://signup-qa.zotok.ai';
+            window.location.href = `https://signup${
+              process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
+            }.zotok.ai`;
           } else {
             dispatch(authenticate());
             navigate(ALL_ROUTES.HOME_PAGE.path);

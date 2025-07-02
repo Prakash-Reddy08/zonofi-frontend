@@ -1,6 +1,3 @@
-import { type } from 'node:os';
-import { string } from 'prop-types';
-
 export interface AgentSettingsGetRequest {
   sellerWorkspaceId: string;
   includeTasks?: boolean;

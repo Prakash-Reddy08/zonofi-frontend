@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ScreenOrientationType } from './userAuth.interface';
+import { ScreenOrientationType, Workspace } from './userAuth.interface';
 import { RootState } from '../root/ReduxStore.store';
 import { CatalogueView, configApi } from '../config';
 
@@ -14,12 +14,14 @@ export interface UserAuthState {
   catalogPreference: undefined | CatalogueView;
   catologueView: CatalogueView;
   screenOrientation: ScreenOrientationType;
+  workspace: Workspace | null;
 }
 export const initialUserAuthState: UserAuthState = {
   token: '',
   catalogPreference: undefined,
   catologueView: CatalogueView.ListView,
   screenOrientation: ScreenOrientationType.PORTRAIT,
+  workspace: null,
 };
 
 export const userAuthSlice = createSlice({
@@ -44,6 +46,9 @@ export const userAuthSlice = createSlice({
     ) {
       state.screenOrientation = action.payload;
     },
+    updateWorkspace(state, action: PayloadAction<Workspace>) {
+      state.workspace = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -67,6 +72,7 @@ export const {
   updateCatalogPreference,
   updateCatalogConfig,
   updateScreenOrientation,
+  updateWorkspace,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -90,4 +96,14 @@ export const getCatalogConfig = createSelector(
 export const getScreenOrientation = createSelector(
   getUserAuthState,
   (state) => state.screenOrientation
+);
+
+export const getWorkspace = createSelector(
+  getUserAuthState,
+  (state) => state.workspace
+);
+
+export const getSellerWorkspaceId = createSelector(
+  getUserAuthState,
+  (state) => state?.workspace?.id || ''
 );

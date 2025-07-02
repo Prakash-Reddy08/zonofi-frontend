@@ -481,7 +481,9 @@ export const CampaignDetail = () => {
             productsdata?.getProductList();
             customersData?.getCustomerList();
             setOpenCampaignDrawer(false);
-            getCampaignDetails();
+            setTimeout(() => {
+              getCampaignDetails();
+            }, 1200);
           }}
           customerRefresh={() => customersData?.getCustomerList()}
           productRefresh={() => productsdata?.getProductList()}

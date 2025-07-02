@@ -64,14 +64,6 @@ export const WabaGenerateLink: React.FC<WabaGenerateLinkProps> = ({
               style={{ border: '1px solid #32A7E8' }}
               className=""
             />
-            <ZoButton
-              variant="secondary"
-              isLoading={false}
-              onClick={onSkipClick}
-              label={'I’ll do it Later'}
-              style={{ border: '1px solid #32A7E8' }}
-              className=""
-            />
           </div>
         </div>
       </div>

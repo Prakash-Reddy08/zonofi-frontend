@@ -7,13 +7,13 @@ const appName = process.argv[2];
 async function compressAndRenameFiles() {
   let compressCommand;
   if (appName === 'web-app') {
-    compressCommand = `gzip  ./dist/apps/web-app/*.js`;
+    compressCommand = `gzip ./dist/apps/web-app/*.js`;
   } else if (appName === 'gandalf') {
-    compressCommand = `gzip  ./dist/apps/gandalf-web-app/assets/*.js`;
-  } else if (appName === 'zotok-seller-app') {
-    compressCommand = `gzip  ./dist/apps/zotok-seller-app/assets/*.js`;
+    compressCommand = `gzip ./dist/apps/gandalf-web-app/assets/*.js`;
+  } else if (appName === 'seller-hub-app') {
+    compressCommand = `gzip ./dist/apps/seller-hub-app/assets/*.js ./dist/apps/seller-hub-app/registerSW.js`;
   } else {
-    compressCommand = `gzip  ./dist/apps/${appName}-web-app/*.js`;
+    compressCommand = `gzip ./dist/apps/${appName}-web-app/*.js`;
   }
 
   try {
