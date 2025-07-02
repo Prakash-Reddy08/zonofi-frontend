@@ -109,6 +109,7 @@
         "libs/seller/design-system/src/index.ts"
       ],
       "@zonofi/seller-erp-stack": ["libs/seller/erp-stack/src/index.ts"],
+      "@zonofi/seller-hub": ["libs/seller-hub/src/index.ts"],
       "@zonofi/seller-onboarding-stack": [
         "libs/seller/onboarding-stack/src/index.ts"
       ],
@@ -141,7 +142,6 @@
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
-      "@zonofi/zotok-app": ["libs/zotok-app/src/index.ts"],
       "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
       "groups-stack": ["commerce/src/index.ts"]
     }
