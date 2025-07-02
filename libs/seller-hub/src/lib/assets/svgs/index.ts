@@ -39,8 +39,10 @@ import FreePromotionIcon from './free-promotion-icon.svg';
 import MinusBlueIcon from './minus-blue-icon.svg';
 import PlusBlueIcon from './plus-blue-icon.svg';
 import NoProductIcon from './no-products-icon.svg';
+import ReplaceIcon from './replace-icon.svg';
 
 export const SVGS = {
+  ReplaceIcon,
   NoProductIcon,
   MinusBlueIcon,
   PlusBlueIcon,

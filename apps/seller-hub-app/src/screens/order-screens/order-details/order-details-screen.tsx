@@ -50,6 +50,7 @@ export const OrderDetailsScreen: React.FC = () => {
     checkoutApiResponse,
     currentOrderId,
     onApplyDiscount,
+    onReplacePress,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
@@ -70,6 +71,8 @@ export const OrderDetailsScreen: React.FC = () => {
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
         productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
+        variantType: 'order-add',
+        poFileId: poDetailsData?.pofileId,
       })
     );
     navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
@@ -152,6 +155,7 @@ export const OrderDetailsScreen: React.FC = () => {
                         setShowDiscountModal(true);
                         setOrderDiscountType(discountType);
                       }}
+                      onReplacePress={onReplacePress}
                     />
                   ))}
                 </View>

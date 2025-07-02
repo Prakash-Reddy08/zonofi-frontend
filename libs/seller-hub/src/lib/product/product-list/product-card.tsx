@@ -2,6 +2,7 @@ import {
   CatalogueView,
   getCatalogConfig,
   getProductLineItems,
+  ProductCardVariant,
   ProductVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -13,12 +14,11 @@ import { PromotionTag } from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
 
-type ProductCardVariant = 'order-add' | 'order-map' | 'stock' | 'edit-price';
-
 interface ProductCardProps {
   variant: ProductCardVariant;
   product: ProductVariant;
   onAddProductPress?: (productVariant: ProductVariant) => void;
+  onReplaceProductPress?: (productVariant: ProductVariant) => void;
   onProductRemoveAndUpdate?: (
     productVariant: ProductVariant,
     type?: OrderProductActionType
@@ -29,6 +29,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   variant,
   product,
   onAddProductPress,
+  onReplaceProductPress,
   onProductRemoveAndUpdate,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
@@ -77,7 +78,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Text className="product-details-view-title font-medium">
             {product?.name}
           </Text>
-          {variant === 'order-add' &&
+          {(variant === 'order-add' || variant === 'order-replace') &&
             (matchedItem ? (
               <View className="product-matched-view">
                 <TouchableOpacity
@@ -149,11 +150,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </View>
             ) : (
               <TouchableOpacity
-                onPress={() => onAddProductPress?.(product)}
+                onPress={() => {
+                  variant === 'order-add'
+                    ? onAddProductPress?.(product)
+                    : onReplaceProductPress?.(product);
+                }}
                 className="product-add-card-view"
               >
                 <Text className="product-add-card-view-text font-medium">
-                  {'Add'}
+                  {variant === 'order-add' ? 'Add' : 'Map'}
                 </Text>
               </TouchableOpacity>
             ))}

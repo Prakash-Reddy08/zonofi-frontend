@@ -17,6 +17,7 @@ import {
   useCheckoutOrdersMutation,
   updateProductLineItems,
   OrderDataLine,
+  updateOrderDetails,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -25,6 +26,7 @@ import {
   OrderProductUpdateType,
   SortDirection,
   DiscountType,
+  SELLER_WEBAPP_ROUTES,
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
@@ -293,6 +295,20 @@ export const useOrderDetailsApi = ({
     });
   }, [addDiscountApiResponse]);
 
+  const onReplacePress = () => {
+    dispatch(
+      updateOrderDetails({
+        customerName: poDetailsData?.customerFirmName ?? 'N/A',
+        orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
+        customerId: poDetailsData?.customerId ?? '',
+        productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
+        variantType: 'order-replace',
+        poFileId: poDetailsData?.pofileId,
+      })
+    );
+    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+  };
+
   return {
     poDetailsData,
     handleUpdate,
@@ -306,5 +322,6 @@ export const useOrderDetailsApi = ({
     checkoutApiResponse,
     currentOrderId,
     onApplyDiscount,
+    onReplacePress,
   };
 };

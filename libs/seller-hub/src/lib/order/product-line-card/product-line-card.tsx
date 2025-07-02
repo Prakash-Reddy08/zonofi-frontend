@@ -17,7 +17,7 @@ import {
   OrderProductUpdateType,
 } from '../../constants';
 import { SVGS } from '../../assets';
-import { View, Text } from '../../common';
+import { View, Text, TouchableOpacity } from '../../common';
 import {
   AddDiscount,
   LineDiscountCard,
@@ -42,6 +42,7 @@ interface ProductLineCardProps {
     data: OrderDataLine,
     discountType: OrderDiscountLevel
   ) => void;
+  onReplacePress?: () => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -51,6 +52,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   onLineDiscountRemove,
   showRemoveLine = true,
   onAddingLineDiscount,
+  onReplacePress,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
@@ -177,15 +179,26 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
         <View className="order-details-product-info">
           <View>
-            <Text
-              className={`order-details-product-info-${
-                lineItem?.productVariantId ? 'title' : 'unmapped-title'
-              } font-medium`}
-            >
-              {lineItem?.productVariantId
-                ? lineItem.productVariant?.translations?.[0]?.name
-                : 'Unmapped'}
-            </Text>
+            <View className="order-details-product-info-header">
+              <Text
+                className={`order-details-product-info-${
+                  lineItem?.productVariantId ? 'title' : 'unmapped-title'
+                } font-medium`}
+              >
+                {lineItem?.productVariantId
+                  ? lineItem.productVariant?.translations?.[0]?.name
+                  : 'Unmapped'}
+              </Text>
+
+              {!lineItem?.productVariantId && (
+                <TouchableOpacity
+                  className="order-details-product-info-replace"
+                  onPress={onReplacePress}
+                >
+                  <img src={SVGS.ReplaceIcon} />
+                </TouchableOpacity>
+              )}
+            </View>
             {!lineItem?.productVariantId && (
               <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
                 camelCase(lineItem?.uploadedProductName)

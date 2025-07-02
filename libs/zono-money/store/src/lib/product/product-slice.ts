@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ProductRootState } from './product-model';
+import { ProductCardVariant, ProductRootState } from './product-model';
 
 export const PRODUCT_FEATURE_KEY = 'productData';
 
@@ -9,6 +9,8 @@ export interface ProductState {
     orderRefCode: string;
     customerId: string;
     productVariantId: number;
+    variantType: ProductCardVariant;
+    poFileId?: string;
   };
   productLineItems: {
     productVariantId: number;
@@ -23,6 +25,8 @@ export const initialProductState: ProductState = {
     orderRefCode: '',
     customerId: '',
     productVariantId: 0,
+    variantType: 'order-add',
+    poFileId: '',
   },
   productLineItems: [],
 };

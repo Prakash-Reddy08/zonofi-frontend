@@ -311,3 +311,10 @@ export interface getProductDetailsRequest {
 export interface getProductDetailsResponse {
   products: Product[];
 }
+
+export type ProductCardVariant =
+  | 'order-add'
+  | 'order-map'
+  | 'stock'
+  | 'edit-price'
+  | 'order-replace';
