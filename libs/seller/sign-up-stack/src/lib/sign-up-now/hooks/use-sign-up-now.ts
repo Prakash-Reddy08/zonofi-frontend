@@ -400,7 +400,9 @@ export const useSignUpNow = ({
             );
             window.location.href = `https://signup${
               process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            }/login?data=${btoa(JSON.stringify(verifyOtpAPIResponse?.data))}`;
+            }.zotok.ai/login?data=${btoa(
+              JSON.stringify(verifyOtpAPIResponse?.data)
+            )}`;
           } else {
             dispatch(authenticate());
             navigate(ALL_ROUTES.HOME_PAGE.path);
