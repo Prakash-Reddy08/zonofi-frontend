@@ -6,6 +6,7 @@ export enum SortDirection {
 export enum OrderStatusEnum {
   ADDING_ITEMS = 'AddingItems',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  APPROVED = 'Approved',
 }
 
 export enum DividerColorVariant {
@@ -22,4 +23,15 @@ export enum CatalogueView {
 export enum OrderProductUpdateType {
   PRICE = 'price',
   QUANTITY = 'quantity',
+}
+
+export enum OrderProductActionType {
+  EDIT = 'Edit',
+  DELETE = 'Delete',
+  REMOVE = 'Remove',
+}
+
+export enum PromotionTypes {
+  PRODUCT_DISCOUNT = 'product_discount',
+  BUYXGETY = 'buy_x_get_y_free',
 }

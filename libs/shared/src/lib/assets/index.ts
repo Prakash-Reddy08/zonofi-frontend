@@ -236,6 +236,7 @@ import LocationIcon from './svgs/location-icon.svg';
 import KebabMenu from './svgs/kebab-menu.svg';
 import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
+import { ReactComponent as ShareIconComp } from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
@@ -767,6 +768,9 @@ export const SHARED_SVGS = {
   ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   ShareIcon: ShareIcon,
+  ShareIconComp,
+  WalletComp,
+  TopupCreditsImage,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
@@ -864,7 +868,6 @@ export const SHARED_SVGS = {
   PromotionPurplePath,
   AddButton,
   TickIcon,
-  WalletComp,
   KebabMenuIcon,
   KebabMenuIconFC: KebabMenuIconFC,
   CrossIcon,
@@ -1160,7 +1163,6 @@ export const SHARED_SVGS = {
   ConnectIcon,
   CloseIconSmall,
   ToggleOff,
-  TopupCreditsImage,
   ViewEye,
   CloseIconSmallGrey,
   Filter,

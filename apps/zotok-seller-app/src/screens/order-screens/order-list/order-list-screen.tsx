@@ -3,8 +3,6 @@ import './order-list-screen.scss';
 import {
   CommonModal,
   DateRangeSelector,
-  Header,
-  ScreenWrapper,
   SVGS,
   View,
   OrderCard,
@@ -16,14 +14,15 @@ import {
 } from '@zonofi/zotok-app';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
+import { BaseLayout } from '../../../layout';
 
 export const OrderListScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
     appliedDateRange,
-    pendingDateRangeSelection,
-    setPendingDateRangeSelection,
+    dateRangeSelection,
+    setDateRangeSelection,
     handleSelect,
     applyNewDateRange,
     ordersData,
@@ -33,34 +32,29 @@ export const OrderListScreen: React.FC = () => {
     isPageLoading,
     lastPath,
     onOrderItemPress,
+    titleMap,
+    emptyStateMap,
   } = useOrderList();
 
   return (
     <>
-      <ScreenWrapper>
-        <Header
-          title={lastPath === 'submitted' ? 'Accept Orders' : 'Draft Orders'}
-          subtitle={getTextFromRange(appliedDateRange[0])}
-          onLeftPress={() => {}}
-          rightIcons={[SVGS.CalenderIcon]}
-          onRightPress={(index) => {
+      <BaseLayout
+        headerProps={{
+          title: titleMap[lastPath as string],
+          subtitle: getTextFromRange(appliedDateRange),
+          onLeftPress: () => {},
+          rightIcons: [SVGS.CalenderIcon],
+          onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
-          }}
-        />
-
-        <View className="order-list-content" onScroll={onScroll}>
+          },
+        }}
+        screenProps={{ onScroll }}
+      >
+        <View className="order-list-content">
           {isEmpty(ordersData) && (
             <EmptyStateView
-              imageSrc={
-                lastPath === 'submitted'
-                  ? SVGS.NoAcceptOrder
-                  : SVGS.NoDraftOrder
-              }
-              message={
-                lastPath === 'submitted'
-                  ? 'No Orders Found'
-                  : 'No Draft Orders Found'
-              }
+              imageSrc={emptyStateMap[lastPath as string]?.image}
+              message={emptyStateMap[lastPath as string]?.message}
             />
           )}
 
@@ -72,10 +66,10 @@ export const OrderListScreen: React.FC = () => {
             />
           ))}
 
-          <View ref={lastItemRef} className="last-item-ref" />
+          <View ref={lastItemRef} />
           {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
-      </ScreenWrapper>
+      </BaseLayout>
 
       {showCalender && (
         <CommonModal
@@ -84,11 +78,11 @@ export const OrderListScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
           onRightAction={() => {
-            setPendingDateRangeSelection([defaultDateRangeValue]);
+            setDateRangeSelection(defaultDateRangeValue);
           }}
           children={
             <DateRangeSelector
-              dateState={pendingDateRangeSelection}
+              dateState={[dateRangeSelection]}
               onDateChange={handleSelect}
             />
           }

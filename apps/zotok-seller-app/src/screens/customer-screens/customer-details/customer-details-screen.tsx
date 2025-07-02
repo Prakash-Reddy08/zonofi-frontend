@@ -1,8 +1,6 @@
 import React from 'react';
 import './customer-details-screen.scss';
 import {
-  Header,
-  ScreenWrapper,
   SVGS,
   View,
   Text,
@@ -13,6 +11,7 @@ import {
   useCustomerDetails,
 } from '@zonofi/zotok-app';
 import { useNavigate } from 'react-router-dom';
+import { ScreenWrapper } from '../../../layout';
 
 export const CustomerDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -33,13 +32,13 @@ export const CustomerDetailsScreen: React.FC = () => {
   });
 
   return (
-    <ScreenWrapper>
-      <Header
-        title="Customer Profile"
-        onLeftPress={() => navigate(-1)}
-        leftIcon={SVGS.BackArrow}
-      />
-
+    <ScreenWrapper
+      headerProps={{
+        title: 'Customer Profile',
+        onLeftPress: () => navigate(-1),
+        leftIcon: SVGS.BackArrow,
+      }}
+    >
       <View className="customer-details-container">
         <CustomerProfileCard
           name={customerCompany}

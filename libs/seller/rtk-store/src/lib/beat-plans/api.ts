@@ -138,7 +138,7 @@ export const beatPlansApi = Api.injectEndpoints({
       },
     }),
     getCustomerSchedule: builder.query<
-      { data: CustomerScheduleResponse[] },
+      CustomerScheduleResponse,
       GetScheduleRequest
     >({
       query: (args) => ({

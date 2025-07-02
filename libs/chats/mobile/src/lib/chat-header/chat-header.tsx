@@ -162,7 +162,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           status={issueThreadData?.issueStatus || IssueStatusEnum.OPEN}
         />
       )}
-      <Tooltip
+      {/* <Tooltip
         showToolTip={showToolTip}
         onClose={onToolTipClose}
         top={tooltipPosition.top + tooltipPosition.height + 5}
@@ -173,7 +173,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           position={tooltipPosition}
           onPress={onToolTipClose}
         />
-      </Tooltip>
+      </Tooltip> */}
     </>
   );
 };

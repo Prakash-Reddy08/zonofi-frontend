@@ -3,11 +3,9 @@ import './active-customers-screen.scss';
 import {
   View,
   SVGS,
-  Header,
   CommonModal,
   DateRangeSelector,
   CommonButton,
-  ScreenWrapper,
   CustomerCard,
   SpinnerLoader,
   getTextFromRange,
@@ -21,8 +19,10 @@ import {
   clearSelectedItemIds,
   dispatch,
   getSelectedItemIds,
+  updateAppliedDateRange,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { BaseLayout } from '../../../layout';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
@@ -31,8 +31,7 @@ export const ActiveCustomersScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
-    appliedDateRange,
-    pendingDateRangeSelection,
+    dateRangeSelection,
     handleSelect,
     applyNewDateRange,
     activeCustomer,
@@ -41,7 +40,8 @@ export const ActiveCustomersScreen: React.FC = () => {
     onScroll,
     isPageLoading,
     fetchActiveCustomers,
-    setPendingDateRangeSelection,
+    setDateRangeSelection,
+    appliedDateRange,
   } = useActiveCustomersList();
 
   const {
@@ -60,19 +60,18 @@ export const ActiveCustomersScreen: React.FC = () => {
 
   return (
     <>
-      <ScreenWrapper>
-        <Header
-          title="Active Customers"
-          subtitle={getTextFromRange(appliedDateRange[0])}
-          onLeftPress={() => {}}
-          rightIcons={[SVGS.CalenderIcon]}
-          onRightPress={(index) => {
+      <BaseLayout
+        headerProps={{
+          title: 'Active Customers',
+          subtitle: getTextFromRange(appliedDateRange),
+          rightIcons: [SVGS.CalenderIcon],
+          onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
-          }}
-        />
-
+          },
+        }}
+        screenProps={{ onScroll }}
+      >
         <View
-          onScroll={onScroll}
           className={`active-customers-content 
             ${
               excludedCustomerIds?.length > 0
@@ -96,7 +95,7 @@ export const ActiveCustomersScreen: React.FC = () => {
               isLast={index === activeCustomer.length - 1}
             />
           ))}
-          <View ref={lastItemRef} className="last-item-ref" />
+          <View ref={lastItemRef} />
           {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
 
@@ -111,7 +110,7 @@ export const ActiveCustomersScreen: React.FC = () => {
             />
           </View>
         )}
-      </ScreenWrapper>
+      </BaseLayout>
 
       {showCalender && (
         <CommonModal
@@ -120,11 +119,12 @@ export const ActiveCustomersScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
           onRightAction={() => {
-            setPendingDateRangeSelection([defaultDateRangeValue]);
+            setDateRangeSelection(defaultDateRangeValue);
+            dispatch(updateAppliedDateRange(defaultDateRangeValue));
           }}
           children={
             <DateRangeSelector
-              dateState={pendingDateRangeSelection}
+              dateState={[dateRangeSelection]}
               onDateChange={handleSelect}
             />
           }

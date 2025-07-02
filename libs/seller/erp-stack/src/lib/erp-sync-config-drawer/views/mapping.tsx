@@ -9,6 +9,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  MasterEnum,
   codeToMaster,
   getWorkspace,
   getWorkspaceId,
@@ -23,7 +24,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
-import { MasterEnum } from '../../integration-detail/integration-detail';
 
 interface MappingProps {
   onMappingComplete: () => any;
@@ -425,6 +425,13 @@ export const Mapping: React.FC<MappingProps> = ({
               <ListItemText
                 disableTypography
                 primary={'Cfa Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'division'} value={'Division Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Division Master'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>
