@@ -4,7 +4,7 @@ import {
   POLine,
   PoOrderDetailsResponse,
 } from '@zonofi/zono-money-store';
-import { OrderProductActionType } from '../../constants';
+import { DiscountType, OrderProductActionType } from '../../constants';
 
 export const patchOrderLines = (
   responseData: any,
@@ -16,7 +16,6 @@ export const patchOrderLines = (
   if (responseData?.orderLines && responseData?.order) {
     setData((prevData) => {
       if (!prevData) return prevData;
-
       const updatedOrder = responseData.order;
 
       return {
@@ -47,6 +46,14 @@ const updateOrderLine = (
           unitPrice: matched.unitPrice ?? line.unitPrice,
           quantity: matched.quantity ?? line.quantity,
           linePrice: matched.linePrice ?? line.linePrice,
+          ...(matched?.discount && matched?.discountType
+            ? {
+                lineDiscount: {
+                  discount: String(matched.discount),
+                  discountType: matched.discountType as DiscountType,
+                },
+              }
+            : {}),
         };
       } else if (type === OrderProductActionType.REMOVE) {
         return {

@@ -209,6 +209,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     onPress={() =>
                       onAddingLineDiscount?.(
                         {
+                          productVariantId: lineItem?.productVariantId,
                           price: Number(lineItem?.unitPrice),
                           newQty: inputState.quantity,
                           quantity: Number(lineItem?.quantity),

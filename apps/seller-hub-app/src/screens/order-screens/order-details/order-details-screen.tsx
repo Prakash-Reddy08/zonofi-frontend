@@ -48,6 +48,7 @@ export const OrderDetailsScreen: React.FC = () => {
     onPlaceOrder,
     checkoutApiResponse,
     currentOrderId,
+    onApplyDiscount,
   } = useOrderDetailsApi({ orderId });
 
   const { orderRelatedInfo } = useOrderDetailsInfo(
@@ -196,7 +197,7 @@ export const OrderDetailsScreen: React.FC = () => {
       <DiscountModal
         open={showlDiscountModal}
         onClose={() => setShowDiscountModal(false)}
-        onApply={() => {}}
+        onApply={onApplyDiscount}
         data={lineDiscountData as OrderDataLine}
         orderDiscountType={orderDiscountType as OrderDiscountLevel}
       />

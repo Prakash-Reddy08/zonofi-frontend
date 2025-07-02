@@ -75,6 +75,8 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  discountType?: DiscountType;
+  discount?: number;
   productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
@@ -1015,6 +1017,7 @@ export interface OrderDataLine {
   quantity: number;
   title?: string;
   packSize?: string | number;
+  productVariantId: number;
 }
 
 export interface OrderDataSummary {
