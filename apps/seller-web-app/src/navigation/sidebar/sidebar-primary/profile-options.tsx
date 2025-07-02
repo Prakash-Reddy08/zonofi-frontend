@@ -14,13 +14,13 @@ import {
   useLogoutMutation,
   getIsLoggedInOnBehalf,
   getEvents,
+  clearDataOnWorkspaceSwitch,
 } from '@zonofi/seller-rtk-store';
 import { AccountIcon } from '@zonofi/seller-components';
 import { isEmpty } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import { Tooltip } from '../tooltip';
-import { clearDataOnWorkspaceSwitch } from '../../../../../../libs/seller/rtk-store/src/lib/helpers/clear-on-workspace-switch';
 
 type AnchorType = 'help' | 'profile';
 
