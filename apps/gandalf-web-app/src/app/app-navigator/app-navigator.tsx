@@ -30,7 +30,7 @@ export const AppNavigator = () => {
 
   useEffect(() => {
     if (encodedAuthData) {
-      const decodedString = Buffer.from(encodedAuthData, 'base64').toString();
+      const decodedString = atob(encodedAuthData);
       const parsedData = JSON.parse(decodedString);
 
       dispatch(onAuthSuccess(parsedData));
