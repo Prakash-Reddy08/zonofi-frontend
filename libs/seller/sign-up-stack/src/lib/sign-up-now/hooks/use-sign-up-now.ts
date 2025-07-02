@@ -396,7 +396,7 @@ export const useSignUpNow = ({
           ) {
             window.location.href = `https://signup${
               process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            }.zotok.ai?data=${btoa(
+            }.zotok.ai/login?data=${btoa(
               JSON.stringify(verifyOtpAPIResponse?.data)
             )}`;
           } else {
