@@ -51,7 +51,7 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
             />
           </div> */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
+            {/* <span
               style={{
                 cursor: 'pointer',
                 display: 'flex',
@@ -60,7 +60,7 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
               onClick={onClose}
             >
               <img sizes="24px" src={SHARED_SVGS.LeftArrow} />
-            </span>
+            </span> */}
             <div
               style={{
                 ...theme.fontConfig.semiBold,
