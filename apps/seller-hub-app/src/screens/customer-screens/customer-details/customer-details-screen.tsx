@@ -9,7 +9,7 @@ import {
   DividerColorVariant,
   useExcludeCustomers,
   useCustomerDetails,
-} from '@zonofi/zotok-app';
+} from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import { ScreenWrapper } from '../../../layout';
 

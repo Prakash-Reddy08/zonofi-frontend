@@ -9,7 +9,7 @@ import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
+import { SELLER_WEBAPP_ROUTES } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({

@@ -1,7 +1,7 @@
 import React, { UIEventHandler } from 'react';
 import './screen-wrapper.scss';
 import { Header, HeaderProps } from '../header/header';
-import { Toast, View } from '@zonofi/zotok-app';
+import { Toast, View } from '@zonofi/seller-hub';
 
 export interface ScreenWrapperProps {
   containerClassName?: string;

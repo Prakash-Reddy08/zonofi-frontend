@@ -4,7 +4,7 @@ import { Survey } from 'survey-react-ui';
 import 'survey-core/survey-core.css';
 import 'survey-creator-core/survey-creator-core.css';
 import './survey-form-screen.scss';
-import { LoadingSpinner, SVGS } from '@zonofi/zotok-app';
+import { LoadingSpinner, SVGS } from '@zonofi/seller-hub';
 import { useParams } from 'react-router-dom';
 import {
   getCustomerInvite,

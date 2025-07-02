@@ -6,7 +6,10 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { defaultDateRangeValue, SELLER_WEBAPP_ROUTES } from '@zonofi/zotok-app';
+import {
+  defaultDateRangeValue,
+  SELLER_WEBAPP_ROUTES,
+} from '@zonofi/seller-hub';
 import {
   ActiveCustomersScreen,
   AddProductScreen,

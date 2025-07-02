@@ -8,7 +8,7 @@ import {
   Divider,
   TouchableOpacity,
   DividerColorVariant,
-} from '@zonofi/zotok-app';
+} from '@zonofi/seller-hub';
 import {
   ActiveCustomer,
   getSelectedItemIds,

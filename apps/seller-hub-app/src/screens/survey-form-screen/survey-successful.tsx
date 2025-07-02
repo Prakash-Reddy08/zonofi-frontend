@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '@mui/material';
-import { SVGS, onClickBackToWhatsapp } from '@zonofi/zotok-app';
+import { SVGS, onClickBackToWhatsapp } from '@zonofi/seller-hub';
 import './survey-form-screen.scss';
 import { getCustomerInvite, useAppSelector } from '@zonofi/zono-money-store';
 

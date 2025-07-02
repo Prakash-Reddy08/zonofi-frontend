@@ -1,7 +1,7 @@
 import React from 'react';
 import './unauthorized-screen.scss';
 import { useLocation } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES, SVGS, Text, View } from '@zonofi/zotok-app';
+import { SELLER_WEBAPP_ROUTES, SVGS, Text, View } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../layout';
 
 export const UnauthorizedScreen: React.FC = () => {

@@ -11,7 +11,7 @@ import {
   OrderProductActionType,
   EmptyStateView,
   CatalogueView,
-} from '@zonofi/zotok-app';
+} from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import {
   useAppSelector,

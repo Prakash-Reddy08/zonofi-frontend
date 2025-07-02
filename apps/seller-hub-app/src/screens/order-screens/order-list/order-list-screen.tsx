@@ -11,7 +11,7 @@ import {
   EmptyStateView,
   defaultDateRangeValue,
   useOrderList,
-} from '@zonofi/zotok-app';
+} from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';

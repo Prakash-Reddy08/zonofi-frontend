@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
   SELLER_WEBAPP_ROUTES,
   EmptyStateView,
-} from '@zonofi/zotok-app';
+} from '@zonofi/seller-hub';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   dispatch,

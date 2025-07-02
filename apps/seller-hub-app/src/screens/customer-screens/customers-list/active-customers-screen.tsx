@@ -13,7 +13,7 @@ import {
   useActiveCustomersList,
   useExcludeCustomers,
   defaultDateRangeValue,
-} from '@zonofi/zotok-app';
+} from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,

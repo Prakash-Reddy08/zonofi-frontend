@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from '@zonofi/zotok-app';
+import { View } from '@zonofi/seller-hub';
 import CircularProgress from '@mui/material/CircularProgress';
 import './spinner-loader.scss';
 
