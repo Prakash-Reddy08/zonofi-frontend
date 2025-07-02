@@ -1,7 +1,7 @@
 {
-  "name": "zotok-seller-app",
+  "name": "seller-hub-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/zotok-seller-app/src",
+  "sourceRoot": "apps/seller-hub-app/src",
   "projectType": "application",
   "targets": {
     "build": {
@@ -9,7 +9,7 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "outputPath": "dist/apps/zotok-seller-app"
+        "outputPath": "dist/apps/seller-hub-app"
       },
       "configurations": {
         "development": {
@@ -24,15 +24,15 @@
       "executor": "@nx/vite:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "zotok-seller-app:build"
+        "buildTarget": "seller-hub-app:build"
       },
       "configurations": {
         "development": {
-          "buildTarget": "zotok-seller-app:build:development",
+          "buildTarget": "seller-hub-app:build:development",
           "hmr": true
         },
         "production": {
-          "buildTarget": "zotok-seller-app:build:production",
+          "buildTarget": "seller-hub-app:build:production",
           "hmr": false
         }
       }
@@ -41,14 +41,14 @@
       "executor": "@nx/vite:preview-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "zotok-seller-app:build"
+        "buildTarget": "seller-hub-app:build"
       },
       "configurations": {
         "development": {
-          "buildTarget": "zotok-seller-app:build:development"
+          "buildTarget": "seller-hub-app:build:development"
         },
         "production": {
-          "buildTarget": "zotok-seller-app:build:production"
+          "buildTarget": "seller-hub-app:build:production"
         }
       }
     },
@@ -57,20 +57,20 @@
       "outputs": ["{options.reportsDirectory}"],
       "options": {
         "passWithNoTests": true,
-        "reportsDirectory": "../../coverage/apps/zotok-seller-app"
+        "reportsDirectory": "../../coverage/apps/seller-hub-app"
       }
     },
     "lint": {
       "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["apps/zotok-seller-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": ["apps/seller-hub-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "serve-static": {
       "executor": "@nx/web:file-server",
       "options": {
-        "buildTarget": "zotok-seller-app:build"
+        "buildTarget": "seller-hub-app:build"
       }
     },
     "compress-before-publish": {
