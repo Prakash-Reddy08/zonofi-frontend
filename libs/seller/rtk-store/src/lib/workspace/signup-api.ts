@@ -93,7 +93,7 @@ export const workspaceApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/workspace/documents`,
           method: 'GET',
-          params: { ...params, workspaceId },
+          params: { ...params, sellerWorkspaceId: workspaceId },
         };
       },
     }),
