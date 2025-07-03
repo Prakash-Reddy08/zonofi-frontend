@@ -2,6 +2,12 @@ import { store } from '../root/ReduxStore.store';
 
 export type ProductRootState = ReturnType<typeof store.getState>;
 
+export interface ProductsRequest {
+  params: ProductsRequestParams;
+  workspaceId: string;
+  body: ProductsRequestBody;
+}
+
 export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
@@ -107,6 +113,7 @@ export interface Product {
 }
 
 export interface ProductVariant {
+  parentProductId: number;
   facets: any[];
   taxCategory: ProductTaxCategory;
   enabled: boolean;
@@ -318,4 +325,127 @@ export enum ProductCardVariant {
   STOCK = 'stock',
   EDIT_PRICE = 'edit-price',
   ORDER_REPLACE = 'order-replace',
+}
+
+export interface CreateProductResponse {
+  product: number;
+  productVariantId: number;
+  status: string;
+  statusCode: number;
+  message: string;
+}
+
+export interface CreateProductRequest {
+  workspaceId: string;
+  parentSku: string;
+  name: string;
+  id?: number;
+  productVariants: ProductVariantList[];
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
+  categories?: Categories[];
+  customFields: any;
+  productAttributes: ProductAttribute[];
+}
+
+interface ProductVariantList {
+  name: string;
+  sku: string;
+  sortOrder?: number;
+  shortName?: string;
+  shortDescription?: string;
+  listPrice?: number;
+  taxCategoryId?: number;
+  taxCategoryCode?: string;
+  hsnCode?: string;
+  baseUom?: string;
+  packSize?: number;
+  minOrderQty?: number;
+  maxOrderQty?: number;
+  qtyMultiplier?: number;
+  grossWeight?: number;
+  netWeight?: number;
+  volume?: number;
+  warrentyInformation?: string;
+  condition?: string;
+  facets?: any[];
+  MRP?: number;
+  upcCode?: null | string;
+  taxCategory?: ProductsTaxCategory;
+  enabled?: boolean;
+  price: number;
+  ZINS?: boolean;
+  PTR?: number;
+  collections?: string[];
+  isSpecial?: string;
+  stock?: number;
+  sales?: number;
+  promotions?: Promotion[];
+  packingInfo?: any;
+  minRemShelfLife?: number;
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
+  manufacturingDate?: string;
+  expiryDate?: string;
+  bestBeforeOrAfter?: string;
+  bestAfter?: string;
+  ean?: string;
+  erpId?: string;
+  erpUOM?: string;
+  erpPriceUOM?: string;
+  quantity: number;
+  assets?: ProductAsset[];
+}
+
+interface ProductAsset {
+  fileName: string;
+  mimeType: string;
+  sequence: number;
+  type: string;
+  subType: string;
+  isArchived: number;
+  isNewAsset: number;
+}
+interface ProductsTaxCategory {
+  createdAt?: string;
+  updatedAt?: string;
+  name: string;
+  code?: string;
+  isDefault?: boolean;
+  id?: number;
+}
+
+interface Promotion {
+  id: number;
+  name: string;
+  promotionType: string;
+  promotionCode: string;
+  enabled: boolean;
+  startsAt: string;
+  endsAt: string;
+  productVariantId: number;
+  discount: string;
+  discountType: string;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotion: string;
+}
+
+interface Categories {
+  category: string;
+  subCategory?: {
+    category: string;
+    subCategory?: {
+      category: string;
+    };
+  };
+}
+
+interface ProductAttribute {
+  baseUom: string;
+  packSize: number;
 }

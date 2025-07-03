@@ -10,7 +10,7 @@ import {
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
-import { PromotionTag } from '../../components';
+import { PromotionTag, TagChip } from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
 import { getActionLabelByVariant } from '../helper';
@@ -24,6 +24,7 @@ export interface ProductCardProps {
     productVariant: ProductVariant,
     type?: OrderProductActionType
   ) => void;
+  toggleProductAvaiablity?: (val: ProductVariant) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -32,6 +33,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onAddProductPress,
   onReplaceProductPress,
   onProductRemoveAndUpdate,
+  toggleProductAvaiablity,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const showImage = useMemo(
@@ -76,6 +78,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <View className="product-details-view">
         <View className="product-details-view-heading">
           <Text className="product-details-view-title font-medium">
+            <TagChip
+              tagName={product.enabled ? 'Active' : 'Inactive'}
+              variant={product.enabled ? 'active' : 'inactive'}
+            />
             {product?.name}
           </Text>
           {(variant === ProductCardVariant.ORDER_ADD ||

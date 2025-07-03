@@ -1,6 +1,5 @@
 import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import {
-  useGetProductsMutation,
   useAppSelector,
   getOrderDetails,
   getSearchKey,
@@ -12,6 +11,7 @@ import {
   showToast,
   ProductVariant,
   CategoryTreeItem,
+  useGetProductsByCustomerMutation,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -25,7 +25,7 @@ export const useProductByCustomerList = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
-    useGetProductsMutation();
+    useGetProductsByCustomerMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
   const [selectedCategories, setSelectedCategories] = useState<
