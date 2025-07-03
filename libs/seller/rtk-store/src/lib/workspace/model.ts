@@ -387,3 +387,12 @@ export interface FlushChannelDataRequest {
 }
 
 export interface FlushChannelDataResponse {}
+
+export interface OrgsDocumentRequest {
+  sellerWorkspaceId: string;
+  body: {
+    documentType: string;
+    mimeType: string;
+    entityId: string;
+  };
+}
