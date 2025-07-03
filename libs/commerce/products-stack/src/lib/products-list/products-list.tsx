@@ -1996,26 +1996,28 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
   }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
 
+  if (productsResponse) {
+    return (
+      <ProductsTable
+        columns={columns}
+        data={getProductRowCellDataMap(productsResponse ?? [])}
+      />
+    );
+  }
+
   return (
-    <ProductsTable
+    <AllInclusiveTable
       columns={columns}
-      data={getProductRowCellDataMap(productsResponse ?? [])}
+      data={getRowCellDataMap(data ?? [])}
+      containerRef={tableParams.containerRef}
+      currentActiveIndex={tableParams.currentActiveIndex}
+      listItemRefs={tableParams.listItemRefs}
+      wrapperClassName="fixActionColumn product-data-table"
+      showFixedColumnShadow={onSelect && true}
+      headerPaddingLeft={onSelect && 32}
+      rowPaddingLeft={onSelect && 32}
     />
   );
-
-  //   return (
-  //     <AllInclusiveTable
-  //       columns={columns}
-  //       data={getRowCellDataMap(data ?? [])}
-  //       containerRef={tableParams.containerRef}
-  //       currentActiveIndex={tableParams.currentActiveIndex}
-  //       listItemRefs={tableParams.listItemRefs}
-  //       wrapperClassName="fixActionColumn product-data-table"
-  //       showFixedColumnShadow={onSelect && true}
-  //       headerPaddingLeft={onSelect && 32}
-  //       rowPaddingLeft={onSelect && 32}
-  //     />
-  //   );
 };
 
 export default ProductsList;
