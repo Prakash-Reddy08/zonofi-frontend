@@ -2,6 +2,7 @@
 import { z } from 'zod';
 
 const formatTypeSchema = z.union([
+  z.literal('VIDEO'),
   z.literal('IMAGE'),
   z.literal('DOCUMENT'),
   z.literal('TEXT'),
@@ -12,6 +13,7 @@ export const parameterTypeSchema = z.enum([
   'text',
   'payload',
   'document',
+  'video',
 ]);
 
 const normalizedParameterTypeSchema = z
@@ -51,6 +53,7 @@ export const parameterSchema = z.object({
   payload: z.string().optional(),
   image: fileSchema.optional(),
   document: fileSchema.optional(),
+  video: fileSchema.optional(),
 });
 
 const paramsSchema = z.object({

@@ -1,16 +1,17 @@
 .search-bar {
   align-items: center;
-  background-color: white;
-  padding: 8px;
   flex-direction: row;
-  border-radius: 6px;
+  border-radius: 24px;
+  background: #f0f0f0;
+  padding: 8px;
+  flex: 1;
 }
 
 .search-input {
   flex: 1;
   border: none;
   outline: none;
-  font-size: 14px;
-  padding: 0 8px;
-  color: #8c8c8c;
+  font-size: 16px;
+  padding: 0 12px;
+  background: #f0f0f0;
 }

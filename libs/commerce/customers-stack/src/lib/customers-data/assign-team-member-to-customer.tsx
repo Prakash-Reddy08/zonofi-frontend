@@ -22,6 +22,11 @@ import {
   useLazySearchCustomerQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,
+  updateActionToastDataVisibility,
+  getActionToastData,
+  dispatch,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import {
   AddMemberButton,
@@ -39,6 +44,7 @@ import { AvatarSizeVariants, ZoAvatar, ZoButton } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 import './assign-team-member-to-customer.scss';
 import { AssignTeamFooter } from './components/assign-team-footer';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';
@@ -79,6 +85,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   const memberList = customerDetailsData?.teamMembers;
   console.log(customerId, 'return the customerId');
   // @ts-ignore
+  const actionToastData = useAppSelector(getActionToastData);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
@@ -307,6 +314,11 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   const leftActions: HeaderFeatures[] =
     actionType === 'Assign' ? [] : ['heading'];
 
+  const [toast, setToast] = React.useState<{
+    message: string;
+    type: 'success' | 'error';
+  } | null>(null);
+
   return (
     <LinearGradientCard
       cardStyle={{
@@ -450,6 +462,15 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                 customerIds: [customerId],
                 teamMemberIds: selectedIds,
               }).unwrap();
+              // showToast('Successfully Assigned Team Member', 'success');
+              dispatch(
+                updateActionToastData({
+                  visibility: true,
+                  title: `Successfully Assigned Team Member`,
+                  description: '',
+                  type: MultiToastType.SUCCESS,
+                })
+              );
               handlePostAction();
               setSelectedIds([]);
             } catch (err) {
@@ -473,12 +494,36 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                 customerIds: [customerId],
                 teamMemberIds: selectedIds,
               }).unwrap();
+              // showToast('Successfully Removed Team Member', 'success');
+              dispatch(
+                updateActionToastData({
+                  visibility: true,
+                  title: `Successfully Removed Team Member`,
+                  description: '',
+                  type: MultiToastType.SUCCESS,
+                })
+              );
               handlePostAction();
               setSelectedIds([]);
             } catch (err) {
               console.error('Failed to remove team members:', err);
             }
           }}
+        />
+      )}
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
         />
       )}
 

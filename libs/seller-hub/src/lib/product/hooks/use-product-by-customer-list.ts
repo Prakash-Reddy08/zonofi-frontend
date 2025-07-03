@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import {
   useGetProductsMutation,
   useAppSelector,
@@ -11,6 +11,7 @@ import {
   ErrorVariants,
   showToast,
   ProductVariant,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -26,6 +27,10 @@ export const useProductByCustomerList = () => {
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const [selectedCategories, setSelectedCategories] = useState<
+    CategoryTreeItem[]
+  >([]);
 
   const lastActionRef = useRef<
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
@@ -57,10 +62,16 @@ export const useProductByCustomerList = () => {
           sortBy: 'sortOrder',
           sortDirection: SortDirection.ASCENDING,
           customerId: orderInfo.customerId,
+          includeCategoryTreeList: true,
+          ...(searchKeyRef.current?.length === 0
+            ? {
+                categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
+              }
+            : {}),
         },
       });
     }, 500),
-    []
+    [selectedCategories]
   );
 
   useEffect(() => {
@@ -77,6 +88,15 @@ export const useProductByCustomerList = () => {
     );
   }, [getProductsListApiResponse?.data?.products]);
 
+  useEffect(() => {
+    if (
+      getProductsListApiResponse.data?.categoryTree &&
+      getProductsListApiResponse.data?.categoryTree?.[0]?.children?.length > 0
+    ) {
+      setCategoryTree(getProductsListApiResponse.data?.categoryTree?.[0]);
+    }
+  }, [getProductsListApiResponse.data?.categoryTree]);
+
   const {
     data: productsData,
     pageNo,
@@ -89,7 +109,7 @@ export const useProductByCustomerList = () => {
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey],
+    dependencies: [searchKey, selectedCategories],
     isError: getProductsListApiResponse.isError,
   });
 
@@ -218,6 +238,16 @@ export const useProductByCustomerList = () => {
     });
   };
 
+  useEffect(() => {
+    if (searchKeyRef.current?.length !== 0) {
+      setSelectedCategories([]);
+    }
+  }, []);
+
+  const onSearchCancel = () => {
+    searchKeyRef.current = '';
+  };
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -229,5 +259,9 @@ export const useProductByCustomerList = () => {
     onAddProductPress,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
+    categoryTree,
+    setSelectedCategories,
+    onSearchCancel,
+    searchKey: searchKeyRef.current,
   };
 };
