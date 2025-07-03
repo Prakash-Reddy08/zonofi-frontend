@@ -287,7 +287,7 @@ export const useChatActionCreateCampaign = () => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp'];
+          return ['video/mp4'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',

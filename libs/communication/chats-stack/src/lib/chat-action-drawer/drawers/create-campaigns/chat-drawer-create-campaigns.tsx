@@ -493,7 +493,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     } else if (
       selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
     ) {
-      return 'Accepted video formats: MP4 and 3gp. Maximum video size: 16MB. Minimum video dimensions: 1280px * 720px';
+      return 'Accepted video formats: MP4. Maximum video size: 16MB. Minimum video dimensions: 1280px * 720px';
     } else if (
       selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
     ) {
