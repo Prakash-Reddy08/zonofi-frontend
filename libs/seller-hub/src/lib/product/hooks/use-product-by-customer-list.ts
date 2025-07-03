@@ -24,10 +24,12 @@ export const useProductByCustomerList = () => {
   const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsMutation();
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+
   const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -130,7 +132,7 @@ export const useProductByCustomerList = () => {
       workspaceId: sellerWorkspaceId,
       body: {
         customerId: orderInfo?.customerId,
-        orderId: orderId,
+        orderId,
         lines: [
           {
             ...(operator && { operator }),
@@ -163,6 +165,32 @@ export const useProductByCustomerList = () => {
     }
   };
 
+  const onReplaceProductPress = (product: ProductVariant) => {
+    const isOrderReplace =
+      orderInfo.variantType === ProductCardVariant.ORDER_REPLACE;
+    const isOrderMap = orderInfo.variantType === ProductCardVariant.ORDER_MAP;
+
+    if (!isOrderMap && !isOrderReplace) return;
+
+    const lineItem = {
+      productVariantId: product.productVariantId,
+      quantity: product.minOrderQty,
+      poFileLineId: orderInfo.poFileLineId,
+      ...(isOrderReplace && { orderLineId: orderInfo.orderLineId }),
+    };
+
+    lastActionRef.current = 'replaceProduct';
+    editRemoveOrderApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: orderInfo.customerId,
+        orderId,
+        poFileId: orderInfo.poFileId,
+        lines: [lineItem],
+      },
+    });
+  };
+
   useEffect(() => {
     if (
       editRemoveOrderResponse.isSuccess &&
@@ -170,21 +198,18 @@ export const useProductByCustomerList = () => {
       editRemoveOrderResponse.data.orderLines.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
-        (line) => {
-          const item = {
-            productVariantId: line.productVariantId as number,
-            productMOQ: line.minOrderQty as number,
-            quantity: line.quantity as number,
-            ...(lastActionRef.current === 'replaceProduct' && {
-              replaceProductVariantId: orderInfo?.productVariantId,
-            }),
-          };
-
-          return item;
-        }
+        (line) => ({
+          productVariantId: line.productVariantId as number,
+          productMOQ: line.minOrderQty as number,
+          quantity: line.quantity as number,
+          ...(lastActionRef.current === 'replaceProduct' && {
+            replaceProductVariantId: orderInfo?.productVariantId,
+          }),
+        })
       );
 
       dispatch(updateProductLineItems(updatedItems));
+
       if (lastActionRef.current === 'addProduct') {
         dispatch(
           showToast({
@@ -199,6 +224,7 @@ export const useProductByCustomerList = () => {
       if (lastActionRef.current === 'replaceProduct') {
         navigate(-1);
       }
+
       lastActionRef.current = null;
     } else if (editRemoveOrderResponse.isError) {
       dispatch(
@@ -211,31 +237,6 @@ export const useProductByCustomerList = () => {
       );
     }
   }, [editRemoveOrderResponse]);
-
-  const onReplaceProductPress = (product: ProductVariant) => {
-    const isOrderReplace =
-      orderInfo.variantType === ProductCardVariant.ORDER_REPLACE;
-    const isOrderMap = orderInfo.variantType === ProductCardVariant.ORDER_MAP;
-
-    if (!isOrderMap && !isOrderReplace) return;
-
-    const lineItem = {
-      productVariantId: product.productVariantId,
-      quantity: product.minOrderQty,
-      poFileLineId: orderInfo.poFileLineId,
-      ...(isOrderReplace && { orderLineId: orderInfo.orderLineId }),
-    };
-    lastActionRef.current = 'replaceProduct';
-    editRemoveOrderApi({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        customerId: orderInfo.customerId,
-        orderId,
-        poFileId: orderInfo.poFileId,
-        lines: [lineItem],
-      },
-    });
-  };
 
   useEffect(() => {
     if (searchKeyRef.current?.length !== 0) {
