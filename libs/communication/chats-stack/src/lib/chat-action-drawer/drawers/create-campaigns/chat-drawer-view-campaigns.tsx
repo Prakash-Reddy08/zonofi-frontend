@@ -258,7 +258,7 @@ export const ChatDrawerForViewCampaign: React.FC<
             <VideoThumbnail
               src={item?.assets?.[0]?.source}
               height={50}
-              width={82}
+              width={!_.isNull(item?.assets?.[0]?.source) ? 82 : 72}
             />
           </div>
         ) : (

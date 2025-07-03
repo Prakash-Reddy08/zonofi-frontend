@@ -563,7 +563,6 @@ export const CampaignScreen: React.FC<{}> = () => {
         primaryButton={{
           text: 'View Campaign',
           onPress: () => {
-            console.log('triggered27', campaignId);
             if (campaignId) {
               navigate(
                 `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`

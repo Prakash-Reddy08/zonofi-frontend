@@ -165,13 +165,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onCloseDrawer={onCloseActionDrawer}
           onClickPublish={async (publishedNow: boolean) => {
             await onClickPublish(publishedNow);
-            if (currentStep === 'Preview') {
-              onCloseActionDrawer();
-              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
-              dispatch(updateSearchActive(false));
-              dispatch(updateSearchKey(''));
-              setSuccessModal && setSuccessModal(true);
-            }
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
