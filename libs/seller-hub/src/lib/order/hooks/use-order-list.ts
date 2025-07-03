@@ -76,39 +76,6 @@ export const useOrderList = () => {
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
   const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
 
-  const titleMap: Record<string, string> = {
-    submitted: 'Orders to Accept',
-    draft: 'Active Carts',
-    accepted: 'Fulfil Orders',
-    orders:
-      startDate && endDate
-        ? isToday(startDate, endDate)
-          ? 'Today’s Orders'
-          : isThisWeek(startDate, endDate)
-          ? 'This Week’s Orders'
-          : 'Search Orders'
-        : 'Orders',
-  };
-
-  const emptyStateMap: Record<string, { image: string; message: string }> = {
-    submitted: {
-      image: SVGS.NoAcceptOrder,
-      message: 'No Orders Found',
-    },
-    draft: {
-      image: SVGS.NoDraftOrder,
-      message: 'No Draft Orders Found',
-    },
-    accepted: {
-      image: SVGS.NoFulfillOrder,
-      message: 'No orders to fulfil',
-    },
-    orders: {
-      image: SVGS.NoFulfillOrder,
-      message: 'No orders found',
-    },
-  };
-
   const statusMap: Record<string, string[]> = {
     submitted: ['SubmittedByCustomer'],
     draft: ['AddingItems'],
@@ -234,6 +201,39 @@ export const useOrderList = () => {
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(lastPath as string));
     navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`);
+  };
+
+  const titleMap: Record<string, string> = {
+    submitted: `${ordersData?.length} Orders to Accept`,
+    draft: 'Active Carts',
+    accepted: 'Fulfil Orders',
+    orders:
+      startDate && endDate
+        ? isToday(startDate, endDate)
+          ? 'Today’s Orders'
+          : isThisWeek(startDate, endDate)
+          ? 'This Week’s Orders'
+          : 'Search Orders'
+        : 'Orders',
+  };
+
+  const emptyStateMap: Record<string, { image: string; message: string }> = {
+    submitted: {
+      image: SVGS.NoAcceptOrder,
+      message: 'No Orders Found',
+    },
+    draft: {
+      image: SVGS.NoDraftOrder,
+      message: 'No Draft Orders Found',
+    },
+    accepted: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders to fulfil',
+    },
+    orders: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders found',
+    },
   };
 
   return {

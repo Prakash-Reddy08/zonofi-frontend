@@ -61,8 +61,14 @@ export const ActiveCustomersScreen: React.FC = () => {
     <>
       <BaseLayout
         headerProps={{
-          title: 'Active Customers',
-          subtitle: getTextFromRange(appliedDateRange),
+          title:
+            excludedCustomerIds?.length > 0
+              ? `${excludedCustomerIds.length} Selected`
+              : 'Active Customers',
+          subtitle:
+            excludedCustomerIds?.length > 0
+              ? ''
+              : getTextFromRange(appliedDateRange),
           rightIcons: [SVGS.CalenderIcon],
           onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
