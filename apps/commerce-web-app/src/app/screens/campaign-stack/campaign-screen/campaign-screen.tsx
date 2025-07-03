@@ -115,7 +115,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <VideoThumbnail
                 src={item?.assets?.[0]?.source}
                 height={50}
-                width={82}
+                width={55}
               />
             ) : (
               <img

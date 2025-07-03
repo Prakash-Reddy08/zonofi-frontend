@@ -57,11 +57,12 @@ export const VideoThumbnail: React.FC<VideoThumbnailProps> = ({
           alt="video thumbnail"
           width={width}
           height={height}
+          style={{ borderRadius: 4 }}
         />
       ) : (
         <img
           src={SHARED_PNGS.CampaignDefaultTemplateVideo}
-          width={width - 10}
+          width={width}
           height={height}
         />
       )}
