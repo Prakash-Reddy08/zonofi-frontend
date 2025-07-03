@@ -1,6 +1,7 @@
 import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
 import {
   ProductDetails,
+  ProductFacetMap,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
@@ -15,6 +16,7 @@ export const useProductDetails = () => {
   const [searchParams] = useSearchParams();
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
+  const productVariantId = searchParams.get('pvId');
   const hideImages = searchParams.get('hImg') === 'true';
   const hidePrice = searchParams?.get('hp') === 'true';
 
@@ -23,7 +25,7 @@ export const useProductDetails = () => {
   const customerId = inviteData?.inviteId;
 
   const params = useParams();
-  const { productVariantId } = params;
+  const { productId } = params;
 
   const {
     callCartAPI,
@@ -61,6 +63,9 @@ export const useProductDetails = () => {
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [isMoqError, setIsMoqError] = useState(false);
+  const [activeProductVariantId, setActiveProductVariantId] =
+    useState<number>();
+  const [facets, setFacets] = useState<ProductFacetMap>({});
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -138,24 +143,62 @@ export const useProductDetails = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (productVariantId) {
+    if (productId) {
       getProductDetails({
         sellerWorkspaceId: workspaceId,
         customerId,
         body: {
           includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          productVariantId: Number(productVariantId),
+          includeDivisions: false,
+          includeCfas: false,
+          ...(productVariantId
+            ? { productVariantId: Number(activeProductVariantId) }
+            : { productIds: [productId], groupByProduct: true }),
         },
       });
     }
-  }, [productVariantId]);
+  }, [productId]);
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
+      let tempFacets: ProductFacetMap = {};
+      getProductDetailsResponse?.data?.products[0]?.productVariants?.forEach(
+        (variant) => {
+          variant?.facets?.forEach((f) => {
+            const value = f?.values?.[0];
+
+            // Skip null/undefined facet values
+            if (!value) return;
+
+            const facetCode = f?.facetCode;
+            const existingFacet = tempFacets[facetCode] || {
+              facetCode,
+              facetName: f?.name || '',
+              facetValues: [],
+            };
+
+            // Avoid duplicates based on `facetValueCode`
+            const alreadyExists = existingFacet.facetValues.some(
+              (v) => v?.facetValueCode === value?.facetValueCode
+            );
+
+            if (!alreadyExists) {
+              existingFacet.facetValues.push(value);
+            }
+
+            tempFacets = {
+              ...tempFacets,
+              [facetCode]: existingFacet,
+            };
+          });
+        }
+      );
+
+      setFacets(tempFacets);
+
       const product =
         getProductDetailsResponse?.data?.products[0]?.productVariants[0];
+      setActiveProductVariantId(product?.productVariantId);
       setProductDetails({
         title: product?.name,
         price: product?.price / 100,
@@ -170,29 +213,7 @@ export const useProductDetails = () => {
         // images: product?.assets?.map((i) => i?.redirectUrl),
         images: product?.assets?.map((asset) => asset?.redirectUrl || '') || [],
         productVariantId: product?.productVariantId,
-        facets: [
-          {
-            id: 0,
-            name: 'Color',
-            values: [
-              {
-                code: 'yellow',
-                name: 'Yellow',
-                id: 0,
-              },
-              {
-                code: 'red',
-                name: 'Red',
-                id: 1,
-              },
-              {
-                code: 'blue',
-                name: 'Blue',
-                id: 2,
-              },
-            ],
-          },
-        ],
+        facets: product?.facets,
       });
 
       if (fromSource === 'order') {
@@ -240,7 +261,10 @@ export const useProductDetails = () => {
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       const productInCart = productsInCart?.find((i) => {
-        return i?.productVariantId === Number(productVariantId);
+        return (
+          i?.productVariantId ===
+          Number(activeProductVariantId || productVariantId)
+        );
       });
 
       setProductDetails((prevState) => {
@@ -340,7 +364,10 @@ export const useProductDetails = () => {
     if (fetchOrderDetailAPIResponse?.isSuccess) {
       const productInOrder = fetchOrderDetailAPIResponse?.data?.lines?.find(
         (i) => {
-          return i?.productVariant?.id === Number(productVariantId);
+          return (
+            i?.productVariant?.id ===
+            Number(activeProductVariantId || productVariantId)
+          );
         }
       );
 
@@ -360,7 +387,10 @@ export const useProductDetails = () => {
     if (fetchPoFileDetailsAPIResponse?.isSuccess) {
       const productInOrder = fetchPoFileDetailsAPIResponse?.data?.lines?.find(
         (i) => {
-          return i?.productVariantId === Number(productVariantId);
+          return (
+            i?.productVariantId ===
+            Number(activeProductVariantId || productVariantId)
+          );
         }
       );
 
@@ -385,8 +415,9 @@ export const useProductDetails = () => {
     }
   }, [addToCartAPIResponse]);
 
+  console.log('facets: ', facets);
+
   return {
-    productVariantId,
     productDetails,
     getProductDetailsResponse,
     onAddToCart,
@@ -403,5 +434,6 @@ export const useProductDetails = () => {
     showImageGallery,
     setShowImageGallery,
     hideImages,
+    facets,
   };
 };

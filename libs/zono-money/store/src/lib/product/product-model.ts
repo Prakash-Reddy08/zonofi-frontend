@@ -127,7 +127,7 @@ export interface Product {
 }
 
 export interface ProductVariant {
-  facets: any[];
+  facets: Facets[];
   taxCategory: ProductTaxCategory;
   enabled: boolean;
   price: number;
@@ -239,6 +239,7 @@ export interface CatalogListData {
   updatingQty?: boolean;
   isLoading?: boolean;
   categories?: ProductVariantCategory[];
+  productId: number;
 }
 
 export interface ProductVariantCategory {
@@ -325,7 +326,9 @@ export interface getProductDetailsRequest {
   includeFacets: boolean;
   includeDivisions: boolean;
   includeCfas: boolean;
-  productVariantId: number;
+  groupByProduct?: boolean;
+  productVariantId?: number;
+  productIds?: string[];
 }
 
 export interface getProductDetailsResponse {
@@ -350,4 +353,23 @@ export interface ProductDetails {
   productVariantId: number;
   promotions: ProductPromotion[] | undefined;
   facets: Facets[];
+}
+
+export interface ProductFacetDetails {
+  facetName: string;
+  facetCode: string;
+  facetValues: {
+    createdAt?: string;
+    updatedAt?: string;
+    code: string;
+    id: number;
+    productVariantsCount?: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
+}
+
+export interface ProductFacetMap {
+  [key: string]: ProductFacetDetails;
 }

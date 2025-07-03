@@ -16,6 +16,12 @@
       display: flex;
       overflow: auto;
       gap: 6px;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE and Edge */
+
+      ::-webkit-scrollbar {
+        display: none; /* Chrome, Safari, Opera */
+      }
 
       &-item {
         padding: 6px 12px;

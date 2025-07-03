@@ -472,6 +472,7 @@ export const useCatalogScreen = () => {
             discountedPrice: discountedPrice,
             productImage: product?.assets?.[0]?.redirectUrl || '',
             categories: product?.categories,
+            productId: product?.productId,
           };
         });
 
@@ -823,6 +824,7 @@ export const useCatalogScreen = () => {
             discountedPrice,
             productImage: pv?.assets?.[0]?.redirectUrl || '',
             categories: pv?.categories,
+            productId: pv?.productId,
           };
         }
       );
@@ -916,6 +918,7 @@ export const useCatalogScreen = () => {
             discountedPrice: 0,
             productImage: item?.assets?.[0]?.redirectUrl || '',
             categories: item?.categories,
+            productId: item?.productId,
           };
         })
       );

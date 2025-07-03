@@ -106,7 +106,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         >
           <div
             className={`catalog-list-item${listView ? '-grid' : ''}`}
-            onClick={() => openProductDetails(item?.productVariantId)}
+            onClick={() => openProductDetails(item?.productId)}
           >
             {showImage && (
               <div

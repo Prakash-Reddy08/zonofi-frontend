@@ -3,7 +3,6 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px;
-  height: 44px;
   border-bottom-right-radius: 12px;
   border-bottom-left-radius: 12px;
   box-shadow: 3px 0px 7px 0px #0000003d;
@@ -12,6 +11,7 @@
   width: -webkit-fill-available;
   background-color: #ffffff;
   z-index: 2;
+
   .left-content {
     display: flex;
     align-items: center;

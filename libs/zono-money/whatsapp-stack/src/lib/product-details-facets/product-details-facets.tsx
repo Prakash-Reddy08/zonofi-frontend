@@ -1,9 +1,9 @@
 import React from 'react';
 import './product-details-facets.scss';
-import { Facets } from '@zonofi/zono-money-store';
+import { ProductFacetMap } from '@zonofi/zono-money-store';
 
 interface ProductDetailsFacetsProps {
-  facets: Facets[];
+  facets: ProductFacetMap;
 }
 
 export const ProductDetailsFacets: React.FC<ProductDetailsFacetsProps> = ({
@@ -11,17 +11,18 @@ export const ProductDetailsFacets: React.FC<ProductDetailsFacetsProps> = ({
 }) => {
   return (
     <div className="product-details-facets">
-      {facets?.map((facet) => {
+      {Object.keys(facets)?.map((facet: string, i: number) => {
         return (
-          <div className="product-details-facets-facet font-primary">
+          <div className="product-details-facets-facet font-primary" key={i}>
             <span className="product-details-facets-facet-name ">
-              {facet?.name}:
+              {`${facets?.[facet]?.facetName || `{NA}`}`}-(
+              {facets?.[facet]?.facetCode}):
             </span>
             <div className="product-details-facets-facet-list">
-              {facet?.values?.map((fValue) => {
+              {facets?.[facet]?.facetValues?.map((fValue) => {
                 return (
                   <div className="product-details-facets-facet-list-item">
-                    <span className="font-primary">{fValue?.name}</span>
+                    <span className="font-primary">{fValue?.facetValue}</span>
                   </div>
                 );
               })}
