@@ -50,9 +50,7 @@ export const usePaginatedList = <T>({
 
         if (reachedBottom) {
           setIsPageLoading(true);
-          setTimeout(() => {
-            setPageNo((prev) => prev + 1);
-          }, 500);
+          setPageNo((prev) => prev + 1);
         }
       }
     }, 100);

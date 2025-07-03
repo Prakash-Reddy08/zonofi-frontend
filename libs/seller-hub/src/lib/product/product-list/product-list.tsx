@@ -63,6 +63,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           <EmptyStateView
             imageSrc={SVGS.NoProductIcon}
             message="No Products found"
+            className="product-list-empty-view"
           />
         )}
 

@@ -12,6 +12,7 @@ import {
   showToast,
   ProductVariant,
   CategoryTreeItem,
+  ProductCardVariant,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -64,13 +65,11 @@ export const useProductByCustomerList = () => {
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
           ...(searchKeyRef.current?.length === 0
-            ? {
-                categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
-              }
+            ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
             : {}),
         },
       });
-    }, 500),
+    }, 300),
     [selectedCategories]
   );
 
@@ -215,8 +214,9 @@ export const useProductByCustomerList = () => {
   }, [editRemoveOrderResponse]);
 
   const onReplaceProductPress = (product: ProductVariant) => {
-    const isOrderReplace = orderInfo.variantType === 'order-replace';
-    const isOrderMap = orderInfo.variantType === 'order-map';
+    const isOrderReplace =
+      orderInfo.variantType === ProductCardVariant.ORDER_REPLACE;
+    const isOrderMap = orderInfo.variantType === ProductCardVariant.ORDER_MAP;
 
     if (!isOrderMap && !isOrderReplace) return;
 
