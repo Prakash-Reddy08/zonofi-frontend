@@ -112,7 +112,7 @@ export interface FileParams {
   link?: string;
   filename?: string;
   caption?: string;
-  generateLinkParams: GenerateLinkParams;
+  generateLinkParams?: GenerateLinkParams;
 }
 
 export interface ImageViewProps extends FileParams {
