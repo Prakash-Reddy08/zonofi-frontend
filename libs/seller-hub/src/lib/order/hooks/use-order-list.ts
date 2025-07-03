@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -8,18 +8,12 @@ import {
   getSellerWorkspaceId,
   dispatch,
   updateOrderStatus,
-  getAppliedDateRange,
-  updateAppliedDateRange,
-  DateRangeState,
   useOrdersFiltersMutation,
+  DateRangeState,
 } from '@zonofi/zono-money-store';
-import {
-  defaultDateRangeValue,
-  getOrderStatus,
-  isValidDateRangeObject,
-} from '../../helper';
+import { getOrderStatus } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
-import { usePaginatedList } from '../../hooks';
+import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
 
 export function isToday(startDate: string, endDate: string): boolean {
@@ -42,36 +36,17 @@ export function isThisWeek(startDate: string, endDate: string): boolean {
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [searchParams] = useSearchParams();
-  const startDateParam = searchParams.get('startDate');
-  const endDateParam = searchParams.get('endDate');
-  const startDate = startDateParam
-    ? moment(startDateParam, 'DD-MM-YYYY').startOf('day').format()
-    : undefined;
-  const endDate = endDateParam
-    ? moment(endDateParam, 'DD-MM-YYYY').endOf('day').format()
-    : undefined;
-  const appliedDateRange = useAppSelector(getAppliedDateRange);
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+
+  const { dateRangeSelection: appliedDateRange, updateRange } =
+    useUrlDateRange();
+
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
 
   const [showCalender, setShowCalender] = useState(false);
-  const [dateRangeSelection, setDateRangeSelection] = useState(
-    defaultDateRangeValue
-  );
-
-  useEffect(() => {
-    if (isValidDateRangeObject(appliedDateRange)) {
-      setDateRangeSelection(appliedDateRange);
-    }
-  }, [appliedDateRange]);
-
-  useEffect(() => {
-    if (startDate && endDate) {
-      dispatch(updateAppliedDateRange({ startDate, endDate }));
-    }
-  }, [endDate, startDate]);
+  const [dateRangeSelection, setDateRangeSelection] =
+    useState<DateRangeState | null>(null);
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
   const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
@@ -90,38 +65,42 @@ export const useOrderList = () => {
   }, [appliedStatus, lastPath]);
 
   const updateStatusFilter = (status: string) => {
-    if (status === '') {
-      setAppliedStatus([]);
-    } else setAppliedStatus([status]);
+    setAppliedStatus(status ? [status] : []);
   };
 
-  const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
-    fetchOrdersApi({
-      params: { workspaceId: sellerWorkspaceId },
-      body: {
-        workspaceId: sellerWorkspaceId,
-        customerId: '',
-        skip: pageParams.pageNo,
-        sortBy: 'orderPlacedAt',
-        sortDirection: SortDirection.DESCENDING,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
-        endDate: moment(appliedDateRange?.endDate)
-          .add(1, 'days')
-          .startOf('day')
-          .format(),
-        filterModel: {
-          status: statusFilter,
+  const fetchOrders = useCallback(
+    ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
+      return fetchOrdersApi({
+        params: { workspaceId: sellerWorkspaceId },
+        body: {
+          workspaceId: sellerWorkspaceId,
+          customerId: '',
+          skip: pageNo,
+          sortBy: 'orderPlacedAt',
+          sortDirection: SortDirection.DESCENDING,
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          includeStatus: true,
+          startDate: moment(appliedDateRange?.startDate)
+            .startOf('day')
+            .format(),
+          endDate: moment(appliedDateRange?.endDate)
+            .add(1, 'days')
+            .startOf('day')
+            .format(),
+          filterModel: {
+            status: statusFilter,
+          },
+          pageNo,
+          pageSize,
         },
-        ...pageParams,
-      },
-    });
-  };
+      }).unwrap();
+    },
+    [appliedDateRange, statusFilter]
+  );
 
   useEffect(() => {
     fetchOrdersFilter({
@@ -134,9 +113,8 @@ export const useOrderList = () => {
         .format(),
     });
   }, [
-    sellerWorkspaceId,
-    appliedDateRange?.startDate,
-    appliedDateRange?.endDate,
+    JSON.stringify(appliedDateRange?.startDate),
+    JSON.stringify(appliedDateRange?.endDate),
   ]);
 
   const statusFilters = useMemo(() => {
@@ -168,7 +146,6 @@ export const useOrderList = () => {
     data: ordersData,
     pageNo,
     lastItemRef,
-    onScroll,
     resetAll,
     isPageLoading,
   } = usePaginatedList<OrderDataResponse>({
@@ -185,15 +162,17 @@ export const useOrderList = () => {
   });
 
   const handleSelect = (ranges: any) => {
-    setDateRangeSelection({
+    console.log('ranges', ranges);
+    const newRange: DateRangeState = {
+      key: 'selection',
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-      key: 'selection',
-    });
+    };
+    setDateRangeSelection(newRange);
   };
 
   const applyNewDateRange = () => {
-    dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
+    updateRange(dateRangeSelection as DateRangeState);
     setShowCalender(false);
     resetAll();
   };
@@ -208,10 +187,16 @@ export const useOrderList = () => {
     draft: 'Active Carts',
     accepted: 'Fulfil Orders',
     orders:
-      startDate && endDate
-        ? isToday(startDate, endDate)
+      appliedDateRange?.startDate && appliedDateRange?.endDate
+        ? isToday(
+            moment(appliedDateRange.startDate).format('YYYY-MM-DD'),
+            moment(appliedDateRange.endDate).format('YYYY-MM-DD')
+          )
           ? 'Today’s Orders'
-          : isThisWeek(startDate, endDate)
+          : isThisWeek(
+              moment(appliedDateRange.startDate).format('YYYY-MM-DD'),
+              moment(appliedDateRange.endDate).format('YYYY-MM-DD')
+            )
           ? 'This Week’s Orders'
           : 'Search Orders'
         : 'Orders',
@@ -239,15 +224,13 @@ export const useOrderList = () => {
   return {
     showCalender,
     setShowCalender,
-    appliedDateRange,
-    dateRangeSelection,
+    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
     setDateRangeSelection,
     handleSelect,
     applyNewDateRange,
     ordersData,
     pageNo,
     lastItemRef,
-    onScroll,
     isPageLoading,
     lastPath,
     onOrderItemPress,

@@ -118,7 +118,7 @@ export const OrderDetailsScreen: React.FC = () => {
               {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
             </Text>
 
-            {orderRelatedInfo.map((item) => (
+            {orderRelatedInfo?.map((item) => (
               <OrderInfoCard
                 key={item.id}
                 icon={item.icon}
@@ -164,78 +164,80 @@ export const OrderDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        <View className="order-details-bottom-container">
-          <TouchableOpacity
-            onPress={() => {
-              if (poDetailsData) {
-                const validLines = poDetailsData.lines.filter(
-                  (line) =>
-                    typeof line.productVariantId === 'number' &&
-                    !isNaN(line.productVariantId)
-                );
+        {!isEmpty(poDetailsData?.lines) && (
+          <View className="order-details-bottom-container">
+            <TouchableOpacity
+              onPress={() => {
+                if (poDetailsData) {
+                  const validLines = poDetailsData.lines.filter(
+                    (line) =>
+                      typeof line.productVariantId === 'number' &&
+                      !isNaN(line.productVariantId)
+                  );
 
-                const summary: OrderDataSummary = {
-                  total: Number(poDetailsData.total),
-                  tax: Number(poDetailsData.tax),
-                  totalWithTax: Number(poDetailsData.totalWithTax),
-                  discount: Number(poDetailsData.discount),
-                  lines: validLines.map(
-                    (line): OrderDataLine => ({
-                      price: Number(line.unitPrice),
-                      newQty: Number(line.newQnty),
-                      quantity: Number(line.quantity),
-                      packSize: line.packSize,
-                      productVariantId: line.productVariantId,
-                    })
-                  ),
-                };
+                  const summary: OrderDataSummary = {
+                    total: Number(poDetailsData.total),
+                    tax: Number(poDetailsData.tax),
+                    totalWithTax: Number(poDetailsData.totalWithTax),
+                    discount: Number(poDetailsData.discount),
+                    lines: validLines.map(
+                      (line): OrderDataLine => ({
+                        price: Number(line.unitPrice),
+                        newQty: Number(line.newQnty),
+                        quantity: Number(line.quantity),
+                        packSize: line.packSize,
+                        productVariantId: line.productVariantId,
+                      })
+                    ),
+                  };
 
-                setOrderLineDiscountData(summary);
-              }
-              setShowDiscountModal(true);
-              setOrderDiscountType('order');
-            }}
-          >
-            <Text className="order-details-bottom-container-text font-medium">
-              {'+ Add Order Level Discount'}
-            </Text>
-          </TouchableOpacity>
-          <View className={`order-details-button-view ${orderStatus}`}>
-            {orderStatus === 'submitted' && (
-              <>
+                  setOrderLineDiscountData(summary);
+                }
+                setShowDiscountModal(true);
+                setOrderDiscountType('order');
+              }}
+            >
+              <Text className="order-details-bottom-container-text font-medium">
+                {'+ Add Order Level Discount'}
+              </Text>
+            </TouchableOpacity>
+            <View className={`order-details-button-view ${orderStatus}`}>
+              {orderStatus === 'submitted' && (
+                <>
+                  <CommonButton
+                    text="Cancel Order"
+                    buttonStyle="cancel-button-view"
+                    onPress={onCancelOrder}
+                    spinnerColor={'white'}
+                    spinnerStyle="cancel-button-view-spinner"
+                    loading={cancelOrderRes.isLoading}
+                    spinnerSize={20}
+                  />
+                  <CommonButton
+                    text="Accept Order"
+                    buttonStyle="accept-button-view"
+                    onPress={onAcceptOrder}
+                    icon={SVGS.ArrowRightWhite}
+                    spinnerStyle="accept-button-view-spinner"
+                    spinnerColor={'white'}
+                    spinnerSize={20}
+                    loading={approvePoResponse.isLoading}
+                  />
+                </>
+              )}
+
+              {orderStatus === 'draft' && (
                 <CommonButton
-                  text="Cancel Order"
-                  buttonStyle="cancel-button-view"
-                  onPress={onCancelOrder}
-                  spinnerColor={'white'}
-                  spinnerStyle="cancel-button-view-spinner"
-                  loading={cancelOrderRes.isLoading}
-                  spinnerSize={20}
-                />
-                <CommonButton
-                  text="Accept Order"
-                  buttonStyle="accept-button-view"
-                  onPress={onAcceptOrder}
-                  icon={SVGS.ArrowRightWhite}
+                  text="Place Order"
+                  onPress={onPlaceOrder}
                   spinnerStyle="accept-button-view-spinner"
+                  loading={checkoutApiResponse.isLoading}
                   spinnerColor={'white'}
-                  spinnerSize={20}
-                  loading={approvePoResponse.isLoading}
                 />
-              </>
-            )}
-
-            {orderStatus === 'draft' && (
-              <CommonButton
-                text="Place Order"
-                onPress={onPlaceOrder}
-                spinnerStyle="accept-button-view-spinner"
-                loading={checkoutApiResponse.isLoading}
-                spinnerColor={'white'}
-              />
-            )}
+              )}
+            </View>
           </View>
-        </View>
+        )}
       </ScreenWrapper>
 
       <DiscountModal

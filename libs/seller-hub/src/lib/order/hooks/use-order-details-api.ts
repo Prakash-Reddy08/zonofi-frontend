@@ -103,7 +103,7 @@ export const useOrderDetailsApi = ({
       setPoDetailsData(pODetailsApiResponse.data);
 
       const { lines } = pODetailsApiResponse.data;
-      if (lines.length > 0) {
+      if (lines?.length > 0) {
         const lineItems = lines.map((item) => ({
           productVariantId: item.productVariantId,
           productMOQ: item.MOQ,
