@@ -312,9 +312,10 @@ export interface getProductDetailsResponse {
   products: Product[];
 }
 
-export type ProductCardVariant =
-  | 'order-add'
-  | 'order-map'
-  | 'stock'
-  | 'edit-price'
-  | 'order-replace';
+export enum ProductCardVariant {
+  ORDER_ADD = 'order-add',
+  ORDER_MAP = 'order-map',
+  STOCK = 'stock',
+  EDIT_PRICE = 'edit-price',
+  ORDER_REPLACE = 'order-replace',
+}

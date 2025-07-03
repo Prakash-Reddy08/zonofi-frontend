@@ -24,6 +24,7 @@ import {
   OrderDataLine,
   OrderDataSummary,
   PoOrderDetailsResponse,
+  ProductCardVariant,
   ScreenOrientationType,
   updateOrderDetails,
   useAppSelector,
@@ -70,7 +71,7 @@ export const OrderDetailsScreen: React.FC = () => {
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
-        variantType: 'order-add',
+        variantType: ProductCardVariant.ORDER_ADD,
         poFileId: poDetailsData?.pofileId,
       })
     );

@@ -27,7 +27,7 @@ export const initialProductState: ProductState = {
     customerName: '',
     orderRefCode: '',
     customerId: '',
-    variantType: 'order-add',
+    variantType: ProductCardVariant.ORDER_ADD,
   },
   productLineItems: [],
 };

@@ -196,7 +196,9 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 onPress={() =>
                   onReplacePress?.(
                     lineItem,
-                    lineItem?.productVariantId ? 'order-replace' : 'order-map'
+                    lineItem?.productVariantId
+                      ? ProductCardVariant.ORDER_REPLACE
+                      : ProductCardVariant.ORDER_MAP
                   )
                 }
               >

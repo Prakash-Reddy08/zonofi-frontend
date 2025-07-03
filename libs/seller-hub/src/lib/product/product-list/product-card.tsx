@@ -40,7 +40,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   );
   const imageUrl = useMemo(() => product?.assets?.[0]?.redirectUrl, [product]);
 
-  //   variant: order-add
   const productLineItems = useAppSelector(getProductLineItems);
   const matchedItem = useMemo(() => {
     return productLineItems.find(
@@ -79,9 +78,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Text className="product-details-view-title font-medium">
             {product?.name}
           </Text>
-          {(variant === 'order-add' ||
-            variant === 'order-replace' ||
-            variant === 'order-map') &&
+          {(variant === ProductCardVariant.ORDER_ADD ||
+            variant === ProductCardVariant.ORDER_REPLACE ||
+            variant === ProductCardVariant.ORDER_MAP) &&
             (matchedItem ? (
               <View className="product-matched-view">
                 <TouchableOpacity
@@ -154,7 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             ) : (
               <TouchableOpacity
                 onPress={() => {
-                  variant === 'order-add'
+                  variant === ProductCardVariant.ORDER_ADD
                     ? onAddProductPress?.(product)
                     : onReplaceProductPress?.(product);
                 }}
