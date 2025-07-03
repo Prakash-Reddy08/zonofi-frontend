@@ -619,9 +619,9 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             //   borderRadius:4
             // }}
             sx={{
-              marginBottom: '15px',
-              fontSize: '13px',
-
+              fontSize: '14px',
+              lineHeight: '20px',
+              width: '100%',
               borderRadius: 8,
               flex: 1,
               fontFamily: 'TTHoves-Regular',
@@ -656,7 +656,10 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               },
             }}
             sx={{
-              fontSize: '13px',
+              fontSize: '14px',
+              lineHeight: '20px',
+              width: '100%',
+
               flex: 1,
               fontFamily: 'TTHoves-Regular',
               '& .MuiFormLabel-root': {
