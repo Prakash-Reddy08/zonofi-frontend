@@ -21,7 +21,6 @@ const persistConfig = {
     orderDataSlice.name,
     dateStateSlice.name,
     productSlice.name,
-    commonDataSlice.name,
   ],
 };
 
