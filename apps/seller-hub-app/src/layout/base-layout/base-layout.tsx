@@ -7,8 +7,8 @@ import { SideDrawer } from '../side-drawer/side-drawer';
 import { HeaderProps } from '../header/header';
 
 type BaseLayoutProps = PropsWithChildren<{
-  screenProps: Omit<ScreenWrapperProps, 'headerProps' | 'children'>;
   headerProps: HeaderProps;
+  screenProps?: Omit<ScreenWrapperProps, 'headerProps' | 'children'>;
 }>;
 
 export const BaseLayout: React.FC<BaseLayoutProps> = ({

@@ -25,8 +25,8 @@ export const useActiveCustomersList = () => {
     useLazyGetActiveCustomersQuery();
 
   const fetchActiveCustomers = useCallback(
-    (params: { pageNo: number; pageSize: number }) => {
-      getActiveCustomersApi({
+    ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
+      return getActiveCustomersApi({
         sellerWorkspaceId,
         startDate: moment(appliedDateRange.startDate)
           .startOf('day')
@@ -35,36 +35,38 @@ export const useActiveCustomersList = () => {
           .add(1, 'day')
           .startOf('day')
           .format('YYYY-MM-DD'),
-        ...params,
-      });
+        pageNo,
+        pageSize,
+      }).unwrap();
     },
     [appliedDateRange]
   );
 
-  const memoizedActiveCustomers = useMemo(() => {
-    return activeCustomersApiResponse?.data?.activeUsers ?? [];
-  }, [activeCustomersApiResponse?.data?.activeUsers]);
+  const memoizedActiveCustomers = useMemo(
+    () => activeCustomersApiResponse?.data?.activeUsers ?? [],
+    [activeCustomersApiResponse?.data?.activeUsers]
+  );
 
   const {
     data: activeCustomer,
     lastItemRef,
-    onScroll,
     resetAll,
+    pageNo,
     isPageLoading,
   } = usePaginatedList<ActiveCustomer>({
     fetchDataApiCall: fetchActiveCustomers,
     apiResponseData: memoizedActiveCustomers,
     isLoading: activeCustomersApiResponse.isLoading,
+    isError: activeCustomersApiResponse.isError,
     uniqueKey: 'inviteId',
     dependencies: [
       appliedDateRange.startDate.toString(),
       appliedDateRange.endDate.toString(),
     ],
-    isError: activeCustomersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
-    const newRange = {
+    const newRange: DateRangeState = {
       key: 'selection',
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
@@ -73,9 +75,11 @@ export const useActiveCustomersList = () => {
   };
 
   const applyNewDateRange = () => {
-    updateRange(dateRangeSelection as DateRangeState);
-    setShowCalender(false);
-    resetAll();
+    if (dateRangeSelection) {
+      updateRange(dateRangeSelection);
+      setShowCalender(false);
+      resetAll();
+    }
   };
 
   return {
@@ -86,10 +90,10 @@ export const useActiveCustomersList = () => {
     applyNewDateRange,
     activeCustomer,
     lastItemRef,
-    onScroll,
     isPageLoading,
     fetchActiveCustomers,
     setDateRangeSelection,
     resetRange,
+    pageNo,
   };
 };

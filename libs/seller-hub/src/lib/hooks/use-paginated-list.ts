@@ -1,107 +1,102 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { uniqBy } from 'lodash';
 
 interface UsePaginatedListProps<T> {
-  fetchDataApiCall: (params: { pageNo: number; pageSize: number }) => void;
+  fetchDataApiCall: (params: {
+    pageNo: number;
+    pageSize: number;
+  }) => Promise<any> | void;
   apiResponseData: T[];
   isLoading: boolean;
   isError?: boolean;
-  uniqueKey: string;
+  uniqueKey: keyof T;
   dependencies?: any[];
   pageSize?: number;
 }
 
-const DEFAULT_PAGE_SIZE = 20;
-
 export const usePaginatedList = <T>({
   fetchDataApiCall,
-  apiResponseData = [],
-  isLoading = false,
-  isError = false,
-  uniqueKey = '',
+  apiResponseData,
+  isLoading,
+  isError,
+  uniqueKey,
   dependencies = [],
-  pageSize = DEFAULT_PAGE_SIZE,
+  pageSize = 20,
 }: UsePaginatedListProps<T>) => {
   const [data, setData] = useState<T[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const [isPageLoading, setIsPageLoading] = useState(false);
 
-  const lastItemRef = useRef<HTMLDivElement | null>(null);
-  const fetchedPagesRef = useRef<Set<number>>(new Set());
-  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
   const hasMoreDataRef = useRef(true);
-
-  const onScroll = () => {
-    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
-
-    scrollTimeout.current = setTimeout(() => {
-      const node = lastItemRef.current;
-      const justReset = pageNo === 1 && data.length === 0;
-
-      if (
-        node &&
-        !isLoading &&
-        !isPageLoading &&
-        hasMoreDataRef.current &&
-        !justReset
-      ) {
-        const rect = node.getBoundingClientRect();
-        const reachedBottom = rect.bottom - 10 <= window.innerHeight;
-
-        if (reachedBottom) {
-          setIsPageLoading(true);
-          setPageNo((prev) => prev + 1);
-        }
-      }
-    }, 100);
-  };
-
-  useEffect(() => {
-    setPageNo(1);
-    setData([]);
-    fetchedPagesRef.current.clear();
-    hasMoreDataRef.current = true;
-  }, dependencies);
-
-  useEffect(() => {
-    if (
-      !fetchedPagesRef.current.has(pageNo) &&
-      hasMoreDataRef.current &&
-      !isError
-    ) {
-      fetchDataApiCall({ pageNo, pageSize });
-    }
-  }, [pageNo, ...dependencies]);
-
-  useEffect(() => {
-    if (!isLoading && !isError && apiResponseData) {
-      setData((prevData) => {
-        const merged =
-          pageNo === 1 ? apiResponseData : [...prevData, ...apiResponseData];
-        return uniqBy(merged, uniqueKey as string);
-      });
-
-      fetchedPagesRef.current.add(pageNo);
-
-      hasMoreDataRef.current = apiResponseData.length >= pageSize;
-      setIsPageLoading(false);
-    } else if (isError) {
-      setIsPageLoading(false);
-    }
-  }, [apiResponseData, isLoading, isError, pageNo]);
+  const lastItemRef = useRef<HTMLDivElement | null>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const pagesFetched = useRef<Set<number>>(new Set()); // Track fetched pages
 
   const resetAll = () => {
     setPageNo(1);
     setData([]);
-    fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
+    pagesFetched.current.clear(); // Reset fetched tracker
   };
+
+  const fetchPage = useCallback(
+    (page: number) => {
+      if (
+        !hasMoreDataRef.current ||
+        isPageLoading ||
+        pagesFetched.current.has(page) // Prevent duplicate fetch
+      )
+        return;
+
+      setIsPageLoading(true);
+      pagesFetched.current.add(page); // Mark as fetching
+      const result = fetchDataApiCall({ pageNo: page, pageSize });
+
+      if (result instanceof Promise) {
+        result.finally(() => setIsPageLoading(false));
+      } else {
+        setTimeout(() => setIsPageLoading(false), 300);
+      }
+    },
+    [fetchDataApiCall, pageSize, isPageLoading]
+  );
+
+  useEffect(() => {
+    if (isError || isLoading) return;
+
+    setData((prevData) => {
+      const merged = uniqBy([...prevData, ...apiResponseData], uniqueKey);
+      if (apiResponseData.length < pageSize) hasMoreDataRef.current = false;
+      return merged;
+    });
+  }, [apiResponseData, isError, isLoading, uniqueKey, pageSize]);
+
+  useEffect(() => {
+    resetAll();
+    fetchPage(1);
+  }, dependencies);
+
+  useEffect(() => {
+    if (!lastItemRef.current) return;
+
+    observerRef.current?.disconnect();
+    observerRef.current = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !isPageLoading && hasMoreDataRef.current) {
+        const nextPage = pageNo + 1;
+        setPageNo(nextPage);
+        fetchPage(nextPage);
+      }
+    });
+
+    observerRef.current.observe(lastItemRef.current);
+
+    return () => observerRef.current?.disconnect();
+  }, [lastItemRef.current, isPageLoading, pageNo, fetchPage]);
 
   return {
     data,
     pageNo,
     lastItemRef,
-    onScroll,
     resetAll,
     isPageLoading,
   };

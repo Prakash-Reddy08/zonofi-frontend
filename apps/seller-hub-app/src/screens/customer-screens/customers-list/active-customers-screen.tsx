@@ -36,7 +36,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     applyNewDateRange,
     activeCustomer,
     lastItemRef,
-    onScroll,
+    pageNo,
     isPageLoading,
     fetchActiveCustomers,
     setDateRangeSelection,
@@ -76,7 +76,6 @@ export const ActiveCustomersScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
-        screenProps={{ onScroll }}
       >
         <View
           className={`active-customers-content 
@@ -99,7 +98,7 @@ export const ActiveCustomersScreen: React.FC = () => {
             />
           ))}
           <View ref={lastItemRef} />
-          {isPageLoading && <SpinnerLoader />}
+          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
 
         {excludedCustomerIds?.length > 0 && (
