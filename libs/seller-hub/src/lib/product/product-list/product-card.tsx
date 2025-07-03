@@ -13,6 +13,7 @@ import { SVGS } from '../../assets';
 import { PromotionTag } from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
+import { getActionLabelByVariant } from '../helper';
 
 interface ProductCardProps {
   variant: ProductCardVariant;
@@ -160,7 +161,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 className="product-add-card-view"
               >
                 <Text className="product-add-card-view-text font-medium">
-                  {variant === 'order-add' ? 'Add' : 'Map'}
+                  {getActionLabelByVariant(variant)}
                 </Text>
               </TouchableOpacity>
             ))}

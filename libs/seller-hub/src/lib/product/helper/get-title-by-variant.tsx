@@ -19,3 +19,16 @@ export function getTitleByVariant(
       return `Order for ${customerName}`;
   }
 }
+
+export function getActionLabelByVariant(variant: ProductCardVariant): string {
+  switch (variant) {
+    case 'order-add':
+      return 'Add';
+    case 'order-map':
+      return 'Map';
+    case 'order-replace':
+      return 'Replace';
+    default:
+      return 'Add';
+  }
+}

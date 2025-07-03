@@ -23,7 +23,6 @@ import {
 import {
   CatalogueView,
   OrderDiscountLevel,
-  OrderProductActionType,
   OrderProductUpdateType,
   SortDirection,
   DiscountType,
@@ -39,7 +38,6 @@ export const useOrderDetailsApi = ({
 }) => {
   const navigate = useNavigate();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
-  const [actionType, setActionType] = useState<OrderProductActionType>();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
   const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
@@ -118,7 +116,6 @@ export const useOrderDetailsApi = ({
   }, [pODetailsApiResponse]);
 
   const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
-    setActionType(OrderProductActionType.EDIT);
     const updateOrder =
       type === OrderProductUpdateType.QUANTITY
         ? editRemoveOrderApi
@@ -188,7 +185,6 @@ export const useOrderDetailsApi = ({
     quantity: number,
     productVariantId: number
   ) => {
-    setActionType(OrderProductActionType.REMOVE);
     updatePriceAndDiscountApi({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -302,7 +298,7 @@ export const useOrderDetailsApi = ({
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
-        productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
+        productVariantId: lineItem?.productVariantId,
         variantType: type,
         poFileId: poDetailsData?.pofileId,
         poFileLineId: lineItem?.poFileLineId,

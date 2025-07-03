@@ -15,10 +15,11 @@ import {
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce } from 'lodash';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
+  const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
@@ -26,7 +27,9 @@ export const useProductByCustomerList = () => {
     useGetProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
-  const lastActionRef = useRef<'addProduct' | 'updateOrRemove' | null>(null);
+  const lastActionRef = useRef<
+    'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
+  >(null);
   const totalRef = useRef<number | null>(null);
   const searchKeyRef = useRef(searchKey);
 
@@ -149,11 +152,18 @@ export const useProductByCustomerList = () => {
       editRemoveOrderResponse.data.orderLines.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
-        (line) => ({
-          productVariantId: line.productVariantId as number,
-          productMOQ: line.minOrderQty as number,
-          quantity: line.quantity as number,
-        })
+        (line) => {
+          const item = {
+            productVariantId: line.productVariantId as number,
+            productMOQ: line.minOrderQty as number,
+            quantity: line.quantity as number,
+            ...(lastActionRef.current === 'replaceProduct' && {
+              replaceProductVariantId: orderInfo?.productVariantId,
+            }),
+          };
+
+          return item;
+        }
       );
 
       dispatch(updateProductLineItems(updatedItems));
@@ -168,6 +178,9 @@ export const useProductByCustomerList = () => {
         );
       }
 
+      if (lastActionRef.current === 'replaceProduct') {
+        navigate(-1);
+      }
       lastActionRef.current = null;
     } else if (editRemoveOrderResponse.isError) {
       dispatch(
@@ -189,11 +202,11 @@ export const useProductByCustomerList = () => {
 
     const lineItem = {
       productVariantId: product.productVariantId,
-      quantity: product.quantity,
+      quantity: product.minOrderQty,
       poFileLineId: orderInfo.poFileLineId,
       ...(isOrderReplace && { orderLineId: orderInfo.orderLineId }),
     };
-
+    lastActionRef.current = 'replaceProduct';
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {

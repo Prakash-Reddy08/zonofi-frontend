@@ -70,7 +70,6 @@ export const OrderDetailsScreen: React.FC = () => {
         customerName: poDetailsData?.customerFirmName ?? 'N/A',
         orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
         customerId: poDetailsData?.customerId ?? '',
-        productVariantId: poDetailsData?.lines?.[0]?.productVariantId as number,
         variantType: 'order-add',
         poFileId: poDetailsData?.pofileId,
       })
