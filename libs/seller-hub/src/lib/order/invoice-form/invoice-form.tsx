@@ -274,7 +274,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
 
         try {
           await UploadToS3(presignedUrl, {
-            uri: item.uri?.toString(),
+            uri: item.uri!.toString(),
             type: item.file?.type,
           });
         } catch (e) {
