@@ -1,8 +1,11 @@
 import {
   CategoryTreeItem,
+  dispatch,
+  ErrorVariants,
   getSearchKey,
   getSellerWorkspaceId,
   ProductVariant,
+  showToast,
   useAppSelector,
   useCreateUpdateProductMutation,
   useGetProductsMutation,
@@ -11,6 +14,7 @@ import { debounce, isNull } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
+import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
 
 export const useProductList = () => {
   const searchKey = useAppSelector(getSearchKey);
@@ -25,6 +29,9 @@ export const useProductList = () => {
   const searchKeyRef = useRef(searchKey);
   const totalRef = useRef<number | null>(null);
   const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
+  const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
+    {}
+  );
 
   useEffect(() => {
     fetchProductsRef.current = debounce(
@@ -131,6 +138,58 @@ export const useProductList = () => {
     });
   };
 
+  const onSavePrices = () => {
+    const productsToUpdate = Object.values(updatedProducts);
+    const promises = productsToUpdate.map(
+      async ({ ptr, price, productId, pvId }) =>
+        await updateProduct({
+          workspaceId: sellerWorkspaceId,
+          id: productId,
+          productVariants: [
+            {
+              id: pvId,
+              PTR: ptr * 100,
+              price: price * 100,
+            },
+          ],
+        }).unwrap()
+    );
+    Promise.all(promises)
+      .then((response) =>
+        dispatch(
+          showToast({
+            message: 'Prices updated successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        )
+      )
+      .catch(() =>
+        dispatch(
+          showToast({
+            message: 'Error updating prices',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Danger',
+          })
+        )
+      );
+  };
+
+  const onUpdatePrice = (item: PriceUpdatedProduct) => {
+    const { ptr, price, pvId } = item;
+    const id = String(pvId);
+    if (!updatedProducts[id]) {
+      setUpdatedProducts((prev) => ({ ...prev, [id]: item }));
+    } else {
+      setUpdatedProducts((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], price, ptr },
+      }));
+    }
+  };
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -144,5 +203,8 @@ export const useProductList = () => {
     onSearchCancel,
     searchKey: searchKeyRef.current,
     toggleProductAvaiablity,
+    onSavePrices,
+    onUpdatePrice,
+    updatedProducts,
   };
 };

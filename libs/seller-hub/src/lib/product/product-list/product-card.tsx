@@ -10,10 +10,16 @@ import {
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
-import { PromotionTag, Switcher, TagChip } from '../../components';
+import {
+  PromotionTag,
+  RupeeInputField,
+  Switcher,
+  TagChip,
+} from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
 import { getActionLabelByVariant } from '../helper';
+import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
 
 export interface ProductCardProps {
   variant: ProductCardVariant;
@@ -25,6 +31,9 @@ export interface ProductCardProps {
     type?: OrderProductActionType
   ) => void;
   toggleProductAvaiablity?: (val: ProductVariant) => void;
+  updatedProducts?: ProductPriceUpdateMap;
+  onUpdatePrice?: (item: PriceUpdatedProduct) => void;
+  onSavePrices?: () => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -34,6 +43,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onReplaceProductPress,
   onProductRemoveAndUpdate,
   toggleProductAvaiablity,
+  updatedProducts,
+  onUpdatePrice,
+  onSavePrices,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const showImage = useMemo(
@@ -42,6 +54,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   );
   const imageUrl = useMemo(() => product?.assets?.[0]?.redirectUrl, [product]);
 
+  // order related
   const productLineItems = useAppSelector(getProductLineItems);
   const matchedItem = useMemo(() => {
     return productLineItems.find(
@@ -58,6 +71,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       quantity: Number(matchedItem?.quantity),
     });
   }, [matchedItem?.quantity]);
+
+  // pricing
+  const currentProduct = updatedProducts?.[product.id.toString()];
+  const initialPrice = (
+    (currentProduct ? currentProduct?.price : product?.price) / 100
+  ).toString();
+  const initialMargin = (
+    (currentProduct
+      ? currentProduct?.ptr - currentProduct?.price
+      : Number(product?.PTR) - product?.price) / 100
+  ).toString();
+  const [price, setPrice] = useState(initialPrice);
+  const [margin, setMargin] = useState(initialMargin);
+
+  const update = () => {
+    onUpdatePrice?.({
+      pvId: product.id,
+      productId: product.parentProductId,
+      price: Number(price) * 100,
+      ptr: (Number(price) + Number(margin)) * 100,
+    });
+  };
 
   return (
     <View key={product.id} className="product-card-view">
@@ -188,16 +223,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <View className="product-price-view">
           <Text className="title title-color font-medium">{'Price:'}</Text>
-          <Text className="title price-color font-medium">
-            {getFormattedAmount(product?.price / 100)}
-          </Text>
-
+          {variant === ProductCardVariant.EDIT_PRICE ? (
+            <RupeeInputField
+              value={price}
+              onChange={(text) => setPrice(text)}
+              onInputBlur={update}
+              inputWidth={30}
+            />
+          ) : (
+            <Text className="title price-color font-medium">
+              {getFormattedAmount(Number(price))}
+            </Text>
+          )}
           <Text className="dot-view">{'•'}</Text>
-
           <Text className="title title-color font-medium">{'Margin:'}</Text>
-          <Text className="title margin-color font-medium">
-            {getFormattedAmount((Number(product?.PTR) - product?.price) / 100)}
-          </Text>
+          {variant === ProductCardVariant.EDIT_PRICE ? (
+            <RupeeInputField
+              value={margin}
+              onChange={(text) => setMargin(text)}
+              onInputBlur={update}
+              inputWidth={30}
+            />
+          ) : (
+            <Text className="title price-color font-medium">
+              {getFormattedAmount(Number(margin))}
+            </Text>
+          )}
         </View>
 
         {!!product?.promotions?.length && (

@@ -15,6 +15,7 @@ import {
   ActiveCustomersScreen,
   AddProductScreen,
   CustomerDetailsScreen,
+  GeneralPricingScreen,
   OrderDetailsScreen,
   OrderListScreen,
   ProductAvailablityScreen,
@@ -163,7 +164,6 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
-
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -174,14 +174,12 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":orderId" element={<OrderDetailsScreen />} />
           </Route>
-
           <Route
             path={SELLER_WEBAPP_ROUTES.ADD_PRODUCT}
             element={<AddProductScreen />}
           >
             <Route path=":orderId" element={<AddProductScreen />} />
           </Route>
-
           <Route
             path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
             element={<SurveyFormScreen />}
@@ -191,6 +189,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
             element={<ProductAvailablityScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PRICING}
+            element={<GeneralPricingScreen />}
           />
         </>
       )}
