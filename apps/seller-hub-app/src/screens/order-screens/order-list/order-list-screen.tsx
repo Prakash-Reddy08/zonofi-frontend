@@ -9,19 +9,19 @@ import {
   SpinnerLoader,
   getTextFromRange,
   EmptyStateView,
-  defaultDateRangeValue,
   useOrderList,
   StatusFilters,
+  useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
+import moment from 'moment';
 
 export const OrderListScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
-    appliedDateRange,
     dateRangeSelection,
     setDateRangeSelection,
     handleSelect,
@@ -29,7 +29,6 @@ export const OrderListScreen: React.FC = () => {
     ordersData,
     pageNo,
     lastItemRef,
-    onScroll,
     isPageLoading,
     lastPath,
     onOrderItemPress,
@@ -38,6 +37,9 @@ export const OrderListScreen: React.FC = () => {
     statusFilters,
     updateStatusFilter,
   } = useOrderList();
+
+  const { dateRangeSelection: appliedDateRange, resetRange } =
+    useUrlDateRange();
 
   return (
     <>
@@ -51,7 +53,6 @@ export const OrderListScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
-        screenProps={{ onScroll }}
       >
         <StatusFilters
           items={statusFilters}
@@ -75,7 +76,7 @@ export const OrderListScreen: React.FC = () => {
           ))}
 
           <View ref={lastItemRef} />
-          {isPageLoading && <SpinnerLoader />}
+          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
         </View>
       </BaseLayout>
 
@@ -86,11 +87,19 @@ export const OrderListScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
           onRightAction={() => {
-            setDateRangeSelection(defaultDateRangeValue);
+            resetRange();
+            setDateRangeSelection(null);
+            setShowCalender(false);
           }}
           children={
             <DateRangeSelector
-              dateState={[dateRangeSelection]}
+              dateState={[
+                {
+                  key: 'selection',
+                  startDate: moment(dateRangeSelection.startDate).toDate(),
+                  endDate: moment(dateRangeSelection.endDate).toDate(),
+                },
+              ]}
               onDateChange={handleSelect}
             />
           }
