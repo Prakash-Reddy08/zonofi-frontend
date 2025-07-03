@@ -3,12 +3,18 @@
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
+
+  &-total-text {
+    font-size: 10px;
+    color: var(--black);
+    padding: 0 16px;
+  }
 }
 
 .product-card-container {
   flex: 1;
   overflow: scroll;
-  padding: 0px 16px 20px;
+  padding: 0px 16px 30px;
 }
 
 .product-card-view {

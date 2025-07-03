@@ -56,7 +56,7 @@ export const ProductList: React.FC<ProductListProps> = ({
         onSearchCancel={onSearchCancel}
       />
       {searchKey.length > 0 && total > 0 && (
-        <Text className="product-details-container-total-text font-semibold">{`${total} Products`}</Text>
+        <Text className="product-list-total-text font-semibold">{`${total} Products`}</Text>
       )}
       <View className="product-card-container" onScroll={onScroll}>
         {isEmpty(data) && (
@@ -70,7 +70,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           return <ProductCard key={product.id} product={product} {...props} />;
         })}
         <View ref={lastItemRef} />
-        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+        {isPageLoading && <SpinnerLoader />}
       </View>
     </div>
   );
