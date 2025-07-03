@@ -1,21 +1,15 @@
 import React from 'react';
 import './add-product-screen.scss';
 import {
-  SearchBar,
-  SVGS,
-  View,
-  Text,
   useProductByCustomerList,
-  SpinnerLoader,
   OrderProductActionType,
-  EmptyStateView,
-  ProductCard,
+  ProductList,
   getTitleByVariant,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
-import { isEmpty } from 'lodash';
 import { ScreenWrapper } from '../../layout';
+import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -23,7 +17,6 @@ export const AddProductScreen: React.FC = () => {
 
   const {
     productsData,
-    total,
     pageNo,
     lastItemRef,
     isPageLoading,
@@ -31,6 +24,11 @@ export const AddProductScreen: React.FC = () => {
     onAddProductPress,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
+    categoryTree,
+    setSelectedCategories,
+    total,
+    onSearchCancel,
+    searchKey,
   } = useProductByCustomerList();
 
   return (
@@ -39,41 +37,28 @@ export const AddProductScreen: React.FC = () => {
         title: getTitleByVariant(orderInfo.variantType, orderInfo.customerName),
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
-        leftIcon: SVGS.CrossIcon,
+        leftIcon: <CrossIcon color="#ffffff" />,
       }}
     >
-      <View className="product-details-container">
-        <SearchBar placeholderText={'Search for Product'} />
-        {total > 0 && (
-          <Text className="product-details-container-total-text font-semibold">{`${total} Products`}</Text>
-        )}
-      </View>
-
-      <View className="product-card-container" onScroll={onScroll}>
-        {isEmpty(productsData) && (
-          <EmptyStateView
-            imageSrc={SVGS.NoProductIcon}
-            message="No Products found"
-          />
-        )}
-
-        {productsData?.map((product) => {
-          return (
-            <ProductCard
-              variant={orderInfo?.variantType}
-              key={product.id}
-              product={product}
-              onAddProductPress={onAddProductPress}
-              onProductRemoveAndUpdate={(item, type) =>
-                onProductRemoveAndUpdate(item, type as OrderProductActionType)
-              }
-              onReplaceProductPress={onReplaceProductPress}
-            />
-          );
-        })}
-        <View ref={lastItemRef} />
-        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-      </View>
+      <ProductList
+        data={productsData}
+        onScroll={onScroll}
+        lastItemRef={lastItemRef}
+        pageNo={pageNo}
+        isPageLoading={isPageLoading}
+        variant={orderInfo?.variantType}
+        searchPlaceholder={'Search for Product'}
+        total={total}
+        searchKey={searchKey}
+        onSearchCancel={onSearchCancel}
+        categoryTree={categoryTree}
+        updateSelectedCategories={setSelectedCategories}
+        onAddProductPress={onAddProductPress}
+        onProductRemoveAndUpdate={(item, type) =>
+          onProductRemoveAndUpdate(item, type as OrderProductActionType)
+        }
+        onReplaceProductPress={onReplaceProductPress}
+      />
     </ScreenWrapper>
   );
 };

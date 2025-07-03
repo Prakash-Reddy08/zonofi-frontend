@@ -15,7 +15,7 @@ import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
 import { getActionLabelByVariant } from '../helper';
 
-interface ProductCardProps {
+export interface ProductCardProps {
   variant: ProductCardVariant;
   product: ProductVariant;
   onAddProductPress?: (productVariant: ProductVariant) => void;

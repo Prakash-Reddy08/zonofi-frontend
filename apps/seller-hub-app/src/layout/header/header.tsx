@@ -1,10 +1,11 @@
 import React from 'react';
 import './header.scss';
 import { SVGS, TouchableOpacity, View, Text } from '@zonofi/seller-hub';
+import { isString } from 'lodash';
 
 export interface HeaderProps {
   title?: string;
-  leftIcon?: string;
+  leftIcon?: string | JSX.Element;
   onLeftPress?: () => void;
   subtitle?: string;
   rightIcons?: string[];
@@ -25,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
     <View className="header-container">
       <View className="header-container-left">
         <TouchableOpacity onPress={onLeftPress}>
-          <img src={leftIcon} />
+          {isString(leftIcon) ? <img src={leftIcon} alt="" /> : leftIcon}
         </TouchableOpacity>
         <View>
           <Text className="header-title font-semibold">{title}</Text>
@@ -39,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
         <View className="header-container-right">
           {rightIcons.map((icon, index) => (
             <TouchableOpacity key={index} onPress={() => onRightPress?.(index)}>
-              <img src={icon} />
+              <img src={icon} alt="" />
             </TouchableOpacity>
           ))}
         </View>

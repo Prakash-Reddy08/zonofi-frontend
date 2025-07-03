@@ -86,7 +86,7 @@ export const useOrderList = () => {
           ? 'Today’s Orders'
           : isThisWeek(startDate, endDate)
           ? 'This Week’s Orders'
-          : 'Orders'
+          : 'Search Orders'
         : 'Orders',
   };
 
