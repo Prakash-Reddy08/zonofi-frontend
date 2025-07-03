@@ -10,6 +10,7 @@ import {
   OrderProductActionType,
   EmptyStateView,
   ProductCard,
+  getTitleByVariant,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
@@ -28,13 +29,14 @@ export const AddProductScreen: React.FC = () => {
     isPageLoading,
     onScroll,
     onAddProductPress,
+    onReplaceProductPress,
     onProductRemoveAndUpdate,
   } = useProductByCustomerList();
 
   return (
     <ScreenWrapper
       headerProps={{
-        title: `Add Products to ${orderInfo.customerName}`,
+        title: getTitleByVariant(orderInfo.variantType, orderInfo.customerName),
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.CrossIcon,
@@ -58,13 +60,14 @@ export const AddProductScreen: React.FC = () => {
         {productsData?.map((product) => {
           return (
             <ProductCard
-              variant="order-add"
+              variant={orderInfo?.variantType}
               key={product.id}
               product={product}
               onAddProductPress={onAddProductPress}
               onProductRemoveAndUpdate={(item, type) =>
                 onProductRemoveAndUpdate(item, type as OrderProductActionType)
               }
+              onReplaceProductPress={onReplaceProductPress}
             />
           );
         })}

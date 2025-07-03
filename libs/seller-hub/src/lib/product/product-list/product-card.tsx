@@ -1,24 +1,25 @@
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CatalogueView,
   getCatalogConfig,
   getProductLineItems,
+  ProductCardVariant,
   ProductVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import React, { useEffect, useMemo, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { PromotionTag } from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
-
-type ProductCardVariant = 'order-add' | 'order-map' | 'stock' | 'edit-price';
+import { getActionLabelByVariant } from '../helper';
 
 interface ProductCardProps {
   variant: ProductCardVariant;
   product: ProductVariant;
   onAddProductPress?: (productVariant: ProductVariant) => void;
+  onReplaceProductPress?: (productVariant: ProductVariant) => void;
   onProductRemoveAndUpdate?: (
     productVariant: ProductVariant,
     type?: OrderProductActionType
@@ -29,6 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   variant,
   product,
   onAddProductPress,
+  onReplaceProductPress,
   onProductRemoveAndUpdate,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
@@ -38,7 +40,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   );
   const imageUrl = useMemo(() => product?.assets?.[0]?.redirectUrl, [product]);
 
-  //   variant: order-add
   const productLineItems = useAppSelector(getProductLineItems);
   const matchedItem = useMemo(() => {
     return productLineItems.find(
@@ -77,7 +78,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Text className="product-details-view-title font-medium">
             {product?.name}
           </Text>
-          {variant === 'order-add' &&
+          {(variant === ProductCardVariant.ORDER_ADD ||
+            variant === ProductCardVariant.ORDER_REPLACE ||
+            variant === ProductCardVariant.ORDER_MAP) &&
             (matchedItem ? (
               <View className="product-matched-view">
                 <TouchableOpacity
@@ -149,11 +152,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </View>
             ) : (
               <TouchableOpacity
-                onPress={() => onAddProductPress?.(product)}
+                onPress={() => {
+                  variant === ProductCardVariant.ORDER_ADD
+                    ? onAddProductPress?.(product)
+                    : onReplaceProductPress?.(product);
+                }}
                 className="product-add-card-view"
               >
                 <Text className="product-add-card-view-text font-medium">
-                  {'Add'}
+                  {getActionLabelByVariant(variant)}
                 </Text>
               </TouchableOpacity>
             ))}

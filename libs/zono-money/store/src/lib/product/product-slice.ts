@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ProductRootState } from './product-model';
+import { ProductCardVariant, ProductRootState } from './product-model';
 
 export const PRODUCT_FEATURE_KEY = 'productData';
 
@@ -8,12 +8,17 @@ export interface ProductState {
     customerName: string;
     orderRefCode: string;
     customerId: string;
-    productVariantId: number;
+    variantType: ProductCardVariant;
+    productVariantId?: number;
+    poFileId?: string;
+    poFileLineId?: string;
+    orderLineId?: number;
   };
   productLineItems: {
     productVariantId: number;
     quantity: number;
     productMOQ: number;
+    replaceProductVariantId?: number;
   }[];
 }
 
@@ -22,7 +27,7 @@ export const initialProductState: ProductState = {
     customerName: '',
     orderRefCode: '',
     customerId: '',
-    productVariantId: 0,
+    variantType: ProductCardVariant.ORDER_ADD,
   },
   productLineItems: [],
 };
@@ -55,11 +60,27 @@ export const productSlice = createSlice({
       const updatedItems = [...state.productLineItems];
 
       newItems.forEach((newItem) => {
+        const { productVariantId, quantity, replaceProductVariantId } = newItem;
+
+        // Handle replacement if applicable
+        if (
+          replaceProductVariantId &&
+          replaceProductVariantId !== productVariantId
+        ) {
+          const replaceIndex = updatedItems.findIndex(
+            (item) => item.productVariantId === replaceProductVariantId
+          );
+          if (replaceIndex !== -1) {
+            updatedItems.splice(replaceIndex, 1);
+          }
+        }
+
+        // Normal map and add logic
         const existingIndex = updatedItems.findIndex(
-          (item) => item.productVariantId === newItem.productVariantId
+          (item) => item.productVariantId === productVariantId
         );
 
-        if (newItem.quantity > 0) {
+        if (quantity > 0) {
           if (existingIndex !== -1) {
             updatedItems[existingIndex] = newItem;
           } else {
