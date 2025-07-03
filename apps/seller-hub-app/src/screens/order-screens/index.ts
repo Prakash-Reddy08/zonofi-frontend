@@ -1,2 +1,3 @@
 export * from './order-list';
 export * from './order-details';
+export * from './ready-to-dispatch';

@@ -40,6 +40,11 @@ import MinusBlueIcon from './minus-blue-icon.svg';
 import PlusBlueIcon from './plus-blue-icon.svg';
 import NoProductIcon from './no-products-icon.svg';
 import ReplaceIcon from './replace-icon.svg';
+import InputInfoError from './InputInfo_error.svg';
+import InputInfo from './InputInfo.svg';
+import UploadFile from './upload_file.svg';
+import FileUploadImg from './file-upload-img.svg';
+import KebabMenu from './kebab-menu.svg';
 
 export const SVGS = {
   ReplaceIcon,
@@ -84,4 +89,9 @@ export const SVGS = {
   OrderWhatsAppSource,
   ZotokLogo,
   OrderSuccess,
+  InputInfoError,
+  InputInfo,
+  UploadFile,
+  FileUploadImg,
+  KebabMenu,
 };

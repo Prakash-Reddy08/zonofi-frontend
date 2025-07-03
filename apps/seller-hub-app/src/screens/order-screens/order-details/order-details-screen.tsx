@@ -167,37 +167,18 @@ export const OrderDetailsScreen: React.FC = () => {
         <View className="order-details-bottom-container">
           <TouchableOpacity
             onPress={() => {
-              if (poDetailsData) {
-                const validLines = poDetailsData.lines.filter(
-                  (line) =>
-                    typeof line.productVariantId === 'number' &&
-                    !isNaN(line.productVariantId)
-                );
-
-                const summary: OrderDataSummary = {
-                  total: Number(poDetailsData.total),
-                  tax: Number(poDetailsData.tax),
-                  totalWithTax: Number(poDetailsData.totalWithTax),
-                  discount: Number(poDetailsData.discount),
-                  lines: validLines.map(
-                    (line): OrderDataLine => ({
-                      price: Number(line.unitPrice),
-                      newQty: Number(line.newQnty),
-                      quantity: Number(line.quantity),
-                      packSize: line.packSize,
-                      productVariantId: line.productVariantId,
-                    })
-                  ),
-                };
-
-                setOrderLineDiscountData(summary);
-              }
-              setShowDiscountModal(true);
-              setOrderDiscountType('order');
+              navigate(
+                `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                  poDetailsData?.pofileId
+                }?customerName=${
+                  poDetailsData?.customerName || 'N/A'
+                }&orderNo=${poDetailsData?.refOrderNumber}`
+              );
             }}
+            className="order-details-bottom-container-btn"
           >
-            <Text className="order-details-bottom-container-text font-medium">
-              {'+ Add Order Level Discount'}
+            <Text className="order-details-bottom-container-btn-text font-medium">
+              {'Upload Invoice'}
             </Text>
           </TouchableOpacity>
           <View className={`order-details-button-view ${orderStatus}`}>

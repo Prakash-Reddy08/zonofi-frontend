@@ -18,6 +18,7 @@ import {
   OrderListScreen,
   SurveyFormScreen,
   UnauthorizedScreen,
+  ReadyToDispatchScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -168,6 +169,12 @@ export const AppNavigator: React.FC = () => {
             element={<SurveyFormScreen />}
           >
             <Route path=":formId" element={<SurveyFormScreen />} />
+          </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
+            element={<ReadyToDispatchScreen />}
+          >
+            <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
         </>
       )}

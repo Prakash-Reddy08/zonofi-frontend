@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
         <TouchableOpacity onPress={onLeftPress}>
           <img src={leftIcon} />
         </TouchableOpacity>
-        <View>
+        <View className="header-container-left-text">
           <Text className="header-title font-semibold">{title}</Text>
           {subtitle && (
             <Text className="header-subtitle font-regular">{subtitle}</Text>

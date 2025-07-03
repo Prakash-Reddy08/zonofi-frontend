@@ -20,8 +20,8 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
   const props = {
     ...screenProps,
     headerProps: {
-      ...headerProps,
       onLeftPress: () => setDrawerOpen(true),
+      ...headerProps,
     },
   };
   return (
