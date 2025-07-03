@@ -166,7 +166,7 @@ export const SegmentsScreen: React.FC = () => {
                   varient: 'delete',
                 });
               },
-              fontColor: 'black',
+              fontColor: '#DD360C',
             },
           ]}
           anchorOrigin={{
