@@ -172,7 +172,9 @@ export const OrderDetailsScreen: React.FC = () => {
                   poDetailsData?.pofileId
                 }?customerName=${
                   poDetailsData?.customerName || 'N/A'
-                }&orderNo=${poDetailsData?.refOrderNumber}`
+                }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
+                  poDetailsData?.customerId
+                }&refOrderNo=${poDetailsData?.refOrderNumber}`
               );
             }}
             className="order-details-bottom-container-btn"
