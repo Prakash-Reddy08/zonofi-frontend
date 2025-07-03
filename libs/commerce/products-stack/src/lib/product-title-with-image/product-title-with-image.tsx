@@ -58,7 +58,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
-
+  function customStartCase(str: string) {
+    return str.replace(/\b\w/g, (char) => char.toUpperCase());
+  }
   return (
     <div className="product-title-with-image" onClick={onClick}>
       <div className="proImage">
@@ -107,7 +109,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ) : null}
         </div>
         <span className="product-title-with-image-name primary-font-semibold">
-          {_.startCase(product?.name?.toLowerCase())}
+          {customStartCase(product?.name?.toLowerCase())}
         </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"

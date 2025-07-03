@@ -539,10 +539,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     ];
   };
 
+  console.log('enableDisable', enableProducts, disableProducts, categoryEdit);
   const getProductRowCellDataMap = (productsResponse: Product[]) => {
     const rows: { type: string; parentSku?: string }[] = [];
 
-    productsResponse.forEach((product) => {
+    productsResponse?.forEach((product) => {
       const parentSku = product.parentSku;
 
       rows.push({
@@ -586,7 +587,27 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ];
 
           const additionalOffers = allOffers.slice(2);
-
+          let checkbox =
+            enableProducts && variant.enabled
+              ? SVGS.CheckboxDisabledNew
+              : disableProducts && !variant.enabled
+              ? SVGS.CheckboxDisabledNew
+              : selectedIds?.includes(variant?.productVariantId)
+              ? SVGS.Checked
+              : SVGS.DefaultCheck;
+          if (categoryEdit) {
+            checkbox =
+              categoryActionType === 'remove' &&
+              variant?.categories?.length === 0
+                ? SVGS.CheckBoxGrey
+                : selectedIds?.includes(product.id!)
+                ? index === 0
+                  ? SVGS.Checked
+                  : SVGS.CheckBoxGrey
+                : index === 0
+                ? SVGS.DefaultCheck
+                : SVGS.CheckboxDisabledNew;
+          }
           rows.push({
             type: 'variant',
             ...{
@@ -602,8 +623,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         ) {
                           return;
                         }
-
-                        if (selectedIds?.includes(variant?.productVariantId)) {
+                        if (categoryEdit && selectedIds.includes(product.id)) {
+                          if (index !== 0) return;
+                          setSelectedIds(
+                            selectedIds.filter((x) => x !== product.id)
+                          );
+                          setSelectedRows(
+                            selectedRows.filter((x) => x?.id !== product.id)
+                          );
+                        } else if (
+                          selectedIds?.includes(variant?.productVariantId)
+                        ) {
                           setSelectedIds(
                             selectedIds.filter(
                               (x) => x !== variant?.productVariantId
@@ -617,10 +647,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         } else {
                           if (enableProducts && variant.enabled) return;
                           if (disableProducts && !variant.enabled) return;
-                          setSelectedIds([
-                            ...selectedIds,
-                            variant?.productVariantId,
-                          ]);
+                          if (categoryEdit) {
+                            if (index !== 0) return;
+                            setSelectedIds([...selectedIds, product.id]);
+                          } else {
+                            setSelectedIds([
+                              ...selectedIds,
+                              variant?.productVariantId,
+                            ]);
+                          }
                           setSelectedRows([...selectedRows, variant]);
                         }
                       }}
@@ -635,17 +670,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     >
                       <Image
                         source={{
-                          uri:
-                            enableProducts && variant.enabled
-                              ? SVGS.CheckboxDisabledNew
-                              : disableProducts && !variant.enabled
-                              ? SVGS.CheckboxDisabledNew
-                              : categoryActionType === 'remove' &&
-                                variant?.categories?.length === 0
-                              ? SVGS.CheckBoxGrey
-                              : selectedIds?.includes(variant?.productVariantId)
-                              ? SVGS.Checked
-                              : SVGS.DefaultCheck,
+                          uri: checkbox,
 
                           /**
                          *   ? SVGS.CheckBoxGrey
@@ -1895,17 +1920,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setSelectedIds(temp);
           setSelectedRows(tempRow);
         }
-      } else if (
-        categoryEdit &&
-        categoryActionType &&
-        categoryActionType === 'remove'
-      ) {
-        const temp = data
-          ?.filter(
-            (x: ProductVariants) =>
-              x?.categories && x?.categories?.length > 0 && x
-          )
-          ?.map((x: any) => x?.id);
+      } else if (categoryEdit && categoryActionType) {
+        const temp = productsResponse?.map((x: any) => x?.id) || [];
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
         } else {
@@ -1980,28 +1996,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     };
   }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
 
-  if (productsResponse) {
-    return (
-      <ProductsTable
-        columns={columns}
-        data={getProductRowCellDataMap(productsResponse ?? [])}
-      />
-    );
-  }
-
   return (
-    <AllInclusiveTable
+    <ProductsTable
       columns={columns}
-      data={getRowCellDataMap(data ?? [])}
-      containerRef={tableParams.containerRef}
-      currentActiveIndex={tableParams.currentActiveIndex}
-      listItemRefs={tableParams.listItemRefs}
-      wrapperClassName="fixActionColumn product-data-table"
-      showFixedColumnShadow={onSelect && true}
-      headerPaddingLeft={onSelect && 32}
-      rowPaddingLeft={onSelect && 32}
+      data={getProductRowCellDataMap(productsResponse ?? [])}
     />
   );
+
+  //   return (
+  //     <AllInclusiveTable
+  //       columns={columns}
+  //       data={getRowCellDataMap(data ?? [])}
+  //       containerRef={tableParams.containerRef}
+  //       currentActiveIndex={tableParams.currentActiveIndex}
+  //       listItemRefs={tableParams.listItemRefs}
+  //       wrapperClassName="fixActionColumn product-data-table"
+  //       showFixedColumnShadow={onSelect && true}
+  //       headerPaddingLeft={onSelect && 32}
+  //       rowPaddingLeft={onSelect && 32}
+  //     />
+  //   );
 };
 
 export default ProductsList;
