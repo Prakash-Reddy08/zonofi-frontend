@@ -121,7 +121,13 @@ export const useProductList = () => {
     updateProduct({
       workspaceId: sellerWorkspaceId,
       id: parentProductId,
-      productVariants: [{ id, stock: !isNull(stock) && stock > 0 ? 0 : 1 }],
+      productVariants: [
+        {
+          id,
+          stock: !isNull(stock) && stock > 0 ? 0 : 1,
+          price: product.price,
+        },
+      ],
     });
   };
 

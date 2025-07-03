@@ -337,8 +337,8 @@ export interface CreateProductResponse {
 
 export interface CreateProductRequest {
   workspaceId: string;
-  parentSku: string;
-  name: string;
+  parentSku?: string;
+  name?: string;
   id?: number;
   productVariants: ProductVariantList[];
   divisionCFACodes?: {
@@ -347,13 +347,12 @@ export interface CreateProductRequest {
     isActive: boolean;
   }[];
   categories?: Categories[];
-  customFields: any;
-  productAttributes: ProductAttribute[];
+  productAttributes?: ProductAttribute[];
 }
 
 interface ProductVariantList {
-  name: string;
-  sku: string;
+  name?: string;
+  sku?: string;
   sortOrder?: number;
   shortName?: string;
   shortDescription?: string;
@@ -397,7 +396,6 @@ interface ProductVariantList {
   erpId?: string;
   erpUOM?: string;
   erpPriceUOM?: string;
-  quantity: number;
   assets?: ProductAsset[];
 }
 

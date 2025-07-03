@@ -10,7 +10,7 @@ import {
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
-import { PromotionTag, TagChip } from '../../components';
+import { PromotionTag, Switcher, TagChip } from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
 import { getActionLabelByVariant } from '../helper';
@@ -81,6 +81,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <TagChip
               tagName={product.enabled ? 'Active' : 'Inactive'}
               variant={product.enabled ? 'active' : 'inactive'}
+              needTagIcon={false}
             />
             {product?.name}
           </Text>
@@ -170,6 +171,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 </Text>
               </TouchableOpacity>
             ))}
+          {variant === ProductCardVariant.STOCK && (
+            <div className="product-card-stock">
+              <Switcher
+                checked={product.stock < 0}
+                onChange={() => toggleProductAvaiablity?.(product)}
+              />
+              <div className="product-card-stock-text font-regular">Stock</div>
+            </div>
+          )}
         </View>
 
         {!!product?.categories?.length && (
