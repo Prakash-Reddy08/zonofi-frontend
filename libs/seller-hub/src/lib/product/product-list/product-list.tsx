@@ -15,7 +15,6 @@ import './product-list.scss';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
-  onScroll: () => void;
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   pageNo: number;
   isPageLoading: boolean;
@@ -29,7 +28,6 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
 
 export const ProductList: React.FC<ProductListProps> = ({
   data,
-  onScroll,
   lastItemRef,
   pageNo,
   isPageLoading,
@@ -58,7 +56,7 @@ export const ProductList: React.FC<ProductListProps> = ({
       {searchKey.length > 0 && total > 0 && (
         <Text className="product-list-total-text font-semibold">{`${total} Products`}</Text>
       )}
-      <View className="product-card-container" onScroll={onScroll}>
+      <View className="product-card-container">
         {isEmpty(data) && (
           <EmptyStateView
             imageSrc={SVGS.NoProductIcon}

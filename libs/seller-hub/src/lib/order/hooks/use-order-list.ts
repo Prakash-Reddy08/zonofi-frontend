@@ -11,27 +11,10 @@ import {
   useOrdersFiltersMutation,
   DateRangeState,
 } from '@zonofi/zono-money-store';
-import { getOrderStatus } from '../../helper';
+import { getOrderStatus, isThisWeek, isToday } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
-
-export function isToday(startDate: string, endDate: string): boolean {
-  const start = moment(startDate).startOf('day');
-  const end = moment(endDate).startOf('day');
-  const today = moment().startOf('day');
-
-  return start.isSame(today) && end.isSame(today);
-}
-
-export function isThisWeek(startDate: string, endDate: string): boolean {
-  const start = moment(startDate).startOf('day');
-  const end = moment(endDate).startOf('day');
-  const weekStart = moment().startOf('week'); // or 'isoWeek' if your week starts on Monday
-  const weekEnd = moment().endOf('week');
-
-  return start.isSame(weekStart, 'day') && end.isSame(weekEnd, 'day');
-}
 
 export const useOrderList = () => {
   const navigate = useNavigate();

@@ -100,7 +100,6 @@ export const useProductByCustomerList = () => {
     data: productsData,
     pageNo,
     lastItemRef,
-    onScroll,
     resetAll,
     isPageLoading,
   } = usePaginatedList<ProductVariant>({
@@ -253,7 +252,6 @@ export const useProductByCustomerList = () => {
     total: totalRef.current ?? 0,
     pageNo,
     lastItemRef,
-    onScroll,
     isPageLoading,
     resetAll,
     onAddProductPress,

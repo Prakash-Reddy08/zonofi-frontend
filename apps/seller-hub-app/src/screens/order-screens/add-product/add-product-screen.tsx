@@ -19,7 +19,6 @@ export const AddProductScreen: React.FC = () => {
     pageNo,
     lastItemRef,
     isPageLoading,
-    onScroll,
     onAddProductPress,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
@@ -41,7 +40,6 @@ export const AddProductScreen: React.FC = () => {
     >
       <ProductList
         data={productsData}
-        onScroll={onScroll}
         lastItemRef={lastItemRef}
         pageNo={pageNo}
         isPageLoading={isPageLoading}
