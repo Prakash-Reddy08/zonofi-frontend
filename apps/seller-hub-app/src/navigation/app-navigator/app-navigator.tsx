@@ -21,6 +21,7 @@ import {
   ProductAvailablityScreen,
   SurveyFormScreen,
   UnauthorizedScreen,
+  ReadyToDispatchScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -194,6 +195,12 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.PRICING}
             element={<GeneralPricingScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
+            element={<ReadyToDispatchScreen />}
+          >
+            <Route path=":orderId" element={<ReadyToDispatchScreen />} />
+          </Route>
         </>
       )}
 
