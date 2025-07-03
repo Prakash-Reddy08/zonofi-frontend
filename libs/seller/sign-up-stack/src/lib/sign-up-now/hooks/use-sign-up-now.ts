@@ -242,6 +242,11 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      console.log(
+        'verifyOtpAPIResponse: ',
+        verifyOtpAPIResponse,
+        isLoginScreen
+      );
       finService.trackEvent(
         isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
         {
@@ -390,21 +395,21 @@ export const useSignUpNow = ({
       if (!_.isEmpty(workspacesResponse.data)) {
         if (!firebaseLoading) {
           console.log('firebaseLoading: ', firebaseLoading);
-          if (
-            workspacesResponse.data?.[0]?.isSelfService &&
-            agentDataFromFirebase &&
-            agentDataFromFirebase?.length > 0 &&
-            !agentDataFromFirebase?.find(
-              (i): i is AgentFlowOptIn => 'optedIn' in i
-            )?.optedIn
-          ) {
-            // window.location.href = `https://signup${
-            //   process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
-            // }.zotok.ai`;
-          } else {
-            dispatch(authenticate());
-            navigate(ALL_ROUTES.HOME_PAGE.path);
-          }
+          // if (
+          //   workspacesResponse.data?.[0]?.isSelfService &&
+          //   agentDataFromFirebase &&
+          //   agentDataFromFirebase?.length > 0 &&
+          //   !agentDataFromFirebase?.find(
+          //     (i): i is AgentFlowOptIn => 'optedIn' in i
+          //   )?.optedIn
+          // ) {
+          // window.location.href = `https://signup${
+          //   process.env.NX_APP_ENV === 'QA' ? '-qa' : ''
+          // }.zotok.ai`;
+          // } else {
+          dispatch(authenticate());
+          navigate(ALL_ROUTES.HOME_PAGE.path);
+          // }
         }
 
         // if (
