@@ -362,6 +362,12 @@ export const useChatActionCreateCampaign = () => {
       const docformatValidation =
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' &&
         fileSize.size > 5;
+      const errorMsg =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
+          ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
+          : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE'
+          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+          : Strings.DOC_SIZE_EXCEEDED_ERROR;
       if (
         (videoValidation || imageValidation || docformatValidation) &&
         fileSize.unit === 'mb'
@@ -372,7 +378,7 @@ export const useChatActionCreateCampaign = () => {
         !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
       ) {
         setFileUploaded(true);
-        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+        setError(errorMsg);
       } else {
         setFileSize(fileSize);
         getFileUploadOptions();
