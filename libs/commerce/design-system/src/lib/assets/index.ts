@@ -185,6 +185,7 @@ import MenuIcon from './svgs/menu-icon.svg';
 import AddImage from './svgs/add-image.svg';
 import AddImageBlue from './svgs/add-image-blue.svg';
 import DragMoveGrab from './svgs/drag-move-grab.svg';
+import CheckboxCheckedDisabled from './svgs/checkbox-checked-disabled.svg';
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   EscIcon: EscIcon,
@@ -363,6 +364,7 @@ export const SVGS = {
   DragMoveGrab,
   AddImageBlue,
   LeftArrowIcon,
+  CheckboxCheckedDisabled,
 };
 
 export const PNGS = {
