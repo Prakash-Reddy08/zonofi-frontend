@@ -42,6 +42,7 @@ import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
 import { v4 as uuidv4 } from 'uuid';
+import { VideoView } from './video-view';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -525,6 +526,28 @@ const TemplateComponents = (
           templateName={templateName}
           caption={caption}
           generateLinkParams={generateLinkParams}
+        />
+      ))}
+    </div>
+  ),
+  video: (templateName: string, text: string, file?: FileParams[]) => (
+    <div>
+      {text.length > 0 && (
+        <div
+          className={`message-header message-header-${variant} comms-font-size-regular`}
+          style={theme.fontConfig.semiBold}
+        >
+          {text}
+        </div>
+      )}
+      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
+        <VideoView
+          key={index}
+          link={link}
+          // filename={filename}
+          // templateName={templateName}
+          // caption={caption}
+          // generateLinkParams={generateLinkParams}
         />
       ))}
     </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import './product-line-card.scss';
+import './order-line-card.scss';
 import {
   dispatch,
   ErrorVariants,
@@ -8,6 +8,7 @@ import {
   LineDiscount,
   OrderDataLine,
   POLine,
+  ProductCardVariant,
   showToast,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -17,14 +18,14 @@ import {
   OrderProductUpdateType,
 } from '../../constants';
 import { SVGS } from '../../assets';
-import { View, Text } from '../../common';
+import { View, Text, TouchableOpacity } from '../../common';
 import {
   AddDiscount,
   LineDiscountCard,
   PromotionChips,
   QuantityEditorCard,
   RupeeInputField,
-} from '../../order';
+} from '..';
 import { getFormattedAmount } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
 
@@ -42,6 +43,7 @@ interface ProductLineCardProps {
     data: OrderDataLine,
     discountType: OrderDiscountLevel
   ) => void;
+  onReplacePress?: (lineItem: POLine, type: ProductCardVariant) => void;
 }
 
 export const ProductLineCard: React.FC<ProductLineCardProps> = ({
@@ -51,6 +53,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
   onLineDiscountRemove,
   showRemoveLine = true,
   onAddingLineDiscount,
+  onReplacePress,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const orderStatus = useAppSelector(getOrderStatus);
@@ -171,21 +174,38 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   ? lineItem.productVariant?.assetUrl
                   : SVGS.EmptyProduct
               }
+              alt=""
             />
           </View>
         )}
 
         <View className="order-details-product-info">
           <View>
-            <Text
-              className={`order-details-product-info-${
-                lineItem?.productVariantId ? 'title' : 'unmapped-title'
-              } font-medium`}
-            >
-              {lineItem?.productVariantId
-                ? lineItem.productVariant?.translations?.[0]?.name
-                : 'Unmapped'}
-            </Text>
+            <View className="order-details-product-info-header">
+              <Text
+                className={`order-details-product-info-${
+                  lineItem?.productVariantId ? 'title' : 'unmapped-title'
+                } font-medium`}
+              >
+                {lineItem?.productVariantId
+                  ? lineItem.productVariant?.translations?.[0]?.name
+                  : 'Unmapped'}
+              </Text>
+
+              <TouchableOpacity
+                className="order-details-product-info-replace"
+                onPress={() =>
+                  onReplacePress?.(
+                    lineItem,
+                    lineItem?.productVariantId
+                      ? ProductCardVariant.ORDER_REPLACE
+                      : ProductCardVariant.ORDER_MAP
+                  )
+                }
+              >
+                <img src={SVGS.ReplaceIcon} />
+              </TouchableOpacity>
+            </View>
             {!lineItem?.productVariantId && (
               <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
                 camelCase(lineItem?.uploadedProductName)
@@ -262,7 +282,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 value={
                   editState.price
                     ? inputState.price
-                    : String(Math.ceil(Number(lineItem?.unitPrice)))
+                    : String(Math.ceil(Number(lineItem?.discountedUnitPrice)))
                 }
                 onChange={(val) => {
                   setEditState((prev) => ({ ...prev, price: true }));
@@ -280,7 +300,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                     ? inputState.quantity
                     : Number(lineItem?.quantity)
                 }
-                price={lineItem?.unitPrice}
+                price={lineItem?.discountedUnitPrice}
                 onQuantityChange={(val) => {
                   setEditState((prev) => ({ ...prev, quantity: true }));
                   setInputState((prev) => ({ ...prev, quantity: val }));

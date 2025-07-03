@@ -5,7 +5,7 @@
   &-total-text {
     font-size: 10px;
     color: var(--black);
-    padding-top: 12px;
+    padding: 0 16px;
   }
 }
 
@@ -113,4 +113,11 @@
 
 .product-promotion-view {
   margin-top: 4px;
+}
+
+.last-item-ref {
+  height: 1px;
+  width: 30px;
+  padding: 20px 0;
+  background-color: var(--gray-100);
 }

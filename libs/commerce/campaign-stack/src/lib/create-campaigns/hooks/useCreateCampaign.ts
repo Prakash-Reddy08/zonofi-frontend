@@ -211,7 +211,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/webm'];
+          return ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',
@@ -243,7 +243,19 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   React.useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+      const videoValidation =
+        campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' &&
+        fileSize.size > 16;
+      const imageValidation =
+        campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' &&
+        fileSize.size > 5;
+      const docformatValidation =
+        campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' &&
+        fileSize.size > 5;
+      if (
+        (videoValidation || imageValidation || docformatValidation) &&
+        fileSize.unit === 'mb'
+      ) {
         setFileUploaded(true);
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
       } else if (
@@ -618,10 +630,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
         formData.append('sendNow', false);
-        if (
-          actionType === CampaignActionType.CAMPAIGN_EDIT &&
-          _.isEmpty(s3Url)
-        ) {
+        if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
           UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
           return;
         } else {
@@ -886,13 +895,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           uri.substring(uri.lastIndexOf('/') + 1) ||
           'unknown_file';
 
-        // remove the last “.ext” if present
         const fileName = rawName.includes('.')
           ? rawName.substring(0, rawName.lastIndexOf('.'))
           : rawName;
 
         const sanitizedFileName =
-          fileName?.replace(/[^a-zA-Z0-9_-]/g, '') || 'file';
+          fileName?.replace(/[^a-zA-Z0-9]/g, '') || 'file';
 
         setFileData({
           uri: result?.output[0].uri as string,
