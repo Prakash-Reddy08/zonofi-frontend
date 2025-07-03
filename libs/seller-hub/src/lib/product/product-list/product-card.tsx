@@ -1,3 +1,4 @@
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CatalogueView,
   getCatalogConfig,
@@ -6,7 +7,6 @@ import {
   ProductVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import React, { useEffect, useMemo, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
