@@ -31,6 +31,7 @@ import {
   JTBDEventType,
   onAuthSuccess,
 } from '@zonofi/seller-rtk-store';
+import type { AuthChannel } from '@zonofi/seller-rtk-store';
 
 import { SellerDetails } from '@zonofi/zo-types';
 
@@ -40,7 +41,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared/routes/routes';
 // import { finService } from '@zonofi/shared/finService'
-import { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 import moment from 'moment';
@@ -107,13 +108,70 @@ export const useSignUpNow = ({
       remainingSeconds
     ).padStart(2, '0')}`;
   };
+
+  const handleInputChange = (e: { target: { value: string } }) => {
+    const inputValue = e.target.value;
+
+    // Only allow email on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
+      setLoginVal(inputValue);
+    } else {
+      // For non-login screens, only allow numeric input
+      if (inputValue.length > 0 && !/^\d+$/.test(inputValue)) {
+        setInputErrors({
+          isError: true,
+          errorMsg: 'Only numbers allowed',
+        });
+        return;
+      }
+
+      const value = inputValue.replace(/\D/g, '');
+      setLoginVal(value);
+
+      // Clear or validate error message
+      if (value.length === 0) {
+        setInputErrors({ isError: false, errorMsg: '' });
+      } else if (inputErrors?.isError) {
+        validateInput(value);
+      }
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Only restrict input on non-login screens
+    if (!isLoginScreen) {
+      // Allow navigation keys, backspace, delete, etc.
+      if (
+        e.key === 'Backspace' ||
+        e.key === 'Delete' ||
+        e.key === 'Tab' ||
+        e.key === 'Enter' ||
+        e.key === 'ArrowLeft' ||
+        e.key === 'ArrowRight' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'ArrowDown'
+      ) {
+        return;
+      }
+
+      // Only allow numeric input
+      if (!/^\d$/.test(e.key)) {
+        e.preventDefault();
+        setInputErrors({
+          isError: true,
+          errorMsg: 'Only numbers allowed',
+        });
+      }
+    }
+  };
   const validateInput = (val: string): boolean => {
     const isValidEmail = (email: string): boolean => {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       return emailRegex.test(email);
     };
 
-    if (sellerDetails.isEmail) {
+    // Only allow email validation on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,
@@ -121,10 +179,17 @@ export const useSignUpNow = ({
       });
       return isValid;
     } else {
-      const isValid = val?.length === 10;
+      // For non-login screens, only allow mobile numbers
+      const isNumeric = /^\d+$/.test(val);
+      const isValid = isNumeric && val?.length === 10;
+
       setInputErrors({
         isError: !isValid,
-        errorMsg: isValid ? '' : 'Invalid Mobile Number',
+        errorMsg: !isNumeric
+          ? 'Only numbers allowed'
+          : !isValid
+          ? 'Invalid Mobile Number'
+          : '',
       });
       return isValid;
     }
@@ -133,19 +198,23 @@ export const useSignUpNow = ({
   const onGenerateOtp = useCallback(() => {
     const isValid = validateInput(loginVal || '');
     let payload = {};
-    if (sellerDetails.isEmail) {
+
+    // Only allow email on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
       payload = {
-        authChannel: 'email',
+        authChannel: 'email' as AuthChannel,
         email: loginVal,
         isSelfOnboarding: !isLoginScreen ? true : false,
       };
     } else {
+      // For non-login screens, always use mobile
       payload = {
-        authChannel: 'mobile',
+        authChannel: 'mobile' as AuthChannel,
         mobile: `091${loginVal}`,
         isSelfOnboarding: !isLoginScreen ? true : false,
       };
     }
+
     if (isValid) {
       // finService.trackEvent( isLoginScreen ? 'login-get-otp' : 'signup-get-otp', {
       //   user_id: userData?.id,
@@ -158,16 +227,18 @@ export const useSignUpNow = ({
   }, [loginVal, sellerDetails.isEmail, isLoginScreen]);
 
   const onVerifyOtp = useCallback(() => {
-    if (sellerDetails.isEmail) {
+    // Only allow email on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
       verifyOtpAPI({
-        authChannel: 'email',
+        authChannel: 'email' as AuthChannel,
         email: loginVal,
         otp: otpToLogin,
         mfaStatus: false,
       });
     } else {
+      // For non-login screens, always use mobile
       verifyOtpAPI({
-        authChannel: 'mobile',
+        authChannel: 'mobile' as AuthChannel,
         mobile: `091${loginVal}`,
         otp: otpToLogin,
         mfaStatus: false,
@@ -179,20 +250,33 @@ export const useSignUpNow = ({
     //   name: userData?.firstName + ' ' + userData?.lastName,
     //   sellerWorkspaceId: workspaceId,
     // });
-  }, [loginVal, otpToLogin, sellerDetails.isEmail]);
+  }, [loginVal, otpToLogin, sellerDetails.isEmail, isLoginScreen]);
 
   const resendOTPInput = () => {
-    !sellerDetails.isEmail
-      ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
-      : resendOtp({ authChannel: 'email', email: loginVal });
+    // Only allow email on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
+      resendOtp({ authChannel: 'email' as AuthChannel, email: loginVal });
+    } else {
+      // For non-login screens, always use mobile
+      resendOtp({
+        authChannel: 'mobile' as AuthChannel,
+        mobile: `091${loginVal}`,
+      });
+    }
     setOtpToLogin('');
     setErrorMessage('');
     setTimer(120);
   };
 
   useEffect(() => {
-    onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
-  }, [loginVal]);
+    // Only allow email detection on login screen
+    if (isLoginScreen) {
+      onUpdateValue('isEmail', isNaN(Number(loginVal?.[0])));
+    } else {
+      // For non-login screens, always set isEmail to false
+      onUpdateValue('isEmail', false);
+    }
+  }, [loginVal, isLoginScreen]);
 
   useEffect(() => {
     if (step === SignUpStepEnum.OTP) {
@@ -204,7 +288,8 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
-      if (sellerDetails.isEmail) {
+      // Only allow email on login screen
+      if (sellerDetails.isEmail && isLoginScreen) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
           navigate('/verifyOtp');
           setShowOtpInput(true);
@@ -215,7 +300,8 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.message);
         }
-      } else if (!sellerDetails.isEmail) {
+      } else {
+        // For non-login screens, always use mobile
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           navigate('/verifyOtp');
           setShowOtpInput(true);
@@ -231,7 +317,7 @@ export const useSignUpNow = ({
         }
       }
     }
-  }, [sendOtpAPIResponse]);
+  }, [sendOtpAPIResponse, isLoginScreen]);
 
   const { trackEvent } = useEventTracking();
 
@@ -240,10 +326,12 @@ export const useSignUpNow = ({
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (!isLoginScreen) {
-        if (!sellerDetails.isEmail) {
-          onUpdateValue('phoneNumber', loginVal || '');
-        } else {
+        // Only allow email on login screen
+        if (sellerDetails.isEmail && isLoginScreen) {
           onUpdateValue('emailId', loginVal || '');
+        } else {
+          // For non-login screens, always use mobile
+          onUpdateValue('phoneNumber', loginVal || '');
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.setItem('encodedData', encodedData);
@@ -324,12 +412,14 @@ export const useSignUpNow = ({
   }, [workspacesResponse]);
 
   useEffect(() => {
-    if (sellerDetails.isEmail) {
+    // Only allow email on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
       setOtpToLogin(emailOtpFromStore);
     } else {
+      // For non-login screens, always use mobile
       setOtpToLogin(otpFromStore);
     }
-  }, [otpFromStore, emailOtpFromStore]);
+  }, [otpFromStore, emailOtpFromStore, isLoginScreen]);
   useEffect(() => {
     if (showOtpInput) {
       setErrorMessage('');
@@ -401,9 +491,16 @@ export const useSignUpNow = ({
       console.log('resendOTPResponse: ', resendOTPResponse);
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
-        !sellerDetails.isEmail
-          ? sendOtpAPI({ authChannel: 'mobile', mobile: `091${loginVal}` })
-          : sendOtpAPI({ authChannel: 'email', email: loginVal });
+        // Only allow email on login screen
+        if (sellerDetails.isEmail && isLoginScreen) {
+          sendOtpAPI({ authChannel: 'email' as AuthChannel, email: loginVal });
+        } else {
+          // For non-login screens, always use mobile
+          sendOtpAPI({
+            authChannel: 'mobile' as AuthChannel,
+            mobile: `091${loginVal}`,
+          });
+        }
       } else {
         //@ts-ignore
         setErrorMessage(resendOTPResponse?.error?.data?.message);
@@ -413,22 +510,28 @@ export const useSignUpNow = ({
   }, [resendOTPResponse]);
 
   useEffect(() => {
-    if (sellerDetails.phoneNumber || sellerDetails.emailId) {
+    if (sellerDetails.phoneNumber || (sellerDetails.emailId && isLoginScreen)) {
       setShowOtpInput(true);
     }
-  }, [sellerDetails.isEmail, sellerDetails.phoneNumber, sellerDetails.emailId]);
+  }, [
+    sellerDetails.isEmail,
+    sellerDetails.phoneNumber,
+    sellerDetails.emailId,
+    isLoginScreen,
+  ]);
 
   useEffect(() => {
     if (sellerDetails.phoneNumber) {
       setShowOtpInput(true);
       setLoginVal(sellerDetails.phoneNumber.replace('091', ''));
       onUpdateValue?.('isEmail', false);
-    } else if (sellerDetails?.emailId) {
+    } else if (sellerDetails?.emailId && isLoginScreen) {
+      // Only allow email on login screen
       setShowOtpInput(true);
       setLoginVal(sellerDetails.emailId);
       onUpdateValue?.('isEmail', true);
     }
-  }, []);
+  }, [isLoginScreen]);
 
   return {
     loginVal,
@@ -453,5 +556,7 @@ export const useSignUpNow = ({
     setInputErrors,
     isLoginScreen,
     setIsLoginScreen,
+    handleInputChange,
+    handleKeyDown,
   };
 };
