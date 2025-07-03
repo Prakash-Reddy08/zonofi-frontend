@@ -72,7 +72,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           {!showOtpInput && (
             <ZoInputText
               title={
-                isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
+                !isLoginScreen ? 'Mobile Number' : 'Mobile Number / Email Id'
               }
               name={'email'}
               required={true}

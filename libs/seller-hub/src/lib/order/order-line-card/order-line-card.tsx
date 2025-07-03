@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import './product-line-card.scss';
+import './order-line-card.scss';
 import {
   dispatch,
   ErrorVariants,
@@ -174,6 +174,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   ? lineItem.productVariant?.assetUrl
                   : SVGS.EmptyProduct
               }
+              alt=""
             />
           </View>
         )}
