@@ -35,7 +35,6 @@ export const ActiveCustomersScreen: React.FC = () => {
     handleSelect,
     applyNewDateRange,
     activeCustomer,
-    pageNo,
     lastItemRef,
     onScroll,
     isPageLoading,
@@ -73,11 +72,7 @@ export const ActiveCustomersScreen: React.FC = () => {
       >
         <View
           className={`active-customers-content 
-            ${
-              excludedCustomerIds?.length > 0
-                ? 'with-padding-bottom'
-                : 'no-padding-bottom'
-            }`}
+            ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
         >
           {isEmpty(activeCustomer) && (
             <EmptyStateView
@@ -96,7 +91,7 @@ export const ActiveCustomersScreen: React.FC = () => {
             />
           ))}
           <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+          {isPageLoading && <SpinnerLoader />}
         </View>
 
         {excludedCustomerIds?.length > 0 && (

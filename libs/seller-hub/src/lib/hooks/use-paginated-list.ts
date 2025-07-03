@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { uniqBy } from 'lodash';
 
 interface UsePaginatedListProps<T> {
@@ -47,9 +47,12 @@ export const usePaginatedList = <T>({
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 10 <= window.innerHeight;
+
         if (reachedBottom) {
-          setPageNo((prev) => prev + 1);
           setIsPageLoading(true);
+          setTimeout(() => {
+            setPageNo((prev) => prev + 1);
+          }, 500);
         }
       }
     }, 100);
@@ -82,12 +85,7 @@ export const usePaginatedList = <T>({
 
       fetchedPagesRef.current.add(pageNo);
 
-      if (apiResponseData.length < pageSize) {
-        hasMoreDataRef.current = false;
-      } else {
-        hasMoreDataRef.current = true;
-      }
-
+      hasMoreDataRef.current = apiResponseData.length >= pageSize;
       setIsPageLoading(false);
     } else if (isError) {
       setIsPageLoading(false);

@@ -54,7 +54,6 @@ export const useActiveCustomersList = () => {
 
   const {
     data: activeCustomer,
-    pageNo,
     lastItemRef,
     onScroll,
     resetAll,
@@ -92,7 +91,6 @@ export const useActiveCustomersList = () => {
     handleSelect,
     applyNewDateRange,
     activeCustomer,
-    pageNo,
     lastItemRef,
     onScroll,
     isPageLoading,

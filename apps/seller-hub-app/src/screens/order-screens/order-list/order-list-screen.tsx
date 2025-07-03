@@ -75,7 +75,7 @@ export const OrderListScreen: React.FC = () => {
           ))}
 
           <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+          {isPageLoading && <SpinnerLoader />}
         </View>
       </BaseLayout>
 
