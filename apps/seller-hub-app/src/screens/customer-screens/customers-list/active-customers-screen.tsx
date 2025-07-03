@@ -12,17 +12,17 @@ import {
   EmptyStateView,
   useActiveCustomersList,
   useExcludeCustomers,
-  defaultDateRangeValue,
+  useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   dispatch,
   getSelectedItemIds,
-  updateAppliedDateRange,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
+import moment from 'moment';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
@@ -40,7 +40,6 @@ export const ActiveCustomersScreen: React.FC = () => {
     isPageLoading,
     fetchActiveCustomers,
     setDateRangeSelection,
-    appliedDateRange,
   } = useActiveCustomersList();
 
   const {
@@ -56,6 +55,9 @@ export const ActiveCustomersScreen: React.FC = () => {
       fetchActiveCustomers({ pageNo: 1, pageSize: DEFAULT_PAGE_SIZE }),
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
   });
+
+  const { dateRangeSelection: appliedDateRange, resetRange } =
+    useUrlDateRange();
 
   return (
     <>
@@ -120,12 +122,19 @@ export const ActiveCustomersScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
           onRightAction={() => {
-            setDateRangeSelection(defaultDateRangeValue);
-            dispatch(updateAppliedDateRange(defaultDateRangeValue));
+            resetRange();
+            setDateRangeSelection(null);
+            setShowCalender(false);
           }}
           children={
             <DateRangeSelector
-              dateState={[dateRangeSelection]}
+              dateState={[
+                {
+                  key: 'selection',
+                  startDate: moment(dateRangeSelection.startDate).toDate(),
+                  endDate: moment(dateRangeSelection.endDate).toDate(),
+                },
+              ]}
               onDateChange={handleSelect}
             />
           }
