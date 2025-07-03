@@ -1,0 +1,203 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CatalogueView,
+  getCatalogConfig,
+  getProductLineItems,
+  ProductCardVariant,
+  ProductVariant,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import { TouchableOpacity, View, Text } from '../../common';
+import { SVGS } from '../../assets';
+import { PromotionTag } from '../../components';
+import { CategoryTags } from '../category-tags';
+import { OrderProductActionType } from '../../constants';
+import { getActionLabelByVariant } from '../helper';
+
+interface ProductCardProps {
+  variant: ProductCardVariant;
+  product: ProductVariant;
+  onAddProductPress?: (productVariant: ProductVariant) => void;
+  onReplaceProductPress?: (productVariant: ProductVariant) => void;
+  onProductRemoveAndUpdate?: (
+    productVariant: ProductVariant,
+    type?: OrderProductActionType
+  ) => void;
+}
+
+export const ProductCard: React.FC<ProductCardProps> = ({
+  variant,
+  product,
+  onAddProductPress,
+  onReplaceProductPress,
+  onProductRemoveAndUpdate,
+}) => {
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+  const showImage = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
+  const imageUrl = useMemo(() => product?.assets?.[0]?.redirectUrl, [product]);
+
+  const productLineItems = useAppSelector(getProductLineItems);
+  const matchedItem = useMemo(() => {
+    return productLineItems.find(
+      (item) => item.productVariantId === product?.productVariantId
+    );
+  }, [productLineItems, product?.productVariantId]);
+
+  const productMOQ = useMemo(() => matchedItem?.productMOQ ?? 0, [matchedItem]);
+
+  const [inputState, setInputState] = useState({ quantity: 0 });
+
+  useEffect(() => {
+    setInputState({
+      quantity: Number(matchedItem?.quantity),
+    });
+  }, [matchedItem?.quantity]);
+
+  return (
+    <View key={product.id} className="product-card-view">
+      {showImage && (
+        <View
+          className={`product-image-view ${
+            imageUrl ? 'product-image-bg' : 'placeholder-image-bg'
+          }`}
+        >
+          <img
+            className={imageUrl ? 'product-image' : 'placeholder-image'}
+            src={imageUrl ? imageUrl : SVGS.EmptyProduct}
+            alt=""
+          />
+        </View>
+      )}
+
+      <View className="product-details-view">
+        <View className="product-details-view-heading">
+          <Text className="product-details-view-title font-medium">
+            {product?.name}
+          </Text>
+          {(variant === ProductCardVariant.ORDER_ADD ||
+            variant === ProductCardVariant.ORDER_REPLACE ||
+            variant === ProductCardVariant.ORDER_MAP) &&
+            (matchedItem ? (
+              <View className="product-matched-view">
+                <TouchableOpacity
+                  onPress={() =>
+                    onProductRemoveAndUpdate?.(
+                      product,
+                      OrderProductActionType.REMOVE
+                    )
+                  }
+                  className="product-matched-remove"
+                >
+                  <img src={SVGS.DeleteIcon} alt="" />
+                </TouchableOpacity>
+
+                <View className="product-matched-edit-view">
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (inputState.quantity - productMOQ >= productMOQ) {
+                        onProductRemoveAndUpdate?.(
+                          {
+                            ...product,
+                            newQty: inputState?.quantity - productMOQ,
+                          },
+                          OrderProductActionType.EDIT
+                        );
+                      }
+                    }}
+                    className="product-matched-edit-minus"
+                    disabled={inputState.quantity <= productMOQ}
+                  >
+                    <img src={SVGS.MinusBlueIcon} alt="" />
+                  </TouchableOpacity>
+
+                  <input
+                    type="text"
+                    className="product-matched-edit-input font-semibold"
+                    value={inputState?.quantity}
+                    onChange={(e) => {
+                      setInputState({
+                        quantity: Number(e.target.value),
+                      });
+                    }}
+                    onBlur={() =>
+                      onProductRemoveAndUpdate?.(
+                        {
+                          ...product,
+                          newQty: inputState?.quantity,
+                        },
+                        OrderProductActionType.EDIT
+                      )
+                    }
+                  />
+
+                  <TouchableOpacity
+                    onPress={() => {
+                      onProductRemoveAndUpdate?.(
+                        {
+                          ...product,
+                          newQty: inputState?.quantity + productMOQ,
+                        },
+                        OrderProductActionType.EDIT
+                      );
+                    }}
+                    className="product-matched-edit-plus"
+                  >
+                    <img src={SVGS.PlusBlueIcon} alt="" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : (
+              <TouchableOpacity
+                onPress={() => {
+                  variant === ProductCardVariant.ORDER_ADD
+                    ? onAddProductPress?.(product)
+                    : onReplaceProductPress?.(product);
+                }}
+                className="product-add-card-view"
+              >
+                <Text className="product-add-card-view-text font-medium">
+                  {getActionLabelByVariant(variant)}
+                </Text>
+              </TouchableOpacity>
+            ))}
+        </View>
+
+        {!!product?.categories?.length && (
+          <CategoryTags categories={product.categories} />
+        )}
+
+        <View className="product-price-view">
+          <Text className="title title-color font-medium">{'Price:'}</Text>
+          <Text className="title price-color font-medium">
+            {getFormattedAmount(product?.price / 100)}
+          </Text>
+
+          <Text className="dot-view">{'•'}</Text>
+
+          <Text className="title title-color font-medium">{'Margin:'}</Text>
+          <Text className="title margin-color font-medium">
+            {getFormattedAmount((Number(product?.PTR) - product?.price) / 100)}
+          </Text>
+        </View>
+
+        {!!product?.promotions?.length && (
+          <View className="product-promotion-view">
+            {product.promotions.map((promotion) => (
+              <PromotionTag
+                key={`${product.id}-${promotion.promotionType}`}
+                promotionType={promotion.promotionType}
+                promotion={promotion?.promotion}
+                minQtyASC={promotion?.minQtyASC}
+                freeQtyASC={promotion?.freeQtyASC}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+};

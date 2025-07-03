@@ -319,6 +319,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -340,6 +341,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -476,6 +478,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
+        groupByProduct: true,
       },
     };
     if (eventType === 'searchTerm') {

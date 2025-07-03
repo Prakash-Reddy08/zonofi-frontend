@@ -137,7 +137,7 @@ export const ConversationScreen: React.FC<
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
-      if (route.params.fromRoutes) {
+      if (route.params?.fromRoutes) {
         navigation.goBack();
       } else {
         //@ts-ignore

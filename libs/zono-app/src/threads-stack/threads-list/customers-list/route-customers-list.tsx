@@ -9,7 +9,7 @@ import {
   useLazyGetGroupMembersQuery,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../../helpers';
-import { isEmpty, uniqBy } from 'lodash';
+import { uniqBy } from 'lodash';
 import { LegendList } from '@legendapp/list';
 import { CustomerItem } from './customer-item';
 import { Divider } from 'react-native-paper';
@@ -99,12 +99,15 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
       companyName={companyName}
       mobile={phone}
       onActiveCheckIn={onActiveCheckIn}
-      beatPlanScheduleRouteId={routeId}
+      // beatPlanScheduleRouteId={routeId}
       fromRoutes={true}
     />
   );
 
-  if (routeMembersResponse.isFetching || routeMembersResponse.isLoading)
+  if (
+    (routeMembersResponse.isFetching || routeMembersResponse.isLoading) &&
+    pageNo === 1
+  )
     return <ThreadsListLoader />;
 
   return (

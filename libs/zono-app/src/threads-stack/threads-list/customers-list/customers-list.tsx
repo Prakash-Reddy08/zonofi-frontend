@@ -1,7 +1,7 @@
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import {
   ChannelDetails,
-  CustomerScheduleResponse,
+  CustomerScheduleData,
   getMobileAppliedFilterByScreen,
   getUserData,
   getWorkspaceId,
@@ -10,7 +10,7 @@ import {
   useGetLoggedInUserType,
   useLazyGetCustomerScheduleQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CustomerItem } from './customer-item';
 import { LegendList } from '@legendapp/list';
 import { useGetThreadsList } from '../../../hooks';
@@ -21,6 +21,8 @@ import { ItemSeparator } from '../list-common/item-separator';
 import { ThreadsListLoader } from '../list-common/threads-list-loader';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
 import { FooterLoader } from '../list-common/footer-loader';
+import { isEmpty, isUndefined, uniqBy } from 'lodash';
+import { usePagination } from '../../../helpers';
 
 interface CustomersListProps {
   onActiveCheckIn?: () => void;
@@ -33,7 +35,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
 
   const loggedInUser = useGetLoggedInUserType();
-  const isSales = loggedInUser === 'sales';
   const [fetchCustomerSchedule, customerScheduleResponse] =
     useLazyGetCustomerScheduleQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -41,6 +42,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
+  );
+  const [customers, setCustomers] = useState<CustomerScheduleData[]>([]);
+
+  const { config, nextPage, pageNo, paginate, resetPageNo, stopPagination } =
+    usePagination();
+
+  const isSalesList = useMemo(
+    () => loggedInUser === 'sales' && !isUndefined(teamMemberId),
+    [teamMemberId, loggedInUser]
   );
 
   const onRefresh = useCallback(() => {
@@ -53,11 +63,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       screen: MobileSiftScreen.CUSTOMER_THREADS,
     });
 
-  const getData = ({ refresh }: { refresh: boolean }) => {
-    if (isSales) {
-      if (teamMemberId) {
-        fetchCustomerSchedule({ sellerWorkspaceId: workspaceId, teamMemberId });
-      }
+  const getData = ({ refresh }: { refresh?: boolean }) => {
+    if (isSalesList) {
+      fetchCustomerSchedule({
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: teamMemberId || '',
+        pageNo: pageNo,
+        pageSize: 20,
+      });
     } else {
       fetchThreadsList({ type: ChannelCustomType.CustomerThread, refresh });
     }
@@ -66,20 +79,51 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   useFocusEffect(
     useCallback(() => {
       getData({ refresh: true });
-    }, [isFilterApplied, appliedFilters])
+    }, [isFilterApplied, appliedFilters, pageNo])
   );
 
   useEffect(() => {
     if (refreshing || params?.refetch) {
+      if (isSalesList) resetPageNo();
       getData({ refresh: true });
     }
   }, [refreshing, params?.refetch]);
 
+  const parseData = useCallback(() => {
+    const customerGroupMembers = customerScheduleResponse?.data?.data || [];
+    setCustomers((prevData) => {
+      const mergedData =
+        pageNo === 1
+          ? customerGroupMembers
+          : [...prevData, ...customerGroupMembers];
+      if (!customerScheduleResponse?.data?.pagination?.hasNextPage)
+        stopPagination();
+      return uniqBy(mergedData, 'id');
+    });
+  }, [customerScheduleResponse?.data]);
+
   const onEndReached = () => {
-    if (!isSales && threads.length !== 0) {
+    if (isSalesList) {
+      if (
+        customerScheduleResponse.data?.pagination &&
+        !isEmpty(customerScheduleResponse.data?.pagination)
+      ) {
+        const pagination = customerScheduleResponse.data?.pagination;
+        if (pagination.hasNextPage) nextPage();
+        else stopPagination();
+      }
+    } else if (threads.length !== 0) {
       getData({ refresh: false });
     }
   };
+
+  useEffect(() => {
+    paginate(
+      customerScheduleResponse,
+      customerScheduleResponse?.data?.data || [],
+      parseData
+    );
+  }, [customerScheduleResponse]);
 
   const renderCustomerItem = ({
     item: {
@@ -93,7 +137,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       beatPlanScheduleRouteId,
     },
   }: {
-    item: CustomerScheduleResponse;
+    item: CustomerScheduleData;
   }) => (
     <CustomerItem
       varient={'customer'}
@@ -135,24 +179,30 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   );
 
   if (
-    isSales
-      ? customerScheduleResponse.isUninitialized ||
-        customerScheduleResponse.isFetching ||
-        customerScheduleResponse.isLoading
+    isSalesList
+      ? pageNo === 1 &&
+        (customerScheduleResponse.isUninitialized ||
+          customerScheduleResponse.isFetching ||
+          customerScheduleResponse.isLoading)
       : threads.length === 0 && isLoadingThreads
   )
     return <ThreadsListLoader />;
 
-  if (isSales)
+  if (isSalesList)
     return (
       <LegendList
-        data={customerScheduleResponse.data?.data || []}
+        data={customers}
         estimatedItemSize={180}
         renderItem={renderCustomerItem}
         keyExtractor={(item) => item.id}
         ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={<ListEmptyComponent />}
         recycleItems
+        onEndReachedThreshold={0.5}
+        onEndReached={onEndReached}
+        ListFooterComponent={
+          <FooterLoader isLoading={config.paginatedLoading} />
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
