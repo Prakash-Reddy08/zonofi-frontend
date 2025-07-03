@@ -71,7 +71,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
             <ZoInputText
-              title={'Mobile Number / Email Id'}
+              title={
+                !isLoginScreen ? 'Mobile Number' : 'Mobile Number / Email Id'
+              }
               name={'email'}
               required={true}
               startAdornment={isEmail ? '' : '+91'}

@@ -114,7 +114,8 @@ export const useSignUpNow = ({
       return emailRegex.test(email);
     };
 
-    if (sellerDetails.isEmail) {
+    // Only allow email validation on login screen
+    if (sellerDetails.isEmail && isLoginScreen) {
       const isValid = isValidEmail(val);
       setInputErrors({
         isError: !isValid,
@@ -122,10 +123,17 @@ export const useSignUpNow = ({
       });
       return isValid;
     } else {
-      const isValid = val?.length === 10;
+      // For non-login screens, only allow mobile numbers
+      const isNumeric = /^\d+$/.test(val);
+      const isValid = isNumeric && val?.length === 10;
+
       setInputErrors({
         isError: !isValid,
-        errorMsg: isValid ? '' : 'Invalid Mobile Number',
+        errorMsg: !isNumeric
+          ? 'Only numbers allowed'
+          : !isValid
+          ? 'Invalid Mobile Number'
+          : '',
       });
       return isValid;
     }
