@@ -618,10 +618,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
         formData.append('sendNow', false);
-        if (
-          actionType === CampaignActionType.CAMPAIGN_EDIT &&
-          _.isEmpty(s3Url)
-        ) {
+        if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
           UploadFileToS3(campaignId || campaignData?.selectedCampaignId || '');
           return;
         } else {
@@ -886,13 +883,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           uri.substring(uri.lastIndexOf('/') + 1) ||
           'unknown_file';
 
-        // remove the last “.ext” if present
         const fileName = rawName.includes('.')
           ? rawName.substring(0, rawName.lastIndexOf('.'))
           : rawName;
 
         const sanitizedFileName =
-          fileName?.replace(/[^a-zA-Z0-9_-]/g, '') || 'file';
+          fileName?.replace(/[^a-zA-Z0-9]/g, '') || 'file';
 
         setFileData({
           uri: result?.output[0].uri as string,

@@ -11,6 +11,7 @@ import {
   EmptyStateView,
   defaultDateRangeValue,
   useOrderList,
+  StatusFilters,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
@@ -34,6 +35,8 @@ export const OrderListScreen: React.FC = () => {
     onOrderItemPress,
     titleMap,
     emptyStateMap,
+    statusFilters,
+    updateStatusFilter,
   } = useOrderList();
 
   return (
@@ -50,6 +53,11 @@ export const OrderListScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
+        <StatusFilters
+          items={statusFilters}
+          onItemPress={({ id }) => updateStatusFilter(id)}
+        />
+
         <View className="order-list-content">
           {isEmpty(ordersData) && (
             <EmptyStateView

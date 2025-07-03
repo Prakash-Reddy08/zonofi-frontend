@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import './add-product-card.scss';
 import {
   getProductLineItems,
-  Product,
   ProductVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
@@ -14,7 +13,7 @@ import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
 
 interface AddProductCardProps {
-  product: Product;
+  product: ProductVariant;
   onAddProductPress?: (productVariant: ProductVariant) => void;
   onProductRemoveAndUpdate?: (
     productVariant: ProductVariant,
@@ -31,17 +30,13 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
 }) => {
   const productLineItems = useAppSelector(getProductLineItems);
 
-  const productVariant = useMemo(() => product.productVariants?.[0], [product]);
-  const imageUrl = useMemo(
-    () => productVariant?.assets?.[0]?.redirectUrl,
-    [productVariant]
-  );
+  const imageUrl = useMemo(() => product?.assets?.[0]?.redirectUrl, [product]);
 
   const matchedItem = useMemo(() => {
     return productLineItems.find(
-      (item) => item.productVariantId === productVariant?.productVariantId
+      (item) => item.productVariantId === product?.productVariantId
     );
-  }, [productLineItems, productVariant?.productVariantId]);
+  }, [productLineItems, product?.productVariantId]);
 
   const productMOQ = useMemo(() => matchedItem?.productMOQ ?? 0, [matchedItem]);
 
@@ -64,6 +59,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
           <img
             className={imageUrl ? 'product-image' : 'placeholder-image'}
             src={imageUrl ? imageUrl : SVGS.EmptyProduct}
+            alt=""
           />
         </View>
       )}
@@ -71,20 +67,20 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
       <View className="product-details-view">
         <View className="product-details-view-heading">
           <Text className="product-details-view-title font-medium">
-            {productVariant?.name}
+            {product?.name}
           </Text>
           {matchedItem ? (
             <View className="product-matched-view">
               <TouchableOpacity
                 onPress={() =>
                   onProductRemoveAndUpdate?.(
-                    productVariant,
+                    product,
                     OrderProductActionType.REMOVE
                   )
                 }
                 className="product-matched-remove"
               >
-                <img src={SVGS.DeleteIcon} />
+                <img src={SVGS.DeleteIcon} alt="" />
               </TouchableOpacity>
 
               <View className="product-matched-edit-view">
@@ -93,7 +89,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                     if (inputState.quantity - productMOQ >= productMOQ) {
                       onProductRemoveAndUpdate?.(
                         {
-                          ...productVariant,
+                          ...product,
                           newQty: inputState?.quantity - productMOQ,
                         },
                         OrderProductActionType.EDIT
@@ -103,7 +99,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                   className="product-matched-edit-minus"
                   disabled={inputState.quantity <= productMOQ}
                 >
-                  <img src={SVGS.MinusBlueIcon} />
+                  <img src={SVGS.MinusBlueIcon} alt="" />
                 </TouchableOpacity>
 
                 <input
@@ -118,7 +114,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                   onBlur={() =>
                     onProductRemoveAndUpdate?.(
                       {
-                        ...productVariant,
+                        ...product,
                         newQty: inputState?.quantity,
                       },
                       OrderProductActionType.EDIT
@@ -130,7 +126,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                   onPress={() => {
                     onProductRemoveAndUpdate?.(
                       {
-                        ...productVariant,
+                        ...product,
                         newQty: inputState?.quantity + productMOQ,
                       },
                       OrderProductActionType.EDIT
@@ -138,13 +134,13 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
                   }}
                   className="product-matched-edit-plus"
                 >
-                  <img src={SVGS.PlusBlueIcon} />
+                  <img src={SVGS.PlusBlueIcon} alt="" />
                 </TouchableOpacity>
               </View>
             </View>
           ) : (
             <TouchableOpacity
-              onPress={() => onAddProductPress?.(productVariant)}
+              onPress={() => onAddProductPress?.(product)}
               className="product-add-card-view"
             >
               <Text className="product-add-card-view-text font-medium">
@@ -154,29 +150,27 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
           )}
         </View>
 
-        {!!productVariant?.categories?.length && (
-          <CategoryTags categories={productVariant.categories} />
+        {!!product?.categories?.length && (
+          <CategoryTags categories={product.categories} />
         )}
 
         <View className="product-price-view">
           <Text className="title title-color font-medium">{'Price:'}</Text>
           <Text className="title price-color font-medium">
-            {getFormattedAmount(productVariant?.price / 100)}
+            {getFormattedAmount(product?.price / 100)}
           </Text>
 
           <Text className="dot-view">{'•'}</Text>
 
           <Text className="title title-color font-medium">{'Margin:'}</Text>
           <Text className="title margin-color font-medium">
-            {getFormattedAmount(
-              (Number(productVariant?.PTR) - productVariant?.price) / 100
-            )}
+            {getFormattedAmount((Number(product?.PTR) - product?.price) / 100)}
           </Text>
         </View>
 
-        {!!productVariant?.promotions?.length && (
+        {!!product?.promotions?.length && (
           <View className="product-promotion-view">
-            {productVariant.promotions.map((promotion) => (
+            {product.promotions.map((promotion) => (
               <PromotionTag
                 key={`${product.id}-${promotion.promotionType}`}
                 promotionType={promotion.promotionType}
