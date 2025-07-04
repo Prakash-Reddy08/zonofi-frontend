@@ -148,14 +148,14 @@ export const useProductList = () => {
           productVariants: [
             {
               id: pvId,
-              PTR: ptr * 100,
-              price: price * 100,
+              PTR: ptr,
+              price: price,
             },
           ],
         }).unwrap()
     );
     Promise.all(promises)
-      .then((response) =>
+      .then((response) => {
         dispatch(
           showToast({
             message: 'Prices updated successfully',
@@ -163,8 +163,9 @@ export const useProductList = () => {
             canDisplay: true,
             responseStatus: 'Success',
           })
-        )
-      )
+        );
+        setUpdatedProducts({});
+      })
       .catch(() =>
         dispatch(
           showToast({

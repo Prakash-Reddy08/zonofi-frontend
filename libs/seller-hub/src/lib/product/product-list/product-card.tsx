@@ -241,6 +241,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onChange={(text) => setMargin(text)}
               onInputBlur={update}
               inputWidth={30}
+              inputColor="#8C3CFF"
             />
           ) : (
             <Text className="title price-color font-medium">
