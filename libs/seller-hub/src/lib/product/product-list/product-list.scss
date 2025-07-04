@@ -155,3 +155,15 @@
   text-align: center;
   outline: none;
 }
+
+.product-card-stock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+
+  &-text {
+    color: #595959;
+    font-size: 12px;
+  }
+}

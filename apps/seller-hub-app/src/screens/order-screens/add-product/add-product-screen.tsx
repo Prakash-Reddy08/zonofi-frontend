@@ -1,5 +1,4 @@
 import React from 'react';
-import './add-product-screen.scss';
 import {
   useProductByCustomerList,
   OrderProductActionType,
