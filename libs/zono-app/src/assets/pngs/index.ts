@@ -11,6 +11,7 @@ import ZotokLocation from './zotok_location.png';
 import CurrentLocation from './current_location.png';
 import StockConfirm from './stock_confirm.png';
 import Danger from './danger.png';
+import Customer from './customer.png';
 
 export const PNGS = {
   RuppeeIcon,
@@ -26,4 +27,5 @@ export const PNGS = {
   CurrentLocation,
   StockConfirm,
   Danger,
+  Customer,
 };

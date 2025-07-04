@@ -1,0 +1,21 @@
+.promotion-tag-view {
+  flex-direction: row;
+  gap: 2px;
+  align-items: center;
+
+  &-text {
+    font-size: 12px;
+  }
+}
+
+.text-purple {
+  color: #8c3cff;
+}
+
+.text-green {
+  color: #2abb7f;
+}
+
+.text-default {
+  color: #000;
+}

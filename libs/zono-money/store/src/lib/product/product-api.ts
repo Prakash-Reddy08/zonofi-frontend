@@ -1,29 +1,34 @@
 import { zonoApi } from '../api';
 import {
+  CreateProductRequest,
+  CreateProductResponse,
   getProductDetailsRequest,
   getProductDetailsResponse,
   ParseImageToProductsRequest,
   ParseImageToProductsResponse,
   ProductListResponse,
-  ProductsRequestBody,
-  ProductsRequestParams,
+  ProductsRequest,
 } from './product-model';
 
 export const ProductApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getProducts: builder.mutation<
-      ProductListResponse,
-      {
-        params: ProductsRequestParams;
-        workspaceId: string;
-        body: ProductsRequestBody;
-      }
-    >({
+    getProducts: builder.mutation<ProductListResponse, ProductsRequest>({
       query: (args) => ({
-        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
-        params: args.params,
+        params: { ...args.params, sellerWorkspaceId: args.workspaceId },
+      }),
+    }),
+    getProductsByCustomer: builder.mutation<
+      ProductListResponse,
+      ProductsRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: { ...args.params, sellerWorkspaceId: args.workspaceId },
       }),
     }),
     parseFile: builder.mutation<
@@ -81,12 +86,28 @@ export const ProductApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    createUpdateProduct: builder.mutation<
+      CreateProductResponse,
+      CreateProductRequest
+    >({
+      query: (args) => {
+        const { workspaceId, ...body } = args;
+        return {
+          url: `hub/commerce-v2/products/${workspaceId}`,
+          method: 'POST',
+          body: body,
+          params: { sellerWorkspaceId: workspaceId },
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useGetProductsMutation,
+  useGetProductsByCustomerMutation,
   useParseFileMutation,
   useParseImageToProductsMutation,
   useGetProductDetailsMutation,
+  useCreateUpdateProductMutation,
 } = ProductApi;

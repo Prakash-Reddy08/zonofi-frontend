@@ -1,0 +1,58 @@
+import React from 'react';
+import './create-invoice-success.scss';
+import { SVGS, Text, View } from '@zonofi/seller-hub';
+import { useSearchParams } from 'react-router-dom';
+
+export const CreateInvoiceSucessScreen: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const orderNo = searchParams.get('orderNo');
+  const invoiceNumber = searchParams.get('invoiceNo');
+
+  const handleShare = () => {
+    if (navigator.share) {
+      try {
+        navigator.share();
+        console.log('shared');
+      } catch (e) {
+        console.error('Error sharing:', e);
+      }
+    }
+  };
+
+  return (
+    <View className="create-invoice-success">
+      <View className="create-invoice-success-container">
+        <View className="create-invoice-success-container-display">
+          <img src={SVGS.SuccesIcon} alt="" width={120} height={120} />
+          <View className="create-invoice-success-container-display-content">
+            <Text className="create-invoice-success-container-display-content-text font-semibold">
+              Invoice Upload Successfully!
+            </Text>
+            <Text className="create-invoice-success-container-display-content-description font-regular">
+              #{orderNo} has been dispatched Successfully
+            </Text>
+            <Text className="create-invoice-success-container-display-content-description font-regular">
+              Invoice Number: {invoiceNumber}
+            </Text>
+          </View>
+        </View>
+        <View className="create-invoice-success-container-button">
+          <View className="create-invoice-success-container-button-go-to-whatsapp">
+            <Text className="create-invoice-success-container-button-go-to-whatsapp-text font-semibold">
+              Go To WhatsApp
+            </Text>
+          </View>
+          <View
+            className="create-invoice-success-container-button-share"
+            onPress={handleShare}
+          >
+            <img src={SVGS.Share} alt="share" width={20} height={20} />
+            <Text className="create-invoice-success-container-button-share-text font-semibold">
+              Share
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};

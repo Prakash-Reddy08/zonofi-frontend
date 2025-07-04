@@ -1,0 +1,212 @@
+import {
+  CategoryTreeItem,
+  dispatch,
+  ErrorVariants,
+  getSearchKey,
+  getSellerWorkspaceId,
+  ProductVariant,
+  showToast,
+  useAppSelector,
+  useCreateUpdateProductMutation,
+  useGetProductsMutation,
+} from '@zonofi/zono-money-store';
+import { debounce, isNil } from 'lodash';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SortDirection } from '../../constants';
+import { usePaginatedList } from '../../hooks';
+import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+
+export const useProductList = () => {
+  const searchKey = useAppSelector(getSearchKey);
+  const [getProductsList, productsResponse] = useGetProductsMutation();
+  const [updateProduct, updateProductResponse] =
+    useCreateUpdateProductMutation();
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const [selectedCategories, setSelectedCategories] = useState<
+    CategoryTreeItem[]
+  >([]);
+  const searchKeyRef = useRef(searchKey);
+  const totalRef = useRef<number | null>(null);
+  const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
+  const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
+    {}
+  );
+
+  useEffect(() => {
+    fetchProductsRef.current = debounce(
+      (pageParams: { pageNo: number; pageSize: number }) => {
+        getProductsList({
+          workspaceId: sellerWorkspaceId,
+          params: pageParams,
+          body: {
+            ...(searchKeyRef.current
+              ? { searchKey: searchKeyRef.current }
+              : {}),
+            sortBy: 'sortOrder',
+            sortDirection: SortDirection.ASCENDING,
+            includeCategoryTreeList: true,
+            ...(searchKeyRef.current?.length === 0
+              ? {
+                  categoryCodes: selectedCategories?.map(
+                    (i) => i?.categoryCode
+                  ),
+                }
+              : {}),
+          },
+        });
+      },
+      500
+    );
+  }, [selectedCategories, sellerWorkspaceId]);
+
+  // Use it like this:
+  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
+    fetchProductsRef.current?.(params);
+  };
+
+  useEffect(() => {
+    searchKeyRef.current = searchKey;
+    totalRef.current = null;
+  }, [searchKey]);
+
+  const memoizedProducts = useMemo(() => {
+    return (
+      productsResponse?.data?.products?.flatMap(({ productVariants, id }) =>
+        productVariants.map((x) => ({ ...x, parentProductId: id }))
+      ) ?? []
+    );
+  }, [productsResponse?.data?.products]);
+
+  useEffect(() => {
+    if (
+      productsResponse.data?.categoryTree &&
+      productsResponse.data?.categoryTree?.[0]?.children?.length > 0
+    ) {
+      setCategoryTree(productsResponse.data?.categoryTree?.[0]);
+    }
+  }, [productsResponse.data?.categoryTree]);
+
+  useEffect(() => {
+    if (
+      totalRef.current === null &&
+      productsResponse?.data &&
+      productsResponse?.data?.total > 0
+    ) {
+      totalRef.current = productsResponse.data.total;
+    }
+  }, [productsResponse?.data?.total]);
+
+  const {
+    data: productsData,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    resetAll,
+    isPageLoading,
+  } = usePaginatedList<ProductVariant>({
+    fetchDataApiCall: fetchProducts,
+    apiResponseData: memoizedProducts,
+    isLoading: productsResponse.isLoading,
+    uniqueKey: 'id',
+    dependencies: [searchKey, selectedCategories],
+    isError: productsResponse.isError,
+  });
+
+  useEffect(() => {
+    if (searchKeyRef.current?.length !== 0) {
+      setSelectedCategories([]);
+    }
+  }, []);
+
+  const onSearchCancel = () => {
+    searchKeyRef.current = '';
+  };
+
+  const toggleProductAvaiablity = (product: ProductVariant) => {
+    const { parentProductId, id, stock } = product;
+    updateProduct({
+      workspaceId: sellerWorkspaceId,
+      id: parentProductId,
+      productVariants: [
+        {
+          id,
+          stockOnHand: !isNil(stock) && stock > 0 ? 0 : 1,
+          price: product.price,
+        },
+      ],
+    });
+  };
+
+  const onSavePrices = () => {
+    const productsToUpdate = Object.values(updatedProducts);
+    const promises = productsToUpdate.map(
+      async ({ ptr, price, productId, pvId }) =>
+        await updateProduct({
+          workspaceId: sellerWorkspaceId,
+          id: productId,
+          productVariants: [
+            {
+              id: pvId,
+              PTR: ptr,
+              price: price,
+            },
+          ],
+        }).unwrap()
+    );
+    Promise.all(promises)
+      .then((response) => {
+        dispatch(
+          showToast({
+            message: 'Prices updated successfully',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        setUpdatedProducts({});
+      })
+      .catch(() =>
+        dispatch(
+          showToast({
+            message: 'Error updating prices',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Danger',
+          })
+        )
+      );
+  };
+
+  const onUpdatePrice = (item: PriceUpdatedProduct) => {
+    const { ptr, price, pvId } = item;
+    const id = String(pvId);
+    if (!updatedProducts[id]) {
+      setUpdatedProducts((prev) => ({ ...prev, [id]: item }));
+    } else {
+      setUpdatedProducts((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], price, ptr },
+      }));
+    }
+  };
+
+  return {
+    productsData,
+    total: totalRef.current ?? 0,
+    pageNo,
+    lastItemRef,
+    onScroll,
+    isPageLoading,
+    resetAll,
+    categoryTree,
+    setSelectedCategories,
+    onSearchCancel,
+    searchKey: searchKeyRef.current,
+    toggleProductAvaiablity,
+    onSavePrices,
+    onUpdatePrice,
+    updatedProducts,
+    updateLoading: updateProductResponse.isLoading,
+  };
+};

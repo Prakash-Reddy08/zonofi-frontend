@@ -222,7 +222,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
 
   useEffect(() => {
     if (teamMembersResponse.isSuccess) {
-      const data = teamMembersResponse?.data?.data?.map((item) => ({
+      const data = teamMembersResponse?.data?.data.map((item) => ({
         id: item.id,
         name: item.name,
         role: item.userType,

@@ -20,6 +20,7 @@ import {
   updateActionToastData,
   dispatch,
   MultiToastType,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -81,6 +82,8 @@ export const useBeatPlan = () => {
     onClick: () => {},
     varient: '',
   });
+
+  const [dispalySearchResult, setDisplaySearchResult] = useState(false);
 
   const {
     userViewPreference,
@@ -278,15 +281,23 @@ export const useBeatPlan = () => {
 
   const handleKeyEnter = () => {
     if (searchText?.length > 0) {
+      setDisplaySearchResult(true);
+
       fetchBeatPlanFilter(searchText);
     }
   };
+
+  useEffect(() => {
+    if (!searchText) setDisplaySearchResult(false);
+  }, [searchText]);
 
   const goToCustomers = () => {
     navigateFunctions.navigateToCustomers();
   };
 
   const onClearSearch = () => {
+    dispatch(updateSearchActive(false));
+    setDisplaySearchResult(false);
     fetchBeatPlanFilter();
   };
   const getRange = ({ startDate, endDate }): string => {
@@ -368,5 +379,7 @@ export const useBeatPlan = () => {
     setWarningModal,
     onDeleteBeatPlan,
     navigate,
+    searchText,
+    dispalySearchResult,
   };
 };

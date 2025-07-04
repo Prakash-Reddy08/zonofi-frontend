@@ -1,5 +1,3 @@
-import { store } from '@zonofi/zono-money-store';
-
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;
@@ -38,13 +36,23 @@ export interface ExludeActiveCustomerRequest {
   inviteIds: string[];
 }
 
-export type ActiveCustRootState = ReturnType<typeof store.getState>;
-
 export interface CustomerDetailRequest {
   sellerWorkspaceId: string;
   inviteId: string;
   includeInactive: boolean;
   includeCFA?: boolean;
+}
+
+export interface DocumentRequestHub {
+  workspaceId: string;
+  documentType: string;
+  entityId?: string;
+  mimeType?: string;
+  subType?: string;
+  sequenceNo?: string | number;
+  defaultQr?: string;
+  teamMemberId?: string;
+  userName?: string;
 }
 
 export interface CustomerDetailResponse {
