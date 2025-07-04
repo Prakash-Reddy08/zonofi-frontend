@@ -23,7 +23,16 @@ export const UploadInvoice: React.FC<UploadProps> = ({ files, onUpload }) => {
       <View className="upload-invoice-container-uploaded">
         <View
           className="upload-invoice-container-uploaded-area"
-          onPress={onUpload}
+          onPress={async () =>
+            onUpload()
+              ?.then((res) => console.log('clicked on upload : ', res))
+              .catch((err) =>
+                console.log(
+                  'got error while listening to getDocumentAsycn : ',
+                  err
+                )
+              )
+          }
         >
           <View className="upload-invoice-container-uploaded-area-content">
             <View className="upload-invoice-container-uploaded-area-content-icon">

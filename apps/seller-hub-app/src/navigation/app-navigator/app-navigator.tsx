@@ -22,6 +22,7 @@ import {
   SurveyFormScreen,
   UnauthorizedScreen,
   ReadyToDispatchScreen,
+  CreateInvoiceSucessScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -201,6 +202,11 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
+            element={<CreateInvoiceSucessScreen />}
+          />
+          F
         </>
       )}
 

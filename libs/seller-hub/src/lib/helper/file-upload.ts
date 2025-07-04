@@ -1,3 +1,6 @@
+import { FileUploadOutput } from '@zonofi/common';
+import { v4 as uuidv4 } from 'uuid';
+
 export const getDocumentAsync = async ({
   type = '*/*',
   multiple = false,

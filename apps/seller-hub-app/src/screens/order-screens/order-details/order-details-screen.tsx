@@ -17,7 +17,7 @@ import {
   OrderDiscountLevel,
   OrderStatusEnum,
 } from '@zonofi/seller-hub';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   dispatch,
   getOrderStatus,
@@ -36,6 +36,8 @@ import { ScreenWrapper } from '../../../layout';
 export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
   const { orderId } = useParams();
+  const [searchParams] = useSearchParams();
+  const orderNumId = searchParams.get('orderId');
   const orderStatus = useAppSelector(getOrderStatus);
   const screenOrientation = useAppSelector(getScreenOrientation);
 
