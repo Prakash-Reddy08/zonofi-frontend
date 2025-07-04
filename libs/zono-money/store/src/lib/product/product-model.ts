@@ -2,6 +2,12 @@ import { store } from '../root/ReduxStore.store';
 
 export type ProductRootState = ReturnType<typeof store.getState>;
 
+export interface ProductsRequest {
+  params: ProductsRequestParams;
+  workspaceId: string;
+  body: ProductsRequestBody;
+}
+
 export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
@@ -107,6 +113,7 @@ export interface Product {
 }
 
 export interface ProductVariant {
+  parentProductId: number;
   facets: any[];
   taxCategory: ProductTaxCategory;
   enabled: boolean;

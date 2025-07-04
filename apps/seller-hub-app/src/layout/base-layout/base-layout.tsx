@@ -7,8 +7,8 @@ import { SideDrawer } from '../side-drawer/side-drawer';
 import { HeaderProps } from '../header/header';
 
 type BaseLayoutProps = PropsWithChildren<{
-  screenProps: Omit<ScreenWrapperProps, 'headerProps' | 'children'>;
   headerProps: HeaderProps;
+  screenProps: Omit<ScreenWrapperProps, 'headerProps' | 'children'>;
 }>;
 
 export const BaseLayout: React.FC<BaseLayoutProps> = ({
@@ -20,8 +20,8 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
   const props = {
     ...screenProps,
     headerProps: {
-      onLeftPress: () => setDrawerOpen(true),
       ...headerProps,
+      onLeftPress: () => setDrawerOpen(true),
     },
   };
   return (

@@ -9,7 +9,6 @@ import {
   SpinnerLoader,
   getTextFromRange,
   EmptyStateView,
-  defaultDateRangeValue,
   useOrderList,
   StatusFilters,
   SearchWithFilter,
@@ -20,6 +19,7 @@ import {
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
+import moment from 'moment';
 
 export const OrderListScreen: React.FC = () => {
   const {
@@ -41,6 +41,7 @@ export const OrderListScreen: React.FC = () => {
     updateStatusFilter,
     onScroll,
     onSearchCancel,
+    updateSearchParameter,
   } = useOrderList();
 
   const searchCriterias: SearchCriteriaItems[] = [
@@ -87,7 +88,6 @@ export const OrderListScreen: React.FC = () => {
         headerProps={{
           title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange),
-          onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],
           onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
@@ -140,11 +140,19 @@ export const OrderListScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
           onRightAction={() => {
-            setDateRangeSelection(defaultDateRangeValue);
+            resetRange();
+            setDateRangeSelection(null);
+            setShowCalender(false);
           }}
           children={
             <DateRangeSelector
-              dateState={[dateRangeSelection]}
+              dateState={[
+                {
+                  key: 'selection',
+                  startDate: moment(dateRangeSelection.startDate).toDate(),
+                  endDate: moment(dateRangeSelection.endDate).toDate(),
+                },
+              ]}
               onDateChange={handleSelect}
             />
           }
