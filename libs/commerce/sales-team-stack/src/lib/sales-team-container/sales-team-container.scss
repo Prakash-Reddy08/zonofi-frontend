@@ -13,3 +13,26 @@
     height: 92%;
   }
 }
+.sales-team-container-list{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  &-right{
+    display: flex;
+    flex-direction: column;
+    &-name{
+      color: #262626;
+      font-size: 14px;
+      line-height: 20px;
+
+    }
+    &-below{
+      display: flex;
+      flex-direction: row;
+      color: #8C8C8C;
+      gap: 2px;
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}

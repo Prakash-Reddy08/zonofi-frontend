@@ -2,16 +2,43 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
-import { KebabMenu } from '@zonofi/zo-components';
+import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import './sales-team-container.scss';
+import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
 
 export const SalesTeamContainer: React.FC = () => {
-  const { columns, dummySalesTeamData } = useSalesTeamContainer();
+  const { columns, dummySalesTeamData, popup, setPopup } =
+    useSalesTeamContainer();
 
   const getColumnData = () => {
     return dummySalesTeamData?.map((eachSales, index) => ({
       sNo: eachSales?.sno,
-      teamMember: eachSales?.teamMember?.name,
+      teamMember: (
+        <div className="sales-team-container-list">
+          <ZoAvatar
+            title={
+              typeof eachSales.teamMember?.name === 'string'
+                ? eachSales?.teamMember?.name
+                : 'Default Title'
+            }
+            shape="round"
+            variant={AvatarSizeVariants.LARGE}
+          />
+          <div className="sales-team-container-list-right">
+            <span className="sales-team-container-list-right-name primary-font-regular">
+              {eachSales?.teamMember?.name}
+            </span>
+            <div className="sales-team-container-list-right-below">
+              <span className="sales-team-container-list-right-below-mobile primary-font-regular">
+                +{eachSales?.teamMember?.mobile}
+              </span>
+              <span className="sales-team-container-list-right-below-code primary-font-regular">
+                • Code:{eachSales?.teamMember?.code}
+              </span>
+            </div>
+          </div>
+        </div>
+      ),
       role: eachSales?.role,
       plannedMeeting: eachSales?.plannedMeeting,
       achievedMeeting: eachSales?.acheivedMeeting,
@@ -58,6 +85,7 @@ export const SalesTeamContainer: React.FC = () => {
           'break',
           'pagination',
         ]}
+        filter={{}}
         pagination={{
           startRecord: 0,
           endRecord: 0,
@@ -89,11 +117,9 @@ export const SalesTeamContainer: React.FC = () => {
           text: 'Last Updated at 4th July, 2025 05:14:17 AM',
           fontSize: 14,
         }}
-        // extraJSXElements={
-        //   [
-        //     <AddMemberDropDown/>
-        //   ]
-        // }
+        extraJSXElements={[
+          <AddMemberDropDown popup={popup} setPopup={setPopup} />,
+        ]}
       />
       <div className="sales-team-container-table">
         <AllInclusiveTable

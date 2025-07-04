@@ -5,7 +5,7 @@ export const salesTeamConfig: Record<any, ColumnConfig> = {
     name: 'S.No',
   },
   teamMember: {
-    name: 'TeamMember',
+    name: 'Team Member',
     isComponent: true,
   },
   role: {
