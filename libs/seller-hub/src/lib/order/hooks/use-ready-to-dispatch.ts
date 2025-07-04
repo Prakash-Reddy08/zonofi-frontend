@@ -1,4 +1,3 @@
-import { dispatch } from '@zonofi/seller-rtk-store';
 import {
   dispatchNoteInitialState,
   DispatchNoteState,

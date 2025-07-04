@@ -7,13 +7,13 @@ import {
 import React, {
   CSSProperties,
   InputHTMLAttributes,
-  useContext,
   useEffect,
   useRef,
   useState,
 } from 'react';
 import './zo_hub_input.scss';
 import { SVGS } from '../../assets';
+import { isUndefined } from 'lodash';
 
 export interface HubInputTextProps {
   /**
@@ -221,16 +221,16 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
 
       if (!/^\d+$/.test(inputValue)) return;
 
-      if (!_.isUndefined(maxLength) && inputValue.length > maxLength) return;
+      if (!isUndefined(maxLength) && inputValue.length > maxLength) return;
 
       const numericValue = Number(inputValue);
 
-      if (!_.isUndefined(min) && numericValue < min) {
+      if (!isUndefined(min) && numericValue < min) {
         setVal(min);
         return;
       }
 
-      if (!_.isUndefined(max) && numericValue > max) {
+      if (!isUndefined(max) && numericValue > max) {
         setVal(max);
         return;
       }

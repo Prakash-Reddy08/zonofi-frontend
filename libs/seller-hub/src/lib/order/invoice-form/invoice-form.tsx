@@ -22,7 +22,7 @@ import {
   useLazyGetInvoiceParsedDataQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import _ from 'lodash';
+import _, { isEmpty, isNil } from 'lodash';
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { parseDate } from '../../helper';
 import { InvoiceDetailsProps } from '../hooks';
@@ -32,8 +32,7 @@ import { SELLER_WEBAPP_ROUTES } from '../../constants';
 interface InvoiceFormProps {
   orderId: string;
   orderNo: string;
-  orderNumId;
-  string;
+  orderNumId: string;
   refOrderNo: string;
   customerId: string;
   uploadedFiles: FileUploadOutput[];
@@ -49,9 +48,9 @@ interface InvoiceFormProps {
   uploadedFileDetails: File | undefined;
   setUploadedFileDetails: (val: File | undefined) => void;
   dispatchNoteData: DispatchNoteState;
-  setDispatchNoteData: (val: DispatchNoteState) => void;
+  setDispatchNoteData: React.Dispatch<React.SetStateAction<DispatchNoteState>>;
   invoiceDetails: InvoiceDetailsProps;
-  setInvoiceDetails: (val: InvoiceDetailsProps) => void;
+  setInvoiceDetails: React.Dispatch<React.SetStateAction<InvoiceDetailsProps>>;
 }
 
 export const InvoiceForm: React.FC<InvoiceFormProps> = ({
@@ -232,10 +231,10 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
       const key = Object.keys(invoiceDetails)[i];
 
       if (
-        ignoreKeys?.includes(key) &&
-        (invoiceDetails[key]?.length === 0 ||
-          invoiceDetails[key] === null ||
-          invoiceDetails[key] === '0')
+        ignoreKeys?.includes(key as keyof InvoiceDetailsProps) &&
+        (invoiceDetails[key as keyof InvoiceDetailsProps]?.length === 0 ||
+          invoiceDetails[key as keyof InvoiceDetailsProps] === null ||
+          invoiceDetails[key as keyof InvoiceDetailsProps] === '0')
       ) {
         isValid = false;
         setErrorInput(key);
@@ -247,10 +246,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
       const invoiceDispatchDetails = ['awbLrDocketNumber', 'dispatchDate'];
 
       for (const eachKey of invoiceDispatchDetails) {
+        const typedKey = eachKey as keyof DispatchNoteState;
         if (
-          dispatchNoteData[eachKey]?.length === 0 ||
-          dispatchNoteData[eachKey] === null ||
-          dispatchNoteData[eachKey] === '0'
+          isNil(dispatchNoteData[typedKey]) ||
+          isEmpty(dispatchNoteData[typedKey]) ||
+          dispatchNoteData[typedKey] === '0'
         ) {
           isValid = false;
           setErrorInput(eachKey);
@@ -428,59 +428,21 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     if (!isValid) {
       return;
     }
-    if (invoiceDetails?.disableAmount) {
-      const itemList: ItemList[] = [];
-      listOptions?.forEach((line) => {
-        if (!_.isUndefined(line?.editedQty) && line?.editedQty !== 0) {
-          itemList?.push({
-            sku: line?.productVariant?.sku,
-            Qty: line?.editedQty,
-            UnitPrice: Number(line?.unitPrice),
-            lineTotal: Number(line?.editedAmt),
-            lineTotalWithTax: Number(line?.editedAmt),
-            lineDiscount: 0,
-            ptrDiscAmt: Number(line?.discountedUnitPrice),
-            productTitle: line?.productVariant?.translations?.[0]?.name,
-            MRP: Number(line?.unitPrice),
-            PTR: Number(line?.unitPrice),
-            freeQuantity: 0,
-          });
-        }
-      });
-      createInvoice({
-        workspaceId: workspaceId,
-        invoiceAmount: Number(
-          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
-        ),
-        invoiceDate: invoiceDetails?.invoiceDate,
-        dueDate: invoiceDetails?.dueDate,
-        docNumber: invoiceDetails?.invoiceNumber,
-        inviteId: customerId,
-        description: invoiceDetails?.note,
-        orderIds: orderNumId ? [Number(orderNumId)] : [],
-        itemList: itemList,
-        isVersionTwo: true,
-        dontPublishEvent: true,
-        docs: '',
-        docType: 'INV',
-      });
-    } else {
-      createInvoice({
-        workspaceId: workspaceId,
-        invoiceAmount: Number(
-          invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
-        ),
-        invoiceDate: invoiceDetails?.invoiceDate,
-        dueDate: invoiceDetails?.dueDate,
-        docNumber: invoiceDetails?.invoiceNumber,
-        inviteId: customerId,
-        description: invoiceDetails?.note,
-        orderIds: orderNumId ? [Number(orderNumId)] : [],
-        dontPublishEvent: true,
-        docs: '',
-        docType: 'INV',
-      });
-    }
+    createInvoice({
+      workspaceId: workspaceId,
+      invoiceAmount: Number(
+        invoiceDetails?.invoiceAmount?.replace(/[, ]/g, '')
+      ),
+      invoiceDate: invoiceDetails?.invoiceDate,
+      dueDate: invoiceDetails?.dueDate,
+      docNumber: invoiceDetails?.invoiceNumber,
+      inviteId: customerId,
+      description: invoiceDetails?.note,
+      orderIds: orderNumId ? [Number(orderNumId)] : [],
+      dontPublishEvent: true,
+      docs: '',
+      docType: 'INV',
+    });
   };
 
   const isLoading = useMemo(() => {

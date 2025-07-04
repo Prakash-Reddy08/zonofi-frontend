@@ -1,56 +1,26 @@
-/* Backgrounds */
-.bg-color-1 {
-  background-color: #ceeaf9;
-}
-.bg-color-2 {
-  background-color: #c9e0ff;
-}
-.bg-color-3 {
-  background-color: #fce0ec;
-}
-.bg-color-4 {
-  background-color: #ffebc2;
-}
-.bg-color-5 {
-  background-color: #f4ecff;
+// Alternative: Use a mixin for tag chip color variants, including active/inactive
+@mixin tag-chip-variant($index, $bg, $border, $text) {
+  .bg-color-#{$index} {
+    background-color: $bg;
+  }
+  .border-color-#{$index} {
+    border: 1px solid $border;
+  }
+  .text-color-#{$index} {
+    color: $text;
+  }
 }
 
-/* Borders */
-.border-color-1 {
-  border: 1px solid #ceeaf9;
-}
-.border-color-2 {
-  border: 1px solid #c9e0ff;
-}
-.border-color-3 {
-  border: 1px solid #fce0ec;
-}
-.border-color-4 {
-  border: 1px solid #ffebc2;
-}
-.border-color-5 {
-  border: 1px solid #f4ecff;
-}
-
-/* Texts */
-.text-color-1 {
-  color: #164b68;
-}
-.text-color-2 {
-  color: #0d3a6a;
-}
-.text-color-3 {
-  color: #8a2c52;
-}
-.text-color-4 {
-  color: #734d00;
-}
-.text-color-5 {
-  color: #3f1b73;
-}
+@include tag-chip-variant(1, #ceeaf9, #ceeaf9, #164b68);
+@include tag-chip-variant(2, #c9e0ff, #c9e0ff, #0d3a6a);
+@include tag-chip-variant(3, #fce0ec, #fce0ec, #8a2c52);
+@include tag-chip-variant(4, #ffebc2, #ffebc2, #734d00);
+@include tag-chip-variant(5, #f4ecff, #f4ecff, #3f1b73);
+@include tag-chip-variant('active', #ccefe0, #ccefe0, #1e855a);
+@include tag-chip-variant('inactive', #f7cfc5, #f7cfc5, #9d2609);
 
 .tag-chip-card {
-  padding: 4px;
+  padding: 2px 4px;
   column-gap: 2px;
   border-radius: 4px;
   border-width: 1px;
@@ -58,13 +28,14 @@
   align-items: center;
   justify-content: center;
   flex-direction: row;
+  width: fit-content;
 
   &-text {
-    font-size: 12px;
+    font-size: 10px;
   }
 }
 
-/* Default */
+// Default styles
 .default-chip {
   background-color: #ffffff;
   border: 1px solid #bfbfbf;
@@ -73,12 +44,11 @@
   color: #000000;
 }
 
-/* Gray Tag Style */
+// Gray Tag Style
 .bg-gray-tag {
   background-color: #f0f0f0;
   border: 1px solid #f0f0f0;
 }
-
 .text-gray-tag {
   color: #000000;
 }

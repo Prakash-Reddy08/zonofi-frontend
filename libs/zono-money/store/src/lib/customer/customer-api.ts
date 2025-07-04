@@ -2,7 +2,7 @@ import { zonoApi } from '../api';
 import {
   CustomerDetailRequest,
   CustomerDetailResponse,
-  DocumentRequest,
+  DocumentRequestHub,
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
   GetActiveCustomersResponse,
@@ -52,7 +52,7 @@ export const customerApi = zonoApi.injectEndpoints({
     }),
     uploadWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },
-      DocumentRequest
+      DocumentRequestHub
     >({
       query(arg) {
         const { workspaceId, ...body } = arg;
