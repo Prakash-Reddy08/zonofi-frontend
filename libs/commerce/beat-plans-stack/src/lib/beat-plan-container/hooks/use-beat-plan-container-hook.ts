@@ -725,7 +725,7 @@ export const useBeatPlanRouteContainerHook = () => {
   ]);
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const deserveTeamData = teamMemberResponse?.data
+      const deserveTeamData = teamMemberResponse?.data?.data
         ?.filter((item) => item?.userType === 'Sales')
         ?.map((eachTeamMember) => {
           return {
