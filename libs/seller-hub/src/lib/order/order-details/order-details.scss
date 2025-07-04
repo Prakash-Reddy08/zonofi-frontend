@@ -80,25 +80,3 @@
     color: #dd360c;
   }
 }
-
-.rupee-input-container {
-  position: relative;
-}
-
-.rupee-input-container-text {
-  position: absolute;
-  left: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 16px;
-  color: #000000;
-}
-
-.rupee-input-view {
-  font-size: 16px;
-  color: #000000;
-  width: 50px;
-  padding: 8px 8px 8px 20px;
-  border-radius: 6px;
-  border: 1px solid #758195;
-}

@@ -583,6 +583,8 @@ import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
 import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
+import WelcomeCup from './pngs/welcome-cup.png';
+import WelcomeCard1 from './pngs/welcome-card-1.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -686,6 +688,8 @@ export const SHARED_PNGS = {
   AgentKnowledge1,
   AgentKnowledge2,
   AgentKnowledge3,
+  WelcomeCup,
+  WelcomeCard1,
 };
 
 export const SHARED_SVGS = {

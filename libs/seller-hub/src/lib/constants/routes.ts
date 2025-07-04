@@ -10,4 +10,5 @@ export const SELLER_WEBAPP_ROUTES = {
   ERROR_SCREEN: '/error-screen',
   ADD_PRODUCT: '/add-product',
   PRODUCT_AVAILABILITY: '/product/availability',
+  PRICING: '/pricing',
 };

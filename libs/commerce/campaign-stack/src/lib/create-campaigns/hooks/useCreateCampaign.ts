@@ -16,6 +16,8 @@ import {
   RepeatTypeEnum,
   TriggerFinders,
   getActionToastData,
+  updateSearchActive,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -213,7 +215,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/3gpp'];
+          return ['video/mp4'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',
@@ -885,6 +887,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         );
       }
       if (currentStep === 'Preview') {
+        onCloseActionDrawer();
+        setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
+        dispatch(updateSearchActive(false));
+        dispatch(updateSearchKey(''));
         setSuccessModal && setSuccessModal(true);
         cancelUpload();
         setCampaignData(campaignInitialState);

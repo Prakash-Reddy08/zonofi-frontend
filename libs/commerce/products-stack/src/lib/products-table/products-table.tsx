@@ -31,9 +31,11 @@ export const ProductsTable: React.FC<{
         subRow.push(row);
       }
     });
-
+    if (subRow.length) {
+      temp.push(subRow);
+    }
     return temp;
-  }, [table]);
+  }, [table, data]);
 
   console.log('rows: ', rows);
 
@@ -70,7 +72,9 @@ export const ProductsTable: React.FC<{
                           colSpan={columns.length}
                           className="seller-font-size-small primary-font-semibold"
                         >
-                          {subRow?.original?.parentSku || 'Parent SKU'}
+                          {subRow?.original?.parentSku
+                            ? `SKU: ${subRow?.original?.parentSku}`
+                            : 'Parent SKU'}
                         </td>
                       </tr>
                     );
