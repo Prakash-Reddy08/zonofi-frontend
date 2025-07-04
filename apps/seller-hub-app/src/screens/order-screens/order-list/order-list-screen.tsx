@@ -40,11 +40,13 @@ export const OrderListScreen: React.FC = () => {
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
+    onSearchCancel,
+    updateSearchParameter,
   } = useOrderList();
 
   const searchCriterias: SearchCriteriaItems[] = [
     {
-      id: 'searchKey',
+      id: 'searchKeyword',
       name: 'Order Number',
       placeholder: 'Search by Order Number',
       searchResults: [],
@@ -105,7 +107,7 @@ export const OrderListScreen: React.FC = () => {
               onItemPress={({ id }) => updateStatusFilter(id)}
             />
           }
-          onSearchCancel={() => {}}
+          onSearchCancel={onSearchCancel}
         />
         <View className="order-list-content">
           {isEmpty(ordersData) && (
