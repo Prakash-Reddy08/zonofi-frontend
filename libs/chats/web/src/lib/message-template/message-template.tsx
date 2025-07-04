@@ -29,8 +29,11 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
+  getUserInviteId,
+  getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
+  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
@@ -38,6 +41,7 @@ import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
+import { v4 as uuidv4 } from 'uuid';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -52,6 +56,9 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const userInviteId = useAppSelector(getUserInviteId);
+    const [publishToBotAPI] = usePublishToBotMutation();
 
     const {
       variant,
@@ -79,6 +86,8 @@ const MessageTemplateView = forwardRef(
       msgType,
       timetoken,
       generateFileUrlPayload,
+      text,
+      customerId,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -125,10 +134,38 @@ const MessageTemplateView = forwardRef(
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
-
     const tagActions = useGetTagActions({
       channelId: channelId || '',
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
+      actionEvents: {
+        createOrder: () => {
+          const activity = {
+            type: 'create',
+            intent: 'order',
+            conversation: { id: uuidv4() },
+            channelId: channelId,
+            inviteId: customerId,
+            workspaceId: workspaceId,
+            sellerInviteId: userInviteId,
+            text,
+          };
+          const formData = new FormData();
+          formData.append('activity', JSON.stringify(activity));
+          publishToBotAPI({
+            body: { formData: formData, sellerWorkspaceId: workspaceId },
+          })
+            .unwrap()
+            .then((res: any) => {
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.CREATE_ORDER,
+                  customerId,
+                })
+              );
+            });
+        },
+      },
     });
 
     return (

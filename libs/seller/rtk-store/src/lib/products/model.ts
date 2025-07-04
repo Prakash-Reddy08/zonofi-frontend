@@ -306,6 +306,7 @@ export interface ProductsRequestBody {
   schemeType?: string[];
   pincode?: string[];
   priceListId?: string;
+  groupByProduct?: boolean;
 }
 
 interface ProductsRequestParams {

@@ -17,6 +17,7 @@ import {
   CustomSvg,
   EmptyViewNew,
   CustomBeacon,
+  VideoThumbnail,
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
@@ -84,164 +85,180 @@ export const CampaignScreen: React.FC<{}> = () => {
   } = useCampaingScreen();
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive) {
+      console.log('updating step 7 through normal flow');
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 7);
+    }
+  }, [tourDataFromFirebase, isTourActive]);
 
   const getColumnData = () => {
-    return campaignListResponse?.data?.data?.map((item, index) => ({
-      name: (
-        <div
-          className="campaign-screen-container-img-desc"
-          onClick={() => {
-            navigate(
-              `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
-            );
-            if (isTourActive && activeTourTooltipIndex === 1) {
-              dispatch(
-                updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+    return campaignListResponse?.data?.data?.map((item, index) => {
+      const format = item?.template?.components?.find(
+        (x) => x?.type === 'HEADER'
+      )?.format;
+      return {
+        name: (
+          <div
+            className="campaign-screen-container-img-desc"
+            onClick={() => {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${item.id}`
               );
-            }
-          }}
-        >
-          <img
-            alt="img"
-            src={
-              item?.assets[0]?.source &&
-              (item?.imagePreview === 'LIST' ||
-                item?.template?.components?.find((x) => x?.type === 'HEADER')
-                  ?.format === 'IMAGE')
-                ? item?.assets[0]?.source
-                : SHARED_SVGS.CampaignDefaultImg
-            }
-            width={'52px'}
-            height={'52px'}
-            className="campaign-screen-container-img-desc-imgTag"
-          />
+              if (isTourActive && activeTourTooltipIndex === 1) {
+                dispatch(
+                  updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
+                );
+              }
+            }}
+          >
+            {format === 'VIDEO' ? (
+              <VideoThumbnail
+                src={item?.assets?.[0]?.source}
+                height={50}
+                width={82}
+              />
+            ) : (
+              <img
+                alt="img"
+                src={
+                  item?.assets[0]?.source &&
+                  (item?.imagePreview === 'LIST' || format === 'IMAGE')
+                    ? item?.assets[0]?.source
+                    : SHARED_SVGS.CampaignDefaultImg
+                }
+                width={'52px'}
+                height={'52px'}
+                className="campaign-screen-container-img-desc-imgTag"
+              />
+            )}
 
-          <div className="campaign-screen-container-product-desc">
-            <TexWithTruncate
-              title={item.name}
-              truncateValue={28}
-              // color={'#32A7E8'}
-              color={'#000'}
-              textWithHover={true}
-              fontSize={14}
-              fontStyle="semibold"
-            />
-            <CampaignDescription templateDetails={item?.template} />
+            <div className="campaign-screen-container-product-desc">
+              <TexWithTruncate
+                title={item.name}
+                truncateValue={28}
+                // color={'#32A7E8'}
+                color={'#000'}
+                textWithHover={true}
+                fontSize={14}
+                fontStyle="semibold"
+              />
+              <CampaignDescription templateDetails={item?.template} />
 
-            <div className="campaign-screen-container-date-desc">
-              <CustomSvg
-                svg={SHARED_SVGS.SchedulerIcon}
-                height={16}
-                width={16}
-                colors={{
-                  fill: '#8C8C8C',
-                }}
-              />
-              <GetString
-                text={`${
-                  item?.startDate && !_.isEmpty(item?.startDate)
-                    ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
-                        'DD MMM, hh:mm A'
-                      )
-                    : '-'
-                } to ${
-                  item?.endDate && !_.isEmpty(item?.endDate)
-                    ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
-                        'DD MMM YYYY hh:mm A'
-                      )
-                    : '-'
-                } `}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
-              />
-              <div className="campaign-screen-container-vr-line" />
-              <CustomSvg
-                svg={SHARED_SVGS.CustomersIcon}
-                height={16}
-                width={16}
-                colors={{
-                  fill: '#8C8C8C',
-                }}
-              />
-              <GetString
-                text={`${item?.customersCount}  `}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
-              />
-              <div className="campaign-screen-container-vr-line" />
-              <CustomSvg
-                svg={SHARED_SVGS.ProductIcon}
-                height={16}
-                width={16}
-                colors={{
-                  fill: '#8C8C8C',
-                }}
-              />
-              <GetString
-                text={` ${item?.productVariantsCount}`}
-                fontSize="12px"
-                fontColor="#8C8C8C"
-                style={{ whiteSpace: 'nowrap' }}
-              />
+              <div className="campaign-screen-container-date-desc">
+                <CustomSvg
+                  svg={SHARED_SVGS.SchedulerIcon}
+                  height={16}
+                  width={16}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                />
+                <GetString
+                  text={`${
+                    item?.startDate && !_.isEmpty(item?.startDate)
+                      ? moment(item?.startDate, 'DD-MM-YYYY HH:mm:ss').format(
+                          'DD MMM, hh:mm A'
+                        )
+                      : '-'
+                  } to ${
+                    item?.endDate && !_.isEmpty(item?.endDate)
+                      ? moment(item?.endDate, 'DD-MM-YYYY HH:mm:ss')?.format(
+                          'DD MMM YYYY hh:mm A'
+                        )
+                      : '-'
+                  } `}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
+                <div className="campaign-screen-container-vr-line" />
+                <CustomSvg
+                  svg={SHARED_SVGS.CustomersIcon}
+                  height={16}
+                  width={16}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                />
+                <GetString
+                  text={`${item?.customersCount}  `}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
+                <div className="campaign-screen-container-vr-line" />
+                <CustomSvg
+                  svg={SHARED_SVGS.ProductIcon}
+                  height={16}
+                  width={16}
+                  colors={{
+                    fill: '#8C8C8C',
+                  }}
+                />
+                <GetString
+                  text={` ${item?.productVariantsCount}`}
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                  style={{ whiteSpace: 'nowrap' }}
+                />
+              </div>
             </div>
+            {isTourActive &&
+              [1, 9].includes(activeTourTooltipIndex) &&
+              index === 0 && (
+                <CustomBeacon style={{ top: '50%', left: '50%' }} />
+              )}
           </div>
-          {isTourActive &&
-            [1, 9].includes(activeTourTooltipIndex) &&
-            index === 0 && <CustomBeacon style={{ top: '50%', left: '50%' }} />}
-        </div>
-      ),
-      type: item?.type
-        ? item?.type
-            ?.toLowerCase()
-            .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
-        : '-',
-      view: item?.imagePreview
-        ? item?.imagePreview === 'LIST'
-          ? 'One Frame'
-          : item?.imagePreview === 'CUSTOM'
-          ? 'Custom'
-          : 'Carousel'
-        : '-',
-      target: item?.customersCount || '-',
-      sent: item?.metric.sent || '-',
-      impressions: item?.metric?.impressions || '-',
-      engaged: item?.metric?.engaged || '-',
-      ordered: item?.metric?.ordered || '-',
-      roi: '-',
-      status: (
-        <GetStatus
-          text={item?.status}
-          bgColor={getColor(item?.status).bgColor}
-          fontColor={getColor(item?.status).fontColor}
-        />
-      ),
-      actions: (
-        <div className="campaign-screen-container-resend-btn">
-          <KebabMenu
-            options={
-              item?.status === PublishStatus.PUBLISHED
-                ? kebabMenuOptions(
-                    item?.customersCount ? item?.customersCount : 0
-                  ).options.map((option) => ({
-                    ...option,
-                    onClick: () => option.onClick(item.id, item?.name),
-                  }))
-                : kebabMenuOptions(
-                    item?.customersCount ? item?.customersCount : 0
-                  ).optionsForNotPublished.map((option) => ({
-                    ...option,
-                    onClick: () => option.onClick(item.id, item?.name),
-                  }))
-            }
-            CamId={item?.id}
-          />{' '}
-        </div>
-      ),
-    }));
+        ),
+        type: item?.type
+          ? item?.type
+              ?.toLowerCase()
+              .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
+          : '-',
+        view: item?.imagePreview
+          ? item?.imagePreview === 'LIST'
+            ? 'One Frame'
+            : item?.imagePreview === 'CUSTOM'
+            ? 'Custom'
+            : 'Carousel'
+          : '-',
+        target: item?.customersCount || '-',
+        sent: item?.metric.sent || '-',
+        impressions: item?.metric?.impressions || '-',
+        engaged: item?.metric?.engaged || '-',
+        ordered: item?.metric?.ordered || '-',
+        roi: '-',
+        status: (
+          <GetStatus
+            text={item?.status}
+            bgColor={getColor(item?.status).bgColor}
+            fontColor={getColor(item?.status).fontColor}
+          />
+        ),
+        actions: (
+          <div className="campaign-screen-container-resend-btn">
+            <KebabMenu
+              options={
+                item?.status === PublishStatus.PUBLISHED
+                  ? kebabMenuOptions(
+                      item?.customersCount ? item?.customersCount : 0
+                    ).options.map((option) => ({
+                      ...option,
+                      onClick: () => option.onClick(item.id, item?.name),
+                    }))
+                  : kebabMenuOptions(
+                      item?.customersCount ? item?.customersCount : 0
+                    ).optionsForNotPublished.map((option) => ({
+                      ...option,
+                      onClick: () => option.onClick(item.id, item?.name),
+                    }))
+              }
+              CamId={item?.id}
+            />{' '}
+          </div>
+        ),
+      };
+    });
   };
 
   const CreateCampaignModule = () => {

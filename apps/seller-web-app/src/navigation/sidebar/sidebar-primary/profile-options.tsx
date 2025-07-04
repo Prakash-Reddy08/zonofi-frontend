@@ -14,6 +14,7 @@ import {
   useLogoutMutation,
   getIsLoggedInOnBehalf,
   getEvents,
+  clearDataOnWorkspaceSwitch,
 } from '@zonofi/seller-rtk-store';
 import { AccountIcon } from '@zonofi/seller-components';
 import { isEmpty } from 'lodash';
@@ -87,6 +88,7 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
       dispatch(logOut());
       navigate('/login');
     } else {
+      clearDataOnWorkspaceSwitch();
       dispatch(clearWorkspaceData());
       dispatch(switchUserDataToSupperUserData());
       navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);

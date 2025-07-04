@@ -1,3 +1,7 @@
+import { store } from '../root/ReduxStore.store';
+
+export type ProductRootState = ReturnType<typeof store.getState>;
+
 export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
@@ -160,6 +164,7 @@ export interface ProductVariant {
   quantity: number;
   popularity: number;
   isDefault?: boolean;
+  newQty?: number;
 }
 
 export interface ProductPromotion {
@@ -305,4 +310,12 @@ export interface getProductDetailsRequest {
 
 export interface getProductDetailsResponse {
   products: Product[];
+}
+
+export enum ProductCardVariant {
+  ORDER_ADD = 'order-add',
+  ORDER_MAP = 'order-map',
+  STOCK = 'stock',
+  EDIT_PRICE = 'edit-price',
+  ORDER_REPLACE = 'order-replace',
 }

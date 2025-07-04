@@ -1,4 +1,5 @@
 import {
+  BeatPlanSchedules,
   BulkImportDataRecord,
   BulkImportStatus,
   ColumnConfig,
@@ -7,10 +8,12 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/shared';
 import {
   CFA_COMMERCE_APP_ROUTES,
+  Chips,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -23,6 +26,138 @@ import React, {
 } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MappingStatusTag } from '../helpers';
+import { ZoCustomerDetails } from '@zonofi/zo-components';
+import moment from 'moment';
+
+export const getTaskTag = (status) => {
+  const { theme } = useContext(ThemeContext);
+  const parentStyle = {
+    padding: 2,
+    borderRadius: 4,
+    paddingLeft: 4,
+    paddingRight: 4,
+  };
+  switch (status?.toLowerCase()) {
+    case 'processing':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#CBC3E3',
+          }}
+        >
+          <span
+            style={{
+              color: '#5100C6',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'uploading':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#d6d4fa',
+          }}
+        >
+          <span
+            style={{
+              color: '#3356E8',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'failed':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFD6D2',
+          }}
+        >
+          <span
+            style={{
+              color: '#C93631',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'success':
+    case 'successful':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#E0FFD2',
+          }}
+        >
+          <span
+            style={{
+              color: '#4F9E52',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'skipped':
+    case 'analysed':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFF3DC',
+          }}
+        >
+          <span
+            style={{
+              color: '#B27800',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            {status}
+          </span>
+        </div>
+      );
+    case 'sent_to_queue':
+      return (
+        <div
+          style={{
+            ...parentStyle,
+            backgroundColor: '#FFF3DC',
+          }}
+        >
+          <span
+            style={{
+              color: '#B27800',
+              fontSize: 12,
+              ...theme.fontConfig?.bold,
+            }}
+          >
+            SENT TO QUEUE
+          </span>
+        </div>
+      );
+    default:
+      return <div style={{}}>-</div>;
+  }
+};
 
 export const useERPBeatPreview = () => {
   const { theme } = useContext(ThemeContext);
@@ -36,7 +171,11 @@ export const useERPBeatPreview = () => {
   const [editedRecords, setEditedRecords] = useState<BulkImportDataRecord[]>(
     []
   );
-
+  const [itemsToBeUpdated, setItemsToBeUpdated] = useState<
+    Record<string, BeatPlanSchedules[]>
+  >({});
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
   const [uploadBatchDetailsAPI, uploadBatchDetailsAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [updateUploadBatchAPI, updateUploadBatchAPIResponse] =
@@ -44,23 +183,19 @@ export const useERPBeatPreview = () => {
 
   const isAllChecked = useMemo(() => {
     let res = true;
-    if (uploadBatchDetailsAPIResponse?.data?.records) {
-      for (
-        let i = 0;
-        i < uploadBatchDetailsAPIResponse?.data?.records?.length;
-        i++
-      ) {
-        const element = uploadBatchDetailsAPIResponse?.data?.records?.[i];
-        let isEdited = editedRecords?.find((i) => i?.id === element?.id);
-        if (isEdited) {
-          if (!isEdited?.toBeProcessed) {
-            res = false;
-            break;
-          }
-        } else if (!element?.toBeProcessed) {
+    const length = uploadBatchDetailsAPIResponse?.data?.records?.length || 0;
+    for (let i = 0; i < length; i++) {
+      const element = uploadBatchDetailsAPIResponse?.data?.records?.[i];
+      if (!element) continue;
+      const isEdited = itemsToBeUpdated?.[element?.id];
+      if (isEdited) {
+        if (isEdited.some((i) => !i?.toBeProcessed)) {
           res = false;
           break;
         }
+      } else if (element?.beatPlanSchedules?.some((i) => !i?.toBeProcessed)) {
+        res = false;
+        break;
       }
     }
     return res;
@@ -73,19 +208,19 @@ export const useERPBeatPreview = () => {
   const onClickUpdateUploadBatch = () => {
     updateUploadBatchAPI({
       uploadBatchId: uploadBatchId || '',
-      body:
-        editedRecords?.map((item) => {
-          return {
-            id: item?.id,
-            phone: item?.phone,
-            distributorCode: item?.distributorCode,
-            customerDetails_companyName: item?.customerDetails_companyName,
-            mapping_status: item?.mapping_status,
-            mapping_criteria: item?.mapping_criteria,
-            mapping_selected: item?.mapping_selected,
-            toBeProcessed: item?.toBeProcessed,
-          };
-        }) || [],
+      body: Object.keys(itemsToBeUpdated)?.map((key) => {
+        const value = itemsToBeUpdated[key];
+        return {
+          id: key,
+          beatPlanSchedules: value.map((i) => {
+            return {
+              id: i?.id,
+              toBeProcessed: i?.toBeProcessed,
+            };
+          }),
+          toBeProcessed: true,
+        };
+      }),
       params: {
         isConfirmed: true,
       },
@@ -98,88 +233,119 @@ export const useERPBeatPreview = () => {
   };
 
   const selectAll = () => {
-    console.log('called selectAll');
-    let temp = uploadBatchDetailsAPIResponse?.data?.records?.map((i) => {
-      return {
-        ...i,
-        toBeProcessed: true,
-      };
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId || '',
+      params: {
+        entity: MasterEnum.BEATPLAN_MASTER,
+        selectAll: true,
+      },
     });
-
-    let tempEditedRecords = [...editedRecords];
-    if (temp) {
-      for (let i = 0; i < temp?.length; i++) {
-        const element = temp?.[i];
-
-        const originalRecord =
-          uploadBatchDetailsAPIResponse?.data?.records?.filter(
-            (i) => i?.id === element?.id
-          )?.[0];
-
-        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
-
-        if (isEdited) {
-          tempEditedRecords.push(element);
-        } else {
-          tempEditedRecords = tempEditedRecords?.filter(
-            (i) => i?.id !== element?.id
-          );
-        }
-      }
-    }
-
-    setEditedRecords(tempEditedRecords);
   };
 
   const unselectAll = () => {
-    console.log('called unselectAll');
-    let temp = uploadBatchDetailsAPIResponse?.data?.records?.map((i) => {
-      return {
-        ...i,
-        toBeProcessed: false,
-      };
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId || '',
+      params: {
+        entity: MasterEnum.BEATPLAN_MASTER,
+        selectAll: false,
+      },
     });
-
-    let tempEditedRecords = [...editedRecords];
-    if (temp) {
-      for (let i = 0; i < temp?.length; i++) {
-        const element = temp?.[i];
-
-        const originalRecord =
-          uploadBatchDetailsAPIResponse?.data?.records?.filter(
-            (i) => i?.id === element?.id
-          )?.[0];
-
-        let isEdited = originalRecord?.toBeProcessed !== element?.toBeProcessed;
-
-        if (isEdited) {
-          tempEditedRecords.push(element);
-        } else {
-          tempEditedRecords = tempEditedRecords?.filter(
-            (i) => i?.id !== element?.id
-          );
-        }
-      }
+  };
+  const toggleParentSelection = (
+    beatPlanSchedules: BeatPlanSchedules[],
+    parentId: string
+  ) => {
+    const areAllChildrenChecked = beatPlanSchedules?.every(
+      (i) => i?.toBeProcessed
+    );
+    if (areAllChildrenChecked) {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            return {
+              ...i,
+              toBeProcessed: false,
+            };
+          }),
+        };
+      });
+    } else {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            return {
+              ...i,
+              toBeProcessed: true,
+            };
+          }),
+        };
+      });
     }
-
-    setEditedRecords(tempEditedRecords);
   };
 
+  const toggleChildSelection = (
+    beatPlanSchedules: BeatPlanSchedules[],
+    parentId: string,
+    childId: string | undefined,
+    item: BulkImportDataRecord
+  ) => {
+    const isChildChecked = itemsToBeUpdated?.[parentId]
+      ? itemsToBeUpdated?.[parentId]?.find((i) => i?.id === childId)
+          ?.toBeProcessed
+      : item?.beatPlanSchedules?.find((i) => i?.id === childId)?.toBeProcessed;
+    if (isChildChecked) {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            if (i?.id === childId) {
+              return {
+                ...i,
+                toBeProcessed: false,
+              };
+            }
+            return i;
+          }),
+        };
+      });
+    } else {
+      setItemsToBeUpdated((prevState) => {
+        return {
+          ...prevState,
+          [parentId]: beatPlanSchedules?.map((i) => {
+            if (i?.id === childId) {
+              return {
+                ...i,
+                toBeProcessed: true,
+              };
+            }
+            return i;
+          }),
+        };
+      });
+    }
+  };
   const erpCustomerColumnConfig: Record<any, ColumnConfig> = {
-    update: {
-      name: 'Update Data',
-      field: 'component',
-      headerExtra: {
-        type: 'checkbox',
-        onClick: isAllChecked ? unselectAll : selectAll,
-      },
+    checkBox: {
+      name: '',
+      field: 'checkbox',
+      isCheckboxField: true,
     },
-    firmName: { name: 'Firm Name' },
-    customerId: { name: 'Customer ID' },
-    phone: { name: 'Phone Number' },
-    name: { name: 'Contact Name' },
-    gst: { name: 'GST Number' },
-    mappingStatus: { name: 'Mapping Status' },
+    teamMember: {
+      name: 'Team Member',
+      field: 'component',
+    },
+    startDate: { name: 'Start Date' },
+    endDate: { name: 'End Date' },
+    scheduleDate: { name: 'Schedule Date' },
+    type: { name: 'Type' },
+    customers: { name: 'Customers', field: 'component' },
+    routes: { name: 'Routes', field: 'component' },
+    taskStatus: { name: 'Task Status', field: 'component' },
+    reason: { name: 'Reason', field: 'component' },
+    // mappingStatus: { name: 'Mapping Status', field: 'component' },
   };
 
   const columns = useReactTableCell(
@@ -189,7 +355,12 @@ export const useERPBeatPreview = () => {
     () => {},
     '',
     () => {},
-    undefined,
+    {
+      handleCheckboxClick: isAllChecked ? unselectAll : selectAll,
+      checkboxIcon: isAllChecked
+        ? SHARED_SVGS.CheckBoxZonoBlue
+        : SHARED_SVGS.CheckBoxDefault,
+    },
     isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
 
@@ -273,42 +444,158 @@ export const useERPBeatPreview = () => {
     );
   };
 
-  const getData = useCallback(() => {
-    return uploadBatchDetailsAPIResponse?.data?.records?.map(
-      (item: BulkImportDataRecord) => {
-        let isEdited = editedRecords?.find((i) => i?.id === item?.id);
+  const getData = () => {
+    const rowIndexToRowSpanCount = new Map<number, number>();
+    const rowToColIndexToRender = new Map<number, number[]>();
+    const columnData = [];
+    let newIndex = 0;
 
-        if (isEdited) {
-          item = isEdited;
-        }
-
-        return {
-          update: renderCheckbox(item, false),
-          firmName: item?.customerDetails_companyName,
-          customerId:
-            item?.distributorCode || item.customerDetails_distributorCode,
-          phone: item?.phone
-            ? '+91 ' + item?.phone?.slice(3, item?.phone?.length)
-            : 'N/A',
-          name: item?.customerDetails_name || 'N/A',
-          gst: item?.customerDetails_gstin || 'N/A',
-          mappingStatus: (
-            <MappingStatusTag
-              status={
-                item?.mapping_status === 'MAPPING_NOT_FOUND'
-                  ? 'NEW'
-                  : item?.mapping_status
+    uploadBatchDetailsAPIResponse?.data?.records.forEach((item) => {
+      const isEdited = itemsToBeUpdated?.[item?.id];
+      let beatPlanSchedules = item?.beatPlanSchedules;
+      if (isEdited) {
+        beatPlanSchedules = isEdited;
+      }
+      const isParentChecked = itemsToBeUpdated?.[item?.id]?.every(
+        (i) => i?.toBeProcessed
+      );
+      rowIndexToRowSpanCount.set(
+        newIndex,
+        (item?.beatPlanSchedules?.length || 1) + 1
+      );
+      ++newIndex;
+      columnData.push({
+        checkBox: (
+          <img
+            src={
+              isParentChecked
+                ? SHARED_SVGS.CheckBoxZonoBlue
+                : SHARED_SVGS.CheckBoxDefault
+            }
+            alt=""
+            onClick={() =>
+              toggleParentSelection(beatPlanSchedules || [], item?.id)
+            }
+          />
+        ),
+        teamMember: (
+          <ZoCustomerDetails
+            customer={{
+              companyName: item?.teamMemberName || 'N/A',
+              customerName: '',
+              id: item?.id,
+              isLocked: false,
+              mobileNumber: '',
+            }}
+          />
+        ),
+        startDate: item?.startDate
+          ? moment(item?.startDate).format('DD/MM/YYYY')
+          : '-',
+        endDate: item?.endDate
+          ? moment(item?.endDate).format('DD/MM/YYYY')
+          : '-',
+        scheduleDate: null,
+        type: null,
+        taskStatus: null,
+        reason: null,
+        customers: null,
+        mappingStatus: item?.mapping_status ? (
+          <MappingStatusTag
+            status={
+              item?.mapping_status === 'MAPPING_NOT_FOUND'
+                ? 'NEW'
+                : item?.mapping_status
+            }
+            entity={MasterEnum.BEATPLAN_MASTER}
+          />
+        ) : (
+          '-'
+        ),
+      });
+      for (let i = 0; i < (item?.beatPlanSchedules?.length || 0); i++) {
+        const customerChips = [
+          {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: item?.beatPlanSchedules?.[i]?.customerName || '',
+          },
+        ];
+        const routeChips = [
+          {
+            backgroundColor: '#F5F5F5',
+            color: '#000',
+            text: item?.beatPlanSchedules?.[i]?.routeName || '',
+          },
+        ];
+        const isChecked = itemsToBeUpdated?.[item?.id]
+          ? itemsToBeUpdated?.[item?.id]?.find(
+              (idx) => idx?.id === item?.beatPlanSchedules?.[i]?.id
+            )?.toBeProcessed
+          : item?.beatPlanSchedules?.[i]?.toBeProcessed;
+        ++newIndex;
+        columnData.push({
+          checkBox: (
+            <img
+              src={
+                isChecked
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.CheckBoxDefault
               }
-              entity="CUSTOMER"
-              subText={getMappingBasedOnText(
-                item?.mapping_criteria?.criteria || ''
-              )}
+              onClick={() =>
+                toggleChildSelection(
+                  beatPlanSchedules || [],
+                  item?.id,
+                  item?.beatPlanSchedules?.[i]?.id,
+                  item
+                )
+              }
+              alt=""
             />
           ),
-        };
+          teamMember: null,
+          startDate: null,
+          endDate: null,
+          scheduleDate: item?.beatPlanSchedules?.[i]?.scheduledDate
+            ? moment(item?.beatPlanSchedules?.[i]?.scheduledDate).format(
+                'DD/MM/YYYY'
+              )
+            : '-',
+          type: item?.beatPlanSchedules?.[i]?.scheduleStatus || '-',
+          taskStatus: item?.beatPlanSchedules?.[i]?.upload_status
+            ? getTaskTag(item?.beatPlanSchedules?.[i]?.upload_status)
+            : '',
+          reason: (
+            <div
+              style={{
+                maxWidth: 200,
+                fontSize: 12,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {item?.beatPlanSchedules?.[i]?.mdmerror?.message ?? '-'}
+            </div>
+          ),
+          customers: item?.beatPlanSchedules?.[i]?.customerName ? (
+            <Chips tags={customerChips} />
+          ) : (
+            '-'
+          ),
+          routes: item?.beatPlanSchedules?.[i]?.routeName ? (
+            <Chips tags={routeChips} />
+          ) : (
+            '-'
+          ),
+          mappingStatus: null,
+        });
+        rowToColIndexToRender.set(
+          columnData.length - 1,
+          [0, 4, 5, 6, 7, 8, 9, 10]
+        );
       }
-    );
-  }, [uploadBatchDetailsAPIResponse, editedRecords]);
+    });
+    return { columnData, rowIndexToRowSpanCount, rowToColIndexToRender };
+  };
 
   useEffect(() => {
     if (uploadBatchId && !isProcessing) {
@@ -325,7 +612,13 @@ export const useERPBeatPreview = () => {
         },
       });
     }
-  }, [uploadBatchId, pageSize, pageNo, isProcessing]);
+  }, [
+    uploadBatchId,
+    pageSize,
+    pageNo,
+    isProcessing,
+    updateProcessingStatusAPIResponse,
+  ]);
 
   useEffect(() => {
     if (updateUploadBatchAPIResponse?.isSuccess) {
@@ -338,7 +631,8 @@ export const useERPBeatPreview = () => {
   }, [updateUploadBatchAPIResponse]);
 
   console.log('editedRecords: ', editedRecords);
-
+  const { columnData, rowIndexToRowSpanCount, rowToColIndexToRender } =
+    getData();
   return {
     isProcessing,
     uploadBatchId,
@@ -354,5 +648,8 @@ export const useERPBeatPreview = () => {
     getData,
     onClickUpdateUploadBatch,
     updateUploadBatchAPIResponse,
+    columnData,
+    rowIndexToRowSpanCount,
+    rowToColIndexToRender,
   };
 };
