@@ -108,7 +108,7 @@
 }
 
 .order-details-button-view {
-  &.submitted {
+  &.submittedbycustomer {
     padding: 0px 14px 10px;
     flex-direction: row;
     align-items: center;
@@ -116,7 +116,7 @@
     gap: 12px;
   }
 
-  &.draft {
+  &.addingitems {
     padding: 10px 14px;
   }
 }

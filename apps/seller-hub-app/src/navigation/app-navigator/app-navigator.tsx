@@ -7,6 +7,7 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import {
+  CatalogueView,
   defaultDateRangeValue,
   SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
@@ -14,8 +15,10 @@ import {
   ActiveCustomersScreen,
   AddProductScreen,
   CustomerDetailsScreen,
+  GeneralPricingScreen,
   OrderDetailsScreen,
   OrderListScreen,
+  ProductAvailablityScreen,
   SurveyFormScreen,
   UnauthorizedScreen,
 } from '../../screens';
@@ -33,6 +36,9 @@ import {
   useLazyGetWorkspaceQuery,
   updateWorkspace,
   getSellerWorkspaceId,
+  useGetConfigDetailsMutation,
+  ConfigModule,
+  updateCatalogConfig,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -53,6 +59,7 @@ export const AppNavigator: React.FC = () => {
   const customerId = searchParams.get('customerId');
   const token = useAppSelector(getToken);
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [getConfigAPI] = useGetConfigDetailsMutation();
   const workspace = useAppSelector(getSellerWorkspaceId);
 
   const clearParams = () => {
@@ -90,6 +97,19 @@ export const AppNavigator: React.FC = () => {
           } else {
             navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
+          getConfigAPI({
+            workspaceId: String(sellerWorkspaceId),
+            module: ConfigModule.CATALOGUE,
+            rollback: false,
+          })
+            .unwrap()
+            .then((response) => {
+              dispatch(
+                updateCatalogConfig(
+                  response?.config.catalogueView ?? CatalogueView.ListView
+                )
+              );
+            });
         });
     }
   }, [sellerWorkspaceId, token]);
@@ -144,7 +164,6 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
-
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -155,20 +174,26 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":orderId" element={<OrderDetailsScreen />} />
           </Route>
-
           <Route
             path={SELLER_WEBAPP_ROUTES.ADD_PRODUCT}
             element={<AddProductScreen />}
           >
             <Route path=":orderId" element={<AddProductScreen />} />
           </Route>
-
           <Route
             path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
             element={<SurveyFormScreen />}
           >
             <Route path=":formId" element={<SurveyFormScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
+            element={<ProductAvailablityScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PRICING}
+            element={<GeneralPricingScreen />}
+          />
         </>
       )}
 

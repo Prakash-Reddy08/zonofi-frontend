@@ -48,7 +48,6 @@ export const OrderListScreen: React.FC = () => {
         headerProps={{
           title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange),
-          onLeftPress: () => {},
           rightIcons: [SVGS.CalenderIcon],
           onRightPress: (index) => {
             if (index === 0) setShowCalender(true);
