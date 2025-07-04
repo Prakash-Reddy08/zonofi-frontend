@@ -60,6 +60,7 @@ export const OrderDetailsScreen: React.FC = () => {
   );
 
   const [showlDiscountModal, setShowDiscountModal] = useState(false);
+  const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
@@ -119,7 +120,38 @@ export const OrderDetailsScreen: React.FC = () => {
       setOrderLineDiscountData(summary);
     }
     setShowDiscountModal(true);
+    setShowOrderSummary(false);
     setOrderDiscountType('order');
+  };
+
+  const onShowOrderSummary = () => {
+    if (poDetailsData) {
+      const validLines = poDetailsData.lines.filter(
+        (line) =>
+          typeof line.productVariantId === 'number' &&
+          !isNaN(line.productVariantId)
+      );
+
+      const summary: OrderDataSummary = {
+        total: Number(poDetailsData.total),
+        tax: Number(poDetailsData.tax),
+        totalWithTax: Number(poDetailsData.totalWithTax),
+        discount: Number(poDetailsData.discount),
+        lines: validLines.map(
+          (line): OrderDataLine => ({
+            price: Number(line.unitPrice),
+            newQty: Number(line.newQnty),
+            quantity: Number(line.quantity),
+            packSize: line.packSize,
+            productVariantId: line.productVariantId,
+          })
+        ),
+      };
+
+      setOrderLineDiscountData(summary);
+    }
+    setShowDiscountModal(true);
+    setShowOrderSummary(true);
   };
 
   return (
@@ -164,7 +196,6 @@ export const OrderDetailsScreen: React.FC = () => {
               <EmptyStateView
                 imageSrc={SVGS.NoProductIcon}
                 message="No Products found"
-                className="order-product-empty-view"
               />
             ) : (
               <>
@@ -202,11 +233,20 @@ export const OrderDetailsScreen: React.FC = () => {
           ] as string[]
         ).includes(orderStatus) && (
           <View className="order-details-bottom-container">
-            <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-              <Text className="order-details-bottom-container-text font-medium">
-                {'+ Add Order Level Discount'}
-              </Text>
-            </TouchableOpacity>
+            <View className="order-details-bottom-container-view">
+              <TouchableOpacity onPress={onShowOrderSummary}>
+                <Text className="order-details-bottom-container-text font-medium">
+                  {'View Order Summary'}
+                </Text>
+              </TouchableOpacity>
+              <View className="order-details-bottom-container-border" />
+              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                <Text className="order-details-bottom-container-text font-medium">
+                  {'+ Add Order Level Discount'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
             <View
               className={`order-details-button-view ${orderStatus.toLowerCase()}`}
             >
@@ -256,6 +296,7 @@ export const OrderDetailsScreen: React.FC = () => {
         orderDiscountType={orderDiscountType as OrderDiscountLevel}
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
+        isOrderSummary={showOrderSummary}
       />
     </>
   );

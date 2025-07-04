@@ -3,11 +3,38 @@
     color: #091e42;
     font-size: 18px;
   }
+
+  &-order-summary__view {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+
+    .order-summary-left {
+      position: absolute;
+      left: 10px;
+      font-size: 18px;
+      color: #0067ff;
+    }
+
+    .order-summary-center {
+      text-align: center;
+      color: #091e42;
+      font-size: 18px;
+    }
+  }
+
   &__summary {
     border-radius: 12px;
     border: 1px solid #f1f2f4;
-    padding: 16px 20px 18px;
+    padding: 16px 20px 0px;
   }
+
+  &__with-padding-bottom {
+    padding-bottom: 18px;
+  }
+
   &__toggle-group {
     display: flex;
     align-items: center;

@@ -25,6 +25,7 @@ interface AddOrderDiscountModalProps {
     discount: number;
     discountType: string;
   };
+  isOrderSummary?: boolean;
 }
 
 // Dummy constants for web version (replace with real ones as needed)
@@ -56,6 +57,7 @@ function DiscountModal({
   orderSummary,
   orderDiscountType,
   orderLevelDiscount,
+  isOrderSummary = false,
 }: AddOrderDiscountModalProps) {
   const [discountType, setDiscountType] = useState<DiscountType>('percent');
   const [discountValue, setDiscountValue] = useState('');
@@ -235,123 +237,151 @@ function DiscountModal({
       PaperProps={{ className: 'discount-modal__drawer-paper' }}
     >
       <Box className="discount-modal__container">
-        <div className="discount-modal__header font-semibold">
-          {orderDiscountType === 'item'
-            ? Strings.ADD_ITEM_LEVEL_DISC
-            : Strings.ADD_ORDER_LEVEL_DISC}
-        </div>
-        <div className="discount-modal__summary">
-          {orderDiscountType === 'item' ? (
-            <ItemLevelSummary data={data} />
-          ) : (
-            <OrderLedgerSummary orderSummary={orderSummary} />
-          )}
-          <div className="discount-modal__input-section">
-            <div className="discount-modal__input-label font-medium">
-              <span>
-                {discountType === 'percent'
-                  ? Strings.DISCOUNT_INFO_LABEL_PERCENT
-                  : Strings.DISCOUNT_INFO_LABEL_VALUE}
-              </span>
+        {isOrderSummary ? (
+          <div className="discount-modal-order-summary__view">
+            <div onClick={onClose} className="order-summary-left font-semibold">
+              {'Close'}
             </div>
-            <div
-              className="discount-modal__input-row"
-              style={{ border: `1px solid ${error ? '#e53935' : '#758195'}` }}
-            >
-              <div className="discount-modal__toggle-group">
-                <button
-                  className={clsx(
-                    'discount-modal__toggle-button',
-                    discountType === 'direct' &&
-                      'discount-modal__toggle-button--selected'
-                  )}
-                  onClick={() => {
-                    setDiscountType('direct');
-                    setDiscountValue('');
-                  }}
-                  type="button"
-                >
-                  {Strings.RUPEE_SIGN}
-                </button>
-                <button
-                  className={clsx(
-                    'discount-modal__toggle-button',
-                    discountType === 'percent' &&
-                      'discount-modal__toggle-button--selected'
-                  )}
-                  onClick={() => {
-                    setDiscountType('percent');
-                    setDiscountValue('');
-                  }}
-                  type="button"
-                >
-                  {Strings.PERCENT}
-                </button>
-              </div>
-              <input
-                className="discount-modal__input font-medium"
-                placeholder={Strings.ENTER_VALUE}
-                type="number"
-                inputMode="numeric"
-                value={discountValue}
-                onChange={(e) => setDiscountValue(e.target.value)}
-                min={0}
-              />
+            <div className="order-summary-center font-semibold">
+              {'Order Summary'}
             </div>
-            {error && (
-              <div className="discount-modal__error font-medium">{error}</div>
-            )}
           </div>
+        ) : (
+          <div className="discount-modal__header font-semibold">
+            {orderDiscountType === 'item'
+              ? Strings.ADD_ITEM_LEVEL_DISC
+              : Strings.ADD_ORDER_LEVEL_DISC}
+          </div>
+        )}
 
-          <div className="discount-modal__estimate">
-            <div className="discount-modal__estimate-label font-semibold">
-              {Strings.ESTIMATE}
-            </div>
-            {estimate
-              .filter((_) =>
-                orderDiscountType === 'order' ? _.level !== 'item' : true
-              )
-              .map((item, idx) => (
-                <React.Fragment key={idx}>
-                  <div
-                    className={clsx(
-                      'discount-modal__estimate-row',
-                      item.highlight
-                        ? 'discount-modal__estimate-row--highlight font-medium'
-                        : 'discount-modal__estimate-row--no-highlight font-regular'
-                    )}
-                  >
-                    {item.text}
-                    <span
-                      className={
-                        item.highlight
-                          ? 'discount-modal__estimate-row--highlight font-medium'
-                          : 'discount-modal__estimate-row--value'
-                      }
-                    >
-                      {item.value}
-                    </span>
-                  </div>
-                  {item.divider && (
-                    <div className="discount-modal__estimate-row--divider" />
-                  )}
-                </React.Fragment>
-              ))}
+        {isOrderSummary ? (
+          <div className="discount-modal__summary">
+            <OrderLedgerSummary
+              orderSummary={orderSummary}
+              showDivider={false}
+              needHeading={false}
+            />
           </div>
-        </div>
-        <div className="discount-modal__actions">
-          {actions.map((button, idx) => (
-            <button
-              key={button.text}
-              className={button.className}
-              onClick={button.onClick}
-              disabled={button.disabled}
-              type="button"
-            >
-              {button.text}
-            </button>
-          ))}
-        </div>
+        ) : (
+          <div>
+            <div className="discount-modal__summary discount-modal__with-padding-bottom">
+              {orderDiscountType === 'item' ? (
+                <ItemLevelSummary data={data} />
+              ) : (
+                <OrderLedgerSummary orderSummary={orderSummary} />
+              )}
+              <div className="discount-modal__input-section">
+                <div className="discount-modal__input-label font-medium">
+                  <span>
+                    {discountType === 'percent'
+                      ? Strings.DISCOUNT_INFO_LABEL_PERCENT
+                      : Strings.DISCOUNT_INFO_LABEL_VALUE}
+                  </span>
+                </div>
+                <div
+                  className="discount-modal__input-row"
+                  style={{
+                    border: `1px solid ${error ? '#e53935' : '#758195'}`,
+                  }}
+                >
+                  <div className="discount-modal__toggle-group">
+                    <button
+                      className={clsx(
+                        'discount-modal__toggle-button',
+                        discountType === 'direct' &&
+                          'discount-modal__toggle-button--selected'
+                      )}
+                      onClick={() => {
+                        setDiscountType('direct');
+                        setDiscountValue('');
+                      }}
+                      type="button"
+                    >
+                      {Strings.RUPEE_SIGN}
+                    </button>
+                    <button
+                      className={clsx(
+                        'discount-modal__toggle-button',
+                        discountType === 'percent' &&
+                          'discount-modal__toggle-button--selected'
+                      )}
+                      onClick={() => {
+                        setDiscountType('percent');
+                        setDiscountValue('');
+                      }}
+                      type="button"
+                    >
+                      {Strings.PERCENT}
+                    </button>
+                  </div>
+                  <input
+                    className="discount-modal__input font-medium"
+                    placeholder={Strings.ENTER_VALUE}
+                    type="number"
+                    inputMode="numeric"
+                    value={discountValue}
+                    onChange={(e) => setDiscountValue(e.target.value)}
+                    min={0}
+                  />
+                </div>
+                {error && (
+                  <div className="discount-modal__error font-medium">
+                    {error}
+                  </div>
+                )}
+              </div>
+
+              <div className="discount-modal__estimate">
+                <div className="discount-modal__estimate-label font-semibold">
+                  {Strings.ESTIMATE}
+                </div>
+                {estimate
+                  .filter((_) =>
+                    orderDiscountType === 'order' ? _.level !== 'item' : true
+                  )
+                  .map((item, idx) => (
+                    <React.Fragment key={idx}>
+                      <div
+                        className={clsx(
+                          'discount-modal__estimate-row',
+                          item.highlight
+                            ? 'discount-modal__estimate-row--highlight font-medium'
+                            : 'discount-modal__estimate-row--no-highlight font-regular'
+                        )}
+                      >
+                        {item.text}
+                        <span
+                          className={
+                            item.highlight
+                              ? 'discount-modal__estimate-row--highlight font-medium'
+                              : 'discount-modal__estimate-row--value'
+                          }
+                        >
+                          {item.value}
+                        </span>
+                      </div>
+                      {item.divider && (
+                        <div className="discount-modal__estimate-row--divider" />
+                      )}
+                    </React.Fragment>
+                  ))}
+              </div>
+            </div>
+            <div className="discount-modal__actions">
+              {actions.map((button, idx) => (
+                <button
+                  key={button.text}
+                  className={button.className}
+                  onClick={button.onClick}
+                  disabled={button.disabled}
+                  type="button"
+                >
+                  {button.text}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </Box>
     </SwipeableDrawer>
   );
