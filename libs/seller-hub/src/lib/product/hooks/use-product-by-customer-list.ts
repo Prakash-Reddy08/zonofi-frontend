@@ -1,6 +1,5 @@
-import { useEffect, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import {
-  useGetProductsMutation,
   useAppSelector,
   getOrderDetails,
   getSearchKey,
@@ -11,22 +10,31 @@ import {
   ErrorVariants,
   showToast,
   ProductVariant,
+  CategoryTreeItem,
+  useGetProductsByCustomerMutation,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce } from 'lodash';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
+  const navigate = useNavigate();
   const orderInfo = useAppSelector(getOrderDetails);
   const searchKey = useAppSelector(getSearchKey);
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
-    useGetProductsMutation();
+    useGetProductsByCustomerMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const [selectedCategories, setSelectedCategories] = useState<
+    CategoryTreeItem[]
+  >([]);
 
-  const lastActionRef = useRef<'addProduct' | 'updateOrRemove' | null>(null);
+  const lastActionRef = useRef<
+    'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
+  >(null);
   const totalRef = useRef<number | null>(null);
   const searchKeyRef = useRef(searchKey);
 
@@ -54,10 +62,16 @@ export const useProductByCustomerList = () => {
           sortBy: 'sortOrder',
           sortDirection: SortDirection.ASCENDING,
           customerId: orderInfo.customerId,
+          includeCategoryTreeList: true,
+          ...(searchKeyRef.current?.length === 0
+            ? {
+                categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
+              }
+            : {}),
         },
       });
     }, 500),
-    []
+    [selectedCategories]
   );
 
   useEffect(() => {
@@ -74,6 +88,15 @@ export const useProductByCustomerList = () => {
     );
   }, [getProductsListApiResponse?.data?.products]);
 
+  useEffect(() => {
+    if (
+      getProductsListApiResponse.data?.categoryTree &&
+      getProductsListApiResponse.data?.categoryTree?.[0]?.children?.length > 0
+    ) {
+      setCategoryTree(getProductsListApiResponse.data?.categoryTree?.[0]);
+    }
+  }, [getProductsListApiResponse.data?.categoryTree]);
+
   const {
     data: productsData,
     pageNo,
@@ -86,7 +109,7 @@ export const useProductByCustomerList = () => {
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey],
+    dependencies: [searchKey, selectedCategories],
     isError: getProductsListApiResponse.isError,
   });
 
@@ -149,11 +172,18 @@ export const useProductByCustomerList = () => {
       editRemoveOrderResponse.data.orderLines.length > 0
     ) {
       const updatedItems = editRemoveOrderResponse.data.orderLines.map(
-        (line) => ({
-          productVariantId: line.productVariantId as number,
-          productMOQ: line.minOrderQty as number,
-          quantity: line.quantity as number,
-        })
+        (line) => {
+          const item = {
+            productVariantId: line.productVariantId as number,
+            productMOQ: line.minOrderQty as number,
+            quantity: line.quantity as number,
+            ...(lastActionRef.current === 'replaceProduct' && {
+              replaceProductVariantId: orderInfo?.productVariantId,
+            }),
+          };
+
+          return item;
+        }
       );
 
       dispatch(updateProductLineItems(updatedItems));
@@ -168,6 +198,9 @@ export const useProductByCustomerList = () => {
         );
       }
 
+      if (lastActionRef.current === 'replaceProduct') {
+        navigate(-1);
+      }
       lastActionRef.current = null;
     } else if (editRemoveOrderResponse.isError) {
       dispatch(
@@ -181,6 +214,40 @@ export const useProductByCustomerList = () => {
     }
   }, [editRemoveOrderResponse]);
 
+  const onReplaceProductPress = (product: ProductVariant) => {
+    const isOrderReplace = orderInfo.variantType === 'order-replace';
+    const isOrderMap = orderInfo.variantType === 'order-map';
+
+    if (!isOrderMap && !isOrderReplace) return;
+
+    const lineItem = {
+      productVariantId: product.productVariantId,
+      quantity: product.minOrderQty,
+      poFileLineId: orderInfo.poFileLineId,
+      ...(isOrderReplace && { orderLineId: orderInfo.orderLineId }),
+    };
+    lastActionRef.current = 'replaceProduct';
+    editRemoveOrderApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: orderInfo.customerId,
+        orderId,
+        poFileId: orderInfo.poFileId,
+        lines: [lineItem],
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (searchKeyRef.current?.length !== 0) {
+      setSelectedCategories([]);
+    }
+  }, []);
+
+  const onSearchCancel = () => {
+    searchKeyRef.current = '';
+  };
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -190,6 +257,11 @@ export const useProductByCustomerList = () => {
     isPageLoading,
     resetAll,
     onAddProductPress,
+    onReplaceProductPress,
     onProductRemoveAndUpdate,
+    categoryTree,
+    setSelectedCategories,
+    onSearchCancel,
+    searchKey: searchKeyRef.current,
   };
 };

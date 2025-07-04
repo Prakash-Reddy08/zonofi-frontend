@@ -333,6 +333,22 @@ const TemplateComponents = (
       ))}
     </View>
   ),
+  video: (templateName: string, text: string, file?: FileParams[]) => (
+    <View>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      <Text>THIS IS VIDEO</Text>
+    </View>
+  ),
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (

@@ -11,28 +11,21 @@ import {
   dispatch,
   getSellerWorkspaceId,
   useAppSelector,
-  useGetConfigDetailsMutation,
-  ConfigModule,
-  updateCatalogConfig,
   useCheckoutOrdersMutation,
   updateProductLineItems,
   OrderDataLine,
+  updateOrderDetails,
+  ProductCardVariant,
 } from '@zonofi/zono-money-store';
 import {
-  CatalogueView,
   OrderDiscountLevel,
-  OrderProductActionType,
   OrderProductUpdateType,
   SortDirection,
   DiscountType,
+  SELLER_WEBAPP_ROUTES,
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
-import {
-  patchOrderLines,
-  patchRemovedOrderLines,
-  processBasicApiResponse,
-  processOrderPatchResponse,
-} from '../helper';
+import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
 
 export const useOrderDetailsApi = ({
   orderId,
@@ -41,10 +34,8 @@ export const useOrderDetailsApi = ({
 }) => {
   const navigate = useNavigate();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
-  const [actionType, setActionType] = useState<OrderProductActionType>();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
-  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
   const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
@@ -61,41 +52,23 @@ export const useOrderDetailsApi = ({
     return mappedLines?.[0]?.orderId?.toString() || '';
   }, [poDetailsData]);
 
-  useEffect(() => {
-    if (getConfigAPIResponse?.isUninitialized) {
-      getConfigAPI({
-        workspaceId: String(sellerWorkspaceId),
-        module: ConfigModule.CATALOGUE,
-        rollback: false,
-      });
-    }
-  }, [getConfigAPIResponse]);
-
-  useEffect(() => {
-    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
-      dispatch(
-        updateCatalogConfig(
-          getConfigAPIResponse.data?.config.catalogueView ??
-            CatalogueView.ListView
-        )
-      );
-    }
-  }, [getConfigAPIResponse]);
-
+  const PODetailsApiCall = () => {
+    fetchPODetailsApi({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        pofileId: orderId as string,
+        includeInvoice: true,
+        includePromotion: true,
+        includeTax: true,
+        sortBy: 'sequence',
+        sortDirection: SortDirection.ASCENDING,
+        includePromotionData: true,
+      },
+    });
+  };
   useEffect(() => {
     if (orderId) {
-      fetchPODetailsApi({
-        workspaceId: sellerWorkspaceId,
-        body: {
-          pofileId: orderId,
-          includeInvoice: true,
-          includePromotion: true,
-          includeTax: true,
-          sortBy: 'sequence',
-          sortDirection: SortDirection.ASCENDING,
-          includePromotionData: true,
-        },
-      });
+      PODetailsApiCall();
     }
   }, [orderId]);
 
@@ -104,7 +77,7 @@ export const useOrderDetailsApi = ({
       setPoDetailsData(pODetailsApiResponse.data);
 
       const { lines } = pODetailsApiResponse.data;
-      if (lines.length > 0) {
+      if (lines?.length > 0) {
         const lineItems = lines.map((item) => ({
           productVariantId: item.productVariantId,
           productMOQ: item.MOQ,
@@ -117,7 +90,6 @@ export const useOrderDetailsApi = ({
   }, [pODetailsApiResponse]);
 
   const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
-    setActionType(OrderProductActionType.EDIT);
     const updateOrder =
       type === OrderProductUpdateType.QUANTITY
         ? editRemoveOrderApi
@@ -187,7 +159,6 @@ export const useOrderDetailsApi = ({
     quantity: number,
     productVariantId: number
   ) => {
-    setActionType(OrderProductActionType.REMOVE);
     updatePriceAndDiscountApi({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -219,44 +190,46 @@ export const useOrderDetailsApi = ({
     discount: number,
     orderDiscountType: OrderDiscountLevel
   ) => {
-    addDiscountApi({
-      workspaceId: sellerWorkspaceId,
-      body: {
-        customerId: poDetailsData?.customerId ?? '',
-        lines: [
-          {
-            quantity: line?.quantity,
-            productVariantId: line?.productVariantId,
+    const customerId = poDetailsData?.customerId ?? '';
+    const { quantity, productVariantId } = line;
+    const linePayload = { quantity, productVariantId };
+
+    const body =
+      orderDiscountType === 'item'
+        ? {
+            customerId,
+            orderId: currentOrderId,
+            lines: [
+              {
+                ...linePayload,
+                discount,
+                discountType,
+              },
+            ],
+          }
+        : {
+            customerId,
+            orderId: currentOrderId,
             discount,
             discountType,
-          },
-        ],
-        orderId: currentOrderId,
-      },
+            lines: [linePayload],
+          };
+
+    addDiscountApi({
+      workspaceId: sellerWorkspaceId,
+      body,
     });
   };
 
   useEffect(() => {
     processOrderPatchResponse(updatePriceAndDiscountResponse, () => {
-      patchOrderLines(
-        updatePriceAndDiscountResponse.data,
-        setPoDetailsData,
-        actionType as OrderProductActionType
-      );
+      PODetailsApiCall();
     });
   }, [updatePriceAndDiscountResponse]);
 
   useEffect(() => {
     processOrderPatchResponse(editRemoveOrderResponse, () => {
-      if (actionType === OrderProductActionType.EDIT) {
-        patchOrderLines(
-          editRemoveOrderResponse.data,
-          setPoDetailsData,
-          OrderProductActionType.EDIT
-        );
-      } else {
-        patchRemovedOrderLines(editRemoveOrderResponse.data, setPoDetailsData);
-      }
+      PODetailsApiCall();
     });
   }, [editRemoveOrderResponse]);
 
@@ -289,13 +262,25 @@ export const useOrderDetailsApi = ({
 
   useEffect(() => {
     processOrderPatchResponse(addDiscountApiResponse, () => {
-      patchOrderLines(
-        addDiscountApiResponse.data,
-        setPoDetailsData,
-        OrderProductActionType.EDIT
-      );
+      PODetailsApiCall();
     });
   }, [addDiscountApiResponse]);
+
+  const onReplacePress = (lineItem: POLine, type: ProductCardVariant) => {
+    dispatch(
+      updateOrderDetails({
+        customerName: poDetailsData?.customerFirmName ?? 'N/A',
+        orderRefCode: poDetailsData?.refOrderNumber ?? 'N/A',
+        customerId: poDetailsData?.customerId ?? '',
+        productVariantId: lineItem?.productVariantId,
+        variantType: type,
+        poFileId: poDetailsData?.pofileId,
+        poFileLineId: lineItem?.poFileLineId,
+        orderLineId: lineItem?.orderLineId,
+      })
+    );
+    navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
+  };
 
   return {
     poDetailsData,
@@ -310,5 +295,6 @@ export const useOrderDetailsApi = ({
     checkoutApiResponse,
     currentOrderId,
     onApplyDiscount,
+    onReplacePress,
   };
 };

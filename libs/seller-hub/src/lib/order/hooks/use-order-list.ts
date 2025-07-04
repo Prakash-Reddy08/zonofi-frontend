@@ -86,7 +86,7 @@ export const useOrderList = () => {
           ? 'Today’s Orders'
           : isThisWeek(startDate, endDate)
           ? 'This Week’s Orders'
-          : 'Orders'
+          : 'Search Orders'
         : 'Orders',
   };
 
@@ -232,7 +232,7 @@ export const useOrderList = () => {
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
-    dispatch(updateOrderStatus(lastPath as string));
+    dispatch(updateOrderStatus(order.status));
     navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`);
   };
 

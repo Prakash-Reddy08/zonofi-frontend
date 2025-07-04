@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './segment-group.scss';
 import { Channel } from '../channel/channel';
 import { SegmentItem } from '../segment-item/segment-item';
@@ -22,7 +22,6 @@ const getSelectedChannelsCount = (
       selectedChannelIds.includes(channel.id)
     ).length;
   }
-
   if (folder.subFolders) {
     folder.subFolders.forEach((subFolder) => {
       count += getSelectedChannelsCount(subFolder, selectedChannelIds);
@@ -39,6 +38,13 @@ export const SegmentGroup: React.FC<SegmentGroupProps> = ({
   toggleChecked,
 }) => {
   const [expandedFolderId, setExpandedFolderIds] = useState<string[]>([]);
+
+  // Expand all folders initially
+  useEffect(() => {
+    if (folders) {
+      setExpandedFolderIds(folders.map((folder) => folder.id));
+    }
+  }, [folders]);
 
   return (
     <div className="segment-group primary-font-semibold">

@@ -134,7 +134,7 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
                 }}
                 error={inputErrors?.isError}
                 onBlur={() => {}}
-                placeholder="Enter Mobile no / Email"
+                placeholder="Enter Mobile no"
                 startAdornment={sellerDetails?.isEmail ? '' : '+91'}
                 containerStyles={{
                   backgroundColor: '#ffffff',

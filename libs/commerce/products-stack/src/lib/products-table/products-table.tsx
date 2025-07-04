@@ -33,7 +33,7 @@ export const ProductsTable: React.FC<{
     });
 
     return temp;
-  }, [table]);
+  }, [table, data]);
 
   return (
     <div className="products-table">
@@ -68,7 +68,9 @@ export const ProductsTable: React.FC<{
                           colSpan={columns.length}
                           className="seller-font-size-small primary-font-semibold"
                         >
-                          {subRow?.original?.parentSku || 'Parent SKU'}
+                          {subRow?.original?.parentSku
+                            ? `SKU: ${subRow?.original?.parentSku}`
+                            : 'Parent SKU'}
                         </td>
                       </tr>
                     );

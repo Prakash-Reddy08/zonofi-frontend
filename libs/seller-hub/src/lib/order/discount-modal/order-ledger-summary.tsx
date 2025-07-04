@@ -1,14 +1,7 @@
 import { OrderDataSummary } from '@zonofi/zono-money-store';
 import { Divider } from '../../components';
 import './discount-modal.scss';
-
-const Strings = {
-  TOTAL_ORDER_VALUE: 'Total Order Value',
-  SCHEME_SAVINGS: 'Scheme Savings',
-  GROSS_ORDER_VALUE: 'Gross Order Value',
-  NET_ORDER_VALUE: 'Net Order Value',
-  TAX: 'Tax',
-};
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 interface OrderLedgerSummaryProps {
   orderSummary?: OrderDataSummary;
@@ -17,25 +10,59 @@ interface OrderLedgerSummaryProps {
 function OrderLedgerSummary({ orderSummary }: OrderLedgerSummaryProps) {
   if (!orderSummary) return null;
 
-  const grossOrderValue =
-    Number(orderSummary.total) - Number(orderSummary.discount);
+  const orderSummaryInfo = [
+    {
+      id: 0,
+      title: 'Order Amount',
+      value: getFormattedAmount(orderSummary?.total),
+    },
+    {
+      id: 1,
+      title: 'Scheme Savings',
+      value: `- ${getFormattedAmount(orderSummary?.discount)}`,
+      color: 'scheme-color',
+    },
+    {
+      id: 2,
+      title: 'Gross Amount',
+      value: getFormattedAmount(
+        Number(orderSummary.total) - Number(orderSummary.discount)
+      ),
+    },
+    {
+      id: 3,
+      title: 'Tax',
+      value: `+ ${getFormattedAmount(orderSummary?.tax)}`,
+      color: 'tax-color',
+    },
+    {
+      id: 4,
+      title: 'Net Order Value',
+      value: getFormattedAmount(orderSummary?.totalWithTax),
+    },
+  ];
 
   return (
-    <div className="discount-modal__order-summary">
-      <div>
-        {Strings.TOTAL_ORDER_VALUE}: ₹{orderSummary.total}
+    <div className="order-summary-card">
+      <div className="order-summary-card--title font-medium">
+        {'ORDER SUMMARY'}
       </div>
-      <div>
-        {Strings.SCHEME_SAVINGS}: ₹{orderSummary.discount}
-      </div>
-      <div>
-        {Strings.GROSS_ORDER_VALUE}: ₹{grossOrderValue}
-      </div>
-      <div>
-        {Strings.NET_ORDER_VALUE}: ₹{orderSummary.totalWithTax}
-      </div>
-      <div>
-        {Strings.TAX}: ₹{orderSummary.tax}
+
+      <div className="order-summary-card--summary-item">
+        {orderSummaryInfo.map((item) => {
+          return (
+            <div>
+              <div className="order-summary-card--summary-title font-regular">
+                {item?.title}
+              </div>
+              <div
+                className={`order-summary-card--summary-value font-medium ${item.color}`}
+              >
+                {item?.value}
+              </div>
+            </div>
+          );
+        })}
       </div>
       <Divider className="discount-modal__divider" />
     </div>

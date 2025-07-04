@@ -133,6 +133,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
+        autoFocus={false}
         anchorOrigin={anchorOrigin}
         transformOrigin={transformOrigin}
         slotProps={{

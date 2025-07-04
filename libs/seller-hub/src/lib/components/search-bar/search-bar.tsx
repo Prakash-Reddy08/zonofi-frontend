@@ -9,6 +9,7 @@ import {
   removeSearchKey,
   updateSearchKey,
 } from '@zonofi/zono-money-store';
+import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 
 interface SearchBarProps {
   placeholderText: string;
@@ -29,7 +30,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   return (
     <View className="search-bar">
-      <img src={SVGS.SearchIcon} />
+      <img src={SVGS.SearchIcon} alt="search" />
       <input
         type="text"
         className="search-input"
@@ -37,12 +38,12 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         value={searchKey}
         onChange={(e) => dispatch(updateSearchKey(e.target.value))}
       />
-      {searchKey && (
-        <img
-          src={SVGS.CrossRedIcon}
-          onClick={() => dispatch(removeSearchKey())}
-        />
-      )}
+      <CrossIcon
+        color="#000"
+        onClick={() => dispatch(updateSearchKey(''))}
+        height={16}
+        width={16}
+      />
     </View>
   );
 };
