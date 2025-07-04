@@ -71,6 +71,8 @@ export const BeatPlanScreen: React.FC = () => {
     setWarningModal,
     onDeleteBeatPlan,
     navigate,
+    searchText,
+    dispalySearchResult,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -310,6 +312,19 @@ export const BeatPlanScreen: React.FC = () => {
             extraJSXElements={[renderHeaderLeftContent()]}
           />
           <AppliedSiftFilterView />
+          {searchText && dispalySearchResult && (
+            <div className="beat-plan-count-result-container">
+              <span className="beat-plan-count-result-container-text primary-font-regular">
+                {beatPlansListViewData?.data?.length} result found{' '}
+              </span>
+              <span
+                onClick={onClearSearch}
+                className="beat-plan-count-result-container-clear primary-font-regular"
+              >
+                clear
+              </span>
+            </div>
+          )}
 
           <div className="beat-plan-list-table-view">
             {beatPlansListViewData?.isLoading ? (
