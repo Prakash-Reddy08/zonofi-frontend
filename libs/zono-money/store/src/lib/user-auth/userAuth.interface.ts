@@ -1,74 +1,6 @@
-export enum AppType {
-  ZONOFI = 'zonofi',
-  FIELD_COLLECTION = 'fc',
-  SELLER = 'seller',
-}
-
-export interface UserAuthResponse {
-  address: string;
-  city: string;
-  contentType: string;
-  email: string;
-  firstName: string;
-  id: string;
-  integrationToken: string;
-  isVerified: boolean;
-  lastName: string;
-  mobile: string;
-  profilePic: string;
-  refreshToken: string;
-  registeredOn: string;
-  role: string;
-  subtitle: string;
-  systemFirstName: string;
-  systemLastName: string;
-  token: string;
-  userType: string;
-  workspace?: Workspace;
-  appType?: AppType;
-}
-
-export interface Workspace {
-  id: string;
-  spaceName: string;
-  location: number[];
-  address?: any;
-  userId: string;
-  createdDate: Date;
-  updatedDate: Date;
-  updatedBy?: any;
-  profilePic?: any;
-  timeZone: string;
-  defaultCurrencyCode: string;
-  isoLanguageCode?: any;
-  isoCountryCode: string;
-}
-
-export interface SendOtpResponse {
-  status: string;
-  attemptsLeft: number;
-  loginAttemptsLeftmessage: string;
-  otp: number;
-  message?: string;
-}
-
-export interface UserTokens {
-  token: string;
-  refreshToken: string;
-}
-
-export interface RewardNotification {
-  userId: string;
-  workspaceId: string;
-  transaction_id: string;
-  mobile: string;
-  entity: string;
-  action: string;
-  data: amountData;
-}
-export interface amountData {
-  amount: number;
-  payoutStatus: string;
+export enum ScreenOrientationType {
+  LANDSCAPE = 'landscape-primary',
+  PORTRAIT = 'portrait-primary',
 }
 
 export interface ValidateGstInResponse {
@@ -78,7 +10,7 @@ export interface ValidateGstInResponse {
   gstin_number: string;
 }
 
-export interface UserAddress {
+interface UserAddress {
   bnm: string;
   st: string;
   loc: string;
@@ -125,4 +57,90 @@ export interface RecordEngagementRequest {
 
 export interface RecordEngagementResponse {
   message: string;
+}
+
+export interface Workspace {
+  id: string;
+  teamOwnerInviteId: string;
+  spaceName: string;
+  code: string;
+  location: null;
+  address: null;
+  userId: string;
+  profilePic: string;
+  timeZone: string;
+  isBuyer: null;
+  isSeller: boolean;
+  businessCategory: null;
+  industry: null;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string;
+  isoCountryCode: string;
+  businessDetails: BusinessDetails;
+  role: string;
+  isSelfService: boolean;
+  isSellerTeamOwner: boolean;
+  user: User;
+  gstValidityEndDate: null | string;
+  balance?: string;
+}
+
+interface User {
+  firstName: string;
+  lastName: string;
+  mobile: string;
+  city: null;
+  role: null;
+  otp: string;
+  emailOTP: string;
+  profilePic: null;
+  contentType: string;
+  address: null;
+  email: string;
+  isVerified: boolean;
+  isProfileUpdate: boolean;
+  token: string;
+  refreshToken: string;
+  integrationToken: null;
+  subtitle: null;
+  registeredOn: string;
+  createdAt: string;
+  updatedAt: string;
+  id: string;
+  userType: null;
+  isBotUser: boolean;
+  autoPopulateOTP: boolean;
+  isEmailVerified: boolean;
+}
+
+interface BusinessDetails {
+  id: string;
+  companyName: string;
+  referenceCode: null;
+  companyEmail: string;
+  gstin: string;
+  businessPAN: null;
+  mobile: string;
+  physicalAddress: PhysicalAddress;
+  gstPortalUserName: null;
+  gstPortalPassword: null;
+  legalName: string;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
+  isSandBox: boolean;
+  isAutoInvoiceComm: boolean;
+  communicationHierarchy: null | string;
+  routeHierarchy: null | string;
+  companyRefCode: string;
+}
+
+interface PhysicalAddress {
+  postcode: string;
+  city: string;
+  state: string;
+  neighborhood: string;
+  formatted: string;
+  suburb: string;
+  pinCode: string;
 }

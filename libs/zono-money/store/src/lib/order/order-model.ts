@@ -1,3 +1,5 @@
+import { store } from '../root/ReduxStore.store';
+
 export interface OrderDetailsRequest {
   workspaceId: string;
   orderId: number;
@@ -73,6 +75,8 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  discountType?: DiscountType;
+  discount?: number;
   productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
@@ -619,10 +623,12 @@ interface Zone {
   id: number;
 }
 
+export type ErrorItem = ErrorsRes | string;
+
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: ErrorsRes[];
+  errors: ErrorItem[];
   order: OrderDetailsResponse;
 }
 
@@ -996,4 +1002,89 @@ export interface UpdatePOStatusRequest {
   customerId: string;
   poFileId: string;
   status: string;
+}
+
+export interface AcceptOrderRequest {
+  orderId?: number;
+  status: string;
+}
+
+export type OrderRootState = ReturnType<typeof store.getState>;
+
+export interface OrderDataLine {
+  price: number;
+  newQty: number;
+  quantity: number;
+  title?: string;
+  packSize?: string | number;
+  productVariantId: number;
+}
+
+export interface OrderDataSummary {
+  total: number;
+  discount: number;
+  totalWithTax: number;
+  tax: number;
+  lines: OrderDataLine[];
+}
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
+  includeDivision?: boolean;
+  searchKeyword?: string;
+  startDate: string;
+  endDate: string;
+  filterModel?: {
+    divisionIds?: string[];
+    headDivisionIds?: string[];
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
+    importSource?: string;
+    tagIds?: number[];
+  };
+  skip?: number;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
+  }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  };
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+  sourceFilter: {
+    [key: string]: string;
+  };
+  userType: {
+    [key: string]: string;
+  };
 }

@@ -1,0 +1,33 @@
+.thread-filter-group-container {
+  &-children {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+
+    gap: 4px;
+    &-each {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-weight: bold;
+      &-node {
+        font-size: 14px;
+        line-height: 20px;
+      }
+      &-icon {
+        width: 20px;
+        margin-right: 4px;
+      }
+      &-count {
+        margin-left: auto;
+      }
+    }
+  }
+}
+.thread-filter-group-input-container {
+  display: flex;
+  align-items: center;
+  &-node {
+    margin-left: 8px;
+  }
+}

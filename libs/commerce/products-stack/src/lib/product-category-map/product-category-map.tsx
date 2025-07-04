@@ -776,7 +776,8 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 const props = {
                   workspaceId,
                   sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-                  productVariantIds: selectedIds,
+                  productIds: selectedIds,
+                  productVariantIds: [],
                 };
                 if (categoryActionType === 'assign') {
                   if (!_.isEmpty(selectedCategoryCodes)) {

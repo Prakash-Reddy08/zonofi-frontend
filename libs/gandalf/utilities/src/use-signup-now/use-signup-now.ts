@@ -30,6 +30,7 @@ import {
   getWorkspaceId,
   JTBDEventType,
   onAuthSuccess,
+  User,
 } from '@zonofi/seller-rtk-store';
 import type { AuthChannel } from '@zonofi/seller-rtk-store';
 
@@ -61,6 +62,8 @@ export const useSignUpNow = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const step = searchParams.get('step');
+  const encodedAuthData = searchParams.get('data');
+
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -372,7 +375,7 @@ export const useSignUpNow = ({
         navigate(AGENT_SETUP_ROUTE.path);
       }
     }
-  }, [verifyOtpAPIResponse]);
+  }, [verifyOtpAPIResponse, encodedAuthData]);
 
   // const getInvites = () => {
   //   fetchTeamInvites()

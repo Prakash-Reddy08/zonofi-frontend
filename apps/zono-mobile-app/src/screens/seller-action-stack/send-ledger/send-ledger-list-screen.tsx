@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -24,6 +24,7 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { usePublishMessage } from '@zonofi/chats-common';
@@ -36,6 +37,7 @@ export const SendLedgerScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { publishBotMessage } = usePublishMessage();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
 
   const [openDateRange, setOpenDateRange] = useState(false);
   const [dateRange, setDateRange] = useState<{
@@ -65,12 +67,27 @@ export const SendLedgerScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
+  useEffect(() => {
+    const summaryPayload = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: channel?.customerId,
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
+    };
+    fetchSummary(summaryPayload);
+  }, []);
+
   const onSendLedgerList = () => {
     if (!channel?.isLockedCustomer) {
       setLoader(true);
+      const summaryData = summaryResponse?.data?.customers[0];
       const sendLedgerRequestPayload = {
         startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
         endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
+        totalCredit: summaryData?.totalCredit,
+        totalDebit: summaryData?.totalDebit,
+        outStandingBalance: summaryData?.outStandingBalance,
         inviteId: channel?.customerId,
       };
       const body = {

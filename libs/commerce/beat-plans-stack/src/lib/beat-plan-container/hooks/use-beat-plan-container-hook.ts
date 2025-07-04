@@ -1,3 +1,4 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   EpochScreenType,
   getEpochRangeWithScreen,
@@ -16,7 +17,6 @@ import {
   BeatPlanDayName,
   BeatPlanScheduleStatus,
   getNavigateFunctions,
-  BeatPlanSchedule,
   useUpdateBeatPlanMutation,
   GetBeatPlanScheduleItem,
   BeatPlanScheduleCustomer,
@@ -25,7 +25,7 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { BeatPlanSchedule } from '@zonofi/seller-rtk-store/beat-plans';
 import { addDays, addMonths } from 'date-fns';
 import { enumToList, findFirstValidDate, getValidDates } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';

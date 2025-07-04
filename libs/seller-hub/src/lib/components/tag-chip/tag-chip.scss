@@ -1,0 +1,54 @@
+// Alternative: Use a mixin for tag chip color variants, including active/inactive
+@mixin tag-chip-variant($index, $bg, $border, $text) {
+  .bg-color-#{$index} {
+    background-color: $bg;
+  }
+  .border-color-#{$index} {
+    border: 1px solid $border;
+  }
+  .text-color-#{$index} {
+    color: $text;
+  }
+}
+
+@include tag-chip-variant(1, #ceeaf9, #ceeaf9, #164b68);
+@include tag-chip-variant(2, #c9e0ff, #c9e0ff, #0d3a6a);
+@include tag-chip-variant(3, #fce0ec, #fce0ec, #8a2c52);
+@include tag-chip-variant(4, #ffebc2, #ffebc2, #734d00);
+@include tag-chip-variant(5, #f4ecff, #f4ecff, #3f1b73);
+@include tag-chip-variant('active', #ccefe0, #ccefe0, #1e855a);
+@include tag-chip-variant('inactive', #f7cfc5, #f7cfc5, #9d2609);
+
+.tag-chip-card {
+  padding: 2px 4px;
+  column-gap: 2px;
+  border-radius: 4px;
+  border-width: 1px;
+  border-style: solid;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  width: fit-content;
+
+  &-text {
+    font-size: 10px;
+  }
+}
+
+// Default styles
+.default-chip {
+  background-color: #ffffff;
+  border: 1px solid #bfbfbf;
+}
+.default-text {
+  color: #000000;
+}
+
+// Gray Tag Style
+.bg-gray-tag {
+  background-color: #f0f0f0;
+  border: 1px solid #f0f0f0;
+}
+.text-gray-tag {
+  color: #000000;
+}
