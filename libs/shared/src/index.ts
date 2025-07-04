@@ -136,3 +136,4 @@ export * from './lib/details-section/details-section';
 export * from './lib/toast-new/toast-new';
 export * from './lib/searchable-dropdown/searchable-dropdown';
 export * from './lib/avatar-new/avtar-new';
+export * from './lib/video-tumbnail/video-tumbnail';

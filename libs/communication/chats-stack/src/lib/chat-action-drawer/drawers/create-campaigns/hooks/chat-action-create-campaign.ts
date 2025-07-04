@@ -287,7 +287,7 @@ export const useChatActionCreateCampaign = () => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/webm'];
+          return ['video/mp4'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',
@@ -353,14 +353,32 @@ export const useChatActionCreateCampaign = () => {
   useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+      const videoValidation =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO' &&
+        fileSize.size > 16;
+      const imageValidation =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' &&
+        fileSize.size > 5;
+      const docformatValidation =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' &&
+        fileSize.size > 5;
+      const errorMsg =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
+          ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
+          : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE'
+          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+      if (
+        (videoValidation || imageValidation || docformatValidation) &&
+        fileSize.unit === 'mb'
+      ) {
         setFileUploaded(true);
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
       } else if (
         !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
       ) {
         setFileUploaded(true);
-        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+        setError(errorMsg);
       } else {
         setFileSize(fileSize);
         getFileUploadOptions();
@@ -831,7 +849,7 @@ export const useChatActionCreateCampaign = () => {
       formData.append('urls[]', s3Url);
     }
 
-    if (campId && !_.isEmpty(campId) && type !== 'update') {
+    if (campId && !_.isEmpty(campId) && type !== 'create') {
       formData.append('id', campId);
     }
 

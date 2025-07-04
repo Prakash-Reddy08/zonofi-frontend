@@ -15,6 +15,9 @@ import {
   CampaignDataProps,
   RepeatTypeEnum,
   TriggerFinders,
+  getActionToastData,
+  updateSearchActive,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -144,6 +147,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     data: '',
     fileName: '',
   });
+  const actionToastData = useAppSelector(getActionToastData);
 
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
@@ -211,7 +215,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/webm'];
+          return ['video/mp4'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',
@@ -243,9 +247,28 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   React.useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+      const videoValidation =
+        campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' &&
+        fileSize.size > 16;
+      const imageValidation =
+        campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' &&
+        fileSize.size > 5;
+      const docformatValidation =
+        campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' &&
+        fileSize.size > 100;
+
+      const errorMsg =
+        campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO'
+          ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
+          : campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
+          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+      if (
+        (videoValidation || imageValidation || docformatValidation) &&
+        fileSize.unit === 'mb'
+      ) {
         setFileUploaded(true);
-        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+        setError(errorMsg);
       } else if (
         !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
       ) {
@@ -828,7 +851,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dispatch(
           updateActionToastData({
             visibility: true,
-            title: actionToastContentData.title,
+            title: actionToastContentData.description,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
           })
@@ -843,7 +866,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dispatch(
           updateActionToastData({
             visibility: true,
-            title: actionToastContentData.title,
+            title: actionToastContentData.description,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
           })
@@ -857,17 +880,31 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         dispatch(
           updateActionToastData({
             visibility: true,
-            title: actionToastContentData.title,
+            title: actionToastContentData.description,
             description: actionToastContentData.description,
             type: MultiToastType.SUCCESS,
           })
         );
       }
       if (currentStep === 'Preview') {
+        onCloseActionDrawer();
+        setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
+        dispatch(updateSearchActive(false));
+        dispatch(updateSearchKey(''));
         setSuccessModal && setSuccessModal(true);
         cancelUpload();
         setCampaignData(campaignInitialState);
       }
+    } else if (createCampaignResponse.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          //@ts-ignore
+          title: createCampaignResponse?.error?.data?.message ?? '',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createCampaignResponse]);
 
@@ -1009,5 +1046,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     handleKeyEnter,
     isNoRecords,
     getCampaignFrequencyText,
+    actionToastData,
   };
 };
