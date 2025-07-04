@@ -45,7 +45,7 @@ export interface CustomerDetailRequest {
   includeCFA?: boolean;
 }
 
-export interface DocumentRequest {
+export interface DocumentRequestHub {
   workspaceId: string;
   documentType: string;
   entityId?: string;
