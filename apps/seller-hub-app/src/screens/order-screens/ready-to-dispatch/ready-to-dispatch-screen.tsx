@@ -16,13 +16,13 @@ export const ReadyToDispatchScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { orderId } = useParams();
   const orderNumber = searchParams.get('orderNo') ?? '';
+  const orderNumId = searchParams.get('orderNumId') ?? '';
   const refOrderNo = searchParams.get('refOrderNo') ?? '';
   const customerId = searchParams.get('customerId') ?? '';
   const customerFirmName = searchParams.get('customerName') ?? '';
   const {
-    files,
-    setFiles,
     uploadedFiles,
+    setUploadedFiles,
     activeSelectOption,
     setActiveSelectionOption,
     errorInput,
@@ -65,10 +65,12 @@ export const ReadyToDispatchScreen: React.FC = () => {
         <UploadInvoice files={uploadedFiles} onUpload={onUpload} />
         <InvoiceForm
           orderId={orderId!}
+          orderNumId={orderNumId}
           orderNo={orderNumber}
           refOrderNo={refOrderNo}
           customerId={customerId}
           uploadedFiles={uploadedFiles}
+          setUploadedFiles={setUploadedFiles}
           activeSelectOption={activeSelectOption}
           setActiveSelectionOption={setActiveSelectionOption}
           errorInput={errorInput}

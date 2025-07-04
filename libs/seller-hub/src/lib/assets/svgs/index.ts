@@ -43,6 +43,8 @@ import InputInfo from './InputInfo.svg';
 import UploadFile from './upload_file.svg';
 import FileUploadImg from './file-upload-img.svg';
 import KebabMenu from './kebab-menu.svg';
+import SuccesIcon from './SuccessIcon.svg';
+import Share from './share.svg';
 
 export const SVGS = {
   ReplaceIcon,
@@ -90,4 +92,6 @@ export const SVGS = {
   UploadFile,
   FileUploadImg,
   KebabMenu,
+  SuccesIcon,
+  Share,
 };

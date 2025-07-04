@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './invoice-form.scss';
 import { Text, View } from '../../common';
 import { ZoHubInputText } from '../../components';
@@ -22,16 +23,21 @@ import {
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
-import { ChatActionType, FileUploadOutput, UploadToS3 } from '@zonofi/common';
+import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { parseDate } from '../../helper';
 import { InvoiceDetailsProps } from '../hooks';
+import { TextField } from '@mui/material';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
 
 interface InvoiceFormProps {
   orderId: string;
   orderNo: string;
+  orderNumId;
+  string;
   refOrderNo: string;
   customerId: string;
   uploadedFiles: FileUploadOutput[];
+  setUploadedFiles: (val: FileUploadOutput[]) => void;
   activeSelectOption: string;
   setActiveSelectionOption: (val: string) => void;
   errorInput: string;
@@ -50,10 +56,12 @@ interface InvoiceFormProps {
 
 export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   orderId,
+  orderNumId,
   orderNo,
   refOrderNo,
   customerId,
   uploadedFiles,
+  setUploadedFiles,
   activeSelectOption,
   setActiveSelectionOption,
   errorInput,
@@ -69,6 +77,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   invoiceDetails,
   setInvoiceDetails,
 }) => {
+  const navigate = useNavigate();
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
 
@@ -78,6 +87,8 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
+  const [createInvoiceWithFile, createInvoiceWithFileResponse] =
+    useCreateInvoiceMutation();
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   useEffect(() => {
@@ -211,14 +222,14 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
 
   const validateForm = () => {
     let isValid = true;
+    const ignoreKeys = [
+      'invoiceNumber',
+      'invoiceAmount',
+      'invoiceDate',
+      'orderNumbers',
+    ];
     for (let i = 0; i < Object.keys(invoiceDetails)?.length; i++) {
       const key = Object.keys(invoiceDetails)[i];
-      const ignoreKeys = [
-        'invoiceNumber',
-        'invoiceAmount',
-        'invoiceDate',
-        'orderNumbers',
-      ];
 
       if (
         ignoreKeys?.includes(key) &&
@@ -294,7 +305,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           dispatchNoteData?.dispatchDate &&
           dispatchNoteData?.isDispatchSelected
         ) {
-          createInvoice({
+          createInvoiceWithFile({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
             invoiceAmount: Number(
@@ -305,7 +316,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: customerId,
             description: invoiceDetails?.note,
-            orderIds: [orderId],
+            orderIds: orderNumId ? [orderNumId] : [],
             itemList: itemList,
             isVersionTwo: true,
             dispatchDetails: {
@@ -327,7 +338,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             docType: 'INV',
           });
         } else {
-          createInvoice({
+          createInvoiceWithFile({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
             invoiceAmount: Number(
@@ -338,7 +349,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: customerId,
             description: invoiceDetails?.note,
-            orderIds: orderId ? [orderId] : [],
+            orderIds: orderNumId ? [Number(orderNumId)] : [],
             itemList: itemList,
             isVersionTwo: true,
             docType: 'INV',
@@ -350,7 +361,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           dispatchNoteData?.dispatchDate &&
           dispatchNoteData?.isDispatchSelected
         ) {
-          createInvoice({
+          createInvoiceWithFile({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
             invoiceAmount: Number(
@@ -361,7 +372,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: customerId,
             description: invoiceDetails?.note,
-            orderIds: orderId ? [orderId] : [],
+            orderIds: orderNumId ? [Number(orderNumId)] : [],
             dispatchDetails: {
               dispatchDocNumber: dispatchNoteData?.awbLrDocketNumber,
               dispatchDate: dispatchNoteData?.dispatchDate,
@@ -381,7 +392,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             docType: 'INV',
           });
         } else {
-          createInvoice({
+          createInvoiceWithFile({
             workspaceId: workspaceId,
             docs: presignedUrls?.join(','),
             invoiceAmount: Number(
@@ -392,7 +403,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             docNumber: invoiceDetails?.invoiceNumber,
             inviteId: customerId,
             description: invoiceDetails?.note,
-            orderIds: orderId ? [orderId] : [],
+            orderIds: orderNumId ? [Number(orderNumId)] : [],
             docType: 'INV',
           });
         }
@@ -446,7 +457,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: customerId,
         description: invoiceDetails?.note,
-        orderIds: orderId ? [orderId] : [],
+        orderIds: orderNumId ? [Number(orderNumId)] : [],
         itemList: itemList,
         isVersionTwo: true,
         dontPublishEvent: true,
@@ -464,7 +475,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         docNumber: invoiceDetails?.invoiceNumber,
         inviteId: customerId,
         description: invoiceDetails?.note,
-        orderIds: orderId ? [orderId] : [],
+        orderIds: orderNumId ? [Number(orderNumId)] : [],
         dontPublishEvent: true,
         docs: '',
         docType: 'INV',
@@ -493,6 +504,37 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     }
   }, [createInvoiceResponse]);
 
+  useEffect(() => {
+    if (createInvoiceWithFileResponse?.isSuccess) {
+      console.log('Invoice Created Successfully !');
+      setUploadedFiles([]);
+      setErrorInput('');
+
+      setInvoiceDetails({
+        ...invoiceDetails,
+        orderNumbers: [],
+        invoiceNumber: '',
+        invoiceAmount: '',
+        invoiceDate: new Date()?.toISOString(),
+        dueDate: '',
+        disableAmount: false,
+        note: '',
+      });
+      navigate(
+        `${SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}?orderNo=${refOrderNo}&invoiceNo=${invoiceDetails?.invoiceNumber}`
+      );
+    } else if (createInvoiceResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to create an invoice',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    }
+  }, [createInvoiceWithFileResponse]);
+
   return (
     <View className="invoice-form-container">
       <View className="invoice-form-container-header">
@@ -510,10 +552,9 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           onBlur={() => {}}
           borderColor="#8C8C8C"
           disabled
-          value={`#${orderNo}`}
           inputFieldProps={{
             name: 'Order Number',
-            value: `#${orderNo}`,
+            value: `#${refOrderNo}`,
             style: {
               width: '100%',
               fontSize: '16px',
@@ -537,13 +578,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           name="Invoice Number"
           onBlur={() => {}}
           borderColor="#8C8C8C"
-          disabled
-          value={`#${orderNo}`}
           inputFieldProps={{
             name: 'Invoice Number',
             value: invoiceDetails?.invoiceNumber,
             onChange: (e) => {
-              onChange(e.target.value, 'invoiceNo');
+              onChange(e.target.value, 'invoiceNumber');
             },
             style: {
               width: '100%',
@@ -568,13 +607,12 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           name="Invoice Amount"
           onBlur={() => {}}
           borderColor="#8C8C8C"
-          disabled
           startAdornment={'₹'}
           inputFieldProps={{
             name: 'Invoice Amount',
             value: invoiceDetails?.invoiceAmount,
             onChange: (e) => {
-              onChange(e.target.value, 'invoiceAmt');
+              onChange(e.target.value, 'invoiceAmount');
             },
             style: {
               width: '100%',
@@ -642,7 +680,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         </LocalizationProvider>
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <DatePicker
-            // label={'Due Date'}
+            label={'Due Date'}
             value={
               invoiceDetails?.dueDate ? dayjs(invoiceDetails?.dueDate) : null
             }
@@ -677,6 +715,30 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             }}
           />
         </LocalizationProvider>
+        <TextField
+          id="outlined-multiline-static"
+          variant="outlined"
+          label="Note"
+          multiline
+          rows={3}
+          placeholder="Enter message"
+          name={'note'}
+          value={invoiceDetails?.note}
+          inputProps={{
+            style: { fontSize: 13 },
+            maxLength: 250,
+          }}
+          InputLabelProps={{ style: { fontSize: 13 } }}
+          InputProps={{
+            sx: { borderRadius: '8px', width: '100%' },
+          }}
+          onChange={(e) => onChange(e?.target?.value, 'note')}
+          style={{
+            flex: 1,
+            fontFamily: 'TTHoves-Regular',
+            width: '100%',
+          }}
+        />
       </View>
       <View className="invoice-form-container-footer">
         <View

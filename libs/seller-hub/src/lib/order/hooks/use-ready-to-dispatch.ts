@@ -4,38 +4,12 @@ import {
   DispatchNoteState,
   InvoiceLine,
 } from '@zonofi/zono-money-store';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getDocumentAsync, getFileSize } from '../../helper';
 import { FileUploadOutput } from '@zonofi/common';
 
-export const threadUploadInvoiceintitalProps = {
-  orderNumbers: [],
-  invoiceNumber: '',
-  invoiceAmount: '',
-  invoiceDate: new Date()?.toISOString(),
-  dueDate: '',
-  disableAmount: false,
-  note: '',
-  SenderPhoneNumber: '',
-  ShipToPhoneNumber: '',
-  SenderGstin: '',
-  buyersOrderNo: '',
-  deliveryNote: '',
-  deliveryNoteDate: '',
-  destination: '',
-  dispatchDocNo: '',
-  dispatchedThrough: '',
-  eWayBillNumber: '',
-  irn: '',
-  motorVehicleNo: '',
-  otherReferences: '',
-  paymentStatus: '',
-  termsOfDelivery: '',
-  totalAmount: '',
-};
-
 export interface InvoiceDetailsProps {
-  orderNumbers: number[];
+  orderNumbers: string[];
   invoiceNumber: string;
   invoiceAmount: string;
   invoiceDate: any;
@@ -66,7 +40,31 @@ export const useReadyToDispatch = (
   customerFirmName: string = ''
 ) => {
   const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-
+  const threadUploadInvoiceintitalState = {
+    orderNumbers: [orderNo],
+    invoiceNumber: '',
+    invoiceAmount: '',
+    invoiceDate: new Date()?.toISOString(),
+    dueDate: '',
+    disableAmount: false,
+    note: '',
+    SenderPhoneNumber: '',
+    ShipToPhoneNumber: '',
+    SenderGstin: '',
+    buyersOrderNo: '',
+    deliveryNote: '',
+    deliveryNoteDate: '',
+    destination: '',
+    dispatchDocNo: '',
+    dispatchedThrough: '',
+    eWayBillNumber: '',
+    irn: '',
+    motorVehicleNo: '',
+    otherReferences: '',
+    paymentStatus: '',
+    termsOfDelivery: '',
+    totalAmount: '',
+  };
   const [files, setFiles] = useState<File[]>([]);
   const [activeSelectOption, setActiveSelectionOption] = useState('invoice');
   const [errorInput, setErrorInput] = useState('');
@@ -78,7 +76,7 @@ export const useReadyToDispatch = (
     dispatchNoteInitialState
   );
   const [invoiceDetails, setInvoiceDetails] = useState<InvoiceDetailsProps>(
-    threadUploadInvoiceintitalProps
+    threadUploadInvoiceintitalState
   );
 
   const checkIfValidFile = (file: File) => {
@@ -134,6 +132,22 @@ export const useReadyToDispatch = (
       }
     }
   };
+
+  useEffect(() => {
+    console.log(
+      'uploaded Files : ',
+      uploadedFiles,
+      ' uploadedFileDetails : ',
+      uploadedFileDetails
+    );
+  }, [uploadedFiles, uploadedFileDetails]);
+
+  useEffect(() => {
+    setInvoiceDetails((prevState) => {
+      return { ...prevState, orderNumbers: [orderNo] };
+    });
+  }, [orderNo]);
+
   return {
     files,
     setFiles,
@@ -153,5 +167,6 @@ export const useReadyToDispatch = (
     invoiceDetails,
     setInvoiceDetails,
     uploadedFiles,
+    setUploadedFiles,
   };
 };
