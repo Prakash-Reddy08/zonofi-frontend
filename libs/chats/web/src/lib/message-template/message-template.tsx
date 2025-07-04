@@ -354,6 +354,7 @@ const MessageTemplateView = forwardRef(
                   style={{
                     color: disabled ? theme.text.secondary : color,
                     cursor: disabled ? 'not-allowed' : 'pointer',
+                    borderTop: `1px solid ${theme.text.secondary}`,
                   }}
                   onClick={() => {
                     if (navigateTo) window.open(navigateTo, '_target');
