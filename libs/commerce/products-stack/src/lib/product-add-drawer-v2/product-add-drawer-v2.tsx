@@ -255,8 +255,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       // Create main product payload
       const createBody: CreateProductRequest = {
-        parentSku: formData?.sku,
-        name: formData?.title,
+        parentSku: productDetailsResponse?.[0]?.parentSku,
         productVariants: [productVariant],
         customFields: {},
         productAttributes: [
