@@ -67,7 +67,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             <img src={SVGS.SearchIcon} alt="search" />
             <input
               type="text"
-              className="search-input"
+              className="search-input font-medium"
               placeholder={currentCriteria.placeholder}
               value={searchKey}
               onChange={(e) => setSearchKey(e.target.value)}
@@ -77,6 +77,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
               onClick={() => setSearchKey('')}
               height={16}
               width={16}
+              className="cross-icon"
             />
           </div>
         </div>
