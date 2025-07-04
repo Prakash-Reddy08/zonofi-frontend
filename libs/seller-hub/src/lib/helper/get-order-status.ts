@@ -40,8 +40,8 @@ export const getOrderStatusStyle = (status: string) => {
       };
     default:
       return {
-        backgroundClass: 'status-default-bg',
-        textClass: 'status-default-text',
+        backgroundClass: 'status-draft-bg',
+        textClass: 'status-draft-text',
       };
   }
 };

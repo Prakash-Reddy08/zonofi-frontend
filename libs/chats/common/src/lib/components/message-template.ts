@@ -59,11 +59,14 @@ export const useRenderComponent = (
           ...item,
           generateLinkParams: generateFileUrlPayload?.('image'),
         }));
-      const videoParameters: FileParams[] =
-        parameters
-          .map(({ video }) => video)
-          .filter((x) => !isUndefined(x))
-          .filter(({ link }) => !isUndefined(link)) || [];
+      const videoParameters: FileParams[] = parameters
+        .map(({ video }) => video)
+        .filter((x) => !isUndefined(x))
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('document'),
+        }));
       const documentParameters: FileParams[] = parameters
         .map(({ document }) => document)
         .filter((x) => !isUndefined(x))
@@ -97,6 +100,7 @@ export const useRenderComponent = (
 
       const result = replacePlaceholders(text, textParameters);
       const element = templateUI[templateType](templateName, result, [
+        ...videoParameters,
         ...imageParameters,
         ...documentParameters,
       ]);

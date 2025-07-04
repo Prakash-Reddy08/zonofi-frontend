@@ -1,5 +1,3 @@
-import { store } from '../root/ReduxStore.store';
-
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;

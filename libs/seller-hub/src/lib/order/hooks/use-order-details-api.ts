@@ -11,9 +11,6 @@ import {
   dispatch,
   getSellerWorkspaceId,
   useAppSelector,
-  useGetConfigDetailsMutation,
-  ConfigModule,
-  updateCatalogConfig,
   useCheckoutOrdersMutation,
   updateProductLineItems,
   OrderDataLine,
@@ -22,7 +19,6 @@ import {
   updateOrderStatus,
 } from '@zonofi/zono-money-store';
 import {
-  CatalogueView,
   OrderDiscountLevel,
   OrderProductUpdateType,
   SortDirection,
@@ -44,7 +40,6 @@ export const useOrderDetailsApi = ({
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
-  const [getConfigAPI, getConfigAPIResponse] = useGetConfigDetailsMutation();
   const [fetchPODetailsApi, pODetailsApiResponse] =
     useGetTrackPODetailsMutation();
   const [updatePriceAndDiscountApi, updatePriceAndDiscountResponse] =
@@ -54,27 +49,6 @@ export const useOrderDetailsApi = ({
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
-
-  useEffect(() => {
-    if (getConfigAPIResponse?.isUninitialized) {
-      getConfigAPI({
-        workspaceId: String(sellerWorkspaceId),
-        module: ConfigModule.CATALOGUE,
-        rollback: false,
-      });
-    }
-  }, [getConfigAPIResponse]);
-
-  useEffect(() => {
-    if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
-      dispatch(
-        updateCatalogConfig(
-          getConfigAPIResponse.data?.config.catalogueView ??
-            CatalogueView.ListView
-        )
-      );
-    }
-  }, [getConfigAPIResponse]);
 
   const PODetailsApiCall = () => {
     fetchPODetailsApi({

@@ -25,10 +25,10 @@ import {
   LineDiscountCard,
   PromotionChips,
 } from '../order-details';
-import { RupeeInputField } from '../../components';
-import { QuantityEditorCard } from '../quantity-editor';
 import { getFormattedAmount } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
+import { RupeeInputField } from '../../components';
+import { QuantityEditorCard } from '../quantity-editor';
 
 interface ProductLineCardProps {
   lineItem: POLine;
