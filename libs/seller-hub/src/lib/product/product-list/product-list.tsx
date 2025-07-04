@@ -44,7 +44,12 @@ export const ProductList: React.FC<ProductListProps> = ({
   return (
     <div className="product-list">
       <SearchWithFilter
-        searchElement={<SearchBar placeholderText={searchPlaceholder} />}
+        searchElement={(cancelBtn) => (
+          <SearchBar
+            placeholderText={searchPlaceholder}
+            cancelButton={cancelBtn}
+          />
+        )}
         filterElement={
           categoryTree && (
             <NestedCategories

@@ -1,17 +1,29 @@
-.search-bar {
+.search-bar-with-cancel {
+  display: flex;
   align-items: center;
-  flex-direction: row;
-  border-radius: 24px;
-  background: #f0f0f0;
-  padding: 8px;
+  gap: 8px;
   flex: 1;
-}
 
-.search-input {
-  flex: 1;
-  border: none;
-  outline: none;
-  font-size: 16px;
-  padding: 0 12px;
-  background: #f0f0f0;
+  .search-bar {
+    align-items: center;
+    flex-direction: row;
+    border-radius: 24px;
+    background: #f0f0f0;
+    padding: 8px;
+    flex: 1;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    padding: 0 12px;
+    background: #f0f0f0;
+  }
+
+  .cancel-text {
+    font-size: 16px;
+    color: #000000;
+  }
 }

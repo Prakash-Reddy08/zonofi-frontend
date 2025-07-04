@@ -380,7 +380,7 @@ interface ProductVariantList {
   PTR?: number;
   collections?: string[];
   isSpecial?: string;
-  stock?: number;
+  stockOnHand?: number;
   sales?: number;
   promotions?: Promotion[];
   packingInfo?: any;

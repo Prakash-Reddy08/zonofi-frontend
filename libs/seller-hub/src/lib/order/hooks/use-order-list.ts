@@ -16,6 +16,11 @@ import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
 
+interface OrderSearchParameter {
+  parameterId: string;
+  value: string;
+}
+
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -26,6 +31,10 @@ export const useOrderList = () => {
     useUrlDateRange();
 
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
+  const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
+    parameterId: '',
+    value: '',
+  });
 
   const [showCalender, setShowCalender] = useState(false);
   const [dateRangeSelection, setDateRangeSelection] =
@@ -53,11 +62,12 @@ export const useOrderList = () => {
 
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      return fetchOrdersApi({
+      const { parameterId, value } = searchParameter;
+      fetchOrdersApi({
         params: { workspaceId: sellerWorkspaceId },
         body: {
           workspaceId: sellerWorkspaceId,
-          customerId: '',
+          customerId: parameterId === 'customerId' ? value : '',
           skip: pageNo,
           sortBy: 'orderPlacedAt',
           sortDirection: SortDirection.DESCENDING,
@@ -79,8 +89,11 @@ export const useOrderList = () => {
           },
           pageNo,
           pageSize,
+          ...(parameterId.length > 0 && parameterId !== 'customerId'
+            ? { [parameterId]: value }
+            : {}),
         },
-      }).unwrap();
+      });
     },
     [appliedDateRange, statusFilter]
   );
@@ -204,6 +217,13 @@ export const useOrderList = () => {
       message: 'No orders found',
     },
   };
+  const onSearchCancel = () => {
+    setSearchParameter({ parameterId: '', value: '' });
+  };
+
+  const updateSearchParameter = (parameterId: string, value: string) => {
+    setSearchParameter({ parameterId, value });
+  };
 
   return {
     showCalender,
@@ -223,5 +243,7 @@ export const useOrderList = () => {
     statusFilters,
     updateStatusFilter,
     onScroll,
+    onSearchCancel,
+    updateSearchParameter,
   };
 };

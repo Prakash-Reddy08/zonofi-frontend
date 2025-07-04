@@ -2,6 +2,7 @@ import { CommonButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import React from 'react';
 import { BaseLayout } from '../../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
+import './general-pricing-screen.scss';
 
 export const GeneralPricingScreen: React.FC = () => {
   const {
@@ -45,7 +46,7 @@ export const GeneralPricingScreen: React.FC = () => {
       {Object.keys(updatedProducts).length > 0 && (
         <div className="save-prices-btn">
           <CommonButton
-            text="Place Order"
+            text="Save Prices"
             onPress={onSavePrices}
             loading={updateLoading}
             spinnerColor={'white'}
