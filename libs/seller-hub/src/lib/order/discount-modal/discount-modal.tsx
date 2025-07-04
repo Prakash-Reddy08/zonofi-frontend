@@ -23,6 +23,7 @@ interface AddOrderDiscountModalProps {
   orderDiscountType: OrderDiscountLevel;
   orderLevelDiscount?: {
     discount: number;
+    discountType: string;
   };
 }
 
@@ -69,6 +70,7 @@ function DiscountModal({
       orderDiscountType === 'order'
     ) {
       setDiscountValue(String(orderLevelDiscount.discount));
+      setDiscountType(orderLevelDiscount.discountType as DiscountType);
     } else {
       setDiscountValue('');
     }
@@ -81,6 +83,7 @@ function DiscountModal({
       orderDiscountType === 'order'
     ) {
       setDiscountValue(String(orderLevelDiscount.discount));
+      setDiscountType(orderLevelDiscount.discountType as DiscountType);
     } else {
       setDiscountValue('');
     }
@@ -189,14 +192,14 @@ function DiscountModal({
     },
     {
       text: Strings.QUANTITY,
-      value: data?.quantity || '0',
+      value: `x ${data?.quantity || '0'}`,
       highlight: false,
       divider: true,
       level: 'item',
     },
     {
       text: Strings.INLINE_PRICE,
-      value: `₹${getFormattedAmount(
+      value: `${getFormattedAmount(
         Number(((data?.newQty || 0) * newPrice).toFixed(2))
       )}`,
       level: 'item',

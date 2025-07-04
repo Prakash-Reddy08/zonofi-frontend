@@ -23,6 +23,7 @@ import {
   SortDirection,
   DiscountType,
   SELLER_WEBAPP_ROUTES,
+  OrderProductActionType,
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
@@ -33,6 +34,8 @@ export const useOrderDetailsApi = ({
   orderId: string | undefined;
 }) => {
   const navigate = useNavigate();
+  const [lineActionType, setLineActionType] =
+    useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
@@ -119,6 +122,7 @@ export const useOrderDetailsApi = ({
   };
 
   const onRemovePress = (item: POLine) => {
+    setLineActionType(OrderProductActionType.REMOVE);
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -230,6 +234,18 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processOrderPatchResponse(editRemoveOrderResponse, () => {
       PODetailsApiCall();
+      if (lineActionType === OrderProductActionType.REMOVE) {
+        const updatedItems = editRemoveOrderResponse.data?.orderLines?.map(
+          (line) => ({
+            productVariantId: line.productVariantId as number,
+            productMOQ: line.minOrderQty as number,
+            quantity: line.quantity as number,
+          })
+        );
+        if (updatedItems) {
+          dispatch(updateProductLineItems(updatedItems));
+        }
+      }
     });
   }, [editRemoveOrderResponse]);
 

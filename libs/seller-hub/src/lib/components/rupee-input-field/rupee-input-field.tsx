@@ -28,6 +28,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onInputBlur}
+        inputMode="numeric"
       />
     </View>
   );
