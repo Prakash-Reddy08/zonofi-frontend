@@ -11,12 +11,14 @@ interface ProductDetailsContentProps {
   hidePrice: boolean;
   hideImages: boolean;
   facets: ProductFacetMap;
+  onSelectFacet: (facetCode: any, facetValue: any) => void;
 }
 export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   productDetails,
   hidePrice,
   hideImages,
   facets,
+  onSelectFacet,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -72,7 +74,10 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
           </div>
 
           {Object.keys(facets)?.length && (
-            <ProductDetailsFacets facets={facets} />
+            <ProductDetailsFacets
+              facets={facets}
+              onSelectFacet={onSelectFacet}
+            />
           )}
 
           <div className="description">

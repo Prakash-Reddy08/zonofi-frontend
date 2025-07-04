@@ -30,6 +30,7 @@ export const ProductDetailsScreen = () => {
     hideImages,
     getProductDetailsResponse,
     facets,
+    onSelectFacet,
   } = useProductDetails();
 
   return (
@@ -57,6 +58,7 @@ export const ProductDetailsScreen = () => {
                 hidePrice={hidePrice}
                 hideImages={hideImages}
                 facets={facets}
+                onSelectFacet={onSelectFacet}
               />
             </div>
             <ProductFooter

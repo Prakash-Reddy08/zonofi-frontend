@@ -63,9 +63,9 @@ export const useProductDetails = () => {
   const [addedToCart, setAddedToCart] = useState(false);
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [isMoqError, setIsMoqError] = useState(false);
-  const [activeProductVariantId, setActiveProductVariantId] =
-    useState<number>();
   const [facets, setFacets] = useState<ProductFacetMap>({});
+  const [activeProductVariantId, setActiveProductVariantId] =
+    useState<number>(1);
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -81,6 +81,28 @@ export const useProductDetails = () => {
     useEditOrderMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
+
+  const onSelectFacet = (facetCode, facetValue) => {
+    console.log('facetCode, facetValue: ', facetCode, facetValue);
+    setFacets((f) => {
+      return {
+        ...f,
+        [facetCode]: {
+          ...f?.[facetCode],
+          facetValues: f?.[facetCode]?.facetValues?.map((i) => {
+            if (i?.facetValue === facetValue) {
+              return {
+                ...i,
+                isActive: true,
+              };
+            }
+
+            return { ...i, isActive: false };
+          }),
+        },
+      };
+    });
+  };
 
   const onAddToCart = (item: any) => {
     if (fromSource === 'order' && sourceOrderId) {
@@ -164,44 +186,10 @@ export const useProductDetails = () => {
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
-      let tempFacets: ProductFacetMap = {};
-      getProductDetailsResponse?.data?.products[0]?.productVariants?.forEach(
-        (variant) => {
-          variant?.facets?.forEach((f) => {
-            const value = f?.values?.[0];
-
-            // Skip null/undefined facet values
-            if (!value) return;
-
-            const facetCode = f?.facetCode;
-            const existingFacet = tempFacets[facetCode] || {
-              facetCode,
-              facetName: f?.name || '',
-              facetValues: [],
-            };
-
-            // Avoid duplicates based on `facetValueCode`
-            const alreadyExists = existingFacet.facetValues.some(
-              (v) => v?.facetValueCode === value?.facetValueCode
-            );
-
-            if (!alreadyExists) {
-              existingFacet.facetValues.push(value);
-            }
-
-            tempFacets = {
-              ...tempFacets,
-              [facetCode]: existingFacet,
-            };
-          });
-        }
-      );
-
-      setFacets(tempFacets);
-
       const product =
-        getProductDetailsResponse?.data?.products[0]?.productVariants[0];
-      setActiveProductVariantId(product?.productVariantId);
+        getProductDetailsResponse?.data?.products[0]?.productVariants[
+          activeProductVariantId
+        ];
       setProductDetails({
         title: product?.name,
         price: product?.price / 100,
@@ -218,6 +206,59 @@ export const useProductDetails = () => {
         productVariantId: product?.productVariantId,
         facets: product?.facets,
       });
+
+      let tempFacets: ProductFacetMap = {};
+
+      getProductDetailsResponse?.data?.products?.[0]?.productVariants?.forEach(
+        (variant) => {
+          variant?.facets?.forEach((f) => {
+            // Skip null/undefined facet values
+            if (!f?.values?.[0]) return;
+
+            let value = {
+              ...f?.values?.[0],
+              isActive: false,
+            };
+
+            let facetExistingInCurrentProduct = product?.facets?.filter(
+              (i) => i?.facetCode === f?.facetCode
+            )?.[0];
+
+            if (facetExistingInCurrentProduct) {
+              if (
+                facetExistingInCurrentProduct?.values?.[0] === f?.values?.[0]
+              ) {
+                value = {
+                  ...f?.values?.[0],
+                  isActive: true,
+                };
+              }
+            }
+
+            const existingFacet = tempFacets[f?.facetCode] || {
+              facetCode: f?.facetCode,
+              facetName: f?.name || '',
+              facetValues: [],
+            };
+
+            // Avoid duplicates based on `facetValueCode`
+            const alreadyExists = existingFacet.facetValues.some(
+              (v) => v?.facetValueCode === value?.facetValueCode
+            );
+
+            if (!alreadyExists) {
+              existingFacet.facetValues.push(value);
+            }
+
+            tempFacets = {
+              ...tempFacets,
+              [f?.facetCode]: existingFacet,
+            };
+          });
+        }
+      );
+
+      setFacets(tempFacets);
 
       if (fromSource === 'order') {
         if (isPoFile) {
@@ -419,6 +460,7 @@ export const useProductDetails = () => {
   }, [addToCartAPIResponse]);
 
   console.log('facets: ', facets);
+  console.log('productDetails: ', productDetails);
 
   return {
     productDetails,
@@ -438,5 +480,6 @@ export const useProductDetails = () => {
     setShowImageGallery,
     hideImages,
     facets,
+    onSelectFacet,
   };
 };

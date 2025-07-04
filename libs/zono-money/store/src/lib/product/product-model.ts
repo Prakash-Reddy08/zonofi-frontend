@@ -373,6 +373,7 @@ export interface ProductFacetDetails {
     name: string;
     facetValue?: string;
     facetValueCode?: string;
+    isActive: boolean;
   }[];
 }
 
