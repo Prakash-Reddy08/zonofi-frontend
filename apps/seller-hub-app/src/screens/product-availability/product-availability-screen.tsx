@@ -1,6 +1,6 @@
 import { ProductList, useProductList } from '@zonofi/seller-hub';
 import React from 'react';
-import { ScreenWrapper } from '../../layout';
+import { BaseLayout } from '../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
 
 export const ProductAvailablityScreen: React.FC = () => {
@@ -19,7 +19,10 @@ export const ProductAvailablityScreen: React.FC = () => {
   } = useProductList();
 
   return (
-    <ScreenWrapper headerProps={{ title: 'Product Availability' }}>
+    <BaseLayout
+      headerProps={{ title: 'Product Availability' }}
+      screenProps={{ onScroll }}
+    >
       <ProductList
         data={productsData}
         onScroll={onScroll}
@@ -35,6 +38,6 @@ export const ProductAvailablityScreen: React.FC = () => {
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
       />
-    </ScreenWrapper>
+    </BaseLayout>
   );
 };
