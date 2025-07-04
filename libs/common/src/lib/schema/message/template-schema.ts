@@ -155,6 +155,11 @@ export const transformSchemaV3toV1 = templateSchemaV3.transform((template) => {
           type: 'image',
           image: { link: example?.header_handle?.[0] || '' },
         });
+      } else if (format === 'VIDEO') {
+        parameters.push({
+          type: 'video',
+          image: { link: example?.header_handle?.[0] || '' },
+        });
       } else if (format === 'DOCUMENT') {
         parameters.push({
           type: 'document',

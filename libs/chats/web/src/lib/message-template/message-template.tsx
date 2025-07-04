@@ -321,7 +321,6 @@ const MessageTemplateView = forwardRef(
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
             envelope?.message?.type === 'text' && (
               <>
-                {' '}
                 <div
                   style={{
                     height: 10,
@@ -344,6 +343,7 @@ const MessageTemplateView = forwardRef(
                 color = theme.text.highlight,
                 isLoading = false,
                 disabled = false,
+                navigateTo,
               },
               index
             ) => {
@@ -352,11 +352,13 @@ const MessageTemplateView = forwardRef(
                   variant="text"
                   key={index}
                   style={{
-                    ...chatStyles.fontSemiBold14Highlight,
                     color: disabled ? theme.text.secondary : color,
                     cursor: disabled ? 'not-allowed' : 'pointer',
                   }}
-                  onClick={onPress}
+                  onClick={() => {
+                    if (navigateTo) window.open(navigateTo, '_target');
+                    else onPress();
+                  }}
                   className="comms-font-size-regular"
                   disabled={disabled}
                 >
