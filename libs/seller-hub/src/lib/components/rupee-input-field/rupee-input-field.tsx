@@ -1,6 +1,6 @@
 import React from 'react';
-import './order-details.scss';
 import { View, Text } from '../../common';
+import './rupee-input-field.scss';
 
 interface RupeeInputFieldProps {
   value: string;
