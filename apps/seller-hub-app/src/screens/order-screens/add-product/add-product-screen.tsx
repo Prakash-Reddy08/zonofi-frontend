@@ -27,6 +27,7 @@ export const AddProductScreen: React.FC = () => {
     total,
     onSearchCancel,
     searchKey,
+    onScroll,
   } = useProductByCustomerList();
 
   return (
@@ -42,6 +43,7 @@ export const AddProductScreen: React.FC = () => {
         data={productsData}
         lastItemRef={lastItemRef}
         pageNo={pageNo}
+        onScroll={onScroll}
         isPageLoading={isPageLoading}
         variant={orderInfo?.variantType}
         searchPlaceholder={'Search for Product'}

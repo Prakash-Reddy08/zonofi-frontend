@@ -36,6 +36,7 @@ export const OrderListScreen: React.FC = () => {
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
+    onScroll,
   } = useOrderList();
 
   const { dateRangeSelection: appliedDateRange, resetRange } =
@@ -53,6 +54,7 @@ export const OrderListScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
+        screenProps={{ onScroll }}
       >
         <StatusFilters
           items={statusFilters}

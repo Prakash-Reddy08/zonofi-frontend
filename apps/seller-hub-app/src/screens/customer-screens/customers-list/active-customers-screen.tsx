@@ -38,6 +38,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     lastItemRef,
     pageNo,
     isPageLoading,
+    onScroll,
     fetchActiveCustomers,
     setDateRangeSelection,
   } = useActiveCustomersList();
@@ -76,6 +77,7 @@ export const ActiveCustomersScreen: React.FC = () => {
             if (index === 0) setShowCalender(true);
           },
         }}
+        screenProps={{ onScroll }}
       >
         <View
           className={`active-customers-content 

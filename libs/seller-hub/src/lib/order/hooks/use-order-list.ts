@@ -131,6 +131,7 @@ export const useOrderList = () => {
     lastItemRef,
     resetAll,
     isPageLoading,
+    onScroll,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
     apiResponseData: memoizedOrderData,
@@ -221,5 +222,6 @@ export const useOrderList = () => {
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
+    onScroll,
   };
 };

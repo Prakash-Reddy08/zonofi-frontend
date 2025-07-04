@@ -8,7 +8,7 @@ import { HeaderProps } from '../header/header';
 
 type BaseLayoutProps = PropsWithChildren<{
   headerProps: HeaderProps;
-  screenProps?: Omit<ScreenWrapperProps, 'headerProps' | 'children'>;
+  screenProps: Omit<ScreenWrapperProps, 'headerProps' | 'children'>;
 }>;
 
 export const BaseLayout: React.FC<BaseLayoutProps> = ({

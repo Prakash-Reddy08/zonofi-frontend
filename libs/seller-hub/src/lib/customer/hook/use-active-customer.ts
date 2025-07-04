@@ -49,6 +49,7 @@ export const useActiveCustomersList = () => {
     lastItemRef,
     resetAll,
     pageNo,
+    onScroll,
     isPageLoading,
   } = usePaginatedList<ActiveCustomer>({
     fetchDataApiCall: fetchActiveCustomers,
@@ -91,5 +92,6 @@ export const useActiveCustomersList = () => {
     fetchActiveCustomers,
     setDateRangeSelection,
     pageNo,
+    onScroll,
   };
 };

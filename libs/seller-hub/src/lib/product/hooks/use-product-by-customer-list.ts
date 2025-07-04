@@ -104,6 +104,7 @@ export const useProductByCustomerList = () => {
     lastItemRef,
     resetAll,
     isPageLoading,
+    onScroll,
   } = usePaginatedList<ProductVariant>({
     fetchDataApiCall: fetchProducts,
     apiResponseData: memoizedProducts,
@@ -262,5 +263,6 @@ export const useProductByCustomerList = () => {
     setSelectedCategories,
     onSearchCancel,
     searchKey: searchKeyRef.current,
+    onScroll,
   };
 };
