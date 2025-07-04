@@ -6,7 +6,7 @@ import {
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
   useGetOrderDetailsMutation,
-  useGetProductDetailsMutation,
+  useGetProductsByCustomerMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useState } from 'react';
@@ -72,7 +72,7 @@ export const useProductDetails = () => {
   }, [sourceOrderId]);
 
   const [getProductDetails, getProductDetailsResponse] =
-    useGetProductDetailsMutation();
+    useGetProductsByCustomerMutation();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
     useGetOrderDetailsMutation();
   const [fetchPoFileDetailsAPI, fetchPoFileDetailsAPIResponse] =
@@ -145,15 +145,18 @@ export const useProductDetails = () => {
   useEffect(() => {
     if (productId) {
       getProductDetails({
-        sellerWorkspaceId: workspaceId,
-        customerId,
+        workspaceId: workspaceId,
+        params: {
+          customerId,
+          sellerWorkspaceId: workspaceId,
+        },
         body: {
           includeFacets: true,
           includeDivisions: false,
           includeCfas: false,
-          ...(productVariantId
-            ? { productVariantId: Number(activeProductVariantId) }
-            : { productIds: [productId], groupByProduct: true }),
+          ...(productId
+            ? { productIds: [productId], groupByProduct: true }
+            : { productVariantId: Number(activeProductVariantId) }),
         },
       });
     }

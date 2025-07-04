@@ -10,7 +10,7 @@ import {
   ProductsRequest,
 } from './product-model';
 
-export const ProductApi = zonoApi.injectEndpoints({
+const ProductApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     getProducts: builder.mutation<ProductListResponse, ProductsRequest>({
       query: (args) => ({

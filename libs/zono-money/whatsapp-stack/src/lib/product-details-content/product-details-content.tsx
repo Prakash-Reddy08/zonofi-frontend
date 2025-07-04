@@ -71,7 +71,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
             </div>
           </div>
 
-          {Object.keys(facets)?.length && false && (
+          {Object.keys(facets)?.length && (
             <ProductDetailsFacets facets={facets} />
           )}
 
