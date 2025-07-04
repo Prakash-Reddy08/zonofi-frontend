@@ -69,14 +69,26 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
       </div>
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title">
-          <span className="product-title-with-image-sku  primary-font-regular">
-            <TexWithTruncate
-              title={`SKU: ${product?.sku}`}
-              truncateValue={28}
-              color="#595959"
-              fontSize={12}
-            />
-          </span>
+          <div className="sku-and-facets">
+            <span className="product-title-with-image-sku  primary-font-regular">
+              <TexWithTruncate
+                title={`SKU: ${product?.sku}`}
+                truncateValue={28}
+                color="#595959"
+                fontSize={12}
+              />
+            </span>
+            {product?.facets?.length !== 0 && (
+              <span className="product-title-with-image-sku-dot">•</span>
+            )}
+            <span className="primary-font-regular product-title-with-image-facets">
+              {product?.facets?.map((item: any, i) => {
+                return `${item?.facetCode}: ${item?.values[0]?.facetValue} ${
+                  i < (product?.facets || [])?.length - 1 ? '•' : ''
+                }`;
+              })}
+            </span>
+          </div>
           {product?.promotions?.length !== 0 ? (
             <>
               <div className="dot" />
