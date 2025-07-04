@@ -25,7 +25,6 @@ export const OrderListScreen: React.FC = () => {
   const {
     showCalender,
     setShowCalender,
-    appliedDateRange,
     dateRangeSelection,
     setDateRangeSelection,
     handleSelect,
@@ -33,7 +32,6 @@ export const OrderListScreen: React.FC = () => {
     ordersData,
     pageNo,
     lastItemRef,
-    onScroll,
     isPageLoading,
     lastPath,
     onOrderItemPress,
@@ -43,7 +41,6 @@ export const OrderListScreen: React.FC = () => {
     updateStatusFilter,
     onScroll,
     onSearchCancel,
-    updateSearchParameter,
   } = useOrderList();
 
   const searchCriterias: SearchCriteriaItems[] = [

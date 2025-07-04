@@ -250,7 +250,6 @@ export const useOrderList = () => {
   return {
     showCalender,
     setShowCalender,
-    appliedDateRange,
     dateRangeSelection,
     setDateRangeSelection,
     handleSelect,
@@ -266,7 +265,6 @@ export const useOrderList = () => {
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
-    onScroll,
     onSearchCancel,
     updateSearchParameter,
   };
