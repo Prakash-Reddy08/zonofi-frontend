@@ -34,7 +34,11 @@ import {
   interactiveSchema,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import {
+  TemplateButtonKeys,
+  TemplateButtonTypeEnum,
+  TemplateKeys,
+} from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
   getCampaignParams,
@@ -53,12 +57,6 @@ import {
   getValidTemplate,
   replacePlaceholders,
 } from '../functions';
-
-enum TemplateButtonTypeEnum {
-  SYSTEM = 'system',
-  URL = 'url',
-  QUICK_REPLY = 'quick_reply',
-}
 
 interface TemplateButtons {
   type: TemplateButtonTypeEnum;

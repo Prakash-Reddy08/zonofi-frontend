@@ -17,6 +17,7 @@ import {
   isSupportSubTag,
   getMessageTagColor,
   useGetTagActions,
+  TemplateButtonTypeEnum,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
@@ -43,6 +44,8 @@ import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
 import { v4 as uuidv4 } from 'uuid';
 import { VideoView } from './video-view';
+import LaunchIcon from '@mui/icons-material/Launch';
+import ReplyIcon from '@mui/icons-material/Reply';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -344,6 +347,7 @@ const MessageTemplateView = forwardRef(
                 isLoading = false,
                 disabled = false,
                 navigateTo,
+                type,
               },
               index
             ) => {
@@ -362,6 +366,13 @@ const MessageTemplateView = forwardRef(
                   }}
                   className="comms-font-size-regular"
                   disabled={disabled}
+                  startIcon={
+                    type === TemplateButtonTypeEnum.QUICK_REPLY ? (
+                      <ReplyIcon fontSize="small" />
+                    ) : type === TemplateButtonTypeEnum.URL ? (
+                      <LaunchIcon fontSize="small" />
+                    ) : null
+                  }
                 >
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
