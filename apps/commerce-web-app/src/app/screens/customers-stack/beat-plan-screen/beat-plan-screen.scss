@@ -78,3 +78,15 @@
   max-height: 80vh;
   min-height: 70vh;
 }
+.beat-plan-count-result-container{
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin-bottom: 10px;
+  align-items: center;
+ 
+  &-clear{
+    color: #DD360C;
+    cursor: pointer;
+  }
+}
