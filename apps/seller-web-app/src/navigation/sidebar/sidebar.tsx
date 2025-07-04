@@ -15,11 +15,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
+import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
 import { useLocation } from 'react-router-dom';
-import { JTBDChecklistDrawer } from './jtbd-checklist-drawer/jtbd-checklist-drawer';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
+
+  const location = useLocation();
 
   const sidebarItems = useMemo(() => {
     if (loggedInUserType === 'distributor') return BuyerSidebar;
@@ -46,8 +49,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
       }
     >
       {isTourActive ? (
-        // <ChecklistDrawer />
-        <JTBDChecklistDrawer />
+        <ChecklistDrawer />
       ) : (
         <SidebarPrimary
           {...props}

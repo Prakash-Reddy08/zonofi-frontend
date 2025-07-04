@@ -102,7 +102,6 @@
       "@zonofi/gandalf-components": ["libs/gandalf/components/src/index.ts"],
       "@zonofi/gandalf-utilities": ["libs/gandalf/utilities/src/index.ts"],
       "@zonofi/i18n": ["libs/i18n/src/index.ts"],
-      "@zonofi/jtbd-3.0-stack": ["libs/seller/jtbd-3.0-stack/src/index.ts"],
       "@zonofi/seller-agent-stack": ["libs/seller/agent-stack/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
