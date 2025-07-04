@@ -206,5 +206,6 @@ export const useProductList = () => {
     onSavePrices,
     onUpdatePrice,
     updatedProducts,
+    updateLoading: updateProductResponse.isLoading,
   };
 };

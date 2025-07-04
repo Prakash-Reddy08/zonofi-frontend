@@ -33,7 +33,6 @@ export interface ProductCardProps {
   toggleProductAvaiablity?: (val: ProductVariant) => void;
   updatedProducts?: ProductPriceUpdateMap;
   onUpdatePrice?: (item: PriceUpdatedProduct) => void;
-  onSavePrices?: () => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -45,7 +44,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   toggleProductAvaiablity,
   updatedProducts,
   onUpdatePrice,
-  onSavePrices,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
   const showImage = useMemo(

@@ -1,4 +1,4 @@
-import { ProductList, useProductList } from '@zonofi/seller-hub';
+import { CommonButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import React from 'react';
 import { BaseLayout } from '../../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
@@ -18,6 +18,7 @@ export const GeneralPricingScreen: React.FC = () => {
     onSavePrices,
     onUpdatePrice,
     updatedProducts,
+    updateLoading,
   } = useProductList();
 
   return (
@@ -40,8 +41,17 @@ export const GeneralPricingScreen: React.FC = () => {
         updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
-        onSavePrices={onSavePrices}
       />
+      {Object.keys(updatedProducts).length > 0 && (
+        <div className="save-prices-btn">
+          <CommonButton
+            text="Place Order"
+            onPress={onSavePrices}
+            loading={updateLoading}
+            spinnerColor={'white'}
+          />
+        </div>
+      )}
     </BaseLayout>
   );
 };
