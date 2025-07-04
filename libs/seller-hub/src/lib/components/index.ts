@@ -15,3 +15,4 @@ export * from './tag-chip';
 export * from './status-filters';
 export * from './input';
 export * from './search-with-filter';
+export * from './search-by-criteria';

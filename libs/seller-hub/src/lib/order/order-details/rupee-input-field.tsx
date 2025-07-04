@@ -7,20 +7,30 @@ interface RupeeInputFieldProps {
   onChange: (value: string) => void;
   placeholder?: string;
   onInputBlur?: () => void;
+  inputWidth?: number;
+  inputColor?: string;
 }
 
 export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
   value,
   onChange,
-  placeholder = 'Enter',
+  placeholder = '',
   onInputBlur,
+  inputWidth = 50,
+  inputColor = '#000000',
 }) => {
   return (
     <View className="rupee-input-container">
-      <Text className="rupee-input-container-text font-semibold">{'₹'}</Text>
+      <Text
+        className="rupee-input-container-text font-medium"
+        style={{ color: inputColor }}
+      >
+        {'₹'}
+      </Text>
       <input
-        type="text"
-        className="rupee-input-view font-semibold"
+        type="number"
+        className="rupee-input-view font-medium"
+        style={{ width: inputWidth, color: inputColor }}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}

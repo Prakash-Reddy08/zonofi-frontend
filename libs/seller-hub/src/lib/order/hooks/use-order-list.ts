@@ -22,21 +22,9 @@ import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
 
-export function isToday(startDate: string, endDate: string): boolean {
-  const start = moment(startDate).startOf('day');
-  const end = moment(endDate).startOf('day');
-  const today = moment().startOf('day');
-
-  return start.isSame(today) && end.isSame(today);
-}
-
-export function isThisWeek(startDate: string, endDate: string): boolean {
-  const start = moment(startDate).startOf('day');
-  const end = moment(endDate).startOf('day');
-  const weekStart = moment().startOf('week'); // or 'isoWeek' if your week starts on Monday
-  const weekEnd = moment().endOf('week');
-
-  return start.isSame(weekStart, 'day') && end.isSame(weekEnd, 'day');
+interface OrderSearchParameter {
+  parameterId: string;
+  value: string;
 }
 
 export const useOrderList = () => {
@@ -55,6 +43,10 @@ export const useOrderList = () => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
+  const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
+    parameterId: '',
+    value: '',
+  });
 
   const [showCalender, setShowCalender] = useState(false);
   const [dateRangeSelection, setDateRangeSelection] = useState(
@@ -128,33 +120,43 @@ export const useOrderList = () => {
     } else setAppliedStatus([status]);
   };
 
-  const fetchOrders = (pageParams: { pageNo: number; pageSize: number }) => {
-    fetchOrdersApi({
-      params: { workspaceId: sellerWorkspaceId },
-      body: {
-        workspaceId: sellerWorkspaceId,
-        customerId: '',
-        skip: pageParams.pageNo,
-        sortBy: 'orderPlacedAt',
-        sortDirection: SortDirection.DESCENDING,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
-        endDate: moment(appliedDateRange?.endDate)
-          .add(1, 'days')
-          .startOf('day')
-          .format(),
-        filterModel: {
-          status: statusFilter,
+  const fetchOrders = useCallback(
+    ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
+      const { parameterId, value } = searchParameter;
+      fetchOrdersApi({
+        params: { workspaceId: sellerWorkspaceId },
+        body: {
+          workspaceId: sellerWorkspaceId,
+          customerId: parameterId === 'customerId' ? value : '',
+          skip: pageNo,
+          sortBy: 'orderPlacedAt',
+          sortDirection: SortDirection.DESCENDING,
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          includeStatus: true,
+          startDate: moment(appliedDateRange?.startDate)
+            .startOf('day')
+            .format(),
+          endDate: moment(appliedDateRange?.endDate)
+            .add(1, 'days')
+            .startOf('day')
+            .format(),
+          filterModel: {
+            status: statusFilter,
+          },
+          pageNo,
+          pageSize,
+          ...(parameterId.length > 0 && parameterId !== 'customerId'
+            ? { [parameterId]: value }
+            : {}),
         },
-        ...pageParams,
-      },
-    });
-  };
+      });
+    },
+    [appliedDateRange, statusFilter]
+  );
 
   useEffect(() => {
     fetchOrdersFilter({
@@ -237,6 +239,13 @@ export const useOrderList = () => {
       `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}?orderId=${order?.id}`
     );
   };
+  const onSearchCancel = () => {
+    setSearchParameter({ parameterId: '', value: '' });
+  };
+
+  const updateSearchParameter = (parameterId: string, value: string) => {
+    setSearchParameter({ parameterId, value });
+  };
 
   return {
     showCalender,
@@ -257,5 +266,8 @@ export const useOrderList = () => {
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
+    onScroll,
+    onSearchCancel,
+    updateSearchParameter,
   };
 };
