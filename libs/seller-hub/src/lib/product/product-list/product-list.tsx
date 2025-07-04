@@ -61,7 +61,7 @@ export const ProductList: React.FC<ProductListProps> = ({
         onSearchCancel={onSearchCancel}
       />
       {searchKey.length > 0 && total > 0 && (
-        <Text className="product-details-container-total-text font-semibold">{`${total} Products`}</Text>
+        <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
       )}
       <View className="product-card-container" onScroll={onScroll}>
         {isEmpty(data) && (

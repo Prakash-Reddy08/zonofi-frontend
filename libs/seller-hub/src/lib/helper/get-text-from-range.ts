@@ -4,8 +4,8 @@ const today = moment().startOf('day');
 
 export const defaultDateRangeValue = {
   key: 'selection',
-  startDate: today.toDate(),
-  endDate: today.toDate(),
+  startDate: moment().subtract(6, 'days').toDate(),
+  endDate: moment().toDate(),
 };
 
 export const getTextFromRange = (dateRange: DateRangeState): string => {

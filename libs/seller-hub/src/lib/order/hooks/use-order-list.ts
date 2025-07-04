@@ -236,7 +236,6 @@ export const useOrderList = () => {
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
-    dispatch(updateOrderStatus(lastPath as string));
     navigate(
       `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}?orderId=${order?.id}`
     );

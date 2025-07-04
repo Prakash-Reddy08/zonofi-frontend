@@ -46,7 +46,7 @@ export const usePaginatedList = <T>({
         !justReset
       ) {
         const rect = node.getBoundingClientRect();
-        const reachedBottom = rect.bottom - 10 <= window.innerHeight;
+        const reachedBottom = rect.bottom - 50 <= window.innerHeight;
         if (reachedBottom) {
           setPageNo((prev) => prev + 1);
           setIsPageLoading(true);

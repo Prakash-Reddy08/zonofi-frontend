@@ -19,6 +19,7 @@ import {
   OrderDataLine,
   updateOrderDetails,
   ProductCardVariant,
+  updateOrderStatus,
 } from '@zonofi/zono-money-store';
 import {
   CatalogueView,
@@ -27,6 +28,7 @@ import {
   SortDirection,
   DiscountType,
   SELLER_WEBAPP_ROUTES,
+  OrderProductActionType,
 } from '../../constants';
 import { useNavigate } from 'react-router-dom';
 import { processBasicApiResponse, processOrderPatchResponse } from '../helper';
@@ -37,6 +39,8 @@ export const useOrderDetailsApi = ({
   orderId: string | undefined;
 }) => {
   const navigate = useNavigate();
+  const [lineActionType, setLineActionType] =
+    useState<OrderProductActionType>();
   const [poDetailsData, setPoDetailsData] = useState<PoOrderDetailsResponse>();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
@@ -50,12 +54,6 @@ export const useOrderDetailsApi = ({
   const [cancelOrderApi, cancelOrderRes] = useCancelOrderMutation();
   const [approvePoApi, approvePoResponse] = useUpdatePOStatusMutation();
   const [checkoutApi, checkoutApiResponse] = useCheckoutOrdersMutation();
-
-  const currentOrderId = useMemo(() => {
-    const { lines = [] } = poDetailsData || {};
-    const mappedLines = lines.filter(({ orderId }) => orderId !== undefined);
-    return mappedLines?.[0]?.orderId?.toString() || '';
-  }, [poDetailsData]);
 
   useEffect(() => {
     if (getConfigAPIResponse?.isUninitialized) {
@@ -102,8 +100,10 @@ export const useOrderDetailsApi = ({
     if (pODetailsApiResponse.isSuccess && pODetailsApiResponse.data) {
       setPoDetailsData(pODetailsApiResponse.data);
 
-      const { lines } = pODetailsApiResponse.data;
-      if (lines.length > 0) {
+      const { lines, orderState } = pODetailsApiResponse.data;
+      dispatch(updateOrderStatus(orderState as string));
+
+      if (lines?.length > 0) {
         const lineItems = lines.map((item) => ({
           productVariantId: item.productVariantId,
           productMOQ: item.MOQ,
@@ -114,6 +114,12 @@ export const useOrderDetailsApi = ({
       }
     }
   }, [pODetailsApiResponse]);
+
+  const currentOrderId = useMemo(() => {
+    const { lines = [] } = poDetailsData || {};
+    const mappedLines = lines.filter(({ orderId }) => orderId !== undefined);
+    return mappedLines?.[0]?.orderId?.toString() || '';
+  }, [poDetailsData]);
 
   const handleUpdate = (item: POLine, type: OrderProductUpdateType) => {
     const updateOrder =
@@ -145,6 +151,7 @@ export const useOrderDetailsApi = ({
   };
 
   const onRemovePress = (item: POLine) => {
+    setLineActionType(OrderProductActionType.REMOVE);
     editRemoveOrderApi({
       workspaceId: sellerWorkspaceId,
       body: {
@@ -256,6 +263,18 @@ export const useOrderDetailsApi = ({
   useEffect(() => {
     processOrderPatchResponse(editRemoveOrderResponse, () => {
       PODetailsApiCall();
+      if (lineActionType === OrderProductActionType.REMOVE) {
+        const updatedItems = editRemoveOrderResponse.data?.orderLines?.map(
+          (line) => ({
+            productVariantId: line.productVariantId as number,
+            productMOQ: line.minOrderQty as number,
+            quantity: line.quantity as number,
+          })
+        );
+        if (updatedItems) {
+          dispatch(updateProductLineItems(updatedItems));
+        }
+      }
     });
   }, [editRemoveOrderResponse]);
 
