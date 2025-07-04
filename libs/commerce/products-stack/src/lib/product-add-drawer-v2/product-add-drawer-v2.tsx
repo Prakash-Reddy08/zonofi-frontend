@@ -334,8 +334,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         assignCategoriesToProduct({
           workspaceId,
           sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-          productIds: createProductResponse?.data?.productVariantId
-            ? [createProductResponse?.data?.product]
+          productVariantIds: createProductResponse?.data?.productVariantId
+            ? [createProductResponse?.data?.productVariantId]
             : [],
           categoryIds: formData?.categories.map((item) => Number(item)),
         });

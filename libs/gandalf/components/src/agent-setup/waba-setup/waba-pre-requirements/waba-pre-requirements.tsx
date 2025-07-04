@@ -7,13 +7,11 @@ import ZoButton from '@zonofi/zo-components/input/zo-button/zo-button';
 interface WabaPreRequirementsProps {
   onBackClick: () => void;
   onContinueClick: () => void;
-  onSkipClick: () => void;
 }
 
 export const WabaPreRequirements: React.FC<WabaPreRequirementsProps> = ({
   onBackClick,
   onContinueClick,
-  onSkipClick,
 }) => {
   const requirements = [
     {
@@ -71,14 +69,6 @@ export const WabaPreRequirements: React.FC<WabaPreRequirementsProps> = ({
             );
           })}
         </div>
-        <ZoButton
-          variant="secondary"
-          isLoading={false}
-          onClick={onSkipClick}
-          label={'I’ll do it Later'}
-          style={{ border: '1px solid #32A7E8' }}
-          className=""
-        />
       </div>
       <div className="waba-pre-requirements-footer">
         <div className="waba-pre-requirements-footer-buttons">

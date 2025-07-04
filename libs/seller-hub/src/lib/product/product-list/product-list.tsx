@@ -61,14 +61,13 @@ export const ProductList: React.FC<ProductListProps> = ({
         onSearchCancel={onSearchCancel}
       />
       {searchKey.length > 0 && total > 0 && (
-        <Text className="product-list-total-text font-semibold">{`${total} Products`}</Text>
+        <Text className="product-details-container-total-text font-semibold">{`${total} Products`}</Text>
       )}
       <View className="product-card-container" onScroll={onScroll}>
         {isEmpty(data) && (
           <EmptyStateView
             imageSrc={SVGS.NoProductIcon}
             message="No Products found"
-            className="product-list-empty-view"
           />
         )}
 
@@ -76,7 +75,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           return <ProductCard key={product.id} product={product} {...props} />;
         })}
         <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
+        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
       </View>
     </div>
   );
