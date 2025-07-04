@@ -335,7 +335,7 @@ interface Categories {
 
 export interface CreateProductRequest {
   parentSku: string;
-  name: string;
+  name?: string;
   id?: number;
   productVariants: ProductVariantList[];
   divisionCFACodes?: {
