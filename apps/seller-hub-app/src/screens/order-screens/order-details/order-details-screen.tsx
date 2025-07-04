@@ -59,13 +59,56 @@ export const OrderDetailsScreen: React.FC = () => {
     poDetailsData as PoOrderDetailsResponse
   );
 
-  const [showlDiscountModal, setShowDiscountModal] = useState(false);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
+
+  const getOrderSummaryData = (): OrderDataSummary | undefined => {
+    if (!poDetailsData) return;
+
+    const validLines = poDetailsData.lines.filter(
+      (line) =>
+        typeof line.productVariantId === 'number' &&
+        !isNaN(line.productVariantId)
+    );
+
+    return {
+      total: Number(poDetailsData.total),
+      tax: Number(poDetailsData.tax),
+      totalWithTax: Number(poDetailsData.totalWithTax),
+      discount: Number(poDetailsData.discount),
+      lines: validLines.map(
+        (line): OrderDataLine => ({
+          price: Number(line.unitPrice),
+          newQty: Number(line.newQnty),
+          quantity: Number(line.quantity),
+          packSize: line.packSize,
+          productVariantId: line.productVariantId,
+        })
+      ),
+    };
+  };
+
+  const onAddOrderLevelDiscount = () => {
+    const summary = getOrderSummaryData();
+    if (summary) setOrderLineDiscountData(summary);
+
+    setOrderDiscountType('order');
+    setShowOrderSummary(false);
+    setShowDiscountModal(true);
+  };
+
+  const onShowOrderSummary = () => {
+    const summary = getOrderSummaryData();
+    if (summary) setOrderLineDiscountData(summary);
+
+    setShowOrderSummary(true);
+    setShowDiscountModal(true);
+  };
 
   const onAddComponentPress = () => {
     dispatch(
@@ -80,79 +123,16 @@ export const OrderDetailsScreen: React.FC = () => {
     navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
   };
 
-  const RightAddComponent = () => {
-    return (
-      <TouchableOpacity
-        className="header-right-container"
-        onPress={onAddComponentPress}
-      >
-        <Text className="header-right-container-text font-semibold">
-          {'+ Add'}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  const onAddOrderLevelDiscount = () => {
-    if (poDetailsData) {
-      const validLines = poDetailsData.lines.filter(
-        (line) =>
-          typeof line.productVariantId === 'number' &&
-          !isNaN(line.productVariantId)
-      );
-
-      const summary: OrderDataSummary = {
-        total: Number(poDetailsData.total),
-        tax: Number(poDetailsData.tax),
-        totalWithTax: Number(poDetailsData.totalWithTax),
-        discount: Number(poDetailsData.discount),
-        lines: validLines.map(
-          (line): OrderDataLine => ({
-            price: Number(line.unitPrice),
-            newQty: Number(line.newQnty),
-            quantity: Number(line.quantity),
-            packSize: line.packSize,
-            productVariantId: line.productVariantId,
-          })
-        ),
-      };
-
-      setOrderLineDiscountData(summary);
-    }
-    setShowDiscountModal(true);
-    setShowOrderSummary(false);
-    setOrderDiscountType('order');
-  };
-
-  const onShowOrderSummary = () => {
-    if (poDetailsData) {
-      const validLines = poDetailsData.lines.filter(
-        (line) =>
-          typeof line.productVariantId === 'number' &&
-          !isNaN(line.productVariantId)
-      );
-
-      const summary: OrderDataSummary = {
-        total: Number(poDetailsData.total),
-        tax: Number(poDetailsData.tax),
-        totalWithTax: Number(poDetailsData.totalWithTax),
-        discount: Number(poDetailsData.discount),
-        lines: validLines.map(
-          (line): OrderDataLine => ({
-            price: Number(line.unitPrice),
-            newQty: Number(line.newQnty),
-            quantity: Number(line.quantity),
-            packSize: line.packSize,
-            productVariantId: line.productVariantId,
-          })
-        ),
-      };
-
-      setOrderLineDiscountData(summary);
-    }
-    setShowDiscountModal(true);
-    setShowOrderSummary(true);
-  };
+  const RightAddComponent = () => (
+    <TouchableOpacity
+      className="header-right-container"
+      onPress={onAddComponentPress}
+    >
+      <Text className="header-right-container-text font-semibold">
+        {'+ Add'}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
     <>
@@ -289,7 +269,7 @@ export const OrderDetailsScreen: React.FC = () => {
       </ScreenWrapper>
 
       <DiscountModal
-        open={showlDiscountModal}
+        open={showDiscountModal}
         onClose={() => setShowDiscountModal(false)}
         onApply={onApplyDiscount}
         data={lineDiscountData as OrderDataLine}
