@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import {
   useListOrdersMutation,
@@ -8,12 +8,18 @@ import {
   getSellerWorkspaceId,
   dispatch,
   updateOrderStatus,
-  useOrdersFiltersMutation,
+  getAppliedDateRange,
+  updateAppliedDateRange,
   DateRangeState,
+  useOrdersFiltersMutation,
 } from '@zonofi/zono-money-store';
-import { getOrderStatus, isThisWeek, isToday } from '../../helper';
+import {
+  defaultDateRangeValue,
+  getOrderStatus,
+  isValidDateRangeObject,
+} from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
-import { usePaginatedList, useUrlDateRange } from '../../hooks';
+import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
 
 interface OrderSearchParameter {
@@ -24,12 +30,18 @@ interface OrderSearchParameter {
 export const useOrderList = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
+  const [searchParams] = useSearchParams();
+  const startDateParam = searchParams.get('startDate');
+  const endDateParam = searchParams.get('endDate');
+  const startDate = startDateParam
+    ? moment(startDateParam, 'DD-MM-YYYY').startOf('day').format()
+    : undefined;
+  const endDate = endDateParam
+    ? moment(endDateParam, 'DD-MM-YYYY').endOf('day').format()
+    : undefined;
+  const appliedDateRange = useAppSelector(getAppliedDateRange);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
-
-  const { dateRangeSelection: appliedDateRange, updateRange } =
-    useUrlDateRange();
-
+  const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
   const [appliedStatus, setAppliedStatus] = useState<string[]>([]);
   const [searchParameter, setSearchParameter] = useState<OrderSearchParameter>({
     parameterId: '',
@@ -37,11 +49,57 @@ export const useOrderList = () => {
   });
 
   const [showCalender, setShowCalender] = useState(false);
-  const [dateRangeSelection, setDateRangeSelection] =
-    useState<DateRangeState | null>(null);
+  const [dateRangeSelection, setDateRangeSelection] = useState(
+    defaultDateRangeValue
+  );
+
+  useEffect(() => {
+    if (isValidDateRangeObject(appliedDateRange)) {
+      setDateRangeSelection(appliedDateRange);
+    }
+  }, [appliedDateRange]);
+
+  useEffect(() => {
+    if (startDate && endDate) {
+      dispatch(updateAppliedDateRange({ startDate, endDate }));
+    }
+  }, [endDate, startDate]);
 
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
   const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
+
+  const titleMap: Record<string, string> = {
+    submitted: 'Orders to Accept',
+    draft: 'Active Carts',
+    accepted: 'Fulfil Orders',
+    orders:
+      startDate && endDate
+        ? isToday(startDate, endDate)
+          ? 'Today’s Orders'
+          : isThisWeek(startDate, endDate)
+          ? 'This Week’s Orders'
+          : 'Search Orders'
+        : 'Orders',
+  };
+
+  const emptyStateMap: Record<string, { image: string; message: string }> = {
+    submitted: {
+      image: SVGS.NoAcceptOrder,
+      message: 'No Orders Found',
+    },
+    draft: {
+      image: SVGS.NoDraftOrder,
+      message: 'No Draft Orders Found',
+    },
+    accepted: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders to fulfil',
+    },
+    orders: {
+      image: SVGS.NoFulfillOrder,
+      message: 'No orders found',
+    },
+  };
 
   const statusMap: Record<string, string[]> = {
     submitted: ['SubmittedByCustomer'],
@@ -57,7 +115,9 @@ export const useOrderList = () => {
   }, [appliedStatus, lastPath]);
 
   const updateStatusFilter = (status: string) => {
-    setAppliedStatus(status ? [status] : []);
+    if (status === '') {
+      setAppliedStatus([]);
+    } else setAppliedStatus([status]);
   };
 
   const fetchOrders = useCallback(
@@ -109,8 +169,9 @@ export const useOrderList = () => {
         .format(),
     });
   }, [
-    JSON.stringify(appliedDateRange?.startDate),
-    JSON.stringify(appliedDateRange?.endDate),
+    sellerWorkspaceId,
+    appliedDateRange?.startDate,
+    appliedDateRange?.endDate,
   ]);
 
   const statusFilters = useMemo(() => {
@@ -142,9 +203,9 @@ export const useOrderList = () => {
     data: ordersData,
     pageNo,
     lastItemRef,
+    onScroll,
     resetAll,
     isPageLoading,
-    onScroll,
   } = usePaginatedList<OrderDataResponse>({
     fetchDataApiCall: fetchOrders,
     apiResponseData: memoizedOrderData,
@@ -159,63 +220,24 @@ export const useOrderList = () => {
   });
 
   const handleSelect = (ranges: any) => {
-    console.log('ranges', ranges);
-    const newRange: DateRangeState = {
-      key: 'selection',
+    setDateRangeSelection({
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-    };
-    setDateRangeSelection(newRange);
+      key: 'selection',
+    });
   };
 
   const applyNewDateRange = () => {
-    updateRange(dateRangeSelection as DateRangeState);
+    dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
     setShowCalender(false);
     resetAll();
   };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
-    dispatch(updateOrderStatus(order.status));
-    navigate(`${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}`);
-  };
-
-  const titleMap: Record<string, string> = {
-    submitted: `${ordersData?.length} Orders to Accept`,
-    draft: 'Active Carts',
-    accepted: 'Fulfil Orders',
-    orders:
-      appliedDateRange?.startDate && appliedDateRange?.endDate
-        ? isToday(
-            moment(appliedDateRange.startDate).format('YYYY-MM-DD'),
-            moment(appliedDateRange.endDate).format('YYYY-MM-DD')
-          )
-          ? 'Today’s Orders'
-          : isThisWeek(
-              moment(appliedDateRange.startDate).format('YYYY-MM-DD'),
-              moment(appliedDateRange.endDate).format('YYYY-MM-DD')
-            )
-          ? 'This Week’s Orders'
-          : 'Search Orders'
-        : 'Orders',
-  };
-
-  const emptyStateMap: Record<string, { image: string; message: string }> = {
-    submitted: {
-      image: SVGS.NoAcceptOrder,
-      message: 'No Orders Found',
-    },
-    draft: {
-      image: SVGS.NoDraftOrder,
-      message: 'No Draft Orders Found',
-    },
-    accepted: {
-      image: SVGS.NoFulfillOrder,
-      message: 'No orders to fulfil',
-    },
-    orders: {
-      image: SVGS.NoFulfillOrder,
-      message: 'No orders found',
-    },
+    dispatch(updateOrderStatus(lastPath as string));
+    navigate(
+      `${SELLER_WEBAPP_ROUTES.ORDER_DETAILS}/${order.poFile.id}?orderId=${order?.id}`
+    );
   };
   const onSearchCancel = () => {
     setSearchParameter({ parameterId: '', value: '' });
@@ -228,13 +250,14 @@ export const useOrderList = () => {
   return {
     showCalender,
     setShowCalender,
-    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
+    dateRangeSelection,
     setDateRangeSelection,
     handleSelect,
     applyNewDateRange,
     ordersData,
     pageNo,
     lastItemRef,
+    onScroll,
     isPageLoading,
     lastPath,
     onOrderItemPress,
@@ -242,7 +265,6 @@ export const useOrderList = () => {
     emptyStateMap,
     statusFilters,
     updateStatusFilter,
-    onScroll,
     onSearchCancel,
     updateSearchParameter,
   };

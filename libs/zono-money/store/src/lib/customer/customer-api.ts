@@ -2,6 +2,7 @@ import { zonoApi } from '../api';
 import {
   CustomerDetailRequest,
   CustomerDetailResponse,
+  DocumentRequest,
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
   GetActiveCustomersResponse,
@@ -49,6 +50,19 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    uploadWorkspaceDocuments: builder.mutation<
+      { presignedUrl: string },
+      DocumentRequest
+    >({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `workspaces/documents/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -57,4 +71,5 @@ export const {
   useLazyGetActiveCustomersQuery,
   useExludeActiveCustomerMutation,
   useLazyGetCustomerDetailsQuery,
+  useUploadWorkspaceDocumentsMutation,
 } = customerApi;

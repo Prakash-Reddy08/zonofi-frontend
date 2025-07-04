@@ -7,4 +7,3 @@ export * from './customer';
 export * from './order';
 export * from './hooks';
 export * from './product';
-export * from './types';
