@@ -34,7 +34,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
     >
       {loading ? (
         <SpinnerLoader
-          className={spinnerStyle}
+          className={`button-item-view ${spinnerStyle}`}
           color={spinnerColor}
           size={spinnerSize}
         />

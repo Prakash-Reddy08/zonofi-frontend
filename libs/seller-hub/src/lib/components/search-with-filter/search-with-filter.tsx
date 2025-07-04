@@ -4,7 +4,7 @@ import './search-with-filter.scss';
 import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
 
 interface SearchWithFilterProps {
-  searchElement: ReactNode;
+  searchElement: (cancelBtn?: JSX.Element) => ReactNode;
   filterElement: ReactNode;
   onSearchCancel?: () => void;
 }
@@ -15,6 +15,19 @@ export const SearchWithFilter: React.FC<SearchWithFilterProps> = ({
   onSearchCancel,
 }) => {
   const [searchActive, setSearchActive] = useState(false);
+  const CancelBtn = (
+    <div
+      className="font-medium cancel-text"
+      onClick={() => {
+        onSearchCancel?.();
+        dispatch(updateSearchKey(''));
+        setSearchActive(false);
+      }}
+    >
+      Cancel
+    </div>
+  );
+
   return (
     <div className="search-and-filter">
       {!searchActive && (
@@ -22,23 +35,7 @@ export const SearchWithFilter: React.FC<SearchWithFilterProps> = ({
           <img src={SVGS.SearchIcon} alt="search" />
         </button>
       )}
-      {searchActive ? (
-        <div className="search-container">
-          {searchElement}
-          <div
-            className="font-medium cancel-text"
-            onClick={() => {
-              onSearchCancel?.();
-              dispatch(updateSearchKey(''));
-              setSearchActive(false);
-            }}
-          >
-            Cancel
-          </div>
-        </div>
-      ) : (
-        filterElement
-      )}
+      {searchActive ? searchElement(CancelBtn) : filterElement}
     </div>
   );
 };
