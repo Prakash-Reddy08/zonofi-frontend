@@ -21,6 +21,8 @@ export const useSalesTeamContainer = () => {
       },
       role: 'Admin',
       plannedMeeting: 10,
+      beatPlanning: 0,
+
       acheivedMeeting: 43,
       TotalSales: 34323,
     },
@@ -34,6 +36,7 @@ export const useSalesTeamContainer = () => {
       role: 'Sales Executive',
       plannedMeeting: 15,
       acheivedMeeting: 12,
+      beatPlanning: 1,
       TotalSales: 19876,
     },
     {

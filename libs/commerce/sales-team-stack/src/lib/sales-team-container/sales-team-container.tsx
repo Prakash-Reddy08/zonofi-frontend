@@ -39,11 +39,36 @@ export const SalesTeamContainer: React.FC = () => {
           </div>
         </div>
       ),
-      role: eachSales?.role,
-      plannedMeeting: eachSales?.plannedMeeting,
-      achievedMeeting: eachSales?.acheivedMeeting,
-      totalSales: eachSales?.TotalSales,
-      beatPlan: <span>3</span>,
+      role: (
+        <span className="sales-team-text primary-font-regular">
+          {eachSales?.role}
+        </span>
+      ),
+      plannedMeeting: (
+        <span className="sales-team-text primary-font-regular">
+          {eachSales?.plannedMeeting}
+        </span>
+      ),
+      achievedMeeting: (
+        <span className="sales-team-text primary-font-regular">
+          {eachSales?.acheivedMeeting}
+        </span>
+      ),
+      totalSales: (
+        <span className="sales-team-text primary-font-regular">
+          {eachSales?.TotalSales}
+        </span>
+      ),
+      beatPlan:
+        eachSales?.beatPlanning ?? 0 > 0 ? (
+          <span className="sales-team-beat-plan primary-font-semibold">
+            {eachSales?.beatPlanning}
+          </span>
+        ) : (
+          <span className="sales-team-beat-plan primary-font-semibold">
+            +Assign
+          </span>
+        ),
       action: (
         <KebabMenu
           options={[

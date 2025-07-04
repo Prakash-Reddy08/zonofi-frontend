@@ -13,26 +13,40 @@
     height: 92%;
   }
 }
-.sales-team-container-list{
+.sales-team-container-list {
   display: flex;
   align-items: center;
   gap: 8px;
-  &-right{
+  &-right {
     display: flex;
     flex-direction: column;
-    &-name{
+    &-name {
       color: #262626;
       font-size: 14px;
       line-height: 20px;
-
     }
-    &-below{
+    &-below {
       display: flex;
       flex-direction: row;
-      color: #8C8C8C;
+      color: #8c8c8c;
       gap: 2px;
       font-size: 12px;
       line-height: 16px;
     }
   }
+}
+
+.sales-team-text {
+  color: #595959;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sales-team-beat-plan {
+  color: #32a7e8;
+  line-height: 16px;
+  text-align: center;
+  font-size: 12px;
+  cursor: pointer;
+  
 }
