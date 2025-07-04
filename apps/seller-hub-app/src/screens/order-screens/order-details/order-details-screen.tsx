@@ -195,6 +195,7 @@ export const OrderDetailsScreen: React.FC = () => {
                       onAddingLineDiscount={(data, discountType) => {
                         setLineDiscountData(data);
                         setShowDiscountModal(true);
+                        setShowOrderSummary(false);
                         setOrderDiscountType(discountType);
                       }}
                       onReplacePress={onReplacePress}
@@ -206,27 +207,37 @@ export const OrderDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        {(
-          [
-            OrderStatusEnum.ADDING_ITEMS,
-            OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-          ] as string[]
-        ).includes(orderStatus) && (
-          <View className="order-details-bottom-container">
-            <View className="order-details-bottom-container-view">
-              <TouchableOpacity onPress={onShowOrderSummary}>
-                <Text className="order-details-bottom-container-text font-medium">
-                  {'View Order Summary'}
-                </Text>
-              </TouchableOpacity>
-              <View className="order-details-bottom-container-border" />
-              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-                <Text className="order-details-bottom-container-text font-medium">
-                  {'+ Add Order Level Discount'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+        <View className="order-details-bottom-container">
+          <View className="order-details-bottom-container-view">
+            <TouchableOpacity onPress={onShowOrderSummary}>
+              <Text className="order-details-bottom-container-text font-medium">
+                {'View Order Summary'}
+              </Text>
+            </TouchableOpacity>
 
+            {(
+              [
+                OrderStatusEnum.ADDING_ITEMS,
+                OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+              ] as string[]
+            ).includes(orderStatus) && (
+              <>
+                <View className="order-details-bottom-container-border" />
+                <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                  <Text className="order-details-bottom-container-text font-medium">
+                    {'+ Add Order Level Discount'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+
+          {(
+            [
+              OrderStatusEnum.ADDING_ITEMS,
+              OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+            ] as string[]
+          ).includes(orderStatus) && (
             <View
               className={`order-details-button-view ${orderStatus.toLowerCase()}`}
             >
@@ -264,8 +275,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 />
               )}
             </View>
-          </View>
-        )}
+          )}
+        </View>
       </ScreenWrapper>
 
       <DiscountModal
