@@ -242,11 +242,6 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
-      console.log(
-        'verifyOtpAPIResponse: ',
-        verifyOtpAPIResponse,
-        isLoginScreen
-      );
       finService.trackEvent(
         isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp',
         {

@@ -68,7 +68,6 @@ export const ProductList: React.FC<ProductListProps> = ({
           <EmptyStateView
             imageSrc={SVGS.NoProductIcon}
             message="No Products found"
-            className="product-list-empty-view"
           />
         )}
 
@@ -76,7 +75,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           return <ProductCard key={product.id} product={product} {...props} />;
         })}
         <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
+        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
       </View>
     </div>
   );

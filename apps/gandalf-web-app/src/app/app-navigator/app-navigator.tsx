@@ -1,10 +1,4 @@
-import {
-  Routes,
-  Route,
-  Navigate,
-  useSearchParams,
-  useNavigate,
-} from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import {
   AgentSetupScreen,
   BuildKnowledgeScreen,
@@ -19,31 +13,10 @@ import {
   TEST_AGENT_ROUTES,
   WABA_SETUP_ROUTES,
 } from '@zonofi/gandalf-utilities';
-import React from 'react';
-import {
-  getIsAuthenticated,
-  useAppSelector,
-  onAuthSuccess,
-  authenticate,
-  dispatch,
-} from '@zonofi/seller-rtk-store';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AppNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const [searchParams] = useSearchParams();
-  const encodedAuthData = searchParams.get('data');
-  const navigate = useNavigate();
-
-  React.useEffect(() => {
-    if (encodedAuthData) {
-      const decodedString = atob(encodedAuthData);
-      const parsedData = JSON.parse(decodedString);
-
-      dispatch(onAuthSuccess(parsedData));
-      dispatch(authenticate());
-      navigate(AGENT_SETUP_ROUTE.path);
-    }
-  }, [encodedAuthData]);
   return (
     <div className="app-container">
       {isAuthenticated ? (

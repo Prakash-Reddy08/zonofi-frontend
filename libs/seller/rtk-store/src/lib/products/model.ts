@@ -147,7 +147,7 @@ export interface ProductDivisionSummary {
   name: string;
 }
 
-interface Facets {
+export interface Facets {
   createdAt: string;
   updatedAt: string;
   isPrivate?: boolean;

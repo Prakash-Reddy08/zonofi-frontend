@@ -280,22 +280,16 @@ export const useBeatRouteDetails = (
                     }
                   />
                   {item?.eachBeatPlanList?.length > 1 ? (
-                    <Tooltip
-                      title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format(
-                        'DD/MM/YYYY'
-                      )}"`}
-                    >
-                      <img
-                        src={SHARED_SVGS?.TrashIcon}
-                        alt="deleteIcon"
-                        onClick={() => {
-                          addDeleteRow(index, 'Delete', childKey);
-                        }}
-                        width={20}
-                        height={20}
-                        className="each-beat-details-container-delete"
-                      />
-                    </Tooltip>
+                    <img
+                      src={SHARED_SVGS?.TrashIcon}
+                      alt="deleteIcon"
+                      onClick={() => {
+                        addDeleteRow(index, 'Delete', childKey);
+                      }}
+                      width={20}
+                      height={20}
+                      className="each-beat-details-container-delete"
+                    />
                   ) : !_.isEmpty(
                       item?.eachBeatPlanList?.[0]?.routes?.id || ''
                     ) ? (
@@ -355,22 +349,16 @@ export const useBeatRouteDetails = (
                     }
                   />
                   {item?.eachBeatPlanList?.length > 1 ? (
-                    <Tooltip
-                      title={`Delete "${dayjs(item?.date, 'DD/MM/YYYY')?.format(
-                        'DD/MM/YYYY'
-                      )}"`}
-                    >
-                      <img
-                        src={SHARED_SVGS?.TrashIcon}
-                        alt="deleteIcon"
-                        onClick={() => {
-                          addDeleteRow(index, 'Delete', childKey);
-                        }}
-                        width={20}
-                        height={20}
-                        className="each-beat-details-container-delete"
-                      />
-                    </Tooltip>
+                    <img
+                      src={SHARED_SVGS?.TrashIcon}
+                      alt="deleteIcon"
+                      onClick={() => {
+                        addDeleteRow(index, 'Delete', childKey);
+                      }}
+                      width={20}
+                      height={20}
+                      className="each-beat-details-container-delete"
+                    />
                   ) : !_.isEmpty(
                       item?.eachBeatPlanList?.[0]?.customers?.id || ''
                     ) ? (
