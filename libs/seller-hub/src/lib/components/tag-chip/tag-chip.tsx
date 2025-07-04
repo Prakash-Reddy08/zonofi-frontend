@@ -3,28 +3,30 @@ import './tag-chip.scss';
 import { View, Text } from '../../common';
 import { SVGS } from '../../assets';
 
-type TagChipVariant = number | 'gray' | 'active' | 'inactive';
-
 interface TagChipProps {
   tagName: string;
   needTagIcon?: boolean;
-  variant?: TagChipVariant;
+  colorIndex?: number;
+  isGrayChip?: boolean;
 }
 
 export const TagChip: React.FC<TagChipProps> = ({
   tagName,
   needTagIcon = true,
-  variant,
+  colorIndex,
+  isGrayChip = false,
 }) => {
   let containerClass = 'tag-chip-card default-chip';
   let textClass = 'tag-chip-card-text font-regular default-text';
 
-  if (variant === 'gray') {
+  if (isGrayChip) {
     containerClass = 'tag-chip-card bg-gray-tag';
     textClass = 'tag-chip-card-text font-regular text-gray-tag';
-  } else if (variant) {
-    containerClass = `tag-chip-card bg-color-${variant} border-color-${variant}`;
-    textClass = `tag-chip-card-text font-regular text-color-${variant}`;
+  } else if (typeof colorIndex === 'number') {
+    containerClass = `tag-chip-card bg-color-${colorIndex + 1} border-color-${
+      colorIndex + 1
+    }`;
+    textClass = `tag-chip-card-text font-regular text-color-${colorIndex + 1}`;
   }
 
   return (

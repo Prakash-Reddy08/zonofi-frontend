@@ -117,7 +117,6 @@ export const WabaSetupScreen: React.FC = () => {
         return (
           <WabaPreRequirements
             onBackClick={navigateToHome}
-            onSkipClick={navigateToSkipLauchPage}
             onContinueClick={() =>
               isMobile ? goToWabaGenerateLink() : goToWabaSignup()
             }
