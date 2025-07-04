@@ -149,7 +149,7 @@ export const OrderDetailsScreen: React.FC = () => {
               {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}
             </Text>
 
-            {orderRelatedInfo.map((item) => (
+            {orderRelatedInfo?.map((item) => (
               <OrderInfoCard
                 key={item.id}
                 icon={item.icon}
