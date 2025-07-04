@@ -126,7 +126,7 @@ export const useBeatPlan = () => {
 
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const teamsData = teamMemberResponse?.data
+      const teamsData = teamMemberResponse?.data?.data
         ?.filter((item) => item?.userType === 'Sales')
         ?.map((eachTeamMember) => {
           return {
@@ -370,7 +370,7 @@ export const useBeatPlan = () => {
     nextMonth,
     goToCustomers,
     isSearchEntered: searchText?.length > 0,
-    teamMemberData: teamMemberResponse?.data,
+    teamMemberData: teamMemberResponse?.data?.data,
     routesData: getAllRoutesList(allRoutesResponse?.data?.folders ?? []),
     getRange,
     navigateToBeatPlanDetails,
