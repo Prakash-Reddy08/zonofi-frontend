@@ -45,18 +45,6 @@ export interface CustomerDetailRequest {
   includeCFA?: boolean;
 }
 
-export interface DocumentRequest {
-  workspaceId: string;
-  documentType: string;
-  entityId?: string;
-  mimeType?: string;
-  subType?: string;
-  sequenceNo?: string | number;
-  defaultQr?: string;
-  teamMemberId?: string;
-  userName?: string;
-}
-
 export interface CustomerDetailResponse {
   id: string;
   inviteId: string;

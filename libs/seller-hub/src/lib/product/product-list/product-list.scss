@@ -3,12 +3,18 @@
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
+
+  &-total-text {
+    font-size: 10px;
+    color: var(--black);
+    padding: 0 16px;
+  }
 }
 
 .product-card-container {
   flex: 1;
   overflow: scroll;
-  padding: 0px 16px 20px;
+  padding: 0px 16px 30px;
 }
 
 .product-card-view {
@@ -154,4 +160,20 @@
   width: 25px;
   text-align: center;
   outline: none;
+}
+
+.product-list-empty-view {
+  margin-top: 50%;
+}
+
+.product-card-stock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+
+  &-text {
+    color: #595959;
+    font-size: 12px;
+  }
 }
