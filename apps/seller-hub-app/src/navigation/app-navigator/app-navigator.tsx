@@ -178,7 +178,6 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
             element={<CreateInvoiceSucessScreen />}
           />
-          F
         </>
       )}
 
