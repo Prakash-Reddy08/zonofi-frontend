@@ -278,6 +278,7 @@ export const OrderDetailsScreen: React.FC = () => {
             {orderStatus === OrderStatusEnum.APPROVED && (
               <CommonButton
                 text="Upload Invoice"
+                buttonStyle="upload-invoice-button"
                 onPress={() => {
                   navigate(
                     `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
