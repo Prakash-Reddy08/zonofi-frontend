@@ -4,10 +4,6 @@ import {
   Invoice,
   InvoiceList,
   InvoiceRequest,
-  InvoiceParsedDataRequest,
-  InvoiceParsedDataResponse,
-  ChannelDetails,
-  ChannelDetailsRequest,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -46,53 +42,6 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    getInvoiceParsedData: builder.query<
-      InvoiceParsedDataResponse,
-      InvoiceParsedDataRequest
-    >({
-      query(params) {
-        const { body, ...otherParams } = params;
-        return {
-          url: `hub/bot/api/v1/messages`,
-          method: 'POST',
-          params: otherParams,
-          body: body,
-        };
-      },
-    }),
-    createInvoice: builder.mutation<Invoice, any>({
-      query(arg) {
-        const { workspaceId, ...body } = arg;
-        return {
-          url: `invoiceservice/invoice/${workspaceId}`,
-          method: 'POST',
-          body: body,
-        };
-      },
-    }),
-    getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
-      query: (payload) => {
-        const {
-          workspaceId,
-          customerId,
-          channelType,
-          channelId: id,
-          sellerWorkspaceId,
-        } = payload;
-        return {
-          url: `hub/communication-v2/api/channel/member`,
-          method: 'GET',
-          params: {
-            workspaceId,
-            id,
-            sellerWorkspaceId,
-            customerId,
-            channelType,
-            random: Math.random(),
-          },
-        };
-      },
-    }),
   }),
   overrideExisting: true,
 });
@@ -101,7 +50,4 @@ export const {
   useLazyGetInvoiceDetailsQuery,
   useGetAllInvoiceMutation,
   useDownloadOrderInvoiceMutation,
-  useCreateInvoiceMutation,
-  useLazyGetInvoiceParsedDataQuery,
-  useLazyGetChannelDetailsQuery,
 } = invoiceApi;

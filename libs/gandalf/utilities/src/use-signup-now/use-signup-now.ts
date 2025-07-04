@@ -74,6 +74,7 @@ export const useSignUpNow = ({
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
+  const encodedAuthData = searchParams.get('data');
   // const loggedInUserType = useGetLoggedInUserType();
 
   const mobileOtpFromStore = useAppSelector(getOtp);
@@ -326,9 +327,13 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (encodedAuthData) {
+      console.log('encodedAuthData: ', encodedAuthData);
       const decodedData = JSON.parse(atob(encodedAuthData));
+      console.log('decodedData: ', decodedData);
+
       dispatch(onAuthSuccess(decodedData));
       dispatch(authenticate());
+      navigate(AGENT_SETUP_ROUTE.path);
     } else if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
