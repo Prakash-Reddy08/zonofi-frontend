@@ -3,6 +3,7 @@ import {
   ReinviteRequest,
   RevokeRequest,
   TeamMember,
+  TeamMembersResponse,
   TeamInvitesRequest,
   UpdateRoleRequest,
   UpdateTeamInvitesRequest,
@@ -31,19 +32,12 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
   // tagTypes: [''],
   endpoints: (builder) => ({
     getChannelMembersSentInvite: builder.query<
-      TeamMember[],
+      TeamMembersResponse,
       TeamMembersRequest
     >({
       query: (args) => ({
-        url: `hub/orgs/api/team/list?includeTeamCustomersMapping=${true}&&includePendingInvites=${
-          args.includePendingInvites !== undefined
-            ? args.includePendingInvites
-            : true
-        }`,
-        params: {
-          ...(args.searchKey ? { searchKey: args.searchKey } : {}),
-          sellerWorkspaceId: args.workspaceId,
-        },
+        url: `hub/orgs/api/team/list`,
+        params: args,
         method: 'GET',
       }),
       providesTags: ['TeamInvites', 'teamMemberList'],
@@ -52,7 +46,9 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             dispatch(
-              sentTeamInvitesSlice.actions.updateTeamMembers(response.data)
+              sentTeamInvitesSlice.actions.updateTeamMembers(
+                response.data?.data
+              )
             );
           })
           .catch((x) => {

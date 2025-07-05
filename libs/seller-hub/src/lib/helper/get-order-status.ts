@@ -9,6 +9,8 @@ export const getOrderStatus = (status: string) => {
       return 'Yet to be Accepted';
     case OrderStatusEnum.APPROVED:
       return 'To be Billed';
+    case OrderStatusEnum.CANCELLED:
+      return 'Cancelled';
     default:
       return startCase(status);
   }
@@ -31,10 +33,15 @@ export const getOrderStatusStyle = (status: string) => {
         backgroundClass: 'status-approved-bg',
         textClass: 'status-approved-text',
       };
+    case OrderStatusEnum.CANCELLED:
+      return {
+        backgroundClass: 'status-cancelled-bg',
+        textClass: 'status-cancelled-text',
+      };
     default:
       return {
-        backgroundClass: 'status-default-bg',
-        textClass: 'status-default-text',
+        backgroundClass: 'status-draft-bg',
+        textClass: 'status-draft-text',
       };
   }
 };

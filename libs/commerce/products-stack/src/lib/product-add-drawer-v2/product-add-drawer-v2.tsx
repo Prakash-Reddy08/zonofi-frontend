@@ -31,6 +31,7 @@ import {
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
+import form from 'libs/seller/components/src/lib/FirmDetails/form';
 
 interface TostMsg {
   toast: boolean;
@@ -222,7 +223,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         volume: Number(formData?.volume),
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
-        facets: [],
+        facets: formData?.facets,
         MRP: Number(formData?.mrp) * 100,
 
         price: Number(formData?.price) * 100,
@@ -241,6 +242,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
+        parentSkuCode: formData?.parentSkuCode,
         id: undefined,
       };
       if (isOpenDrawer?.type === 'edit') {
@@ -255,8 +257,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       // Create main product payload
       const createBody: CreateProductRequest = {
-        parentSku: formData?.sku,
-        name: formData?.title,
+        parentSku: productDetailsResponse?.[0]?.parentSku,
         productVariants: [productVariant],
         customFields: {},
         productAttributes: [
@@ -334,8 +335,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         assignCategoriesToProduct({
           workspaceId,
           sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-          productVariantIds: createProductResponse?.data?.productVariantId
-            ? [createProductResponse?.data?.productVariantId]
+          productIds: createProductResponse?.data?.productVariantId
+            ? [createProductResponse?.data?.product]
             : [],
           categoryIds: formData?.categories.map((item) => Number(item)),
         });

@@ -1,5 +1,3 @@
-import { store } from '../root/ReduxStore.store';
-
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;
@@ -43,6 +41,18 @@ export interface CustomerDetailRequest {
   inviteId: string;
   includeInactive: boolean;
   includeCFA?: boolean;
+}
+
+export interface DocumentRequestHub {
+  workspaceId: string;
+  documentType: string;
+  entityId?: string;
+  mimeType?: string;
+  subType?: string;
+  sequenceNo?: string | number;
+  defaultQr?: string;
+  teamMemberId?: string;
+  userName?: string;
 }
 
 export interface CustomerDetailResponse {

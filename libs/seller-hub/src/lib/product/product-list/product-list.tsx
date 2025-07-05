@@ -44,7 +44,12 @@ export const ProductList: React.FC<ProductListProps> = ({
   return (
     <div className="product-list">
       <SearchWithFilter
-        searchElement={<SearchBar placeholderText={searchPlaceholder} />}
+        searchElement={(cancelBtn) => (
+          <SearchBar
+            placeholderText={searchPlaceholder}
+            cancelButton={cancelBtn}
+          />
+        )}
         filterElement={
           categoryTree && (
             <NestedCategories
@@ -56,13 +61,14 @@ export const ProductList: React.FC<ProductListProps> = ({
         onSearchCancel={onSearchCancel}
       />
       {searchKey.length > 0 && total > 0 && (
-        <Text className="product-details-container-total-text font-semibold">{`${total} Products`}</Text>
+        <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
       )}
       <View className="product-card-container" onScroll={onScroll}>
         {isEmpty(data) && (
           <EmptyStateView
             imageSrc={SVGS.NoProductIcon}
             message="No Products found"
+            className="product-list-empty-view"
           />
         )}
 
@@ -70,7 +76,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           return <ProductCard key={product.id} product={product} {...props} />;
         })}
         <View ref={lastItemRef} />
-        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+        {isPageLoading && <SpinnerLoader />}
       </View>
     </div>
   );

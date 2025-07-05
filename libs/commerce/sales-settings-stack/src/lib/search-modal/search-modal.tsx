@@ -107,7 +107,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   useEffect(() => {
     if (teamMemberResponse.isSuccess && teamMemberResponse.data) {
       setTeamMemberList(
-        teamMemberResponse.data.map((x) => {
+        teamMemberResponse.data.data?.map((x) => {
           return { id: x.id, name: x.name };
         })
       );

@@ -1,10 +1,10 @@
 .screen-container {
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
 .screen-children {
   flex: 1;
   background-color: var(--gray-100);
-  overflow: scroll;
+  overflow: auto;
 }
