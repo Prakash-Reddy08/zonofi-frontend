@@ -2,6 +2,7 @@ import { useAppSelector, useCart } from '@zonofi/zono-money-helpers';
 import {
   ProductDetails,
   ProductFacetMap,
+  ProductVariant,
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useEditOrderMutation,
@@ -9,6 +10,7 @@ import {
   useGetProductsByCustomerMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/zono-money-store';
+import { isUndefined } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
@@ -65,7 +67,7 @@ export const useProductDetails = () => {
   const [isMoqError, setIsMoqError] = useState(false);
   const [facets, setFacets] = useState<ProductFacetMap>({});
   const [activeProductVariantId, setActiveProductVariantId] =
-    useState<number>(1);
+    useState<number>();
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -84,6 +86,7 @@ export const useProductDetails = () => {
 
   const onSelectFacet = (facetCode, facetValue) => {
     console.log('facetCode, facetValue: ', facetCode, facetValue);
+    console.log('updating selected facet ');
     setFacets((f) => {
       return {
         ...f,
@@ -186,79 +189,36 @@ export const useProductDetails = () => {
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
-      const product =
-        getProductDetailsResponse?.data?.products[0]?.productVariants[
-          activeProductVariantId
-        ];
+      let activeProduct =
+        getProductDetailsResponse?.data?.products[0]?.productVariants[1];
+
+      if (!isUndefined(activeProductVariantId)) {
+        activeProduct =
+          getProductDetailsResponse?.data?.products[0]?.productVariants?.filter(
+            (i) => i?.productVariantId === activeProductVariantId
+          )?.[0];
+      }
+
       setProductDetails({
-        title: product?.name,
-        price: product?.price / 100,
-        tags: product?.categories || [],
-        description: product?.shortDescription,
-        promotions: product?.promotions,
+        title: activeProduct?.name,
+        price: activeProduct?.price / 100,
+        tags: activeProduct?.categories || [],
+        description: activeProduct?.shortDescription,
+        promotions: activeProduct?.promotions,
         details: {
-          ptr: `${(product?.PTR / 100).toFixed(2)}`,
-          margin: `${(product?.PTR / 100 - product?.price / 100).toFixed(2)}`,
-          moq: product?.minOrderQty,
+          ptr: `${(activeProduct?.PTR / 100).toFixed(2)}`,
+          margin: `${(
+            activeProduct?.PTR / 100 -
+            activeProduct?.price / 100
+          ).toFixed(2)}`,
+          moq: activeProduct?.minOrderQty,
         },
-        // images: product?.assets?.map((i) => i?.redirectUrl),
-        images: product?.assets?.map((asset) => asset?.redirectUrl || '') || [],
-        productVariantId: product?.productVariantId,
-        facets: product?.facets,
+        // images: activeProduct?.assets?.map((i) => i?.redirectUrl),
+        images:
+          activeProduct?.assets?.map((asset) => asset?.redirectUrl || '') || [],
+        productVariantId: activeProduct?.productVariantId,
+        facets: activeProduct?.facets,
       });
-
-      let tempFacets: ProductFacetMap = {};
-
-      getProductDetailsResponse?.data?.products?.[0]?.productVariants?.forEach(
-        (variant) => {
-          variant?.facets?.forEach((f) => {
-            // Skip null/undefined facet values
-            if (!f?.values?.[0]) return;
-
-            let value = {
-              ...f?.values?.[0],
-              isActive: false,
-            };
-
-            let facetExistingInCurrentProduct = product?.facets?.filter(
-              (i) => i?.facetCode === f?.facetCode
-            )?.[0];
-
-            if (facetExistingInCurrentProduct) {
-              if (
-                facetExistingInCurrentProduct?.values?.[0] === f?.values?.[0]
-              ) {
-                value = {
-                  ...f?.values?.[0],
-                  isActive: true,
-                };
-              }
-            }
-
-            const existingFacet = tempFacets[f?.facetCode] || {
-              facetCode: f?.facetCode,
-              facetName: f?.name || '',
-              facetValues: [],
-            };
-
-            // Avoid duplicates based on `facetValueCode`
-            const alreadyExists = existingFacet.facetValues.some(
-              (v) => v?.facetValueCode === value?.facetValueCode
-            );
-
-            if (!alreadyExists) {
-              existingFacet.facetValues.push(value);
-            }
-
-            tempFacets = {
-              ...tempFacets,
-              [f?.facetCode]: existingFacet,
-            };
-          });
-        }
-      );
-
-      setFacets(tempFacets);
 
       if (fromSource === 'order') {
         if (isPoFile) {
@@ -299,6 +259,72 @@ export const useProductDetails = () => {
         show: true,
         msg: 'Something went wrong!',
       });
+    }
+  }, [getProductDetailsResponse, activeProductVariantId]);
+
+  useEffect(() => {
+    if (getProductDetailsResponse?.isSuccess) {
+      let activeProduct =
+        getProductDetailsResponse?.data?.products[0]?.productVariants[1];
+
+      if (!isUndefined(activeProductVariantId)) {
+        activeProduct =
+          getProductDetailsResponse?.data?.products[0]?.productVariants?.filter(
+            (i) => i?.productVariantId === activeProductVariantId
+          )?.[0];
+      }
+
+      let tempFacets: ProductFacetMap = {};
+
+      getProductDetailsResponse?.data?.products?.[0]?.productVariants?.forEach(
+        (variant) => {
+          variant?.facets?.forEach((f) => {
+            // Skip null/undefined facet values
+            if (!f?.values?.[0]) return;
+
+            let value = {
+              ...f?.values?.[0],
+              isActive: false,
+            };
+
+            let facetExistingInCurrentProduct = activeProduct?.facets?.filter(
+              (i) => i?.facetCode === f?.facetCode
+            )?.[0];
+
+            if (
+              facetExistingInCurrentProduct &&
+              facetExistingInCurrentProduct?.values?.[0] === f?.values?.[0]
+            ) {
+              value = {
+                ...f?.values?.[0],
+                isActive: true,
+              };
+            }
+
+            const existingFacet = tempFacets[f?.facetCode] || {
+              facetCode: f?.facetCode,
+              facetName: f?.name || '',
+              facetValues: [],
+            };
+
+            // Avoid duplicates based on `facetValueCode`
+            const alreadyExists = existingFacet.facetValues.some(
+              (v) => v?.facetValueCode === value?.facetValueCode
+            );
+
+            if (!alreadyExists) {
+              existingFacet.facetValues.push(value);
+            }
+
+            tempFacets = {
+              ...tempFacets,
+              [f?.facetCode]: existingFacet,
+            };
+          });
+        }
+      );
+
+      setFacets(tempFacets);
     }
   }, [getProductDetailsResponse]);
 
@@ -459,8 +485,52 @@ export const useProductDetails = () => {
     }
   }, [addToCartAPIResponse]);
 
+  useEffect(() => {
+    if (Object.keys(facets)?.length) {
+      type ActiveFacet = { facetCode: string; facetValueCode: string };
+
+      const activeFacetFilters: ActiveFacet[] = [];
+
+      Object.values(facets).forEach((facet) => {
+        facet.facetValues.forEach((value: any) => {
+          if (value?.isActive) {
+            activeFacetFilters.push({
+              facetCode: facet.facetCode,
+              facetValueCode: value.facetValueCode,
+            });
+          }
+        });
+      });
+      console.log('activeFacetFilters: ', activeFacetFilters);
+
+      let allVariants =
+        getProductDetailsResponse?.data?.products?.[0]?.productVariants;
+
+      const filteredVariant = allVariants.filter((variant) => {
+        if (!variant?.facets) return false;
+
+        return activeFacetFilters.every((active) =>
+          variant.facets.some(
+            (vf) =>
+              vf.facetCode === active.facetCode &&
+              vf.values?.some(
+                (v: any) => v.facetValueCode === active.facetValueCode
+              )
+          )
+        );
+      })?.[0];
+
+      console.log('filteredVariant: ', filteredVariant);
+
+      if (filteredVariant) {
+        setActiveProductVariantId(filteredVariant?.productVariantId);
+      }
+    }
+  }, [facets]);
+
   console.log('facets: ', facets);
   console.log('productDetails: ', productDetails);
+  console.log('activeProductVariantId: ', activeProductVariantId);
 
   return {
     productDetails,
