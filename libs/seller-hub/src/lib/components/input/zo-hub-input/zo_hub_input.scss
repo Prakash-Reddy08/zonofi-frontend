@@ -97,12 +97,12 @@
     .MuiOutlinedInput-notchedOutline {
     border-color: var(--text-black-grey4);
   }
-  .custom-adornment-class {
-    padding-right: 8px;
-    margin-right: 8px;
+  .custom-adornment-class-invoice {
     border-right: 1px solid var(--text-black-grey4);
     display: inline-flex;
     align-items: center;
+    padding-left: 0;
+    margin-left: 0;
   }
 }
 

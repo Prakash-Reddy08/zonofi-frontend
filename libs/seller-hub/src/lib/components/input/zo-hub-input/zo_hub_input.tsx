@@ -12,7 +12,7 @@ import React, {
   useState,
 } from 'react';
 import './zo_hub_input.scss';
-import { SVGS } from '../../assets';
+import { SVGS } from '../../../assets';
 import { isUndefined } from 'lodash';
 
 export interface HubInputTextProps {
@@ -337,7 +337,9 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
             fontFamily: 'Segoe-UI-VF',
           },
           startAdornment: startAdornment && (
-            <span className="custom-adornment-class">{startAdornment}</span>
+            <span className="custom-adornment-class-invoice">
+              {startAdornment}
+            </span>
           ),
           endAdornment: endAdornment && endAdornment,
         }}

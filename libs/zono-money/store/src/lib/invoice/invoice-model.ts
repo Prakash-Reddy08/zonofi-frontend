@@ -226,6 +226,14 @@ export enum IssueTransactionType {
   UNKNOWN = 'unknown',
 }
 
+export enum DispatchNoteEnum {
+  INVOICE = 'invoice',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  E_WAY_BILL = 'e_way_bill',
+  DELIVERY_CHALLAN = 'delivery_challan',
+}
+
 export enum IssueRole {
   ASSIGNED = 'assigned',
   WATCHER = 'watcher',
@@ -380,4 +388,19 @@ export interface ChannelDetails {
   optedOut?: boolean;
   customerCode?: string;
   lastVisitedTimeToken: string;
+}
+
+export interface DispatchNoteParsedDataRequest {
+  workspaceId?: string;
+  body: any;
+}
+
+export interface DispatchNoteParsedDataResponse {
+  parsedText: {
+    response: {
+      extracted_data: Record<string, string>;
+    };
+  };
+  statusCode: number;
+  responseStatus: string;
 }

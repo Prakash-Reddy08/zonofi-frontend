@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import './invoice-form.scss';
 import { Text, View } from '../../common';
 import { ZoHubInputText } from '../../components';
@@ -8,6 +8,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 import {
+  ChannelDetails,
   dispatch,
   dispatchNoteInitialState,
   DispatchNoteState,
@@ -28,6 +29,7 @@ import { parseDate } from '../../helper';
 import { InvoiceDetailsProps } from '../hooks';
 import { TextField } from '@mui/material';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import InvoiceDipatchNoteForm from '../create-dispatch-note/components/invoice-dipatch-note-form';
 
 interface InvoiceFormProps {
   orderId: string;
@@ -51,6 +53,7 @@ interface InvoiceFormProps {
   setDispatchNoteData: React.Dispatch<React.SetStateAction<DispatchNoteState>>;
   invoiceDetails: InvoiceDetailsProps;
   setInvoiceDetails: React.Dispatch<React.SetStateAction<InvoiceDetailsProps>>;
+  channelDetailsApiResponse: ChannelDetails | undefined;
 }
 
 export const InvoiceForm: React.FC<InvoiceFormProps> = ({
@@ -75,13 +78,12 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   setDispatchNoteData,
   invoiceDetails,
   setInvoiceDetails,
+  channelDetailsApiResponse,
 }) => {
   const navigate = useNavigate();
+
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
-
-  const [channelDetailsApi, channelDetailsResponse] =
-    useLazyGetChannelDetailsQuery();
 
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
@@ -91,22 +93,12 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   useEffect(() => {
-    const payload = {
-      workspaceId: workspaceId,
-      sellerWorkspaceId: workspaceId,
-      customerId: customerId,
-      channelType: 'C',
-    };
-    channelDetailsApi(payload);
-  }, []);
-
-  useEffect(() => {
-    if (!_.isEmpty(uploadedFiles) && channelDetailsResponse?.isSuccess) {
+    if (!_.isEmpty(uploadedFiles) && channelDetailsApiResponse) {
       const formData = new FormData();
       const activity = {
         type: 'upload',
         intent: 'invoice',
-        channelId: channelDetailsResponse?.data?.id,
+        channelId: channelDetailsApiResponse?.id,
         inviteId: customerId,
         workspaceId: workspaceId,
         text: 'Upload Invoice',
@@ -118,7 +110,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         body: formData,
       });
     }
-  }, [uploadedFiles, channelDetailsResponse]);
+  }, [uploadedFiles, channelDetailsApiResponse]);
 
   useEffect(() => {
     if (
@@ -216,6 +208,15 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     setErrorInput('');
     setInvoiceDetails((prevState) => {
       return { ...prevState, [name]: val };
+    });
+  };
+
+  const onChangeEvent = (key: string, val: any) => {
+    setDispatchNoteData((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
     });
   };
 
@@ -701,6 +702,14 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
             width: '100%',
           }}
         />
+        <View className="invoice-form-container-input-dispatch-note-form">
+          <InvoiceDipatchNoteForm
+            invoiceDetails={invoiceDetails}
+            dispatchNoteData={dispatchNoteData}
+            onChange={onChangeEvent}
+            errorInput={errorInput}
+          />
+        </View>
       </View>
       <View className="invoice-form-container-footer">
         <View
