@@ -407,6 +407,7 @@ export interface ProductVariantList {
         isNewAsset: number;
       }[]
     | any;
+  parentSku?: string;
 }
 
 interface FacetListObj {
