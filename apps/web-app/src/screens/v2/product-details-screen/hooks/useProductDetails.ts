@@ -190,7 +190,7 @@ export const useProductDetails = () => {
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
       let activeProduct =
-        getProductDetailsResponse?.data?.products[0]?.productVariants[1];
+        getProductDetailsResponse?.data?.products[0]?.productVariants[0];
 
       if (!isUndefined(activeProductVariantId)) {
         activeProduct =
