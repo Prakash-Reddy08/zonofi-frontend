@@ -37,8 +37,6 @@ export const ProductsTable: React.FC<{
     return temp;
   }, [table, data]);
 
-  console.log('rows: ', rows);
-
   return (
     <div className="products-table">
       <table>

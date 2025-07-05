@@ -51,7 +51,7 @@ export const AppNavigator: React.FC = () => {
           path={WEBROUTES.PRODUCT_DETAILS}
           element={<ProductDetailsScreen />}
         >
-          <Route path=":productVariantId" element={<ProductDetailsScreen />} />
+          <Route path=":productId" element={<ProductDetailsScreen />} />
         </Route>
         <Route path={WEBROUTES.ORDER} element={<OrderDetailsScreenV2 />}>
           <Route path=":orderId" element={<OrderDetailsScreenV2 />} />

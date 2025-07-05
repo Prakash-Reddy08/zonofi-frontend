@@ -10,7 +10,7 @@ import {
   ProductsRequest,
 } from './product-model';
 
-export const ProductApi = zonoApi.injectEndpoints({
+const ProductApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     getProducts: builder.mutation<ProductListResponse, ProductsRequest>({
       query: (args) => ({
@@ -74,7 +74,7 @@ export const ProductApi = zonoApi.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/commerce-v2/products/search/${arg?.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/products/search/customer/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: {
             sellerWorkspaceId: arg?.sellerWorkspaceId,
