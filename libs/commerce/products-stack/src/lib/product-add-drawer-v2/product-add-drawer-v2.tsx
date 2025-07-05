@@ -202,7 +202,12 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
       return;
     }
-
+    const updatedFacets = (formData?.facets || [])?.map((facet) => ({
+      facetName: facet.name,
+      facetCode: `${facet.name}Facet`,
+      facetValues: facet.value,
+      facetValueCode: `${facet.name}Value`,
+    }));
     try {
       // Create product variant with all fields
       const productVariant = {
@@ -223,7 +228,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         volume: Number(formData?.volume),
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
-        facets: formData?.facets,
+        facets: updatedFacets as any,
         MRP: Number(formData?.mrp) * 100,
 
         price: Number(formData?.price) * 100,
@@ -242,7 +247,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
-        parentSkuCode: formData?.parentSkuCode,
+        parentSku: formData?.parentSku,
         id: undefined,
       };
       if (isOpenDrawer?.type === 'edit') {

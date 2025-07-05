@@ -222,27 +222,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     ) {
       return;
     }
-    const groupedFacets = facets.reduce((acc, curr) => {
-      if (acc[curr.name]) {
-        acc[curr.name].push(curr.value);
-      } else {
-        acc[curr.name] = [curr.value];
-      }
-      return acc;
-    }, {} as Record<string, string[]>);
-    const updatedFacets = Object.entries(groupedFacets).map(
-      ([name, values]) => ({
-        name,
-        facetCode: name,
-        values: values.map((value) => ({
-          facetValue: value,
-          facetValueCode: value,
-        })),
-      })
-    );
     setFormData({
       ...formData,
-      facets: updatedFacets,
+      facets: facets,
     });
   };
   if (isLoading || isLoadingProduct) {
@@ -648,9 +630,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 containerStyles={{ marginBottom: '24px' }}
                 inputFieldProps={{
                   name: 'parentSkuCode',
-                  value: formData.parentSkuCode,
+                  value: formData.parentSku,
                   onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('parentSkuCode', e.target.value),
+                    handleInputChange('parentSku', e.target.value),
                   maxLength: 12,
                 }}
                 required={false}
@@ -659,7 +641,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 showIcon
                 endAdornment={
                   <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                    {formData.parentSkuCode?.length || 0}/12
+                    {formData.parentSku?.length || 0}/12
                   </span>
                 }
                 onFocus={() => setIsFocused(true)}
@@ -1027,6 +1009,9 @@ const FacetCreator: React.FC<FacetCreatorProps> = ({
                     alt="dropdown-arrow"
                   />
                 }
+                containerStyles={{
+                  backgroundColor: '#fff',
+                }}
               />
               {focusedField.index === index && focusedField.type === 'name' && (
                 <div className="facets-dropdown-options">
@@ -1087,6 +1072,9 @@ const FacetCreator: React.FC<FacetCreatorProps> = ({
                     alt="dropdown-arrow"
                   />
                 }
+                containerStyles={{
+                  backgroundColor: '#fff',
+                }}
               />
               {focusedField.index === index && focusedField.type === 'value' && (
                 <div className="facets-dropdown-options">
