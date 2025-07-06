@@ -213,7 +213,7 @@ export const TallyAPIVouchers = async ({
       ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
       : `http://localhost:${preferences?.settings?.port}`;
 
-    const { voucherGroupsResponse, vouchersResponse } = await TallyVoucherAPI({
+    const voucherResult = await TallyVoucherAPI({
       VOUCHERS_ALTERID,
       hostname,
       workspaceId: preferences?.userData?.workspaceId,
@@ -223,6 +223,7 @@ export const TallyAPIVouchers = async ({
       companyGuid,
       uploadVoucherDataCallback,
       voucherInterval: Number(preferences?.settings?.batchSize),
+      voucherStartDate: preferences?.settings?.voucherStartDate,
     });
   }
 

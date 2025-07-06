@@ -5,7 +5,10 @@ import {
   getTallyVoucherProductsWithDateRange,
 } from '../helpers/tally-voucher-product-payload';
 import moment from 'moment';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addStockItemTags,
+} from '../helpers/xml-helpers';
 
 interface TallyAPIVoucherProductsProps {
   VOUCHERS_PRODUCTS_ALTERID: string;
@@ -56,6 +59,7 @@ export const TallyAPIVoucherProducts = async ({
     voucherProductsResponse = await replaceXmlSpecialCharacters(
       voucherProductsResponse
     );
+    voucherProductsResponse = addStockItemTags(voucherProductsResponse);
   }
   return { voucherProductsResponse };
 };

@@ -4,7 +4,10 @@ import {
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addLedgerTags,
+} from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
@@ -85,6 +88,18 @@ export const TallyCustomerAPI = async ({
       ),
       workspaceId,
     });
+  }
+
+  // Process XML responses
+  if (customersResponse) {
+    customersResponse = await replaceXmlSpecialCharacters(customersResponse);
+    customersResponse = addLedgerTags(customersResponse);
+  }
+
+  if (customerGroupsResponse) {
+    customerGroupsResponse = await replaceXmlSpecialCharacters(
+      customerGroupsResponse
+    );
   }
 
   return {

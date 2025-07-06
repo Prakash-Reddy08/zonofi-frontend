@@ -453,6 +453,32 @@ export default class App {
       }
     );
 
+    ipcMain.handle(
+      'getTrailBalance',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling trail balance');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching trail balance data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
     const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
