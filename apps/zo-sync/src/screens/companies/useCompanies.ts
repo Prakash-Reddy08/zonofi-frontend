@@ -13,9 +13,14 @@ import {
   useAppSelector,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
+import {
+  Company,
+  processCompanies,
+  parseTallyCompanies,
+} from './helpers/companyManager';
 
 export const useCompanies = () => {
-  const [companiesList, setCompaniesList] = useState<any[]>([]);
+  const [companiesList, setCompaniesList] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -24,6 +29,7 @@ export const useCompanies = () => {
   const [Refreshing, setRefreshing] = useState(false);
   const [companyInfo, setCompanyInfo] = useState(false);
   const [previousGuid, setPreviousGuid] = useState('');
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
     open: false,
     type: 'order',
@@ -45,10 +51,19 @@ export const useCompanies = () => {
   }, []);
 
   useEffect(() => {
-    fetchCompaniesData();
-  }, [config?.port]);
+    (async () => {
+      // @ts-ignore
+      const latestPref = await window.electron?.getPreferences();
+      if (latestPref?.settings?.port) {
+        fetchCompaniesData();
+      }
+    })();
+  }, []);
 
   const fetchCompaniesData = async () => {
+    // @ts-ignore
+    const latestPref = await window.electron?.getPreferences();
+    const config = latestPref?.settings;
     setRefreshing(true);
     if (config?.port) {
       setLoading(true);
@@ -69,10 +84,9 @@ export const useCompanies = () => {
             xmlReqData: tallyActiveCompanyRequestPayload,
           }),
         ]);
-        if (process.env.NX_APP_ENV === 'QA') {
-          console.log('companiesResponse', companiesResponse);
-          console.log('activeCompaniesResponse', activeCompaniesResponse);
-        }
+
+        console.log('companiesResponse', companiesResponse);
+        console.log('activeCompaniesResponse', activeCompaniesResponse);
 
         const parser = new DOMParser();
         const companiesXml = parser.parseFromString(
@@ -89,28 +103,10 @@ export const useCompanies = () => {
           'COLLECTION > COMPANY'
         );
 
-        const fetchedCompanies = Array.from(companies).map((company, index) => {
-          const nameElement = company.querySelector('NAME');
-          const guidElement = company.querySelector('GUID');
-          return {
-            id: `${index + 1}`,
-            name: nameElement?.textContent || 'Unknown Company',
-            guid: guidElement?.innerHTML || '',
-            status: 'Disconnected',
-          };
-        });
-
-        const fetchedActiveCompanies = Array.from(activeCompanies).map(
-          (company, index) => {
-            const nameElement = company.querySelector('NAME');
-            const guidElement = company.querySelector('GUID');
-            return {
-              id: `${index + 1}`,
-              name: nameElement?.textContent || 'Unknown Company',
-              guid: guidElement?.innerHTML || '',
-              status: 'Connected',
-            };
-          }
+        const fetchedCompanies = parseTallyCompanies(companies);
+        const fetchedActiveCompanies = parseTallyCompanies(
+          activeCompanies,
+          true
         );
 
         const activeCompanyNames = fetchedActiveCompanies.map(
@@ -119,8 +115,7 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyGuid = pref?.settings?.companyGuidPrev || '';
-        setPreviousGuid(previousCompanyGuid);
+        const previousCompanyName = pref?.settings?.companyNamePrev || '';
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';
@@ -128,42 +123,34 @@ export const useCompanies = () => {
         const activeCompanyName =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > NAME')
             ?.textContent || '';
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            isTallyConnected: true,
-            companyName: activeCompanyName,
-            companyGuid: activeCompanyGUID,
-          },
-        });
-        dispatch(
-          updatePreferences({
-            ...pref?.settings,
-            isTallyConnected: true,
-            companyName: activeCompanyName,
-            companyGuid: activeCompanyGUID,
-          })
+
+        // Get existing companies from preferences
+        const existingCompanies = Array.isArray(pref?.settings?.companies)
+          ? (pref?.settings?.companies as Company[])
+          : [];
+
+        const finalCompaniesList = await processCompanies(
+          fetchedCompanies,
+          fetchedActiveCompanies,
+          existingCompanies,
+          previousCompanyName,
+          activeCompanyName,
+          activeCompanyGUID,
+          pref
         );
-        if (previousCompanyGuid && previousCompanyGuid !== activeCompanyGUID) {
-          console.log('Different company');
-          setCompanyInfo(true);
-        } else {
-          setCompanyInfo(false);
+
+        setCompaniesList(finalCompaniesList);
+
+        // Set the selected company to the active company if available
+        const activeCompany = finalCompaniesList.find(
+          (company) =>
+            company.status === 'Connected' &&
+            activeCompanyNames.includes(company.name)
+        );
+        if (activeCompany) {
+          setSelectedCompany(activeCompany);
         }
 
-        const updatedCompanies = fetchedCompanies.map((company) => {
-          if (activeCompanyNames.includes(company.name)) {
-            return {
-              ...company,
-              status: 'Connected',
-            };
-          }
-          return company;
-        });
-
-        setCompaniesList(updatedCompanies);
         setRefreshing(false);
       } catch (error) {
         // @ts-ignore
@@ -202,11 +189,14 @@ export const useCompanies = () => {
     isOnline,
     Refreshing,
     companiesList,
+    setCompaniesList,
     showSyncConfirmation,
     setShowSyncConfirmation,
     companyInfo,
     previousGuid,
     config,
     matchedCompanyName,
+    selectedCompany,
+    setSelectedCompany,
   };
 };

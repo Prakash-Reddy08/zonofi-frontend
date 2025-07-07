@@ -221,7 +221,10 @@ export const SearchSelectCustomersDrawer: React.FC<
         <div
           style={{
             margin: '12px 16px',
-            height: '90%',
+            flex: 1,
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            overflow: 'hidden',
             backgroundColor: '#FFF',
           }}
         >
@@ -246,16 +249,16 @@ export const SearchSelectCustomersDrawer: React.FC<
             />
           )}
         </div>
+        <CustomerSearchFooter
+          selectedIds={customersIds ?? []}
+          setSelectedIds={(ids) => {
+            onChange('draftCustomerIds', ids);
+          }}
+          searchAddCustomers={searchAddCustomers}
+          isMappingLoading={isMappingLoading}
+          assignedCustomerIds={assignedCustomerIds ?? []}
+        />
       </div>
-      <CustomerSearchFooter
-        selectedIds={customersIds ?? []}
-        setSelectedIds={(ids) => {
-          onChange('draftCustomerIds', ids);
-        }}
-        searchAddCustomers={searchAddCustomers}
-        isMappingLoading={isMappingLoading}
-        assignedCustomerIds={assignedCustomerIds ?? []}
-      />
     </DrawerWrapperNew>
   );
 };

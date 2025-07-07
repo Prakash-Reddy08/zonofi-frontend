@@ -66,13 +66,21 @@ export interface BaseAudience {
   name: string;
 }
 
-export interface AgentFlowProgress {
+export type AgentFlowStep = {
   id: string;
   title: string;
   status: string;
   order: number;
   createdAt: string;
-}
+};
+
+export type AgentFlowOptIn = {
+  id: string;
+  optedIn: boolean;
+  createdAt: string;
+};
+
+export type AgentFlowProgress = AgentFlowStep | AgentFlowOptIn;
 
 export type GuidanceAudience = Record<GuidanceAudienceEnum, BaseAudience[]>;
 
@@ -85,6 +93,11 @@ export interface AudienceRequest {
   sortDirection?: 'ASC' | 'DESC'; // default: "ASC"
   dontIncludePagination?: boolean;
   excludedAudience?: boolean;
+  isActive?: 0 | 1; // default: true
+  divisionIds?: string[]; // default: []
+  customer_segment?: string[]; // default: []
+  routes?: string[]; // default: []
+  onboardingStatus?: string[]; // default: []
 }
 export interface AudienceResponse {
   customers: AudienceCustomer[];

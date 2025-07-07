@@ -150,6 +150,11 @@ export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenActiveCheckInModal: () => void;
+  onCustomerSuccessModal: (val: {
+    name: string;
+    address?: string;
+    routeName?: string;
+  }) => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;

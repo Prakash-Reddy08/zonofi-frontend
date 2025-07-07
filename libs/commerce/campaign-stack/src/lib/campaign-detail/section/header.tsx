@@ -148,11 +148,12 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
                       dispatch(updateShowChecklistCompletionModal(3));
                     }
                   } else {
-                    updateTourItemsThroughNormalFlow(
-                      false,
-                      tourDataFromFirebase,
-                      9
-                    );
+                    index === 0 &&
+                      updateTourItemsThroughNormalFlow(
+                        false,
+                        tourDataFromFirebase,
+                        9
+                      );
                   }
                 }}
                 className={`campaign-analytics-card-header-action-btn-option ${

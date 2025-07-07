@@ -38,8 +38,6 @@ export const AssignSegmentsAndRoutes: React.FC<
 }) => {
   const {
     clearAllSelected,
-    routes,
-    customerSegments,
     selectedTab,
     setSelectedTab,
     tabs,
@@ -54,6 +52,10 @@ export const AssignSegmentsAndRoutes: React.FC<
     isAssigningCustomers,
     createNewChannel,
     creatingNewChannel,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
   } = useAssignSegmentsAndRoutes({
     selectedCustomers,
     refreshCustomerScreen,
@@ -61,24 +63,15 @@ export const AssignSegmentsAndRoutes: React.FC<
     onClose,
     onSave,
   });
-  console.log('routes: ', routes?.subFolders, routes?.channels);
-  console.log(
-    'segments: ',
-    customerSegments?.subFolders,
-    customerSegments?.channels
-  );
 
   const renderTab = () => {
     switch (selectedTab) {
       case 0:
-        if (
-          (routes && !isEmpty(routes?.subFolders)) ||
-          !isEmpty(routes?.channels)
-        ) {
+        if (!isEmpty(routeFolders) || !isEmpty(routeGroups)) {
           return (
             <SegmentGroup
-              folders={routes?.subFolders}
-              channels={routes?.channels}
+              folders={routeFolders}
+              channels={routeGroups}
               selectedChannelIds={selectedRouteSegments}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('routes', id, select)
@@ -100,14 +93,11 @@ export const AssignSegmentsAndRoutes: React.FC<
           );
         }
       case 1:
-        if (
-          (customerSegments && !isEmpty(customerSegments?.subFolders)) ||
-          !isEmpty(customerSegments?.channels)
-        ) {
+        if (!isEmpty(segmentFolders) || !isEmpty(segmentGroups)) {
           return (
             <SegmentGroup
-              folders={customerSegments?.subFolders}
-              channels={customerSegments?.channels}
+              folders={segmentFolders}
+              channels={segmentGroups}
               selectedChannelIds={selectedCustomerSegments}
               toggleChecked={(id, select) =>
                 toggleSelectedSegments('segments', id, select)

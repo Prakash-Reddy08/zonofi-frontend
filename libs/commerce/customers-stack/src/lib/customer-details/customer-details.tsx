@@ -31,8 +31,8 @@ import { ZoTooltip } from '@zonofi/zo-components';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckIcon from '@mui/icons-material/Check';
 import Tooltip from '@mui/material/Tooltip';
-import { CustomerDetailsTooltip } from '../cutomer-details-tooltip/customer-details-tooltip';
 import { getFormattedAmount } from '@zonofi/common';
+import { CustomerDetailsTooltip } from './cutomer-details-tooltip/customer-details-tooltip';
 
 const getInitials = (name = '') => {
   if (!name) return ''; // Handle undefined names safely
@@ -94,14 +94,30 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     setActiveIndex(null);
   };
 
+  // const handleConfirmDelete = (id: string, customerId: string) => {
+  //   deleteTeamMeberReq({
+  //     customerIds: [customerId],
+  //     teamMemberIds: [id],
+  //     workspaceId: workspaceId,
+  //   });
+  //   setActiveIndex(null);
+  //   handleGetCustomerDetails();
+  // };
+
   const handleConfirmDelete = (id: string, customerId: string) => {
+    setActiveIndex(null);
+    setCustomerTeamMembers((prevMembers) =>
+      prevMembers.filter((member) => member.id !== id)
+    );
     deleteTeamMeberReq({
       customerIds: [customerId],
       teamMemberIds: [id],
       workspaceId: workspaceId,
-    });
-    setActiveIndex(null);
-    handleGetCustomerDetails();
+    })
+      .unwrap()
+      .catch((error) => {
+        handleGetCustomerDetails();
+      });
   };
 
   // Segement
@@ -667,12 +683,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           <li
                             key={index}
                             className="segment_item"
-                            title={segment?.channelName}
+                            title={segment?.name}
                             style={getSegmentStyle(index)}
                           >
-                            {segment?.channelName.length > 15
-                              ? `${segment?.channelName.slice(0, 15)}...`
-                              : segment?.channelName}
+                            {segment?.name.length > 15
+                              ? `${segment?.name.slice(0, 15)}...`
+                              : segment?.name}
                           </li>
                         ))}
                     </ul>
@@ -686,7 +702,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             {customerSegments
                               .slice(visibleSegments)
                               .map((segment, index) => (
-                                <li key={index}>{segment?.channelName}</li>
+                                <li key={index}>{segment?.name}</li>
                               ))}
                           </ul>
                         </div>
@@ -769,12 +785,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           <li
                             key={index}
                             className="segment_item"
-                            title={route?.channelName}
+                            title={route?.name}
                             style={getRouteStyle(index)}
                           >
-                            {route?.channelName.length > 15
-                              ? `${route?.channelName.slice(0, 15)}...`
-                              : route?.channelName}
+                            {route?.name.length > 15
+                              ? `${route?.name.slice(0, 15)}...`
+                              : route?.name}
                           </li>
                         ))}
                     </ul>
@@ -788,7 +804,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                             {customerRoutes
                               .slice(visibleRoutes)
                               .map((route, index) => (
-                                <li key={index}>{route?.channelName}</li>
+                                <li key={index}>{route?.name}</li>
                               ))}
                           </ul>
                         </div>
@@ -832,7 +848,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       </section>
 
       <section className="team-member">
-        <div className="top_head_sec">
+        {/* <div className="top_head_sec">
           <div className="title_with_tooltip">
             <span className="title">Team Members</span>
             <CustomerDetailsTooltip tooltipKey="teamMember" />
@@ -861,7 +877,39 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               }
             />
           </Tooltip>
+        </div> */}
+        <div className="top_head_sec">
+          <div className="title_with_tooltip">
+            <span className="title">Team Members</span>
+            <CustomerDetailsTooltip tooltipKey="teamMember" />
+          </div>
+          <Tooltip title="Add">
+            <CustomSvg
+              className={`head_sec_icon${
+                isTourActive && [2, 3].includes(activeTourStepIndex)
+                  ? '-disabled'
+                  : ''
+              }`}
+              svg={SHARED_SVGS.AddCircleComp}
+              colors={{
+                fill: ![2, 3].includes(activeTourStepIndex)
+                  ? '#32A7E8'
+                  : '#BFBFBF',
+              }}
+              onClick={() =>
+                !isTourActive &&
+                assignActionHandler &&
+                assignActionHandler({
+                  customerId: customerDetails?.inviteId || '',
+                  actionType: 'Assign',
+                  name: customerDetails.companyName || '',
+                  memberList: [],
+                })
+              }
+            />
+          </Tooltip>
         </div>
+
         <FormControl fullWidth>
           <div
             className="form-field"

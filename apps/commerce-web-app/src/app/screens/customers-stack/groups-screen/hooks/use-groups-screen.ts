@@ -391,7 +391,6 @@ export const useGroups = () => {
       if (!selectedIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
-
       const currentPageIds =
         customersListResponse?.data?.customers
           ?.filter((x) => !(x?.isActive === 0))
@@ -533,5 +532,6 @@ export const useGroups = () => {
     warningModal,
     setWarningModal,
     actionToastData,
+    fetchAllGroups,
   };
 };

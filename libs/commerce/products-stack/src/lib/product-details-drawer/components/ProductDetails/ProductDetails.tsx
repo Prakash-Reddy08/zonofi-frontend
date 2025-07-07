@@ -170,6 +170,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     collections: productDetails?.collections,
     boxQuantity: productDetails?.quantity?.toString() || '-',
     categories: productDetails?.categories || [],
+    facets: productDetails?.facets || [],
     // isFreeProduct: productDetails.isFreeProduct || false
   };
 

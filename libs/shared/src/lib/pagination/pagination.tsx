@@ -164,20 +164,18 @@ export const Pagination: React.FC<PaginationProps> = ({
         </div>
       </div>
       {enable && (
-        <Tooltip title="Select Page Size">
-          <div
-            style={{
-              justifyContent: 'center',
-            }}
-          >
-            <PaginationDropDown
-              optionList={perPage}
-              onSelect={onSelectPage}
-              initialValue={[value]}
-              totalRecords={totalRecords}
-            />
-          </div>
-        </Tooltip>
+        <div
+          style={{
+            justifyContent: 'center',
+          }}
+        >
+          <PaginationDropDown
+            optionList={perPage}
+            onSelect={onSelectPage}
+            initialValue={[value]}
+            totalRecords={totalRecords}
+          />
+        </div>
       )}
     </div>
   );

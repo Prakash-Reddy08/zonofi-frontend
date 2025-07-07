@@ -3,16 +3,21 @@ import {
   actionToastContent,
   AssignRouterCustomer,
   CustomerData,
+  CustomerGroupTypeEnum,
   dispatch,
   Folder,
   getUserData,
   getWorkspaceId,
   MultiToastType,
+  RootCustomerGroups,
+  SubFolders,
   updateActionToastData,
   useAddChannelMemberMutation,
+  useAddGroupMemberMutation,
   useAppSelector,
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
+  useLazyGetRoutesSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 
 interface UseAssignSegmentsAndRoutes {
@@ -29,6 +34,10 @@ export const useAssignSegmentsAndRoutes = ({
   const inviteId = user?.inviteId;
   const [selectedTab, setSelectedTab] = useState<number>(0);
   const [routes, setRoutes] = useState<Folder>();
+  const [routeFolders, setRoutesFolders] = useState<SubFolders[]>([]);
+  const [routeGroups, setRouteGroups] = useState<RootCustomerGroups[]>([]);
+  const [segmentFolders, setSegmentFolders] = useState<SubFolders[]>([]);
+  const [segmentGroups, setSegmentGroups] = useState<RootCustomerGroups[]>([]);
   const [customerSegments, setCustomerSegments] = useState<Folder>();
   const [routesSearchText, setRoutesSearchText] = useState('');
   const [segmentsSearchText, setSegmentsSearchText] = useState('');
@@ -44,6 +53,9 @@ export const useAssignSegmentsAndRoutes = ({
   >([]);
   const [isAssigningCustomers, setIsAssigningCustomers] = useState(false);
   const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
+  const [getRoutesReq, getRoutesRes] = useLazyGetRoutesSegmentsQuery();
+  const [getSegmentsReq, getSegmentsRes] = useLazyGetRoutesSegmentsQuery();
+  const [addGroupMemberReq, addGroupMemberRes] = useAddGroupMemberMutation();
   const [addChannelMembers, addChannelMembersResponse] =
     useAddChannelMemberMutation();
   const clearAllSelected = () => {
@@ -146,6 +158,24 @@ export const useAssignSegmentsAndRoutes = ({
 
     return undefined;
   };
+
+  const addMembersAndCustomers = async (
+    channelIds: string[],
+    customerIds: string[]
+  ) => {
+    await Promise.all(
+      channelIds.map((item) =>
+        addGroupMemberReq({
+          sellerWorkspaceId: workspaceId,
+          groupId: item,
+          body: {
+            customerIds: customerIds,
+          },
+        })
+      )
+    );
+  };
+
   const addMembersAndCustomersToChannel = async (
     channelIds: string[],
     customerIds: string[]
@@ -180,7 +210,7 @@ export const useAssignSegmentsAndRoutes = ({
     try {
       setIsAssigningCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);
-      await addMembersAndCustomersToChannel(channelIds, selectedCustomerIds);
+      await addMembersAndCustomers(channelIds, selectedCustomerIds);
       const actionToastContentData = actionToastContent({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
@@ -221,6 +251,18 @@ export const useAssignSegmentsAndRoutes = ({
       workspaceId,
       sellerWorkspaceId: workspaceId,
     });
+    getRoutesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        customerGroupType: CustomerGroupTypeEnum.ROUTE,
+      },
+    });
+    getSegmentsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        customerGroupType: CustomerGroupTypeEnum.SEGMENT,
+      },
+    });
   }, []);
 
   useEffect(() => {
@@ -239,6 +281,20 @@ export const useAssignSegmentsAndRoutes = ({
       }
     }
   }, [getChannelsAPIResponse]);
+
+  useEffect(() => {
+    if (getRoutesRes?.isSuccess && getRoutesRes?.data) {
+      setRoutesFolders(getRoutesRes?.data?.folders ?? []);
+      setRouteGroups(getRoutesRes.data?.rootCustomerGroups ?? []);
+    }
+  }, [getRoutesRes]);
+
+  useEffect(() => {
+    if (getSegmentsRes?.isSuccess && getSegmentsRes?.data) {
+      setSegmentFolders(getSegmentsRes?.data?.folders ?? []);
+      setSegmentGroups(getSegmentsRes?.data?.rootCustomerGroups ?? []);
+    }
+  }, [getSegmentsRes]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -293,5 +349,9 @@ export const useAssignSegmentsAndRoutes = ({
     addText,
     setAddText,
     creatingNewChannel,
+    routeFolders,
+    routeGroups,
+    segmentFolders,
+    segmentGroups,
   };
 };

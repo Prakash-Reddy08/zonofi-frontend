@@ -32,16 +32,13 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { Hoverable } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
 import {
   updateTourItemsThroughNormalFlow,
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
-import { validate } from 'uuid';
-import { getFormattedAmount } from '@zonofi/common';
 import { Spinner } from '@zonofi/commerce-common';
 import _ from 'lodash';
+import { FacetCreator } from './facet-creator';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -77,6 +74,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [categories, setCategories] = useState<
     Array<{ id: number; name: string; parentId: number; chidrens: boolean }>
   >([]);
+  const [isAddFacets, setIsAddFacets] = useState(false);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -212,7 +210,24 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
   console.log('formData', formData);
-
+  const handleFacetsChange = (
+    facets: {
+      name: string;
+      value: string;
+    }[]
+  ) => {
+    if (
+      facets.length === 1 &&
+      facets[0].name.trim() === '' &&
+      facets[0].value.trim() === ''
+    ) {
+      return;
+    }
+    setFormData({
+      ...formData,
+      facets: facets,
+    });
+  };
   if (isLoading || isLoadingProduct) {
     return (
       <div
@@ -365,41 +380,89 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             className="form-section"
             style={{
               margin: '16px',
-              padding: '16px 16px .1px',
               borderRadius: 12,
               backgroundColor: 'white',
             }}
           >
-            <h3>Basic details</h3>
-            <p className="section-description">
-              Fill the below details to create a product.
-            </p>
+            <div style={{ padding: '16px 16px .1px' }}>
+              <h3>Basic details</h3>
+              <p className="section-description">
+                Fill the below details to create a product.
+              </p>
 
-            {/* <TextInput
+              {/* <TextInput
               label={<>Product title</>}
               name="title"
               value={formData.title}
               onChange={handleInputChange}
               required
             /> */}
-            <div
-              style={{
-                marginBottom: 20,
-              }}
-            >
-              <ZoInputText
-                title="Product title"
-                required={true}
-                placeholder="Enter Product Title"
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                error={!!errors.productTitle}
-                helperText={errors.productTitle}
-                showIcon
-                inputFieldProps={{
-                  name: 'title',
-                  value: formData.title,
-                  onChange: (e: { target: { value: string } }) => {
+              <div
+                style={{
+                  marginBottom: 20,
+                }}
+              >
+                <ZoInputText
+                  title="Product title"
+                  required={true}
+                  placeholder="Enter Product Title"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  error={!!errors.productTitle}
+                  helperText={errors.productTitle}
+                  showIcon
+                  inputFieldProps={{
+                    name: 'title',
+                    value: formData.title,
+                    onChange: (e: { target: { value: string } }) => {
+                      const input = e.target.value;
+                      handleInputChange('title', input);
+                    },
+                    onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+                      const input = e.target.value;
+                      const formatted = input
+                        .split(' ')
+                        .map(
+                          (word) =>
+                            word.charAt(0).toUpperCase() +
+                            word.slice(1).toLowerCase()
+                        )
+                        .join(' ');
+                      handleInputChange('title', formatted);
+                    },
+                  }}
+                  name={''}
+                />
+              </div>
+
+              <div
+                style={{
+                  marginBottom: 20,
+                  position: 'relative',
+                }}
+              >
+                {/* <TextArea
+              label={<>Description</>}
+              name="description"
+              value={formData.description}
+              onChange={handleInputChange}
+            /> */}
+                <span
+                  style={{
+                    fontSize: '14px',
+                    color: '#454545',
+                    position: 'absolute',
+                    right: 4,
+                  }}
+                >
+                  {formData.description?.length || 0}/250
+                </span>
+                <ZoInputTextArea
+                  title="Description"
+                  placeholder="Enter description"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={(e) => {
+                    setIsFocused(false);
                     const input = e.target.value;
                     const formatted = input
                       .split(' ')
@@ -409,158 +472,120 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                           word.slice(1).toLowerCase()
                       )
                       .join(' ');
-                    handleInputChange('title', formatted);
-                  },
-                }}
-                name={''}
-              />
-            </div>
+                    handleInputChange('description', formatted);
+                  }}
+                  // onBlur={(value) => {
+                  //   // setIsFocused(false);
+                  //   console.log('Description blurred with value:', value);
+                  // }}
+                  // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
+                  //   throw new Error('Function not implemented.');
+                  // }}
+                  onChange={(e) => {
+                    const input = e.target.value;
 
-            <div
-              style={{
-                marginBottom: 20,
-                position: 'relative',
-              }}
-            >
-              {/* <TextArea
-              label={<>Description</>}
-              name="description"
-              value={formData.description}
-              onChange={handleInputChange}
-            /> */}
-              <span
-                style={{
-                  fontSize: '14px',
-                  color: '#454545',
-                  position: 'absolute',
-                  right: 4,
-                }}
-              >
-                {formData.description?.length || 0}/250
-              </span>
-              <ZoInputTextArea
-                title="Description"
-                placeholder="Enter description"
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                // onBlur={(value) => {
-                //   // setIsFocused(false);
-                //   console.log('Description blurred with value:', value);
-                // }}
-                // onChange={function (e: React.ChangeEvent<HTMLTextAreaElement>): void {
-                //   throw new Error('Function not implemented.');
-                // }}
-                onChange={(e) => {
-                  const input = e.target.value;
-                  const formatted = input
-                    .split(' ')
-                    .map(
-                      (word) =>
-                        word.charAt(0).toUpperCase() +
-                        word.slice(1).toLowerCase()
-                    )
-                    .join(' ');
-                  handleInputChange('description', formatted);
-                }}
-                inputFieldProps={{
-                  name: 'description',
-                  value: formData.description,
-                  // onChange: (e: { target: { value: string } }) =>
-                  //   handleInputChange('description', e.target.value),
-                  maxLength: 250,
-                }}
-                inputTextAreaStyle={{
-                  height: 'auto',
-                  minHeight: '90px',
-                  overflow: 'scroll',
-                }}
-              />
-            </div>
+                    handleInputChange('description', input);
+                  }}
+                  inputFieldProps={{
+                    name: 'description',
+                    value: formData.description,
 
-            <div className="form-row" style={{ marginBottom: 20 }}>
-              <ZoInputText
-                title="Price"
-                placeholder="Enter Price"
-                inputFieldProps={{
-                  name: 'price',
-                  value: displayPrice,
-                  onChange: (e: { target: { value: string } }) => {
-                    const raw = e.target.value;
-                    if (isValidDecimal(raw)) {
-                      setDisplayPrice(raw); // No formatting while typing
-                      handleInputChange('price', raw); // Keep raw numeric string in formData
-                    }
-                  },
-                }}
-                onBlur={() => {
-                  const formatted = formatCurrency(displayPrice);
-                  setDisplayPrice(formatted);
-                }}
-                error={!!errors.price}
-                helperText={errors.price}
-                showIcon
-                required={true}
-                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
-                onFocus={() => setIsFocused(true)}
-                // onBlur={() => setIsFocused(false)}
-                name="price"
-              />
+                    // onChange: (e: { target: { value: string } }) =>
+                    //   handleInputChange('description', e.target.value),
+                    maxLength: 250,
+                  }}
+                  inputTextAreaStyle={{
+                    height: 'auto',
+                    minHeight: '90px',
+                    overflow: 'scroll',
+                  }}
+                />
+              </div>
 
-              <ZoInputText
-                title="Price with Margin"
-                placeholder="Enter Price with Margin"
-                inputFieldProps={{
-                  name: 'ptr',
-                  value: displayPTR,
-                  onChange: (e: { target: { value: string } }) => {
-                    const raw = e.target.value;
-                    if (isValidDecimal(raw)) {
-                      setDisplayPTR(raw);
-                      handleInputChange('ptr', raw);
-                    }
-                  },
-                }}
-                error={!!errors.priceWithMargin}
-                showIcon
-                helperText={errors?.priceWithMargin}
-                onBlur={() => {
-                  const formatted = formatCurrency(displayPTR);
-                  setDisplayPTR(formatted);
-                }}
-                required={false}
-                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
-                onFocus={() => setIsFocused(true)}
-                // onBlur={() => setIsFocused(false)}
-                name="ptr"
-              />
+              <div className="form-row" style={{ marginBottom: 20 }}>
+                <ZoInputText
+                  title="Price"
+                  placeholder="Enter Price"
+                  inputFieldProps={{
+                    name: 'price',
+                    value: displayPrice,
+                    onChange: (e: { target: { value: string } }) => {
+                      const raw = e.target.value;
+                      if (isValidDecimal(raw)) {
+                        setDisplayPrice(raw); // No formatting while typing
+                        handleInputChange('price', raw); // Keep raw numeric string in formData
+                      }
+                    },
+                  }}
+                  onBlur={() => {
+                    const formatted = formatCurrency(displayPrice);
+                    setDisplayPrice(formatted);
+                  }}
+                  error={!!errors.price}
+                  helperText={errors.price}
+                  showIcon
+                  required={true}
+                  startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                  onFocus={() => setIsFocused(true)}
+                  // onBlur={() => setIsFocused(false)}
+                  name="price"
+                />
 
-              <ZoInputText
-                title="SKU Code"
-                placeholder="Enter SKU Code"
-                disabled={isEdit}
-                inputFieldProps={{
-                  name: 'sku',
-                  value: formData.sku,
-                  onChange: (e: { target: { value: string } }) =>
-                    handleInputChange('sku', e.target.value),
-                  maxLength: 12,
-                }}
-                required={true}
-                error={!!errors.skuCode}
-                helperText={errors.skuCode}
-                showIcon
-                endAdornment={
-                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                    {formData.sku?.length || 0}/12
-                  </span>
-                }
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                name="sku"
-              />
-            </div>
-            <div style={{ marginBottom: 20 }}>
-              {/* 
+                <ZoInputText
+                  title="Price with Margin"
+                  placeholder="Enter Price with Margin"
+                  inputFieldProps={{
+                    name: 'ptr',
+                    value: displayPTR,
+                    onChange: (e: { target: { value: string } }) => {
+                      const raw = e.target.value;
+                      if (isValidDecimal(raw)) {
+                        setDisplayPTR(raw);
+                        handleInputChange('ptr', raw);
+                      }
+                    },
+                  }}
+                  error={!!errors.priceWithMargin}
+                  showIcon
+                  helperText={errors?.priceWithMargin}
+                  onBlur={() => {
+                    const formatted = formatCurrency(displayPTR);
+                    setDisplayPTR(formatted);
+                  }}
+                  required={false}
+                  startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                  onFocus={() => setIsFocused(true)}
+                  // onBlur={() => setIsFocused(false)}
+                  name="ptr"
+                />
+
+                <ZoInputText
+                  title="SKU Code"
+                  placeholder="Enter SKU Code"
+                  disabled={isEdit}
+                  inputFieldProps={{
+                    name: 'sku',
+                    value: formData.sku,
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('sku', e.target.value),
+                    maxLength: 12,
+                  }}
+                  required={true}
+                  error={!!errors.skuCode}
+                  helperText={errors.skuCode}
+                  showIcon
+                  endAdornment={
+                    <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                      {formData.sku?.length || 0}/12
+                    </span>
+                  }
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  name="sku"
+                />
+              </div>
+              <div style={{ marginBottom: 20 }}>
+                {/* 
             <ProductCategoryMap
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
@@ -574,13 +599,13 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 ?.flat()}
             />
              */}
-              <CategorySelector
-                selectedCategories={formData.categories}
-                onChange={handleCategoryChange}
-                availableCategories={categories}
-                isLoading={listCategoriesAPIResponse.isLoading}
-              />
-              {/* <MultiSelect
+                <CategorySelector
+                  selectedCategories={formData.categories}
+                  onChange={handleCategoryChange}
+                  availableCategories={categories}
+                  isLoading={listCategoriesAPIResponse.isLoading}
+                />
+                {/* <MultiSelect
                 title="Choose a Category"
                 options={categories.map((category) => ({
                   name: category.name,
@@ -598,6 +623,51 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   width: '100%',  // Ensure it spans full width
                 }}
               /> */}
+              </div>
+              <ZoInputText
+                title="Parent SKU Code"
+                placeholder="Enter Parent SKU Code"
+                disabled={isEdit}
+                containerStyles={{ marginBottom: '24px' }}
+                inputFieldProps={{
+                  name: 'parentSkuCode',
+                  value: formData.parentSku,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('parentSku', e.target.value),
+                  maxLength: 12,
+                }}
+                required={false}
+                //   error={!!errors.parentSkuCode}
+                //   helperText={errors.parentSkuCode}
+                showIcon
+                endAdornment={
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                    {formData.parentSku?.length || 0}/12
+                  </span>
+                }
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="parentSkuCode"
+              />
+            </div>
+            <div className="facets-section">
+              {isAddFacets || formData?.facets?.length !== 0 ? (
+                <FacetCreator
+                  availableFacets={formData?.facets}
+                  onFacetsChange={handleFacetsChange}
+                />
+              ) : (
+                <div className="facets-section-add-text primary-font-regular">
+                  If this product has facets, click{' '}
+                  <span
+                    className="facets-section-add-text-action primary-font-semibold"
+                    onClick={() => setIsAddFacets(true)}
+                  >
+                    Add Facets
+                  </span>{' '}
+                  to manage them.
+                </div>
+              )}
             </div>
           </div>
         </div>

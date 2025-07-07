@@ -13,25 +13,49 @@
 
   &-header {
     @include flexGap(row, 12px);
+    justify-content: space-between;
 
-    &-image {
-      width: 38px;
-      height: 38px;
+    &-left {
+      @include flexGap(row, 12px);
+
+      &-image {
+        width: 38px;
+        height: 38px;
+      }
+
+      &-content {
+        @include flexGap(column, 0px);
+
+        &-text {
+          color: #262626;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        &-heading {
+          color: #262626;
+          font-size: 16px;
+          line-height: 22px;
+        }
+      }
     }
 
     &-right {
-      @include flexGap(column, 0px);
+      width: 36px;
+      height: 36px;
+      border-radius: 50px;
 
-      &-text {
-        color: #262626;
-        font-size: 14px;
-        line-height: 20px;
-      }
+      &-icon {
+        width: 20px;
+        height: 20px;
+        padding: 8px;
+        background-color: #ffffff;
+        border-radius: 50px;
+        cursor: pointer;
 
-      &-heading {
-        color: #262626;
-        font-size: 16px;
-        line-height: 22px;
+        &:hover {
+          background-color: #f7f7f7;
+        }
       }
     }
   }
@@ -78,6 +102,26 @@
           color: #595959;
           font-size: 14px;
           line-height: 20px;
+        }
+      }
+
+      &-progress {
+        @include flexGap(column, 4px);
+
+        &-body {
+          @include flexGap(row, 2px);
+          align-items: center;
+
+          .tick-icon {
+            width: 16px;
+            height: 16px;
+          }
+
+          .progress-text {
+            color: #262626;
+            font-size: 12px;
+            line-height: 16px;
+          }
         }
       }
 

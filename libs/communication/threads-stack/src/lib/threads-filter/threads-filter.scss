@@ -215,3 +215,9 @@
   border-radius: var(--Radious-round, 50px);
   background: #dd360c;
 }
+.thread-segment-route-filter {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

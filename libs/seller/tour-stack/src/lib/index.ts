@@ -7,3 +7,7 @@ export * from './tour-controller/tour-controller';
 export * from './firebase-controller';
 export * from './tour-controller/data/tour-tooltip-data';
 export * from './utilities';
+export * from './jtbd-firebase-controller';
+export * from './jtbd-sidebar-header/jtbd-sidebar-header';
+export * from './sidebar-checklist/sidebar-checklist';
+export * from './welcome-modal/welcome-modal';

@@ -94,6 +94,8 @@
     "@react-native-camera-roll/camera-roll": "*",
     "@bugsnag/react-native": "*",
     "rn-emoji-keyboard": "*",
-    "react-native-element-dropdown": "*"
+    "react-native-element-dropdown": "*",
+    "@legendapp/list": "*",
+    "dayjs": "*"
   }
 }

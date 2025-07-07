@@ -9,6 +9,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  MasterEnum,
   codeToMaster,
   getWorkspace,
   getWorkspaceId,
@@ -23,7 +24,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
 import { ColumnMappingDropDown, TextPair } from '../../helpers';
-import { MasterEnum } from '../../integration-detail/integration-detail';
 
 interface MappingProps {
   onMappingComplete: () => any;
@@ -232,11 +232,19 @@ export const Mapping: React.FC<MappingProps> = ({
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
+    let master = selectedMaster?.split(' ')?.[0];
+    let beatType = null;
+    if (selectedMaster.endsWith('Beat Plan')) {
+      master = 'BeatPlan';
+      beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
+    }
+
     getErpColumnMappingRequest({
       params: {
         // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: codeToMaster[master],
         workspaceId,
+        ...(beatType ? { beatPlanType: beatType } : {}),
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
     });
@@ -418,6 +426,34 @@ export const Mapping: React.FC<MappingProps> = ({
               <ListItemText
                 disableTypography
                 primary={'Order Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'cfa'} value={'Cfa Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Cfa Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'division'} value={'Division Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Division Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'customer beat plan'} value={'Customer Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Customer Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'route beat plan'} value={'Route Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Route Beat Plan'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>

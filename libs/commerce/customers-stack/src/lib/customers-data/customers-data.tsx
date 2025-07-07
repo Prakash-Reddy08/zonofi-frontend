@@ -18,7 +18,6 @@ import {
   Button,
   Environment,
   CFA_COMMERCE_APP_ROUTES,
-  finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -56,6 +55,7 @@ import { SegmentActionsFooter } from './components/segment-actions-footer';
 import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import './customers-data.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface SortBy {
   sortBy: string;
@@ -451,7 +451,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ? item.customer_segment.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {
@@ -466,7 +466,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ? item.routes.map((segment) => ({
               backgroundColor: '#F5F5F5',
               color: '#000',
-              text: segment.channelName,
+              text: segment.name,
             }))
           : [
               {

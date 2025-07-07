@@ -61,6 +61,10 @@
     @include flexGap(row, 12px);
     padding: 12px 16px;
     border-top: 1px solid #d9d9d9;
+    position: fixed;
+    bottom: 0;
+    width: 100vw;
+    box-sizing: border-box;
 
     &-button {
       background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);

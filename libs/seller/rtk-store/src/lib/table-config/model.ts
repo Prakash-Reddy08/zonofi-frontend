@@ -924,7 +924,8 @@ export type CfaProductColumnKey =
   | 'scheme'
   | 'margin'
   | 'taxCategory'
-  | 'packSize';
+  | 'packSize'
+  | 'productWithImage';
 
 export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
 

@@ -1,7 +1,6 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React from 'react';
 import { AttributeOptionValue, CustomerAttribute } from '../../../../types';
-import { string } from 'prop-types';
 
 interface CustomFieldTypeCheckboxProps {
   id: string;

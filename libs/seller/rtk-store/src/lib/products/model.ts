@@ -147,7 +147,7 @@ export interface ProductDivisionSummary {
   name: string;
 }
 
-interface Facets {
+export interface Facets {
   createdAt: string;
   updatedAt: string;
   isPrivate?: boolean;
@@ -306,6 +306,7 @@ export interface ProductsRequestBody {
   schemeType?: string[];
   pincode?: string[];
   priceListId?: string;
+  groupByProduct?: boolean;
 }
 
 interface ProductsRequestParams {
@@ -406,12 +407,14 @@ export interface ProductVariantList {
         isNewAsset: number;
       }[]
     | any;
+  parentSku?: string;
 }
 
 interface FacetListObj {
   name: string;
   facetCode: string;
   facetValues: FacetValueList[];
+  facetValueCode: string;
 }
 
 interface FacetValueList {

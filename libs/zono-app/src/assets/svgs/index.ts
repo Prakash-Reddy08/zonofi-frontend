@@ -260,6 +260,8 @@ import Document from './document.svg';
 import CreateOrder from './create_order.svg';
 import SmallCross from './small-close.svg';
 import DispatchNote from './dispatch-note.svg';
+import Company from './firm_company.svg';
+import Map from './map.svg';
 
 import DispatchAddress from './dispatch-note/dispatch-address.svg';
 import DispatchBox from './dispatch-note/dispatch-box.svg';
@@ -277,6 +279,7 @@ import DispatchWeight from './dispatch-note/dispatch-weight.svg';
 import DispatchWheel from './dispatch-note/dispatch-wheel.svg';
 import NoProductColored from './no_product_colored.svg';
 import NoCustomerColored from './no_customer_colored.svg';
+import Share from './share.svg';
 
 export const SVGS = {
   NoCustomerColored,
@@ -559,4 +562,7 @@ export const SVGS = {
   TripStockIssue,
   CustomerGroup,
   Logo,
+  Company,
+  Map,
+  Share,
 };

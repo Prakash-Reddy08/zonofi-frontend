@@ -10,6 +10,7 @@ import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
 import { SellerDetails } from '@zonofi/zo-types';
 import { useNavigate } from 'react-router-dom';
+import { PNGS } from '../assets';
 
 interface SignUpNowProps {
   isWorkspaceApiLoading: boolean;
@@ -50,6 +51,32 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setIsLoginScreen,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const navigate = useNavigate();
+  const signupContent = [
+    {
+      text: 'Grow revenue from existing customers',
+      icon: PNGS.SignupIcon1,
+      background: 'linear-gradient(112deg, #E6F0FF -36.69%, #FCFCFC 64.54%);',
+      imageWidth: '34px',
+      imageHeight: '34px',
+      imageMargin: 0,
+    },
+    {
+      text: 'Activate GenAI bot on your existing number ',
+      icon: PNGS.SignupIcon2,
+      background: 'linear-gradient(112deg, #FFF7E6 -36.69%, #FCFCFC 64.54%)',
+      imageWidth: '24px',
+      imageHeight: '24px',
+      imageMargin: 10,
+    },
+    {
+      text: 'Win back inactive customers digitally',
+      icon: PNGS.SignupIcon3,
+      background: 'linear-gradient(112deg, #F4ECFF -36.69%, #FCFCFC 64.54%)',
+      imageWidth: '24px',
+      imageHeight: '24px',
+      imageMargin: 10,
+    },
+  ];
 
   return (
     <SignUpContainer
@@ -57,23 +84,56 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       setInputErrors={() => {}}
       setShowOtpInput={() => {}}
       otpScreen={true}
+      setIsLoginScreen={setIsLoginScreen}
     >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to Zötok!' : 'Join Zötok in Seconds'}
+            {isLoginScreen ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
           </span>
-          <span className="primary-font-regular seller-font-size-medium sub-heading">
-            {isLoginScreen
-              ? 'You can do much more than just bulk messages on WhatsApp'
-              : 'Just enter your email or phone number. Try it free for 15 days.'}
-          </span>
+          {!isLoginScreen && (
+            <span className="primary-font-regular seller-font-size-medium sub-heading-with-icons">
+              {signupContent.map((content, index) => (
+                <span
+                  key={index}
+                  className="sub-heading-with-icons-item"
+                  style={{ background: content.background }}
+                >
+                  {' '}
+                  <img
+                    style={{
+                      width: content.imageWidth,
+                      height: content.imageHeight,
+                      marginRight: `${content.imageMargin / 2}px`,
+                      marginLeft: `${content.imageMargin / 2}px`,
+                      marginTop: `${content.imageMargin / 2}px`,
+                      marginBottom: `${content.imageMargin / 2}px`,
+                    }}
+                    src={content.icon}
+                    alt={content.text}
+                  />{' '}
+                  <span className="primary-font-regular sub-heading-with-icons-item-text">
+                    {content.text}
+                  </span>
+                </span>
+              ))}
+            </span>
+          )}
+          {isLoginScreen && (
+            <span className="primary-font-regular seller-font-size-medium sub-heading">
+              {isLoginScreen
+                ? 'You can do much more than just bulk messages on WhatsApp'
+                : 'Just enter your email or phone number. Try it free for 15 days.'}
+            </span>
+          )}
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
             // <></>
             <ZoInputText
-              title={'Mobile Number / Email Id'}
+              title={
+                isLoginScreen ? 'Mobile Number / Email Id' : 'Mobile Number'
+              }
               name={'email'}
               required={true}
               startAdornment={isEmail ? '' : '+91'}
@@ -101,7 +161,15 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   }
                   console.log(errorMessage, value, '23 errorMessage');
                   inputErrors?.isError && validateInput(value);
-                  setLoginVal(value);
+                  if (!isLoginScreen && isNaN(Number(value))) {
+                    setErrorMessage('Please enter a valid mobile number');
+                  } else if (isLoginScreen) {
+                    setErrorMessage('');
+                    setLoginVal(value);
+                  } else if (!isLoginScreen && !isNaN(Number(value))) {
+                    setErrorMessage('');
+                    setLoginVal(value);
+                  }
                 },
                 maxLength: !isEmail ? 10 : undefined,
               }}

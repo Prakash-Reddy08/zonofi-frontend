@@ -52,6 +52,7 @@ const DivisionComponent = (props: {
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -555,11 +556,17 @@ const DivisionComponent = (props: {
               //   setAnchorEl(null);
               //   console.log("Delete clicked");
               // }}
+              // onMouseDown={(e) => {
+              //   e.stopPropagation();
+              //   setAnchorEl(null);
+              //   handleDeleteCfaDivision();
+              // }}
               onMouseDown={(e) => {
                 e.stopPropagation();
                 setAnchorEl(null);
-                handleDeleteCfaDivision();
+                setShowDeletePopup(true);
               }}
+              disabled={customerDetails?.customerCfaDivisionCodes?.length === 1}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -576,6 +583,49 @@ const DivisionComponent = (props: {
               Delete
             </MenuItem>
           </Menu>
+          {showDeletePopup && (
+            <div className="deletePopupWrapper">
+              <div className="deletePopup">
+                <h4>Delete CFA</h4>
+                <p>
+                  Customer will not have access to this CFA are you sure you
+                  want to proceed?
+                </p>
+                <div className="popupButtons">
+                  <button
+                    className="cancel"
+                    onClick={() => setShowDeletePopup(false)}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      fontWeight: '600',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="delete"
+                    onClick={() => {
+                      setShowDeletePopup(false);
+                      handleDeleteCfaDivision();
+                    }}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: '#DD360C',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 4,
+                      fontWeight: '600',
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

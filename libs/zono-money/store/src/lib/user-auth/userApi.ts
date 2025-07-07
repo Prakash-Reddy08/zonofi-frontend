@@ -1,67 +1,65 @@
-import { SendOtpResponse, UserAuthResponse } from '.';
+import {
+  DocumentRequest,
+  DocumentResponse,
+  RecordEngagementRequest,
+  RecordEngagementResponse,
+  ValidateGstInRequest,
+  ValidateGstInResponse,
+  Workspace,
+} from './userAuth.interface';
 import { zonoApi } from '../api';
-
-interface sendOtpParams {
-  mobileNumber: string;
-  isResend: boolean;
-}
-
-interface verifyOtpParams {
-  mobile: string;
-  otp: string;
-  inviteId?: string;
-  changeRequest?: boolean;
-}
-
-interface UserAuthMutationResponse extends UserAuthResponse {
-  alertMessage?: string;
-  loginAttemptsLeftmessage?: string;
-  message?: string;
-  attemptsLeft?: number;
-}
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
-    sendOtp: build.query<SendOtpResponse, sendOtpParams>({
-      query: (args) => {
-        const { mobileNumber, isResend } = args;
-
-        return isResend
-          ? {
-              url: 'sendotp',
-              body: { mobile: mobileNumber, loginType: 'RESEND' },
-              method: 'POST',
-            }
-          : {
-              url: 'sendotp',
-              body: { mobile: mobileNumber },
-              method: 'POST',
-            };
-      },
-    }),
-    createUser: build.mutation<UserAuthMutationResponse, verifyOtpParams>({
-      query: (verifyOtpParams) => {
+    validateKycGst: build.query<ValidateGstInResponse, ValidateGstInRequest>({
+      query(payload: ValidateGstInRequest) {
+        const { gstNumber, sellerWorkspaceId } = payload;
         return {
-          url: 'buyer/verifyotp',
-          body: verifyOtpParams,
-          method: 'POST',
+          url: `/hub/orgs/api/validate/gst/${gstNumber}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          method: 'GET',
+          params: {
+            skipWorkspaceCheck: true,
+            customerId: payload.customerId,
+          },
         };
       },
-      invalidatesTags: ['User'],
     }),
-    getGuestToken: build.query<string, { inviteId: string }>({
-      query: (input) => ({
-        url: `user/guestToken/${input?.inviteId}`,
-        method: 'GET',
-        responseHandler: (response) => response.text(),
+    getDocuments: build.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `hub/orgs/api/workspace/documents`,
+          method: 'GET',
+          params: { ...params, sellerWorkspaceId: workspaceId },
+        };
+      },
+    }),
+
+    recordEngagement: build.mutation<
+      RecordEngagementResponse,
+      RecordEngagementRequest
+    >({
+      query: (RecordEngagementRequest) => ({
+        url: `/hub/communication-v2/api/communicate/engagement`,
+        method: 'POST',
+        body: RecordEngagementRequest,
       }),
+    }),
+    getWorkspace: build.query<Workspace[], void>({
+      query() {
+        return {
+          url: `workspaces`,
+          method: 'GET',
+        };
+      },
     }),
   }),
   overrideExisting: false,
 });
 
 export const {
-  useLazySendOtpQuery,
-  useCreateUserMutation,
-  useLazyGetGuestTokenQuery,
+  useLazyValidateKycGstQuery,
+  useLazyGetDocumentsQuery,
+  useRecordEngagementMutation,
+  useLazyGetWorkspaceQuery,
 } = userApi;

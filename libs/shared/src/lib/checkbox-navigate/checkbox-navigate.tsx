@@ -159,7 +159,9 @@ export const CheckboxText: React.FC<CheckboxNavigateProps> = ({
                   textDecorationLine: 'underline',
                   cursor: 'pointer',
                 }
-              : {}),
+              : {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }),
           }}
           nativeID="generic-table-cell-text"
         >

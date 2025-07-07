@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { FirebaseTourProgress } from './model';
+import { FirebaseTourProgress, JTBDTourData } from './model';
 
 export const TOUR_FEATURE_KEY = 'tour';
 
@@ -11,9 +11,13 @@ interface initialTourState {
   activeTourModuleIndex: number;
   activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
+  jtbdDataFromFirebase: JTBDTourData[];
+  activeModuleIndex: number;
 
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
+
+  showInitialTopupModal: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -23,9 +27,12 @@ export const initialTourState: initialTourState = {
   activeTourModuleIndex: 0,
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
+  jtbdDataFromFirebase: [],
+  activeModuleIndex: 1,
 
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
+  showInitialTopupModal: true,
 };
 
 export const tourChecklistToModuleMap = [
@@ -66,6 +73,15 @@ export const tourSlice = createSlice({
     updateActiveTourModuleIndex(state, action: PayloadAction<number>) {
       state.activeTourModuleIndex = action.payload;
     },
+    updateShowInitialTopupModal(state, action: PayloadAction<boolean>) {
+      state.showInitialTopupModal = action.payload;
+    },
+    updateJTBDDataFromFirebase(state, action: PayloadAction<JTBDTourData[]>) {
+      state.jtbdDataFromFirebase = action.payload;
+    },
+    updateActiveModuleIndex(state, action: PayloadAction<number>) {
+      state.activeModuleIndex = action.payload;
+    },
   },
 });
 
@@ -78,6 +94,9 @@ export const {
   updateActiveChecklistItemIndex,
   updateTourDataFromFirebase,
   updateActiveTourModuleIndex,
+  updateShowInitialTopupModal,
+  updateJTBDDataFromFirebase,
+  updateActiveModuleIndex,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -120,4 +139,18 @@ export const getActiveTourModuleIndex = createSelector(
 export const getShowChecklistCompletionModal = createSelector(
   getTourSliceState,
   (state) => state.showChecklistCompletionModal
+);
+export const getShowInitialTopupModal = createSelector(
+  getTourSliceState,
+  (state) => state.showInitialTopupModal
+);
+
+export const getJTBDDataFromFirebase = createSelector(
+  getTourSliceState,
+  (state) => state.jtbdDataFromFirebase
+);
+
+export const getActiveModuleIndex = createSelector(
+  getTourSliceState,
+  (state) => state.activeTourModuleIndex
 );

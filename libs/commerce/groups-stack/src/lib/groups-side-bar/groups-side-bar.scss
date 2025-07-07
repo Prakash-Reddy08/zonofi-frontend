@@ -21,27 +21,18 @@
 }
 
 .groups-side-bar {
-  width: 400px;
-  padding: 16px 0px;
+  width: 350px;
   display: flex;
-  gap: 8px;
   flex-direction: column;
   border-right: 1px solid #d9d9d9;
 }
 
-@media screen and (min-width: 1441px) {
-  .groups-side-bar {
-    width: 400px;
-  }
-}
-
 .groups-sidebar-panel {
-  width: 100%;
   display: flex;
   flex-direction: column;
   background: #fff;
-  border-right: 1px solid #e0e0e0;
-  min-height: 80vh;
+  flex: 1;
+  overflow: auto;
 
   .level-0 {
     padding-left: 0;
@@ -104,7 +95,7 @@
   /* Inline create row */
   &__create-row {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     background-color: #ebf6fd;
     border-radius: 4px;
     border: 1px solid #32a7e8;
@@ -112,6 +103,7 @@
     padding: 8px;
     height: 58px;
     width: inherit;
+    gap: 12px;
     .groups-sidebar__create-input {
       flex: 1;
     }

@@ -200,9 +200,10 @@
     line-height: 32px;
     font-weight: 600;
     cursor: pointer;
-    background-image: url(../../assets/svg/synchronize_btn.svg);
+    background-image: url(../../assets/svg/Right_up_white.svg);
     background-repeat: no-repeat;
     background-position: 16px 54%;
+    background-size: 14px;
   }
 
   .syncnow button:disabled,
@@ -256,7 +257,7 @@
         margin: 0;
         justify-content: space-between;
         align-items: center;
-
+        gap: 28px;
         &.connected {
           .status_sec {
             background: #ccefe0;
@@ -280,18 +281,6 @@
             font-size: 0;
             border-radius: 50px;
           }
-          .status_sec.active {
-            background: #ffd28c;
-            padding: 2px 12px;
-            line-height: 30px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-          }
-
           .name {
             background: #eaf8f2;
           }
@@ -302,18 +291,21 @@
             background: #f7cfc5;
             padding: 2px 12px;
             line-height: 30px;
-            border-radius: 50px;
             font-size: 14px;
-            font-weight: 600;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
             display: flex;
             align-items: center;
             gap: 10px;
+            border-radius: 50px;
           }
           .statusicon {
             width: 8px;
             height: 8px;
             display: inline-block;
-            background: #dd360c;
+            background: #da705b;
             font-size: 0;
             border-radius: 50px;
           }
@@ -321,7 +313,79 @@
             background: #f5f5f5;
           }
         }
+
+        .status_sec {
+          &.active {
+            background: #ffd28c;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #2abb7f;
+            }
+          }
+          &.inactive {
+            background: #6fa8dc;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #cfe2f3;
+            }
+          }
+          &.connected {
+            background: #ccefe0;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #2abb7f;
+            }
+          }
+          &.disconnected {
+            background: #f7cfc5;
+            padding: 2px 12px;
+            line-height: 30px;
+            font-size: 14px;
+            gap: 10px;
+            white-space: nowrap;
+            min-width: 100px;
+            justify-content: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 50px;
+            .statusicon {
+              background: #da705b;
+            }
+          }
+        }
         .item_left_sec {
+          flex: 1;
           display: flex;
           flex-direction: row;
           align-items: center;
@@ -519,4 +583,12 @@
     margin-left: 200px;
     font-size: 14px;
   }
+
+  .status-arrows {
+    display: flex;
+    gap: 10px;
+  }
+}
+.companies .companies_top_sec .tallyconnect_online ul li.syncOrders button {
+  background-image: url(../../assets/svg/Left_down_white.svg);
 }

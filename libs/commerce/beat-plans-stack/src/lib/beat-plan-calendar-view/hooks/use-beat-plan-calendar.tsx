@@ -135,7 +135,7 @@ export function useBeatPlanCalendar({
   ];
   const secondaryOptions = (
     sortBy === BeatPlanTypeEnum.Routes ? routesList : teamMembersList
-  ).map((o) => ({
+  )?.map((o) => ({
     label: o?.value,
     value: o?.value,
   }));
@@ -152,14 +152,14 @@ export function useBeatPlanCalendar({
   };
 
   useEffect(() => {
-    if (currentMonth) {
+    if (currentMonth && selectedData?.id) {
       if (sortBy === BeatPlanTypeEnum.Routes) {
-        onFetchByRoute(selectedData.id, monthStart, monthEnd);
+        onFetchByRoute(selectedData?.id, monthStart, monthEnd);
       } else {
-        onFetchByMember(selectedData.id, monthStart, monthEnd);
+        onFetchByMember(selectedData?.id, monthStart, monthEnd);
       }
     }
-  }, [currentMonth]);
+  }, [currentMonth, sortBy, selectedData?.id]);
 
   useEffect(() => {
     if (routesList) {

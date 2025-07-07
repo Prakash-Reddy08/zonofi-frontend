@@ -1,50 +1,61 @@
-import React, { useEffect, useState } from 'react';
-import { useGetChannelDetails } from '@zonofi/chats-common';
-import { MobileSiftScreen } from '@zonofi/seller-rtk-store';
+import React, { useEffect } from 'react';
 import {
   globalStyles,
   Strings,
-  ThreadsList,
-  ThreadsScreenTabs,
   ThreadsStackNavProps,
   TopHeader,
   ScreenWrapper,
+  RouteCustomersList,
+  ThreadsModalGroup,
+  ThreadScreenModalRef,
+  colors,
+  useGetIsUserPermitted,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 
 export const RouteCustomersScreen: React.FC<
   ThreadsStackNavProps<'RouteCustomersScreen'>
 > = ({ route, navigation }) => {
-  const { id: routeChannelId } = route.params;
+  const { name, newCustomer, id } = route.params;
+  const ref = React.useRef<ThreadScreenModalRef>(null);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
+  const handleAddCustomer = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+      params: { route: { id, name } },
+    });
+  };
 
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const handleActiveCheckinModal = () => {
+    ref.current?.onOpenActiveCheckInModal();
+  };
 
   useEffect(() => {
-    getChannelDetails(routeChannelId);
-  }, [routeChannelId]);
-
-  useEffect(() => {
-    setIsLoading(channelDetailsIsLoading);
-  }, [channelDetailsIsLoading]);
+    if (newCustomer) {
+      ref.current?.onCustomerSuccessModal({
+        ...newCustomer,
+        routeName: name,
+      });
+    }
+  }, [newCustomer]);
 
   return (
-    <ScreenWrapper containerStyle={[globalStyles.flex1]}>
+    <ScreenWrapper
+      containerStyle={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
       <TopHeader
-        headerText={
-          isLoading ? '...' : `${channelDetails?.channelName} ${Strings.ROUTE}`
-        }
+        headerText={`${name} ${Strings.ROUTE}`}
         onGoBack={() => navigation.goBack()}
         showBorderBottom={true}
+        onPlusIconPress={isUserAllowedToAddCustomer && handleAddCustomer}
       />
-      <ThreadsList
-        type={ThreadsScreenTabs.Customers}
-        onActiveCheckIn={() => {}}
-        currentTab={ThreadsScreenTabs.Routes}
-        screen={MobileSiftScreen.CUSTOMER_THREADS}
-        routeChannelId={routeChannelId}
-      />
+      <RouteCustomersList onActiveCheckIn={handleActiveCheckinModal} />
+      <ThreadsModalGroup ref={ref} />
     </ScreenWrapper>
   );
 };

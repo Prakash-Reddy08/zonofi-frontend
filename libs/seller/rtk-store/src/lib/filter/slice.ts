@@ -28,6 +28,7 @@ import {
   MobileSiftApplied,
   MobileSearch,
   ListInputItemOptionsWithSearch,
+  CalendarInputItem,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -77,6 +78,10 @@ const initialState: FiltersState = {
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
     [EpochScreenType.SEGMENT_LIST]: {
+      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+    [EpochScreenType.CREATE_BEAT_PLAN]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
@@ -472,6 +477,7 @@ export const filtersSlice = createSlice({
         stringInputItem,
         booleanInputItem,
         treeInputItem,
+        calendarInputItem,
       } = filters;
       if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
         const listInput = { ...listInputItem };
@@ -520,6 +526,12 @@ export const filtersSlice = createSlice({
           treeInput.Segments = clearSelectedTreeFilters(treeInput?.Segments);
         }
         filters.treeInputItem = treeInput;
+      }
+      if (!isUndefined(calendarInputItem) && !isEmpty(calendarInputItem)) {
+        const calendarInput = { ...calendarInputItem };
+        filters.calendarInputItem = Object.fromEntries(
+          Object.entries(calendarInput)?.map(([k, _v]) => [k, ''])
+        ) as CalendarInputItem;
       }
       state.filters = filters;
     },

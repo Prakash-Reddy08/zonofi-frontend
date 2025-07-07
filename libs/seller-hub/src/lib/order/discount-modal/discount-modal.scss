@@ -1,0 +1,235 @@
+.discount-modal {
+  &__header {
+    color: #091e42;
+    font-size: 18px;
+  }
+
+  &-order-summary__view {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+
+    .order-summary-left {
+      position: absolute;
+      left: 10px;
+      font-size: 18px;
+      color: #0067ff;
+    }
+
+    .order-summary-center {
+      text-align: center;
+      color: #091e42;
+      font-size: 18px;
+    }
+  }
+
+  &__summary {
+    border-radius: 12px;
+    border: 1px solid #f1f2f4;
+    padding: 16px 20px 0px;
+  }
+
+  &__with-padding-bottom {
+    padding-bottom: 18px;
+  }
+
+  &__toggle-group {
+    display: flex;
+    align-items: center;
+    border-radius: 8px 0 0 8px;
+    background: #f1f2f4;
+    border-right: 1px solid #dcdfe4;
+    padding: 4px;
+  }
+  &__toggle-button {
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #758195;
+    font-size: 20px;
+    &--selected {
+      background: #000000;
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+  }
+  &__input {
+    flex: 1;
+    font-size: 16px;
+    color: #172b4d;
+    border: none;
+    outline: none;
+    padding: 16px;
+    background: transparent;
+  }
+  &__error {
+    color: #e53935;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  &__actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  &__button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+
+    &--primary {
+      background: #222;
+      color: #fff;
+    }
+    &--secondary {
+      background: #dcdfe4;
+      color: #091e42;
+    }
+    &:disabled {
+      background: #dcdfe4;
+      color: #758195;
+      cursor: not-allowed;
+    }
+  }
+  &__estimate {
+    margin-top: 20px;
+    .discount-modal__estimate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      &--divider {
+        border-bottom: 1px solid #f1f2f4;
+        margin: 9px 0;
+      }
+
+      &--highlight {
+        font-size: 14px;
+        color: #43a047;
+      }
+
+      &--no-highlight {
+        font-size: 14px;
+        color: #758195;
+      }
+
+      &--value {
+        font-size: 14px;
+        color: #758195;
+      }
+    }
+  }
+  &__divider {
+    border-bottom: 1px solid #f1f2f4;
+  }
+
+  &__item-summary {
+    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    .discount-modal__item-title {
+      font-size: 16px;
+      color: #091e42;
+    }
+
+    .discount-modal__item-row {
+      display: flex;
+      gap: 60px;
+    }
+    .discount-modal__item-label {
+      font-size: 12px;
+      color: #758195;
+    }
+    .discount-modal__item-value {
+      font-size: 14px;
+      color: #172b4d;
+      margin-top: 3px;
+    }
+  }
+}
+
+.discount-modal__drawer-paper {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  // max-width: 480px;
+  margin: 0 auto;
+}
+
+.discount-modal__container {
+  background: #fff;
+  border-radius: 16px;
+  // max-width: 480px;
+  padding: 24px 12px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.discount-modal__input-section {
+  margin-top: 20px;
+}
+
+.discount-modal__input-label {
+  margin-bottom: 8px;
+  color: #758195;
+  font-size: 12px;
+}
+
+.discount-modal__input-row {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  border: 1px solid #758195;
+}
+
+.discount-modal__estimate-label {
+  font-size: 10px;
+  color: #091e42;
+  margin-bottom: 16px;
+}
+
+.order-summary-card {
+  &--title {
+    padding-bottom: 20px;
+    font-size: 14px;
+    color: #172b4d;
+  }
+
+  &--summary-item {
+    column-gap: 30px;
+    row-gap: 20px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-bottom: 30px;
+  }
+
+  &--summary-title {
+    font-size: 14px;
+    color: #758195;
+  }
+
+  &--summary-value {
+    font-size: 16px;
+    color: #172b4d;
+
+    &.scheme-color {
+      color: #2abb7f;
+    }
+
+    &.tax-color {
+      color: #dd360c;
+    }
+  }
+}
