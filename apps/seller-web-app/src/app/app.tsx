@@ -90,7 +90,7 @@ const App: React.FC = () => {
             <ThemeContextProvider>
               <Router>
                 <Routes />
-                <TourController />
+                {/* <TourController /> */}
               </Router>
             </ThemeContextProvider>
             <ToastComponent />
