@@ -39,6 +39,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         url: `hub/orgs/api/team/list`,
         params: { sellerWorkspaceId: args.workspaceId, ...args },
         method: 'GET',
+        cache: 'no-cache',
       }),
       providesTags: ['TeamInvites', 'teamMemberList'],
 
