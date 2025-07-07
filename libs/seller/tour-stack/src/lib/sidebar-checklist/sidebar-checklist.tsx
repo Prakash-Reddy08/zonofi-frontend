@@ -7,7 +7,7 @@ import { JTBDGroupData, JTBDItemData } from '@zonofi/seller-rtk-store';
 
 interface ChecklistProps {
   checklistData: JTBDGroupData;
-  expanded: number;
+  expandedIndexes: Set<number>;
   handleChange: (
     panel: number
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
@@ -17,7 +17,7 @@ interface ChecklistProps {
 
 export const SidebarCheckList: React.FC<ChecklistProps> = ({
   checklistData,
-  expanded,
+  expandedIndexes,
   handleChange,
   handleItemClick,
   selectedEvent,
@@ -37,11 +37,11 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
       >
         <div className="sidebar-checklist-card-wrapper">
           <Accordion
-            expanded={expanded === checklistData?.order}
+            expanded={expandedIndexes.has(checklistData.order)}
             onChange={handleChange(checklistData?.order)}
             className="sidebar-checklist-accordion"
             sx={{
-              ...(expanded === checklistData?.order
+              ...(expandedIndexes.has(checklistData.order)
                 ? { background: '#ffffff' }
                 : { background: 'transparent' }),
               width: '100%',
@@ -53,15 +53,11 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
               expandIcon={<ExpandMoreIcon sx={{ color: '#ffffff' }} />}
             >
               <div className="sidebar-checklist-summary-content">
-                <span className="primary-font-semibold sidebar-checklist-step-tag">
-                  {`STEP ${checklistData?.order} - IN PROGRESS`}
-                </span>
                 <div className="sidebar-checklist-title-row">
-                  <SHARED_SVGS.ManageCatalogueComp width={22} height={22} />
                   <span
                     className="primary-font semibold sidebar-checklist-title-text"
                     style={{
-                      ...(expanded === checklistData?.order
+                      ...(expandedIndexes.has(checklistData.order)
                         ? { color: '#000000' }
                         : { color: '#ffffff' }),
                     }}
@@ -69,7 +65,7 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
                     {checklistData?.title}
                   </span>
                 </div>
-                {expanded === checklistData?.order && (
+                {expandedIndexes.has(checklistData.order) && (
                   <div className="sidebar-checklist-divider" />
                 )}
               </div>
@@ -114,7 +110,11 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
                       </div>
                       <div className="sidebar-checklist-item-active">
                         <CustomSvg
-                          colors={{ fill: '#32A7E8' }}
+                          colors={{
+                            ...(selectedEvent === item?.event
+                              ? { fill: '#32A7E8' }
+                              : { fill: '#595959' }),
+                          }}
                           svg={SHARED_SVGS.RightArrowComp}
                           width={16}
                           height={16}
