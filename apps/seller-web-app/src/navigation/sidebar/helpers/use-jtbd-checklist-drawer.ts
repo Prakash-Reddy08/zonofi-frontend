@@ -3,6 +3,7 @@ import {
   getActiveModuleIndex,
   getJTBDDataFromFirebase,
   getWorkspaceId,
+  JTBDItemData,
   JTBDTourData,
   updateIsTourActive,
   useAppSelector,
@@ -20,8 +21,23 @@ export const useJTBDChecklistDrawer = () => {
   const activeModuleIndex = useAppSelector(getActiveModuleIndex);
   const [expanded, setExpanded] = useState<number>(activeModuleIndex);
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
+  const [selectedEvent, setSelectedEvent] = useState<string>('');
   const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
   const [upsertEventReq, upsertEventRes] = useUpsertEventMutation();
+
+  const fetchEventsData = (jtbdData: JTBDTourData) => {
+    const events = jtbdData?.groups?.flatMap((group) =>
+      group?.items?.map((item) => item?.event)
+    );
+    fetchEventsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        events: events,
+      },
+    });
+  };
 
   const goToHome = () => {
     navigate(ALL_ROUTES.HOME_PAGE.path);
@@ -36,37 +52,18 @@ export const useJTBDChecklistDrawer = () => {
     dispatch(updateIsTourActive(false));
   };
 
-  const handleItemClick = ({
-    event,
-    path,
-  }: {
-    event: string;
-    path: string;
-  }) => {
+  const handleItemClick = (item: JTBDItemData) => {
     upsertEventReq({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        event: event,
+        event: item?.event,
       },
     });
-    navigate(path);
+    setSelectedEvent(item?.event);
+    navigate(item?.navigateUrl);
   };
-
-  useEffect(() => {
-    const events = jtbdData?.groups?.flatMap((group) =>
-      group?.items?.map((item) => item?.event)
-    );
-    fetchEventsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        events: events,
-      },
-    });
-  }, []);
 
   useEffect(() => {
     setExpanded(activeModuleIndex);
@@ -93,6 +90,9 @@ export const useJTBDChecklistDrawer = () => {
         }),
       };
       setJtbdData(jtbdData);
+      setSelectedEvent(jtbdData?.groups?.[0].items?.[0].event);
+
+      fetchEventsData(jtbdData);
     }
   }, [jtbdDataFromFirebase]);
 
@@ -119,7 +119,7 @@ export const useJTBDChecklistDrawer = () => {
 
   useEffect(() => {
     if (upsertEventRes?.isSuccess) {
-      //do something
+      fetchEventsData(jtbdData);
     }
   }, [upsertEventRes]);
 
@@ -130,5 +130,6 @@ export const useJTBDChecklistDrawer = () => {
     handleClose,
     handleItemClick,
     jtbdData,
+    selectedEvent,
   };
 };

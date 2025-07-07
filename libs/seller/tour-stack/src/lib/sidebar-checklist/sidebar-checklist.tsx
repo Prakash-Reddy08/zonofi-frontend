@@ -3,7 +3,7 @@ import './sidebar-checklist.scss';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { JTBDGroupData } from '@zonofi/seller-rtk-store';
+import { JTBDGroupData, JTBDItemData } from '@zonofi/seller-rtk-store';
 
 interface ChecklistProps {
   checklistData: JTBDGroupData;
@@ -11,7 +11,8 @@ interface ChecklistProps {
   handleChange: (
     panel: number
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
-  handleItemClick: ({ event, path }: { event: string; path: string }) => void;
+  handleItemClick: (item: JTBDItemData) => void;
+  selectedEvent: string;
 }
 
 export const SidebarCheckList: React.FC<ChecklistProps> = ({
@@ -19,6 +20,7 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
   expanded,
   handleChange,
   handleItemClick,
+  selectedEvent,
 }) => {
   return (
     <div
@@ -78,37 +80,38 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
                   <div key={index} className="sidebar-checklist-item-container">
                     <div
                       className="sidebar-checklist-item"
-                      onClick={() =>
-                        handleItemClick({
-                          event: item?.event,
-                          path: item?.navigateUrl ?? '',
-                        })
-                      }
+                      onClick={() => handleItemClick(item)}
                     >
-                      <div className="sidebar-checklist-item-status">
-                        <CustomSvg
-                          colors={{
-                            fill:
-                              // item?.isCompleted
-                              //   ? 'var(--secondary-green-p-g6)'
-                              //   : activeChecklistItemIndex === item?.order
-                              //   ? '#32A7E8'
-                              //   :
-                              '#8C8C8C',
+                      <div className="sidebar-checklist-item-left">
+                        <div className="sidebar-checklist-item-status">
+                          <CustomSvg
+                            colors={{
+                              fill: item?.isCompleted
+                                ? // ? 'var(--secondary-green-p-g6)'
+                                  // : activeChecklistItemIndex === item?.order
+                                  '#32A7E8'
+                                : '#8C8C8C',
+                            }}
+                            svg={
+                              item?.isCompleted
+                                ? SHARED_SVGS.Task_Done
+                                : SHARED_SVGS.PlaceholderComp
+                            }
+                            width={16}
+                            height={16}
+                          />
+                        </div>
+                        <span
+                          className="primary-font-regular"
+                          style={{
+                            ...(selectedEvent === item?.event
+                              ? { color: '#32A7E8' }
+                              : {}),
                           }}
-                          svg={
-                            // item?.isCompleted
-                            //   ? SHARED_SVGS.Task_Done
-                            //   :
-                            SHARED_SVGS.PlaceholderComp
-                          }
-                          width={16}
-                          height={16}
-                        />
+                        >
+                          {item?.title}
+                        </span>
                       </div>
-                      <span className="primary-font-regular">
-                        {item?.title}
-                      </span>
                       <div className="sidebar-checklist-item-active">
                         <CustomSvg
                           colors={{ fill: '#32A7E8' }}
