@@ -46,12 +46,12 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
   };
 
   const handleByRoutes = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE);
+    navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE);
     setPopup(false);
   };
 
   const handleByCustomers = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER);
+    navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER);
     setPopup(false);
   };
 
