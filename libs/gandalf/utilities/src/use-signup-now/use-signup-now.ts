@@ -74,6 +74,7 @@ export const useSignUpNow = ({
   const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const [getUserPermissions, getUserPermissionsResponse] =
     useLazyGetUserPermissionsQuery();
+  const encodedAuthData = searchParams.get('data');
   // const loggedInUserType = useGetLoggedInUserType();
 
   const mobileOtpFromStore = useAppSelector(getOtp);

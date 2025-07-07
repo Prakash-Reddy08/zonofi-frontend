@@ -5,7 +5,6 @@ import './add-sales-team-drawer.scss';
 import { AddSalesMemberDetails } from './add-sales-member-details';
 import { AddSalesMemberRole } from './add-sales-member-role';
 import { AddSalesMemberFooter } from './add-sales-member-footer';
-import { useAddSalesTeamDrawer } from './hooks/use-add-sales-team-drawer';
 
 interface AddSalesTeamDrawerProps {
   open: boolean;
@@ -16,7 +15,6 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
   open,
   setOpen,
 }) => {
-  const { teamMemberOptions } = useAddSalesTeamDrawer();
   return (
     <Drawer
       open={open}
@@ -41,7 +39,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
     >
       <AddSalesTeamDrawerHeader setOpen={setOpen} />
       <AddSalesMemberDetails />
-      <AddSalesMemberRole teamMemberOptions={[]} />
+      <AddSalesMemberRole />
       <AddSalesMemberFooter />
     </Drawer>
   );
