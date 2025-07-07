@@ -292,7 +292,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       if (isOpenDrawer?.type === 'edit') {
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
-          //@ts-ignore
           body: {
             ...createBody,
             id: productId || productDetailsResponse?.[0]?.id,
@@ -305,7 +304,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       } else {
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
-          //@ts-ignore
           body: createBody,
         })
           .unwrap()
@@ -429,9 +427,13 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         setFormData({
           // Basic details
           parentSku: data?.products?.[0]?.parentSku,
-          facets: productDetails?.facets?.map((i) => {
-            return { name: i?.name, value: i?.values?.[0]?.facetValue };
-          }),
+          facets:
+            productDetails?.facets?.map((i) => {
+              return {
+                name: i?.name || 'NA',
+                value: i?.values?.[0]?.facetValue || 'NA',
+              };
+            }) || [],
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
           price: productDetails.price

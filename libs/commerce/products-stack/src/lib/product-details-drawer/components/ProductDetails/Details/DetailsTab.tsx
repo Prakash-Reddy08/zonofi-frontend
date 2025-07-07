@@ -406,6 +406,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
           </span>
         </div>
         <div className="details-tab-item-product-container">
+          {product?.facets?.length === 0 ? <span>NA</span> : null}
           {product?.facets?.map((facet, index: number) => (
             <div
               className="details-tab-item-product-container-item"

@@ -216,13 +216,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       value: string;
     }[]
   ) => {
-    if (
-      facets.length === 1 &&
-      facets[0].name.trim() === '' &&
-      facets[0].value.trim() === ''
-    ) {
-      return;
-    }
+    console.log('facets: ', facets);
+    // if (
+    //   facets.length === 1 &&
+    //   facets[0].name.trim() === '' &&
+    //   facets[0].value.trim() === ''
+    // ) {
+    //   return;
+    // }
     setFormData({
       ...formData,
       facets: facets,
@@ -651,18 +652,18 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 name="parentSkuCode"
               />
             </div>
-            <div className="facets-section">
+            <div className="facet-section">
               {isAddFacets ||
               (formData?.facets && formData?.facets?.length !== 0) ? (
                 <FacetCreator
-                  // availableFacets={formData?.facets}
+                  facets={formData?.facets}
                   onFacetsChange={handleFacetsChange}
                 />
               ) : (
-                <div className="facets-section-add-text primary-font-regular">
+                <div className="facet-section-add-text primary-font-regular">
                   If this product has facets, click{' '}
                   <span
-                    className="facets-section-add-text-action primary-font-semibold"
+                    className="facet-section-add-text-action primary-font-semibold"
                     onClick={() => setIsAddFacets(true)}
                   >
                     Add Facets
