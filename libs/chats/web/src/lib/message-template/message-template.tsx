@@ -46,6 +46,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { VideoView } from './video-view';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
+import ListIcon from '@mui/icons-material/List';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -364,6 +365,8 @@ const MessageTemplateView = forwardRef(
                       <ReplyIcon fontSize="small" />
                     ) : type === TemplateButtonTypeEnum.URL ? (
                       <LaunchIcon fontSize="small" />
+                    ) : type === TemplateButtonTypeEnum.INTERACTIVE ? (
+                      <ListIcon fontSize="small" />
                     ) : null
                   }
                 >

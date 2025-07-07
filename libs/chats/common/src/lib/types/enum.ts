@@ -37,4 +37,5 @@ export enum TemplateButtonTypeEnum {
   SYSTEM = 'system',
   URL = 'url',
   QUICK_REPLY = 'quick_reply',
+  INTERACTIVE = 'interactive',
 }
