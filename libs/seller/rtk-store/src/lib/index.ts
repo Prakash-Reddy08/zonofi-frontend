@@ -64,3 +64,4 @@ export * from './user-view-preference';
 export * from './beat-plans';
 export * from './fin-service/FinService';
 export * from './fin-service/finEnums';
+export * from './jtbd-3.0';
