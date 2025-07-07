@@ -172,11 +172,13 @@ const MessageTemplateView = forwardRef(
       },
     });
 
+    const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
+
     return (
       <div
         ref={ref}
         className={`message-template ${variant} ${msgType} ${
-          connectedThread && 'have-reply'
+          connectedThread ? 'have-reply' : ''
         }`}
         style={{
           ...(customStyles || {}),
@@ -211,15 +213,10 @@ const MessageTemplateView = forwardRef(
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   width: '100%',
-                  // padding: '4px 12px',
                 }}
               >
                 <div
-                  style={{
-                    color: userNameColor,
-                    // padding: '4px 0px',
-                    // marginRight: '16px',
-                  }}
+                  style={{ color: userNameColor }}
                   className="comms-font-size-small"
                 >
                   {userName}
@@ -229,10 +226,7 @@ const MessageTemplateView = forwardRef(
                     className="user-name-number comms-font-size-mini"
                     style={{ color: '#B0B0B0' }}
                   >
-                    {`+${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
-                      0,
-                      2
-                    )} ${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
+                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(
                       2
                     )}`}
                   </div>
@@ -358,13 +352,12 @@ const MessageTemplateView = forwardRef(
                   style={{
                     color: disabled ? theme.text.secondary : color,
                     cursor: disabled ? 'not-allowed' : 'pointer',
-                    borderTop: `1px solid ${theme.text.secondary}`,
                   }}
                   onClick={() => {
                     if (navigateTo) window.open(navigateTo, '_target');
                     else onPress();
                   }}
-                  className="comms-font-size-regular"
+                  className="comms-font-size-regular primary-font-semibold"
                   disabled={disabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
@@ -431,7 +424,11 @@ const MessageTemplateView = forwardRef(
         )}
         {variant === 'sender' && failedToSend && (
           <div className="chat-flexRowAlCenter message-failure">
-            <img src={ChatSVGS.WarningRed} className="message-failure-icon" />
+            <img
+              src={ChatSVGS.WarningRed}
+              className="message-failure-icon"
+              alt="message-failure"
+            />
             <span
               className="comms-font-size-small message-failure-text"
               style={theme.fontConfig.regular}
@@ -478,13 +475,7 @@ const MessageTemplateView = forwardRef(
                 const res = await handleGetWaGroupMessages();
                 console.log(res);
               }
-              // if (listRefGroupMessages?.current) {
               scrollToItemGroupMessage(dataKey);
-              // } else {
-              // console.log(
-              //   'listRefGroupMessages is still undefined after timeout'
-              // );
-              // }
             }}
           >
             <span className="group-info-icon">
@@ -544,7 +535,7 @@ const TemplateComponents = (
       ))}
     </div>
   ),
-  video: (templateName: string, text: string, file?: FileParams[]) => {
+  video: (_: string, text: string, file?: FileParams[]) => {
     return (
       <div>
         {text.length > 0 && (
@@ -555,7 +546,7 @@ const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
+        {file?.map(({ link }, index) => (
           <VideoView key={index} link={link} />
         ))}
       </div>
@@ -607,11 +598,14 @@ const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
         display: 'flex',
         alignItems: 'center',
         maxWidth: 150,
-        // marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >
-      <img src={SHARED_SVGS.LeftDown} style={{ width: 10, height: 10 }} />
+      <img
+        src={SHARED_SVGS.LeftDown}
+        style={{ width: 10, height: 10 }}
+        alt=""
+      />
       <span
         style={{
           textOverflow: 'ellipsis',
@@ -619,7 +613,6 @@ const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
           whiteSpace: 'nowrap',
         }}
       >
-        {' '}
         {displayName}
       </span>
     </div>

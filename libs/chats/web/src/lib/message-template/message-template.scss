@@ -191,10 +191,11 @@
 
     button {
       border: none;
-      // border-top: 1px solid #00000029;
+      border-top: 1px solid #dcdfe4;
       text-transform: none;
       line-height: 1;
       cursor: pointer;
+      border-radius: 0;
     }
 
     @media screen and (max-width: 1440px) {
