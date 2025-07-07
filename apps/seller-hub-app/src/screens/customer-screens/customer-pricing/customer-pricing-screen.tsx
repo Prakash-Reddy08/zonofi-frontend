@@ -1,13 +1,24 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './customer-pricing-screen.scss';
 import { BaseLayout } from '../../../layout';
-import { View, Text, SVGS } from '@zonofi/seller-hub';
+import { View, Text } from '@zonofi/seller-hub';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const CustomerPricingScreen: React.FC = () => {
+  const [showSearch, setShowSearch] = useState(false);
   return (
     <BaseLayout
       headerProps={{
         title: 'Customer Pricing',
+        rightIcons: [<SearchIcon color="#fff" onClick={() => {}} />],
+        onRightPress: (index) => {
+          if (index === 0) {
+            setShowSearch((prev) => !prev);
+          }
+        },
+        showSearch,
+        onSearchLeft: () => setShowSearch((prev) => !prev),
+        placeholderText: 'Search by customer name',
       }}
       screenProps={{}}
     >
@@ -20,18 +31,6 @@ export const CustomerPricingScreen: React.FC = () => {
             {'Select a customer to view and edit assigned products and prices'}
           </Text>
         </View>
-
-        {/* <View className="search-bar">
-          <img src={SVGS.SearchIcon} alt="search" />
-          <input
-            type="text"
-            className="search-input"
-            placeholder={'Search'}
-            value={''}
-            onChange={(e) => {}}
-          />
-          <CrossIcon color="#000" onClick={() => {}} height={16} width={16} />
-        </View> */}
       </View>
     </BaseLayout>
   );
