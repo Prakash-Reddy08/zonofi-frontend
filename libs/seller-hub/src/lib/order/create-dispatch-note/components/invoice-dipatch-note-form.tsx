@@ -3,7 +3,7 @@ import InvoiceDispatchDetails from './invoice-dipatch-details';
 import TransporterVehicleDetails from '../components/form-section/transporter-vehicle-details';
 import Destination from '../components/form-section/destination';
 import TermsOfDelivery from '../components/form-section/terms-of-delivery';
-import { DispatchNoteState } from '../create-dispatch-note';
+import { DispatchNoteState } from '@zonofi/zono-money-store';
 import { Skeleton } from '@mui/material';
 import { View } from '../../../common';
 

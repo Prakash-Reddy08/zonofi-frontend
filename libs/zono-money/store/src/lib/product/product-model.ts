@@ -149,6 +149,7 @@ export interface ProductVariant {
   shortName: string;
   shortDescription: string;
   productVariantId: number;
+  parentProductId?: number;
   ean: string;
   erpId: string;
   erpPriceUOM: string;

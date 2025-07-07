@@ -106,7 +106,7 @@ export const ReadyToDispatchScreen: React.FC = () => {
           setDispatchNoteData={setDispatchNoteData}
           invoiceDetails={invoiceDetails}
           setInvoiceDetails={setInvoiceDetails}
-          channelDetailsResponse={channelDetailsResponse?.data}
+          channelDetailsApiResponse={channelDetailsResponse?.data}
         />
       </View>
     </BaseLayout>
