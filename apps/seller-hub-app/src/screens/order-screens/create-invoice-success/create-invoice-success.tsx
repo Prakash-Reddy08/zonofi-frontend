@@ -30,10 +30,10 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
       waConfig?.whatsappPhoneNo,
       seller?.workspaceId
     );
-    // onClickBackToWhatsapp({
-    //   whatsappPhoneNo: waConfig?.whatsappPhoneNo,
-    //   workspaceId: seller?.workspaceId,
-    // });
+    onClickBackToWhatsapp({
+      whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+      workspaceId: seller?.workspaceId,
+    });
   };
 
   return (
