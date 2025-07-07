@@ -77,8 +77,8 @@ export const OrderListScreen: React.FC = () => {
             />
           )}
           searchResults={searchResult}
-          onUpdateSearchParameter={updateSearchParameter}
-          searchParameter={searchParameter}
+          onUpdateSearchParameter={updateSearchParameter!}
+          searchParameter={searchParameter!}
           filterElement={
             <StatusFilters
               items={statusFilters}

@@ -6,8 +6,8 @@ import { Avatar } from '../../components';
 
 interface OrderSearchResultProps {
   searchResults: any[];
-  searchParameter: OrderSearchParameter;
-  onUpdateSearchParameter: (
+  searchParameter?: OrderSearchParameter;
+  onUpdateSearchParameter?: (
     paramId: string,
     value: string,
     updateSearchValue?: string
@@ -16,11 +16,11 @@ interface OrderSearchResultProps {
 
 export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
   searchResults,
-  searchParameter,
-  onUpdateSearchParameter,
+  searchParameter = undefined,
+  onUpdateSearchParameter = undefined,
 }) => {
   console.log('searchParameter from search window : ', searchParameter);
-  const { parameterId, value } = searchParameter;
+  const { parameterId, value } = searchParameter!;
 
   const highlightMatchingText = (
     text: string,
@@ -61,7 +61,11 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
               key={teamMember?.userId}
               onPress={() => {
                 console.log('teamMember : ', teamMember);
-                onUpdateSearchParameter(parameterId, value, teamMember?.userId);
+                onUpdateSearchParameter?.(
+                  parameterId,
+                  value,
+                  teamMember?.userId
+                );
               }}
             >
               <Avatar title={teamMember?.name} size={28} />
@@ -129,7 +133,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
               key={product?.id}
               onPress={() => {
                 console.log('product : ', product);
-                onUpdateSearchParameter(parameterId, value, product?.id);
+                onUpdateSearchParameter?.(parameterId, value, product?.id);
               }}
             >
               <Avatar title={product?.name} size={28} />
@@ -160,7 +164,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
               key={customer?.id}
               onPress={() => {
                 console.log('customer : ', customer);
-                onUpdateSearchParameter(parameterId, value, customer?.id);
+                onUpdateSearchParameter?.(parameterId, value, customer?.id);
               }}
             >
               <Avatar title={customer?.name} size={28} />

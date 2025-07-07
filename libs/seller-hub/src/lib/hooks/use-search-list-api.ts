@@ -1,12 +1,10 @@
+import React from 'react';
 import {
-  DateRangeState,
   getSellerWorkspaceId,
   OrderSearchParameter,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { mapValues } from 'lodash';
 import moment from 'moment';
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
 
 interface ApiConfig<T = any> {
   api: (params: T) => any;
@@ -16,9 +14,9 @@ interface ApiConfig<T = any> {
 
 export const useSearchListApi = (
   searchParmeter: OrderSearchParameter,
-  fetchOrderSearchApi,
-  getCustomerSearchApi,
-  getTeamMemberSearchApi
+  fetchOrderSearchApi: (params: any) => any,
+  getCustomerSearchApi: (params: any) => any,
+  getTeamMemberSearchApi: (params: any) => any
   // fetchProductSearchApi
 ) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);

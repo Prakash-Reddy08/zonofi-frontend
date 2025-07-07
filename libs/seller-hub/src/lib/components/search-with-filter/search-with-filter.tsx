@@ -13,13 +13,11 @@ interface SearchWithFilterProps {
   searchElement: (cancelBtn?: JSX.Element) => ReactNode;
   filterElement: ReactNode;
   onSearchCancel?: () => void;
-  searchResults: any[];
-  searchParameter: OrderSearchParameter;
-  onUpdateSearchParameter: (
-    paramId: string,
-    value: string,
-    updateSearchValue?: string
-  ) => void;
+  searchResults?: any[];
+  searchParameter?: OrderSearchParameter | undefined;
+  onUpdateSearchParameter?:
+    | ((paramId: string, value: string, updateSearchValue?: string) => void)
+    | undefined;
 }
 
 export const SearchWithFilter: React.FC<SearchWithFilterProps> = ({
@@ -27,8 +25,8 @@ export const SearchWithFilter: React.FC<SearchWithFilterProps> = ({
   filterElement,
   onSearchCancel,
   searchResults,
-  searchParameter,
-  onUpdateSearchParameter,
+  searchParameter = undefined,
+  onUpdateSearchParameter = undefined,
 }) => {
   const [searchActive, setSearchActive] = useState(false);
   const CancelBtn = (
