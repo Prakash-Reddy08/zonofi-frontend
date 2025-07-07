@@ -253,7 +253,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               <Text className="dot-view">{'•'}</Text>
               <Text className="title title-color font-medium">{'Margin:'}</Text>
               <Text className="title margin-color font-medium">
-                {getFormattedAmount(Number(margin))}
+                {getFormattedAmount(
+                  Number(product?.PTR) - Number(product?.price)
+                )}
               </Text>
             </View>
 
