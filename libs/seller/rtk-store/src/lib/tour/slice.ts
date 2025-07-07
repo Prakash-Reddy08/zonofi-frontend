@@ -21,7 +21,7 @@ interface initialTourState {
 }
 
 export const initialTourState: initialTourState = {
-  isTourActive: true,
+  isTourActive: false,
   activeChecklistItemIndexDB: 0,
   activeChecklistItemIndex: 0,
   activeTourModuleIndex: 0,
