@@ -14,12 +14,12 @@ export const ProductMeta: React.FC<ProductMetaProps> = ({ product, price }) => {
     <View className="product-price-view">
       <Text className="title title-color font-medium">{'Price:'}</Text>
       <Text className="title price-color font-medium">
-        {getFormattedAmount(price)}
+        {getFormattedAmount(Number(price))}
       </Text>
       <Text className="dot-view">{'•'}</Text>
       <Text className="title title-color font-medium">{'Margin:'}</Text>
       <Text className="title margin-color font-medium">
-        {getFormattedAmount(Number(product.PTR) - Number(product.price))}
+        {getFormattedAmount(Number(product?.PTR) - Number(product?.price))}
       </Text>
     </View>
   );

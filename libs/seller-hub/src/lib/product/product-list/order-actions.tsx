@@ -53,9 +53,11 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
           onPress={() =>
             onProductRemoveAndUpdate?.(product, OrderProductActionType.REMOVE)
           }
+          className="product-matched-remove"
         >
-          <img src={SVGS.DeleteIcon} />
+          <img src={SVGS.DeleteIcon} alt="" />
         </TouchableOpacity>
+
         <View className="product-matched-edit-view">
           <TouchableOpacity
             onPress={() => {
@@ -67,12 +69,15 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
                 );
               }
             }}
+            className="product-matched-edit-minus"
             disabled={quantity <= productMOQ}
           >
-            <img src={SVGS.MinusBlueIcon} />
+            <img src={SVGS.MinusBlueIcon} alt="" />
           </TouchableOpacity>
 
           <input
+            type="text"
+            className="product-matched-edit-input font-semibold"
             value={quantity}
             onChange={(e) => setQuantity(Number(e.target.value))}
             onBlur={() =>
@@ -90,8 +95,9 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
                 OrderProductActionType.EDIT
               );
             }}
+            className="product-matched-edit-plus"
           >
-            <img src={SVGS.PlusBlueIcon} />
+            <img src={SVGS.PlusBlueIcon} alt="" />
           </TouchableOpacity>
         </View>
       </View>
@@ -100,11 +106,11 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
 
   return (
     <TouchableOpacity
-      onPress={() =>
+      onPress={() => {
         variant === ProductCardVariant.ORDER_ADD
           ? onAddProductPress?.(product)
-          : onReplaceProductPress?.(product)
-      }
+          : onReplaceProductPress?.(product);
+      }}
       className="product-add-card-view"
     >
       <Text className="product-add-card-view-text font-medium">

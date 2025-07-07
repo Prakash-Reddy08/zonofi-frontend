@@ -17,12 +17,15 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
   onUpdatePrice,
 }) => {
   const currentProduct = updatedProducts?.[product.id.toString()];
-  const [price, setPrice] = useState(
-    ((currentProduct?.price ?? product.price) / 100).toString()
-  );
-  const [margin, setMargin] = useState(
-    ((currentProduct?.ptr ?? Number(product.PTR)) / 100).toString()
-  );
+  const initialPrice = (
+    (currentProduct ? currentProduct?.price : product?.price) / 100
+  ).toString();
+  const initialMargin = (
+    (currentProduct ? currentProduct?.ptr : Number(product?.PTR)) / 100
+  ).toString();
+
+  const [price, setPrice] = useState(initialPrice);
+  const [margin, setMargin] = useState(initialMargin);
 
   const update = () => {
     onUpdatePrice?.({
