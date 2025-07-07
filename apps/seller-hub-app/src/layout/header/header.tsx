@@ -58,9 +58,10 @@ export const Header: React.FC<HeaderProps> = ({
           </View>
 
           {rightIcons.length > 0 && (
-            <View className="header-container-right">
+            <View className="header-container--right">
               {rightIcons.map((icon, index) => (
                 <TouchableOpacity
+                  className="header-container--right_icons"
                   key={index}
                   onPress={() => onRightPress?.(index)}
                 >
