@@ -87,7 +87,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       pvId: product.id,
       productId: product?.parentProductId || 0,
       price: Number(price) * 100,
-      ptr: (Number(price) + Number(margin)) * 100,
+      ptr: Number(margin) * 100,
     });
   };
 
