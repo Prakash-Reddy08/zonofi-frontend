@@ -2,7 +2,10 @@ import React from 'react';
 import Switch, { SwitchProps } from '@mui/material/Switch';
 import { styled } from '@mui/material/styles';
 
-export const Switcher: React.FC<SwitchProps> = (props) => {
+export const Switcher: React.FC<SwitchProps & { switcherStyles?: any }> = (
+  props
+) => {
+  const { switcherStyles } = props;
   const WebSwitch = styled(Switch)(() => ({
     width: 34,
     height: 22,
@@ -10,6 +13,7 @@ export const Switcher: React.FC<SwitchProps> = (props) => {
     '& .MuiSwitch-switchBase': {
       padding: 0,
       margin: 2,
+      backgroundColor: switcherStyles ? switcherStyles?.noSelectBg : '#f5f5f5',
 
       '&.Mui-checked': {
         transform: 'translateX(12px)',
@@ -30,7 +34,7 @@ export const Switcher: React.FC<SwitchProps> = (props) => {
 
     '& .MuiSwitch-track': {
       borderRadius: 50,
-      backgroundColor: '#dd360c',
+      backgroundColor: switcherStyles ? switcherStyles?.noSelectBg : '#dd360c',
       opacity: 1,
     },
   }));

@@ -40,7 +40,7 @@ export const TallyAPIVoucherProducts = async ({
     getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyNamePrev
     )
   );
 
@@ -50,10 +50,10 @@ export const TallyAPIVoucherProducts = async ({
     xmlReqData: getTallyVoucherProducts(
       newFromDate,
       VOUCHERS_PRODUCTS_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyNamePrev
     ),
     workspaceId,
-    companyGuid,
+    companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
   });
   if (voucherProductsResponse) {
     voucherProductsResponse = await replaceXmlSpecialCharacters(

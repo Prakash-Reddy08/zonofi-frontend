@@ -8,6 +8,8 @@ import {
   InvoiceParsedDataResponse,
   ChannelDetails,
   ChannelDetailsRequest,
+  DispatchNoteParsedDataResponse,
+  DispatchNoteParsedDataRequest,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -93,6 +95,19 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getDispatchNoteParsedData: builder.query<
+      DispatchNoteParsedDataResponse,
+      DispatchNoteParsedDataRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/dispatch-parser`,
+          method: 'POST',
+          params: { workspaceId: params.workspaceId },
+          body: params.body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -104,4 +119,5 @@ export const {
   useCreateInvoiceMutation,
   useLazyGetInvoiceParsedDataQuery,
   useLazyGetChannelDetailsQuery,
+  useLazyGetDispatchNoteParsedDataQuery,
 } = invoiceApi;

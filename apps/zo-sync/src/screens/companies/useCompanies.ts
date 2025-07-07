@@ -115,7 +115,7 @@ export const useCompanies = () => {
 
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
-        const previousCompanyName = pref?.settings?.previousSyncCompany || '';
+        const previousCompanyName = pref?.settings?.companyNamePrev || '';
         const activeCompanyGUID =
           activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
             ?.textContent || '';

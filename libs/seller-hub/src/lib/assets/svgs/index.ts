@@ -1,4 +1,5 @@
 import CalenderIcon from './calendar-icon.svg';
+import CalenderIconBlack from './calendarIcon.svg';
 import DrawerIcon from './drawer-icon.svg';
 import CircleSelected from './circle-selected.svg';
 import CircleUnselected from './circle-unselected.svg';
@@ -45,6 +46,17 @@ import FileUploadImg from './file-upload-img.svg';
 import KebabMenu from './kebab-menu.svg';
 import SuccesIcon from './SuccessIcon.svg';
 import Share from './share.svg';
+import Assets from './assets.svg';
+import Weight from './weight.svg';
+import CloseCross from './close.svg';
+import UploadIconBlue from './upload-icon-blue.svg';
+import Truck from './truck.svg';
+import DriverIcon from './driver.svg';
+import Steering from './steering.svg';
+import CityIcon from './city.svg';
+import Pincode from './pincode.svg';
+import CheckBoxZonoBlue from './checked.svg';
+import UncheckedBox from './unchecked_checkbox.svg';
 
 export const SVGS = {
   ReplaceIcon,
@@ -78,6 +90,7 @@ export const SVGS = {
   PhoneIcon,
   UserIcon,
   CalenderIcon,
+  CalenderIconBlack,
   DrawerIcon,
   CircleSelected,
   CircleUnselected,
@@ -94,4 +107,15 @@ export const SVGS = {
   KebabMenu,
   SuccesIcon,
   Share,
+  Assets,
+  Weight,
+  CloseCross,
+  UploadIconBlue,
+  Truck,
+  DriverIcon,
+  Steering,
+  CityIcon,
+  Pincode,
+  CheckBoxZonoBlue,
+  UncheckedBox,
 };
