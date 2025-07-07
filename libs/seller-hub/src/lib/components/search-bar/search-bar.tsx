@@ -36,10 +36,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         <img src={SVGS.SearchIcon} alt="search" />
         <input
           type="text"
-          className="search-input"
+          className="search-input font-medium"
           placeholder={placeholderText}
           value={searchKey}
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
+          inputMode="search"
         />
         <CrossIcon
           color="#000"

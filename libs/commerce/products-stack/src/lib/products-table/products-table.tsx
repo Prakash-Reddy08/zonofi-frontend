@@ -31,11 +31,11 @@ export const ProductsTable: React.FC<{
         subRow.push(row);
       }
     });
-
+    if (subRow.length) {
+      temp.push(subRow);
+    }
     return temp;
   }, [table, data]);
-
-  console.log('rows: ', rows);
 
   return (
     <div className="products-table">

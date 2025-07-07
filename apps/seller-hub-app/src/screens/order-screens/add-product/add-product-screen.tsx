@@ -1,5 +1,4 @@
 import React from 'react';
-import './add-product-screen.scss';
 import {
   useProductByCustomerList,
   OrderProductActionType,
@@ -20,7 +19,6 @@ export const AddProductScreen: React.FC = () => {
     pageNo,
     lastItemRef,
     isPageLoading,
-    onScroll,
     onAddProductPress,
     onReplaceProductPress,
     onProductRemoveAndUpdate,
@@ -29,6 +27,7 @@ export const AddProductScreen: React.FC = () => {
     total,
     onSearchCancel,
     searchKey,
+    onScroll,
   } = useProductByCustomerList();
 
   return (
@@ -42,9 +41,9 @@ export const AddProductScreen: React.FC = () => {
     >
       <ProductList
         data={productsData}
-        onScroll={onScroll}
         lastItemRef={lastItemRef}
         pageNo={pageNo}
+        onScroll={onScroll}
         isPageLoading={isPageLoading}
         variant={orderInfo?.variantType}
         searchPlaceholder={'Search for Product'}

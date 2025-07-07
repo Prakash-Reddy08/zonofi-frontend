@@ -61,12 +61,56 @@ export const OrderDetailsScreen: React.FC = () => {
     poDetailsData as PoOrderDetailsResponse
   );
 
-  const [showlDiscountModal, setShowDiscountModal] = useState(false);
+  const [showDiscountModal, setShowDiscountModal] = useState(false);
+  const [showOrderSummary, setShowOrderSummary] = useState(false);
   const [lineDiscountData, setLineDiscountData] = useState<OrderDataLine>();
   const [orderLineDiscountData, setOrderLineDiscountData] =
     useState<OrderDataSummary>();
   const [orderDiscountType, setOrderDiscountType] =
     useState<OrderDiscountLevel>();
+
+  const getOrderSummaryData = (): OrderDataSummary | undefined => {
+    if (!poDetailsData) return;
+
+    const validLines = poDetailsData.lines.filter(
+      (line) =>
+        typeof line.productVariantId === 'number' &&
+        !isNaN(line.productVariantId)
+    );
+
+    return {
+      total: Number(poDetailsData.total),
+      tax: Number(poDetailsData.tax),
+      totalWithTax: Number(poDetailsData.totalWithTax),
+      discount: Number(poDetailsData.discount),
+      lines: validLines.map(
+        (line): OrderDataLine => ({
+          price: Number(line.unitPrice),
+          newQty: Number(line.newQnty),
+          quantity: Number(line.quantity),
+          packSize: line.packSize,
+          productVariantId: line.productVariantId,
+        })
+      ),
+    };
+  };
+
+  const onAddOrderLevelDiscount = () => {
+    const summary = getOrderSummaryData();
+    if (summary) setOrderLineDiscountData(summary);
+
+    setOrderDiscountType('order');
+    setShowOrderSummary(false);
+    setShowDiscountModal(true);
+  };
+
+  const onShowOrderSummary = () => {
+    const summary = getOrderSummaryData();
+    if (summary) setOrderLineDiscountData(summary);
+
+    setShowOrderSummary(true);
+    setShowDiscountModal(true);
+  };
 
   const onAddComponentPress = () => {
     dispatch(
@@ -81,48 +125,16 @@ export const OrderDetailsScreen: React.FC = () => {
     navigate(`${SELLER_WEBAPP_ROUTES.ADD_PRODUCT}/${currentOrderId}`);
   };
 
-  const RightAddComponent = () => {
-    return (
-      <TouchableOpacity
-        className="header-right-container"
-        onPress={onAddComponentPress}
-      >
-        <Text className="header-right-container-text font-semibold">
-          {'+ Add'}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  const onAddOrderLevelDiscount = () => {
-    if (poDetailsData) {
-      const validLines = poDetailsData.lines.filter(
-        (line) =>
-          typeof line.productVariantId === 'number' &&
-          !isNaN(line.productVariantId)
-      );
-
-      const summary: OrderDataSummary = {
-        total: Number(poDetailsData.total),
-        tax: Number(poDetailsData.tax),
-        totalWithTax: Number(poDetailsData.totalWithTax),
-        discount: Number(poDetailsData.discount),
-        lines: validLines.map(
-          (line): OrderDataLine => ({
-            price: Number(line.unitPrice),
-            newQty: Number(line.newQnty),
-            quantity: Number(line.quantity),
-            packSize: line.packSize,
-            productVariantId: line.productVariantId,
-          })
-        ),
-      };
-
-      setOrderLineDiscountData(summary);
-    }
-    setShowDiscountModal(true);
-    setOrderDiscountType('order');
-  };
+  const RightAddComponent = () => (
+    <TouchableOpacity
+      className="header-right-container"
+      onPress={onAddComponentPress}
+    >
+      <Text className="header-right-container-text font-semibold">
+        {'+ Add'}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
     <>
@@ -166,7 +178,6 @@ export const OrderDetailsScreen: React.FC = () => {
               <EmptyStateView
                 imageSrc={SVGS.NoProductIcon}
                 message="No Products found"
-                className="order-product-empty-view"
               />
             ) : (
               <>
@@ -186,6 +197,7 @@ export const OrderDetailsScreen: React.FC = () => {
                       onAddingLineDiscount={(data, discountType) => {
                         setLineDiscountData(data);
                         setShowDiscountModal(true);
+                        setShowOrderSummary(false);
                         setOrderDiscountType(discountType);
                       }}
                       onReplacePress={onReplacePress}
@@ -197,29 +209,64 @@ export const OrderDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        <View className="order-details-bottom-container">
-          <TouchableOpacity
-            onPress={() => {
-              navigate(
-                `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
-                  poDetailsData?.pofileId
-                }?customerName=${
-                  poDetailsData?.customerName || 'N/A'
-                }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
-                  poDetailsData?.customerId
-                }&refOrderNo=${
-                  poDetailsData?.refOrderNumber
-                }&orderNumId=${orderNumId}`
-              );
-            }}
-            className="order-details-bottom-container-btn"
-          >
-            <Text className="order-details-bottom-container-btn-text font-medium">
-              {'Upload Invoice'}
+        <View className="order-details-bottom-container-view">
+          <TouchableOpacity onPress={onShowOrderSummary}>
+            <Text className="order-details-bottom-container-text font-medium">
+              {'View Order Summary'}
             </Text>
           </TouchableOpacity>
-          <View className={`order-details-button-view ${orderStatus}`}>
-            {orderStatus === 'submitted' && (
+
+          {(
+            [
+              OrderStatusEnum.ADDING_ITEMS,
+              OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+            ] as string[]
+          ).includes(orderStatus) && (
+            <>
+              <View className="order-details-bottom-container-border" />
+              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                <Text className="order-details-bottom-container-text font-medium">
+                  {'+ Add Order Level Discount'}
+                </Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+
+        <View className="order-details-bottom-container">
+          <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+            <Text className="order-details-bottom-container-text font-medium">
+              {'+ Add Order Level Discount'}
+            </Text>
+          </TouchableOpacity>
+          <View
+            className={`order-details-button-view ${orderStatus.toLowerCase()}`}
+          >
+            {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
+              <>
+                <CommonButton
+                  text="Cancel Order"
+                  buttonStyle="cancel-button-view"
+                  onPress={onCancelOrder}
+                  spinnerColor={'white'}
+                  spinnerStyle="cancel-button-view-spinner"
+                  loading={cancelOrderRes.isLoading}
+                  spinnerSize={20}
+                />
+                <CommonButton
+                  text="Accept Order"
+                  buttonStyle="accept-button-view"
+                  onPress={onAcceptOrder}
+                  icon={SVGS.ArrowRightWhite}
+                  spinnerStyle="accept-button-view-spinner"
+                  spinnerColor={'white'}
+                  spinnerSize={20}
+                  loading={approvePoResponse.isLoading}
+                />
+              </>
+            )}
+
+            {orderStatus === OrderStatusEnum.ADDING_ITEMS && (
               <CommonButton
                 text="Place Order"
                 onPress={onPlaceOrder}
@@ -228,18 +275,38 @@ export const OrderDetailsScreen: React.FC = () => {
                 spinnerColor={'white'}
               />
             )}
+            {orderStatus === OrderStatusEnum.APPROVED && (
+              <CommonButton
+                text="Upload Invoice"
+                buttonStyle="upload-invoice-button"
+                onPress={() => {
+                  navigate(
+                    `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${
+                      poDetailsData?.pofileId
+                    }?customerName=${
+                      poDetailsData?.customerName || 'N/A'
+                    }&orderNo=${poDetailsData?.refOrderNumber}&customerId=${
+                      poDetailsData?.customerId
+                    }&refOrderNo=${
+                      poDetailsData?.refOrderNumber
+                    }&orderNumId=${orderNumId}`
+                  );
+                }}
+              />
+            )}
           </View>
         </View>
       </ScreenWrapper>
 
       <DiscountModal
-        open={showlDiscountModal}
+        open={showDiscountModal}
         onClose={() => setShowDiscountModal(false)}
         onApply={onApplyDiscount}
         data={lineDiscountData as OrderDataLine}
         orderDiscountType={orderDiscountType as OrderDiscountLevel}
         orderSummary={orderLineDiscountData}
         orderLevelDiscount={poDetailsData?.orderDiscount}
+        isOrderSummary={showOrderSummary}
       />
     </>
   );

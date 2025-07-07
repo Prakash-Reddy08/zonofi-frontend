@@ -530,28 +530,23 @@ const TemplateComponents = (
       ))}
     </div>
   ),
-  video: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
-      {text.length > 0 && (
-        <div
-          className={`message-header message-header-${variant} comms-font-size-regular`}
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-      )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <VideoView
-          key={index}
-          link={link}
-          // filename={filename}
-          // templateName={templateName}
-          // caption={caption}
-          // generateLinkParams={generateLinkParams}
-        />
-      ))}
-    </div>
-  ),
+  video: (templateName: string, text: string, file?: FileParams[]) => {
+    return (
+      <div>
+        {text.length > 0 && (
+          <div
+            className={`message-header message-header-${variant} comms-font-size-regular`}
+            style={theme.fontConfig.semiBold}
+          >
+            {text}
+          </div>
+        )}
+        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
+          <VideoView key={index} link={link} />
+        ))}
+      </div>
+    );
+  },
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (

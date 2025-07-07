@@ -27,11 +27,11 @@
 }
 
 .status-default-bg {
-  background-color: var(--gray-200);
+  background-color: #d6e8ff;
 }
 
 .status-default-text {
-  color: var(--gray-700);
+  color: #0067ff;
 }
 
 .status-approved-bg {
@@ -40,4 +40,12 @@
 
 .status-approved-text {
   color: #135439;
+}
+
+.status-cancelled-bg {
+  background-color: #fce4df;
+}
+
+.status-cancelled-text {
+  color: #dd360c;
 }

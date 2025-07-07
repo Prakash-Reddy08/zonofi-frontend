@@ -49,6 +49,7 @@ export const QuantityEditorCard: React.FC<QuantityEditorCardProps> = ({
               value={quantity?.toString()}
               onChange={(e) => onQuantityChange?.(Number(e.target.value))}
               onBlur={onInputBlur}
+              inputMode="numeric"
             />
 
             <TouchableOpacity
