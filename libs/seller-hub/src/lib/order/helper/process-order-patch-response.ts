@@ -8,14 +8,16 @@ export const processOrderPatchResponse = (
 ) => {
   if (response.isSuccess && response.data?.order) {
     onSuccess?.();
-    dispatch(
-      showToast({
-        message: fallbackSuccesMessage as string,
-        type: ErrorVariants.SUCCESS,
-        canDisplay: true,
-        responseStatus: 'Success',
-      })
-    );
+    if (fallbackSuccesMessage) {
+      dispatch(
+        showToast({
+          message: fallbackSuccesMessage as string,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
+    }
   } else if (response.isSuccess && response.data?.errors?.length > 0) {
     const errMsg = response.data.errors[0];
     const derivedErrorMessage =
