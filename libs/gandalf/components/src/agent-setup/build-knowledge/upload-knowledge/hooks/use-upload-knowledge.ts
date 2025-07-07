@@ -35,7 +35,6 @@ export const useUploadKnowledge = ({
   );
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
-  const [isFileUploading, setIsFileUploading] = useState<boolean>(false);
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
@@ -141,7 +140,6 @@ export const useUploadKnowledge = ({
         uploadReq: uploadReq,
       },
     });
-    setIsFileUploading(true);
   };
 
   const viewKnowledgeFile = useCallback((suffix: string) => {
@@ -171,22 +169,18 @@ export const useUploadKnowledge = ({
               });
 
               if (!uploadToS3Response.ok) {
-                toast.error('Failed to upload file to S3');
                 throw new Error('Failed to upload file to S3');
               }
             } catch (e) {
-              toast.error('Error occured file uploading the files');
+              //do something
             } finally {
               fetchFiles();
-              setIsFileUploading(false);
             }
           })
         );
 
         setEmbedFilesObj(extractedObjects);
         setS3Keys(keys);
-      } else {
-        toast.error('Error occured while uploading the files');
       }
     };
     uploadFiles();
@@ -245,7 +239,7 @@ export const useUploadKnowledge = ({
   }, [fileActionRes]);
 
   return {
-    areFilesBeingFetched: fetchFilesRes?.isLoading || isFileUploading,
+    areFilesBeingFetched: fetchFilesRes?.isLoading,
     deleteKnowledgeFile,
     downloadKnowledgeFile,
     goBack,

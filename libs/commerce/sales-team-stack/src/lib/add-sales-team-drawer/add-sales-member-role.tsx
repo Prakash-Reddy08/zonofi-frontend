@@ -1,13 +1,7 @@
-import { option, ZoSelect } from '@zonofi/zo-components';
+import { ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
 
-interface AddSalesMemberRoleProps {
-  teamMemberOptions: any;
-}
-
-export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
-  teamMemberOptions,
-}) => {
+export const AddSalesMemberRole: React.FC<any> = () => {
   return (
     <div className="add-sales-member-role">
       <div className="add-sales-member-role-header">
@@ -19,7 +13,7 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
         </span>
       </div>
       <ZoSelect
-        options={teamMemberOptions}
+        options={[]}
         value={undefined}
         onSelectValue={() => {}}
         placeholder={'Select'}

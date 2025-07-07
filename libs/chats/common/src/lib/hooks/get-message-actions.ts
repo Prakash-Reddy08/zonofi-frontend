@@ -196,6 +196,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       condition:
         channelType !== ChannelTypeEnum.ISSUETHREAD &&
         channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
+        status &&
         !hasThread,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
