@@ -37,7 +37,7 @@ export const TallyCustomerAPI = async ({
     console.log(
       'Request Payload Customers Group: ',
       tallyCustomersGroupRequestPayload(
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
     //@ts-ignore
@@ -54,7 +54,7 @@ export const TallyCustomerAPI = async ({
       'Request Payload Customers(Ledger): ',
       getTallyCustomersWithAlterId(
         CUSTOMER_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
     //@ts-ignore
@@ -62,17 +62,18 @@ export const TallyCustomerAPI = async ({
       hostname,
       xmlReqData: getTallyCustomersWithAlterId(
         CUSTOMER_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       ),
       workspaceId,
     });
+    console.log('customersResponse', customersResponse);
   } else {
     console.log(
       'Request Payload Customers(Ledger): ',
       getTallyCustomerWithDateRange(
         fromDate,
         toDate,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
     //@ts-ignore
@@ -81,10 +82,11 @@ export const TallyCustomerAPI = async ({
       xmlReqData: getTallyCustomerWithDateRange(
         fromDate,
         toDate,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       ),
       workspaceId,
     });
+    console.log('customersResponse', customersResponse);
   }
 
   return {

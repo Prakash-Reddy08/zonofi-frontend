@@ -34,7 +34,7 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyNamePrev
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -42,13 +42,13 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId,
-      companyName: companyName || pref?.settings?.currentSyncCompany,
+      companyName: companyName || pref?.settings?.companyNamePrev,
     });
   } else {
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyName
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
@@ -57,6 +57,7 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId,
+      companyName: companyName || pref?.settings?.companyNamePrev,
     });
     console.log('productsResponse: ', productsResponse);
   }

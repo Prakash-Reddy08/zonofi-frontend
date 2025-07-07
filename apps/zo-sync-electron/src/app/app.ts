@@ -410,10 +410,9 @@ export default class App {
                 console.log('Highest ALTERID:', maxAlterId);
 
                 const savedPreferences = loadPreferences();
-                const currentCompany =
-                  savedPreferences?.settings?.currentSyncCompany;
+                const currentCompany = savedPreferences?.settings?.companyName;
                 const currentCompanyGuid =
-                  savedPreferences?.settings?.currentSyncCompanyGuid;
+                  savedPreferences?.settings?.companyGuid;
 
                 if (currentCompanyGuid) {
                   if (
@@ -457,7 +456,7 @@ export default class App {
       type: string,
       data: any,
       workspaceId: string,
-      previousSyncCompany?: string
+      companyNamePrev?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -481,9 +480,8 @@ export default class App {
           console.log('customerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-          const currentCompanyGuid =
-            savedPreferences?.settings?.currentSyncCompanyGuid;
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
 
           // Only proceed if we have a current company GUID
           if (currentCompanyGuid) {
@@ -519,7 +517,7 @@ export default class App {
       type: string,
       data: any,
       workspaceId: string,
-      previousSyncCompany?: string
+      companyNamePrev?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -543,9 +541,8 @@ export default class App {
           console.log('productAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-          const currentCompanyGuid =
-            savedPreferences?.settings?.currentSyncCompanyGuid;
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
 
           // Only proceed if we have a current company GUID
           if (currentCompanyGuid) {
@@ -581,7 +578,7 @@ export default class App {
       type: string,
       data: any,
       workspaceId: string,
-      previousSyncCompany?: string
+      companyNamePrev?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -605,9 +602,8 @@ export default class App {
           console.log('voucherProductAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-          const currentCompanyGuid =
-            savedPreferences?.settings?.currentSyncCompanyGuid;
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
 
           // Only proceed if we have a current company GUID
           if (currentCompanyGuid) {
@@ -660,7 +656,7 @@ export default class App {
               'LEDGER',
               response?.data,
               workspaceId,
-              savedPreferences?.settings?.previousSyncCompany
+              savedPreferences?.settings?.companyNamePrev
             );
             return response?.data;
           }
@@ -693,7 +689,7 @@ export default class App {
               'STOCKITEM',
               response?.data,
               workspaceId,
-              savedPreferences?.settings?.previousSyncCompany
+              savedPreferences?.settings?.companyNamePrev
             );
             return response?.data;
           }
@@ -719,7 +715,7 @@ export default class App {
             'STOCKITEM',
             response?.data,
             workspaceId,
-            savedPreferences?.settings?.previousSyncCompany
+            savedPreferences?.settings?.companyNamePrev
           );
           return response.data;
         } catch (error) {
@@ -733,7 +729,7 @@ export default class App {
       type: string,
       data: any,
       workspaceId: string,
-      previousSyncCompany?: string
+      companyNamePrev?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
@@ -757,9 +753,8 @@ export default class App {
           console.log('voucherCustomerAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
-          const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-          const currentCompanyGuid =
-            savedPreferences?.settings?.currentSyncCompanyGuid;
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
 
           // Only proceed if we have a current company GUID
           if (currentCompanyGuid) {
@@ -812,7 +807,7 @@ export default class App {
               'LEDGER',
               response?.data,
               workspaceId,
-              savedPreferences?.settings?.previousSyncCompany
+              savedPreferences?.settings?.companyNamePrev
             );
             return response?.data;
           }
@@ -1474,10 +1469,154 @@ export default class App {
     // Load preferences
     function loadPreferences() {
       try {
-        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+        const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
+        const migratedPreferences = checkAndMigrateAlterIds(preferences);
+
+        if (migratedPreferences !== preferences) {
+          savePreferences(migratedPreferences);
+        }
+
+        return migratedPreferences;
       } catch (error) {
-        return {}; // Return default preferences if file does not exist
+        return {};
       }
+    }
+
+    function checkAndMigrateAlterIds(preferences) {
+      if (!preferences) return preferences;
+
+      const workspaceId = preferences?.userData?.workspaceId;
+      const lastSyncedCompanyGuid = preferences?.settings?.companyGuidPrev;
+
+      console.log('Running alter ID migration check on app startup...');
+      console.log(`Migration check - workspaceId: ${workspaceId}`);
+      console.log(
+        `Migration check - lastSyncedCompanyGuid: ${lastSyncedCompanyGuid}`
+      );
+
+      if (!workspaceId || !lastSyncedCompanyGuid) {
+        console.log(
+          'No workspace ID or last synced company GUID found, skipping alter ID migration'
+        );
+        return preferences;
+      }
+
+      const alterIdKeys = [
+        'TEMP_PRODUCT_ALTERID',
+        'PRODUCT_ALTERID',
+        'TEMP_CUSTOMER_ALTERID',
+        'CUSTOMER_ALTERID',
+        'TEMP_VOUCHERS_ALTERID',
+        'VOUCHERS_ALTERID',
+        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+        'VOUCHERS_PRODUCTS_ALTERID',
+        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+        'VOUCHERS_CUSTOMERS_ALTERID',
+      ];
+
+      let hasChanges = false;
+      const migratedPreferences = { ...preferences };
+
+      alterIdKeys.forEach((key) => {
+        const alterIdData = preferences[key];
+
+        if (alterIdData && typeof alterIdData === 'object') {
+          if (alterIdData[workspaceId]) {
+            // If value after workspaceId is a string or number, it's old format
+            if (
+              typeof alterIdData[workspaceId] === 'string' ||
+              typeof alterIdData[workspaceId] === 'number'
+            ) {
+              console.log(`Migrating ${key} from old format to new format`);
+              console.log(`Old format:`, alterIdData);
+
+              const alterIdValue = alterIdData[workspaceId];
+
+              migratedPreferences[key] = {
+                [workspaceId]: {
+                  [lastSyncedCompanyGuid]: alterIdValue,
+                },
+              };
+
+              console.log(`New format:`, migratedPreferences[key]);
+              hasChanges = true;
+            }
+            // If value after workspaceId is an object, it's already in new format
+          } else {
+            // Check if there are any other workspaceIds in the alter ID data
+            const existingWorkspaceIds = Object.keys(alterIdData);
+            if (existingWorkspaceIds.length > 0) {
+              // Check if any of the existing workspaceIds have old format data
+              let needsMigration = false;
+              const oldFormatData = {};
+
+              existingWorkspaceIds.forEach((existingWorkspaceId) => {
+                const value = alterIdData[existingWorkspaceId];
+                if (typeof value === 'string' || typeof value === 'number') {
+                  // This is old format data that needs migration
+                  oldFormatData[existingWorkspaceId] = value;
+                  needsMigration = true;
+                }
+              });
+
+              if (needsMigration) {
+                console.log(
+                  `Migrating ${key} from old format to new format using current workspaceId`
+                );
+                console.log(`Old format data:`, oldFormatData);
+
+                // Convert old format data to new format using CURRENT workspaceId
+                const newFormatData = {};
+
+                // Use current workspaceId as the first layer
+                newFormatData[workspaceId] = {};
+
+                // Convert all old format values to new format under current workspaceId
+                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
+                  newFormatData[workspaceId][lastSyncedCompanyGuid] =
+                    oldFormatData[existingWorkspaceId];
+                });
+
+                // Preserve any existing new format data for the current workspaceId
+                if (
+                  alterIdData[workspaceId] &&
+                  typeof alterIdData[workspaceId] === 'object'
+                ) {
+                  newFormatData[workspaceId] = {
+                    ...newFormatData[workspaceId],
+                    ...alterIdData[workspaceId],
+                  };
+                }
+
+                migratedPreferences[key] = newFormatData;
+                console.log(`New format:`, migratedPreferences[key]);
+                hasChanges = true;
+              } else {
+                console.log(
+                  `${key} does not have workspaceId ${workspaceId}, but all data is already in new format`
+                );
+              }
+            } else {
+              console.log(`${key} is empty object, skipping migration`);
+            }
+          }
+        } else {
+          console.log(
+            `${key} is not an object or is null/undefined, skipping migration`
+          );
+        }
+      });
+
+      if (hasChanges) {
+        console.log('Alter ID migration completed successfully');
+      } else {
+        console.log(
+          'No migration needed - all alter IDs are already in correct format'
+        );
+      }
+
+      return migratedPreferences;
     }
 
     // Save preferences
@@ -1502,293 +1641,260 @@ export default class App {
       return true;
     });
 
-    ipcMain.handle(
-      'setAlterId1',
-      (event, { workspaceId, previousSyncCompany }) => {
-        console.log('called setAlterId1 with:', {
-          workspaceId,
-          previousSyncCompany,
-        });
-        const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-        const currentCompanyGuid =
-          savedPreferences?.settings?.currentSyncCompanyGuid;
+    ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId1 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
-        console.log('Current company:', currentCompany);
-        console.log('Previous sync company:', previousSyncCompany);
-        console.log(
-          'TEMP_PRODUCT_ALTERID:',
-          savedPreferences?.TEMP_PRODUCT_ALTERID
-        );
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log(
+        'TEMP_PRODUCT_ALTERID:',
+        savedPreferences?.TEMP_PRODUCT_ALTERID
+      );
 
-        if (savedPreferences?.TEMP_PRODUCT_ALTERID?.[workspaceId]) {
-          console.log('Found temporary alter ID for workspace:', workspaceId);
+      if (savedPreferences?.TEMP_PRODUCT_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
 
-          const companyAlterId =
-            savedPreferences.TEMP_PRODUCT_ALTERID[workspaceId][
-              currentCompanyGuid
-            ];
+        const companyAlterId =
+          savedPreferences.TEMP_PRODUCT_ALTERID[workspaceId][companyGuidPrev];
 
-          if (companyAlterId) {
-            console.log('Found company-specific alter ID:', companyAlterId);
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
 
-            savePreferences({
-              ...savedPreferences,
-              PRODUCT_ALTERID: {
-                ...savedPreferences.PRODUCT_ALTERID,
-                [workspaceId]: {
-                  ...(savedPreferences.PRODUCT_ALTERID?.[workspaceId] || {}),
-                  [currentCompanyGuid]: companyAlterId,
-                },
+          savePreferences({
+            ...savedPreferences,
+            PRODUCT_ALTERID: {
+              ...savedPreferences.PRODUCT_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.PRODUCT_ALTERID?.[workspaceId] || {}),
+                [companyGuidPrev]: companyAlterId,
               },
-            });
+            },
+          });
 
-            console.log('Successfully saved PRODUCT_ALTERID');
-          } else {
-            console.log(
-              'No company-specific alter ID found for:',
-              currentCompanyGuid
-            );
-          }
+          console.log('Successfully saved PRODUCT_ALTERID');
         } else {
           console.log(
-            'No temporary alter ID found for workspace:',
-            workspaceId
+            'No company-specific alter ID found for:',
+            companyGuidPrev
           );
         }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
       }
-    );
-    ipcMain.handle(
-      'setAlterId2',
-      (event, { workspaceId, previousSyncCompany }) => {
-        console.log('called setAlterId2 with:', {
-          workspaceId,
-          previousSyncCompany,
-        });
-        const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-        const currentCompanyGuid =
-          savedPreferences?.settings?.currentSyncCompanyGuid;
+    });
+    ipcMain.handle('setAlterId2', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId2 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
-        console.log('Current company:', currentCompany);
-        console.log('Previous sync company:', previousSyncCompany);
-        console.log(
-          'TEMP_VOUCHERS_ALTERID:',
-          savedPreferences?.TEMP_VOUCHERS_ALTERID
-        );
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company GUID:', currentCompanyGuid);
+      console.log('Previous company GUID:', companyGuidPrev);
+      console.log(
+        'TEMP_VOUCHERS_ALTERID:',
+        savedPreferences?.TEMP_VOUCHERS_ALTERID
+      );
 
-        if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
-          console.log('Found temporary alter ID for workspace:', workspaceId);
+      if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
 
-          const companyAlterId =
-            savedPreferences.TEMP_VOUCHERS_ALTERID[workspaceId][
-              currentCompanyGuid
-            ];
+        const companyAlterId =
+          savedPreferences.TEMP_VOUCHERS_ALTERID[workspaceId][companyGuidPrev];
 
-          if (companyAlterId) {
-            console.log('Found company-specific alter ID:', companyAlterId);
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
 
-            savePreferences({
-              ...savedPreferences,
-              VOUCHERS_ALTERID: {
-                ...savedPreferences.VOUCHERS_ALTERID,
-                [workspaceId]: {
-                  ...(savedPreferences.VOUCHERS_ALTERID?.[workspaceId] || {}),
-                  [currentCompanyGuid]: companyAlterId,
-                },
+          savePreferences({
+            ...savedPreferences,
+            VOUCHERS_ALTERID: {
+              ...savedPreferences.VOUCHERS_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.VOUCHERS_ALTERID?.[workspaceId] || {}),
+                [companyGuidPrev]: companyAlterId,
               },
-            });
+            },
+          });
 
-            console.log('Successfully saved VOUCHERS_ALTERID');
-          } else {
-            console.log(
-              'No company-specific alter ID found for:',
-              currentCompanyGuid
-            );
-          }
+          console.log('Successfully saved VOUCHERS_ALTERID');
         } else {
           console.log(
-            'No temporary alter ID found for workspace:',
-            workspaceId
+            'No company-specific alter ID found for:',
+            companyGuidPrev
           );
         }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
       }
-    );
+    });
 
-    ipcMain.handle(
-      'setAlterId3',
-      (event, { workspaceId, previousSyncCompany }) => {
-        console.log('called setAlterId3 with:', {
-          workspaceId,
-          previousSyncCompany,
-        });
-        const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-        const currentCompanyGuid =
-          savedPreferences?.settings?.currentSyncCompanyGuid;
+    ipcMain.handle('setAlterId3', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId3 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
-        console.log('Current company:', currentCompany);
-        console.log('Previous sync company:', previousSyncCompany);
-        console.log(
-          'TEMP_CUSTOMER_ALTERID:',
-          savedPreferences?.TEMP_CUSTOMER_ALTERID
-        );
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company GUID:', currentCompanyGuid);
+      console.log('Previous company GUID:', companyGuidPrev);
+      console.log(
+        'TEMP_CUSTOMER_ALTERID:',
+        savedPreferences?.TEMP_CUSTOMER_ALTERID
+      );
 
-        if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
-          console.log('Found temporary alter ID for workspace:', workspaceId);
+      if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
 
-          const companyAlterId =
-            savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][
-              currentCompanyGuid
-            ];
+        const companyAlterId =
+          savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][companyGuidPrev];
 
-          if (companyAlterId) {
-            console.log('Found company-specific alter ID:', companyAlterId);
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
 
-            savePreferences({
-              ...savedPreferences,
-              CUSTOMER_ALTERID: {
-                ...savedPreferences.CUSTOMER_ALTERID,
-                [workspaceId]: {
-                  ...(savedPreferences.CUSTOMER_ALTERID?.[workspaceId] || {}),
-                  [currentCompanyGuid]: companyAlterId,
-                },
+          savePreferences({
+            ...savedPreferences,
+            CUSTOMER_ALTERID: {
+              ...savedPreferences.CUSTOMER_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.CUSTOMER_ALTERID?.[workspaceId] || {}),
+                [companyGuidPrev]: companyAlterId,
               },
-            });
+            },
+          });
 
-            console.log('Successfully saved CUSTOMER_ALTERID');
-          } else {
-            console.log(
-              'No company-specific alter ID found for:',
-              currentCompanyGuid
-            );
-          }
+          console.log('Successfully saved CUSTOMER_ALTERID');
         } else {
           console.log(
-            'No temporary alter ID found for workspace:',
-            workspaceId
+            'No company-specific alter ID found for:',
+            companyGuidPrev
           );
         }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
       }
-    );
+    });
 
-    ipcMain.handle(
-      'setAlterId4',
-      (event, { workspaceId, previousSyncCompany }) => {
-        console.log('called setAlterId4 with:', {
-          workspaceId,
-          previousSyncCompany,
-        });
-        const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-        const currentCompanyGuid =
-          savedPreferences?.settings?.currentSyncCompanyGuid;
+    ipcMain.handle('setAlterId4', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId4 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
-        console.log('Current company:', currentCompany);
-        console.log('Previous sync company:', previousSyncCompany);
-        console.log(
-          'TEMP_VOUCHERS_PRODUCTS_ALTERID:',
-          savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID
-        );
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log(
+        'TEMP_VOUCHERS_PRODUCTS_ALTERID:',
+        savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID
+      );
 
-        if (savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) {
-          console.log('Found temporary alter ID for workspace:', workspaceId);
+      if (savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
 
-          const companyAlterId =
-            savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
-              currentCompanyGuid
-            ];
+        const companyAlterId =
+          savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
+            companyGuidPrev
+          ];
 
-          if (companyAlterId) {
-            console.log('Found company-specific alter ID:', companyAlterId);
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
 
-            savePreferences({
-              ...savedPreferences,
-              VOUCHERS_PRODUCTS_ALTERID: {
-                ...savedPreferences.VOUCHERS_PRODUCTS_ALTERID,
-                [workspaceId]: {
-                  ...(savedPreferences.VOUCHERS_PRODUCTS_ALTERID?.[
-                    workspaceId
-                  ] || {}),
-                  [currentCompanyGuid]: companyAlterId,
-                },
+          savePreferences({
+            ...savedPreferences,
+            VOUCHERS_PRODUCTS_ALTERID: {
+              ...savedPreferences.VOUCHERS_PRODUCTS_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId] ||
+                  {}),
+                [companyGuidPrev]: companyAlterId,
               },
-            });
+            },
+          });
 
-            console.log('Successfully saved VOUCHERS_PRODUCTS_ALTERID');
-          } else {
-            console.log(
-              'No company-specific alter ID found for:',
-              currentCompanyGuid
-            );
-          }
+          console.log('Successfully saved VOUCHERS_PRODUCTS_ALTERID');
         } else {
           console.log(
-            'No temporary alter ID found for workspace:',
-            workspaceId
+            'No company-specific alter ID found for:',
+            companyGuidPrev
           );
         }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
       }
-    );
+    });
 
-    ipcMain.handle(
-      'setAlterId5',
-      (event, { workspaceId, previousSyncCompany }) => {
-        console.log('called setAlterId5 with:', {
-          workspaceId,
-          previousSyncCompany,
-        });
-        const savedPreferences = loadPreferences();
-        const currentCompany = savedPreferences?.settings?.currentSyncCompany;
-        const currentCompanyGuid =
-          savedPreferences?.settings?.currentSyncCompanyGuid;
+    ipcMain.handle('setAlterId5', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId5 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
 
-        console.log('Current company:', currentCompany);
-        console.log('Previous sync company:', previousSyncCompany);
-        console.log(
-          'TEMP_VOUCHERS_CUSTOMERS_ALTERID:',
-          savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
-        );
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log(
+        'TEMP_VOUCHERS_CUSTOMERS_ALTERID:',
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
+      );
 
-        if (savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) {
-          console.log('Found temporary alter ID for workspace:', workspaceId);
+      if (savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
 
-          const companyAlterId =
-            savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
-              currentCompanyGuid
-            ];
+        const companyAlterId =
+          savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
+            companyGuidPrev
+          ];
 
-          if (companyAlterId) {
-            console.log('Found company-specific alter ID:', companyAlterId);
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
 
-            savePreferences({
-              ...savedPreferences,
-              VOUCHERS_CUSTOMERS_ALTERID: {
-                ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
-                [workspaceId]: {
-                  ...(savedPreferences.VOUCHERS_CUSTOMERS_ALTERID?.[
-                    workspaceId
-                  ] || {}),
-                  [currentCompanyGuid]: companyAlterId,
-                },
+          savePreferences({
+            ...savedPreferences,
+            VOUCHERS_CUSTOMERS_ALTERID: {
+              ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.VOUCHERS_CUSTOMERS_ALTERID?.[
+                  workspaceId
+                ] || {}),
+                [companyGuidPrev]: companyAlterId,
               },
-            });
+            },
+          });
 
-            console.log('Successfully saved VOUCHERS_CUSTOMERS_ALTERID');
-          } else {
-            console.log(
-              'No company-specific alter ID found for:',
-              currentCompanyGuid
-            );
-          }
+          console.log('Successfully saved VOUCHERS_CUSTOMERS_ALTERID');
         } else {
           console.log(
-            'No temporary alter ID found for workspace:',
-            workspaceId
+            'No company-specific alter ID found for:',
+            companyGuidPrev
           );
         }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
       }
-    );
+    });
 
     ipcMain.handle('setDate', () => {
       console.log('called setDate');
