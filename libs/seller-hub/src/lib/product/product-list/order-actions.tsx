@@ -111,7 +111,9 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
           ? onAddProductPress?.(product)
           : onReplaceProductPress?.(product);
       }}
-      className="product-add-card-view"
+      className={`product-add-card-view ${
+        variant === ProductCardVariant.ORDER_REPLACE && 'replace-padding'
+      }`}
     >
       <Text className="product-add-card-view-text font-medium">
         {getActionLabelByVariant(variant)}

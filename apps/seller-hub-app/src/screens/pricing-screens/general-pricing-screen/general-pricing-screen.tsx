@@ -1,5 +1,5 @@
-import { CommonButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import React from 'react';
+import { CommonButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
 import './general-pricing-screen.scss';

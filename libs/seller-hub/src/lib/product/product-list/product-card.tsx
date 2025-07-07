@@ -55,7 +55,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   ).toString();
 
   return (
-    <View key={product.id} className="product-card-view">
+    <View
+      key={product.id}
+      className={`product-card-view ${
+        (variant === ProductCardVariant.EDIT_PRICE ||
+          variant === ProductCardVariant.STOCK) &&
+        'edit-price'
+      }`}
+    >
       {showImage && (
         <View
           className={`product-image-view ${
@@ -70,9 +77,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </View>
       )}
 
-      <View className="product-details-view edit-price">
+      <View className="product-details-view">
         <View className="product-details-view-heading">
-          <Text className="product-details-view-title font-medium">
+          <Text className={`product-details-view-title  font-medium`}>
             {product?.name}
           </Text>
           {(variant === ProductCardVariant.ORDER_ADD ||
@@ -86,28 +93,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onProductRemoveAndUpdate={onProductRemoveAndUpdate}
             />
           )}
-          {variant === ProductCardVariant.STOCK && (
-            <StockToggle
-              product={product}
-              toggleProductAvaiablity={toggleProductAvaiablity}
-            />
-          )}
         </View>
 
-        {!!product?.categories?.length &&
-          variant !== ProductCardVariant.EDIT_PRICE && (
-            <CategoryTags categories={product.categories} />
-          )}
-
-        {variant === ProductCardVariant.EDIT_PRICE ? (
-          <EditPriceFields
-            product={product}
-            updatedProducts={updatedProducts}
-            onUpdatePrice={onUpdatePrice}
-          />
-        ) : (
+        {(variant === ProductCardVariant.ORDER_ADD ||
+          variant === ProductCardVariant.ORDER_REPLACE ||
+          variant === ProductCardVariant.ORDER_MAP) && (
           <>
-            <ProductMeta product={product} price={Number(initialPrice)} />
+            {!!product?.categories?.length && (
+              <CategoryTags categories={product.categories} />
+            )}
+            <ProductMeta
+              variant={variant}
+              product={product}
+              price={Number(initialPrice)}
+            />
             {!!product?.promotions?.length && (
               <View className="product-promotion-view">
                 {product.promotions.map((promotion) => (
@@ -124,6 +123,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </>
         )}
       </View>
+      {variant === ProductCardVariant.EDIT_PRICE && (
+        <>
+          <View className="product-edit-price-view--divider" />
+          <EditPriceFields
+            product={product}
+            updatedProducts={updatedProducts}
+            onUpdatePrice={onUpdatePrice}
+          />
+        </>
+      )}
+      {variant === ProductCardVariant.STOCK && (
+        <>
+          <View className="product-card-stock--divider" />
+          <StockToggle
+            product={product}
+            toggleProductAvaiablity={toggleProductAvaiablity}
+          />
+        </>
+      )}
     </View>
   );
 };

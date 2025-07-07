@@ -1,4 +1,8 @@
-import { CategoryTreeItem, ProductVariant } from '@zonofi/zono-money-store';
+import {
+  CategoryTreeItem,
+  ProductCardVariant,
+  ProductVariant,
+} from '@zonofi/zono-money-store';
 import React from 'react';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
@@ -39,6 +43,7 @@ export const ProductList: React.FC<ProductListProps> = ({
   total,
   onSearchCancel,
   searchKey,
+  variant,
   ...props
 }) => {
   return (
@@ -68,12 +73,28 @@ export const ProductList: React.FC<ProductListProps> = ({
           <EmptyStateView
             imageSrc={SVGS.NoProductIcon}
             message="No Products found"
-            className="product-list-empty-view"
           />
+        )}
+        {data && variant === ProductCardVariant.EDIT_PRICE && (
+          <View className="product-card-container-header">
+            <Text className="product-card-container-header-text-v1 font-semibold">
+              {'Products'}
+            </Text>
+            <Text className="product-card-container-header-text-v1 price-text-gap font-semibold">
+              {'Price'}
+            </Text>
+          </View>
         )}
 
         {data?.map((product) => {
-          return <ProductCard key={product.id} product={product} {...props} />;
+          return (
+            <ProductCard
+              key={product.id}
+              variant={variant}
+              product={product}
+              {...props}
+            />
+          );
         })}
         <View ref={lastItemRef} />
         {isPageLoading && <SpinnerLoader />}

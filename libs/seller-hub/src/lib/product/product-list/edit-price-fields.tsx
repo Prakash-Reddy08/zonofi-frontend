@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './product-list.scss';
-import { View, Text } from '../../common';
+import { View } from '../../common';
 import { RupeeInputField } from '../../components';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
@@ -20,46 +20,26 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
   const initialPrice = (
     (currentProduct ? currentProduct?.price : product?.price) / 100
   ).toString();
-  const initialMargin = (
-    (currentProduct ? currentProduct?.ptr : Number(product?.PTR)) / 100
-  ).toString();
 
   const [price, setPrice] = useState(initialPrice);
-  const [margin, setMargin] = useState(initialMargin);
 
   const update = () => {
     onUpdatePrice?.({
       pvId: product.id,
       productId: product.parentProductId ?? 0,
       price: Number(price) * 100,
-      ptr: Number(margin) * 100,
     });
   };
 
   return (
     <View className="product-edit-price-view">
-      <View>
-        <Text className="edit-title font-medium">{'Price'}</Text>
-        <RupeeInputField
-          value={price}
-          onChange={setPrice}
-          onInputBlur={update}
-          inputWidth={100}
-          inputHeight={30}
-        />
-      </View>
-
-      <View>
-        <Text className="edit-title font-medium">{'Price with Margin'}</Text>
-        <RupeeInputField
-          value={margin}
-          onChange={setMargin}
-          onInputBlur={update}
-          inputWidth={100}
-          inputHeight={30}
-          inputColor="#8C3CFF"
-        />
-      </View>
+      <RupeeInputField
+        value={price}
+        onChange={setPrice}
+        onInputBlur={update}
+        inputWidth={60}
+        inputHeight={30}
+      />
     </View>
   );
 };
