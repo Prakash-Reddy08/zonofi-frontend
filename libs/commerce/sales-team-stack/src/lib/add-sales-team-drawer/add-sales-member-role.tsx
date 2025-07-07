@@ -19,10 +19,25 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
         </span>
       </div>
       <ZoSelect
-        options={teamMemberOptions}
+        options={teamMemberOptions.map((eachTeam) => ({
+          ...eachTeam,
+          icon: () => <img src={eachTeam.icon} width={20} height={20} alt="" />,
+        }))}
         value={undefined}
         onSelectValue={() => {}}
         placeholder={'Select'}
+        customMenuItemStyles={{
+          whiteSpace: 'normal',
+          width: '100%',
+          maxWidth: '365px',
+          borderBottom: '1px solid #f0f0f0',
+          paddingTop: '12px',
+          paddingBottom: '12px',
+        }}
+        customMenuStyles={{
+          paddingTop: '8px',
+          paddingBottom: '8px',
+        }}
       />
     </div>
   );

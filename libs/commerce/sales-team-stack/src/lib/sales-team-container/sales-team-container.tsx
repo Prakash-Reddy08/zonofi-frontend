@@ -80,6 +80,12 @@ export const SalesTeamContainer: React.FC = () => {
               fontColor: 'black',
             },
             {
+              icon: SHARED_SVGS.SuspendAccessIcon,
+              text: 'Suspend Access',
+              onClick: () => {},
+              fontColor: '#DD360C',
+            },
+            {
               icon: SHARED_SVGS.DeleteIcon,
               text: 'Delete',
               onClick: () => {},

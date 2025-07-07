@@ -41,7 +41,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
     >
       <AddSalesTeamDrawerHeader setOpen={setOpen} />
       <AddSalesMemberDetails />
-      <AddSalesMemberRole teamMemberOptions={[]} />
+      <AddSalesMemberRole teamMemberOptions={teamMemberOptions} />
       <AddSalesMemberFooter />
     </Drawer>
   );
