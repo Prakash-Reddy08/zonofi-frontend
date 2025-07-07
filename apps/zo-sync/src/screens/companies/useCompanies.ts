@@ -84,10 +84,9 @@ export const useCompanies = () => {
             xmlReqData: tallyActiveCompanyRequestPayload,
           }),
         ]);
-        if (process.env.NX_APP_ENV === 'QA') {
-          console.log('companiesResponse', companiesResponse);
-          console.log('activeCompaniesResponse', activeCompaniesResponse);
-        }
+
+        console.log('companiesResponse', companiesResponse);
+        console.log('activeCompaniesResponse', activeCompaniesResponse);
 
         const parser = new DOMParser();
         const companiesXml = parser.parseFromString(

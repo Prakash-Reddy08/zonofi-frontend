@@ -5,7 +5,10 @@ import {
 } from '../helpers/tally-voucher-customer-payload';
 import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import moment from 'moment';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addLedgerTags,
+} from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -74,6 +77,7 @@ export const TallyVoucherCustomersAPI = async ({
 
     if (response) {
       VoucherCustomersResponse = await replaceXmlSpecialCharacters(response);
+      VoucherCustomersResponse = addLedgerTags(VoucherCustomersResponse);
     }
 
     console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);

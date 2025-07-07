@@ -3,7 +3,10 @@ import {
   getTallyProductsWithAlterId,
   getTallyProductsWithDateRange,
 } from '../helpers/tally-product-payload';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addStockItemTags,
+} from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
   PRODUCT_ALTERID: string;
@@ -64,6 +67,7 @@ export const TallyProductAPI = async ({
 
   if (productsResponse) {
     productsResponse = await replaceXmlSpecialCharacters(productsResponse);
+    productsResponse = addStockItemTags(productsResponse);
   }
   console.log('productsResponseAfterReplacement', productsResponse);
 
