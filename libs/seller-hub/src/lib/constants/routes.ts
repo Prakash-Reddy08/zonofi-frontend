@@ -13,4 +13,6 @@ export const SELLER_WEBAPP_ROUTES = {
   ADD_PRODUCT: '/add-product',
   PRODUCT_AVAILABILITY: '/product/availability',
   PRICING: '/pricing',
+  CUSTOMER_PRICING: '/pricing/customer-pricing',
+  CFA_PRICING: '/pricing/cfa-pricing',
 };

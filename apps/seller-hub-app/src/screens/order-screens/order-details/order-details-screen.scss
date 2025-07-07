@@ -118,14 +118,13 @@
     font-size: 12px;
     color: #0067ff;
     text-align: center;
-    padding: 10px 0;
   }
 }
 
 .order-details-button-view {
   width: 100%;
   &.submittedbycustomer {
-    padding: 0px 14px 10px;
+    padding: 10px 0px 0px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -133,11 +132,11 @@
   }
 
   &.addingitems {
-    padding: 10px;
+    padding: 10px 0px 0px;
   }
 
   &.approved {
-    padding: 10px;
+    padding: 10px 0px 0px;
   }
 }
 

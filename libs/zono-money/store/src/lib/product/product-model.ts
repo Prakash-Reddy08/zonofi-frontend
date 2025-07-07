@@ -385,9 +385,9 @@ export interface ProductFacetMap {
 export enum ProductCardVariant {
   ORDER_ADD = 'order-add',
   ORDER_MAP = 'order-map',
+  ORDER_REPLACE = 'order-replace',
   STOCK = 'stock',
   EDIT_PRICE = 'edit-price',
-  ORDER_REPLACE = 'order-replace',
 }
 
 export interface CreateProductResponse {

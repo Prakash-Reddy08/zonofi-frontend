@@ -163,10 +163,7 @@ export const HomeLayout: React.FC = () => {
     <Suspense fallback={<div>Loading...</div>}>
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
-      ) : (
-        // ) : showHomeScreenTour ? (
-        //   <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
-        // ) : (
+      ) : showHomeScreenTour ? (
         <>
           {openWelcomeModal && (
             <WelcomeModal
@@ -176,8 +173,10 @@ export const HomeLayout: React.FC = () => {
               tradeName={workspace?.spaceName ?? ''}
             />
           )}
-          <CompanyHome />
+          <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
         </>
+      ) : (
+        <CompanyHome />
       )}
       <NotificationPermissionPopUp
         show={showRequestPopUp}

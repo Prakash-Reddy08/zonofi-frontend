@@ -24,7 +24,11 @@ import {
 } from './list-message-schema';
 import { invoiceArraySchema } from './payment-schema';
 import { campaignSchema } from './campaign-schema';
-import { interactiveSchema } from './interactive-template-schema';
+import {
+  buttonsActionSchema,
+  interactiveSchema,
+  listActionSchema,
+} from './interactive-template-schema';
 
 export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 
@@ -65,3 +69,7 @@ export type NoIntentTemplate = z.infer<typeof noIntentTemplateSchema>;
 export type CampaignMessage = z.infer<typeof campaignSchema>;
 
 export type WhatsAppInteractive = z.infer<typeof interactiveSchema>;
+
+export type InteractiveListAction = z.infer<typeof listActionSchema>;
+
+export type InteractiveButtonAction = z.infer<typeof buttonsActionSchema>;

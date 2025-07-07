@@ -70,6 +70,10 @@
     color: var(--black);
     flex: 1;
   }
+
+  &.edit-price {
+    justify-content: space-between;
+  }
 }
 
 .product-add-card-view {
@@ -175,5 +179,18 @@
   &-text {
     color: #595959;
     font-size: 12px;
+  }
+}
+
+.product-edit-price-view {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 10px;
+
+  .edit-title {
+    font-size: 12px;
+    color: #595959;
+    margin: 10px 0 4px;
   }
 }
