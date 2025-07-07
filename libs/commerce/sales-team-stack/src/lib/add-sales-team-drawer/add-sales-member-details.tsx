@@ -1,8 +1,17 @@
 import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import './add-sales-team-drawer.scss';
+import { SalesTeamDetailsList } from './interface';
 
-export const AddSalesMemberDetails: React.FC = () => {
+interface AddSalesMemberDetailsProps {
+  addSalesTeamDetails: SalesTeamDetailsList;
+  updateSalesTeamDetails: (key: string, value: string) => void;
+}
+
+export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
+  addSalesTeamDetails,
+  updateSalesTeamDetails,
+}) => {
   return (
     <div className="add-sales-member-details-container">
       <div className="add-sales-member-details-container-header">
@@ -18,6 +27,13 @@ export const AddSalesMemberDetails: React.FC = () => {
         title="Full Name"
         onBlur={() => {}}
         required={true}
+        value={addSalesTeamDetails?.name}
+        inputFieldProps={{
+          name: 'Full Name',
+          value: addSalesTeamDetails?.name,
+          onChange: (e) => updateSalesTeamDetails('name', e.target.value),
+          type: 'text',
+        }}
         placeholder="Enter"
       />
 
@@ -30,21 +46,20 @@ export const AddSalesMemberDetails: React.FC = () => {
         placeholder="Enter Mobile Number"
         disabled={false}
         inputFieldProps={{
-          name: 'mobile2',
+          name: 'mobileNo',
 
           onChange: (e: { target: { value: string } }) => {
             const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
             if (value.length <= 10) {
               // Allow only up to 10 digits
-              // handleInputChange('mobile2', value);
+              updateSalesTeamDetails('mobileNo', value);
             }
           },
           maxLength: 10,
         }}
         endAdornment={
           <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-            {/* {formData.mobile2?.length || 0}/10 */}
-            0/10
+            {addSalesTeamDetails.mobileNo?.length || 0}/10
           </span>
         }
         // onFocus={() => setIsFocused(true)}
@@ -75,7 +90,9 @@ export const AddSalesMemberDetails: React.FC = () => {
         inputFieldProps={{
           name: 'email',
           // value: formData.email,
-          onChange: (e: { target: { value: string } }) => {},
+          onChange: (e: { target: { value: string } }) => {
+            updateSalesTeamDetails('email', e.target.value);
+          },
         }}
       />
       <ZoInputText
@@ -97,16 +114,14 @@ export const AddSalesMemberDetails: React.FC = () => {
         inputFieldProps={{
           name: 'code',
           // value: formData.code,
-          // onChange: (e: { target: { value: string } }) =>
-          //   handleInputChange('code', e.target.value),
+          onChange: (e: { target: { value: string } }) =>
+            updateSalesTeamDetails('code', e.target.value),
           maxLength: 10,
           style: {
             textTransform: 'uppercase',
           },
         }}
         required={true}
-        // onFocus={() => setIsFocused(true)}
-        // onBlur={() => setIsFocused(false)}
         name="code"
         onBlur={() => {}}
       />
