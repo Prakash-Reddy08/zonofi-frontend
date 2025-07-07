@@ -15,11 +15,13 @@ import {
   SearchByCriteria,
   SearchCriteriaItems,
   useUrlDateRange,
+  FilterModal,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
+import { ReactComponent as FilterIcon } from '@zonofi/svg-icons/filter-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
   const {
@@ -41,8 +43,9 @@ export const OrderListScreen: React.FC = () => {
     updateStatusFilter,
     onScroll,
     onSearchCancel,
-    updateSearchParameter,
   } = useOrderList();
+
+  const [showFilter, setShowFilter] = useState(false);
 
   const searchCriterias: SearchCriteriaItems[] = [
     {
@@ -88,9 +91,10 @@ export const OrderListScreen: React.FC = () => {
         headerProps={{
           title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange),
-          rightIcons: [SVGS.CalenderIcon],
+          rightIcons: [<FilterIcon color="#ffffff" />, SVGS.CalenderIcon],
           onRightPress: (index) => {
-            if (index === 0) setShowCalender(true);
+            if (index === 0) setShowFilter(true);
+            if (index === 1) setShowCalender(true);
           },
         }}
         screenProps={{ onScroll }}
@@ -161,6 +165,8 @@ export const OrderListScreen: React.FC = () => {
           onBottomAction={applyNewDateRange}
         />
       )}
+
+      <FilterModal onClose={() => setShowFilter(false)} open={showFilter} />
     </>
   );
 };

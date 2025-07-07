@@ -142,14 +142,13 @@ export const useProductList = () => {
   const onSavePrices = () => {
     const productsToUpdate = Object.values(updatedProducts);
     const promises = productsToUpdate.map(
-      async ({ ptr, price, productId, pvId }) =>
+      async ({ price, productId, pvId }) =>
         await updateProduct({
           workspaceId: sellerWorkspaceId,
           id: productId,
           productVariants: [
             {
               id: pvId,
-              PTR: ptr,
               price: price,
             },
           ],
@@ -180,14 +179,14 @@ export const useProductList = () => {
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {
-    const { ptr, price, pvId } = item;
+    const { price, pvId } = item;
     const id = String(pvId);
     if (!updatedProducts[id]) {
       setUpdatedProducts((prev) => ({ ...prev, [id]: item }));
     } else {
       setUpdatedProducts((prev) => ({
         ...prev,
-        [id]: { ...prev[id], price, ptr },
+        [id]: { ...prev[id], price },
       }));
     }
   };

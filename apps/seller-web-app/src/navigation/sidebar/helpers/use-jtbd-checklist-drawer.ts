@@ -19,7 +19,9 @@ export const useJTBDChecklistDrawer = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const activeModuleIndex = useAppSelector(getActiveModuleIndex);
-  const [expanded, setExpanded] = useState<number>(activeModuleIndex);
+  const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
+    new Set()
+  );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
   const [selectedEvent, setSelectedEvent] = useState<string>('');
   const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
@@ -43,10 +45,17 @@ export const useJTBDChecklistDrawer = () => {
     navigate(ALL_ROUTES.HOME_PAGE.path);
   };
 
-  const handleChange =
-    (order: number) => (event: React.SyntheticEvent, isExpanded: boolean) => {
-      setExpanded(isExpanded ? order : 0);
-    };
+  const handleChange = (order: number) => (event: React.SyntheticEvent) => {
+    setExpandedIndexes((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(order)) {
+        newSet.delete(order);
+      } else {
+        newSet.add(order);
+      }
+      return newSet;
+    });
+  };
 
   const handleClose = () => {
     dispatch(updateIsTourActive(false));
@@ -65,9 +74,15 @@ export const useJTBDChecklistDrawer = () => {
     navigate(item?.navigateUrl);
   };
 
+  // useEffect(() => {
+  //   setExpanded(activeModuleIndex);
+  // }, [activeModuleIndex]);
+
   useEffect(() => {
-    setExpanded(activeModuleIndex);
-  }, [activeModuleIndex]);
+    if (jtbdData?.groups?.length) {
+      setExpandedIndexes(new Set(jtbdData.groups.map((group) => group.order)));
+    }
+  }, [jtbdData]);
 
   useEffect(() => {
     if (jtbdDataFromFirebase) {
@@ -123,8 +138,12 @@ export const useJTBDChecklistDrawer = () => {
     }
   }, [upsertEventRes]);
 
+  useEffect(() => {
+    console.log('test: jtbdData: ', jtbdData);
+  }, [jtbdData]);
+
   return {
-    expanded,
+    expandedIndexes,
     goToHome,
     handleChange,
     handleClose,
