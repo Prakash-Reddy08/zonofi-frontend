@@ -2,21 +2,10 @@
 import React from 'react';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import { useBeatPlanCalendar } from './hooks/use-beat-plan-calendar';
-import {
-  ArrowBackIos,
-  ArrowForwardIos,
-  ChevronLeft,
-  ChevronRight,
-} from '@mui/icons-material';
-import {
-  Popover,
-  Typography,
-  Divider,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-} from '@mui/material';
+import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
+import { Popover, Divider, List, ListItem } from '@mui/material';
+
+import { BeatPlanHeaderTools } from '../beat-plan-header-tools/beat-plan-header-tools';
 
 import './beat-plan-calendar-view.scss';
 import {
@@ -25,6 +14,7 @@ import {
   GetBeatPlanByTeamMemberResponse,
   TeamMember,
   CustomerGroupListItem,
+  BeatPlanViewType,
 } from '@zonofi/seller-rtk-store';
 import { AvatarNew, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import moment from 'moment';
@@ -35,7 +25,7 @@ export interface ListItemOptions {
   label: string;
 }
 
-interface Props {
+interface BeatPlanCalendarViewProps {
   eventsByRoute: GetBeatPlanByRouteResponse;
   eventsByMember: GetBeatPlanByTeamMemberResponse;
   teamMembersList: ListItemOptions[];
@@ -52,9 +42,11 @@ interface Props {
   ) => void;
   teamMemberData: TeamMember[];
   routesData: CustomerGroupListItem[];
+  beatPlanViewType: BeatPlanViewType;
+  setBeatPlanViewType: React.Dispatch<React.SetStateAction<BeatPlanViewType>>;
 }
 
-export const BeatPlanCalendarView: React.FC<Props> = ({
+export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   eventsByRoute,
   eventsByMember,
   teamMembersList,
@@ -63,6 +55,8 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
   onFetchByMember,
   teamMemberData,
   routesData,
+  beatPlanViewType,
+  setBeatPlanViewType,
 }) => {
   const {
     currentMonth,
@@ -106,97 +100,114 @@ export const BeatPlanCalendarView: React.FC<Props> = ({
   return (
     <div className="beatplan-calendar">
       <div className="header">
-        <div className="nav">
-          <button
-            className="nav-arrow"
-            onClick={prevMonth}
-            style={{ marginRight: -2 }}
-          >
-            <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
-          </button>
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
+            gap: 12,
+          }}
+        >
+          <div className="nav">
+            <button
+              className="nav-arrow"
+              onClick={prevMonth}
+              style={{ marginRight: -2 }}
+            >
+              <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
+            </button>
 
-          <span className="month-year primary-font-regular">
-            {currentMonth.format('MMMM YYYY')}
-          </span>
+            <span className="month-year primary-font-regular">
+              {currentMonth.format('MMMM YYYY')}
+            </span>
 
-          <button className="nav-arrow" onClick={nextMonth}>
-            <ArrowForwardIos fontSize="small" sx={{ width: 16, height: 16 }} />
-          </button>
-        </div>
-        <div className="filters">
-          <span className="filter-label">Sort by:</span>
-          <div className="filter-group">
-            <ZoSelect
-              options={typeOptions}
-              value={sortBy}
-              placeholder={'Select'}
-              onSelectValue={(v) => {
-                //@ts-ignore
-                setSortBy(v);
-                if (v === BeatPlanTypeEnum.Routes) {
-                  setSelectedData(routesList?.[0]);
-                } else {
-                  setSelectedData(teamMembersList?.[0]);
-                }
-              }}
-              singleSelect
-              fontSize={14}
-              customMenuItemStyles={{ width: '146px' }}
-              customInputStyle={{
-                border: 'none',
-                boxShadow: 'none',
-                borderRadius: '0px',
-                height: '36px',
-                //@ts-ignore
-                '& .MuiOutlinedInput-notchedOutline': {
-                  border: 0,
-                  height: '36px',
-                },
-                //@ts-ignore
-                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            <button className="nav-arrow" onClick={nextMonth}>
+              <ArrowForwardIos
+                fontSize="small"
+                sx={{ width: 16, height: 16 }}
+              />
+            </button>
+          </div>
+          <div className="filters">
+            <span className="filter-label">Filter by:</span>
+            <div className="filter-group">
+              <ZoSelect
+                options={typeOptions}
+                value={sortBy}
+                placeholder={'Select'}
+                onSelectValue={(v) => {
+                  //@ts-ignore
+                  setSortBy(v);
+                  if (v === BeatPlanTypeEnum.Routes) {
+                    setSelectedData(routesList?.[0]);
+                  } else {
+                    setSelectedData(teamMembersList?.[0]);
+                  }
+                }}
+                singleSelect
+                fontSize={14}
+                customMenuItemStyles={{ width: '146px' }}
+                customInputStyle={{
                   border: 'none',
-                },
-              }}
-            />
-            <div style={{ width: 1, height: 36, backgroundColor: '#D9D9D9' }} />
-            <ZoSelect
-              options={secondaryOptions}
-              value={selectedData?.value ?? ''}
-              onSelectValue={(val) => {
-                const id =
+                  boxShadow: 'none',
+                  borderRadius: '0px',
+                  height: '36px',
+                  //@ts-ignore
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    border: 0,
+                    height: '36px',
+                  },
+                  //@ts-ignore
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                }}
+              />
+              <div
+                style={{ width: 1, height: 36, backgroundColor: '#D9D9D9' }}
+              />
+              <ZoSelect
+                options={secondaryOptions}
+                value={selectedData?.value ?? ''}
+                onSelectValue={(val) => {
+                  const id =
+                    sortBy === BeatPlanTypeEnum.Routes
+                      ? routesList?.find((x) => x?.value === val)?.id
+                      : teamMembersList?.find((x) => x?.value === val)?.id;
+                  onSelectSecondary(id || '', val);
+                }}
+                fontSize={14}
+                customInputStyle={{
+                  border: 'none',
+                  boxShadow: 'none',
+                  height: '36px',
+                  borderRadius: '0px',
+                  //@ts-ignore
+                  '& .MuiOutlinedInput-notchedOutline': {
+                    border: 0,
+                    height: '36px',
+                  },
+                  //@ts-ignore
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    border: 'none',
+                  },
+                }}
+                isSearch
+                customMenuStyles={{ maxHeight: '400px' }}
+                selectInputStyle={{ fontSize: '14px' }}
+                placeholder={
                   sortBy === BeatPlanTypeEnum.Routes
-                    ? routesList?.find((x) => x?.value === val)?.id
-                    : teamMembersList?.find((x) => x?.value === val)?.id;
-                onSelectSecondary(id || '', val);
-              }}
-              fontSize={14}
-              customInputStyle={{
-                border: 'none',
-                boxShadow: 'none',
-                height: '36px',
-                borderRadius: '0px',
-                //@ts-ignore
-                '& .MuiOutlinedInput-notchedOutline': {
-                  border: 0,
-                  height: '36px',
-                },
-                //@ts-ignore
-                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  border: 'none',
-                },
-              }}
-              isSearch
-              customMenuStyles={{ maxHeight: '400px' }}
-              selectInputStyle={{ fontSize: '14px' }}
-              placeholder={
-                sortBy === BeatPlanTypeEnum.Routes
-                  ? 'Select Route'
-                  : 'Select Member'
-              }
-              singleSelect
-            />
+                    ? 'Select Route'
+                    : 'Select Member'
+                }
+                singleSelect
+              />
+            </div>
           </div>
         </div>
+        <BeatPlanHeaderTools
+          beatPlanViewType={beatPlanViewType}
+          setBeatPlanViewType={setBeatPlanViewType}
+        />
       </div>
 
       <div className="grid">
