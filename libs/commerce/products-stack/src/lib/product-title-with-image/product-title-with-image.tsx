@@ -83,7 +83,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             )}
             <span className="primary-font-regular product-title-with-image-facets">
               {product?.facets?.map((item: any, i) => {
-                return `${item?.facetCode}: ${item?.values[0]?.facetValue} ${
+                return `${item?.name}: ${item?.values[0]?.facetValue} ${
                   i < (product?.facets || [])?.length - 1 ? '•' : ''
                 }`;
               })}

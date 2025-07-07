@@ -7,12 +7,13 @@ import { JTBDSidebarHeader, SidebarCheckList } from '@zonofi/seller-tour-stack';
 
 export const JTBDChecklistDrawer: React.FC = () => {
   const {
-    expanded,
+    expandedIndexes,
     goToHome,
     handleChange,
     handleClose,
     handleItemClick,
     jtbdData,
+    selectedEvent,
   } = useJTBDChecklistDrawer();
 
   return (
@@ -26,9 +27,10 @@ export const JTBDChecklistDrawer: React.FC = () => {
           {jtbdData?.groups?.map((item) => (
             <SidebarCheckList
               checklistData={item}
-              expanded={expanded}
+              expandedIndexes={expandedIndexes}
               handleChange={handleChange}
               handleItemClick={handleItemClick}
+              selectedEvent={selectedEvent}
             />
           ))}
         </div>

@@ -143,6 +143,9 @@
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
       "commerce/groups-stack": ["libs/commerce/groups-stack/src/index.ts"],
+      "@zonofi/sales-team-stack": [
+        "libs/commerce/sales-team-stack/src/index.ts"
+      ],
       "groups-stack": ["commerce/src/index.ts"]
     }
   },

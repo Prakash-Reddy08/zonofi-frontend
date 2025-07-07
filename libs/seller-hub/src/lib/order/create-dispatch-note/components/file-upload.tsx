@@ -3,7 +3,7 @@ import getString from './getString';
 import { useUploadFileSetup } from '../hooks/use-upload-file';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
-import { DispatchNoteState } from '../create-dispatch-note';
+import { DispatchNoteState } from '@zonofi/zono-money-store';
 
 interface FileUploadProps {
   dispatchNoteData: DispatchNoteState;

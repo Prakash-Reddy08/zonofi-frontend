@@ -2,6 +2,8 @@ import { zonoApi } from '../api';
 import {
   CustomerDetailRequest,
   CustomerDetailResponse,
+  CustomerListRequest,
+  CustomerListResponse,
   DocumentRequestHub,
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
@@ -63,6 +65,20 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
+    getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
+      query: (payload) => {
+        const { workspaceId, ...params } = payload;
+        return {
+          url: `hub/orgs/api/customers/${workspaceId}`,
+          method: 'GET',
+          params: {
+            ...params,
+            sellerWorkspaceId: workspaceId,
+          },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -72,4 +88,5 @@ export const {
   useExludeActiveCustomerMutation,
   useLazyGetCustomerDetailsQuery,
   useUploadWorkspaceDocumentsMutation,
+  useLazyGetCustomerListQuery,
 } = customerApi;

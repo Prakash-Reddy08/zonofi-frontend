@@ -209,36 +209,30 @@ export const OrderDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        <View className="order-details-bottom-container-view">
-          <TouchableOpacity onPress={onShowOrderSummary}>
-            <Text className="order-details-bottom-container-text font-medium">
-              {'View Order Summary'}
-            </Text>
-          </TouchableOpacity>
-
-          {(
-            [
-              OrderStatusEnum.ADDING_ITEMS,
-              OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-            ] as string[]
-          ).includes(orderStatus) && (
-            <>
-              <View className="order-details-bottom-container-border" />
-              <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-                <Text className="order-details-bottom-container-text font-medium">
-                  {'+ Add Order Level Discount'}
-                </Text>
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-
         <View className="order-details-bottom-container">
-          <TouchableOpacity onPress={onAddOrderLevelDiscount}>
-            <Text className="order-details-bottom-container-text font-medium">
-              {'+ Add Order Level Discount'}
-            </Text>
-          </TouchableOpacity>
+          <View className="order-details-bottom-container-view">
+            <TouchableOpacity onPress={onShowOrderSummary}>
+              <Text className="order-details-bottom-container-text font-medium">
+                {'View Order Summary'}
+              </Text>
+            </TouchableOpacity>
+
+            {(
+              [
+                OrderStatusEnum.ADDING_ITEMS,
+                OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+              ] as string[]
+            ).includes(orderStatus) && (
+              <>
+                <View className="order-details-bottom-container-border" />
+                <TouchableOpacity onPress={onAddOrderLevelDiscount}>
+                  <Text className="order-details-bottom-container-text font-medium">
+                    {'+ Add Order Level Discount'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
           <View
             className={`order-details-button-view ${orderStatus.toLowerCase()}`}
           >
@@ -278,7 +272,6 @@ export const OrderDetailsScreen: React.FC = () => {
             {orderStatus === OrderStatusEnum.APPROVED && (
               <CommonButton
                 text="Upload Invoice"
-                buttonStyle="upload-invoice-button"
                 onPress={() => {
                   navigate(
                     `${SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}/${

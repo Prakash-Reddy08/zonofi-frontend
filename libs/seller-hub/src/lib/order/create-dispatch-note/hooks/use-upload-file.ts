@@ -7,7 +7,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { v4 as uuidv4 } from 'uuid';
 import { getDocumentAsync, getFileSize } from '../../../helper';
-import { DispatchNoteState } from '../create-dispatch-note';
+import { DispatchNoteState } from '@zonofi/zono-money-store';
 
 interface UploadFileSetupProps {
   dispatchNoteData: DispatchNoteState;
