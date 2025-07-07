@@ -91,3 +91,18 @@
     }
   }
 }
+.product-title-with-image-facets {
+  color: #595959;
+  font-size: 12px;
+}
+
+.sku-and-facets {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.product-title-with-image-sku-dot {
+  color: #595959;
+  display: flex;
+  align-items: center;
+}

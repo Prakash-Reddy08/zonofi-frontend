@@ -10,7 +10,7 @@ import {
   useCreateUpdateProductMutation,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
-import { debounce, isNull } from 'lodash';
+import { debounce, isNil } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -131,7 +131,7 @@ export const useProductList = () => {
       productVariants: [
         {
           id,
-          stock: !isNull(stock) && stock > 0 ? 0 : 1,
+          stockOnHand: !isNil(stock) && stock > 0 ? 0 : 1,
           price: product.price,
         },
       ],
@@ -148,14 +148,14 @@ export const useProductList = () => {
           productVariants: [
             {
               id: pvId,
-              PTR: ptr * 100,
-              price: price * 100,
+              PTR: ptr,
+              price: price,
             },
           ],
         }).unwrap()
     );
     Promise.all(promises)
-      .then((response) =>
+      .then((response) => {
         dispatch(
           showToast({
             message: 'Prices updated successfully',
@@ -163,8 +163,9 @@ export const useProductList = () => {
             canDisplay: true,
             responseStatus: 'Success',
           })
-        )
-      )
+        );
+        setUpdatedProducts({});
+      })
       .catch(() =>
         dispatch(
           showToast({

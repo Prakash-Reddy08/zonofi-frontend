@@ -55,7 +55,7 @@ const SentTeamInviteListContainer = () => {
 
   useEffect(() => {
     if (getTeamInviteResponse?.isSuccess) {
-      setTeamInvitesList(getTeamInviteResponse?.data);
+      setTeamInvitesList(getTeamInviteResponse?.data?.data);
       console.log(teamInvitesList, 'response');
     }
   }, [getTeamInviteResponse]);

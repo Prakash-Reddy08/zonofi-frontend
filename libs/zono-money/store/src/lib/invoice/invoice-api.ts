@@ -4,6 +4,12 @@ import {
   Invoice,
   InvoiceList,
   InvoiceRequest,
+  InvoiceParsedDataRequest,
+  InvoiceParsedDataResponse,
+  ChannelDetails,
+  ChannelDetailsRequest,
+  DispatchNoteParsedDataResponse,
+  DispatchNoteParsedDataRequest,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -42,6 +48,66 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getInvoiceParsedData: builder.query<
+      InvoiceParsedDataResponse,
+      InvoiceParsedDataRequest
+    >({
+      query(params) {
+        const { body, ...otherParams } = params;
+        return {
+          url: `hub/bot/api/v1/messages`,
+          method: 'POST',
+          params: otherParams,
+          body: body,
+        };
+      },
+    }),
+    createInvoice: builder.mutation<Invoice, any>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `invoiceservice/invoice/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
+      query: (payload) => {
+        const {
+          workspaceId,
+          customerId,
+          channelType,
+          channelId: id,
+          sellerWorkspaceId,
+        } = payload;
+        return {
+          url: `hub/communication-v2/api/channel/member`,
+          method: 'GET',
+          params: {
+            workspaceId,
+            id,
+            sellerWorkspaceId,
+            customerId,
+            channelType,
+            random: Math.random(),
+          },
+        };
+      },
+    }),
+    getDispatchNoteParsedData: builder.query<
+      DispatchNoteParsedDataResponse,
+      DispatchNoteParsedDataRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/dispatch-parser`,
+          method: 'POST',
+          params: { workspaceId: params.workspaceId },
+          body: params.body,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -50,4 +116,8 @@ export const {
   useLazyGetInvoiceDetailsQuery,
   useGetAllInvoiceMutation,
   useDownloadOrderInvoiceMutation,
+  useCreateInvoiceMutation,
+  useLazyGetInvoiceParsedDataQuery,
+  useLazyGetChannelDetailsQuery,
+  useLazyGetDispatchNoteParsedDataQuery,
 } = invoiceApi;

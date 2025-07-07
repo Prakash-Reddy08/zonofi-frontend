@@ -14,7 +14,6 @@ import {
   getCustomerInvite,
   useAddItemToActiveOrderMutation,
   useGetCampaignProductsMutation,
-  useGetProductsMutation,
   useLazyGetCampaignDetailsV2Query,
   useGetConfigDetailsMutation,
   useLazyPriceListDetailsQuery,
@@ -24,6 +23,7 @@ import {
   getCatalogPreference,
   updateCatalogPreference,
   CategoryTreeItem,
+  useGetProductsByCustomerMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -101,7 +101,8 @@ export const useCatalogScreen = () => {
     useGetCampaignProductsMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const [listProductsAPI, listProductsAPIResponse] = useGetProductsMutation();
+  const [listProductsAPI, listProductsAPIResponse] =
+    useGetProductsByCustomerMutation();
   const [pricelistDetailsAPI, pricelistDetailsAPIResponse] =
     useLazyPriceListDetailsQuery();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
@@ -443,7 +444,6 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
-      setIsProductOrCampaignLoading(false);
       const productsToAdd: CatalogListData[] =
         listProductsAPIResponse?.data?.products?.map((item) => {
           const product = item?.productVariants?.[0];
@@ -472,6 +472,7 @@ export const useCatalogScreen = () => {
             discountedPrice: discountedPrice,
             productImage: product?.assets?.[0]?.redirectUrl || '',
             categories: product?.categories,
+            productId: product?.productId,
           };
         });
 
@@ -567,13 +568,11 @@ export const useCatalogScreen = () => {
     }
     setIsPageLoading(false);
   }, [listProductsAPIResponse]);
-  const [isProductOrCampaignLoading, setIsProductOrCampaignLoading] =
-    useState(false);
+
   useEffect(() => {
     setPageNo(1);
     setIsEmpty(false);
     setProductsList([]);
-    setIsProductOrCampaignLoading(true);
     if (isCatalogue) {
       getProductsList();
     } else if (isCampaign) {
@@ -791,7 +790,6 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (getCampaignProductsAPIResponse?.isSuccess) {
-      setIsProductOrCampaignLoading(false);
       callCartAPI({
         customerId,
         workspaceId,
@@ -823,6 +821,7 @@ export const useCatalogScreen = () => {
             discountedPrice,
             productImage: pv?.assets?.[0]?.redirectUrl || '',
             categories: pv?.categories,
+            productId: pv?.productId,
           };
         }
       );
@@ -916,6 +915,7 @@ export const useCatalogScreen = () => {
             discountedPrice: 0,
             productImage: item?.assets?.[0]?.redirectUrl || '',
             categories: item?.categories,
+            productId: item?.productId,
           };
         })
       );
@@ -1167,7 +1167,6 @@ export const useCatalogScreen = () => {
     listView: catalogueView === CatalogueView.ThumbnailView,
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
-    isProductOrCampaignLoading,
     catalogueView,
   };
 };

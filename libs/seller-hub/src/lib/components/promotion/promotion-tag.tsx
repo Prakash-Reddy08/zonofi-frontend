@@ -1,7 +1,6 @@
 import React from 'react';
 import './promotion-tag.scss';
 import { View, Text } from '../../common';
-import { SVGS } from '../../assets';
 import { getPromotionDetails } from '../../helper';
 
 interface PromotionTagProps {

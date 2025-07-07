@@ -86,7 +86,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const update = () => {
     onUpdatePrice?.({
       pvId: product.id,
-      productId: product.parentProductId,
+      productId: product?.parentProductId || 0,
       price: Number(price) * 100,
       ptr: (Number(price) + Number(margin)) * 100,
     });
@@ -241,6 +241,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onChange={(text) => setMargin(text)}
               onInputBlur={update}
               inputWidth={30}
+              inputColor="#8C3CFF"
             />
           ) : (
             <Text className="title price-color font-medium">

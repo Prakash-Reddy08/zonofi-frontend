@@ -30,7 +30,6 @@ import {
   initializeUserChecklist,
   initializeUserWorkspace,
 } from '@zonofi/seller-tour-stack';
-import { fetchJTBDData, WelcomeModal } from '@zonofi/jtbd-3.0-stack';
 
 declare global {
   interface Window {
@@ -54,7 +53,6 @@ export const HomeLayout: React.FC = () => {
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
-  const [openWelcomeModal, setOpenWelcomeModal] = useState<boolean>(true);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
@@ -138,18 +136,12 @@ export const HomeLayout: React.FC = () => {
         try {
           await initializeUserChecklist(userId);
           await initializeUserWorkspace(userId);
-          fetchJTBDData().then((data) => {
-            console.log('JTBD Data:', data);
-          });
           setIsLoading(false);
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
           setIsLoading(false);
           getTourProgress();
-          fetchJTBDData().then((data) => {
-            console.log('JTBD Data:', data);
-          });
         }
       };
 
@@ -161,26 +153,13 @@ export const HomeLayout: React.FC = () => {
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {
-        userType === 'distributor' ? (
-          <ZonoDigitalHome />
-        ) : (
-          // showHomeScreenTour ? (
-          //   <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
-          // ) : (
-          <>
-            {openWelcomeModal && (
-              <WelcomeModal
-                onClose={() => {
-                  setOpenWelcomeModal(false);
-                }}
-              />
-            )}
-            <CompanyHome />
-          </>
-        )
-        // )
-      }
+      {userType === 'distributor' ? (
+        <ZonoDigitalHome />
+      ) : showHomeScreenTour ? (
+        <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
+      ) : (
+        <CompanyHome />
+      )}
       <NotificationPermissionPopUp
         show={showRequestPopUp}
         onDeny={() => setShowRequestPopUp(false)}

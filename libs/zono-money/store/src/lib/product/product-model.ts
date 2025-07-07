@@ -12,7 +12,7 @@ export interface ProductsRequestParams {
   pageNo?: number;
   pageSize?: number;
   customerId?: string;
-  sellerWorkspaceId?: number;
+  sellerWorkspaceId?: string;
 }
 
 export interface ProductsRequestBody {
@@ -54,6 +54,26 @@ export interface CategoryTreeItem {
   children: CategoryTreeItem[];
 }
 
+export interface Facets {
+  createdAt?: string;
+  updatedAt?: string;
+  isPrivate?: boolean;
+  code?: string;
+  id: number;
+  values: {
+    createdAt?: string;
+    updatedAt?: string;
+    code: string;
+    id: number;
+    productVariantsCount?: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
+  name: string;
+  facetCode?: string;
+}
+
 export interface ProductListResponse {
   total: number;
   startRecord: number;
@@ -62,7 +82,7 @@ export interface ProductListResponse {
   divisionSummary: ProductDivision[];
   categoryCodes: CategoryFilterItem[];
   categoryTree?: CategoryTreeItem[];
-  facets: any[];
+  facets: Facets[];
   cfaSummary: ProductCfa[];
   status: string;
   statusCode: number;
@@ -113,8 +133,7 @@ export interface Product {
 }
 
 export interface ProductVariant {
-  parentProductId: number;
-  facets: any[];
+  facets: Facets[];
   taxCategory: ProductTaxCategory;
   enabled: boolean;
   price: number;
@@ -226,6 +245,7 @@ export interface CatalogListData {
   updatingQty?: boolean;
   isLoading?: boolean;
   categories?: ProductVariantCategory[];
+  productId: number;
 }
 
 export interface ProductVariantCategory {
@@ -312,11 +332,53 @@ export interface getProductDetailsRequest {
   includeFacets: boolean;
   includeDivisions: boolean;
   includeCfas: boolean;
-  productVariantId: number;
+  groupByProduct?: boolean;
+  productVariantId?: number;
+  productIds?: string[];
 }
 
 export interface getProductDetailsResponse {
   products: Product[];
+}
+
+export interface ProductDetails {
+  title: string;
+  price: number;
+  tags: ProductVariantCategory[];
+  description: string;
+  details: {
+    ptr: string;
+    margin: string;
+    moq: number;
+  };
+  images: string[];
+  itemInCart?: {
+    quantity: number;
+    orderId: number;
+  };
+  productVariantId: number;
+  promotions: ProductPromotion[] | undefined;
+  facets: Facets[];
+}
+
+export interface ProductFacetDetails {
+  facetName: string;
+  facetCode: string;
+  facetValues: {
+    createdAt?: string;
+    updatedAt?: string;
+    code: string;
+    id: number;
+    productVariantsCount?: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+    isActive: boolean;
+  }[];
+}
+
+export interface ProductFacetMap {
+  [key: string]: ProductFacetDetails;
 }
 
 export enum ProductCardVariant {
@@ -380,7 +442,7 @@ interface ProductVariantList {
   PTR?: number;
   collections?: string[];
   isSpecial?: string;
-  stock?: number;
+  stockOnHand?: number;
   sales?: number;
   promotions?: Promotion[];
   packingInfo?: any;
