@@ -37,6 +37,8 @@ export const AssignTeamMemberScreen: React.FC<
     onAssignTeamMember,
     memberLoading,
     isLoading,
+    onListEndReached,
+    totalTeamMembers,
   } = useAssignMember(inviteId);
 
   const onGoBack = () => {
@@ -88,7 +90,7 @@ export const AssignTeamMemberScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {`${getMetricValue(teamMemberData?.length)} ${upperCase(
+          {`${getMetricValue(totalTeamMembers)} ${upperCase(
             Strings.TEAM_MEMBERS
           )}`}
         </Text>
@@ -118,6 +120,7 @@ export const AssignTeamMemberScreen: React.FC<
                 icon={<SVGS.NoProduct />}
               />
             )}
+            onEndReached={onListEndReached}
           />
         )}
       </View>
