@@ -76,10 +76,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     (currentProduct ? currentProduct?.price : product?.price) / 100
   ).toString();
   const initialMargin = (
-    (currentProduct
-      ? currentProduct?.ptr - currentProduct?.price
-      : Number(product?.PTR) - product?.price) / 100
+    (currentProduct ? currentProduct?.ptr : Number(product?.PTR)) / 100
   ).toString();
+
   const [price, setPrice] = useState(initialPrice);
   const [margin, setMargin] = useState(initialMargin);
 
@@ -108,14 +107,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </View>
       )}
 
-      <View className="product-details-view">
+      <View className="product-details-view edit-price">
         <View className="product-details-view-heading">
           <Text className="product-details-view-title font-medium">
-            <TagChip
-              tagName={product.enabled ? 'Active' : 'Inactive'}
-              variant={product.enabled ? 'active' : 'inactive'}
-              needTagIcon={false}
-            />
             {product?.name}
           </Text>
           {(variant === ProductCardVariant.ORDER_ADD ||
@@ -210,58 +204,73 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 checked={product.stock < 0}
                 onChange={() => toggleProductAvaiablity?.(product)}
               />
-              <div className="product-card-stock-text font-regular">Stock</div>
+              <div className="product-card-stock-text font-regular">
+                {'Stock'}
+              </div>
             </div>
           )}
         </View>
 
-        {!!product?.categories?.length && (
-          <CategoryTags categories={product.categories} />
-        )}
-
-        <View className="product-price-view">
-          <Text className="title title-color font-medium">{'Price:'}</Text>
-          {variant === ProductCardVariant.EDIT_PRICE ? (
-            <RupeeInputField
-              value={price}
-              onChange={(text) => setPrice(text)}
-              onInputBlur={update}
-              inputWidth={30}
-            />
-          ) : (
-            <Text className="title price-color font-medium">
-              {getFormattedAmount(Number(price))}
-            </Text>
+        {!!product?.categories?.length &&
+          variant !== ProductCardVariant.EDIT_PRICE && (
+            <CategoryTags categories={product.categories} />
           )}
-          <Text className="dot-view">{'•'}</Text>
-          <Text className="title title-color font-medium">{'Margin:'}</Text>
-          {variant === ProductCardVariant.EDIT_PRICE ? (
-            <RupeeInputField
-              value={margin}
-              onChange={(text) => setMargin(text)}
-              onInputBlur={update}
-              inputWidth={30}
-              inputColor="#8C3CFF"
-            />
-          ) : (
-            <Text className="title price-color font-medium">
-              {getFormattedAmount(Number(margin))}
-            </Text>
-          )}
-        </View>
 
-        {!!product?.promotions?.length && (
-          <View className="product-promotion-view">
-            {product.promotions.map((promotion) => (
-              <PromotionTag
-                key={`${product.id}-${promotion.promotionType}`}
-                promotionType={promotion.promotionType}
-                promotion={promotion?.promotion}
-                minQtyASC={promotion?.minQtyASC}
-                freeQtyASC={promotion?.freeQtyASC}
+        {variant === ProductCardVariant.EDIT_PRICE ? (
+          <View className="product-edit-price-view">
+            <View>
+              <Text className="edit-title font-medium">{'Price'}</Text>
+              <RupeeInputField
+                value={price}
+                onChange={(text) => setPrice(text)}
+                onInputBlur={update}
+                inputWidth={100}
+                inputHeight={30}
               />
-            ))}
+            </View>
+
+            <View>
+              <Text className="edit-title font-medium">
+                {'Price with Margin'}
+              </Text>
+              <RupeeInputField
+                value={margin}
+                onChange={(text) => setMargin(text)}
+                onInputBlur={update}
+                inputWidth={100}
+                inputHeight={30}
+                inputColor="#8C3CFF"
+              />
+            </View>
           </View>
+        ) : (
+          <>
+            <View className="product-price-view">
+              <Text className="title title-color font-medium">{'Price:'}</Text>
+              <Text className="title price-color font-medium">
+                {getFormattedAmount(Number(price))}
+              </Text>
+              <Text className="dot-view">{'•'}</Text>
+              <Text className="title title-color font-medium">{'Margin:'}</Text>
+              <Text className="title margin-color font-medium">
+                {getFormattedAmount(Number(margin))}
+              </Text>
+            </View>
+
+            {!!product?.promotions?.length && (
+              <View className="product-promotion-view">
+                {product.promotions.map((promotion) => (
+                  <PromotionTag
+                    key={`${product.id}-${promotion.promotionType}`}
+                    promotionType={promotion.promotionType}
+                    promotion={promotion?.promotion}
+                    minQtyASC={promotion?.minQtyASC}
+                    freeQtyASC={promotion?.freeQtyASC}
+                  />
+                ))}
+              </View>
+            )}
+          </>
         )}
       </View>
     </View>

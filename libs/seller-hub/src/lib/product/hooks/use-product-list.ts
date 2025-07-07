@@ -53,6 +53,7 @@ export const useProductList = () => {
                   ),
                 }
               : {}),
+            statusFilter: 'ACTIVE',
           },
         });
       },
