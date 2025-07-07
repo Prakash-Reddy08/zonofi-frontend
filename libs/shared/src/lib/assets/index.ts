@@ -30,6 +30,7 @@ import DocIcon from './svgs/doc-icon.svg';
 import { ReactComponent as DocIconComp } from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import { ReactComponent as DeleteIcon } from './svgs/delete-icon.svg';
+import { ReactComponent as SuspendAccessIcon } from './svgs/SuspendAccessIcon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
@@ -125,6 +126,15 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
+
+import AdminIcon from './svgs/AdminIcon.svg';
+import MemberIcon from './svgs/MemberIcon.svg';
+import OrderManagerIcon from './svgs/OrderManagerIcon.svg';
+import OrderOperatorIcon from './svgs/OrderOperatorIcon.svg';
+import CatalogueManagerIcon from './svgs/CatalogueManagerIcon.svg';
+import FinanceManagerIcon from './svgs/FinanceManagerIcon.svg';
+import CRMUserIcon from './svgs/CRMUserIcon.svg';
+
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
 import SelectArrowUp from './svgs/select_arrow_up.svg';
@@ -890,6 +900,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  SuspendAccessIcon: SuspendAccessIcon,
   FallbackIcon: FallbackIcon,
   MinusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
@@ -982,6 +993,13 @@ export const SHARED_SVGS = {
   ArrowUp,
   BlueArrowDown,
   ArrowDown,
+  AdminIcon,
+  MemberIcon,
+  OrderManagerIcon,
+  OrderOperatorIcon,
+  CatalogueManagerIcon,
+  FinanceManagerIcon,
+  CRMUserIcon,
   SelectArrowDown,
   SelectArrowUp,
   ZotokCircle,
