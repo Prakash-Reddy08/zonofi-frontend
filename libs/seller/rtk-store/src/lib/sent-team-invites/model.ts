@@ -421,7 +421,7 @@ interface Customer {
 }
 
 export interface TeamMembersRequest {
-  workspaceId: string;
+  sellerWorkspaceId: string;
   includePendingInvites?: boolean;
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
