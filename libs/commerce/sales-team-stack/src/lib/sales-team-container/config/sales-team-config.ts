@@ -13,11 +13,11 @@ export const salesTeamConfig: Record<any, ColumnConfig> = {
     isComponent: true,
   },
   plannedMeeting: {
-    name: 'Planned Meeting',
+    name: 'Planned Meetings',
     alignment: 'flex-end',
   },
   achievedMeeting: {
-    name: 'Achieve Meeting',
+    name: 'Achieved Meetings',
     alignment: 'flex-end',
   },
   totalSales: {
