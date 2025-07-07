@@ -412,7 +412,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
               key={index}
             >
               <span className="details-tab-item-product-container-item-heading">
-                {facet?.facetCode}
+                {facet?.name}
               </span>
               <span className="details-tab-item-product-container-item-value seller-font-regular">
                 {facet?.values?.[0]?.facetValue || '-'}
