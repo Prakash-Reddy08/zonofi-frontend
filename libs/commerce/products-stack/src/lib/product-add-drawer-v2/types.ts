@@ -52,5 +52,5 @@ export interface CompleteProductFormData {
   cfas?: CFA[];
   cfaMap?: Record<string, string>;
   parentSku?: string;
-  facets?: any[];
+  facets: any[];
 }

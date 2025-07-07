@@ -20,7 +20,7 @@ import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
-  ProductVariantList,
+  ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -132,6 +132,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     grossWeight: '',
     netWeight: '',
     volume: '',
+    facets: [],
   });
 
   React.useEffect(() => {
@@ -184,6 +185,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         grossWeight: '',
         netWeight: '',
         volume: '',
+        facets: [],
       });
     }
   }, [isOpenDrawer]);
@@ -216,7 +218,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     }));
     try {
       // Create product variant with all fields
-      let productVariant: ProductVariantList = {
+      let productVariant: ProductVariants = {
         name: formData?.title,
         sku: formData?.sku,
         sortOrder: Number(formData?.sortOrder) || 0,
@@ -427,7 +429,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         setFormData({
           // Basic details
           parentSku: data?.products?.[0]?.parentSku,
-          facets: productDetails?.facets,
+          facets: productDetails?.facets?.map((i) => {
+            return { name: i?.name, value: i?.values?.[0]?.facetValue };
+          }),
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
           price: productDetails.price

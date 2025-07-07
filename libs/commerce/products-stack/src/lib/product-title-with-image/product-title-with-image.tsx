@@ -9,6 +9,7 @@ import {
   CustomBeacon,
 } from '@zonofi/shared';
 import {
+  Facet,
   getActiveTourTooltipIndex,
   getIsTourActive,
   ProductVariants,
@@ -82,8 +83,8 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               <span className="product-title-with-image-sku-dot">•</span>
             )}
             <span className="primary-font-regular product-title-with-image-facets">
-              {product?.facets?.map((item: any, i) => {
-                return `${item?.name}: ${item?.values[0]?.facetValue} ${
+              {product?.facets?.map((item: Facet, i) => {
+                return `${item?.name}: ${item?.values?.[0]?.facetValue} ${
                   i < (product?.facets || [])?.length - 1 ? '•' : ''
                 }`;
               })}

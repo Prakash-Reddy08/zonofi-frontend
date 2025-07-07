@@ -229,12 +229,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     });
   };
 
-  console.log(
-    'isAddFacets || formData?.facets?.length: ',
-    isAddFacets,
-    formData?.facets?.length
-  );
-
   if (isLoading || isLoadingProduct) {
     return (
       <div
@@ -661,7 +655,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               {isAddFacets ||
               (formData?.facets && formData?.facets?.length !== 0) ? (
                 <FacetCreator
-                  availableFacets={formData?.facets}
+                  // availableFacets={formData?.facets}
                   onFacetsChange={handleFacetsChange}
                 />
               ) : (
