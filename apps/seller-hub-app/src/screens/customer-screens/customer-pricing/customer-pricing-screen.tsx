@@ -1,11 +1,26 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './customer-pricing-screen.scss';
 import { BaseLayout } from '../../../layout';
 import { View, Text } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import {
+  getSellerWorkspaceId,
+  useAppSelector,
+  useLazyGetCustomerListQuery,
+} from '@zonofi/zono-money-store';
 
 export const CustomerPricingScreen: React.FC = () => {
   const [showSearch, setShowSearch] = useState(false);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const [getCustomerListApi, customerListApiResponse] =
+    useLazyGetCustomerListQuery();
+
+  useEffect(() => {
+    getCustomerListApi({
+      workspaceId: sellerWorkspaceId,
+    });
+  }, []);
+
   return (
     <BaseLayout
       headerProps={{
