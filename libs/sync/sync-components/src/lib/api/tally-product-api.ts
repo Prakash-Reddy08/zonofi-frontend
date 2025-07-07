@@ -3,7 +3,10 @@ import {
   getTallyProductsWithAlterId,
   getTallyProductsWithDateRange,
 } from '../helpers/tally-product-payload';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addStockItemTags,
+} from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
   PRODUCT_ALTERID: string;
@@ -34,7 +37,7 @@ export const TallyProductAPI = async ({
   ) {
     const xmlPayload = getTallyProductsWithAlterId(
       PRODUCT_ALTERID,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyNamePrev
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
@@ -42,13 +45,13 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId,
-      companyName: companyName || pref?.settings?.currentSyncCompany,
+      companyName: companyName || pref?.settings?.companyNamePrev,
     });
   } else {
     const xmlPayload = getTallyProductsWithDateRange(
       fromDate,
       toDate,
-      companyName || pref?.settings?.currentSyncCompany
+      companyName || pref?.settings?.companyName
     );
     console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
@@ -57,12 +60,14 @@ export const TallyProductAPI = async ({
       hostname,
       xmlReqData: xmlPayload,
       workspaceId,
+      companyName: companyName || pref?.settings?.companyNamePrev,
     });
     console.log('productsResponse: ', productsResponse);
   }
 
   if (productsResponse) {
     productsResponse = await replaceXmlSpecialCharacters(productsResponse);
+    productsResponse = addStockItemTags(productsResponse);
   }
   console.log('productsResponseAfterReplacement', productsResponse);
 

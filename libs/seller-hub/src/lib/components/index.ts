@@ -18,3 +18,4 @@ export * from './search-with-filter';
 export * from './rupee-input-field';
 export * from './search-by-criteria';
 export * from './input';
+export * from './date-picker';

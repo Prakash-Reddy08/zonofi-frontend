@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import './ready-to-dispatch-screen.scss';
 import { BaseLayout } from '../../../layout';
 import {
   InvoiceForm,
   SVGS,
-  Text,
   UploadInvoice,
   useReadyToDispatch,
   View,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  getSellerWorkspaceId,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
+} from '@zonofi/zono-money-store';
 
 export const ReadyToDispatchScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -20,6 +24,12 @@ export const ReadyToDispatchScreen: React.FC = () => {
   const refOrderNo = searchParams.get('refOrderNo') ?? '';
   const customerId = searchParams.get('customerId') ?? '';
   const customerFirmName = searchParams.get('customerName') ?? '';
+
+  const workspaceId = useAppSelector(getSellerWorkspaceId);
+
+  const [channelDetailsApi, channelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
+
   const {
     uploadedFiles,
     setUploadedFiles,
@@ -49,6 +59,17 @@ export const ReadyToDispatchScreen: React.FC = () => {
     'customerId',
     customerId
   );
+
+  useEffect(() => {
+    const payload = {
+      workspaceId: workspaceId,
+      sellerWorkspaceId: workspaceId,
+      customerId: customerId,
+      channelType: 'C',
+    };
+    channelDetailsApi(payload);
+  }, []);
+
   return (
     <BaseLayout
       headerProps={{
@@ -85,6 +106,7 @@ export const ReadyToDispatchScreen: React.FC = () => {
           setDispatchNoteData={setDispatchNoteData}
           invoiceDetails={invoiceDetails}
           setInvoiceDetails={setInvoiceDetails}
+          channelDetailsApiResponse={channelDetailsResponse?.data}
         />
       </View>
     </BaseLayout>
