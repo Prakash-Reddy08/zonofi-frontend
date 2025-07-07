@@ -54,7 +54,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
   const fetchTeams = () => {
     fetchTeamMembers({
-      workspaceId,
+      sellerWorkspaceId: workspaceId ?? '',
       includeInactive: true,
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
