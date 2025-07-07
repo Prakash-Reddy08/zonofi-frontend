@@ -335,7 +335,7 @@ interface Categories {
 
 export interface CreateProductRequest {
   parentSku: string;
-  name?: string;
+  name: string;
   id?: number;
   productVariants: ProductVariantList[];
   divisionCFACodes?: {
@@ -414,6 +414,7 @@ interface FacetListObj {
   name: string;
   facetCode: string;
   facetValues: FacetValueList[];
+  facetValueCode: string;
 }
 
 interface FacetValueList {

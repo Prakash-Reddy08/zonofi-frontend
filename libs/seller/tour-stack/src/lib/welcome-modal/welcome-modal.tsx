@@ -56,8 +56,13 @@ export const WelcomeModal = ({ onClose, tradeName }: WelcomeModalProps) => {
   ];
 
   return (
-    <div className="welcome-modal primary-font-regular">
-      <div className="welcome-modal-container">
+    <div className="welcome-modal primary-font-regular" onClick={onClose}>
+      <div
+        className="welcome-modal-container"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
         <img
           src={SHARED_SVGS.CloseCrossIcon}
           alt=""
