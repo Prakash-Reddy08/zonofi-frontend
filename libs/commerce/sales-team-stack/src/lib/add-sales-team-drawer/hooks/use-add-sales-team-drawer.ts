@@ -1,6 +1,23 @@
+import React, { useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { SalesTeamDetailsList } from '../interface';
 
 export const useAddSalesTeamDrawer = () => {
+  const [addSalesTeamDetails, setAddSalesTeamDetails] =
+    useState<SalesTeamDetailsList>({
+      name: '',
+      mobileNo: '',
+      email: '',
+      EmpCode: '',
+      role: '',
+    });
+
+  const updateSalesTeamDetails = (name: string, value: string) => {
+    setAddSalesTeamDetails((prev) => {
+      return { ...prev, [name]: value };
+    });
+  };
+
   const teamMemberOptions = [
     {
       icon: SHARED_SVGS.AdminIcon,
@@ -55,5 +72,7 @@ export const useAddSalesTeamDrawer = () => {
 
   return {
     teamMemberOptions,
+    addSalesTeamDetails,
+    updateSalesTeamDetails,
   };
 };
