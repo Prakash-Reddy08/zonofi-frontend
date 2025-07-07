@@ -240,7 +240,7 @@ export const OrderDetailsScreen: React.FC = () => {
             </Text>
           </TouchableOpacity>
           <View
-            className={`order-details-button-view ${orderStatus.toLowerCase()}`}
+            className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
           >
             {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
               <>
