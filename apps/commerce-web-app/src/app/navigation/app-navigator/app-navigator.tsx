@@ -360,12 +360,6 @@ export const AppNavigator = () => {
           element: permissionWrapper([], BeatPlanScreen),
         }))
       )}
-      {useRoutes(
-        [PRINCIPAL_COMMERCE_APP_ROUTES.SALES_TEAM].map((path) => ({
-          path,
-          element: permissionWrapper([], SalesTeamScreen),
-        }))
-      )}
 
       {useRoutes(
         [
