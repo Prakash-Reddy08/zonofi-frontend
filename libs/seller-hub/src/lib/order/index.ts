@@ -8,3 +8,4 @@ export * from './discount-modal';
 export * from './order-line-card';
 export * from './upload-invoice';
 export * from './invoice-form';
+export * from './order-search-result';
