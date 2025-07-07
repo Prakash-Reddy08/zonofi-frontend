@@ -187,3 +187,72 @@ export interface CustomerPriceList {
   endDate: string;
   channelId: number;
 }
+
+export interface CustomerListRequest {
+  includeWorkspaceMembers?: number;
+  includeCustomerGroupAssignments?: number;
+  includeTeamCustomersMapping?: boolean;
+  pageNo?: number;
+  pageSize?: number;
+  workspaceId: string;
+  searchKey?: string;
+  status?: boolean;
+  isActive?: boolean;
+}
+
+export interface CustomerListResponse {
+  customers?: any[];
+  totalCount: number | null;
+  startRecord: number | null;
+  endRecord: number | null;
+}
+
+export interface CustomersData {
+  id: string;
+  name: string;
+  mobile: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  isActive: number;
+  createdDate: string;
+  updatedDate: string;
+  gstin: string;
+  wgstin: string;
+  businessPAN: any;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: string;
+  companyName: string;
+  stateId: string;
+  countryId: string;
+  cityName: string;
+  email: string;
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
+  telephone: string;
+  CSTNumber: string;
+  distributorChannel: string;
+  stateName: string;
+  stateCode: string;
+  cityCode: string;
+  shippingAddress: string;
+  cfaCount: number;
+  divisionCount: string;
+  teamMemberCount: number;
+  routes: {
+    id: string;
+    name: string;
+    parentId: string;
+    customerGroupType: string;
+  }[];
+  customer_segment: {
+    id: string;
+    name: string;
+    parentId: string;
+    customerGroupType: string;
+  }[];
+  attributeValues: any;
+}

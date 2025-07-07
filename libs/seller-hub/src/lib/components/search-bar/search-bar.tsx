@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import './search-bar.scss';
-import { View } from '../../common';
+import { TouchableOpacity, View } from '../../common';
 import { SVGS } from '../../assets';
 import { useLocation } from 'react-router-dom';
 import {
@@ -11,15 +11,20 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
+import { isEmpty, isString } from 'lodash';
 
 interface SearchBarProps {
   placeholderText: string;
   cancelButton?: JSX.Element;
+  onLeftClick?: () => void;
+  leftIcon?: string | JSX.Element;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholderText = '',
   cancelButton,
+  onLeftClick,
+  leftIcon = SVGS.SearchIcon,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const location = useLocation();
@@ -33,7 +38,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <div className="search-bar-with-cancel">
       <View className="search-bar">
-        <img src={SVGS.SearchIcon} alt="search" />
+        {isString(leftIcon) ? (
+          <img src={leftIcon} alt="" onClick={onLeftClick} />
+        ) : (
+          <TouchableOpacity onPress={onLeftClick}>{leftIcon}</TouchableOpacity>
+        )}
         <input
           type="text"
           className="search-input font-medium"
@@ -42,12 +51,14 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
           inputMode="search"
         />
-        <CrossIcon
-          color="#000"
-          onClick={() => dispatch(updateSearchKey(''))}
-          height={16}
-          width={16}
-        />
+        {!isEmpty(searchKey) && (
+          <CrossIcon
+            color="#000"
+            onClick={() => dispatch(updateSearchKey(''))}
+            height={16}
+            width={16}
+          />
+        )}
       </View>
       {cancelButton}
     </div>

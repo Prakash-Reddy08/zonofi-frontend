@@ -4,7 +4,7 @@ const today = moment().startOf('day');
 
 export const defaultDateRangeValue = {
   key: 'selection',
-  startDate: moment().subtract(6, 'days').toDate(),
+  startDate: moment().subtract(7, 'days').toDate(),
   endDate: moment().toDate(),
 };
 
