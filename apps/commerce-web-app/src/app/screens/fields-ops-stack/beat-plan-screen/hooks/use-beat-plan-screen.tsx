@@ -29,8 +29,8 @@ import {
 import _ from 'lodash';
 import moment, { Moment } from 'moment';
 import { useEffect, useMemo, useState } from 'react';
-import { beatPlanConfig } from '../../config/beat-plan';
-import { beatPlanNonPeriodicConfig } from '../../config/beat-plan-non-periodic-config';
+import { beatPlanConfig } from '../../../customers-stack/config/beat-plan';
+import { beatPlanNonPeriodicConfig } from '../../../customers-stack/config/beat-plan-non-periodic-config';
 import { useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
 
@@ -140,7 +140,7 @@ export const useBeatPlan = () => {
   }, [teamMemberResponse]);
 
   const navigateToBeatPlanDetails = (id: string) => {
-    navigate(CFA_COMMERCE_ROUTES_VARIABLES.CUSTOMER_BEAT_PLAN_EDIT(id));
+    navigate(CFA_COMMERCE_ROUTES_VARIABLES.FIELD_OPS_BEAT_PLAN_EDIT(id));
   };
 
   const fetchBeatPlanFilter = (searchKey?: string) => {

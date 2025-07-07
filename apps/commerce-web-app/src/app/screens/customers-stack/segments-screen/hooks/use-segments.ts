@@ -223,15 +223,15 @@ export const useSegments = () => {
     });
   };
 
-  const goToGroups = () => {
-    navigateFunctions.navigateToGroups();
+  const goToGroupSegments = () => {
+    navigateFunctions.navigateToGroupSegments();
   };
 
   useEffect(() => {
     if (selectedTab === 0) {
       goToCustomers();
     } else if (selectedTab === 1) {
-      goToGroups();
+      goToGroupSegments();
     }
   }, [selectedTab]);
 

@@ -25,10 +25,13 @@ import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { searchAddCustomersConfig } from '../configs/search-add-customers';
 import _ from 'lodash';
+import { useLocation } from 'react-router-dom';
 
 export const useGroups = () => {
   const [selectedTab, setSelectedTab] = useState(1);
 
+  const location = useLocation();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
   const tabs = [
     {
       tabName: 'Customers',
@@ -280,6 +283,7 @@ export const useGroups = () => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
+      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
     });
   };
 
@@ -533,5 +537,6 @@ export const useGroups = () => {
     setWarningModal,
     actionToastData,
     fetchAllGroups,
+    lastPath,
   };
 };
