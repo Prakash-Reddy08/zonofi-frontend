@@ -4,13 +4,13 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
 interface AddMemberDropDownProps {
-  popup: boolean;
-  setPopup: React.Dispatch<React.SetStateAction<boolean>>;
+  openMemberDrawer: boolean;
+  setOpenMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
-  popup,
-  setPopup,
+  openMemberDrawer,
+  setOpenMemberDrawer,
 }) => {
   const dropdownRef = useRef(null);
   return (
@@ -20,6 +20,7 @@ export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
         onClick={() => {
           // setPopup(!popup);
           //   goToCreateSegment();
+          setOpenMemberDrawer(true);
         }}
       >
         <Button
@@ -35,8 +36,8 @@ export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
           sx={{
             color: '#33A7E8',
             textTransform: 'none',
-            backgroundColor: popup ? '#e8f4fb' : '#e8f4fb',
-            borderColor: popup ? '#78c4ef' : 'transparent',
+            backgroundColor: openMemberDrawer ? '#e8f4fb' : '#e8f4fb',
+            borderColor: openMemberDrawer ? '#78c4ef' : 'transparent',
             '&:hover': {
               backgroundColor: '#e0f2fe',
               borderColor: '#33A7E8',

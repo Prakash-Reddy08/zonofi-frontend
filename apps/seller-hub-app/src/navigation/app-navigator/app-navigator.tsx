@@ -23,6 +23,7 @@ import {
   UnauthorizedScreen,
   ReadyToDispatchScreen,
   CreateInvoiceSucessScreen,
+  CustomerPricingScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -166,6 +167,10 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
+            element={<CustomerPricingScreen />}
+          />
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />

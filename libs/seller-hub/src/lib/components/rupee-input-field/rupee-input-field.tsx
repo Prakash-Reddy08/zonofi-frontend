@@ -9,6 +9,7 @@ interface RupeeInputFieldProps {
   onInputBlur?: () => void;
   inputWidth?: number;
   inputColor?: string;
+  inputHeight?: number;
 }
 
 export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
@@ -18,6 +19,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
   onInputBlur,
   inputWidth = 50,
   inputColor = '#000000',
+  inputHeight,
 }) => {
   return (
     <View className="rupee-input-container">
@@ -30,7 +32,7 @@ export const RupeeInputField: React.FC<RupeeInputFieldProps> = ({
       <input
         type="number"
         className="rupee-input-view font-medium"
-        style={{ width: inputWidth, color: inputColor }}
+        style={{ width: inputWidth, height: inputHeight, color: inputColor }}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}

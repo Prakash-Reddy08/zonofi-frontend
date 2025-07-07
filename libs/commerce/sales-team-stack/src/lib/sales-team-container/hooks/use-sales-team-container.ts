@@ -3,7 +3,7 @@ import { salesTeamConfig } from '../config/sales-team-config';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useSalesTeamContainer = () => {
-  const [popup, setPopup] = useState(false);
+  const [openMemberDrawer, setOpenMemberDrawer] = useState(false);
   const columns = useReactTableCell(
     salesTeamConfig,
     () => {},
@@ -68,7 +68,7 @@ export const useSalesTeamContainer = () => {
   return {
     columns,
     dummySalesTeamData,
-    popup,
-    setPopup,
+    openMemberDrawer,
+    setOpenMemberDrawer,
   };
 };

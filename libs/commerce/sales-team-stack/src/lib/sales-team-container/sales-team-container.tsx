@@ -5,9 +5,10 @@ import { useSalesTeamContainer } from './hooks/use-sales-team-container';
 import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import './sales-team-container.scss';
 import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
+import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
 
 export const SalesTeamContainer: React.FC = () => {
-  const { columns, dummySalesTeamData, popup, setPopup } =
+  const { columns, dummySalesTeamData, openMemberDrawer, setOpenMemberDrawer } =
     useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -143,7 +144,10 @@ export const SalesTeamContainer: React.FC = () => {
           fontSize: 14,
         }}
         extraJSXElements={[
-          <AddMemberDropDown popup={popup} setPopup={setPopup} />,
+          <AddMemberDropDown
+            openMemberDrawer={openMemberDrawer}
+            setOpenMemberDrawer={setOpenMemberDrawer}
+          />,
         ]}
       />
       <div className="sales-team-container-table">
@@ -161,6 +165,12 @@ export const SalesTeamContainer: React.FC = () => {
           }
         />
       </div>
+      <AddSalesTeamDrawer
+        open={openMemberDrawer}
+        setOpen={() => {
+          setOpenMemberDrawer(false);
+        }}
+      />
     </div>
   );
 };
