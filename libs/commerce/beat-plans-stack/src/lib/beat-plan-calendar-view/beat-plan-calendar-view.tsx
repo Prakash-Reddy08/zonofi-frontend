@@ -100,10 +100,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   return (
     <div className="beatplan-calendar">
       <div className="header">
-        <BeatPlanHeaderTools
-          beatPlanViewType={beatPlanViewType}
-          setBeatPlanViewType={setBeatPlanViewType}
-        />
         <div
           style={{
             ...globalStyles.displayFlex,
@@ -208,6 +204,10 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
             </div>
           </div>
         </div>
+        <BeatPlanHeaderTools
+          beatPlanViewType={beatPlanViewType}
+          setBeatPlanViewType={setBeatPlanViewType}
+        />
       </div>
 
       <div className="grid">
