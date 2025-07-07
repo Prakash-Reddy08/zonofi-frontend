@@ -32,6 +32,11 @@ import {
   NoIntentTemplate,
   textSchema,
   interactiveSchema,
+  WhatsAppInteractive,
+  listActionSchema,
+  InteractiveListAction,
+  buttonsActionSchema,
+  InteractiveButtonAction,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import {
@@ -232,6 +237,41 @@ const getButtonsFromTemplate = (
   return buttons;
 };
 
+const getButtonsFromInteractiveTemplate = (
+  template: WhatsAppInteractive
+): TemplateButtons[] => {
+  const { action, type } = template || {};
+  if (type === 'list' && listActionSchema.safeParse(action).success) {
+    const listAction = action as InteractiveListAction;
+    const button: TemplateButtons = {
+      text: listAction.button || '',
+      type: TemplateButtonTypeEnum.INTERACTIVE,
+      condition: true,
+      permissions: [],
+      onPress: () => {},
+      disabled: true,
+    };
+    return [button];
+  } else if (
+    type === 'button' &&
+    buttonsActionSchema.safeParse(action).success
+  ) {
+    const buttonAction = action as InteractiveButtonAction;
+    const buttons: TemplateButtons[] = buttonAction.buttons.map(
+      ({ reply }) => ({
+        text: reply.title || '',
+        type: TemplateButtonTypeEnum.QUICK_REPLY,
+        condition: true,
+        permissions: [],
+        onPress: () => {},
+        disabled: true,
+      })
+    );
+    return buttons;
+  }
+  return [];
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
 ): { template: MsgTemplate; buttons: TemplateButtons[] } => {
@@ -389,7 +429,7 @@ export const useGetTemplateFromData = (
     if (interactiveSchema.safeParse(originalTemplate).success) {
       return {
         template: getInteractiveTemplate(originalTemplate),
-        buttons: [],
+        buttons: getButtonsFromInteractiveTemplate(originalTemplate),
       };
     } else {
       return { template: getUnknownTemplate(''), buttons: [] };
