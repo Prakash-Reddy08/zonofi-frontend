@@ -35,7 +35,8 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
 
   const playgroundUrl = getConfigValue('PLAYGROUND_URL');
   const src = useMemo(
-    () => `${playgroundUrl}/?workspaceId=${workspaceId}&token=${token}`,
+    () =>
+      `${playgroundUrl}/?workspaceId=${workspaceId}&token=${token}&isTesting=${true}`,
     [workspaceId, token]
   );
 
