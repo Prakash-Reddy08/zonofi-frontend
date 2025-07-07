@@ -20,6 +20,7 @@ import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  ProductVariantList,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -203,14 +204,19 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       return;
     }
     const updatedFacets = (formData?.facets || [])?.map((facet) => ({
-      facetName: facet.name,
-      facetCode: `${facet.name}Facet`,
-      facetValues: facet.value,
-      facetValueCode: `${facet.name}Value`,
+      name: facet?.name,
+      facetCode: `${facet?.name}Facet`,
+      facetValues: [
+        {
+          facetValue: facet?.value,
+          facetValueCode: facet?.value,
+        },
+      ],
+      facetValueCode: `${facet?.name}Value`,
     }));
     try {
       // Create product variant with all fields
-      const productVariant = {
+      let productVariant: ProductVariantList = {
         name: formData?.title,
         sku: formData?.sku,
         sortOrder: Number(formData?.sortOrder) || 0,
@@ -247,11 +253,13 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
-        parentSku: formData?.parentSku,
-        id: undefined,
       };
+
       if (isOpenDrawer?.type === 'edit') {
-        productVariant.id = selectedId;
+        productVariant = {
+          ...productVariant,
+          id: selectedId,
+        };
       }
 
       const divisionCFACodes = formData.cfas?.map((cfa) => ({
@@ -262,7 +270,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       // Create main product payload
       const createBody: CreateProductRequest = {
-        parentSku: productDetailsResponse?.[0]?.parentSku,
+        parentSku:
+          productDetailsResponse?.[0]?.parentSku ||
+          formData?.parentSku ||
+          formData?.sku,
+        name: productVariant?.name,
         productVariants: [productVariant],
         customFields: {},
         productAttributes: [
@@ -414,6 +426,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       if (productDetails) {
         setFormData({
           // Basic details
+          parentSku: data?.products?.[0]?.parentSku,
+          facets: productDetails?.facets,
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
           price: productDetails.price
