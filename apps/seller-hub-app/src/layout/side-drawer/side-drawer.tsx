@@ -109,6 +109,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                 <div className="side-drawer-list-child">
                   {children.map(({ label, route: childRoute }) => (
                     <div
+                      key={label}
                       className="side-drawer-list-child-item font-regular"
                       style={
                         childRoute === currentPath
