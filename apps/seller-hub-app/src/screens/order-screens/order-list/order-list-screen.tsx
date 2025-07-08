@@ -3,7 +3,6 @@ import './order-list-screen.scss';
 import {
   CommonModal,
   DateRangeSelector,
-  SVGS,
   View,
   Text,
   OrderCard,
@@ -16,6 +15,7 @@ import {
   SearchByCriteria,
   useUrlDateRange,
   FilterModal,
+  DateRangeFilter,
   searchCriterias,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
@@ -68,11 +68,25 @@ export const OrderListScreen: React.FC = () => {
         headerProps={{
           title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange),
-          rightIcons: [<FilterIcon color="#ffffff" />, SVGS.CalenderIcon],
-          onRightPress: (index) => {
-            if (index === 0) setShowFilter(true);
-            if (index === 1) setShowCalender(true);
-          },
+          rightIcons: [
+            {
+              icon: <FilterIcon color="#ffffff" />,
+              onPress: () => setShowFilter(true),
+            },
+            {
+              icon: (
+                <DateRangeFilter
+                  dateRange={dateRangeSelection}
+                  setDateRange={(datesRange) => {
+                    setDateRangeSelection(datesRange);
+                    applyNewDateRange(datesRange);
+                  }}
+                  handleCustomRange={() => setShowCalender(true)}
+                />
+              ),
+              allowCustomStyle: true,
+            },
+          ],
         }}
         screenProps={{ onScroll }}
       >
