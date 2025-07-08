@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View } from '../../common';
 import { SVGS } from '../../assets';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
@@ -32,6 +32,8 @@ interface SearchByCriteriaProps {
     value: string;
   }) => any;
   onSearchCancel: () => void;
+  searchKey?: string;
+  setSearchKey?: (val: string) => void;
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
@@ -41,10 +43,11 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   onUpdateSearchParameter,
   fetchSearchListApi,
   onSearchCancel,
+  searchKey = '',
+  setSearchKey = () => {},
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const open = Boolean(anchorEl);
-  const [searchKey, setSearchKey] = useState('');
 
   const handleClose = () => {
     setAnchorEl(null);
@@ -88,11 +91,6 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
               onChange={(e) => {
                 setSearchKey(e.target.value);
                 onUpdateSearchParameter(selectedCriteria, e.target.value);
-                e.target.value?.length >= 2 &&
-                  fetchSearchListApi({
-                    paramId: selectedCriteria,
-                    value: e.target.value,
-                  });
               }}
             />
             <CrossIcon
@@ -122,6 +120,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             <div
               className="item font-regular"
               onClick={() => onChangeCriteria(id)}
+              key={id}
             >
               {name}
             </div>

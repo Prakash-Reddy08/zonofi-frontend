@@ -29,7 +29,7 @@ export const searchCriterias: SearchCriteriaItems[] = [
     },
   },
   {
-    id: 'productVariantId',
+    id: 'productVariantIds',
     name: 'Product',
     placeholder: 'Search by product',
     searchResults: [],
