@@ -168,8 +168,8 @@ export const useOrderList = () => {
     setDateRangeSelection(newRange);
   };
 
-  const applyNewDateRange = () => {
-    updateRange(dateRangeSelection as DateRangeState);
+  const applyNewDateRange = (dateRange?: DateRangeState) => {
+    updateRange(dateRange ?? (dateRangeSelection as DateRangeState));
     setShowCalender(false);
     resetAll();
   };
