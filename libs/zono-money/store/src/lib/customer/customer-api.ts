@@ -4,11 +4,16 @@ import {
   CustomerDetailResponse,
   CustomerListRequest,
   CustomerListResponse,
+  CustomerSearchListRequest,
   DocumentRequestHub,
   ExludeActiveCustomerRequest,
   GetActiveCustomersRequest,
   GetActiveCustomersResponse,
+  TeamSearchRequest,
+  TeamSearchResponse,
 } from './customer-modal';
+import _pickBy from 'lodash/pickBy';
+import _identity from 'lodash/identity';
 
 export const customerApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -65,7 +70,6 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
-
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query: (payload) => {
         const { workspaceId, ...params } = payload;
@@ -79,6 +83,48 @@ export const customerApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getCustomerListSearch: builder.query<
+      CustomerListResponse,
+      CustomerSearchListRequest
+    >({
+      query(params: CustomerSearchListRequest) {
+        const { workspaceId, ...paramObject } = params;
+        const param: any = _pickBy(
+          { ...paramObject, sellerWorkspaceId: workspaceId },
+          _identity
+        );
+        const queryParams = Object.keys(param)
+          .map((key) => {
+            const qString: string[] = [];
+            if (Array.isArray(param[key])) {
+              //@ts-ignore
+              for (let index = 0; index < params[key].length; index++) {
+                const value = param[key][index];
+                qString.push(
+                  `${encodeURIComponent(key)}=${encodeURIComponent(value)}`
+                );
+              }
+              return qString.join('&');
+            }
+            return `${encodeURIComponent(key)}=${encodeURIComponent(
+              param[key]
+            )}`;
+          })
+          .join('&');
+        return {
+          url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
+          method: 'GET',
+          cache: 'no-cache',
+        };
+      },
+    }),
+    getTeamSearch: builder.query<TeamSearchResponse, TeamSearchRequest>({
+      query: (args) => ({
+        url: `hub/orgs/api/team/list`,
+        params: { sellerWorkspaceId: args.workspaceId, ...args },
+        method: 'GET',
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -89,4 +135,6 @@ export const {
   useLazyGetCustomerDetailsQuery,
   useUploadWorkspaceDocumentsMutation,
   useLazyGetCustomerListQuery,
+  useLazyGetCustomerListSearchQuery,
+  useLazyGetTeamSearchQuery,
 } = customerApi;

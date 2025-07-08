@@ -16,17 +16,31 @@ export interface SearchCriteriaItems {
 }
 
 interface SearchByCriteriaProps {
-  cancelButton?: JSX.Element;
   criterias: SearchCriteriaItems[];
   onSelectCriteria: (id: string) => void;
   selectedCriteria: string;
+  onUpdateSearchParameter: (
+    parmamId: string,
+    value: string,
+    updateSearchValue?: string
+  ) => void;
+  fetchSearchListApi: ({
+    paramId,
+    value,
+  }: {
+    paramId: string;
+    value: string;
+  }) => any;
+  onSearchCancel: () => void;
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
-  cancelButton,
   criterias,
   onSelectCriteria,
   selectedCriteria,
+  onUpdateSearchParameter,
+  fetchSearchListApi,
+  onSearchCancel,
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const open = Boolean(anchorEl);
@@ -44,6 +58,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   const onChangeCriteria = (id: string) => {
     onSelectCriteria(id);
     setSearchKey('');
+    onUpdateSearchParameter(id, '');
     handleClose();
   };
 
@@ -57,9 +72,9 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             onClick={(e) => setAnchorEl(e.currentTarget)}
           >
             {open ? (
-              <KeyboardArrowUpIcon fontSize="small" />
+              <KeyboardArrowUpIcon fontSize="small" sx={{ color: 'black' }} />
             ) : (
-              <KeyboardArrowDownIcon fontSize="small" />
+              <KeyboardArrowDownIcon fontSize="small" sx={{ color: 'black' }} />
             )}
           </div>
           <div className="divider" />
@@ -70,7 +85,15 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
               className="search-input font-medium"
               placeholder={currentCriteria.placeholder}
               value={searchKey}
-              onChange={(e) => setSearchKey(e.target.value)}
+              onChange={(e) => {
+                setSearchKey(e.target.value);
+                onUpdateSearchParameter(selectedCriteria, e.target.value);
+                e.target.value?.length >= 2 &&
+                  fetchSearchListApi({
+                    paramId: selectedCriteria,
+                    value: e.target.value,
+                  });
+              }}
             />
             <CrossIcon
               color="#000"
@@ -81,7 +104,9 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
             />
           </div>
         </div>
-        {cancelButton}
+        <div className="font-medium cancel-text" onClick={onSearchCancel}>
+          Cancel
+        </div>
       </View>
       <Popover
         open={open}

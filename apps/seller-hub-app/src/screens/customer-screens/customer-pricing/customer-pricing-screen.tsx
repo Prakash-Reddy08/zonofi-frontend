@@ -25,15 +25,17 @@ export const CustomerPricingScreen: React.FC = () => {
     <BaseLayout
       headerProps={{
         title: 'Customer Pricing',
-        rightIcons: [<SearchIcon color="#fff" onClick={() => {}} />],
-        onRightPress: (index) => {
-          if (index === 0) {
-            setShowSearch((prev) => !prev);
-          }
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#fff" />,
+            onPress: () => setShowSearch((prev) => !prev),
+          },
+        ],
+        search: {
+          showSearch,
+          onSearchLeft: () => setShowSearch((prev) => !prev),
+          placeholderText: 'Search by customer name',
         },
-        showSearch,
-        onSearchLeft: () => setShowSearch((prev) => !prev),
-        placeholderText: 'Search by customer name',
       }}
       screenProps={{}}
     >

@@ -97,7 +97,6 @@ export const usePaginatedList = <T>({
 
   const resetAll = () => {
     setPageNo(1);
-    setData([]);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
   };
