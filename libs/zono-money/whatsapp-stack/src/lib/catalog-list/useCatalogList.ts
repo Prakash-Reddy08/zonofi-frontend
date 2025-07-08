@@ -15,7 +15,7 @@ export const useCatalogList = (
   const orderId = searchParams.get('orderId');
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
 
-  const openProductDetails = (productId: number) => {
+  const openProductDetails = (productId: number, productVariantId: number) => {
     if (fromSource === 'order') {
       const searchParams = new URLSearchParams();
       if (hideAddToCart === 'true') {
@@ -33,6 +33,9 @@ export const useCatalogList = (
       if (orderId) {
         searchParams.set('orderId', orderId);
       }
+      if (productVariantId) {
+        searchParams.set('pvId', productVariantId?.toString());
+      }
       navigate(
         `${WEBROUTES.PRODUCT_DETAILS}/${productId}?${searchParams.toString()}`
       );
@@ -43,6 +46,9 @@ export const useCatalogList = (
       }
       if (!showPrice) {
         searchParams.set('hp', 'true');
+      }
+      if (productVariantId) {
+        searchParams.set('pvId', productVariantId?.toString());
       }
       navigate(
         `${WEBROUTES.PRODUCT_DETAILS}/${productId}?${searchParams.toString()}`
