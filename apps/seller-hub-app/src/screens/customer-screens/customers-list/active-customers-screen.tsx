@@ -72,10 +72,9 @@ export const ActiveCustomersScreen: React.FC = () => {
             excludedCustomerIds?.length > 0
               ? ''
               : getTextFromRange(appliedDateRange),
-          rightIcons: [SVGS.CalenderIcon],
-          onRightPress: (index) => {
-            if (index === 0) setShowCalender(true);
-          },
+          rightIcons: [
+            { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+          ],
         }}
         screenProps={{ onScroll }}
       >

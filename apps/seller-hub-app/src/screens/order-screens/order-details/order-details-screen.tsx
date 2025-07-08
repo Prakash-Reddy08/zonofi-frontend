@@ -145,7 +145,11 @@ export const OrderDetailsScreen: React.FC = () => {
           leftIcon: SVGS.BackArrow,
           ...(poDetailsData?.orderState === 'Approved'
             ? {}
-            : { rightComponent: <RightAddComponent /> }),
+            : {
+                rightIcons: [
+                  { icon: <RightAddComponent />, allowCustomStyle: true },
+                ],
+              }),
         }}
       >
         <View
@@ -234,7 +238,7 @@ export const OrderDetailsScreen: React.FC = () => {
             )}
           </View>
           <View
-            className={`order-details-button-view ${orderStatus.toLowerCase()}`}
+            className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
           >
             {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
               <>
@@ -251,7 +255,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   text="Accept Order"
                   buttonStyle="accept-button-view"
                   onPress={onAcceptOrder}
-                  icon={SVGS.ArrowRightWhite}
+                  endIcon={SVGS.ArrowRightWhite}
                   spinnerStyle="accept-button-view-spinner"
                   spinnerColor={'white'}
                   spinnerSize={20}

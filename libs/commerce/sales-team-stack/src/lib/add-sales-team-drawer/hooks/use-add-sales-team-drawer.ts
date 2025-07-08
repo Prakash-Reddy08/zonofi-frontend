@@ -1,18 +1,137 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { SalesTeamDetailsList } from '../interface';
+import {
+  SalesTeamDetailsList,
+  TeamMemberDataValidationType,
+  ValidationResult,
+} from '../interface';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useUpdateTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
 
-export const useAddSalesTeamDrawer = () => {
+const validationResultInitialState: ValidationResult = {
+  error: false,
+  message: '',
+};
+const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
+  {
+    name: validationResultInitialState,
+    mobile: validationResultInitialState,
+    email: validationResultInitialState,
+    code: validationResultInitialState,
+    role: validationResultInitialState,
+  };
+
+export const useAddSalesTeamDrawer = (setOpen) => {
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
       name: '',
-      mobileNo: '',
+      mobile: '',
       email: '',
-      EmpCode: '',
+      code: '',
       role: '',
     });
 
+  const [teamMemberDataValidation, setTeamMemberDataValidation] =
+    useState<TeamMemberDataValidationType>(
+      ValidationTeamMemberVAlidationInitialState
+    );
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [createTeamMember, createTeamMemberResponse] =
+    useUpdateTeamMemberInviteMutation();
+
+  const validationRules: Record<string, (value, state) => ValidationResult> = {
+    name: (val) => ({
+      error: val.length === 0,
+      message: 'Member Name Required',
+    }),
+    mobile: (val) => ({
+      error: val.length < 10,
+      message: 'Invalid Phone Number',
+    }),
+    email: (val) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+
+    code: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+    role: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+  };
+
+  const handleCreateTeamMember = () => {
+    createTeamMember({
+      workspaceId: workspaceId,
+      userType: 'Sales',
+      phone: `091${addSalesTeamDetails?.mobile}`,
+      ...(addSalesTeamDetails?.email
+        ? { email: addSalesTeamDetails?.email }
+        : {}),
+
+      teamMemberDetails: {
+        employeeName: addSalesTeamDetails?.name,
+        employeeCode: addSalesTeamDetails?.code,
+      },
+    });
+  };
+
+  const submitForm = () => {
+    let hasErrors = false;
+    const newValidationState: TeamMemberDataValidationType = {
+      ...teamMemberDataValidation,
+    };
+
+    Object.keys(addSalesTeamDetails).forEach((key) => {
+      if (validationRules[key]) {
+        const value = addSalesTeamDetails[key as keyof SalesTeamDetailsList];
+        const validationResult = validationRules[key](
+          value,
+          teamMemberDataValidation
+        );
+        newValidationState[key as keyof TeamMemberDataValidationType] =
+          validationResult;
+        if (validationResult.error) {
+          hasErrors = true;
+        }
+      }
+    });
+
+    setTeamMemberDataValidation(newValidationState);
+    console.log('hasErrors: ', hasErrors);
+
+    if (!hasErrors) {
+      handleCreateTeamMember();
+    }
+  };
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      setOpen(false);
+    }
+  }, [createTeamMemberResponse]);
+
   const updateSalesTeamDetails = (name: string, value: string) => {
+    const validationResult = validationRules[name]?.(
+      value,
+      teamMemberDataValidation
+    ) || { error: false, message: '' };
+    setTeamMemberDataValidation((prev) => ({
+      ...prev,
+      [name]: validationResult,
+    }));
+
     setAddSalesTeamDetails((prev) => {
       return { ...prev, [name]: value };
     });
@@ -74,5 +193,7 @@ export const useAddSalesTeamDrawer = () => {
     teamMemberOptions,
     addSalesTeamDetails,
     updateSalesTeamDetails,
+    teamMemberDataValidation,
+    submitForm,
   };
 };
