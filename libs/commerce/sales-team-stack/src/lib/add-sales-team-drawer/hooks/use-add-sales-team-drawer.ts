@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   SalesTeamDetailsList,
   TeamMemberDataValidationType,
   ValidationResult,
 } from '../interface';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useUpdateTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
 
 const validationResultInitialState: ValidationResult = {
   error: false,
@@ -19,7 +24,7 @@ const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
     role: validationResultInitialState,
   };
 
-export const useAddSalesTeamDrawer = () => {
+export const useAddSalesTeamDrawer = (setOpen) => {
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
       name: '',
@@ -33,6 +38,11 @@ export const useAddSalesTeamDrawer = () => {
     useState<TeamMemberDataValidationType>(
       ValidationTeamMemberVAlidationInitialState
     );
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [createTeamMember, createTeamMemberResponse] =
+    useUpdateTeamMemberInviteMutation();
 
   const validationRules: Record<string, (value, state) => ValidationResult> = {
     name: (val) => ({
@@ -60,6 +70,57 @@ export const useAddSalesTeamDrawer = () => {
       message: 'Member Code Required',
     }),
   };
+
+  const handleCreateTeamMember = () => {
+    createTeamMember({
+      workspaceId: workspaceId,
+      userType: 'Sales',
+      phone: `091${addSalesTeamDetails?.mobile}`,
+      ...(addSalesTeamDetails?.email
+        ? { email: addSalesTeamDetails?.email }
+        : {}),
+
+      teamMemberDetails: {
+        employeeName: addSalesTeamDetails?.name,
+        employeeCode: addSalesTeamDetails?.code,
+      },
+    });
+  };
+
+  const submitForm = () => {
+    let hasErrors = false;
+    const newValidationState: TeamMemberDataValidationType = {
+      ...teamMemberDataValidation,
+    };
+
+    Object.keys(addSalesTeamDetails).forEach((key) => {
+      if (validationRules[key]) {
+        const value = addSalesTeamDetails[key as keyof SalesTeamDetailsList];
+        const validationResult = validationRules[key](
+          value,
+          teamMemberDataValidation
+        );
+        newValidationState[key as keyof TeamMemberDataValidationType] =
+          validationResult;
+        if (validationResult.error) {
+          hasErrors = true;
+        }
+      }
+    });
+
+    setTeamMemberDataValidation(newValidationState);
+    console.log('hasErrors: ', hasErrors);
+
+    if (!hasErrors) {
+      handleCreateTeamMember();
+    }
+  };
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      setOpen(false);
+    }
+  }, [createTeamMemberResponse]);
 
   const updateSalesTeamDetails = (name: string, value: string) => {
     const validationResult = validationRules[name]?.(
@@ -133,5 +194,6 @@ export const useAddSalesTeamDrawer = () => {
     addSalesTeamDetails,
     updateSalesTeamDetails,
     teamMemberDataValidation,
+    submitForm,
   };
 };
