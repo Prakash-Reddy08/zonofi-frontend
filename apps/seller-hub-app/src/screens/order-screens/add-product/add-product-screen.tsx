@@ -40,13 +40,11 @@ export const AddProductScreen: React.FC = () => {
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
         leftIcon: <CrossIcon color="#ffffff" />,
-        search: {
-          showSearch,
-          placeholderText: 'Search for Product',
-          onSearchLeft: () => {
-            setShowSearch(false);
-            onSearchCancel();
-          },
+        showSearch,
+        placeholderText: 'Search for Product',
+        onSearchLeft: () => {
+          setShowSearch(false);
+          onSearchCancel();
         },
       }}
     >
