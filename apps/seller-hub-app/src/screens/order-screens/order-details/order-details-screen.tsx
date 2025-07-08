@@ -145,7 +145,11 @@ export const OrderDetailsScreen: React.FC = () => {
           leftIcon: SVGS.BackArrow,
           ...(poDetailsData?.orderState === 'Approved'
             ? {}
-            : { rightIcons: [{ icon: <RightAddComponent /> }] }),
+            : {
+                rightIcons: [
+                  { icon: <RightAddComponent />, allowCustomStyle: true },
+                ],
+              }),
         }}
       >
         <View

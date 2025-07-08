@@ -185,7 +185,7 @@ export const useOrderList = () => {
 
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      const { parameterId, value, updateSearchValue } = searchParameter;
+      const { parameterId, updateSearchValue } = searchParameter;
       fetchOrdersApi({
         params: { workspaceId: sellerWorkspaceId },
         body: {
@@ -197,12 +197,7 @@ export const useOrderList = () => {
           skip: pageNo,
           sortBy: 'orderPlacedAt',
           sortDirection: SortDirection.DESCENDING,
-          includeSummary: true,
           includeInvoice: true,
-          includeProductInfo: true,
-          includeCFA: true,
-          includeDivision: true,
-          includeStatus: true,
           startDate: moment(appliedDateRange?.startDate)
             .startOf('day')
             .format(),

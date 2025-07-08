@@ -11,18 +11,20 @@ import {
   EmptyStateView,
   useOrderList,
   StatusFilters,
-  SearchWithFilter,
   SearchByCriteria,
   useUrlDateRange,
   FilterModal,
   DateRangeFilter,
   searchCriterias,
+  OrderSearchResult,
+  SearchWithFilter,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
 import { ReactComponent as FilterIcon } from '@zonofi/svg-icons/filter-icon.svg';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
   const {
@@ -53,6 +55,7 @@ export const OrderListScreen: React.FC = () => {
   } = useOrderList();
 
   const [showFilter, setShowFilter] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
 
   const { dateRangeSelection: appliedDateRange, resetRange } =
     useUrlDateRange();
@@ -69,6 +72,10 @@ export const OrderListScreen: React.FC = () => {
           title: titleMap[lastPath as string],
           subtitle: getTextFromRange(appliedDateRange),
           rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
             {
               icon: <FilterIcon color="#ffffff" />,
               onPress: () => setShowFilter(true),
@@ -87,32 +94,43 @@ export const OrderListScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-        }}
-        screenProps={{ onScroll }}
-      >
-        <SearchWithFilter
-          searchElement={(cancelBtn) => (
+          showSearch,
+          searchElement: (
             <SearchByCriteria
-              cancelButton={cancelBtn}
               criterias={searchCriterias}
               onSelectCriteria={setSelectedCriteria}
               selectedCriteria={selectedCriteria}
               onUpdateSearchParameter={updateSearchParameter}
               fetchSearchListApi={fetchSearchListApi}
+              onSearchCancel={() => {
+                setShowSearch(false);
+                onSearchCancel();
+              }}
+              searchResults={searchResult}
+              searchParameter={searchParameter!}
             />
-          )}
-          searchResults={searchResult}
-          onUpdateSearchParameter={updateSearchParameter!}
-          searchParameter={searchParameter!}
+          ),
+          searchResults: searchResult &&
+            searchResult.length > 0 &&
+            searchParameter?.parameterId !== 'searchKeyword' && (
+              <OrderSearchResult
+                searchResults={searchResult}
+                searchParameter={searchParameter}
+                onUpdateSearchParameter={updateSearchParameter}
+              />
+            ),
+        }}
+        screenProps={{ onScroll }}
+      >
+        <SearchWithFilter
           filterElement={
             <StatusFilters
               items={statusFilters}
               onItemPress={({ id }) => updateStatusFilter(id)}
             />
           }
-          onSearchCancel={onSearchCancel}
+          searchElement={() => <div />}
         />
-
         <View className="order-list-content">
           {isEmpty(ordersData) && (
             <EmptyStateView
