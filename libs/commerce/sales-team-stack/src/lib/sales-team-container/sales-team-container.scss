@@ -5,26 +5,28 @@
   display: flex;
   flex-direction: column;
   overflow: scroll;
-  height: 94vh;
-  border: 1px solid #d9d9d9;
-  margin: 8px;
+  height: 84vh;
   &-table {
     display: flex;
     height: 92%;
   }
 }
+
 .sales-team-container-list {
   display: flex;
   align-items: center;
   gap: 8px;
+
   &-right {
     display: flex;
     flex-direction: column;
+
     &-name {
       color: #262626;
       font-size: 14px;
       line-height: 20px;
     }
+
     &-below {
       display: flex;
       flex-direction: row;
@@ -48,5 +50,9 @@
   text-align: center;
   font-size: 12px;
   cursor: pointer;
-  
+
+}
+
+.fixActionColumn.product-data-table.tour-campaign-data-table .generic-table.table tr td:first-child {
+  padding-left: 28px !important;
 }

@@ -16,7 +16,8 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
   open,
   setOpen,
 }) => {
-  const { teamMemberOptions } = useAddSalesTeamDrawer();
+  const { teamMemberOptions, addSalesTeamDetails, updateSalesTeamDetails } =
+    useAddSalesTeamDrawer();
   return (
     <Drawer
       open={open}
@@ -40,8 +41,15 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       disableEscapeKeyDown
     >
       <AddSalesTeamDrawerHeader setOpen={setOpen} />
-      <AddSalesMemberDetails />
-      <AddSalesMemberRole teamMemberOptions={[]} />
+      <AddSalesMemberDetails
+        addSalesTeamDetails={addSalesTeamDetails}
+        updateSalesTeamDetails={updateSalesTeamDetails}
+      />
+      <AddSalesMemberRole
+        teamMemberOptions={teamMemberOptions}
+        addSalesTeamDetails={addSalesTeamDetails}
+        updateSalesTeamDetails={updateSalesTeamDetails}
+      />
       <AddSalesMemberFooter />
     </Drawer>
   );

@@ -81,7 +81,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
           const ledgerName = ledgerNameElement.textContent?.trim();
           if (ledgerName) {
             ledgerNamesSet.add(ledgerName);
-            console.log('Added ledger name:', ledgerName);
           }
         }
       }
@@ -98,7 +97,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
         const ledgerName = match[1].trim();
         if (ledgerName) {
           ledgerNamesSet.add(ledgerName);
-          console.log('Added ledger name (regex):', ledgerName);
         }
       }
     }
@@ -118,7 +116,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
       const ledgerName = match[1].trim();
       if (ledgerName) {
         ledgerNamesSet.add(ledgerName);
-        console.log('Added ledger name (regex fallback):', ledgerName);
       }
     }
 

@@ -72,7 +72,7 @@ export const ProductsTable: React.FC<{
                         >
                           {subRow?.original?.parentSku
                             ? `SKU: ${subRow?.original?.parentSku}`
-                            : 'Parent SKU'}
+                            : ''}
                         </td>
                       </tr>
                     );

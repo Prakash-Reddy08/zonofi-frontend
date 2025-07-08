@@ -1,12 +1,17 @@
 import { option, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
+import { SalesTeamDetailsList } from './interface';
 
 interface AddSalesMemberRoleProps {
   teamMemberOptions: any;
+  addSalesTeamDetails: SalesTeamDetailsList;
+  updateSalesTeamDetails: (key: string, value: string) => void;
 }
 
 export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
   teamMemberOptions,
+  addSalesTeamDetails,
+  updateSalesTeamDetails,
 }) => {
   return (
     <div className="add-sales-member-role">
@@ -19,10 +24,27 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
         </span>
       </div>
       <ZoSelect
-        options={teamMemberOptions}
-        value={undefined}
-        onSelectValue={() => {}}
+        options={teamMemberOptions.map((eachTeam) => ({
+          ...eachTeam,
+          icon: () => <img src={eachTeam.icon} width={20} height={20} alt="" />,
+        }))}
+        value={addSalesTeamDetails?.role}
+        onSelectValue={(value) => {
+          updateSalesTeamDetails('role', value);
+        }}
         placeholder={'Select'}
+        customMenuItemStyles={{
+          whiteSpace: 'normal',
+          width: '100%',
+          maxWidth: '365px',
+          borderBottom: '1px solid #f0f0f0',
+          paddingTop: '12px',
+          paddingBottom: '12px',
+        }}
+        customMenuStyles={{
+          paddingTop: '8px',
+          paddingBottom: '8px',
+        }}
       />
     </div>
   );

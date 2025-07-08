@@ -1,22 +1,19 @@
-/* font classes using TTHoves */
+/* font classes using Segoe */
 .font-regular {
-  font-family: 'TTHoves-Regular' !important;
+  font-family: 'Segoe-UI-VF' !important;
 }
 
 .font-medium {
-  font-family: 'TTHoves-Medium' !important;
+  font-family: 'Segoe-UI-VF' !important;
+  font-weight: 500 !important;
 }
 
 .font-semibold {
-  font-family: 'TTHoves-DemiBold' !important;
+  font-family: 'Segoe-UI-SemiBold' !important;
 }
 
 .font-bold {
-  font-family: 'TTHoves-Bold' !important;
-}
-
-.font-extrabold {
-  font-family: 'TTHoves-ExtraBold' !important;
+  font-family: 'Segoe-UI-Bold' !important;
 }
 
 :root {
@@ -42,7 +39,7 @@
   --eerie-black: #1f1f1f;
 
   /* Blues / Navy */
-  --primary-blue: #0067ff;
+  --blue: #0067ff;
   --deep-navy: #132c45;
 
   /* Greens / Teals */

@@ -3,7 +3,7 @@ import React from 'react';
 import ProductHeader from './ProductHeader';
 import { SHARED_LOTTIES, SHARED_SVGS } from '@zonofi/shared';
 import './DetailsTab.scss';
-import { CategoryFilterItem, Facets } from '@zonofi/seller-rtk-store';
+import { CategoryFilterItem, Facet } from '@zonofi/seller-rtk-store';
 import { Player } from '@lottiefiles/react-lottie-player';
 import { ProductInfoTooltip } from '../product-info-tooltip/product-info-tooltip';
 import moment from 'moment';
@@ -35,7 +35,7 @@ export interface Product {
   promotions?: any;
   collections?: any;
   categories?: CategoryFilterItem[];
-  facets?: Facets[];
+  facets?: Facet[];
 }
 interface DetailsTabProps {
   product: Product;
@@ -406,6 +406,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
           </span>
         </div>
         <div className="details-tab-item-product-container">
+          {product?.facets?.length === 0 ? <span>NA</span> : null}
           {product?.facets?.map((facet, index: number) => (
             <div
               className="details-tab-item-product-container-item"

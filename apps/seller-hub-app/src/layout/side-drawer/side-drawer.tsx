@@ -1,23 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
-import PeopleIcon from '@mui/icons-material/People';
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import AssignmentIcon from '@mui/icons-material/Assignment';
 import CloseIcon from '@mui/icons-material/Close';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES } from '@zonofi/seller-hub';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import OrdersIcon from '../../assets/svgs/order.svg';
+import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
+import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
   onClose,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const workspace = useAppSelector(getWorkspace);
+  const [items, setItems] = useState(DRAWER_ITEMS);
+  const currentPath = location.pathname;
+
+  useEffect(() => {
+    if (open) {
+      setItems((prev) =>
+        prev.map((x) => {
+          if (!x.children) return x;
+          const childRoutes = x.children.map(({ route }) => route);
+          if (childRoutes.includes(currentPath))
+            return { ...x, isExpanded: true };
+          return x;
+        })
+      );
+    }
+  }, [currentPath, open]);
 
   return (
     <Drawer
@@ -47,24 +66,68 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         </div>
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
-          {navItems.map(({ icon, label, route }) => (
-            <div
-              key={label}
-              className="side-drawer-list-item font-semibold"
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.background = 'transparent')
-              }
-              onClick={() => {
-                navigate(route);
-                onClose?.();
-              }}
-            >
-              <div>{icon}</div>
-              <span>{label}</span>
-            </div>
+          {items.map(({ icon, label, route, children = [], isExpanded }) => (
+            <>
+              <div
+                key={label}
+                className="side-drawer-list-item font-semibold"
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.background = 'transparent')
+                }
+                onClick={() => {
+                  if (route) {
+                    navigate(route);
+                    onClose?.();
+                  } else {
+                    setItems((prev) =>
+                      prev.map((x) => {
+                        if (label === x.label) {
+                          return { ...x, isExpanded: !x.isExpanded };
+                        }
+                        return x;
+                      })
+                    );
+                  }
+                }}
+              >
+                <div className="side-drawer-list-item-label">
+                  <img src={icon} alt={label} />
+                  <span>{label}</span>
+                </div>
+                {children.length > 0 &&
+                  (isExpanded ? (
+                    <KeyboardArrowUpIcon fontSize="small" />
+                  ) : (
+                    <KeyboardArrowDownIcon fontSize="small" />
+                  ))}
+              </div>
+
+              {isExpanded && (
+                <div className="side-drawer-list-child">
+                  {children.map(({ label, route: childRoute }) => (
+                    <div
+                      className="side-drawer-list-child-item font-regular"
+                      style={
+                        childRoute === currentPath
+                          ? { borderLeftColor: 'white' }
+                          : {}
+                      }
+                      onClick={() => {
+                        if (childRoute) {
+                          navigate(childRoute);
+                          onClose?.();
+                        }
+                      }}
+                    >
+                      {label}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           ))}
         </div>
       </div>
@@ -92,20 +155,50 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
     </Drawer>
   );
 };
-const navItems = [
-  {
-    label: 'Active Customers',
-    icon: <PeopleIcon />,
-    route: SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST,
-  },
+
+interface DrawerItems {
+  label: string;
+  icon?: string;
+  route?: string;
+  isExpanded?: boolean;
+  children?: Omit<DrawerItems, 'children' | 'isExpanded'>[];
+}
+
+const DRAWER_ITEMS: DrawerItems[] = [
   {
     label: 'Orders to Accept',
-    icon: <AssignmentIcon />,
+    icon: OrdersIcon,
     route: SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
   },
   {
-    label: 'Active Carts',
-    icon: <ShoppingCartIcon />,
-    route: SELLER_WEBAPP_ROUTES.DRAFT_ORDERS_LIST,
+    label: 'Order Dashboard',
+    icon: OrdersDashboardIcon,
+    isExpanded: false,
+    children: [
+      {
+        label: 'Pending Acceptance',
+        route: SELLER_WEBAPP_ROUTES.ACCEPT_ORDERS_LIST,
+      },
+      {
+        label: 'Ready to Dispatch',
+        route: SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST,
+      },
+      { label: 'Search Orders', route: SELLER_WEBAPP_ROUTES.ORDERS_LIST },
+    ],
+  },
+  {
+    label: 'Manage Pricing',
+    icon: ManagePriceIcon,
+    isExpanded: false,
+    children: [
+      {
+        label: 'Product Availability',
+        route: SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY,
+      },
+      {
+        label: 'Global Product Prices',
+        route: SELLER_WEBAPP_ROUTES.PRICING,
+      },
+    ],
   },
 ];

@@ -23,6 +23,7 @@ export const useProductList = () => {
     useCreateUpdateProductMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
@@ -124,47 +125,46 @@ export const useProductList = () => {
     searchKeyRef.current = '';
   };
 
-  const toggleProductAvaiablity = (product: ProductVariant) => {
+  const toggleProductAvaiablity = async (product: ProductVariant) => {
     const { parentProductId, id, stock } = product;
-    updateProduct({
+    const updatedStock = !isNil(stock) && stock > 0 ? 0 : 1;
+    const response = await updateProduct({
       workspaceId: sellerWorkspaceId,
       id: parentProductId,
       productVariants: [
         {
           id,
-          stockOnHand: !isNil(stock) && stock > 0 ? 0 : 1,
+          stockOnHand: updatedStock,
           price: product.price,
         },
       ],
-    });
+    }).unwrap();
+    const isSuccess = response.message === 'success';
+    if (isSuccess) {
+      const index = productsData.findIndex((x) => x.id === id);
+      productsData[index].stock = updatedStock;
+    }
+    return isSuccess;
   };
 
   const onSavePrices = () => {
     const productsToUpdate = Object.values(updatedProducts);
     const promises = productsToUpdate.map(
-      async ({ ptr, price, productId, pvId }) =>
+      async ({ price, productId, pvId }) =>
         await updateProduct({
           workspaceId: sellerWorkspaceId,
           id: productId,
           productVariants: [
             {
               id: pvId,
-              PTR: ptr,
               price: price,
             },
           ],
         }).unwrap()
     );
     Promise.all(promises)
-      .then((response) => {
-        dispatch(
-          showToast({
-            message: 'Prices updated successfully',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
+      .then(() => {
+        setSuccessState(true);
         setUpdatedProducts({});
       })
       .catch(() =>
@@ -180,14 +180,14 @@ export const useProductList = () => {
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {
-    const { ptr, price, pvId } = item;
+    const { price, pvId } = item;
     const id = String(pvId);
     if (!updatedProducts[id]) {
       setUpdatedProducts((prev) => ({ ...prev, [id]: item }));
     } else {
       setUpdatedProducts((prev) => ({
         ...prev,
-        [id]: { ...prev[id], price, ptr },
+        [id]: { ...prev[id], price },
       }));
     }
   };
@@ -209,5 +209,7 @@ export const useProductList = () => {
     onUpdatePrice,
     updatedProducts,
     updateLoading: updateProductResponse.isLoading,
+    successState,
+    setSuccessState,
   };
 };
