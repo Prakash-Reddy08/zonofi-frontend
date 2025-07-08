@@ -140,31 +140,14 @@ const MessageTemplateView = forwardRef(
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
       actionEvents: {
         createOrder: () => {
-          const activity = {
-            type: 'create',
-            intent: 'order',
-            conversation: { id: uuidv4() },
-            channelId: channelId,
-            inviteId: customerId,
-            workspaceId: workspaceId,
-            sellerInviteId: userInviteId,
-            text,
-          };
-          const formData = new FormData();
-          formData.append('activity', JSON.stringify(activity));
-          publishToBotAPI({
-            body: { formData: formData, sellerWorkspaceId: workspaceId },
-          })
-            .unwrap()
-            .then((res: any) => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.CREATE_ORDER,
-                  customerId,
-                })
-              );
-            });
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_ORDER,
+              customerId,
+              orderText: text,
+            })
+          );
         },
       },
     });
