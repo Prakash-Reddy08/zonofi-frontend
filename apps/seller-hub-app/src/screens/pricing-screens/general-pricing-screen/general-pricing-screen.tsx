@@ -28,6 +28,7 @@ export const GeneralPricingScreen: React.FC = () => {
     updateLoading,
     successState,
     setSuccessState,
+    isLoading,
   } = useProductList();
 
   const [showSearch, setShowSearch] = useState(false);
@@ -66,6 +67,7 @@ export const GeneralPricingScreen: React.FC = () => {
         updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
+        isLoading={isLoading}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <div className="save-prices-btn">

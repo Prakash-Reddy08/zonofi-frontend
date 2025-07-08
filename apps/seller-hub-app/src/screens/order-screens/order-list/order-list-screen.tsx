@@ -17,6 +17,7 @@ import {
   DateRangeFilter,
   searchCriterias,
   OrderSearchResult,
+  ListSkeleton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
@@ -51,6 +52,7 @@ export const OrderListScreen: React.FC = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    isLoading,
   } = useOrderList();
 
   const [showFilter, setShowFilter] = useState(false);
@@ -136,38 +138,47 @@ export const OrderListScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        <ChipFilters sections={chips} />
-        <View className="order-list-content">
-          {isEmpty(ordersData) && (
-            <EmptyStateView
-              imageSrc={emptyStateMap[lastPath as string]?.image}
-              message={emptyStateMap[lastPath as string]?.message}
-            />
-          )}
+        {isLoading ? (
+          <ListSkeleton />
+        ) : (
+          <>
+            <ChipFilters sections={chips} />
+            <View className="order-list-content">
+              {isEmpty(ordersData) && (
+                <EmptyStateView
+                  imageSrc={emptyStateMap[lastPath as string]?.image}
+                  message={emptyStateMap[lastPath as string]?.message}
+                />
+              )}
 
-          {searchParameter?.parameterId === 'searchKeyword' &&
-            searchParameter?.value.length > 0 &&
-            searchResult && (
-              <Text className="order-list-content-search-result font-regular">
-                {searchResult?.length} result
-                {searchResult?.length > 1 ? 's' : ''} found for "
-                <Text className="font-semibold">{searchParameter?.value}</Text>"
-              </Text>
-            )}
+              {searchParameter?.parameterId === 'searchKeyword' &&
+                searchParameter?.value.length > 0 &&
+                searchResult && (
+                  <Text className="order-list-content-search-result font-regular">
+                    {searchResult?.length} result
+                    {searchResult?.length > 1 ? 's' : ''} found for "
+                    <Text className="font-semibold">
+                      {searchParameter?.value}
+                    </Text>
+                    "
+                  </Text>
+                )}
 
-          {(dataToRender as OrderDataResponse[])?.map(
-            (orderItem: OrderDataResponse) => (
-              <OrderCard
-                key={orderItem.id}
-                orderItem={orderItem}
-                onOrderItemPress={onOrderItemPress}
-              />
-            )
-          )}
+              {(dataToRender as OrderDataResponse[])?.map(
+                (orderItem: OrderDataResponse) => (
+                  <OrderCard
+                    key={orderItem.id}
+                    orderItem={orderItem}
+                    onOrderItemPress={onOrderItemPress}
+                  />
+                )
+              )}
 
-          <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-        </View>
+              <View ref={lastItemRef} />
+              {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+            </View>
+          </>
+        )}
       </BaseLayout>
 
       {showCalender && (

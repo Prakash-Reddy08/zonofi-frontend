@@ -211,5 +211,8 @@ export const useProductList = () => {
     updateLoading: updateProductResponse.isLoading,
     successState,
     setSuccessState,
+    isLoading:
+      pageNo === 1 &&
+      (productsResponse?.isUninitialized || productsResponse?.isLoading),
   };
 };

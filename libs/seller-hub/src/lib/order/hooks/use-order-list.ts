@@ -330,5 +330,8 @@ export const useOrderList = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    isLoading:
+      pageNo === 1 &&
+      (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
   };
 };
