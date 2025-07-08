@@ -1,0 +1,31 @@
+import React from 'react';
+import { ChipDataItem, ChipFilterItem } from './chip-filter-item';
+import './chip-filter.scss';
+
+interface ChipFilterSection {
+  items: ChipDataItem[];
+  onItemPress: (item: ChipDataItem) => void;
+}
+
+interface ChipFiltersProps {
+  sections: ChipFilterSection[];
+}
+
+export const ChipFilters: React.FC<ChipFiltersProps> = ({ sections }) => {
+  return sections.length > 0 ? (
+    <div className="chip-filters">
+      {sections.map(({ items, onItemPress }, index) => (
+        <React.Fragment key={index}>
+          {items.map((item) => (
+            <ChipFilterItem
+              key={item.id}
+              {...item}
+              onPress={() => onItemPress(item)}
+            />
+          ))}
+          <div className="section-divider" />
+        </React.Fragment>
+      ))}
+    </div>
+  ) : null;
+};
