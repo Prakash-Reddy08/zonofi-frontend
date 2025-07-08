@@ -51,6 +51,7 @@ interface ProductFooterProps {
     sellerWorkspaceId: string,
     customerId: string
   ) => void;
+  addedToCart: boolean;
 }
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({
@@ -62,6 +63,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   isLoading,
   isMoqError,
   onDelete,
+  addedToCart,
 }) => {
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
@@ -88,6 +90,14 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
 
   return (
     <footer className="product-footer">
+      {addedToCart && (
+        <div className="product-footer-added-to-cart font-primary">
+          <div className="product-footer-added-to-cart-box font-primary">
+            <img src={SVGS.CheckGreenIcon} alt="added-to-cart" />
+            Added To Cart
+          </div>
+        </div>
+      )}
       <button
         className="secondary-button"
         onClick={() => {

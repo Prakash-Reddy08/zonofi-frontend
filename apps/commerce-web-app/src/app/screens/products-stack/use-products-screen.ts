@@ -319,6 +319,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -340,6 +341,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -476,6 +478,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
+        groupByProduct: true,
       },
     };
     if (eventType === 'searchTerm') {
@@ -623,7 +626,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        parentSku: selectedProduct?.parentSku,
         name: selectedProduct?.productVariants?.[0]?.name,
         id: selectedProductId,
         productVariants: [
@@ -659,7 +662,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProducts[0]?.productVariants[0]?.sku,
+        parentSku: selectedProducts[0]?.parentSku,
         name: selectedProducts[0]?.productVariants[0]?.name,
         productVariants: selectedProductVariants,
         customFields: {},

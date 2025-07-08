@@ -1,3 +1,4 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   EpochScreenType,
   getEpochRangeWithScreen,
@@ -16,7 +17,6 @@ import {
   BeatPlanDayName,
   BeatPlanScheduleStatus,
   getNavigateFunctions,
-  BeatPlanSchedule,
   useUpdateBeatPlanMutation,
   GetBeatPlanScheduleItem,
   BeatPlanScheduleCustomer,
@@ -25,7 +25,7 @@ import {
   updateActionToastData,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { BeatPlanSchedule } from '@zonofi/seller-rtk-store/beat-plans';
 import { addDays, addMonths } from 'date-fns';
 import { enumToList, findFirstValidDate, getValidDates } from '@zonofi/common';
 import { createStaticRanges } from 'react-date-range';
@@ -65,6 +65,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
 
   const [beatPlanType, setBeatPlanType] = useState<string>('');
 
@@ -92,7 +93,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListInputItem[]>([]);
-  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedDateRange = useAppSelector(
@@ -725,7 +726,7 @@ export const useBeatPlanRouteContainerHook = () => {
   ]);
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const deserveTeamData = teamMemberResponse?.data
+      const deserveTeamData = teamMemberResponse?.data?.data
         ?.filter((item) => item?.userType === 'Sales')
         ?.map((eachTeamMember) => {
           return {

@@ -17,6 +17,7 @@ import {
   getSearchKey,
   clearAppliedFilter,
   BulkImportDataMdmerror,
+  MasterEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useJsonToCsv } from 'react-json-csv';
@@ -27,7 +28,6 @@ import { getFormattedAmount } from '@zonofi/common';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import { HeaderFeatures } from '@zonofi/seller-design-system';
 import { ALL_ROUTES } from '@zonofi/shared';
-import { MasterEnum } from '../../ERPDataSyncPreview/model';
 
 export const useUploadedBulkFileView = () => {
   const workspaceId = useAppSelector(getWorkspaceId);

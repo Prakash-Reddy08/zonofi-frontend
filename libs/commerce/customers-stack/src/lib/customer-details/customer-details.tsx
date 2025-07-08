@@ -848,7 +848,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       </section>
 
       <section className="team-member">
-        <div className="top_head_sec">
+        {/* <div className="top_head_sec">
           <div className="title_with_tooltip">
             <span className="title">Team Members</span>
             <CustomerDetailsTooltip tooltipKey="teamMember" />
@@ -877,7 +877,39 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               }
             />
           </Tooltip>
+        </div> */}
+        <div className="top_head_sec">
+          <div className="title_with_tooltip">
+            <span className="title">Team Members</span>
+            <CustomerDetailsTooltip tooltipKey="teamMember" />
+          </div>
+          <Tooltip title="Add">
+            <CustomSvg
+              className={`head_sec_icon${
+                isTourActive && [2, 3].includes(activeTourStepIndex)
+                  ? '-disabled'
+                  : ''
+              }`}
+              svg={SHARED_SVGS.AddCircleComp}
+              colors={{
+                fill: ![2, 3].includes(activeTourStepIndex)
+                  ? '#32A7E8'
+                  : '#BFBFBF',
+              }}
+              onClick={() =>
+                !isTourActive &&
+                assignActionHandler &&
+                assignActionHandler({
+                  customerId: customerDetails?.inviteId || '',
+                  actionType: 'Assign',
+                  name: customerDetails.companyName || '',
+                  memberList: [],
+                })
+              }
+            />
+          </Tooltip>
         </div>
+
         <FormControl fullWidth>
           <div
             className="form-field"

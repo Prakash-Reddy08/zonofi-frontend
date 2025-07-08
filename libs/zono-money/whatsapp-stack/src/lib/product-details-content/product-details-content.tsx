@@ -1,54 +1,39 @@
 import React, { useMemo, useState } from 'react';
 import { CategoryTag } from '../catalog-list/category-tag';
 import { isNumber } from 'lodash';
-import {
-  ProductPromotion,
-  ProductVariantCategory,
-  SchemeTypes,
-} from '@zonofi/zono-money-store';
+import { ProductDetails, ProductFacetMap } from '@zonofi/zono-money-store';
 import './product-details-content.scss';
 import { SVGS } from '@zonofi/zono-money-design-system';
+import { ProductDetailsFacets } from '../product-details-facets/product-details-facets';
+
 interface ProductDetailsContentProps {
-  productDetails: {
-    title: string;
-    price: number;
-    tags: ProductVariantCategory[];
-    description: string;
-    promotions: ProductPromotion[];
-    details: {
-      ptr: string;
-      margin: string;
-      moq: number;
-    };
-    images: string[];
-    itemInCart?: {
-      quantity: number;
-      orderId: number;
-    };
-    productVariantId: number;
-  };
+  productDetails: ProductDetails;
   hidePrice: boolean;
   hideImages: boolean;
+  facets: ProductFacetMap;
+  onSelectFacet: (facetCode: any, facetValue: any) => void;
 }
 export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
   productDetails,
   hidePrice,
   hideImages,
+  facets,
+  onSelectFacet,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Truncate the description to 300 characters
   const truncatedDescription = useMemo(
     () =>
-      productDetails.description.length > 300
-        ? productDetails.description.slice(0, 300) + '...'
-        : productDetails.description,
+      productDetails?.description?.length > 300
+        ? productDetails?.description?.slice(0, 300) + '...'
+        : productDetails?.description,
     [productDetails]
   );
   const isPtrGraterThanOne = useMemo(
     () =>
-      isNumber(Number(productDetails.details.ptr)) &&
-      Number(productDetails.details.ptr) > 1,
+      isNumber(Number(productDetails?.details?.ptr)) &&
+      Number(productDetails?.details?.ptr) > 1,
     [productDetails]
   );
   const toggleReadMore = () => {
@@ -64,12 +49,12 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
         <div className="product-title-description">
           <div className="product-header">
             <div className="product-details-categories">
-              {productDetails.tags.map((category, index) => (
+              {productDetails?.tags.map((category, index) => (
                 <CategoryTag key={index} category={category} />
               ))}
             </div>
             <div className="product-title font-primary-semibold">
-              {productDetails.title}
+              {productDetails?.title}
             </div>
             {productDetails?.promotions &&
               productDetails?.promotions?.length !== 0 && (
@@ -84,17 +69,24 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 </div>
               )}
             <div className="product-price font-primary-bold">
-              {hidePrice ? '-' : `₹${productDetails.price.toFixed(2)}`}
+              {hidePrice ? '-' : `₹${productDetails?.price.toFixed(2)}`}
             </div>
           </div>
+
+          {Object.keys(facets)?.length !== 0 && (
+            <ProductDetailsFacets
+              facets={facets}
+              onSelectFacet={onSelectFacet}
+            />
+          )}
 
           <div className="description">
             <div className="description-header font-primary-semibold">
               DESCRIPTION
             </div>
             <div className="font-primary product-description">
-              {isExpanded ? productDetails.description : truncatedDescription}
-              {productDetails.description.length > 300 && (
+              {isExpanded ? productDetails?.description : truncatedDescription}
+              {productDetails?.description?.length > 300 && (
                 <span
                   onClick={toggleReadMore}
                   className="read-more font-primary"
@@ -116,13 +108,13 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
                 <div className="font-primary price-container">
                   <span className="font-primary price-category">PTR</span>
                   <span className="value font-primary-semibold">
-                    ₹ {productDetails.details.ptr}
+                    ₹ {productDetails?.details?.ptr}
                   </span>
                 </div>
                 <div className="price-container">
                   <span className="font-primary price-category">Margin</span>
                   <span className="value font-primary-semibold">
-                    ₹ {productDetails.details.margin}
+                    ₹ {productDetails?.details?.margin}
                   </span>
                 </div>
               </div>
@@ -131,7 +123,7 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               <div className="price-container">
                 <span className="font-primary price-category">MOQ</span>
                 <span className="value font-primary-semibold">
-                  {productDetails.details.moq}
+                  {productDetails?.details?.moq}
                 </span>
               </div>
             </div>

@@ -17,6 +17,7 @@ import {
   isSupportSubTag,
   getMessageTagColor,
   useGetTagActions,
+  TemplateButtonTypeEnum,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
@@ -43,6 +44,9 @@ import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
 import { v4 as uuidv4 } from 'uuid';
 import { VideoView } from './video-view';
+import LaunchIcon from '@mui/icons-material/Launch';
+import ReplyIcon from '@mui/icons-material/Reply';
+import ListIcon from '@mui/icons-material/List';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -152,11 +156,13 @@ const MessageTemplateView = forwardRef(
       },
     });
 
+    const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
+
     return (
       <div
         ref={ref}
         className={`message-template ${variant} ${msgType} ${
-          connectedThread && 'have-reply'
+          connectedThread ? 'have-reply' : ''
         }`}
         style={{
           ...(customStyles || {}),
@@ -191,15 +197,10 @@ const MessageTemplateView = forwardRef(
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   width: '100%',
-                  // padding: '4px 12px',
                 }}
               >
                 <div
-                  style={{
-                    color: userNameColor,
-                    // padding: '4px 0px',
-                    // marginRight: '16px',
-                  }}
+                  style={{ color: userNameColor }}
                   className="comms-font-size-small"
                 >
                   {userName}
@@ -209,10 +210,7 @@ const MessageTemplateView = forwardRef(
                     className="user-name-number comms-font-size-mini"
                     style={{ color: '#B0B0B0' }}
                   >
-                    {`+${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
-                      0,
-                      2
-                    )} ${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
+                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(
                       2
                     )}`}
                   </div>
@@ -304,7 +302,6 @@ const MessageTemplateView = forwardRef(
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
             envelope?.message?.type === 'text' && (
               <>
-                {' '}
                 <div
                   style={{
                     height: 10,
@@ -327,6 +324,8 @@ const MessageTemplateView = forwardRef(
                 color = theme.text.highlight,
                 isLoading = false,
                 disabled = false,
+                navigateTo,
+                type,
               },
               index
             ) => {
@@ -335,13 +334,24 @@ const MessageTemplateView = forwardRef(
                   variant="text"
                   key={index}
                   style={{
-                    ...chatStyles.fontSemiBold14Highlight,
                     color: disabled ? theme.text.secondary : color,
                     cursor: disabled ? 'not-allowed' : 'pointer',
                   }}
-                  onClick={onPress}
-                  className="comms-font-size-regular"
+                  onClick={() => {
+                    if (navigateTo) window.open(navigateTo, '_target');
+                    else onPress();
+                  }}
+                  className="comms-font-size-regular primary-font-semibold"
                   disabled={disabled}
+                  startIcon={
+                    type === TemplateButtonTypeEnum.QUICK_REPLY ? (
+                      <ReplyIcon fontSize="small" />
+                    ) : type === TemplateButtonTypeEnum.URL ? (
+                      <LaunchIcon fontSize="small" />
+                    ) : type === TemplateButtonTypeEnum.INTERACTIVE ? (
+                      <ListIcon fontSize="small" />
+                    ) : null
+                  }
                 >
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
@@ -400,7 +410,11 @@ const MessageTemplateView = forwardRef(
         )}
         {variant === 'sender' && failedToSend && (
           <div className="chat-flexRowAlCenter message-failure">
-            <img src={ChatSVGS.WarningRed} className="message-failure-icon" />
+            <img
+              src={ChatSVGS.WarningRed}
+              className="message-failure-icon"
+              alt="message-failure"
+            />
             <span
               className="comms-font-size-small message-failure-text"
               style={theme.fontConfig.regular}
@@ -447,13 +461,7 @@ const MessageTemplateView = forwardRef(
                 const res = await handleGetWaGroupMessages();
                 console.log(res);
               }
-              // if (listRefGroupMessages?.current) {
               scrollToItemGroupMessage(dataKey);
-              // } else {
-              // console.log(
-              //   'listRefGroupMessages is still undefined after timeout'
-              // );
-              // }
             }}
           >
             <span className="group-info-icon">
@@ -513,7 +521,7 @@ const TemplateComponents = (
       ))}
     </div>
   ),
-  video: (templateName: string, text: string, file?: FileParams[]) => {
+  video: (_: string, text: string, file?: FileParams[]) => {
     return (
       <div>
         {text.length > 0 && (
@@ -524,7 +532,7 @@ const TemplateComponents = (
             {text}
           </div>
         )}
-        {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
+        {file?.map(({ link }, index) => (
           <VideoView key={index} link={link} />
         ))}
       </div>
@@ -576,11 +584,14 @@ const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
         display: 'flex',
         alignItems: 'center',
         maxWidth: 150,
-        // marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >
-      <img src={SHARED_SVGS.LeftDown} style={{ width: 10, height: 10 }} />
+      <img
+        src={SHARED_SVGS.LeftDown}
+        style={{ width: 10, height: 10 }}
+        alt=""
+      />
       <span
         style={{
           textOverflow: 'ellipsis',
@@ -588,7 +599,6 @@ const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
           whiteSpace: 'nowrap',
         }}
       >
-        {' '}
         {displayName}
       </span>
     </div>

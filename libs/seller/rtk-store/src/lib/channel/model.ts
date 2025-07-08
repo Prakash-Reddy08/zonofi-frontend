@@ -667,6 +667,7 @@ export interface MenuOption {
     hi: string;
   };
   name?: string;
+  formId?: string;
 }
 
 export interface WelcomeMessage {
