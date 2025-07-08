@@ -2,7 +2,13 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 
-export const AddSalesMemberFooter: React.FC = () => {
+interface AddSalesMemberFooterProps {
+  submitForm: () => void;
+}
+
+export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
+  submitForm,
+}) => {
   return (
     <div
       className="form-actions"
@@ -68,7 +74,7 @@ export const AddSalesMemberFooter: React.FC = () => {
           //   isLoading={isLoading}
           // disabled={isLoading || isLoadingProduct}
           onClick={() => {
-            // submitForm(formData);
+            submitForm();
           }}
         />
         {/* {[4, 9].includes(currentTourStepIndex) && isTourActive && (
