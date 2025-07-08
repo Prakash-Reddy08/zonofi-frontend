@@ -1,66 +1,125 @@
 .filter-modal__drawer {
+  height: 80vh !important;
   border-top-left-radius: 16px;
   border-top-right-radius: 16px;
   margin: 0 auto;
+  overflow: hidden;
 }
 
 .filter-modal__container {
+  flex: 1;
   background: #fff;
-  border-radius: 16px;
-  padding: 24px 0px;
+  padding: 24px 0;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+}
+
+.filter-modal__container-header {
+  padding: 0 20px 20px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
 
-  &-header {
-    padding: 0px 20px 20px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
+.filter-modal__heading-subtext {
+  font-size: 16px;
+  color: #0067ff;
+}
 
-  &--heading-subtext {
-    font-size: 16px;
-    color: #0067ff;
-  }
+.filter-modal__heading-text {
+  font-size: 18px;
+  color: #000;
+}
 
-  &--heading-text {
-    font-size: 18px;
-    color: #000000;
-  }
-
-  &-view {
-    flex-direction: row;
-  }
+.filter-modal__container-view {
+  flex: 1;
+  flex-direction: row;
+  overflow-y: auto;
 }
 
 .filter-modal-left-box {
   &.sort-top-space {
     margin-top: 16px;
   }
-  &.selcted-item-bg {
+
+  &.selected-item-bg {
     background-color: #d9d9d9;
   }
+}
 
-  &-text {
-    padding: 14px 50px 14px 16px;
-    font-size: 16px;
-    color: #8c8c8c;
+.filter-modal-left-box-text {
+  padding: 14px 50px 14px 16px;
+  font-size: 16px;
+  color: #8c8c8c;
 
-    &.selcted-item-text {
-      color: #000000;
-    }
+  &.selected-item-text {
+    color: #000;
   }
+}
 
-  &--filter-text {
-    padding: 13px 50px 13px 16px;
-    font-size: 14px;
-    color: #000000;
-  }
+.filter-modal-left-box--filter-text {
+  padding: 13px 50px 13px 16px;
+  font-size: 14px;
+  color: #000;
+}
 
-  &-divider {
-    width: 1px;
-    background-color: var(--gray-200);
-    align-self: stretch;
-  }
+.filter-modal-left-box-divider {
+  width: 1px;
+  background-color: var(--gray-200);
+  align-self: stretch;
+}
+
+.filter-modal-right-box {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.filter-modal__sort-group,
+.filter-modal__list-group {
+  margin-bottom: 20px;
+}
+
+.filter-modal__sort-title,
+.filter-modal__list-title {
+  font-size: 10px;
+  color: #000;
+  margin-bottom: 16px;
+}
+
+.filter-modal__sort-options,
+.filter-modal__list-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-modal__sort-option-view {
+  flex-direction: row;
+  gap: 4px;
+}
+
+.filter-modal__sort-option-text,
+.filter-modal__list-option-text {
+  font-size: 16px;
+  color: #8c8c8c;
+}
+
+.filter-radio-unchecked {
+  color: #8c8c8c;
+}
+
+.apply-button-view {
+  padding: 10px;
+  background-color: red;
+}
+
+.apply-button-view-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 100%;
+  background-color: transparent;
 }
