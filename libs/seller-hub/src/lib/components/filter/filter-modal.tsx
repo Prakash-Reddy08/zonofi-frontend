@@ -15,7 +15,6 @@ interface FilterModalInterface {
 export const FilterModal: React.FC<FilterModalInterface> = ({
   open,
   onClose,
-  route,
 }) => {
   const filterData = [
     {
