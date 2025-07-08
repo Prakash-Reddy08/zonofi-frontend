@@ -10,14 +10,18 @@ import {
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
 
+interface RightIconsProps {
+  icon: string | JSX.Element;
+  onPress?: () => void;
+  allowCustomStyle?: boolean;
+}
+
 export interface HeaderProps {
   title?: string;
   leftIcon?: string | JSX.Element;
   onLeftPress?: () => void;
   subtitle?: string;
-  rightIcons?: (string | JSX.Element)[];
-  onRightPress?: (index: number) => void;
-  rightComponent?: React.ReactNode;
+  rightIcons?: RightIconsProps[];
   showSearch?: boolean;
   placeholderText?: string;
   onSearchLeft?: () => void;
@@ -29,8 +33,6 @@ export const Header: React.FC<HeaderProps> = ({
   onLeftPress,
   subtitle = '',
   rightIcons = [],
-  onRightPress,
-  rightComponent,
   showSearch = false,
   placeholderText = '',
   onSearchLeft,
@@ -59,22 +61,25 @@ export const Header: React.FC<HeaderProps> = ({
 
           {rightIcons.length > 0 && (
             <View className="header-container--right">
-              {rightIcons.map((icon, index) => (
-                <TouchableOpacity
-                  className="header-container--right_icons"
-                  key={index}
-                  onPress={() => onRightPress?.(index)}
-                >
-                  {isString(icon) ? (
-                    <img src={icon} alt={`right-icon-${index}`} />
-                  ) : (
-                    icon
-                  )}
-                </TouchableOpacity>
-              ))}
+              {rightIcons.map(
+                ({ icon, onPress, allowCustomStyle = false }, index) => (
+                  <TouchableOpacity
+                    className={
+                      allowCustomStyle ? '' : 'header-container--right_icons'
+                    }
+                    key={index}
+                    onPress={onPress}
+                  >
+                    {isString(icon) ? (
+                      <img src={icon} alt={`right-icon-${index}`} />
+                    ) : (
+                      icon
+                    )}
+                  </TouchableOpacity>
+                )
+              )}
             </View>
           )}
-          {rightComponent && rightComponent}
         </>
       )}
     </View>
