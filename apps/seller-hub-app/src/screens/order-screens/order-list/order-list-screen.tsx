@@ -20,7 +20,7 @@ import {
   ListSkeleton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
-import { OrderDataResponse } from '@zonofi/zono-money-store';
+import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
 import { ReactComponent as FilterIcon } from '@zonofi/svg-icons/filter-icon.svg';
@@ -210,7 +210,11 @@ export const OrderListScreen: React.FC = () => {
         />
       )}
 
-      <FilterModal onClose={() => setShowFilter(false)} open={showFilter} />
+      <FilterModal
+        route={FilterRoute.Order}
+        onClose={() => setShowFilter(false)}
+        open={showFilter}
+      />
     </>
   );
 };
