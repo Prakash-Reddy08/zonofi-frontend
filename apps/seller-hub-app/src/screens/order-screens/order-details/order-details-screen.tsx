@@ -234,7 +234,7 @@ export const OrderDetailsScreen: React.FC = () => {
             )}
           </View>
           <View
-            className={`order-details-button-view ${orderStatus.toLowerCase()}`}
+            className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
           >
             {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
               <>

@@ -69,6 +69,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         />
       </div>
       <div className="product-title-with-image-info">
+        <span className="product-title-with-image-name primary-font-semibold">
+          {product?.name}
+        </span>
         <div className="product-title-with-image-title">
           <div className="sku-and-facets">
             <span className="product-title-with-image-sku  primary-font-regular">
@@ -119,9 +122,6 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-name primary-font-semibold">
-          {product?.name}
-        </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"
           style={{ gap: '4px' }}
