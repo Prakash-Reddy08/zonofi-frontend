@@ -8,101 +8,111 @@ import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down'
 import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
 
 export const SalesTeamContainer: React.FC = () => {
-  const { columns, dummySalesTeamData, openMemberDrawer, setOpenMemberDrawer } =
-    useSalesTeamContainer();
+  const {
+    columns,
+    openMemberDrawer,
+    setOpenMemberDrawer,
+    fetchTeamMembersResponse,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+  } = useSalesTeamContainer();
 
   const getColumnData = () => {
-    return dummySalesTeamData?.map((eachSales, index) => ({
-      sNo: eachSales?.sno,
-      teamMember: (
-        <div className="sales-team-container-list">
-          <ZoAvatar
-            title={
-              typeof eachSales.teamMember?.name === 'string'
-                ? eachSales?.teamMember?.name
-                : 'Default Title'
-            }
-            shape="round"
-            variant={AvatarSizeVariants.LARGE}
-          />
-          <div className="sales-team-container-list-right">
-            <span className="sales-team-container-list-right-name primary-font-regular">
-              {eachSales?.teamMember?.name}
-            </span>
-            <div className="sales-team-container-list-right-below">
-              <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                +{eachSales?.teamMember?.mobile}
+    return fetchTeamMembersResponse?.data?.data?.map(
+      (eachSales: any, index) => ({
+        sNo: (pageNo - 1) * pageSize + index + 1,
+        teamMember: (
+          <div className="sales-team-container-list">
+            <ZoAvatar
+              title={
+                typeof eachSales?.name === 'string'
+                  ? eachSales?.name
+                  : 'Default Title'
+              }
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <div className="sales-team-container-list-right">
+              <span className="sales-team-container-list-right-name primary-font-regular">
+                {eachSales?.name}
               </span>
-              <span className="sales-team-container-list-right-below-code primary-font-regular">
-                • Code:{eachSales?.teamMember?.code}
-              </span>
+              <div className="sales-team-container-list-right-below">
+                <span className="sales-team-container-list-right-below-mobile primary-font-regular">
+                  +{eachSales?.mobile}
+                </span>
+                <span className="sales-team-container-list-right-below-code primary-font-regular">
+                  • Code:{eachSales?.employeeCode}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      ),
-      role: (
-        <span className="sales-team-text primary-font-regular">
-          {eachSales?.role}
-        </span>
-      ),
-      plannedMeeting: (
-        <span className="sales-team-text primary-font-regular">
-          {eachSales?.plannedMeeting}
-        </span>
-      ),
-      achievedMeeting: (
-        <span className="sales-team-text primary-font-regular">
-          {eachSales?.acheivedMeeting}
-        </span>
-      ),
-      totalSales: (
-        <span className="sales-team-text primary-font-regular">
-          {eachSales?.TotalSales}
-        </span>
-      ),
-      beatPlan:
-        eachSales?.beatPlanning ?? 0 > 0 ? (
-          <span className="sales-team-beat-plan primary-font-semibold">
-            {eachSales?.beatPlanning}
-          </span>
-        ) : (
-          <span className="sales-team-beat-plan primary-font-semibold">
-            +Assign
+        ),
+        role: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.userType ?? '-'}
           </span>
         ),
-      action: (
-        <KebabMenu
-          options={[
-            {
-              icon: SHARED_SVGS.EditIcon,
-              text: 'Edit',
-              onClick: () => {},
-              fontColor: 'black',
-            },
-            {
-              icon: SHARED_SVGS.SuspendAccessIcon,
-              text: 'Suspend Access',
-              onClick: () => {},
-              fontColor: '#DD360C',
-            },
-            {
-              icon: SHARED_SVGS.DeleteIcon,
-              text: 'Delete',
-              onClick: () => {},
-              fontColor: '#DD360C',
-            },
-          ]}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-        />
-      ),
-    }));
+        plannedMeeting: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.plannedMeeting ?? '-'}
+          </span>
+        ),
+        achievedMeeting: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.acheivedMeeting ?? '-'}
+          </span>
+        ),
+        totalSales: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.TotalSales ?? '-'}
+          </span>
+        ),
+        beatPlan:
+          eachSales?.beatPlanning ?? 0 > 0 ? (
+            <span className="sales-team-beat-plan primary-font-semibold">
+              {eachSales?.beatPlanning ?? '-'}
+            </span>
+          ) : (
+            <span className="sales-team-beat-plan primary-font-semibold">
+              +Assign
+            </span>
+          ),
+        action: (
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditIcon,
+                text: 'Edit',
+                onClick: () => {},
+                fontColor: 'black',
+              },
+              {
+                icon: SHARED_SVGS.SuspendAccessIcon,
+                text: 'Suspend Access',
+                onClick: () => {},
+                fontColor: '#DD360C',
+              },
+              {
+                icon: SHARED_SVGS.DeleteIcon,
+                text: 'Delete',
+                onClick: () => {},
+                fontColor: '#DD360C',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        ),
+      })
+    );
   };
   return (
     <div className="sales-team-container">
@@ -119,24 +129,22 @@ export const SalesTeamContainer: React.FC = () => {
         ]}
         filter={{}}
         pagination={{
-          startRecord: 0,
-          endRecord: 0,
-          totalRecords: 0,
-          setPageNo: (pageNo) => {
-            // updatePreferences({ pageNo });
-          },
-          pageNo: 0,
-          lastPage: 0,
+          startRecord: fetchTeamMembersResponse?.data?.page ?? 0,
+          endRecord: fetchTeamMembersResponse?.data?.pageSize ?? 0,
+          totalRecords: fetchTeamMembersResponse?.data?.totalRecords ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            (fetchTeamMembersResponse?.data?.totalRecords || 0) / pageSize
+          ),
           // lastPage: Math.ceil(
           //   (campaignListResponse?.data?.totalCount || 0) / pageSize
           // ),
-          setPageSize: (val) => {
-            // updatePreferences({ pageSize: val, pageNo: 1 });
-          },
-          pageSize: 0,
+          setPageSize: setPageSize,
+          pageSize: pageSize,
         }}
         search={{
-          placeholderText: 'Search by Campaign Name',
+          placeholderText: 'Search by Team Member',
           searchActiveScreen: 'campaignScreen',
         }}
         headingStyle={{
@@ -146,7 +154,7 @@ export const SalesTeamContainer: React.FC = () => {
           color: '#595959',
         }}
         heading={{
-          text: 'Last Updated at 4th July, 2025 05:14:17 AM',
+          text: 'Last Updated at 7th July, 2025 05:14:17 AM',
           fontSize: 14,
         }}
         extraJSXElements={[
