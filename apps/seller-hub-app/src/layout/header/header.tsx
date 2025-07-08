@@ -22,11 +22,13 @@ export interface HeaderProps {
   onLeftPress?: () => void;
   subtitle?: string;
   rightIcons?: RightIconsProps[];
-  showSearch?: boolean;
-  placeholderText?: string;
-  onSearchLeft?: () => void;
-  searchElement?: ReactNode;
-  searchResults?: ReactNode;
+  search?: {
+    showSearch?: boolean;
+    placeholderText?: string;
+    onSearchLeft?: () => void;
+    searchElement?: ReactNode;
+    searchResults?: ReactNode;
+  };
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -35,24 +37,27 @@ export const Header: React.FC<HeaderProps> = ({
   onLeftPress,
   subtitle = '',
   rightIcons = [],
-  showSearch = false,
-  placeholderText = '',
-  onSearchLeft,
-  searchElement,
-  searchResults,
+  search = {},
 }) => {
-  const SearchCompoment = searchElement ?? (
-    <SearchBar
-      leftIcon={<BackIcon color="#000" />}
-      placeholderText={placeholderText}
-      onLeftClick={onSearchLeft}
-    />
-  );
+  const {
+    showSearch = false,
+    placeholderText = '',
+    onSearchLeft,
+    searchElement = (
+      <SearchBar
+        leftIcon={<BackIcon color="#000" />}
+        placeholderText={placeholderText}
+        onLeftClick={onSearchLeft}
+      />
+    ),
+    searchResults,
+  } = search;
+
   return (
     <React.Fragment>
       <View className="header-container">
         {showSearch ? (
-          SearchCompoment
+          searchElement
         ) : (
           <>
             <View className="header-container-left">
