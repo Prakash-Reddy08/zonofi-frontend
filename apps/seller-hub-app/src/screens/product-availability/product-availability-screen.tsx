@@ -1,7 +1,8 @@
 import { ProductList, useProductList } from '@zonofi/seller-hub';
-import React from 'react';
+import React, { useState } from 'react';
 import { BaseLayout } from '../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const ProductAvailablityScreen: React.FC = () => {
   const {
@@ -18,9 +19,27 @@ export const ProductAvailablityScreen: React.FC = () => {
     toggleProductAvaiablity,
   } = useProductList();
 
+  const [showSearch, setShowSearch] = useState(false);
+
   return (
     <BaseLayout
-      headerProps={{ title: 'Product Availability' }}
+      headerProps={{
+        title: 'Product Availability',
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+        ],
+        search: {
+          showSearch,
+          placeholderText: 'Search for Product',
+          onSearchLeft: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
+        },
+      }}
       screenProps={{ onScroll }}
     >
       <ProductList
@@ -30,10 +49,8 @@ export const ProductAvailablityScreen: React.FC = () => {
         pageNo={pageNo}
         isPageLoading={isPageLoading}
         variant={ProductCardVariant.STOCK}
-        searchPlaceholder={'Search for Product'}
         total={total}
         searchKey={searchKey}
-        onSearchCancel={onSearchCancel}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}

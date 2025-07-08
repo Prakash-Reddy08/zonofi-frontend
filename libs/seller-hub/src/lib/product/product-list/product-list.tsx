@@ -7,12 +7,7 @@ import React from 'react';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
 import { isEmpty } from 'lodash';
-import {
-  EmptyStateView,
-  SearchBar,
-  SearchWithFilter,
-  SpinnerLoader,
-} from '../../components';
+import { EmptyStateView, SpinnerLoader } from '../../components';
 import { SVGS } from '../../assets';
 import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-list.scss';
@@ -25,9 +20,7 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   isPageLoading: boolean;
   categoryTree?: CategoryTreeItem;
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
-  searchPlaceholder: string;
   total: number;
-  onSearchCancel: () => void;
   searchKey: string;
 }
 
@@ -38,10 +31,8 @@ export const ProductList: React.FC<ProductListProps> = ({
   pageNo,
   isPageLoading,
   categoryTree,
-  searchPlaceholder,
   updateSelectedCategories,
   total,
-  onSearchCancel,
   searchKey,
   variant,
   ...props
@@ -64,7 +55,7 @@ export const ProductList: React.FC<ProductListProps> = ({
             message="No Products found"
           />
         )}
-        {data && variant === ProductCardVariant.EDIT_PRICE && (
+        {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
           <View className="product-card-container-header">
             <Text className="product-card-container-header-text-v1 font-semibold">
               {'Products'}

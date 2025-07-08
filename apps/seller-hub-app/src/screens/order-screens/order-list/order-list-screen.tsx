@@ -97,7 +97,7 @@ export const OrderListScreen: React.FC = () => {
             {
               icon: (
                 <DateRangeFilter
-                  dateRange={dateRangeSelection}
+                  dateRange={appliedDateRange}
                   setDateRange={(datesRange) => {
                     setDateRangeSelection(datesRange);
                     applyNewDateRange(datesRange);
@@ -108,29 +108,31 @@ export const OrderListScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          showSearch,
-          searchElement: (
-            <SearchByCriteria
-              criterias={searchCriterias}
-              onSelectCriteria={setSelectedCriteria}
-              selectedCriteria={selectedCriteria}
-              onUpdateSearchParameter={updateSearchParameter}
-              fetchSearchListApi={fetchSearchListApi}
-              onSearchCancel={() => {
-                setShowSearch(false);
-                onSearchCancel();
-              }}
-            />
-          ),
-          searchResults: searchResult &&
-            searchResult.length > 0 &&
-            searchParameter?.parameterId !== 'searchKeyword' && (
-              <OrderSearchResult
-                searchResults={searchResult}
-                searchParameter={searchParameter}
+          search: {
+            showSearch,
+            searchElement: (
+              <SearchByCriteria
+                criterias={searchCriterias}
+                onSelectCriteria={setSelectedCriteria}
+                selectedCriteria={selectedCriteria}
                 onUpdateSearchParameter={updateSearchParameter}
+                fetchSearchListApi={fetchSearchListApi}
+                onSearchCancel={() => {
+                  setShowSearch(false);
+                  onSearchCancel();
+                }}
               />
             ),
+            searchResults: searchResult &&
+              searchResult.length > 0 &&
+              searchParameter?.parameterId !== 'searchKeyword' && (
+                <OrderSearchResult
+                  searchResults={searchResult}
+                  searchParameter={searchParameter}
+                  onUpdateSearchParameter={updateSearchParameter}
+                />
+              ),
+          },
         }}
         screenProps={{ onScroll }}
       >

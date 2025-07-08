@@ -23,7 +23,7 @@ export const ChipFilters: React.FC<ChipFiltersProps> = ({ sections }) => {
               onPress={() => onItemPress(item)}
             />
           ))}
-          <div className="section-divider" />
+          {index !== sections.length - 1 && <div className="section-divider" />}
         </React.Fragment>
       ))}
     </div>

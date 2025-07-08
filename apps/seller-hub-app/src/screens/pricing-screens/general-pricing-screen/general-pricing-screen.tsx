@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   CommonButton,
   ProductList,
@@ -8,6 +8,7 @@ import {
 import { BaseLayout } from '../../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
 import './general-pricing-screen.scss';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const GeneralPricingScreen: React.FC = () => {
   const {
@@ -29,9 +30,27 @@ export const GeneralPricingScreen: React.FC = () => {
     setSuccessState,
   } = useProductList();
 
+  const [showSearch, setShowSearch] = useState(false);
+
   return (
     <BaseLayout
-      headerProps={{ title: 'Global Product Prices', rightIcons: [] }}
+      headerProps={{
+        title: 'Global Product Prices',
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+        ],
+        search: {
+          showSearch,
+          placeholderText: 'Search for Product',
+          onSearchLeft: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
+        },
+      }}
       screenProps={{ onScroll }}
     >
       <ProductList
@@ -41,10 +60,8 @@ export const GeneralPricingScreen: React.FC = () => {
         pageNo={pageNo}
         isPageLoading={isPageLoading}
         variant={ProductCardVariant.EDIT_PRICE}
-        searchPlaceholder={'Search for Product'}
         total={total}
         searchKey={searchKey}
-        onSearchCancel={onSearchCancel}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
