@@ -17,6 +17,7 @@ export const ProductAvailablityScreen: React.FC = () => {
     onSearchCancel,
     searchKey,
     toggleProductAvaiablity,
+    isLoading,
   } = useProductList();
 
   const [showSearch, setShowSearch] = useState(false);
@@ -54,6 +55,7 @@ export const ProductAvailablityScreen: React.FC = () => {
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
+        isLoading={isLoading}
       />
     </BaseLayout>
   );
