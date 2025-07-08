@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -10,14 +10,14 @@ import {
   getTextFromRange,
   EmptyStateView,
   useOrderList,
-  StatusFilters,
+  ChipFilters,
   SearchByCriteria,
   useUrlDateRange,
   FilterModal,
   DateRangeFilter,
   searchCriterias,
   OrderSearchResult,
-  SearchWithFilter,
+  ListSkeleton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
@@ -52,6 +52,7 @@ export const OrderListScreen: React.FC = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    isLoading,
   } = useOrderList();
 
   const [showFilter, setShowFilter] = useState(false);
@@ -65,12 +66,27 @@ export const OrderListScreen: React.FC = () => {
       ? searchResult
       : ordersData;
 
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
   return (
     <>
       <BaseLayout
         headerProps={{
           title: titleMap[lastPath as string],
-          subtitle: getTextFromRange(appliedDateRange),
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
@@ -83,7 +99,7 @@ export const OrderListScreen: React.FC = () => {
             {
               icon: (
                 <DateRangeFilter
-                  dateRange={dateRangeSelection}
+                  dateRange={appliedDateRange}
                   setDateRange={(datesRange) => {
                     setDateRangeSelection(datesRange);
                     applyNewDateRange(datesRange);
@@ -94,74 +110,75 @@ export const OrderListScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          showSearch,
-          searchElement: (
-            <SearchByCriteria
-              criterias={searchCriterias}
-              onSelectCriteria={setSelectedCriteria}
-              selectedCriteria={selectedCriteria}
-              onUpdateSearchParameter={updateSearchParameter}
-              fetchSearchListApi={fetchSearchListApi}
-              onSearchCancel={() => {
-                setShowSearch(false);
-                onSearchCancel();
-              }}
-              searchResults={searchResult}
-              searchParameter={searchParameter!}
-            />
-          ),
-          searchResults: searchResult &&
-            searchResult.length > 0 &&
-            searchParameter?.parameterId !== 'searchKeyword' && (
-              <OrderSearchResult
-                searchResults={searchResult}
-                searchParameter={searchParameter}
+          search: {
+            showSearch,
+            searchElement: (
+              <SearchByCriteria
+                criterias={searchCriterias}
+                onSelectCriteria={setSelectedCriteria}
+                selectedCriteria={selectedCriteria}
                 onUpdateSearchParameter={updateSearchParameter}
+                fetchSearchListApi={fetchSearchListApi}
+                onSearchCancel={() => {
+                  setShowSearch(false);
+                  onSearchCancel();
+                }}
               />
             ),
+            searchResults: searchResult &&
+              searchResult.length > 0 &&
+              searchParameter?.parameterId !== 'searchKeyword' && (
+                <OrderSearchResult
+                  searchResults={searchResult}
+                  searchParameter={searchParameter}
+                  onUpdateSearchParameter={updateSearchParameter}
+                />
+              ),
+          },
         }}
         screenProps={{ onScroll }}
       >
-        <SearchWithFilter
-          filterElement={
-            <StatusFilters
-              items={statusFilters}
-              onItemPress={({ id }) => updateStatusFilter(id)}
-            />
-          }
-          searchElement={() => <div />}
-        />
-        <View className="order-list-content">
-          {isEmpty(ordersData) && (
-            <EmptyStateView
-              imageSrc={emptyStateMap[lastPath as string]?.image}
-              message={emptyStateMap[lastPath as string]?.message}
-            />
-          )}
+        {isLoading ? (
+          <ListSkeleton />
+        ) : (
+          <>
+            <ChipFilters sections={chips} />
+            <View className="order-list-content">
+              {isEmpty(ordersData) && (
+                <EmptyStateView
+                  imageSrc={emptyStateMap[lastPath as string]?.image}
+                  message={emptyStateMap[lastPath as string]?.message}
+                />
+              )}
 
-          {searchParameter?.parameterId === 'searchKeyword' &&
-            searchParameter?.value.length > 0 &&
-            searchResult && (
-              <Text className="order-list-content-search-result font-regular">
-                {searchResult?.length} result
-                {searchResult?.length > 1 ? 's' : ''} found for "
-                <Text className="font-semibold">{searchParameter?.value}</Text>"
-              </Text>
-            )}
+              {searchParameter?.parameterId === 'searchKeyword' &&
+                searchParameter?.value.length > 0 &&
+                searchResult && (
+                  <Text className="order-list-content-search-result font-regular">
+                    {searchResult?.length} result
+                    {searchResult?.length > 1 ? 's' : ''} found for "
+                    <Text className="font-semibold">
+                      {searchParameter?.value}
+                    </Text>
+                    "
+                  </Text>
+                )}
 
-          {(dataToRender as OrderDataResponse[])?.map(
-            (orderItem: OrderDataResponse) => (
-              <OrderCard
-                key={orderItem.id}
-                orderItem={orderItem}
-                onOrderItemPress={onOrderItemPress}
-              />
-            )
-          )}
+              {(dataToRender as OrderDataResponse[])?.map(
+                (orderItem: OrderDataResponse) => (
+                  <OrderCard
+                    key={orderItem.id}
+                    orderItem={orderItem}
+                    onOrderItemPress={onOrderItemPress}
+                  />
+                )
+              )}
 
-          <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-        </View>
+              <View ref={lastItemRef} />
+              {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+            </View>
+          </>
+        )}
       </BaseLayout>
 
       {showCalender && (

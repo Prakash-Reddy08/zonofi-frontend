@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   useProductByCustomerList,
   OrderProductActionType,
@@ -28,7 +28,10 @@ export const AddProductScreen: React.FC = () => {
     onSearchCancel,
     searchKey,
     onScroll,
+    isLoading,
   } = useProductByCustomerList();
+
+  const [showSearch, setShowSearch] = useState(false);
 
   return (
     <ScreenWrapper
@@ -37,6 +40,14 @@ export const AddProductScreen: React.FC = () => {
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
         leftIcon: <CrossIcon color="#ffffff" />,
+        search: {
+          showSearch,
+          placeholderText: 'Search for Product',
+          onSearchLeft: () => {
+            setShowSearch(false);
+            onSearchCancel();
+          },
+        },
       }}
     >
       <ProductList
@@ -46,10 +57,8 @@ export const AddProductScreen: React.FC = () => {
         onScroll={onScroll}
         isPageLoading={isPageLoading}
         variant={orderInfo?.variantType}
-        searchPlaceholder={'Search for Product'}
         total={total}
         searchKey={searchKey}
-        onSearchCancel={onSearchCancel}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         onAddProductPress={onAddProductPress}
@@ -57,6 +66,7 @@ export const AddProductScreen: React.FC = () => {
           onProductRemoveAndUpdate(item, type as OrderProductActionType)
         }
         onReplaceProductPress={onReplaceProductPress}
+        isLoading={isLoading}
       />
     </ScreenWrapper>
   );

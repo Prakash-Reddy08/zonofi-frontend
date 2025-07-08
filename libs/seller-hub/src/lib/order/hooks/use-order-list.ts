@@ -168,9 +168,9 @@ export const useOrderList = () => {
       return [];
     } else {
       const filters =
-        ordersFilterResponse?.data?.status?.map(({ status }) => ({
+        ordersFilterResponse?.data?.status?.map(({ status, statusCount }) => ({
           id: status,
-          value: getOrderStatus(status),
+          value: `${getOrderStatus(status)} (${statusCount})`,
           selected: appliedStatus.includes(status),
         })) || [];
       filters.unshift({
@@ -330,5 +330,8 @@ export const useOrderList = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    isLoading:
+      pageNo === 1 &&
+      (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
   };
 };

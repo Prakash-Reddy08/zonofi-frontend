@@ -129,11 +129,13 @@ export const ChatActionCreateOrderHeader: React.FC<
                   ? `Edit Order - ${refOrderNumber}`
                   : `Create Order for "${channelTitle}"`}
               </span>
-              <OrderStatusTags
-                orderStatus={getStatus(orderStatus || '')}
-                inList={false}
-                isBold={true}
-              />
+              {orderStatus && (
+                <OrderStatusTags
+                  orderStatus={getStatus(orderStatus || '')}
+                  inList={false}
+                  isBold={true}
+                />
+              )}
             </div>
             <div className="switch-tab-button-container">
               <NewSwitchTabs

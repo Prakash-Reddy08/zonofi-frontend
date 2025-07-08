@@ -263,5 +263,9 @@ export const useProductByCustomerList = () => {
     onSearchCancel,
     searchKey: searchKeyRef.current,
     onScroll,
+    isLoading:
+      pageNo === 1 &&
+      (getProductsListApiResponse.isUninitialized ||
+        getProductsListApiResponse.isLoading),
   };
 };

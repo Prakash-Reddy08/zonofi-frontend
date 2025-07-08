@@ -16,6 +16,7 @@ import { OrderActions } from './order-actions';
 import { StockToggle } from './stock-toggle';
 import { EditPriceFields } from './edit-price-fields';
 import { ProductMeta } from './product-meta';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 export interface ProductCardProps {
   variant: ProductCardVariant;
@@ -121,6 +122,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               </View>
             )}
           </>
+        )}
+        {variant === ProductCardVariant.STOCK && (
+          <div className="stock-price font-semibold">
+            Price:{' '}
+            <div className="stock-price-amount">
+              {getFormattedAmount(Number(initialPrice))}
+            </div>
+          </div>
         )}
       </View>
       {variant === ProductCardVariant.EDIT_PRICE && (

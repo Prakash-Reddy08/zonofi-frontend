@@ -273,6 +273,13 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllFacets: builder.query<any, { workspaceId: string }>({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/facets/${arg.workspaceId}`,
+        };
+      },
+    }),
   }),
 });
 
@@ -291,4 +298,5 @@ export const {
   useLazyDownloadedProductsHistoryQuery,
   useLazyDownloadGeneratedProductListQuery,
   useParseImageToProductsMutation,
+  useLazyGetAllFacetsQuery,
 } = productsApi;
