@@ -81,43 +81,43 @@ export const TallyVoucherAPI = async ({
     VOUCHERS_ALTERID !== undefined &&
     VOUCHERS_ALTERID > '0'
   ) {
-    // toast.info('Initiated fetching Invoices from Tally');
+    const getVoucherAlterIdsWithinDateRange =
+      getTallyVoucherAlterIdsWithinDateRange(
+        fromDate,
+        toDate,
+        companyName || preferences?.settings?.companyNamePrev
+      );
     console.log(
       'Request Payload Invoices Group: ',
-      tallyInvoicesGroupRequestPayload(
-        companyName || preferences?.settings?.companyNamePrev
-      )
+      getVoucherAlterIdsWithinDateRange
     );
     //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
-      xmlReqData: tallyInvoicesGroupRequestPayload(
-        companyName || preferences?.settings?.companyNamePrev
-      ),
+      xmlReqData: getVoucherAlterIdsWithinDateRange,
       workspaceId,
       companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
     });
 
+    const getVoucherAlterIdsWithinDateRangeAfter =
+      getTallyVoucherAlterIdsWithinDateRangeAfter(
+        VOUCHERS_ALTERID,
+        companyName || preferences?.settings?.companyNamePrev
+      );
     //@ts-ignore
     voucherGroupsResponseafter = await window.electron.getVoucherAlterIdsAfter({
       hostname,
-      xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(
-        VOUCHERS_ALTERID,
-        companyName || preferences?.settings?.companyNamePrev
-      ),
+      xmlReqData: getVoucherAlterIdsWithinDateRangeAfter,
       workspaceId,
       companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
     });
     console.log(
       'voucherGroupsResponseafter',
-      getTallyVoucherAlterIdsWithinDateRangeAfter(
-        VOUCHERS_ALTERID,
-        companyName || preferences?.settings?.companyNamePrev
-      )
+      getVoucherAlterIdsWithinDateRangeAfter
     );
     console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
-    console.log('voucherTypeNames1', voucherTypeNames);
+    console.log('voucherTypeNames', voucherTypeNames);
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
@@ -133,7 +133,6 @@ export const TallyVoucherAPI = async ({
       if (chunks > 0) {
         let ranges = generateRanges(minId, maxId, interval);
         console.log('Alter Id Ranges to be fetched: ', ranges);
-        // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
         //@ts-ignore
         pref = await window.electron?.getPreferences();
@@ -232,7 +231,6 @@ export const TallyVoucherAPI = async ({
               console.log('Ledger names set size:', ledgerNamesSet.size);
 
               await uploadVoucherDataCallback(combinedXmlData);
-              // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
               uploadedBatches++;
             } else {
@@ -257,38 +255,30 @@ export const TallyVoucherAPI = async ({
       }
     }
   } else {
-    console.log(
-      'companyNameVoucher',
-      companyName || preferences?.settings?.companyNamePrev
-    );
+    const getVoucherAlterIdsWithinDateRange =
+      getTallyVoucherAlterIdsWithinDateRange(
+        fromDate,
+        toDate,
+        companyName || preferences?.settings?.companyNamePrev
+      );
     console.log(
       'Request Payload Invoices Group: ',
-      tallyInvoicesGroupRequestPayload(
-        companyName || preferences?.settings?.companyNamePrev
-      )
+      getVoucherAlterIdsWithinDateRange
     );
 
     //@ts-ignore
     voucherGroupsResponse = await window.electron.getInvoices({
       hostname,
-      xmlReqData: tallyInvoicesGroupRequestPayload(
-        companyName || preferences?.settings?.companyNamePrev
-      ),
+      xmlReqData: getVoucherAlterIdsWithinDateRange,
     });
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
     console.log('voucherTypeNames2', voucherTypeNames);
 
-    console.log('voucherGroupsResponse: ', voucherGroupsResponse);
-
     console.log(
       'Request Payload VouchersAlterIds: ',
-      getTallyVoucherAlterIdsWithinDateRange(
-        fromDate,
-        toDate,
-        companyName || preferences?.settings?.companyNamePrev
-      )
+      getVoucherAlterIdsWithinDateRange
     );
 
     console.log('Calling Tally API - Get all voucher alterIds');
@@ -405,7 +395,6 @@ export const TallyVoucherAPI = async ({
               console.log('Ledger names set size:', ledgerNamesSet.size);
 
               await uploadVoucherDataCallback(combinedXmlData);
-              // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
 
               uploadedBatches++;
             } else {
@@ -452,21 +441,18 @@ export const TallyVoucherAPI = async ({
   let customerGroupsResponse = null;
   if (ledgerNamesSet.size > 0) {
     console.log('Total ledger names collected:', ledgerNamesSet.size);
-
-    console.log('Making customer groups call...');
+    const getCustomerGroupsRequestPayload = tallyCustomersGroupRequestPayload(
+      companyName || preferences?.settings?.companyNamePrev
+    );
     console.log(
       'Request Payload Customer Groups: ',
-      tallyCustomersGroupRequestPayload(
-        companyName || preferences?.settings?.companyNamePrev
-      )
+      getCustomerGroupsRequestPayload
     );
 
     //@ts-ignore
     customerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload(
-        companyName || preferences?.settings?.companyNamePrev
-      ),
+      xmlReqData: getCustomerGroupsRequestPayload,
       workspaceId,
       companyGuid: companyGuid || preferences?.settings?.companyGuidPrev,
     });
@@ -528,7 +514,6 @@ export const TallyVoucherAPI = async ({
       trialBalanceResponse = await replaceXmlSpecialCharacters(
         trialBalanceResponse
       );
-      console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
 
       const modifiedTrialBalanceResponse = addTrialBalanceTags(
         trialBalanceResponse,

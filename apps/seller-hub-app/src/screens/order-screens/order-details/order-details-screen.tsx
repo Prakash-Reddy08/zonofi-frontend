@@ -251,7 +251,7 @@ export const OrderDetailsScreen: React.FC = () => {
                   text="Accept Order"
                   buttonStyle="accept-button-view"
                   onPress={onAcceptOrder}
-                  icon={SVGS.ArrowRightWhite}
+                  endIcon={SVGS.ArrowRightWhite}
                   spinnerStyle="accept-button-view-spinner"
                   spinnerColor={'white'}
                   spinnerSize={20}

@@ -1,7 +1,19 @@
 export interface SalesTeamDetailsList {
   name: string;
-  mobileNo: string;
+  mobile: string;
   email: string;
-  EmpCode: string;
+  code: string;
   role: string;
+}
+export interface ValidationResult {
+  error: boolean;
+  message: string;
+}
+
+export interface TeamMemberDataValidationType {
+  name: ValidationResult;
+  mobile: ValidationResult;
+  email: ValidationResult;
+  code: ValidationResult;
+  role: ValidationResult;
 }
