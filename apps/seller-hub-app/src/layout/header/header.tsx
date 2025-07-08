@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import './header.scss';
 import {
   SVGS,
@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
+import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
 
 interface RightIconsProps {
   icon: string | JSX.Element;
@@ -23,6 +24,8 @@ export interface HeaderProps {
   subtitle?: string;
   rightIcons?: RightIconsProps[];
   showSearch?: boolean;
+  showSearchWindow?: boolean;
+  setShowSearchWindow?: (val: boolean) => void;
   placeholderText?: string;
   onSearchLeft?: () => void;
   searchElement?: ReactNode;
@@ -40,14 +43,35 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchLeft,
   searchElement,
   searchResults,
+  showSearchWindow,
+  setShowSearchWindow,
 }) => {
   const SearchCompoment = searchElement ?? (
     <SearchBar
       leftIcon={<BackIcon color="#000" />}
       placeholderText={placeholderText}
       onLeftClick={onSearchLeft}
+      handleFocus={(e) => {
+        e.preventDefault();
+        console.log('focused');
+        setShowSearchWindow?.(true);
+      }}
+      handleClick={(e) => {
+        e.preventDefault();
+        setShowSearchWindow?.(true);
+      }}
+      handleClear={(e) => {
+        e.preventDefault();
+        dispatch(updateSearchKey(''));
+        setShowSearchWindow?.(true);
+      }}
     />
   );
+
+  useEffect(() => {
+    console.log('showSearchWindow', showSearchWindow);
+  }, [showSearchWindow]);
+
   return (
     <React.Fragment>
       <View className="header-container">
@@ -93,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
           </>
         )}
       </View>
-      {searchResults}
+      {showSearchWindow && searchResults}
     </React.Fragment>
   );
 };

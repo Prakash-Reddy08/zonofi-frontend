@@ -2,11 +2,13 @@ import React from 'react';
 import './order-search-result.scss';
 import { Text, View } from '../../common';
 import {
+  getSearchKey,
   OrderSearchParameter,
   Product,
   ProductVariantCategory,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
-import { Avatar, ProductImage } from '../../components';
+import { Avatar, LoadingSpinner, ProductImage } from '../../components';
 import { tagsColorScheme } from '../../constants';
 
 interface OrderSearchResultProps {
@@ -15,16 +17,21 @@ interface OrderSearchResultProps {
   onUpdateSearchParameter?: (
     paramId: string,
     value: string,
-    updateSearchValue?: string
+    updateSearchValue?: string | string[]
   ) => void;
+  setShowSearchWindow?: (val: boolean) => void;
+  isLoading: boolean;
 }
 
 export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
   searchResults,
   searchParameter = undefined,
   onUpdateSearchParameter = undefined,
+  setShowSearchWindow = () => {},
+  isLoading,
 }) => {
   console.log('searchParameter from search window : ', searchParameter);
+  const searchKey = useAppSelector(getSearchKey);
   const { parameterId, value } = searchParameter!;
 
   const highlightMatchingText = (
@@ -69,15 +76,16 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                   console.log('teamMember : ', teamMember);
                   onUpdateSearchParameter?.(
                     parameterId,
-                    value,
+                    searchKey,
                     teamMember?.userId
                   );
+                  setShowSearchWindow?.(false);
                 }}
               >
                 <Avatar title={teamMember?.name} size={28} />
                 <View className="order-search-result-teamMembers-teamMember-info">
                   <Text className="order-search-result-teamMembers-teamMember-info-name font-regular">
-                    {highlightMatchingText(teamMember?.name, value)}
+                    {highlightMatchingText(teamMember?.name, searchKey)}
                   </Text>
                   <Text className="order-search-result-teamMembers-teamMember-info-mobile font-regular">
                     {teamMember?.mobile?.slice(3)}
@@ -111,11 +119,10 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                 key={product?.id}
                 onPress={() => {
                   console.log('product : ', product);
-                  onUpdateSearchParameter?.(
-                    parameterId,
-                    value,
-                    product?.productVariants?.[0]?.productVariantId!.toString()
-                  );
+                  onUpdateSearchParameter?.(parameterId, searchKey, [
+                    product?.productVariants?.[0]?.productVariantId!.toString(),
+                  ]);
+                  setShowSearchWindow?.(false);
                 }}
               >
                 <View className="order-search-result-products-product-image">
@@ -185,13 +192,18 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
                 key={customer?.id}
                 onPress={() => {
                   console.log('customer : ', customer);
-                  onUpdateSearchParameter?.(parameterId, value, customer?.id);
+                  onUpdateSearchParameter?.(
+                    parameterId,
+                    searchKey,
+                    customer?.id
+                  );
+                  setShowSearchWindow?.(false);
                 }}
               >
                 <Avatar title={customer?.name} size={28} />
                 <View className="order-search-result-customers-customer-info">
                   <Text className="order-search-result-customers-customer-info-name font-regular">
-                    {highlightMatchingText(customer?.name, value)}
+                    {highlightMatchingText(customer?.name, searchKey)}
                   </Text>
                   <Text className="order-search-result-customers-customer-info-mobile font-regular">
                     {customer?.mobile?.slice(2)}
@@ -214,7 +226,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
         return renderCustomers();
       case 'userId':
         return renderTeamMembers();
-      case 'productVariantId':
+      case 'productVariantIds':
         return renderProducts();
       default:
         return null;
@@ -227,7 +239,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
         {searchResults?.length} result{searchResults?.length > 1 ? 's' : ''}{' '}
         found for "<Text className="font-bold">{value}</Text>"
       </Text>
-      {renderSearchResults()}
+      {isLoading ? <LoadingSpinner size={'small'} /> : renderSearchResults()}
     </View>
   );
 };

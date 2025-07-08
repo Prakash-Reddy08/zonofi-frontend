@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -52,10 +52,16 @@ export const OrderListScreen: React.FC = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    showSearchWindow,
+    setShowSearchWindow,
+    searchFilterKey,
+    setSearchFilterKey,
+    showFilter,
+    setShowFilter,
+    showSearch,
+    setShowSearch,
+    isSearchListApiLoading,
   } = useOrderList();
-
-  const [showFilter, setShowFilter] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
 
   const { dateRangeSelection: appliedDateRange, resetRange } =
     useUrlDateRange();
@@ -95,6 +101,8 @@ export const OrderListScreen: React.FC = () => {
             },
           ],
           showSearch,
+          showSearchWindow,
+          setShowSearchWindow,
           searchElement: (
             <SearchByCriteria
               criterias={searchCriterias}
@@ -102,12 +110,12 @@ export const OrderListScreen: React.FC = () => {
               selectedCriteria={selectedCriteria}
               onUpdateSearchParameter={updateSearchParameter}
               fetchSearchListApi={fetchSearchListApi}
+              searchKey={searchFilterKey}
+              setSearchKey={setSearchFilterKey}
               onSearchCancel={() => {
                 setShowSearch(false);
                 onSearchCancel();
               }}
-              searchResults={searchResult}
-              searchParameter={searchParameter!}
             />
           ),
           searchResults: searchResult &&
@@ -117,27 +125,31 @@ export const OrderListScreen: React.FC = () => {
                 searchResults={searchResult}
                 searchParameter={searchParameter}
                 onUpdateSearchParameter={updateSearchParameter}
+                setShowSearchWindow={setShowSearchWindow}
+                isLoading={isSearchListApiLoading}
               />
             ),
         }}
         screenProps={{ onScroll }}
       >
-        <SearchWithFilter
-          filterElement={
-            <StatusFilters
-              items={statusFilters}
-              onItemPress={({ id }) => updateStatusFilter(id)}
-            />
-          }
-          searchElement={() => <div />}
-        />
+        {!(searchParameter?.value && searchParameter?.value.length > 0) && (
+          <SearchWithFilter
+            filterElement={
+              <StatusFilters
+                items={statusFilters}
+                onItemPress={({ id }) => updateStatusFilter(id)}
+              />
+            }
+          />
+        )}
         <View className="order-list-content">
-          {isEmpty(ordersData) && (
-            <EmptyStateView
-              imageSrc={emptyStateMap[lastPath as string]?.image}
-              message={emptyStateMap[lastPath as string]?.message}
-            />
-          )}
+          {isEmpty(searchResult) ||
+            (isEmpty(ordersData) && (
+              <EmptyStateView
+                imageSrc={emptyStateMap[lastPath as string]?.image}
+                message={emptyStateMap[lastPath as string]?.message}
+              />
+            ))}
 
           {searchParameter?.parameterId === 'searchKeyword' &&
             searchParameter?.value.length > 0 &&

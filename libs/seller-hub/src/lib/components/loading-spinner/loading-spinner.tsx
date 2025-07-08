@@ -20,6 +20,7 @@ export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       wrapperStyle={{
         padding: '8px',
       }}
+      color="#132c45"
     />
   );
   // return (
