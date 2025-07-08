@@ -96,6 +96,17 @@
       align-self: center;
     }
   }
+
+  .stock-price {
+    font-size: 14px;
+    color: #8c8c8c;
+    display: flex;
+    gap: 4px;
+
+    &-amount {
+      color: #000000;
+    }
+  }
 }
 
 .product-add-card-view {
