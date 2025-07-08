@@ -7,7 +7,7 @@ import { isNull } from 'lodash';
 
 interface StockToggleProps {
   product: ProductVariant;
-  toggleProductAvaiablity?: (product: ProductVariant) => void;
+  toggleProductAvaiablity?: (product: ProductVariant) => Promise<boolean>;
 }
 
 export const StockToggle: React.FC<StockToggleProps> = ({
@@ -16,9 +16,9 @@ export const StockToggle: React.FC<StockToggleProps> = ({
 }) => {
   const [stock, setStock] = useState(product.stock > 0);
 
-  const onToggle = () => {
-    toggleProductAvaiablity?.(product);
-    setStock((prev) => !prev);
+  const onToggle = async () => {
+    const isSuccess = await toggleProductAvaiablity?.(product);
+    if (isSuccess) setStock((prev) => !prev);
   };
 
   return (
@@ -31,7 +31,7 @@ export const StockToggle: React.FC<StockToggleProps> = ({
         onChange={onToggle}
         switcherStyles={{
           noSelectBg: '#f0f0f0',
-          thumbColor: '#8C8C8C',
+          thumbColor: stock ? '#ffffff' : '#8C8C8C',
           switchSize: { width: 64, height: 36 },
           thumbSize: { width: 30, height: 30 },
           checkedTransform: 'translateX(30px)',

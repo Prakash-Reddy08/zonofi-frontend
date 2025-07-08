@@ -124,19 +124,26 @@ export const useProductList = () => {
     searchKeyRef.current = '';
   };
 
-  const toggleProductAvaiablity = (product: ProductVariant) => {
+  const toggleProductAvaiablity = async (product: ProductVariant) => {
     const { parentProductId, id, stock } = product;
-    updateProduct({
+    const updatedStock = !isNil(stock) && stock > 0 ? 0 : 1;
+    const response = await updateProduct({
       workspaceId: sellerWorkspaceId,
       id: parentProductId,
       productVariants: [
         {
           id,
-          stockOnHand: !isNil(stock) && stock > 0 ? 0 : 1,
+          stockOnHand: updatedStock,
           price: product.price,
         },
       ],
-    });
+    }).unwrap();
+    const isSuccess = response.message === 'success';
+    if (isSuccess) {
+      const index = productsData.findIndex((x) => x.id === id);
+      productsData[index].stock = updatedStock;
+    }
+    return isSuccess;
   };
 
   const onSavePrices = () => {
