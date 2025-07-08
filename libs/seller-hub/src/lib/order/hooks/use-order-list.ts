@@ -14,7 +14,6 @@ import {
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
   useGetProductsMutation,
-  useLazyGetProductsQueryQuery,
 } from '@zonofi/zono-money-store';
 import { getOrderStatus, isThisWeek, isToday } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';

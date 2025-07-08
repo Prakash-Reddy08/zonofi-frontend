@@ -20,14 +20,6 @@ const ProductApi = zonoApi.injectEndpoints({
         params: { ...args.params, sellerWorkspaceId: args.workspaceId },
       }),
     }),
-    getProductsQuery: builder.query<ProductListResponse, ProductsRequest>({
-      query: (args) => ({
-        url: `hub/commerce-v2/products/search/${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-        params: { ...args.params, sellerWorkspaceId: args.workspaceId },
-      }),
-    }),
     getProductsByCustomer: builder.mutation<
       ProductListResponse,
       ProductsRequest
@@ -113,7 +105,6 @@ const ProductApi = zonoApi.injectEndpoints({
 
 export const {
   useGetProductsMutation,
-  useLazyGetProductsQueryQuery,
   useGetProductsByCustomerMutation,
   useParseFileMutation,
   useParseImageToProductsMutation,
