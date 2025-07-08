@@ -107,7 +107,58 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
         </View>
         <Divider colorVariant={DividerColorVariant.SECONDARY} />
 
-        {/* filter left */}
+        <View className="filter-modal__container-view">
+          {/* filter left */}
+          <View className="filter-modal-left-box">
+            {hasSortFilters && (
+              <TouchableOpacity
+                onPress={() => {
+                  setCurrentIndex(0);
+                }}
+                className={`filter-modal-left-box sort-top-space ${
+                  currentIndex === 0 && 'selcted-item-bg'
+                }`}
+              >
+                <Text
+                  className={`filter-modal-left-box-text ${
+                    currentIndex === 0 && 'selcted-item-text'
+                  } font-semibold`}
+                >
+                  {'Sort'}
+                </Text>
+              </TouchableOpacity>
+            )}
+            <View className="filter-modal-left-box-selected">
+              <Text className="filter-modal-left-box--filter-text font-semibold">
+                {'FILTER'}
+              </Text>
+            </View>
+            {allFilters?.map((item, index) => {
+              const updatedIndex = hasSortFilters ? index + 1 : index;
+
+              return (
+                <TouchableOpacity
+                  key={item}
+                  onPress={() => {
+                    setCurrentIndex(updatedIndex);
+                  }}
+                  className={`filter-modal-left-box ${
+                    currentIndex === updatedIndex ? 'selcted-item-bg' : ''
+                  }`}
+                >
+                  <Text
+                    className={`filter-modal-left-box-text ${
+                      currentIndex === updatedIndex && 'selcted-item-text'
+                    } font-semibold`}
+                  >
+                    {item}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <View className="filter-modal-left-box-divider" />
+        </View>
       </Box>
     </SwipeableDrawer>
   );

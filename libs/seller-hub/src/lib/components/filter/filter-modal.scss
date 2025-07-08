@@ -11,10 +11,9 @@
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-  gap: 20px;
 
   &-header {
-    padding: 0 20px;
+    padding: 0px 20px 20px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -28,5 +27,40 @@
   &--heading-text {
     font-size: 18px;
     color: #000000;
+  }
+
+  &-view {
+    flex-direction: row;
+  }
+}
+
+.filter-modal-left-box {
+  &.sort-top-space {
+    margin-top: 16px;
+  }
+  &.selcted-item-bg {
+    background-color: #d9d9d9;
+  }
+
+  &-text {
+    padding: 14px 50px 14px 16px;
+    font-size: 16px;
+    color: #8c8c8c;
+
+    &.selcted-item-text {
+      color: #000000;
+    }
+  }
+
+  &--filter-text {
+    padding: 13px 50px 13px 16px;
+    font-size: 14px;
+    color: #000000;
+  }
+
+  &-divider {
+    width: 1px;
+    background-color: var(--gray-200);
+    align-self: stretch;
   }
 }
