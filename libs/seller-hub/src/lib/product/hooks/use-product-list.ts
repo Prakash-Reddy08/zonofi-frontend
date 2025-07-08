@@ -23,6 +23,7 @@ export const useProductList = () => {
     useCreateUpdateProductMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
@@ -162,15 +163,8 @@ export const useProductList = () => {
         }).unwrap()
     );
     Promise.all(promises)
-      .then((response) => {
-        dispatch(
-          showToast({
-            message: 'Prices updated successfully',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
+      .then(() => {
+        setSuccessState(true);
         setUpdatedProducts({});
       })
       .catch(() =>
@@ -215,5 +209,7 @@ export const useProductList = () => {
     onUpdatePrice,
     updatedProducts,
     updateLoading: updateProductResponse.isLoading,
+    successState,
+    setSuccessState,
   };
 };
