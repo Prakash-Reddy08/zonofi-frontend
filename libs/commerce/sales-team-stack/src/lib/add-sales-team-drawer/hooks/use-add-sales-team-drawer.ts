@@ -1,18 +1,76 @@
 import React, { useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { SalesTeamDetailsList } from '../interface';
+import {
+  SalesTeamDetailsList,
+  TeamMemberDataValidationType,
+  ValidationResult,
+} from '../interface';
+
+const validationResultInitialState: ValidationResult = {
+  error: false,
+  message: '',
+};
+const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
+  {
+    name: validationResultInitialState,
+    mobile: validationResultInitialState,
+    email: validationResultInitialState,
+    code: validationResultInitialState,
+    role: validationResultInitialState,
+  };
 
 export const useAddSalesTeamDrawer = () => {
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
       name: '',
-      mobileNo: '',
+      mobile: '',
       email: '',
-      EmpCode: '',
+      code: '',
       role: '',
     });
 
+  const [teamMemberDataValidation, setTeamMemberDataValidation] =
+    useState<TeamMemberDataValidationType>(
+      ValidationTeamMemberVAlidationInitialState
+    );
+
+  const validationRules: Record<string, (value, state) => ValidationResult> = {
+    name: (val) => ({
+      error: val.length === 0,
+      message: 'Member Name Required',
+    }),
+    mobile: (val) => ({
+      error: val.length < 10,
+      message: 'Invalid Phone Number',
+    }),
+    email: (val) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+
+    code: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+    role: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+  };
+
   const updateSalesTeamDetails = (name: string, value: string) => {
+    const validationResult = validationRules[name]?.(
+      value,
+      teamMemberDataValidation
+    ) || { error: false, message: '' };
+    setTeamMemberDataValidation((prev) => ({
+      ...prev,
+      [name]: validationResult,
+    }));
+
     setAddSalesTeamDetails((prev) => {
       return { ...prev, [name]: value };
     });
@@ -74,5 +132,6 @@ export const useAddSalesTeamDrawer = () => {
     teamMemberOptions,
     addSalesTeamDetails,
     updateSalesTeamDetails,
+    teamMemberDataValidation,
   };
 };

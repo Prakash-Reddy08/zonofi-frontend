@@ -1,17 +1,22 @@
 import { option, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
-import { SalesTeamDetailsList } from './interface';
+import {
+  SalesTeamDetailsList,
+  TeamMemberDataValidationType,
+} from './interface';
 
 interface AddSalesMemberRoleProps {
   teamMemberOptions: any;
   addSalesTeamDetails: SalesTeamDetailsList;
   updateSalesTeamDetails: (key: string, value: string) => void;
+  teamMemberDataValidation: TeamMemberDataValidationType;
 }
 
 export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
   teamMemberOptions,
   addSalesTeamDetails,
   updateSalesTeamDetails,
+  teamMemberDataValidation,
 }) => {
   return (
     <div className="add-sales-member-role">
