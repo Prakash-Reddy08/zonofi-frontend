@@ -20,6 +20,18 @@ interface SearchByCriteriaProps {
   criterias: SearchCriteriaItems[];
   onSelectCriteria: (id: string) => void;
   selectedCriteria: string;
+  onUpdateSearchParameter: (
+    parmamId: string,
+    value: string,
+    updateSearchValue?: string
+  ) => void;
+  fetchSearchListApi: ({
+    paramId,
+    value,
+  }: {
+    paramId: string;
+    value: string;
+  }) => any;
 }
 
 export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
@@ -27,6 +39,8 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   criterias,
   onSelectCriteria,
   selectedCriteria,
+  onUpdateSearchParameter,
+  fetchSearchListApi,
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
   const open = Boolean(anchorEl);
@@ -44,6 +58,7 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
   const onChangeCriteria = (id: string) => {
     onSelectCriteria(id);
     setSearchKey('');
+    onUpdateSearchParameter(id, '');
     handleClose();
   };
 
@@ -70,7 +85,15 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
               className="search-input font-medium"
               placeholder={currentCriteria.placeholder}
               value={searchKey}
-              onChange={(e) => setSearchKey(e.target.value)}
+              onChange={(e) => {
+                setSearchKey(e.target.value);
+                onUpdateSearchParameter(selectedCriteria, e.target.value);
+                e.target.value?.length >= 2 &&
+                  fetchSearchListApi({
+                    paramId: selectedCriteria,
+                    value: e.target.value,
+                  });
+              }}
             />
             <CrossIcon
               color="#000"

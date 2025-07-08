@@ -1088,3 +1088,9 @@ export interface OrderFilterResponse {
     [key: string]: string;
   };
 }
+
+export interface OrderSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string;
+}

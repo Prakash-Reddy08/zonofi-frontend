@@ -145,7 +145,7 @@ export const OrderDetailsScreen: React.FC = () => {
           leftIcon: SVGS.BackArrow,
           ...(poDetailsData?.orderState === 'Approved'
             ? {}
-            : { rightComponent: <RightAddComponent /> }),
+            : { rightIcons: [{ icon: <RightAddComponent /> }] }),
         }}
       >
         <View
@@ -234,7 +234,7 @@ export const OrderDetailsScreen: React.FC = () => {
             )}
           </View>
           <View
-            className={`order-details-button-view ${orderStatus.toLowerCase()}`}
+            className={`order-details-button-view ${orderStatus?.toLowerCase()}`}
           >
             {orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
               <>
