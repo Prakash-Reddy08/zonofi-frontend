@@ -354,7 +354,9 @@ export const ProductsScreen: React.FC = () => {
 
         {selectedTab === 0 ? (
           isLoading ? (
-            <TableSkeleton columnCount={5} />
+            <div className="products-screen-loading">
+              <TableSkeleton columnCount={5} />
+            </div>
           ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
             <ProductsList
               data={productsData ?? []}
