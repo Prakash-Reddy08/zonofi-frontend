@@ -16,8 +16,8 @@ export const useSearchListApi = (
   searchParmeter: OrderSearchParameter,
   fetchOrderSearchApi: (params: any) => any,
   getCustomerSearchApi: (params: any) => any,
-  getTeamMemberSearchApi: (params: any) => any
-  // fetchProductSearchApi
+  getTeamMemberSearchApi: (params: any) => any,
+  fetchProductSearchApi: any
 ) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
@@ -28,13 +28,10 @@ export const useSearchListApi = (
       buildParams: (value, workspaceId) => ({
         workspaceId,
         searchKey: value,
-        includeCustomerGroupAssignments: 1,
-        includeWorkspaceMembers: 1,
-        includeTeamCustomersMapping: true,
       }),
     },
     searchKeyword: {
-      api: () => {} /*fetchOrderSearchApi*/,
+      api: fetchOrderSearchApi,
       searchKeyMinLen: 3,
       buildParams: (value, workspaceId, appliedDateRange) => ({
         params: { workspaceId: workspaceId },
@@ -66,7 +63,7 @@ export const useSearchListApi = (
     userId: {
       api: getTeamMemberSearchApi,
       searchKeyMinLen: 2,
-      buildParams: (value, workspaceId, searchKey) => ({
+      buildParams: (value, workspaceId) => ({
         workspaceId,
         sellerWorkspaceId: workspaceId,
         includeInactive: true,
@@ -76,9 +73,18 @@ export const useSearchListApi = (
       }),
     },
     productVariantId: {
-      api: () => {} /*fetchProductSearchApi*/,
+      api: fetchProductSearchApi,
       searchKeyMinLen: 3,
-      buildParams: (value, workspaceId) => ({ workspaceId, variantId: value }),
+      buildParams: (value, workspaceId) => ({
+        workspaceId: sellerWorkspaceId,
+        params: {
+          customerId: '',
+          pageSize: 40,
+        },
+        body: {
+          searchKey: value,
+        },
+      }),
     },
   };
 
@@ -93,6 +99,8 @@ export const useSearchListApi = (
   }) => {
     const config = searchListParamIdToApiMap[paramId];
 
+    console.log('recieved config : ', config);
+
     if (!config) {
       throw new Error(`No API configuration found for paramId: ${paramId}`);
     }
@@ -101,6 +109,12 @@ export const useSearchListApi = (
       value,
       sellerWorkspaceId,
       appliedDateRange
+    );
+
+    console.log(
+      'config.searchKeyMinLen <= value.length && config.api(params) : ',
+      params,
+      config.searchKeyMinLen <= value.length && config.api(params)
     );
     return (
       config.searchKeyMinLen <= value.length && config.api(params).unwrap()

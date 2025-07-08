@@ -1,8 +1,13 @@
 import React from 'react';
 import './order-search-result.scss';
 import { Text, View } from '../../common';
-import { OrderSearchParameter } from '@zonofi/zono-money-store';
-import { Avatar } from '../../components';
+import {
+  OrderSearchParameter,
+  Product,
+  ProductVariantCategory,
+} from '@zonofi/zono-money-store';
+import { Avatar, ProductImage } from '../../components';
+import { tagsColorScheme } from '../../constants';
 
 interface OrderSearchResultProps {
   searchResults: any[];
@@ -53,135 +58,152 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
 
   const renderTeamMembers = () => {
     return (
-      <View className="order-search-result-teamMembers">
-        {searchResults.map((teamMember, idx, teamMembersArr) => (
-          <>
-            <View
-              className="order-search-result-teamMembers-teamMember"
-              key={teamMember?.userId}
-              onPress={() => {
-                console.log('teamMember : ', teamMember);
-                onUpdateSearchParameter?.(
-                  parameterId,
-                  value,
-                  teamMember?.userId
-                );
-              }}
-            >
-              <Avatar title={teamMember?.name} size={28} />
-              <View className="order-search-result-teamMembers-teamMember-info">
-                <Text className="order-search-result-teamMembers-teamMember-info-name font-regular">
-                  {highlightMatchingText(teamMember?.name, value)}
-                </Text>
-                <Text className="order-search-result-teamMembers-teamMember-info-mobile font-regular">
-                  {teamMember?.mobile?.slice(3)}
-                </Text>
-                <Text className="order-search-result-teamMembers-teamMember-info-bullet font-regular">
-                  •
-                </Text>
-                <Text className="order-search-result-teamMembers-teamMember-info-role font-regular">
-                  {teamMember?.userType}
-                </Text>
+      <View className="order-search-result-wrapper">
+        <View className="order-search-result-teamMembers">
+          {searchResults.map((teamMember, idx, teamMembersArr) => (
+            <>
+              <View
+                className="order-search-result-teamMembers-teamMember"
+                key={teamMember?.userId}
+                onPress={() => {
+                  console.log('teamMember : ', teamMember);
+                  onUpdateSearchParameter?.(
+                    parameterId,
+                    value,
+                    teamMember?.userId
+                  );
+                }}
+              >
+                <Avatar title={teamMember?.name} size={28} />
+                <View className="order-search-result-teamMembers-teamMember-info">
+                  <Text className="order-search-result-teamMembers-teamMember-info-name font-regular">
+                    {highlightMatchingText(teamMember?.name, value)}
+                  </Text>
+                  <Text className="order-search-result-teamMembers-teamMember-info-mobile font-regular">
+                    {teamMember?.mobile?.slice(3)}
+                  </Text>
+                  <Text className="order-search-result-teamMembers-teamMember-info-bullet font-regular">
+                    •
+                  </Text>
+                  <Text className="order-search-result-teamMembers-teamMember-info-role font-regular">
+                    {teamMember?.userType}
+                  </Text>
+                </View>
               </View>
-            </View>
-            {teamMembersArr?.length - 1 > idx && (
-              <View className="order-search-result-teamMembers-divider" />
-            )}
-          </>
-        ))}
+              {teamMembersArr?.length - 1 > idx && (
+                <View className="order-search-result-teamMembers-divider" />
+              )}
+            </>
+          ))}
+        </View>
       </View>
     );
   };
-  //   const renderOrders = () => {
-  //     return (
-  //       <View className="order-search-result-orders">
-  //         {searchResults.map((order, idx, ordersArr) => (
-  //           <>
-  //             <View
-  //               className="order-search-result-orders-customer"
-  //               key={order?.id}
-  //               onPress={() => {
-  //                 console.log('customer : ', order);
-  //                 onUpdateSearchParameter(parameterId, value, order?.id);
-  //               }}
-  //             >
-  //               <Avatar title={order?.name} size={28} />
-  //               <View className="order-search-result-orders-order-info">
-  //                 <Text className="order-search-result-orders-order-info-name font-regular">
-  //                   {highlightMatchingText(order?.name, value)}
-  //                 </Text>
-  //                 <Text className="order-search-result-orders-order-info-mobile font-regular">
-  //                   {order?.mobile?.slice(2)}
-  //                 </Text>
-  //               </View>
-  //             </View>
-  //             {ordersArr?.length - 1 > idx && (
-  //               <View className="order-search-result-orders-divider" />
-  //             )}
-  //           </>
-  //         ))}
-  //       </View>
-  //     );
-  //   };
+
   const renderProducts = () => {
     return (
-      <View className="order-search-result-products">
-        {searchResults.map((product, idx, productsArr) => (
-          <>
-            <View
-              className="order-search-result-products-product"
-              key={product?.id}
-              onPress={() => {
-                console.log('product : ', product);
-                onUpdateSearchParameter?.(parameterId, value, product?.id);
-              }}
-            >
-              <Avatar title={product?.name} size={28} />
-              <View className="order-search-result-products-product-info">
-                <Text className="order-search-result-products-product-info-name font-regular">
-                  {highlightMatchingText(product?.name, value)}
-                </Text>
-                <Text className="order-search-result-products-product-info-mobile font-regular">
-                  {product?.mobile?.slice(2)}
-                </Text>
+      <View className="order-search-result-wrapper">
+        <View className="order-search-result-products">
+          {(searchResults as Product[]).map((product, idx, productsArr) => (
+            <>
+              <View
+                className="order-search-result-products-product"
+                key={product?.id}
+                onPress={() => {
+                  console.log('product : ', product);
+                  onUpdateSearchParameter?.(
+                    parameterId,
+                    value,
+                    product?.productVariants?.[0]?.productVariantId!.toString()
+                  );
+                }}
+              >
+                <View className="order-search-result-products-product-image">
+                  <ProductImage
+                    productImage={
+                      product?.productVariants?.[0]?.assets?.[0]?.redirectUrl
+                    }
+                  />
+                </View>
+                <View className="order-search-result-products-product-info">
+                  <Text className="order-search-result-products-product-info-name font-semibold">
+                    {product?.productVariants?.[0]?.name}
+                  </Text>
+                  <Text className="order-search-result-products-product-info-tags font-medium">
+                    {product?.productVariants?.[0]?.categories?.map(
+                      (category: ProductVariantCategory, idx, categories) => {
+                        return idx <= 2 ? (
+                          <View
+                            className="order-search-result-products-product-info-tags-tag"
+                            key={category?.categoryId}
+                            style={{
+                              backgroundColor:
+                                tagsColorScheme?.[idx]?.backgroundColor,
+                              color: tagsColorScheme?.[idx]?.color,
+                            }}
+                          >
+                            <Text className="order-search-result-products-product-info-tags-tag-text font-semibold">
+                              {category?.categoryName}
+                            </Text>
+                          </View>
+                        ) : (
+                          <View
+                            className="order-search-result-products-product-info-tags-exrta"
+                            style={{
+                              backgroundColor: '#F0F0F0',
+                              color: '#000000',
+                            }}
+                          >
+                            <Text className="order-search-result-products-product-info-tags-exrta-text font-medium">
+                              +{categories?.length - 3}
+                            </Text>
+                          </View>
+                        );
+                      }
+                    )}
+                  </Text>
+                </View>
               </View>
-            </View>
-            {productsArr?.length - 1 > idx && (
-              <View className="order-search-result-products-divider" />
-            )}
-          </>
-        ))}
+              {productsArr?.length - 1 > idx && (
+                <View className="order-search-result-products-divider" />
+              )}
+            </>
+          ))}
+        </View>
       </View>
     );
   };
+
   const renderCustomers = () => {
     return (
-      <View className="order-search-result-customers">
-        {searchResults.map((customer, idx, customersArr) => (
-          <>
-            <View
-              className="order-search-result-customers-customer"
-              key={customer?.id}
-              onPress={() => {
-                console.log('customer : ', customer);
-                onUpdateSearchParameter?.(parameterId, value, customer?.id);
-              }}
-            >
-              <Avatar title={customer?.name} size={28} />
-              <View className="order-search-result-customers-customer-info">
-                <Text className="order-search-result-customers-customer-info-name font-regular">
-                  {highlightMatchingText(customer?.name, value)}
-                </Text>
-                <Text className="order-search-result-customers-customer-info-mobile font-regular">
-                  {customer?.mobile?.slice(2)}
-                </Text>
+      <View className="order-search-result-wrapper">
+        <View className="order-search-result-customers">
+          {searchResults.map((customer, idx, customersArr) => (
+            <>
+              <View
+                className="order-search-result-customers-customer"
+                key={customer?.id}
+                onPress={() => {
+                  console.log('customer : ', customer);
+                  onUpdateSearchParameter?.(parameterId, value, customer?.id);
+                }}
+              >
+                <Avatar title={customer?.name} size={28} />
+                <View className="order-search-result-customers-customer-info">
+                  <Text className="order-search-result-customers-customer-info-name font-regular">
+                    {highlightMatchingText(customer?.name, value)}
+                  </Text>
+                  <Text className="order-search-result-customers-customer-info-mobile font-regular">
+                    {customer?.mobile?.slice(2)}
+                  </Text>
+                </View>
               </View>
-            </View>
-            {customersArr?.length - 1 > idx && (
-              <View className="order-search-result-customers-divider" />
-            )}
-          </>
-        ))}
+              {customersArr?.length - 1 > idx && (
+                <View className="order-search-result-customers-divider" />
+              )}
+            </>
+          ))}
+        </View>
       </View>
     );
   };
@@ -195,7 +217,7 @@ export const OrderSearchResult: React.FC<OrderSearchResultProps> = ({
       case 'productVariantId':
         return renderProducts();
       default:
-        return renderCustomers();
+        return null;
     }
   };
 

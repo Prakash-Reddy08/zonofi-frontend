@@ -13,12 +13,14 @@ import {
   OrderSearchParameter,
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
+  useGetProductsMutation,
+  useLazyGetProductsQueryQuery,
 } from '@zonofi/zono-money-store';
 import { getOrderStatus, isThisWeek, isToday } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
-import { searchCriterias } from '../helper';
+import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
 
@@ -35,6 +37,8 @@ export const useOrderList = () => {
   const [fetchOrdersFilter, ordersFilterResponse] = useOrdersFiltersMutation();
   const [getTeamMemberSearchApi, teamMemberSearchApiResponse] =
     useLazyGetTeamSearchQuery();
+  const [fetchProductSearchApi, productSearchApiResponse] =
+    useGetProductsMutation();
 
   const { dateRangeSelection: appliedDateRange, updateRange } =
     useUrlDateRange();
@@ -65,8 +69,8 @@ export const useOrderList = () => {
     searchParameter,
     fetchOrderSearchApi,
     getCustomerSearchApi,
-    getTeamMemberSearchApi
-    // fetchProductSearchApi
+    getTeamMemberSearchApi,
+    fetchProductSearchApi
   );
 
   const updateStatusFilter = (status: string) => {
@@ -141,7 +145,7 @@ export const useOrderList = () => {
       case 'searchKeyword':
         return orderSearchApiResponse?.data?.order ?? [];
       case 'productVariantId':
-        return [];
+        return productSearchApiResponse?.data?.products ?? [];
       default:
         return [];
     }
@@ -150,6 +154,7 @@ export const useOrderList = () => {
     customerSearchApiResponse,
     teamMemberSearchApiResponse,
     orderSearchApiResponse,
+    productSearchApiResponse,
   ]);
 
   const statusFilter = useMemo(() => {
@@ -285,6 +290,11 @@ export const useOrderList = () => {
       !isEmpty(searchParameter.parameterId) &&
       !isEmpty(searchParameter.value)
     ) {
+      console.log(
+        'calling search api for : ',
+        searchParameter.parameterId,
+        searchParameter.value
+      );
       fetchSearchListApi({
         paramId: searchParameter.parameterId,
         value: searchParameter.value,
@@ -296,6 +306,9 @@ export const useOrderList = () => {
   useEffect(() => {
     console.log('searchParameter', searchParameter);
   }, [searchParameter]);
+  useEffect(() => {
+    console.log('productSearchApiResponse', productSearchApiResponse);
+  }, [productSearchApiResponse]);
 
   return {
     showCalender,

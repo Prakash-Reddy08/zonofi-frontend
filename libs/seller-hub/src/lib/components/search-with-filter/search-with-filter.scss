@@ -40,9 +40,12 @@
   .order-search-result {
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     align-items: flex-start;
     gap: 12px;
     width: 100%;
+    max-height: 250px;
+    overflow: hidden;
     padding: 16px;
     box-sizing: border-box;
     background-color: #ffffff;
@@ -53,95 +56,167 @@
       color: #595959;
     }
 
-    &-customers {
+    .order-search-result-wrapper {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
+      align-items: center;
+      justify-content: flex-start;
       width: 100%;
+      overflow: auto;
 
-      &-customer {
+      .order-search-result-customers {
         display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        width: 100%;
 
-        &-info {
+        &-customer {
           display: flex;
-          align-items: center;
           flex-direction: row;
+          align-items: center;
           gap: 8px;
 
-          &-name {
-            font-size: 14px;
-            line-height: 20px;
-            color: #000000;
-          }
+          &-info {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            gap: 8px;
 
-          &-mobile {
-            font-size: 12px;
-            line-height: 16px;
-            color: #8c8c8c;
+            &-name {
+              font-size: 14px;
+              line-height: 20px;
+              color: #000000;
+            }
+
+            &-mobile {
+              font-size: 12px;
+              line-height: 16px;
+              color: #8c8c8c;
+            }
           }
+        }
+
+        &-divider {
+          width: 100%;
+          height: 1px;
+          background-color: #f0f0f0;
         }
       }
 
-      &-divider {
-        width: 100%;
-        height: 1px;
-        background-color: #f0f0f0;
-      }
-    }
-
-    &-teamMembers {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      width: 100%;
-
-      &-teamMember {
+      .order-search-result-products {
         display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        width: 100%;
 
-        &-info {
+        &-product {
           display: flex;
-          align-items: center;
+          width: 100%;
           flex-direction: row;
+          align-items: center;
           gap: 8px;
 
-          &-name {
-            font-size: 14px;
-            line-height: 20px;
-            color: #000000;
+          &-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            border: 0.5px solid #d9d9d9;
+            padding: 5px;
+            box-sizing: border-box;
           }
 
-          &-mobile {
-            font-size: 12px;
-            line-height: 16px;
-            color: #8c8c8c;
-          }
+          &-info {
+            display: flex;
+            align-items: flex-start;
+            flex-direction: column;
 
-          &-bullet {
-            font-size: 12px;
-            line-height: 16px;
-            color: #8c8c8c;
-          }
+            &-name {
+              font-size: 14px;
+              line-height: 20px;
+              color: #000000;
+            }
 
-          &-role {
-            font-size: 12px;
-            line-height: 16px;
-            color: #8c8c8c;
+            &-tags {
+              display: flex;
+              flex-direction: row;
+              gap: 8px;
+              justify-content: flex-start;
+
+              &-tag {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+                padding: 2px 4px;
+                box-sizing: border-box;
+
+                &-text {
+                  font-size: 10px;
+                  line-height: 14px;
+                }
+              }
+            }
           }
+        }
+        &-divider {
+          width: 100%;
+          height: 1px;
+          background-color: #f0f0f0;
         }
       }
 
-      &-divider {
+      .order-search-result-teamMembers {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
         width: 100%;
-        height: 1px;
-        background-color: #f0f0f0;
+
+        &-teamMember {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 8px;
+
+          &-info {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+            gap: 8px;
+
+            &-name {
+              font-size: 14px;
+              line-height: 20px;
+              color: #000000;
+            }
+
+            &-mobile {
+              font-size: 12px;
+              line-height: 16px;
+              color: #8c8c8c;
+            }
+
+            &-bullet {
+              font-size: 12px;
+              line-height: 16px;
+              color: #8c8c8c;
+            }
+
+            &-role {
+              font-size: 12px;
+              line-height: 16px;
+              color: #8c8c8c;
+            }
+          }
+        }
+
+        &-divider {
+          width: 100%;
+          height: 1px;
+          background-color: #f0f0f0;
+        }
       }
     }
   }

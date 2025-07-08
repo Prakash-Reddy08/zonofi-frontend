@@ -55,13 +55,15 @@ export const SearchWithFilter: React.FC<SearchWithFilterProps> = ({
         )}
         {searchActive ? searchElement(CancelBtn) : filterElement}
       </View>
-      {searchResults && searchResults.length > 0 && (
-        <OrderSearchResult
-          searchResults={searchResults}
-          searchParameter={searchParameter}
-          onUpdateSearchParameter={onUpdateSearchParameter}
-        />
-      )}
+      {searchResults &&
+        searchResults.length > 0 &&
+        searchParameter?.parameterId !== 'searchKeyword' && (
+          <OrderSearchResult
+            searchResults={searchResults}
+            searchParameter={searchParameter}
+            onUpdateSearchParameter={onUpdateSearchParameter}
+          />
+        )}
     </View>
   );
 };

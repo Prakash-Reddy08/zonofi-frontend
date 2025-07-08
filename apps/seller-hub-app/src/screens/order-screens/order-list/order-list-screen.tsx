@@ -5,6 +5,7 @@ import {
   DateRangeSelector,
   SVGS,
   View,
+  Text,
   OrderCard,
   SpinnerLoader,
   getTextFromRange,
@@ -56,6 +57,11 @@ export const OrderListScreen: React.FC = () => {
   const { dateRangeSelection: appliedDateRange, resetRange } =
     useUrlDateRange();
 
+  const dataToRender =
+    searchParameter?.parameterId === 'searchKeyword' && searchResult
+      ? searchResult
+      : ordersData;
+
   return (
     <>
       <BaseLayout
@@ -101,13 +107,25 @@ export const OrderListScreen: React.FC = () => {
             />
           )}
 
-          {ordersData.map((orderItem: OrderDataResponse) => (
-            <OrderCard
-              key={orderItem.id}
-              orderItem={orderItem}
-              onOrderItemPress={onOrderItemPress}
-            />
-          ))}
+          {searchParameter?.parameterId === 'searchKeyword' &&
+            searchParameter?.value.length > 0 &&
+            searchResult && (
+              <Text className="order-list-content-search-result font-regular">
+                {searchResult?.length} result
+                {searchResult?.length > 1 ? 's' : ''} found for "
+                <Text className="font-semibold">{searchParameter?.value}</Text>"
+              </Text>
+            )}
+
+          {(dataToRender as OrderDataResponse[])?.map(
+            (orderItem: OrderDataResponse) => (
+              <OrderCard
+                key={orderItem.id}
+                orderItem={orderItem}
+                onOrderItemPress={onOrderItemPress}
+              />
+            )
+          )}
 
           <View ref={lastItemRef} />
           {pageNo > 1 && isPageLoading && <SpinnerLoader />}
