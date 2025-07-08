@@ -1,5 +1,10 @@
 import React from 'react';
-import { CommonButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  CommonButton,
+  ProductList,
+  SuccessModal,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import { ProductCardVariant } from '@zonofi/zono-money-store';
 import './general-pricing-screen.scss';
@@ -20,6 +25,8 @@ export const GeneralPricingScreen: React.FC = () => {
     onUpdatePrice,
     updatedProducts,
     updateLoading,
+    successState,
+    setSuccessState,
   } = useProductList();
 
   return (
@@ -53,6 +60,12 @@ export const GeneralPricingScreen: React.FC = () => {
           />
         </div>
       )}
+      <SuccessModal
+        open={successState}
+        onClose={() => setSuccessState(false)}
+        message={'Pricing Updated Successfully!'}
+        description={'Pricing for your products had been updated successfully'}
+      />
     </BaseLayout>
   );
 };

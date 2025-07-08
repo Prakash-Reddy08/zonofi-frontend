@@ -26,7 +26,7 @@ export interface ProductCardProps {
     productVariant: ProductVariant,
     type?: OrderProductActionType
   ) => void;
-  toggleProductAvaiablity?: (val: ProductVariant) => void;
+  toggleProductAvaiablity?: (val: ProductVariant) => Promise<boolean>;
   updatedProducts?: ProductPriceUpdateMap;
   onUpdatePrice?: (item: PriceUpdatedProduct) => void;
 }

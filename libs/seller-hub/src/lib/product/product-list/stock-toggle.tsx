@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './product-list.scss';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
@@ -7,24 +7,31 @@ import { isNull } from 'lodash';
 
 interface StockToggleProps {
   product: ProductVariant;
-  toggleProductAvaiablity?: (product: ProductVariant) => void;
+  toggleProductAvaiablity?: (product: ProductVariant) => Promise<boolean>;
 }
 
 export const StockToggle: React.FC<StockToggleProps> = ({
   product,
   toggleProductAvaiablity,
 }) => {
+  const [stock, setStock] = useState(product.stock > 0);
+
+  const onToggle = async () => {
+    const isSuccess = await toggleProductAvaiablity?.(product);
+    if (isSuccess) setStock((prev) => !prev);
+  };
+
   return (
     <View className="product-card-stock">
       <Text className="product-card-stock-text font-regular">{`Stock ${
-        product.stock > 0 && !isNull(product.stock) ? 'in' : 'out'
+        stock && !isNull(product.stock) ? 'in' : 'out'
       }`}</Text>
       <Switcher
-        checked={product.stock > 0}
-        onChange={() => toggleProductAvaiablity?.(product)}
+        checked={stock}
+        onChange={onToggle}
         switcherStyles={{
           noSelectBg: '#f0f0f0',
-          thumbColor: '#8C8C8C',
+          thumbColor: stock ? '#ffffff' : '#8C8C8C',
           switchSize: { width: 64, height: 36 },
           thumbSize: { width: 30, height: 30 },
           checkedTransform: 'translateX(30px)',
