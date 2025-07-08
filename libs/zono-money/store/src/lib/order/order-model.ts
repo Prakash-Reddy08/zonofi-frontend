@@ -1060,6 +1060,7 @@ export interface OrderFilterRequest {
 export interface OrderFilterResponse {
   status: {
     status: string;
+    statusCount: number;
   }[];
   divisions: {
     divisionId: string;

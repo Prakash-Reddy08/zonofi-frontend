@@ -1,16 +1,16 @@
 import React from 'react';
 
-export interface FilterItem {
+export interface ChipDataItem {
   id: string;
   value: string;
   selected: boolean;
 }
 
-interface StatusFilterItemProps extends FilterItem {
+interface ChipFilterItemProps extends ChipDataItem {
   onPress: () => void;
 }
 
-export const StatusFilterItem: React.FC<StatusFilterItemProps> = ({
+export const ChipFilterItem: React.FC<ChipFilterItemProps> = ({
   selected,
   onPress,
   value,

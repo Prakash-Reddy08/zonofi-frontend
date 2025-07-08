@@ -48,23 +48,12 @@ export const ProductList: React.FC<ProductListProps> = ({
 }) => {
   return (
     <div className="product-list">
-      <SearchWithFilter
-        searchElement={(cancelBtn) => (
-          <SearchBar
-            placeholderText={searchPlaceholder}
-            cancelButton={cancelBtn}
-          />
-        )}
-        filterElement={
-          categoryTree && (
-            <NestedCategories
-              categories={categoryTree}
-              updateSelectedCategories={updateSelectedCategories}
-            />
-          )
-        }
-        onSearchCancel={onSearchCancel}
-      />
+      {categoryTree && (
+        <NestedCategories
+          categories={categoryTree}
+          updateSelectedCategories={updateSelectedCategories}
+        />
+      )}
       {searchKey.length > 0 && total > 0 && (
         <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
       )}

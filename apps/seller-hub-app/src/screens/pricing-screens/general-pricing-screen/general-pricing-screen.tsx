@@ -31,7 +31,7 @@ export const GeneralPricingScreen: React.FC = () => {
 
   return (
     <BaseLayout
-      headerProps={{ title: 'Global Product Prices' }}
+      headerProps={{ title: 'Global Product Prices', rightIcons: [] }}
       screenProps={{ onScroll }}
     >
       <ProductList

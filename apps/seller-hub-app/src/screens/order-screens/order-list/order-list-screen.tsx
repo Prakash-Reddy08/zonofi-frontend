@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -10,14 +10,13 @@ import {
   getTextFromRange,
   EmptyStateView,
   useOrderList,
-  StatusFilters,
+  ChipFilters,
   SearchByCriteria,
   useUrlDateRange,
   FilterModal,
   DateRangeFilter,
   searchCriterias,
   OrderSearchResult,
-  SearchWithFilter,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { OrderDataResponse } from '@zonofi/zono-money-store';
@@ -65,12 +64,27 @@ export const OrderListScreen: React.FC = () => {
       ? searchResult
       : ordersData;
 
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
+
   return (
     <>
       <BaseLayout
         headerProps={{
           title: titleMap[lastPath as string],
-          subtitle: getTextFromRange(appliedDateRange),
           rightIcons: [
             {
               icon: <SearchIcon color="#ffffff" />,
@@ -106,8 +120,6 @@ export const OrderListScreen: React.FC = () => {
                 setShowSearch(false);
                 onSearchCancel();
               }}
-              searchResults={searchResult}
-              searchParameter={searchParameter!}
             />
           ),
           searchResults: searchResult &&
@@ -122,15 +134,7 @@ export const OrderListScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        <SearchWithFilter
-          filterElement={
-            <StatusFilters
-              items={statusFilters}
-              onItemPress={({ id }) => updateStatusFilter(id)}
-            />
-          }
-          searchElement={() => <div />}
-        />
+        <ChipFilters sections={chips} />
         <View className="order-list-content">
           {isEmpty(ordersData) && (
             <EmptyStateView

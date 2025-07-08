@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
@@ -67,9 +67,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
           {items.map(({ icon, label, route, children = [], isExpanded }) => (
-            <>
+            <Fragment key={label}>
               <div
-                key={label}
                 className="side-drawer-list-item font-semibold"
                 onMouseEnter={(e) =>
                   (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
@@ -128,7 +127,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                   ))}
                 </div>
               )}
-            </>
+            </Fragment>
           ))}
         </div>
       </div>
