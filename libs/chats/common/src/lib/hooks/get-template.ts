@@ -37,6 +37,8 @@ import {
   InteractiveListAction,
   buttonsActionSchema,
   InteractiveButtonAction,
+  ctaUrlSchema,
+  InteractiveCtaUrlAction,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import {
@@ -268,6 +270,17 @@ const getButtonsFromInteractiveTemplate = (
       })
     );
     return buttons;
+  } else if (type === 'cta_url' && ctaUrlSchema.safeParse(action).success) {
+    const ctaAction = action as InteractiveCtaUrlAction;
+    const button: TemplateButtons = {
+      text: ctaAction.parameters.display_text,
+      type: TemplateButtonTypeEnum.URL,
+      condition: true,
+      permissions: [],
+      onPress: () => {},
+      navigateTo: ctaAction.parameters.url,
+    };
+    return [button];
   }
   return [];
 };
