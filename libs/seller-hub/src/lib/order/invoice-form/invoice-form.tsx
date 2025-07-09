@@ -37,8 +37,8 @@ interface InvoiceFormProps {
   orderNumId: string;
   refOrderNo: string;
   customerId: string;
-  uploadedFiles: File[];
-  setUploadedFiles: (val: File[]) => void;
+  uploadedFiles: FileUploadOutput[];
+  setUploadedFiles: (val: FileUploadOutput[]) => void;
   activeSelectOption: string;
   setActiveSelectionOption: (val: string) => void;
   errorInput: string;
@@ -47,8 +47,8 @@ interface InvoiceFormProps {
   setUploadError: (val: string) => void;
   listOptions: InvoiceLine[];
   setListOptions: (val: InvoiceLine[]) => void;
-  uploadedFileDetails: File | undefined;
-  setUploadedFileDetails: (val: File | undefined) => void;
+  uploadedFileDetails: FileUploadOutput | undefined;
+  setUploadedFileDetails: (val: FileUploadOutput | undefined) => void;
   dispatchNoteData: DispatchNoteState;
   setDispatchNoteData: React.Dispatch<React.SetStateAction<DispatchNoteState>>;
   invoiceDetails: InvoiceDetailsProps;
@@ -104,7 +104,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         text: 'Upload Invoice',
       };
       formData.append('activity', JSON.stringify(activity));
-      formData.append('file', uploadedFileDetails!);
+      formData.append('file', uploadedFileDetails!.file);
       fetchInvoiceParsedData({
         sellerWorkspaceId: workspaceId,
         body: formData,
