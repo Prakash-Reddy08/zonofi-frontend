@@ -18,7 +18,6 @@ import {
   searchCriterias,
   OrderSearchResult,
   ListSkeleton,
-  SearchWithFilter,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
@@ -220,11 +219,11 @@ export const OrderListScreen: React.FC = () => {
         />
       )}
 
-      {/* <FilterModal
+      <FilterModal
         route={FilterRoute.Order}
         onClose={() => setShowFilter(false)}
         open={showFilter}
-      /> */}
+      />
     </>
   );
 };

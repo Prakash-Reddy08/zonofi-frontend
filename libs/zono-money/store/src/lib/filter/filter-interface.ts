@@ -56,3 +56,15 @@ export type RouteFilterState = {
     filters: FiltersPayload;
   };
 };
+
+export interface AppliedFilters {
+  sortOptions?: {
+    field: string;
+    direction: SortDirection;
+  };
+  listFilter?: Partial<Record<ListFilterKey, string[]>>;
+}
+
+export type AppliedFilterState = {
+  [key in FilterRoute]?: AppliedFilters;
+};

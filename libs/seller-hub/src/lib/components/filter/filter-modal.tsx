@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { ReactNode, useEffect, useMemo, useState } from 'react';
 import './filter-modal.scss';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/system/Box';
@@ -6,59 +6,115 @@ import { View, Text, TouchableOpacity } from '../../common';
 import { Divider } from '../divider';
 import { DividerColorVariant } from '../../constants';
 import { isEmpty } from 'lodash';
-import CheckBoxIcon from '@mui/icons-material/CheckBox';
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
-import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
-import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { CommonButton } from '../button';
+import {
+  applyFiltersByRoute,
+  clearAppliedFilters,
+  dispatch,
+  FilterRoute,
+  getFilterByRoute,
+  ListFilterKey,
+  ListFiltersMap,
+  SortDirection,
+  SortOption,
+  SortOptionsMap,
+  updateFiltersByRoute,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { SortItem } from './sort-item';
+import { ListFilterItem } from './list-filter-item';
+import { SORT_FILTERS } from './sort-filters';
 
 interface FilterModalInterface {
   onClose: () => void;
   open: boolean;
+  route: FilterRoute;
 }
 
 export const FilterModal: React.FC<FilterModalInterface> = ({
   open,
   onClose,
+  route,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const dynamicFilters = {
-    sortFilter: {
-      'By Date': {
-        field: 'orderPlacedAt',
-        display: { ASC: 'Oldest to Newest', DESC: 'Newest to Oldest' },
-        isDefault: 'DESC',
-        selected: 'DESC',
-      },
-      'By Order Amount': {
-        field: 'orderedAmount',
-        display: { ASC: 'Low to High', DESC: 'High to Low' },
-        selected: false,
-      },
-      'By Order Savings': {
-        field: 'orderSavings',
-        display: { ASC: 'Low to High', DESC: 'High to Low' },
-        selected: false,
-      },
-    },
-    listFilter: {
-      'Order Tags': {
-        multiSelect: true,
-        value: [
-          { id: '238', value: 'Workday', selected: false },
-          { id: '239', value: 'Workday2', selected: false },
-          { id: '240', value: '24 hour tag', selected: false },
-        ],
-      },
-    },
+  const initializeStaticFilters = () => {
+    const sortOptions = SORT_FILTERS[route];
+    dispatch(
+      updateFiltersByRoute({ loading: false, route, filter: { sortOptions } })
+    );
   };
 
-  const { sortFilter, listFilter } = dynamicFilters;
+  const { filters: dynamicFilters } = useAppSelector(getFilterByRoute(route));
+  const { sortOptions = {}, listFilter = {} } = dynamicFilters;
 
-  const hasSortFilters = useMemo(() => !isEmpty(sortFilter), [sortFilter]);
+  useEffect(() => {
+    if (open && isEmpty(sortOptions)) initializeStaticFilters();
+  }, [open]);
+
+  const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
 
   const allFilters = useMemo(() => Object.keys(listFilter), [listFilter]);
+
+  const onSortItemPress = (itemId: string, direction: SortDirection) => {
+    const updatedSort = Object.fromEntries(
+      Object.entries(sortOptions).map(([key, sortValue]) => {
+        if (itemId === key) {
+          return [key, { ...sortValue, selected: direction } as SortOption];
+        } else return [key, { ...sortValue, selected: false } as SortOption];
+      })
+    ) as SortOptionsMap;
+    dispatch(
+      updateFiltersByRoute({ route, filter: { sortOptions: updatedSort } })
+    );
+  };
+
+  const onFilterItemPress = (filterKey: ListFilterKey, itemId: string) => {
+    const filters = { ...(listFilter?.[filterKey] || {}) };
+    if (filters) {
+      const { multiSelect = false, values = [] } = filters;
+      const updatedData = values.map((x) => {
+        if (x.id === itemId) {
+          return { ...x, selected: !x.selected };
+        } else {
+          if (multiSelect) return x;
+          else return { ...x, selected: false };
+        }
+      });
+      filters.values = updatedData;
+    }
+    const updatedFilters: Partial<ListFiltersMap> = {
+      ...listFilter,
+      [filterKey]: filters,
+    };
+    dispatch(
+      updateFiltersByRoute({ route, filter: { listFilter: updatedFilters } })
+    );
+  };
+
+  const pages: ReactNode[] = useMemo(() => {
+    const filterPages: ReactNode[] = [];
+
+    if (!isEmpty(sortOptions)) {
+      filterPages.push(
+        <SortItem sortOptions={sortOptions} onItemPress={onSortItemPress} />
+      );
+    }
+
+    Object.entries(listFilter).forEach(([filterKey, data]) => {
+      filterPages.push(
+        <ListFilterItem
+          filterKey={filterKey as ListFilterKey}
+          data={data}
+          onItemPress={(id) =>
+            onFilterItemPress(filterKey as ListFilterKey, id)
+          }
+        />
+      );
+    });
+
+    return filterPages;
+  }, [listFilter, sortOptions]);
 
   return (
     <SwipeableDrawer
@@ -71,9 +127,9 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
     >
       <Box className="filter-modal__container">
         {/* Header */}
-        <View>
+        <View className="filter-modal__contents">
           <View className="filter-modal__container-header">
-            <TouchableOpacity>
+            <TouchableOpacity onPress={onClose}>
               <Text className="filter-modal__heading-subtext font-semibold">
                 Close
               </Text>
@@ -81,7 +137,11 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
             <Text className="filter-modal__heading-text font-semibold">
               Filter
             </Text>
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                dispatch(clearAppliedFilters({ route }));
+              }}
+            >
               <Text className="filter-modal__heading-subtext font-semibold">
                 Clear All
               </Text>
@@ -97,7 +157,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               {hasSortFilters && (
                 <TouchableOpacity
                   onPress={() => setCurrentIndex(0)}
-                  className={`filter-modal-left-box sort-top-space ${
+                  className={`filter-modal-left-box-item ${
                     currentIndex === 0 ? 'selected-item-bg' : ''
                   }`}
                 >
@@ -124,7 +184,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
                   <TouchableOpacity
                     key={item}
                     onPress={() => setCurrentIndex(updatedIndex)}
-                    className={`filter-modal-left-box ${
+                    className={`filter-modal-left-box-item ${
                       isActive ? 'selected-item-bg' : ''
                     }`}
                   >
@@ -145,74 +205,17 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
 
             {/* Right Panel */}
             <View className="filter-modal-right-box">
-              {hasSortFilters && currentIndex === 0 && (
-                <View>
-                  {Object.entries(sortFilter).map(([label, { display }]) => (
-                    <View key={label} className="filter-modal__sort-group">
-                      <Text className="filter-modal__sort-title font-semibold">
-                        {label}
-                      </Text>
-                      <View className="filter-modal__sort-options">
-                        {Object.entries(display).map(([key, value]) => (
-                          <TouchableOpacity
-                            key={key}
-                            className="filter-modal__sort-option-view"
-                            onPress={() => {}}
-                          >
-                            <RadioButtonUncheckedOutlinedIcon className="filter-radio-unchecked" />
-                            <Text className="filter-modal__sort-option-text font-semibold">
-                              {value}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              )}
-
-              {currentIndex > 0 && (
-                <View>
-                  {(() => {
-                    const key =
-                      allFilters[currentIndex - (hasSortFilters ? 1 : 0)];
-                    const data = listFilter?.[key];
-
-                    return (
-                      <View className="filter-modal__list-group">
-                        <Text className="filter-modal__list-title font-semibold">
-                          {key}
-                        </Text>
-                        <View className="filter-modal__list-options">
-                          {data.value.map((item: any) => (
-                            <TouchableOpacity
-                              key={item}
-                              className="filter-modal__sort-option-view"
-                              onPress={() => {}}
-                            >
-                              {data.multiSelect ? (
-                                <CheckBoxOutlineBlankIcon className="filter-radio-unchecked" />
-                              ) : (
-                                <RadioButtonUncheckedOutlinedIcon className="filter-radio-unchecked" />
-                              )}
-                              <Text className="filter-modal__list-option-text font-semibold">
-                                {item?.value}
-                              </Text>
-                            </TouchableOpacity>
-                          ))}
-                        </View>
-                      </View>
-                    );
-                  })()}
-                </View>
-              )}
+              {pages[currentIndex]}
             </View>
           </View>
         </View>
         <View className="apply-button-view">
           <CommonButton
             text="Apply Filter"
-            onPress={() => {}}
+            onPress={() => {
+              dispatch(applyFiltersByRoute({ route }));
+              onClose();
+            }}
             spinnerStyle="apply-button-view-spinner"
             loading={false}
             spinnerColor={'white'}
