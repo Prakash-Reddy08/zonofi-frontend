@@ -4,6 +4,11 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import './ProductForm.scss';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAllFacetsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface Facet {
   name: string;
@@ -23,12 +28,16 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
   facets = [],
   onFacetsChange,
 }) => {
+  const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const [focusedField, setFocusedField] = useState<{
     index: number;
     type: 'name' | 'value' | null;
   }>({ index: -1, type: null });
 
-  const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [getAllFacetsAPI, getAllFacetsAPIResponse] = useLazyGetAllFacetsQuery();
 
   const onAddNewFacet = () => {
     onFacetsChange([...facets, { name: '', value: '' }]);
@@ -123,6 +132,12 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    getAllFacetsAPI({
+      workspaceId: workspaceId,
+    });
   }, []);
 
   return (

@@ -17,6 +17,7 @@ import {
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   useAppSelector,
+  useLazyGetAllFacetsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -78,17 +79,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  useEffect(() => {
-    // Fetch categories when component mounts
-    listCategoriesAPI({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
+  const [getAllFacetsAPI, getAllFacetsAPIResponse] = useLazyGetAllFacetsQuery();
 
+  const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -210,6 +203,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
   console.log('formData', formData);
+
   const handleFacetsChange = (
     facets: {
       name: string;
@@ -229,6 +223,19 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       facets: facets,
     });
   };
+
+  useEffect(() => {
+    // Fetch categories when component mounts
+    listCategoriesAPI({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+    getAllFacetsAPI({
+      workspaceId: workspaceId,
+    });
+  }, []);
 
   if (isLoading || isLoadingProduct) {
     return (
@@ -658,6 +665,14 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 <FacetCreator
                   facets={formData?.facets}
                   onFacetsChange={handleFacetsChange}
+                  facetNames={getAllFacetsAPIResponse?.data?.items?.map(
+                    (i) => i?.name
+                  )}
+                  facetValues={getAllFacetsAPIResponse?.data?.items?.flatMap(
+                    (i) => {
+                      return i?.values?.map((v) => v?.code);
+                    }
+                  )}
                 />
               ) : (
                 <div className="facet-section-add-text primary-font-regular">
