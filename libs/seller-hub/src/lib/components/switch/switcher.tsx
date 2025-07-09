@@ -2,35 +2,47 @@ import React from 'react';
 import Switch, { SwitchProps } from '@mui/material/Switch';
 import { styled } from '@mui/material/styles';
 
-export const Switcher: React.FC<SwitchProps> = (props) => {
+interface CustomSwitcherProps extends SwitchProps {
+  switcherStyles?: {
+    noSelectBg?: string;
+    checkedBg?: string;
+    thumbColor?: string;
+    switchSize?: { width: number; height: number };
+    thumbSize?: { width: number; height: number };
+    checkedTransform?: string;
+  };
+}
+
+export const Switcher: React.FC<CustomSwitcherProps> = (props) => {
+  const { switcherStyles, ...rest } = props;
+
   const WebSwitch = styled(Switch)(() => ({
-    width: 34,
-    height: 22,
+    width: switcherStyles?.switchSize?.width ?? 34,
+    height: switcherStyles?.switchSize?.height ?? 22,
     padding: 0,
     '& .MuiSwitch-switchBase': {
       padding: 0,
-      margin: 2,
+      margin: 3,
 
       '&.Mui-checked': {
-        transform: 'translateX(12px)',
+        transform: switcherStyles?.checkedTransform ?? 'translateX(12px)',
         color: '#fff',
         '& + .MuiSwitch-track': {
-          backgroundColor: '#2abb7f',
+          backgroundColor: switcherStyles?.checkedBg ?? '#2abb7f',
           opacity: 1,
           border: 0,
         },
       },
     },
-
     '& .MuiSwitch-thumb': {
       boxSizing: 'border-box',
-      width: 18,
-      height: 18,
+      width: switcherStyles?.thumbSize?.width ?? 18,
+      height: switcherStyles?.thumbSize?.height ?? 18,
+      backgroundColor: switcherStyles?.thumbColor ?? '#fff',
     },
-
     '& .MuiSwitch-track': {
       borderRadius: 50,
-      backgroundColor: '#dd360c',
+      backgroundColor: switcherStyles?.noSelectBg ?? '#dd360c',
       opacity: 1,
     },
   }));
@@ -39,7 +51,7 @@ export const Switcher: React.FC<SwitchProps> = (props) => {
     <WebSwitch
       focusVisibleClassName=".Mui-focusVisible"
       disableRipple
-      {...props}
+      {...rest}
     />
   );
 };

@@ -12,17 +12,17 @@ import {
   EmptyStateView,
   useActiveCustomersList,
   useExcludeCustomers,
-  defaultDateRangeValue,
+  useUrlDateRange,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import {
   clearSelectedItemIds,
   dispatch,
   getSelectedItemIds,
-  updateAppliedDateRange,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
+import moment from 'moment';
 
 const DEFAULT_PAGE_SIZE = 20;
 export const ActiveCustomersScreen: React.FC = () => {
@@ -35,13 +35,12 @@ export const ActiveCustomersScreen: React.FC = () => {
     handleSelect,
     applyNewDateRange,
     activeCustomer,
-    pageNo,
     lastItemRef,
-    onScroll,
+    pageNo,
     isPageLoading,
+    onScroll,
     fetchActiveCustomers,
     setDateRangeSelection,
-    appliedDateRange,
   } = useActiveCustomersList();
 
   const {
@@ -58,26 +57,30 @@ export const ActiveCustomersScreen: React.FC = () => {
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
   });
 
+  const { dateRangeSelection: appliedDateRange, resetRange } =
+    useUrlDateRange();
+
   return (
     <>
       <BaseLayout
         headerProps={{
-          title: 'Active Customers',
-          subtitle: getTextFromRange(appliedDateRange),
-          rightIcons: [SVGS.CalenderIcon],
-          onRightPress: (index) => {
-            if (index === 0) setShowCalender(true);
-          },
+          title:
+            excludedCustomerIds?.length > 0
+              ? `${excludedCustomerIds.length} Selected`
+              : 'Active Customers',
+          subtitle:
+            excludedCustomerIds?.length > 0
+              ? ''
+              : getTextFromRange(appliedDateRange),
+          rightIcons: [
+            { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+          ],
         }}
         screenProps={{ onScroll }}
       >
         <View
           className={`active-customers-content 
-            ${
-              excludedCustomerIds?.length > 0
-                ? 'with-padding-bottom'
-                : 'no-padding-bottom'
-            }`}
+            ${excludedCustomerIds?.length > 0 && 'with-padding-bottom'}`}
         >
           {isEmpty(activeCustomer) && (
             <EmptyStateView
@@ -119,12 +122,19 @@ export const ActiveCustomersScreen: React.FC = () => {
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
           onRightAction={() => {
-            setDateRangeSelection(defaultDateRangeValue);
-            dispatch(updateAppliedDateRange(defaultDateRangeValue));
+            resetRange();
+            setDateRangeSelection(null);
+            setShowCalender(false);
           }}
           children={
             <DateRangeSelector
-              dateState={[dateRangeSelection]}
+              dateState={[
+                {
+                  key: 'selection',
+                  startDate: moment(dateRangeSelection.startDate).toDate(),
+                  endDate: moment(dateRangeSelection.endDate).toDate(),
+                },
+              ]}
               onDateChange={handleSelect}
             />
           }

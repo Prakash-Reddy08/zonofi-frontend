@@ -33,6 +33,7 @@ export interface WabaAccountDetails {
   mobileNumber: number;
   password: string;
   email: string;
+  wabaId: string;
 }
 
 export const useWhatsappManager = () => {
@@ -74,6 +75,7 @@ export const useWhatsappManager = () => {
       mobileNumber: null,
       password: '',
       email: '',
+      wabaId: '',
     });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
@@ -409,11 +411,15 @@ export const useWhatsappManager = () => {
         return;
 
       case !wabaAccountDetails?.email:
-        handleValidationError('WABAID', 'WABAID is required.');
+        handleValidationError('email', 'Email is required.');
         return;
 
       case !wabaAccountDetails?.password:
         handleValidationError('password', 'Password is required.');
+        return;
+
+      case !wabaAccountDetails?.wabaId:
+        handleValidationError('wabaId', 'WABAID is required');
         return;
 
       default:
@@ -431,6 +437,7 @@ export const useWhatsappManager = () => {
         projectId: wabaAccountDetails?.projectId,
         provider: 'redington',
         email: wabaAccountDetails?.email,
+        wabaId: wabaAccountDetails?.wabaId,
       },
       params: {
         sellerWorkspaceId: workspaceId,

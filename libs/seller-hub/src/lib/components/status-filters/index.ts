@@ -1,1 +1,1 @@
-export * from './status-filters';
+export * from './chip-filters';

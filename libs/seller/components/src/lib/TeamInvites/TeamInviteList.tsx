@@ -139,10 +139,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     ) {
       setAssignedCustomerToTeamMember((prev) => ({
         ...prev,
-        customerList:
-          teamInvitesList.find(
-            (teamMember) => teamMember?.id === prev?.teamMemberId
-          )?.teamCustomers ?? [],
+        customerList: [],
       }));
     }
   }, [teamInvitesList]);
@@ -699,14 +696,14 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ),
         customer: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamCustomers,
           hide: item?.inviteType === 'teamowner',
           onPress: () => {
             setAssignedCustomerToTeamMember({
               teamMemberId: item.id,
-              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+              actionType: item?.teamCustomers ? 'Remove' : 'Assign',
               name: item?.name ?? '',
-              customerList: item?.teamCustomers ?? [],
+              customerList: [],
             });
             setOpenAddActionModal(true);
             dispatch(updateSearchActive(false));

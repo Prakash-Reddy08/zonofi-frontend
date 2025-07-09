@@ -1,0 +1,79 @@
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+  SidebarIcons,
+} from '@zonofi/shared';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+export const useFiledsOpsHeader = () => {
+  const location = useLocation();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+  const navigate = useNavigate();
+
+  const getSelectedTab = (path: string) => {
+    switch (path) {
+      case 'dashboard':
+        return 0;
+      case 'beat-plan':
+        return 1;
+      case 'routes':
+        return 2;
+      case 'sales-team':
+        return 3;
+      default:
+        return 0;
+    }
+  };
+
+  const [selectedTab, setSelectedTab] = useState<number>(
+    getSelectedTab(lastPath)
+  );
+
+  useEffect(() => {
+    switch (selectedTab) {
+      case 0:
+        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD);
+        break;
+      case 1:
+        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
+        break;
+      case 2:
+        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES);
+        break;
+      case 3:
+        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM);
+        break;
+      default:
+        break;
+    }
+  }, [selectedTab]);
+
+  const tabs = [
+    {
+      tabName: 'Dashboard',
+      tabIcon: SidebarIcons.Home,
+      tabWidth: 135,
+    },
+    {
+      tabName: 'Schedules',
+      tabIcon: SHARED_SVGS.SchedulerIcon,
+      tabWidth: 125,
+    },
+    {
+      tabName: 'Routes',
+      tabIcon: SHARED_SVGS.GroupTabIconComponent,
+      tabWidth: 100,
+    },
+    {
+      tabName: 'Sales Team',
+      tabIcon: SHARED_SVGS.CustomersTabIconComponent,
+      tabWidth: 125,
+    },
+  ];
+  return {
+    tabs,
+    selectedTab,
+    setSelectedTab,
+  };
+};

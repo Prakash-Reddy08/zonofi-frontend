@@ -3,12 +3,34 @@
   flex-direction: column;
   gap: 12px;
   overflow: hidden;
+
+  &-total-text {
+    font-size: 10px;
+    color: var(--black);
+    padding: 0 16px;
+  }
 }
 
 .product-card-container {
   flex: 1;
   overflow: scroll;
-  padding: 0px 16px 20px;
+  padding: 0px 16px 30px;
+
+  &-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  &-header-text-v1 {
+    font-size: 12px;
+    color: #8c8c8c;
+
+    &.price-text-gap {
+      margin-right: 70px;
+    }
+  }
 }
 
 .product-card-view {
@@ -18,6 +40,12 @@
   flex-direction: row;
   justify-content: space-between;
   gap: 12px;
+  border-radius: 8px;
+
+  &.edit-price {
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .product-image-view {
@@ -30,7 +58,6 @@
   justify-content: center;
   align-items: center;
   flex-shrink: 0;
-
   .product-image-bg {
     background-color: var(--white);
   }
@@ -54,6 +81,7 @@
 
 .product-details-view {
   flex: 1;
+
   &-heading {
     flex-direction: row;
     justify-content: space-between;
@@ -63,6 +91,21 @@
     font-size: 16px;
     color: var(--black);
     flex: 1;
+
+    &.edit-price-text {
+      align-self: center;
+    }
+  }
+
+  .stock-price {
+    font-size: 14px;
+    color: #8c8c8c;
+    display: flex;
+    gap: 4px;
+
+    &-amount {
+      color: #000000;
+    }
   }
 }
 
@@ -73,6 +116,10 @@
   border-radius: 6px;
   margin-left: 12px;
   border-bottom-width: 3px;
+
+  &.replace-padding {
+    padding: 10px 20px;
+  }
 
   &-text {
     font-size: 16px;
@@ -154,4 +201,34 @@
   width: 25px;
   text-align: center;
   outline: none;
+}
+
+.product-card-stock {
+  align-items: center;
+  justify-content: center;
+
+  &-text {
+    color: #595959;
+    font-size: 12px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  &--divider {
+    width: 1px;
+    height: 90%;
+    background-color: #d9d9d9;
+  }
+}
+
+.product-edit-price-view {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+
+  &--divider {
+    width: 1px;
+    height: 80%;
+    background-color: #d9d9d9;
+  }
 }

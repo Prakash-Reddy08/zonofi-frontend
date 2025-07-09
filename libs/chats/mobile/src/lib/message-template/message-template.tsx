@@ -7,6 +7,7 @@ import {
   FileParams,
   MessageTemplateProps,
   MessageVariant,
+  TemplateButtonTypeEnum,
   TemplateComponentsProps,
   chatStyles,
   isOrderSubTag,
@@ -16,7 +17,7 @@ import {
   useGetTotalMessageCount,
   useRenderComponent,
 } from '@zonofi/chats-common';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '../text';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { ImageView } from './image-view';
@@ -228,7 +229,14 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
         )}
         {buttons.map(
           (
-            { text, onPress, color = theme.text.highlight, disabled = false },
+            {
+              text,
+              onPress,
+              color = theme.text.highlight,
+              disabled = false,
+              navigateTo,
+              type,
+            },
             index
           ) => {
             return (
@@ -241,9 +249,32 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                 eventType={
                   text.toLowerCase().replace(/ /g, '_') as TrackEventType
                 }
-                onPress={onPress}
+                onPress={() => {
+                  if (navigateTo) Linking.openURL(navigateTo);
+                  else onPress();
+                }}
                 disabled={disabled}
               >
+                {type !== TemplateButtonTypeEnum.SYSTEM && (
+                  <Icon
+                    name={
+                      type === TemplateButtonTypeEnum.INTERACTIVE
+                        ? 'list'
+                        : type === TemplateButtonTypeEnum.URL
+                        ? 'launch'
+                        : 'reply'
+                    }
+                    type={
+                      type === TemplateButtonTypeEnum.INTERACTIVE
+                        ? 'feather'
+                        : type === TemplateButtonTypeEnum.URL
+                        ? 'material'
+                        : 'entypo'
+                    }
+                    size={16}
+                    color={disabled ? theme.text.secondary : color}
+                  />
+                )}
                 <Text
                   style={[
                     chatStyles.fontSemiBold14Highlight,
@@ -331,6 +362,22 @@ const TemplateComponents = (
           onLongPress={onLongPress}
         />
       ))}
+    </View>
+  ),
+  video: (templateName: string, text: string, file?: FileParams[]) => (
+    <View>
+      {text.length > 0 && (
+        <Text
+          style={[
+            styles.header,
+            styles[`${variant}Header`],
+            chatStyles.fontSemiBold14Primary,
+          ]}
+        >
+          {text}
+        </Text>
+      )}
+      <Text>THIS IS VIDEO</Text>
     </View>
   ),
   body: (_: string, text: string) => <MessageBody text={text} />,

@@ -40,6 +40,7 @@ type SalesItemsKeys =
   | 'invoices'
   | 'payments'
   | 'ledgers'
+  | 'fieldOps'
   | 'channels'
   | 'schemes'
   | 'pricelist'

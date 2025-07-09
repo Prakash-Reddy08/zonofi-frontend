@@ -10,8 +10,10 @@ interface CommonButtonProps {
   loading?: boolean;
   buttonStyle?: string;
   spinnerStyle?: string;
+  textStyle?: string;
   spinnerColor?: string;
-  icon?: string;
+  startIcon?: string;
+  endIcon?: string;
   spinnerSize?: number;
 }
 
@@ -22,8 +24,10 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
   loading = false,
   buttonStyle = '',
   spinnerStyle = '',
+  textStyle = '',
   spinnerColor = '',
-  icon = '',
+  startIcon,
+  endIcon,
   spinnerSize = 24,
 }) => {
   return (
@@ -34,14 +38,17 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
     >
       {loading ? (
         <SpinnerLoader
-          className={spinnerStyle}
+          className={`button-item-view ${spinnerStyle}`}
           color={spinnerColor}
           size={spinnerSize}
         />
       ) : (
         <View className="button-item-view">
-          <Text className="button-view-text font-semibold">{text}</Text>
-          {icon && <img src={icon} />}
+          {startIcon && <img src={startIcon} alt="" />}
+          <Text className={`button-view-text font-semibold ${textStyle}`}>
+            {text}
+          </Text>
+          {endIcon && <img src={endIcon} alt="" />}
         </View>
       )}
     </TouchableOpacity>

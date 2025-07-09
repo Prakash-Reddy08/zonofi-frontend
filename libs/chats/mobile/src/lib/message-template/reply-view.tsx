@@ -54,6 +54,17 @@ const TemplateComponents: TemplateComponentsProps = {
       </Text>
     </View>
   ),
+  video: (_: string, text: string, file: FileParams[] = []) => (
+    <View>
+      {text.length > 0 && (
+        <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+      )}
+      <Text style={[chatStyles.fontRegular14Primary]}>
+        <Icon type={'entypo'} name={'video'} color={theme.text.secondary} />
+        {file?.length > 1 ? `${file.length} Videos` : 'Video'}
+      </Text>
+    </View>
+  ),
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (_: string, text: string, file: FileParams[] = []) => (

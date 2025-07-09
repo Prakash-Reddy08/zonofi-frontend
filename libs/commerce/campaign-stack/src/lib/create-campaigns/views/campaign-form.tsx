@@ -430,7 +430,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               {renderUploadButton()}
               <GetString
                 text={
-                  'Accepted file formats: MP4 and MOV, WebM. Maximum video size: 5MB. Minimum video dimensions: 1280px * 720px'
+                  'Accepted video formats: MP4 Maximum video size: 16MB. Minimum video dimensions: 1280px * 720px'
                 }
                 fontSize="12px"
                 fontColor="#8C8C8C"

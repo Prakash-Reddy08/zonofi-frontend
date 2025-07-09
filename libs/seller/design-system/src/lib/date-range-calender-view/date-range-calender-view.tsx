@@ -1,5 +1,5 @@
 import React, { useContext, useRef, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { Hoverable, ThemeContext, Tooltip } from '@zonofi/shared';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Z_SVGS } from '../assets';
 import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
@@ -26,56 +26,65 @@ export const CalendarComponent: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const popupRef = useRef<PopupActions>(null);
   return (
-    <TouchableOpacity activeOpacity={1}>
-      <Popup
-        ref={popupRef}
-        trigger={
-          <View
-            style={[
-              styles.icon,
-              styles.margin,
-              {
-                backgroundColor: iconViewColor,
-                borderColor: iconViewColor,
-                paddingHorizontal: 5,
-              },
-              highlight
-                ? theme.filterButton.selected
-                : theme.filterButton.unselected,
-            ]}
-          >
-            <Image
-              source={{ uri: Z_SVGS.CalenderNew }}
-              style={{ height: iconSize, width: iconSize }}
+    // <TouchableOpacity activeOpacity={1}>
+    <Hoverable>
+      {(isHovered) => (
+        <Popup
+          ref={popupRef}
+          trigger={
+            <div
+              style={{
+                background: isHovered ? '#EBF6FD' : 'transparent',
+                borderRadius: 4,
+                padding: 5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                ...(highlight
+                  ? theme.filterButton.selected
+                  : theme.filterButton.unselected),
+              }}
+            >
+              <Tooltip title="Calendar" arrow>
+                <Image
+                  source={{ uri: Z_SVGS.CalenderNew }}
+                  style={{
+                    height: iconSize,
+                    width: iconSize,
+                    tintColor: isHovered || highlight ? '#32A7E8' : '#262626',
+                  }}
+                />
+              </Tooltip>
+            </div>
+          }
+          on="click"
+          arrow={false}
+          onOpen={() => {
+            setHighlight(true);
+            calendar?.setOpen(true);
+          }}
+          open={calendar?.open}
+          onClose={() => {
+            setHighlight(false);
+            calendar?.setOpen(false);
+          }}
+        >
+          {calendar ? (
+            <DateRangeCalendar
+              closeDialog={() => {
+                setHighlight(false);
+                calendar.setOpen(false);
+                popupRef.current?.close();
+              }}
+              startDate={calendar.dateSelectionRange?.startDate}
+              endDate={calendar.dateSelectionRange?.endDate}
+              setDateSelectionRange={calendar.setDateSelectionRange}
             />
-          </View>
-        }
-        on="click"
-        arrow={false}
-        onOpen={() => {
-          setHighlight(true);
-          calendar?.setOpen(true);
-        }}
-        open={calendar?.open}
-        onClose={() => {
-          setHighlight(false);
-          calendar?.setOpen(false);
-        }}
-      >
-        {calendar ? (
-          <DateRangeCalendar
-            closeDialog={() => {
-              setHighlight(false);
-              calendar.setOpen(false);
-              popupRef.current?.close();
-            }}
-            startDate={calendar.dateSelectionRange?.startDate}
-            endDate={calendar.dateSelectionRange?.endDate}
-            setDateSelectionRange={calendar.setDateSelectionRange}
-          />
-        ) : undefined}
-      </Popup>
-    </TouchableOpacity>
+          ) : undefined}
+        </Popup>
+      )}
+    </Hoverable>
   );
 };
 

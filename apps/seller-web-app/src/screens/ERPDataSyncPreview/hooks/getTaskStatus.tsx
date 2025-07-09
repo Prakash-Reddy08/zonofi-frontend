@@ -11,6 +11,7 @@ export const getTaskTag = (status) => {
   };
   switch (status?.toLowerCase()) {
     case 'processing':
+    case 'confirmed':
       return (
         <div
           style={{

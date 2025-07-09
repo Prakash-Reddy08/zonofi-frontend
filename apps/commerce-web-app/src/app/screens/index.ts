@@ -13,4 +13,4 @@ export * from './payments-stack';
 export * from './price-list-stack';
 export * from './reports-stack';
 export * from './campaign-stack';
-export * from './customer-beat-plan-screen';
+export * from './fields-ops-stack';

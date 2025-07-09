@@ -16,6 +16,7 @@ import {
   CatalogueView,
   OrderDiscountLevel,
   OrderProductUpdateType,
+  OrderStatusEnum,
 } from '../../constants';
 import { SVGS } from '../../assets';
 import { View, Text, TouchableOpacity } from '../../common';
@@ -23,11 +24,11 @@ import {
   AddDiscount,
   LineDiscountCard,
   PromotionChips,
-  QuantityEditorCard,
-  RupeeInputField,
-} from '..';
+} from '../order-details';
 import { getFormattedAmount } from '@zonofi/common';
 import { camelCase, startCase } from 'lodash';
+import { RupeeInputField } from '../../components';
+import { QuantityEditorCard } from '../quantity-editor';
 
 interface ProductLineCardProps {
   lineItem: POLine;
@@ -66,6 +67,15 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
 
   const [editState, setEditState] = useState({ price: false, quantity: false });
   const [inputState, setInputState] = useState({ price: '', quantity: 0 });
+
+  const canEditLine = useMemo(() => {
+    return (
+      orderStatus === OrderStatusEnum.ADDING_ITEMS ||
+      orderStatus === OrderStatusEnum.SUBMITTED_BY_CUSTOMER
+    );
+  }, [orderStatus]);
+
+  console.log('canEditLine', canEditLine);
 
   useEffect(() => {
     setInputState({
@@ -134,19 +144,19 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
       {
         id: 0,
         title: 'Price',
-        value: Math.ceil(Number(lineItem?.unitPrice)),
+        value: getFormattedAmount(Math.ceil(Number(lineItem?.unitPrice))),
       },
       {
         id: 1,
+        title: 'Quantity',
+        value: lineItem?.quantity,
+      },
+      {
+        id: 2,
         title: 'Total',
         value: getFormattedAmount(
           (lineItem?.quantity ?? 1) * Number(lineItem?.unitPrice)
         ),
-      },
-      {
-        id: 2,
-        title: 'Quantity',
-        value: lineItem?.quantity,
       },
     ],
     [lineItem]
@@ -192,19 +202,21 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   : 'Unmapped'}
               </Text>
 
-              <TouchableOpacity
-                className="order-details-product-info-replace"
-                onPress={() =>
-                  onReplacePress?.(
-                    lineItem,
-                    lineItem?.productVariantId
-                      ? ProductCardVariant.ORDER_REPLACE
-                      : ProductCardVariant.ORDER_MAP
-                  )
-                }
-              >
-                <img src={SVGS.ReplaceIcon} />
-              </TouchableOpacity>
+              {canEditLine && (
+                <TouchableOpacity
+                  className="order-details-product-info-replace"
+                  onPress={() =>
+                    onReplacePress?.(
+                      lineItem,
+                      lineItem?.productVariantId
+                        ? ProductCardVariant.ORDER_REPLACE
+                        : ProductCardVariant.ORDER_MAP
+                    )
+                  }
+                >
+                  <img src={SVGS.ReplaceIcon} />
+                </TouchableOpacity>
+              )}
             </View>
             {!lineItem?.productVariantId && (
               <Text className="order-details-product-info-parsed-text font-regular">{`Parsed: ${startCase(
@@ -217,7 +229,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                 <PromotionChips promotions={lineItem.promotionNames} />
               )}
 
-              {orderStatus !== 'accepted' &&
+              {canEditLine &&
                 !lineItem?.lineDiscount?.discount &&
                 lineItem?.productVariantId && (
                   <AddDiscount
@@ -249,7 +261,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
                   linePrice={Number(lineItem?.linePrice)}
                   discountedLinePrice={Number(lineItem?.discountedLinePrice)}
                   isPercent={lineItem?.lineDiscount?.discountType === 'percent'}
-                  {...(orderStatus !== 'accepted' && {
+                  {...(canEditLine && {
                     onRemove: () => {
                       onLineDiscountRemove?.(
                         lineItem?.lineDiscount as LineDiscount,
@@ -263,7 +275,7 @@ export const ProductLineCard: React.FC<ProductLineCardProps> = ({
             )}
           </View>
 
-          {orderStatus === 'accepted' ? (
+          {!canEditLine ? (
             <View className="order-details-accept-info">
               {acceptedOrderInfo.map((item) => (
                 <View key={item.id}>

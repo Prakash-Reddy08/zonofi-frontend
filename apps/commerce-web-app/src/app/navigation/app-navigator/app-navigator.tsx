@@ -54,9 +54,11 @@ import {
   DynamicSegmentsReportDetails,
   SegmentsScreen,
   SegmentDetailsScreen,
-  CustomerBeatPlanRoute,
+  CreateBeatPlanScreen,
+  DashboardScreen,
   GroupsScreen,
   BeatPlanScreen,
+  SalesTeamScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -283,11 +285,34 @@ export const AppNavigator = () => {
       )}
 
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.GROUPS].map((path) => ({
+        [
+          CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS,
+          CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES,
+        ].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
             GroupsScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            DashboardScreen
+          ),
+        }))
+      )}
+
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.SEGMENT_LIST.permissions,
+            SalesTeamScreen
           ),
         }))
       )}
@@ -326,11 +351,10 @@ export const AppNavigator = () => {
           element: permissionWrapper([], ProductsUploadHistory),
         }))
       )}
-
       {useRoutes(
         [
-          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN,
-          // PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
+          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN,
+          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN,
         ].map((path) => ({
           path,
           element: permissionWrapper([], BeatPlanScreen),
@@ -339,12 +363,12 @@ export const AppNavigator = () => {
 
       {useRoutes(
         [
-          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE,
-          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER,
-          PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_EDIT,
+          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE,
+          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER,
+          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_EDIT,
         ].map((path) => ({
           path,
-          element: permissionWrapper([], CustomerBeatPlanRoute),
+          element: permissionWrapper([], CreateBeatPlanScreen),
         }))
       )}
 

@@ -66,7 +66,7 @@ const flowActionSchema = z.object({
   parameters: flowActionParameterSchema,
 });
 
-const buttonsActionSchema = z.object({
+export const buttonsActionSchema = z.object({
   buttons: z.array(
     z.object({
       type: z.literal('reply'),
@@ -86,7 +86,7 @@ const sectionSchema = z.object({
   title: z.string().optional(),
 });
 
-const listActionSchema = z.object({
+export const listActionSchema = z.object({
   button: z.string(),
   sections: z.array(sectionSchema),
 });
@@ -96,7 +96,7 @@ const parametersSchema = z.object({
   url: z.string(),
 });
 
-const ctaUrlSchema = z.object({
+export const ctaUrlSchema = z.object({
   name: z.string(),
   parameters: parametersSchema,
 });
