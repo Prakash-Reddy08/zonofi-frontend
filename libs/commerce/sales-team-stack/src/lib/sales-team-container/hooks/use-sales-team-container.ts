@@ -9,12 +9,24 @@ import {
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
+import { SalesTeamDetailsList } from '../../add-sales-team-drawer/interface';
 
 export const useSalesTeamContainer = () => {
-  const [openMemberDrawer, setOpenMemberDrawer] = useState(false);
+  const [openMemberDrawer, setOpenMemberDrawer] = useState({
+    open: false,
+    drawer: 'new',
+  });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const searchText = useAppSelector(getSearchKey);
+  const [addSalesTeamDetails, setAddSalesTeamDetails] =
+    useState<SalesTeamDetailsList>({
+      name: '',
+      mobile: '',
+      email: '',
+      code: '',
+      role: '',
+    });
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -71,5 +83,7 @@ export const useSalesTeamContainer = () => {
     setPageNo,
     pageSize,
     setPageSize,
+    setAddSalesTeamDetails,
+    addSalesTeamDetails,
   };
 };
