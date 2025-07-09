@@ -541,6 +541,7 @@ export const InvoicesScreen: React.FC = () => {
                 'columns',
                 'calendar',
                 'other',
+                'break',
                 'pagination',
               ]}
               filter={{
@@ -606,6 +607,16 @@ export const InvoicesScreen: React.FC = () => {
                     }}
                   />
                 </Tooltip>,
+                <div
+                  style={{
+                    width: 2,
+                    height: 20,
+                    backgroundColor: theme.filter.divider,
+                    marginLeft: 8,
+                    marginRight: 8,
+                    display: 'inline-block',
+                  }}
+                />,
                 <InvoiceBulkActionsDropdown
                   setBulkInvoiceDownload={setBulkInvoiceDownload}
                   setBulkPaymentRequest={setBulkPaymentRequest}

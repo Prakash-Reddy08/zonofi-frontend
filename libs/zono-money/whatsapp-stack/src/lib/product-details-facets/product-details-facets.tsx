@@ -17,8 +17,7 @@ export const ProductDetailsFacets: React.FC<ProductDetailsFacetsProps> = ({
         return (
           <div className="product-details-facets-facet font-primary" key={i}>
             <span className="product-details-facets-facet-name ">
-              {`${facets?.[facet]?.facetName || `{NA}`}`}-(
-              {facets?.[facet]?.facetCode}):
+              {`${facets?.[facet]?.facetName || `{NA}`}`}:
             </span>
             <div className="product-details-facets-facet-list">
               {facets?.[facet]?.facetValues?.map((fValue, index) => {

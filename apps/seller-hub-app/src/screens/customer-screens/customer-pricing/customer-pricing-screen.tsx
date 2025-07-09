@@ -31,11 +31,9 @@ export const CustomerPricingScreen: React.FC = () => {
             onPress: () => setShowSearch((prev) => !prev),
           },
         ],
-        search: {
-          showSearch,
-          onSearchLeft: () => setShowSearch((prev) => !prev),
-          placeholderText: 'Search by customer name',
-        },
+        showSearch,
+        onSearchLeft: () => setShowSearch((prev) => !prev),
+        placeholderText: 'Search by customer name',
       }}
       screenProps={{}}
     >

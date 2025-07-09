@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -18,6 +18,7 @@ import {
   searchCriterias,
   OrderSearchResult,
   ListSkeleton,
+  SearchWithFilter,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
@@ -52,11 +53,17 @@ export const OrderListScreen: React.FC = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    showSearchWindow,
+    setShowSearchWindow,
+    searchFilterKey,
+    setSearchFilterKey,
+    showFilter,
+    setShowFilter,
+    showSearch,
+    setShowSearch,
+    isSearchListApiLoading,
     isLoading,
   } = useOrderList();
-
-  const [showFilter, setShowFilter] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
 
   const { dateRangeSelection: appliedDateRange, resetRange } =
     useUrlDateRange();
@@ -110,31 +117,35 @@ export const OrderListScreen: React.FC = () => {
               allowCustomStyle: true,
             },
           ],
-          search: {
-            showSearch,
-            searchElement: (
-              <SearchByCriteria
-                criterias={searchCriterias}
-                onSelectCriteria={setSelectedCriteria}
-                selectedCriteria={selectedCriteria}
+          showSearch,
+          showSearchWindow,
+          setShowSearchWindow,
+          searchElement: (
+            <SearchByCriteria
+              criterias={searchCriterias}
+              onSelectCriteria={setSelectedCriteria}
+              selectedCriteria={selectedCriteria}
+              onUpdateSearchParameter={updateSearchParameter}
+              fetchSearchListApi={fetchSearchListApi}
+              searchKey={searchFilterKey}
+              setSearchKey={setSearchFilterKey}
+              onSearchCancel={() => {
+                setShowSearch(false);
+                onSearchCancel();
+              }}
+            />
+          ),
+          searchResults: searchResult &&
+            searchResult.length > 0 &&
+            searchParameter?.parameterId !== 'searchKeyword' && (
+              <OrderSearchResult
+                searchResults={searchResult}
+                searchParameter={searchParameter}
                 onUpdateSearchParameter={updateSearchParameter}
-                fetchSearchListApi={fetchSearchListApi}
-                onSearchCancel={() => {
-                  setShowSearch(false);
-                  onSearchCancel();
-                }}
+                setShowSearchWindow={setShowSearchWindow}
+                isLoading={isSearchListApiLoading}
               />
             ),
-            searchResults: searchResult &&
-              searchResult.length > 0 &&
-              searchParameter?.parameterId !== 'searchKeyword' && (
-                <OrderSearchResult
-                  searchResults={searchResult}
-                  searchParameter={searchParameter}
-                  onUpdateSearchParameter={updateSearchParameter}
-                />
-              ),
-          },
         }}
         screenProps={{ onScroll }}
       >
@@ -150,7 +161,6 @@ export const OrderListScreen: React.FC = () => {
                   message={emptyStateMap[lastPath as string]?.message}
                 />
               )}
-
               {searchParameter?.parameterId === 'searchKeyword' &&
                 searchParameter?.value.length > 0 &&
                 searchResult && (

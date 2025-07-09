@@ -37,7 +37,7 @@ export const CalendarComponent: React.FC<Props> = ({
               {
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
-                paddingHorizontal: 5,
+                paddingHorizontal: 8,
               },
               highlight
                 ? theme.filterButton.selected
