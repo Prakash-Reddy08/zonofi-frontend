@@ -273,8 +273,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       // Create main product payload
       const createBody: CreateProductRequest = {
         parentSku:
-          productDetailsResponse?.[0]?.parentSku ||
           formData?.parentSku ||
+          productDetailsResponse?.[0]?.parentSku ||
           formData?.sku,
         name: productVariant?.name,
         productVariants: [productVariant],
@@ -294,7 +294,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           workspaceId: selectedPrincipal?.sellerId,
           body: {
             ...createBody,
-            id: productId || productDetailsResponse?.[0]?.id,
+            ...(formData?.parentSku === productDetailsResponse?.[0]?.parentSku
+              ? {
+                  id: productId || productDetailsResponse?.[0]?.id,
+                }
+              : {}),
           },
         })
           .unwrap()

@@ -224,6 +224,11 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     });
   };
 
+  const onAddFacets = () => {
+    handleFacetsChange([...formData.facets, { name: '', value: '' }]);
+    setIsAddFacets(true);
+  };
+
   useEffect(() => {
     // Fetch categories when component mounts
     listCategoriesAPI({
@@ -636,7 +641,6 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <ZoInputText
                 title="Parent SKU Code"
                 placeholder="Enter Parent SKU Code"
-                disabled={isEdit}
                 containerStyles={{ marginBottom: '24px' }}
                 inputFieldProps={{
                   name: 'parentSkuCode',
@@ -679,7 +683,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   If this product has facets, click{' '}
                   <span
                     className="facet-section-add-text-action primary-font-semibold"
-                    onClick={() => setIsAddFacets(true)}
+                    onClick={onAddFacets}
                   >
                     Add Facets
                   </span>{' '}
