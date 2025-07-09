@@ -47,8 +47,8 @@ interface InvoiceFormProps {
   setUploadError: (val: string) => void;
   listOptions: InvoiceLine[];
   setListOptions: (val: InvoiceLine[]) => void;
-  uploadedFileDetails: File | undefined;
-  setUploadedFileDetails: (val: File | undefined) => void;
+  uploadedFileDetails: FileUploadOutput | undefined;
+  setUploadedFileDetails: (val: FileUploadOutput | undefined) => void;
   dispatchNoteData: DispatchNoteState;
   setDispatchNoteData: React.Dispatch<React.SetStateAction<DispatchNoteState>>;
   invoiceDetails: InvoiceDetailsProps;
@@ -104,7 +104,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         text: 'Upload Invoice',
       };
       formData.append('activity', JSON.stringify(activity));
-      formData.append('file', uploadedFileDetails!);
+      formData.append('file', uploadedFileDetails!.file);
       fetchInvoiceParsedData({
         sellerWorkspaceId: workspaceId,
         body: formData,
@@ -523,11 +523,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -552,11 +552,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -582,11 +582,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -625,7 +625,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               width: '100%',
               borderRadius: 8,
               flex: 1,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
               '& .MuiFormLabel-root': {
                 fontSize: 13,
               },
@@ -633,7 +633,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
                 height: 42,
                 padding: '6px',
                 fontSize: 14,
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: 500,
                 color: `rgb(${9}, ${30}, ${66})`,
                 borderRadius: '8px',
@@ -662,7 +662,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               width: '100%',
 
               flex: 1,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
               '& .MuiFormLabel-root': {
                 fontSize: 13,
               },
@@ -670,7 +670,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
                 height: 42,
                 padding: '6px',
                 fontSize: 14,
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: 500,
                 color: `rgb(${9}, ${30}, ${66})`,
                 borderRadius: '8px',
@@ -698,7 +698,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           onChange={(e) => onChange(e?.target?.value, 'note')}
           style={{
             flex: 1,
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
             width: '100%',
           }}
         />

@@ -25,6 +25,7 @@ export const TallyProductAPI = async ({
   toDate,
   companyName,
 }: TallyProductAPIProps) => {
+  // toast.info('Initiated fetching Products from Tally');
   // @ts-ignore
   const pref = await window.electron?.getPreferences();
 
@@ -69,6 +70,8 @@ export const TallyProductAPI = async ({
     productsResponse = addStockItemTags(productsResponse);
   }
   console.log('productsResponseAfterReplacement', productsResponse);
+
+  // toast.success('Successfully fetched Products from Tally');
 
   return { productsResponse };
 };

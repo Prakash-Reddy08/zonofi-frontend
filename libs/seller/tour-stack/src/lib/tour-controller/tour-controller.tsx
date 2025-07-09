@@ -43,7 +43,6 @@ export const TourController: React.FC = () => {
         disableOverlayClose={true}
         steps={steps}
         callback={(data) => {
-          console.log('react-joyride : ', data);
           const { action, index, type, status, step } = data;
 
           if (status === 'running') {

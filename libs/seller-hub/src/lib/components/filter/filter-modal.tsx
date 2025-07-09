@@ -6,10 +6,8 @@ import { View, Text, TouchableOpacity } from '../../common';
 import { Divider } from '../divider';
 import { DividerColorVariant } from '../../constants';
 import { isEmpty } from 'lodash';
-import CheckBoxIcon from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
-import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { CommonButton } from '../button';
 
 interface FilterModalInterface {
@@ -176,7 +174,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
                   {(() => {
                     const key =
                       allFilters[currentIndex - (hasSortFilters ? 1 : 0)];
-                    const data = listFilter?.[key];
+                    const data = listFilter?.[key as keyof typeof listFilter];
 
                     return (
                       <View className="filter-modal__list-group">

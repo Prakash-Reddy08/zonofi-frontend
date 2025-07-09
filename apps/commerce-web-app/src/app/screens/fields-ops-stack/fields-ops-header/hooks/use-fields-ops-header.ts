@@ -56,8 +56,8 @@ export const useFiledsOpsHeader = () => {
       tabWidth: 135,
     },
     {
-      tabName: 'Beat Plans',
-      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabName: 'Schedules',
+      tabIcon: SHARED_SVGS.SchedulerIcon,
       tabWidth: 125,
     },
     {

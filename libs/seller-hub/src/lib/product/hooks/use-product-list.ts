@@ -7,6 +7,7 @@ import {
   ProductVariant,
   showToast,
   useAppSelector,
+  useBulkUpdateProductsMutation,
   useCreateUpdateProductMutation,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
@@ -21,6 +22,8 @@ export const useProductList = () => {
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
     useCreateUpdateProductMutation();
+  const [buldUpdateProduct, bulkUpdateProductResponse] =
+    useBulkUpdateProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
   const [successState, setSuccessState] = useState(false);
@@ -149,34 +152,16 @@ export const useProductList = () => {
 
   const onSavePrices = () => {
     const productsToUpdate = Object.values(updatedProducts);
-    const promises = productsToUpdate.map(
-      async ({ price, productId, pvId }) =>
-        await updateProduct({
-          workspaceId: sellerWorkspaceId,
-          id: productId,
-          productVariants: [
-            {
-              id: pvId,
-              price: price,
-            },
-          ],
-        }).unwrap()
-    );
-    Promise.all(promises)
-      .then(() => {
-        setSuccessState(true);
-        setUpdatedProducts({});
-      })
-      .catch(() =>
-        dispatch(
-          showToast({
-            message: 'Error updating prices',
-            type: ErrorVariants.DANGER,
-            canDisplay: true,
-            responseStatus: 'Danger',
-          })
-        )
-      );
+    const products = productsToUpdate.map(({ price, productId, pvId }) => ({
+      id: productId,
+      productVariants: [
+        {
+          id: pvId,
+          price: price,
+        },
+      ],
+    }));
+    buldUpdateProduct({ sellerWorkspaceId, items: products });
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {
@@ -191,6 +176,22 @@ export const useProductList = () => {
       }));
     }
   };
+
+  useEffect(() => {
+    if (bulkUpdateProductResponse.isSuccess && bulkUpdateProductResponse.data) {
+      setSuccessState(true);
+      setUpdatedProducts({});
+    } else if (bulkUpdateProductResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Error updating prices',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Danger',
+        })
+      );
+    }
+  }, [bulkUpdateProductResponse]);
 
   return {
     productsData,

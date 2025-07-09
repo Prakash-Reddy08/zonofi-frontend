@@ -220,11 +220,11 @@ export const OrderListScreen: React.FC = () => {
         />
       )}
 
-      <FilterModal
+      {/* <FilterModal
         route={FilterRoute.Order}
         onClose={() => setShowFilter(false)}
         open={showFilter}
-      />
+      /> */}
     </>
   );
 };

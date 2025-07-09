@@ -17,6 +17,8 @@ export const SalesTeamContainer: React.FC = () => {
     setPageNo,
     pageSize,
     setPageSize,
+    addSalesTeamDetails,
+    setAddSalesTeamDetails,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -85,7 +87,20 @@ export const SalesTeamContainer: React.FC = () => {
               {
                 icon: SHARED_SVGS.EditIcon,
                 text: 'Edit',
-                onClick: () => {},
+                onClick: () => {
+                  setAddSalesTeamDetails((prev) => ({
+                    ...prev,
+                    name: eachSales?.name ?? '',
+                    mobile: eachSales?.mobile ?? '',
+                    email: eachSales?.email ?? '',
+                    code: eachSales?.employeeCode ?? '',
+                    role: eachSales?.userType ?? '',
+                  }));
+                  setOpenMemberDrawer({
+                    open: true,
+                    drawer: 'edit',
+                  });
+                },
                 fontColor: 'black',
               },
               {
@@ -181,8 +196,13 @@ export const SalesTeamContainer: React.FC = () => {
       </div>
       <AddSalesTeamDrawer
         open={openMemberDrawer}
+        addSalesTeamDetails={addSalesTeamDetails}
+        setAddSalesTeamDetails={setAddSalesTeamDetails}
         setOpen={() => {
-          setOpenMemberDrawer(false);
+          setOpenMemberDrawer({
+            open: false,
+            drawer: 'new',
+          });
         }}
       />
     </div>

@@ -511,3 +511,8 @@ interface ProductAttribute {
   baseUom: string;
   packSize: number;
 }
+
+export interface BulkProductUpdateRequest {
+  sellerWorkspaceId: string;
+  items: Omit<CreateProductRequest, 'workspaceId'>[];
+}
