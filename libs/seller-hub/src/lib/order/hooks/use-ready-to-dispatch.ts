@@ -81,7 +81,7 @@ export const useReadyToDispatch = (
   const [showUploadInvoiceDrawer, setShowUploadInvoiceDrawer] =
     useState<boolean>(false);
 
-  const checkIfValidFile = (file: File) => {
+  const checkIfValidFile = (file: FileUploadOutput) => {
     if (!ALLOWED_FILE_TYPES.includes(file.type!)) {
       return false;
     }
@@ -151,7 +151,7 @@ export const useReadyToDispatch = (
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setUploadError('Max File Size Exceeded');
         areFilesValid = false;
-      } else if (!checkIfValidFile(file?.file)) {
+      } else if (!checkIfValidFile(file)) {
         setUploadError('Not a valid format');
         areFilesValid = false;
       } else {
@@ -162,6 +162,8 @@ export const useReadyToDispatch = (
     if (areFilesValid) {
       setUploadedFiles(files?.slice(0, 5));
       setShowUploadInvoiceDrawer(false);
+    } else {
+      console.log('Not a valid format');
     }
   };
 
