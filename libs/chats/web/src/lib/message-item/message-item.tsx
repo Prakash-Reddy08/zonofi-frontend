@@ -21,6 +21,7 @@ import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 import { MessagesReactions } from '../messages-reactions/messages-reactions';
+import Button from '@mui/material/Button';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -61,6 +62,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     timetoken,
     waGroup,
     reactions,
+    systemButtons = [],
   } = useGetMessageData(envelope);
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
@@ -147,7 +149,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               showGroupMessages={showGroupMessages}
             />
           )}
-          <div>
+
+          <div className={systemButtons.length > 0 ? 'template-container' : ''}>
             <MessageTemplate
               ref={ref}
               envelope={envelope}
@@ -160,6 +163,32 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               timetoken={timetoken}
               listRefGroupMessages={listRefGroupMessages}
             />
+            <div className="system-button-container">
+              {systemButtons.map(
+                (
+                  { text, onPress, color, isLoading = false, disabled = false },
+                  index
+                ) => {
+                  return (
+                    <Button
+                      variant="text"
+                      key={index}
+                      style={{
+                        color: disabled ? theme.text.secondary : color,
+                        cursor: disabled ? 'not-allowed' : 'pointer',
+                      }}
+                      onClick={onPress}
+                      className={`system-button comms-font-size-regular primary-font-semibold ${
+                        disabled ? 'disabled' : ''
+                      }`}
+                      disabled={disabled}
+                    >
+                      {isLoading ? 'Please Wait...' : text}
+                    </Button>
+                  );
+                }
+              )}
+            </div>
             {!isUndefined(connectedThread) && (
               <div
                 className={`view-thread view-thread-${variant}`}
