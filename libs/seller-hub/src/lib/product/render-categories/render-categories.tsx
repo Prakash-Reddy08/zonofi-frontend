@@ -15,7 +15,7 @@ export const RenderCategories: React.FC<RenderCategoriesProps> = ({
 }) => {
   return categories?.map((category, id) => (
     <button
-      key={id}
+      key={category?.id}
       className={`category-button font-medium ${
         selectedCategories.find((c) => c?.id === category?.id) ? 'selected' : ''
       }`}

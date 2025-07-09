@@ -41,16 +41,16 @@ export const ProductList: React.FC<ProductListProps> = ({
 }) => {
   return (
     <div className="product-list">
+      {categoryTree && (
+        <NestedCategories
+          categories={categoryTree}
+          updateSelectedCategories={updateSelectedCategories}
+        />
+      )}
       {isLoading ? (
         <ListSkeleton />
       ) : (
         <>
-          {categoryTree && (
-            <NestedCategories
-              categories={categoryTree}
-              updateSelectedCategories={updateSelectedCategories}
-            />
-          )}
           {searchKey.length > 0 && total > 0 && (
             <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
           )}
