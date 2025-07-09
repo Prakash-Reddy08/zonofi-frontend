@@ -3,7 +3,7 @@ import { useState } from 'react';
 import './nested-categories.scss';
 import { CategoryTreeItem } from '@zonofi/zono-money-store';
 import CancelIcon from '@mui/icons-material/Cancel';
-import { RenderCategories } from '../render-categories';
+// import { RenderCategories } from '../render-categories';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
@@ -103,11 +103,11 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
             >
               All
             </button>
-            <RenderCategories
+            {/* <RenderCategories
               categories={categories.children}
               handleCategoryClick={handleCategoryClick}
               selectedCategories={selectedCategories}
-            />
+            /> */}
           </>
         ) : (
           <div className="active-category">

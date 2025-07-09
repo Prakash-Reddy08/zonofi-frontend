@@ -16,6 +16,9 @@ import {
   useGetProductsMutation,
   updateSearchKey,
   getSearchKey,
+  getAppliedFilters,
+  FilterRoute,
+  ListFilterKey,
 } from '@zonofi/zono-money-store';
 import { getOrderStatus } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
@@ -24,6 +27,7 @@ import { SVGS } from '../../assets';
 import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
+import { shallowEqual } from 'react-redux';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
@@ -31,6 +35,10 @@ export const useOrderList = () => {
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const appliedFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Order),
+    shallowEqual
+  );
 
   const [getCustomerSearchApi, customerSearchApiResponse] =
     useLazyGetCustomerListSearchQuery();
@@ -142,11 +150,6 @@ export const useOrderList = () => {
     value: string,
     updateSearchValue?: string | string[]
   ) => {
-    console.log('received update call for: ', {
-      parameterId,
-      value,
-      updateSearchValue,
-    });
     setSearchParameter({ parameterId, value, updateSearchValue });
     dispatch(updateSearchKey(value));
   };
@@ -225,6 +228,10 @@ export const useOrderList = () => {
     return filters;
   }, [lastPath, ordersFilterResponse?.data?.status, appliedStatus]);
 
+  const cfaIds = appliedFilters.listFilter?.[ListFilterKey.Cfa] || [];
+  const tagIds =
+    appliedFilters.listFilter?.[ListFilterKey.OrderTags]?.map(Number) || [];
+
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
       const { parameterId, updateSearchValue } = searchParameter;
@@ -237,8 +244,9 @@ export const useOrderList = () => {
               ? (updateSearchValue as string)
               : '',
           skip: pageNo,
-          sortBy: 'orderPlacedAt',
-          sortDirection: SortDirection.DESCENDING,
+          sortBy: appliedFilters?.sortOptions?.field ?? 'orderPlacedAt',
+          sortDirection:
+            appliedFilters?.sortOptions?.direction ?? SortDirection.DESCENDING,
           includeInvoice: true,
           startDate: moment(appliedDateRange?.startDate)
             .startOf('day')
@@ -260,6 +268,8 @@ export const useOrderList = () => {
             updateSearchValue?.length > 0
               ? { [parameterId]: searchParameter?.updateSearchValue }
               : {}),
+            cfaIds,
+            tagIds,
           },
           pageNo,
           pageSize,
@@ -286,6 +296,7 @@ export const useOrderList = () => {
       appliedDateRange?.endDate.toString(),
       statusFilter,
       searchParameter?.updateSearchValue,
+      appliedFilters,
     ],
     isError: ordersApiResponse.isError,
   });
@@ -319,11 +330,6 @@ export const useOrderList = () => {
       !isEmpty(searchParameter.parameterId) &&
       !isEmpty(searchParameter.value)
     ) {
-      console.log(
-        'calling search api for : ',
-        searchParameter.parameterId,
-        searchKey
-      );
       fetchSearchListApi({
         paramId: searchParameter.parameterId,
         value: searchKey,
@@ -334,7 +340,6 @@ export const useOrderList = () => {
 
   useEffect(() => {
     if (searchResult && searchKey?.length > 0) {
-      console.log('searchResult', searchResult);
       setShowSearchWindow(true);
     }
   }, [searchResult, searchKey]);
