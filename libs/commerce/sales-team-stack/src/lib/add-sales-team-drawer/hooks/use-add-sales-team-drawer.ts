@@ -7,7 +7,9 @@ import {
 } from '../interface';
 import {
   getWorkspaceId,
+  Roles,
   useAppSelector,
+  useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
 
@@ -33,11 +35,23 @@ export const useAddSalesTeamDrawer = (
     useState<TeamMemberDataValidationType>(
       ValidationTeamMemberVAlidationInitialState
     );
+  const [rolesList, setRolesList] = useState<Roles[]>([]);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchRole, fetchRoleResponse] = useLazyGetRolesAndPermissionsQuery();
 
   const [createTeamMember, createTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
+
+  useEffect(() => {
+    fetchRole({ isSeller: true });
+  }, []);
+
+  useEffect(() => {
+    if (fetchRoleResponse?.isSuccess) {
+      setRolesList(fetchRoleResponse?.data?.roles ?? []);
+    }
+  }, [fetchRoleResponse]);
 
   const validationRules: Record<string, (value, state) => ValidationResult> = {
     name: (val) => ({
@@ -67,6 +81,9 @@ export const useAddSalesTeamDrawer = (
   };
 
   const handleCreateTeamMember = () => {
+    const findRoleId = rolesList?.find(
+      (eachRole) => eachRole?.title === addSalesTeamDetails?.role
+    );
     createTeamMember({
       workspaceId: workspaceId,
       userType: 'Sales',
@@ -79,6 +96,7 @@ export const useAddSalesTeamDrawer = (
         employeeName: addSalesTeamDetails?.name,
         employeeCode: addSalesTeamDetails?.code,
       },
+      ...(findRoleId && { roleIds: [findRoleId?.id] }),
     });
   };
 
