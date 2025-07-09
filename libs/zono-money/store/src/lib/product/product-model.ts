@@ -37,6 +37,7 @@ export interface ProductsRequestBody {
   sortBy?: string;
   customerId?: string;
   productVariantIds?: number[];
+  groupByProduct?: boolean;
 }
 
 export interface CategoryFilterItem {
