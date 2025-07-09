@@ -36,6 +36,8 @@ export async function fetchJTBDData() {
           title: itemData.title,
           order: itemData.order,
           event: itemData.event,
+          moduleId: groupDoc.id,
+          stepId: itemDoc.id,
           navigateUrl: itemData.navigateUrl,
           tooltipConfig: itemData.tooltipConfig,
         };
@@ -61,7 +63,6 @@ export async function fetchJTBDData() {
       },
     ])
   );
-  console.log('updateJTBDDataFromFirebase slice check');
 
   return [
     {

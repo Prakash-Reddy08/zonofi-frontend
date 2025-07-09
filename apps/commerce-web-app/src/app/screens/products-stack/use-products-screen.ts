@@ -54,7 +54,7 @@ import {
   useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -68,6 +68,8 @@ interface TostMsg {
 
 export const useProductScreen = ({ extraComponents }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = Number(searchParams.get('tab'));
   const {
     userViewPreference,
     updatePreferences,
@@ -847,6 +849,14 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab,
     searchKey,
   ]);
+
+  useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    } else {
+      setSelectedTab(0);
+    }
+  }, [tab]);
 
   useEffect(() => {
     setSelectedRows([]);
