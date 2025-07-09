@@ -102,6 +102,10 @@ export const useProductList = () => {
     }
   }, [productsResponse?.data?.total]);
 
+  useEffect(() => {
+    console.log('selectedCategories', selectedCategories);
+  }, [selectedCategories]);
+
   const {
     data: productsData,
     pageNo,

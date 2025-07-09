@@ -76,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
     <React.Fragment>
       <View className="header-container">
         {showSearch ? (
-          searchElement
+          SearchCompoment
         ) : (
           <>
             <View className="header-container-left">

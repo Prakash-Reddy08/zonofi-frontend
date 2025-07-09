@@ -4,10 +4,12 @@ import React from 'react';
 
 interface AddSalesMemberFooterProps {
   submitForm: () => void;
+  setOpen: () => void;
 }
 
 export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
   submitForm,
+  setOpen,
 }) => {
   return (
     <div
@@ -40,7 +42,9 @@ export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
           shape="squared"
           startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
           // endIcon={<ArrowForwardIcon />}
-          onClick={() => {}}
+          onClick={() => {
+            setOpen();
+          }}
           //     if (isTourActive) {
           //       if (currentTourStepIndex === 4) {
           //         dispatch(updateActiveTourTooltipIndex(6));

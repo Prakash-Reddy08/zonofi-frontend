@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -18,13 +18,12 @@ import {
   searchCriterias,
   OrderSearchResult,
   ListSkeleton,
-  SearchWithFilter,
+  FilterButton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
-import { ReactComponent as FilterIcon } from '@zonofi/svg-icons/filter-icon.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
@@ -100,7 +99,7 @@ export const OrderListScreen: React.FC = () => {
               onPress: () => setShowSearch(true),
             },
             {
-              icon: <FilterIcon color="#ffffff" />,
+              icon: <FilterButton route={FilterRoute.Order} />,
               onPress: () => setShowFilter(true),
             },
             {
@@ -111,7 +110,9 @@ export const OrderListScreen: React.FC = () => {
                     setDateRangeSelection(datesRange);
                     applyNewDateRange(datesRange);
                   }}
-                  handleCustomRange={() => setShowCalender(true)}
+                  handleCustomRange={() => {
+                    setShowCalender(true);
+                  }}
                 />
               ),
               allowCustomStyle: true,
@@ -197,6 +198,7 @@ export const OrderListScreen: React.FC = () => {
           leftText={'Close'}
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
+          isVisible={showCalender}
           onRightAction={() => {
             resetRange();
             setDateRangeSelection(null);
@@ -220,11 +222,11 @@ export const OrderListScreen: React.FC = () => {
         />
       )}
 
-      {/* <FilterModal
+      <FilterModal
         route={FilterRoute.Order}
         onClose={() => setShowFilter(false)}
         open={showFilter}
-      /> */}
+      />
     </>
   );
 };

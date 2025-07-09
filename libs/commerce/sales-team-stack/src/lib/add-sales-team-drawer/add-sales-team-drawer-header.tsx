@@ -3,16 +3,20 @@ import React from 'react';
 import './add-sales-team-drawer.scss';
 
 interface AddSalesTeamDrawerHeaderProps {
+  openMemberDrawer: {
+    open: boolean;
+    drawer: string;
+  };
   setOpen: () => void;
 }
 
 export const AddSalesTeamDrawerHeader: React.FC<
   AddSalesTeamDrawerHeaderProps
-> = ({ setOpen }) => {
+> = ({ openMemberDrawer, setOpen }) => {
   return (
     <div className="add-sales-team-member-header-container">
       <span className="add-sales-team-member-header-container-title primary-font-semibold">
-        Add Member
+        {openMemberDrawer?.drawer === 'new' ? 'Add Member' : 'Edit Member'}
       </span>
 
       <SHARED_SVGS.CloseGrey
