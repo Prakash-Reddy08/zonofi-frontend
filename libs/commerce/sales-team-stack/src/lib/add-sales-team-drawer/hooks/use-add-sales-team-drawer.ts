@@ -127,9 +127,7 @@ export const useAddSalesTeamDrawer = (
       [name]: validationResult,
     }));
 
-    setAddSalesTeamDetails((prev: any) => {
-      return { ...prev, [name]: value };
-    });
+    setAddSalesTeamDetails({ ...addSalesTeamDetails, [name]: value });
   };
 
   const teamMemberOptions = [
