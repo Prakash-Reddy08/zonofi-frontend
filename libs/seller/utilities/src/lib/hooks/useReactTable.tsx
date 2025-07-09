@@ -249,7 +249,6 @@ export const useReactTableCell = (
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
-        fontWeight: 600,
       },
       sortIcon: {
         width: 10,

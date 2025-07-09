@@ -648,7 +648,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     >
       <View
         style={{
-          paddingVertical: 8,
           paddingLeft: 0,
           paddingRight: 12,
         }}
