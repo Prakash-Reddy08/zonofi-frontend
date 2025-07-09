@@ -270,7 +270,8 @@ export const addVoucherTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `<TYPE>VOUCHERS</TYPE>`;
+      const tagsToInsert = `
+<TYPE>VOUCHERS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {

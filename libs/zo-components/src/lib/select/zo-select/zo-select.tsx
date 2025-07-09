@@ -326,6 +326,7 @@ export function ZoSelect(props: SingleSelectProps) {
             color: val ? '#8C8C8C' : '#bfbfbf',
             fontSize: '16px',
             padding: '10px',
+            fontFamily: 'Segoe-UI-VF',
             paddingRight: '0px',
             zIndex: 99,
             ...selectInputStyle,

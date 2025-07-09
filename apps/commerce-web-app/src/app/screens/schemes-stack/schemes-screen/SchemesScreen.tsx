@@ -666,7 +666,13 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
+              isUserPermittedToCreateSchemes
+                ? [
+                    <div className="create-scheme-dropdown">
+                      <CreateSchemeDropdown />
+                    </div>,
+                  ]
+                : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />

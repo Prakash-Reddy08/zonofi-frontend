@@ -16,7 +16,7 @@ import {
   getUserId,
   getWorkspaces,
   getWorkspace,
-  updateIsTourActive,
+  updateIsJTBDTourActive,
   getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -138,24 +138,20 @@ export const HomeLayout: React.FC = () => {
         try {
           await initializeUserChecklist(userId);
           await initializeUserWorkspace(userId);
-          fetchJTBDData().then((data) => {
-            console.log('JTBD Data:', data);
-          });
+          fetchJTBDData();
           setIsLoading(false);
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
           setIsLoading(false);
           getTourProgress();
-          fetchJTBDData().then((data) => {
-            console.log('JTBD Data:', data);
-          });
+          fetchJTBDData();
         }
       };
 
       fetchData();
       console.log('making tour false in useChecklistCard for home-screen');
-      dispatch(updateIsTourActive(false));
+      dispatch(updateIsJTBDTourActive(false));
     }
   }, []);
 

@@ -1,11 +1,13 @@
 import {
   dispatch,
-  getActiveModuleIndex,
   getJTBDDataFromFirebase,
   getWorkspaceId,
   JTBDItemData,
   JTBDTourData,
-  updateIsTourActive,
+  updateCurrentModuleId,
+  updateCurrentStepId,
+  updateCurrentTooltipId,
+  updateIsJTBDTourActive,
   useAppSelector,
   useFetchEventsMutation,
   useUpsertEventMutation,
@@ -18,12 +20,10 @@ export const useJTBDChecklistDrawer = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
-  const activeModuleIndex = useAppSelector(getActiveModuleIndex);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
     new Set()
   );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
-  const [selectedEvent, setSelectedEvent] = useState<string>('');
   const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
   const [upsertEventReq, upsertEventRes] = useUpsertEventMutation();
 
@@ -58,25 +58,23 @@ export const useJTBDChecklistDrawer = () => {
   };
 
   const handleClose = () => {
-    dispatch(updateIsTourActive(false));
+    dispatch(updateIsJTBDTourActive(false));
   };
 
   const handleItemClick = (item: JTBDItemData) => {
-    upsertEventReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        event: item?.event,
-      },
-    });
-    setSelectedEvent(item?.event);
+    // upsertEventReq({
+    //   params: {
+    //     sellerWorkspaceId: workspaceId,
+    //   },
+    //   body: {
+    //     event: item?.event,
+    //   },
+    // });
+    dispatch(updateCurrentModuleId(item?.moduleId));
+    dispatch(updateCurrentStepId(item?.stepId));
+    dispatch(updateCurrentTooltipId(item?.tooltipConfig));
     navigate(item?.navigateUrl);
   };
-
-  // useEffect(() => {
-  //   setExpanded(activeModuleIndex);
-  // }, [activeModuleIndex]);
 
   useEffect(() => {
     if (jtbdData?.groups?.length) {
@@ -98,6 +96,8 @@ export const useJTBDChecklistDrawer = () => {
                 title: item?.title,
                 event: item?.event,
                 order: item?.order,
+                stepId: item?.stepId,
+                tooltipConfig: item?.tooltipConfig,
                 navigateUrl: item?.navigateUrl,
               };
             }),
@@ -105,7 +105,6 @@ export const useJTBDChecklistDrawer = () => {
         }),
       };
       setJtbdData(jtbdData);
-      setSelectedEvent(jtbdData?.groups?.[0].items?.[0].event);
 
       fetchEventsData(jtbdData);
     }
@@ -138,10 +137,6 @@ export const useJTBDChecklistDrawer = () => {
     }
   }, [upsertEventRes]);
 
-  useEffect(() => {
-    console.log('test: jtbdData: ', jtbdData);
-  }, [jtbdData]);
-
   return {
     expandedIndexes,
     goToHome,
@@ -149,6 +144,5 @@ export const useJTBDChecklistDrawer = () => {
     handleClose,
     handleItemClick,
     jtbdData,
-    selectedEvent,
   };
 };

@@ -13,7 +13,6 @@ export const JTBDChecklistDrawer: React.FC = () => {
     handleClose,
     handleItemClick,
     jtbdData,
-    selectedEvent,
   } = useJTBDChecklistDrawer();
 
   return (
@@ -30,7 +29,6 @@ export const JTBDChecklistDrawer: React.FC = () => {
               expandedIndexes={expandedIndexes}
               handleChange={handleChange}
               handleItemClick={handleItemClick}
-              selectedEvent={selectedEvent}
             />
           ))}
         </div>

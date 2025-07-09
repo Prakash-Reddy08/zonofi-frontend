@@ -247,7 +247,7 @@ export const ZoHubInputText: React.FC<HubInputTextProps> = ({
     fontSize: '16px',
     fontFamily: 'Segoe-UI-VF',
     outline: 'none',
-    zIndex: 99,
+    zIndex: 5,
     borderRadius: 6,
     ...(inputFieldProps?.style || {}),
   };
