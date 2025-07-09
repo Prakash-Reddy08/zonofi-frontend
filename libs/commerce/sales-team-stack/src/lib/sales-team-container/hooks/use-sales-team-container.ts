@@ -47,6 +47,10 @@ export const useSalesTeamContainer = () => {
       searchKey: searchText,
       page: pageNo,
       pageSize: pageSize,
+      includeTeamCustomersMapping: true,
+      includePendingInvites: true,
+      includeBeatPlanCount: true,
+      userType: 'Sales',
     });
   };
 
