@@ -5,13 +5,15 @@ import { CreateBeatPlanDropdown } from '../create-beat-plan-dropdown/create-beat
 import { BeatPlanViewType } from '@zonofi/seller-rtk-store';
 
 interface BeatPlanHeaderProps {
-  beatPlanViewType: BeatPlanViewType;
-  setBeatPlanViewType: Dispatch<SetStateAction<BeatPlanViewType>>;
+  beatPlanViewType?: BeatPlanViewType;
+  setBeatPlanViewType?: Dispatch<SetStateAction<BeatPlanViewType>>;
+  showViewType?: boolean;
 }
 
 export const BeatPlanHeaderTools: React.FC<BeatPlanHeaderProps> = ({
   beatPlanViewType,
   setBeatPlanViewType,
+  showViewType = true,
 }) => {
   const [popup, setPopup] = useState(false);
   return (
@@ -33,69 +35,79 @@ export const BeatPlanHeaderTools: React.FC<BeatPlanHeaderProps> = ({
           }}
         /> */}
       <CreateBeatPlanDropdown popup={popup} setPopup={setPopup} />
-      <div
-        style={{
-          height: 36,
-          width: 1,
-          ...globalStyles.mL12,
-          ...globalStyles.mR12,
-          backgroundColor: '#BFBFBF',
-        }}
-      />
-      <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
-        <div
-          style={{
-            width: '50%',
-            height: '100%',
-            borderRadius: '6px 0px 0px 6px',
-            cursor: 'pointer',
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcCenter,
-            border: '1px solid #D9D9D9',
-            backgroundColor:
-              beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW
-                ? '#32A7E8'
-                : 'transparent',
-          }}
-          onClick={() => setBeatPlanViewType(BeatPlanViewType.CALENDAR_VIEW)}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS.CalendarIconComponent}
-            colors={{
-              fill:
-                beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW
-                  ? '#fff'
-                  : '#000',
+      {showViewType && (
+        <>
+          <div
+            style={{
+              height: 36,
+              width: 1,
+              ...globalStyles.mL12,
+              ...globalStyles.mR12,
+              backgroundColor: '#BFBFBF',
             }}
           />
-        </div>
-        <div
-          style={{
-            width: '50%',
-            height: '100%',
-            borderRadius: '0px 6px 6px 0px',
-            cursor: 'pointer',
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcCenter,
-            border: '1px solid #D9D9D9',
-            backgroundColor:
-              beatPlanViewType === BeatPlanViewType.LIST_VIEW
-                ? '#32A7E8'
-                : 'transparent',
-          }}
-          onClick={() => setBeatPlanViewType(BeatPlanViewType.LIST_VIEW)}
-        >
-          <CustomSvg
-            svg={SHARED_SVGS.ListViewComp}
-            colors={{
-              fill:
-                beatPlanViewType === BeatPlanViewType.LIST_VIEW
-                  ? '#fff'
-                  : '#000',
-            }}
-          />
-        </div>
-      </div>
+          <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
+            <div
+              style={{
+                width: '50%',
+                height: '100%',
+                borderRadius: '6px 0px 0px 6px',
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                border: '1px solid #D9D9D9',
+                backgroundColor:
+                  beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW
+                    ? '#32A7E8'
+                    : 'transparent',
+              }}
+              onClick={() =>
+                setBeatPlanViewType &&
+                setBeatPlanViewType(BeatPlanViewType.CALENDAR_VIEW)
+              }
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.CalendarIconComponent}
+                colors={{
+                  fill:
+                    beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW
+                      ? '#fff'
+                      : '#000',
+                }}
+              />
+            </div>
+            <div
+              style={{
+                width: '50%',
+                height: '100%',
+                borderRadius: '0px 6px 6px 0px',
+                cursor: 'pointer',
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                border: '1px solid #D9D9D9',
+                backgroundColor:
+                  beatPlanViewType === BeatPlanViewType.LIST_VIEW
+                    ? '#32A7E8'
+                    : 'transparent',
+              }}
+              onClick={() =>
+                setBeatPlanViewType &&
+                setBeatPlanViewType(BeatPlanViewType.LIST_VIEW)
+              }
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.ListViewComp}
+                colors={{
+                  fill:
+                    beatPlanViewType === BeatPlanViewType.LIST_VIEW
+                      ? '#fff'
+                      : '#000',
+                }}
+              />
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
