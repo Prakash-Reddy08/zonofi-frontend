@@ -9,8 +9,15 @@
 .filter-modal__container {
   flex: 1;
   background: #fff;
-  padding: 24px 0;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.filter-modal__contents {
+  padding: 24px 0;
+  flex: 1;
 }
 
 .filter-modal__container-header {
@@ -38,17 +45,19 @@
 }
 
 .filter-modal-left-box {
-  &.sort-top-space {
-    margin-top: 16px;
+  flex: 0.4;
+  padding: 16px 0;
+
+  &-item {
+    padding: 16px 12px;
   }
 
-  &.selected-item-bg {
+  .selected-item-bg {
     background-color: #d9d9d9;
   }
 }
 
 .filter-modal-left-box-text {
-  padding: 14px 50px 14px 16px;
   font-size: 16px;
   color: #8c8c8c;
 
@@ -58,7 +67,7 @@
 }
 
 .filter-modal-left-box--filter-text {
-  padding: 13px 50px 13px 16px;
+  padding: 4px 12px;
   font-size: 14px;
   color: #000;
 }
@@ -70,7 +79,7 @@
 }
 
 .filter-modal-right-box {
-  flex: 1;
+  flex: 0.6;
   padding: 16px;
   overflow-y: auto;
   max-height: 400px;
@@ -104,10 +113,18 @@
 .filter-modal__list-option-text {
   font-size: 16px;
   color: #8c8c8c;
+
+  &.selected-value {
+    color: #000;
+  }
 }
 
 .filter-radio-unchecked {
   color: #8c8c8c;
+}
+
+.filter-radio-checked {
+  color: #000;
 }
 
 .apply-button-view {
