@@ -15,7 +15,7 @@ import {
   useLazyGetTeamSearchQuery,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
-import { getOrderStatus, isThisWeek, isToday } from '../../helper';
+import { getOrderStatus } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
@@ -74,10 +74,20 @@ export const useOrderList = () => {
 
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);
+    if (
+      pathname !== SELLER_WEBAPP_ROUTES.ORDERS_LIST &&
+      status !== statusMap[lastPath as string]?.[0]
+    ) {
+      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+    }
   };
 
+  useEffect(() => {
+    const status = statusMap[lastPath as string]?.[0];
+    if (status) updateStatusFilter(statusMap[lastPath as string]?.[0]);
+  }, [lastPath]);
+
   const handleSelect = (ranges: any) => {
-    console.log('ranges', ranges);
     const newRange: DateRangeState = {
       key: 'selection',
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
@@ -163,24 +173,21 @@ export const useOrderList = () => {
   }, [appliedStatus, lastPath]);
 
   const statusFilters = useMemo(() => {
-    const status = statusMap[lastPath as string] || [];
-    if (status.length !== 0) {
-      return [];
-    } else {
-      const filters =
-        ordersFilterResponse?.data?.status?.map(({ status, statusCount }) => ({
+    const filters =
+      ordersFilterResponse?.data?.status
+        ?.slice()
+        .sort((a, b) => b.statusCount - a.statusCount)
+        .map(({ status, statusCount }) => ({
           id: status,
           value: `${getOrderStatus(status)} (${statusCount})`,
           selected: appliedStatus.includes(status),
         })) || [];
-      filters.unshift({
-        id: '',
-        value: 'All',
-        selected: appliedStatus.length === 0,
-      });
-
-      return filters;
-    }
+    filters.unshift({
+      id: '',
+      value: 'All',
+      selected: appliedStatus.length === 0,
+    });
+    return filters;
   }, [lastPath, ordersFilterResponse?.data?.status, appliedStatus]);
 
   const fetchOrders = useCallback(
@@ -244,23 +251,10 @@ export const useOrderList = () => {
   });
 
   const titleMap: Record<string, string> = {
-    submitted: `${ordersData?.length} Orders to Accept`,
+    submitted: 'Orders to Accept',
     draft: 'Active Carts',
     accepted: 'Fulfil Orders',
-    orders:
-      appliedDateRange?.startDate && appliedDateRange?.endDate
-        ? isToday(
-            moment(appliedDateRange.startDate).format('YYYY-MM-DD'),
-            moment(appliedDateRange.endDate).format('YYYY-MM-DD')
-          )
-          ? 'Today’s Orders'
-          : isThisWeek(
-              moment(appliedDateRange.startDate).format('YYYY-MM-DD'),
-              moment(appliedDateRange.endDate).format('YYYY-MM-DD')
-            )
-          ? 'This Week’s Orders'
-          : 'Search Orders'
-        : 'Orders',
+    orders: 'Orders Dashboard',
   };
 
   useEffect(() => {
@@ -276,6 +270,7 @@ export const useOrderList = () => {
   }, [
     JSON.stringify(appliedDateRange?.startDate),
     JSON.stringify(appliedDateRange?.endDate),
+    lastPath,
   ]);
 
   useEffect(() => {
