@@ -1,5 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
-import CustomColumnsNew from './svgs/customColumnNew.svg';
+import { ReactComponent as CustomColumnsNew } from './svgs/customColumnNew.svg';
 
 import Email from './svgs/email.svg';
 import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg';
@@ -421,6 +421,7 @@ import UploadWhiteIcon from './svgs/upload-file-white.svg';
 import ParseFileIcon from './svgs/parse-file.svg';
 import ImageIcon from './svgs/image-icon.svg';
 import ReminderIcon from './svgs/reminder-icon.svg';
+import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import ProductsEmpty from './pngs/products-empty.png';
@@ -1132,6 +1133,7 @@ export const SHARED_SVGS = {
   AddIcon,
   AddBlueIcon,
   ReminderIcon,
+  ReminderIconNew,
   languageIcon,
   UploadFileBlack,
   RefreshIcon,
