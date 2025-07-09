@@ -88,6 +88,10 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     updateSelectedCategories(selectedCategories);
   }, [selectedCategories]);
 
+  useEffect(() => {
+    console.log('activeParent', activeParent);
+  }, [activeParent]);
+
   return (
     <div className="category-container">
       <div className="category-list">
@@ -104,11 +108,11 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
             >
               All
             </button>
-            {/* <RenderCategories
+            <RenderCategories
               categories={categories.children}
               handleCategoryClick={handleCategoryClick}
               selectedCategories={selectedCategories}
-            /> */}
+            />
           </>
         ) : (
           <div className="active-category">
