@@ -96,16 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             {rightIcons.length > 0 && (
               <View className="header-container--right">
                 {rightIcons.map(
-                  (
-                    {
-                      icon,
-                      onPress = (e) => {
-                        e.preventDefault();
-                      },
-                      allowCustomStyle = false,
-                    },
-                    index
-                  ) => (
+                  ({ icon, onPress, allowCustomStyle = false }, index) => (
                     <TouchableOpacity
                       className={
                         allowCustomStyle ? '' : 'header-container--right_icons'
