@@ -9,13 +9,16 @@ import {
   SellerPrimarySidebar,
 } from './helpers/seller-primary';
 import {
+  getCurrentTourId,
   getIsJTBDTourActive,
+  getIsTourActive,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
 import { JTBDChecklistDrawer } from './jtbd-checklist-drawer/jtbd-checklist-drawer';
+import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -27,7 +30,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   }, [loggedInUserType]);
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
+  const isTourActive = useAppSelector(getIsTourActive);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTourId = useAppSelector(getCurrentTourId);
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
@@ -36,7 +41,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
     <div
       className="sidebar-root"
       style={
-        isJtbdTourActive
+        isJtbdTourActive || isTourActive
           ? {
               margin: 0,
               borderRadius: 0,
@@ -45,8 +50,9 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
       }
     >
       {isJtbdTourActive ? (
-        // <ChecklistDrawer />
         <JTBDChecklistDrawer />
+      ) : isTourActive ? (
+        <ChecklistDrawer />
       ) : (
         <SidebarPrimary
           {...props}

@@ -585,6 +585,9 @@ import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
 import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
 import WelcomeCup from './pngs/welcome-cup.png';
 import WelcomeCard1 from './pngs/welcome-card-1.png';
+import BulbWithSettings from './svgs/bulb-with-settings.svg';
+import WelcomeLayer1 from './pngs/welcome-layer-1.png';
+import WelcomeLayer2 from './pngs/welcome-layer-2.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -690,6 +693,8 @@ export const SHARED_PNGS = {
   AgentKnowledge3,
   WelcomeCup,
   WelcomeCard1,
+  WelcomeLayer1,
+  WelcomeLayer2,
 };
 
 export const SHARED_SVGS = {
@@ -1180,6 +1185,7 @@ export const SHARED_SVGS = {
   FolderIcon,
   PdfIcon,
   DeleteNewIcon: DeleteNewIconComponent,
+  BulbWithSettings,
 };
 
 export * from './svgs/sidebar-icons';

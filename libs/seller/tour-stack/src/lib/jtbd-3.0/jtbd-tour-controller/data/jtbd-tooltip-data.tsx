@@ -224,7 +224,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): TooltipConfig => {
       },
     },
     'add-schemes': {
-      target: '.create-scheme-dropdown',
+      target: '.jtbd-add-trail-schemes-button',
       disableBeacon: true,
       offset: 0,
       floaterProps: {
@@ -242,6 +242,38 @@ export const JTBDTooltipData = (tooltipConfigKey: string): TooltipConfig => {
           </span>
           <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
             Click on add scheme to add a new scheme
+          </span>
+        </div>
+      ),
+      placement: 'bottom-start',
+      spotlightClicks: true,
+      data: {
+        moduleStartTooltip: 6,
+        tooltip: true,
+        step: 3,
+        totalSteps: 3,
+        goBack: false,
+        showBorder: true,
+        buttonName: 'Ok, Got it',
+        onClick: (e) => {
+          dispatch(updateCurrentTooltipId(''));
+        },
+      },
+    },
+    'add-trail-scheme': {
+      target: '.jtbd-add-trail-schemes-button',
+      disableBeacon: true,
+      offset: 0,
+      floaterProps: {
+        hideArrow: true,
+      },
+      content: (
+        <div className="jtbd-tour-guide-popup-container-content">
+          <span className="primary-font-semibold jtbd-tour-guide-popup-container-content-title">
+            Add Scheme
+          </span>
+          <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
+            Click on add trail scheme to add a trail scheme
           </span>
         </div>
       ),
