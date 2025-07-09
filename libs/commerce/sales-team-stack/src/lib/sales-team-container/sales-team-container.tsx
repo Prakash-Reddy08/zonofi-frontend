@@ -95,7 +95,7 @@ export const SalesTeamContainer: React.FC = () => {
                     mobile: eachSales?.mobile ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
-                    role: eachSales?.userRole ?? '',
+                    role: eachSales?.teamMemberRole[0]?.title ?? '',
                   }));
                   setOpenMemberDrawer({
                     open: true,

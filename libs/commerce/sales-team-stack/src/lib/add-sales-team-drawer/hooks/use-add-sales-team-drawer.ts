@@ -87,7 +87,10 @@ export const useAddSalesTeamDrawer = (
     createTeamMember({
       workspaceId: workspaceId,
       userType: 'Sales',
-      phone: `091${addSalesTeamDetails?.mobile}`,
+      phone:
+        addSalesTeamDetails?.mobile?.length < 11
+          ? `091${addSalesTeamDetails?.mobile}`
+          : addSalesTeamDetails?.mobile,
       ...(addSalesTeamDetails?.email
         ? { email: addSalesTeamDetails?.email }
         : {}),
