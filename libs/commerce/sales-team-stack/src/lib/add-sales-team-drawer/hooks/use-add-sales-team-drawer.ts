@@ -24,16 +24,11 @@ const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
     role: validationResultInitialState,
   };
 
-export const useAddSalesTeamDrawer = (setOpen) => {
-  const [addSalesTeamDetails, setAddSalesTeamDetails] =
-    useState<SalesTeamDetailsList>({
-      name: '',
-      mobile: '',
-      email: '',
-      code: '',
-      role: '',
-    });
-
+export const useAddSalesTeamDrawer = (
+  setOpen,
+  addSalesTeamDetails: SalesTeamDetailsList,
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void
+) => {
   const [teamMemberDataValidation, setTeamMemberDataValidation] =
     useState<TeamMemberDataValidationType>(
       ValidationTeamMemberVAlidationInitialState
@@ -132,7 +127,7 @@ export const useAddSalesTeamDrawer = (setOpen) => {
       [name]: validationResult,
     }));
 
-    setAddSalesTeamDetails((prev) => {
+    setAddSalesTeamDetails((prev: any) => {
       return { ...prev, [name]: value };
     });
   };
