@@ -2,44 +2,19 @@ import React, { useCallback, useEffect } from 'react';
 import { useState } from 'react';
 import './nested-categories.scss';
 import { CategoryTreeItem } from '@zonofi/zono-money-store';
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import CancelIcon from '@mui/icons-material/Cancel';
+import { RenderCategories } from '../render-categories';
 
 interface NestedCategoriesProps {
   categories: CategoryTreeItem;
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
 }
 
-interface RenderCategoriesProps {
-  categories: CategoryTreeItem[];
-  handleCategoryClick: (category: CategoryTreeItem) => void;
-  selectedCategories: CategoryTreeItem[];
-}
-
-const RenderCategories: React.FC<RenderCategoriesProps> = ({
-  categories,
-  handleCategoryClick,
-  selectedCategories,
-}) => {
-  return categories?.map((category, id) => (
-    <button
-      key={id}
-      className={`category-button font-medium ${
-        selectedCategories.some((c) => c?.id === category?.id) ? 'selected' : ''
-      }`}
-      onClick={() => handleCategoryClick(category)}
-    >
-      {category?.name}
-      {category?.children?.length > 0 && (
-        <KeyboardArrowRightIcon fontSize="small" />
-      )}
-    </button>
-  ));
-};
 export const NestedCategories: React.FC<NestedCategoriesProps> = ({
   categories,
   updateSelectedCategories,
 }) => {
+  console.log('categories', categories);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);

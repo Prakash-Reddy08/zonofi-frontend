@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
@@ -89,6 +89,10 @@ export const OrderListScreen: React.FC = () => {
     [appliedDateRange, statusFilters]
   );
 
+  useEffect(() => {
+    console.log('showCalender : ', showSearch);
+  }, [showCalender]);
+
   return (
     <>
       <BaseLayout
@@ -111,7 +115,10 @@ export const OrderListScreen: React.FC = () => {
                     setDateRangeSelection(datesRange);
                     applyNewDateRange(datesRange);
                   }}
-                  handleCustomRange={() => setShowCalender(true)}
+                  handleCustomRange={() => {
+                    console.log('handleCustomRange');
+                    setShowCalender(true);
+                  }}
                 />
               ),
               allowCustomStyle: true,
@@ -197,6 +204,7 @@ export const OrderListScreen: React.FC = () => {
           leftText={'Close'}
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
+          isVisible={showCalender}
           onRightAction={() => {
             resetRange();
             setDateRangeSelection(null);

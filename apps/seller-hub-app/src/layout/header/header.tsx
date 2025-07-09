@@ -76,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
     <React.Fragment>
       <View className="header-container">
         {showSearch ? (
-          searchElement
+          SearchCompoment
         ) : (
           <>
             <View className="header-container-left">
@@ -96,7 +96,16 @@ export const Header: React.FC<HeaderProps> = ({
             {rightIcons.length > 0 && (
               <View className="header-container--right">
                 {rightIcons.map(
-                  ({ icon, onPress, allowCustomStyle = false }, index) => (
+                  (
+                    {
+                      icon,
+                      onPress = (e) => {
+                        e.preventDefault();
+                      },
+                      allowCustomStyle = false,
+                    },
+                    index
+                  ) => (
                     <TouchableOpacity
                       className={
                         allowCustomStyle ? '' : 'header-container--right_icons'
