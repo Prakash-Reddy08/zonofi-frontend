@@ -6,7 +6,12 @@ export const WeeklySalesTrends: React.FC = () => {
   const { option } = useWeeklySalesTrends();
 
   return (
-    <div className="meeting-sales-chart">
+    <div className="weekly-sales-trends">
+      <div className="weekly-sales-trends-header">
+        <div className="weekly-sales-trends-header-title primary-font-semibold">
+          Weekly Sales Trends
+        </div>
+      </div>
       <ReactECharts
         option={option}
         style={{ height: '400px', width: '100%' }}
