@@ -104,7 +104,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         text: 'Upload Invoice',
       };
       formData.append('activity', JSON.stringify(activity));
-      formData.append('file', uploadedFileDetails!);
+      formData.append('file', uploadedFileDetails!.file);
       fetchInvoiceParsedData({
         sellerWorkspaceId: workspaceId,
         body: formData,
