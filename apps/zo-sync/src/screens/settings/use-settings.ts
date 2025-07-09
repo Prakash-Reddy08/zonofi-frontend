@@ -482,7 +482,7 @@ export const useSettings = () => {
     !isCustomerMapped && 'Customers',
     !isLedgerMapped && 'Ledgers',
     !isCfaMapped && 'CFA',
-    // !isDivisionMapped && 'Divisions',
+    !isDivisionMapped && 'Divisions',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -542,7 +542,11 @@ export const useSettings = () => {
   };
 
   const handleGoToWebApp = () => {
-    window.open('https://app-prod.zono.digital/', '_blank');
+    const url =
+      process.env.NX_APP_ENV === 'PROD'
+        ? 'https://app-prod.zono.digital/'
+        : 'https://app-qa.zono.digital/';
+    window.open(url, '_blank');
   };
 
   useEffect(() => {

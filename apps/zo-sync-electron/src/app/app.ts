@@ -148,7 +148,7 @@ export default class App {
                 const fileName =
                   process.env[`NX_APP_ENV`] === 'PROD'
                     ? 'preferences-prod.json'
-                    : 'preferences.json';
+                    : 'preferencesHide.json';
                 const preferencesFile = path.join(userDataPath, fileName);
                 console.log('Opening preferences file:', preferencesFile);
                 shell.openPath(preferencesFile);
