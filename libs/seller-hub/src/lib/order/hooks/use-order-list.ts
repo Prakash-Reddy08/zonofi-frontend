@@ -14,6 +14,8 @@ import {
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
   useGetProductsMutation,
+  updateSearchKey,
+  getSearchKey,
 } from '@zonofi/zono-money-store';
 import { getOrderStatus, isThisWeek, isToday } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
@@ -28,6 +30,7 @@ export const useOrderList = () => {
   const { pathname } = useLocation();
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
 
   const [getCustomerSearchApi, customerSearchApiResponse] =
     useLazyGetCustomerListSearchQuery();
@@ -42,6 +45,10 @@ export const useOrderList = () => {
   const { dateRangeSelection: appliedDateRange, updateRange } =
     useUrlDateRange();
 
+  const [searchFilterKey, setSearchFilterKey] = useState('');
+  const [showFilter, setShowFilter] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
     searchCriterias?.[0]?.id
   );
@@ -65,7 +72,6 @@ export const useOrderList = () => {
   };
 
   const { fetchSearchListApi } = useSearchListApi(
-    searchParameter,
     fetchOrderSearchApi,
     getCustomerSearchApi,
     getTeamMemberSearchApi,
@@ -124,9 +130,15 @@ export const useOrderList = () => {
   const updateSearchParameter = (
     parameterId: string,
     value: string,
-    updateSearchValue?: string
+    updateSearchValue?: string | string[]
   ) => {
+    console.log('received update call for: ', {
+      parameterId,
+      value,
+      updateSearchValue,
+    });
     setSearchParameter({ parameterId, value, updateSearchValue });
+    dispatch(updateSearchKey(value));
   };
 
   const memoizedOrderData = useMemo(() => {
@@ -134,7 +146,10 @@ export const useOrderList = () => {
   }, [ordersApiResponse?.data?.order]);
 
   const searchResult = useMemo(() => {
-    if (!searchParameter?.parameterId) return [];
+    if (!searchParameter?.parameterId) {
+      console.log('returning empty array : ', searchParameter);
+      return [];
+    }
 
     switch (searchParameter.parameterId) {
       case 'customerId':
@@ -143,7 +158,7 @@ export const useOrderList = () => {
         return teamMemberSearchApiResponse?.data?.data ?? [];
       case 'searchKeyword':
         return orderSearchApiResponse?.data?.order ?? [];
-      case 'productVariantId':
+      case 'productVariantIds':
         return productSearchApiResponse?.data?.products ?? [];
       default:
         return [];
@@ -155,6 +170,26 @@ export const useOrderList = () => {
     orderSearchApiResponse,
     productSearchApiResponse,
   ]);
+
+  const isSearchListApiLoading = useMemo(() => {
+    return (
+      customerSearchApiResponse?.isLoading ||
+      teamMemberSearchApiResponse?.isLoading ||
+      productSearchApiResponse?.isLoading
+    );
+  }, [
+    customerSearchApiResponse,
+    teamMemberSearchApiResponse,
+    productSearchApiResponse,
+  ]);
+
+  const isOrdersApiLoading = useMemo(() => {
+    return ordersApiResponse?.isLoading || ordersFilterResponse?.isLoading;
+  }, [ordersApiResponse, ordersFilterResponse]);
+
+  const isOrderSearchApiLoading = useMemo(() => {
+    return orderSearchApiResponse?.isLoading;
+  }, [orderSearchApiResponse]);
 
   const statusFilter = useMemo(() => {
     const status = statusMap[lastPath as string];
@@ -192,7 +227,7 @@ export const useOrderList = () => {
           workspaceId: sellerWorkspaceId,
           customerId:
             parameterId === 'customerId' && updateSearchValue
-              ? updateSearchValue
+              ? (updateSearchValue as string)
               : '',
           skip: pageNo,
           sortBy: 'orderPlacedAt',
@@ -205,17 +240,22 @@ export const useOrderList = () => {
             .add(1, 'days')
             .startOf('day')
             .format(),
+          ...(parameterId.length > 0 &&
+            parameterId === 'searchKeyword' && {
+              sarchKeyword: searchParameter?.updateSearchValue,
+            }),
           filterModel: {
             status: statusFilter,
+            ...(parameterId.length > 0 &&
+            parameterId !== 'customerId' &&
+            parameterId !== 'searchKeyword' &&
+            updateSearchValue &&
+            updateSearchValue?.length > 0
+              ? { [parameterId]: searchParameter?.updateSearchValue }
+              : {}),
           },
           pageNo,
           pageSize,
-          ...(parameterId.length > 0 &&
-          parameterId !== 'customerId' &&
-          updateSearchValue &&
-          updateSearchValue?.length > 0
-            ? { [parameterId]: updateSearchValue }
-            : {}),
         },
       });
     },
@@ -287,22 +327,22 @@ export const useOrderList = () => {
       console.log(
         'calling search api for : ',
         searchParameter.parameterId,
-        searchParameter.value
+        searchKey
       );
       fetchSearchListApi({
         paramId: searchParameter.parameterId,
-        value: searchParameter.value,
+        value: searchKey,
         appliedDateRange: appliedDateRange,
       });
     }
-  }, [searchParameter]);
+  }, [searchKey]);
 
   useEffect(() => {
-    console.log('searchParameter', searchParameter);
-  }, [searchParameter]);
-  useEffect(() => {
-    console.log('productSearchApiResponse', productSearchApiResponse);
-  }, [productSearchApiResponse]);
+    if (searchResult && searchKey?.length > 0) {
+      console.log('searchResult', searchResult);
+      setShowSearchWindow(true);
+    }
+  }, [searchResult, searchKey]);
 
   return {
     showCalender,
@@ -330,6 +370,17 @@ export const useOrderList = () => {
     fetchSearchListApi,
     searchResult,
     searchParameter,
+    showSearchWindow,
+    setShowSearchWindow,
+    showFilter,
+    setShowFilter,
+    showSearch,
+    setShowSearch,
+    searchFilterKey,
+    setSearchFilterKey,
+    isSearchListApiLoading,
+    isOrdersApiLoading,
+    isOrderSearchApiLoading,
     isLoading:
       pageNo === 1 &&
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),

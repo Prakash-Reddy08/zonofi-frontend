@@ -1,7 +1,7 @@
 import React from 'react';
 import {
+  getSearchKey,
   getSellerWorkspaceId,
-  OrderSearchParameter,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
@@ -9,44 +9,39 @@ import moment from 'moment';
 interface ApiConfig<T = any> {
   api: (params: T) => any;
   searchKeyMinLen: number;
-  buildParams: (value: string, ...args: any[]) => T;
+  buildParams: (...args: any[]) => T;
 }
 
 export const useSearchListApi = (
-  searchParmeter: OrderSearchParameter,
   fetchOrderSearchApi: (params: any) => any,
   getCustomerSearchApi: (params: any) => any,
   getTeamMemberSearchApi: (params: any) => any,
   fetchProductSearchApi: any
 ) => {
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
 
   const searchListParamIdToApiMap: Record<string, ApiConfig> = {
     customerId: {
       api: getCustomerSearchApi,
       searchKeyMinLen: 2,
-      buildParams: (value, workspaceId) => ({
-        workspaceId,
-        searchKey: value,
+      buildParams: () => ({
+        workspaceId: sellerWorkspaceId,
+        searchKey: searchKey,
       }),
     },
     searchKeyword: {
       api: fetchOrderSearchApi,
       searchKeyMinLen: 3,
-      buildParams: (value, workspaceId, appliedDateRange) => ({
-        params: { workspaceId: workspaceId },
+      buildParams: (appliedDateRange) => ({
+        params: { workspaceId: sellerWorkspaceId },
         body: {
           workspaceId: sellerWorkspaceId,
           customerId: '',
           skip: 1,
           sortBy: 'orderPlacedAt',
           sortDirection: 'DESC',
-          includeSummary: true,
           includeInvoice: true,
-          includeProductInfo: true,
-          includeCFA: true,
-          includeDivision: true,
-          includeStatus: true,
           startDate: moment(appliedDateRange?.startDate)
             .startOf('day')
             .format(),
@@ -54,35 +49,38 @@ export const useSearchListApi = (
             .add(1, 'days')
             .startOf('day')
             .format(),
+          filterModel: {
+            status: [],
+          },
           pageNo: 1,
-          pageSize: 40,
-          searchKeyword: value,
+          pageSize: 20,
+          searchKeyword: searchKey,
         },
       }),
     },
     userId: {
       api: getTeamMemberSearchApi,
       searchKeyMinLen: 2,
-      buildParams: (value, workspaceId) => ({
-        workspaceId,
-        sellerWorkspaceId: workspaceId,
+      buildParams: () => ({
+        workspaceId: sellerWorkspaceId,
+        sellerWorkspaceId,
         includeInactive: true,
         includePendingInvites: true,
         includeTeamCustomersMapping: true,
-        searchKey: value,
+        searchKey: searchKey,
       }),
     },
-    productVariantId: {
+    productVariantIds: {
       api: fetchProductSearchApi,
-      searchKeyMinLen: 3,
-      buildParams: (value, workspaceId) => ({
+      searchKeyMinLen: 2,
+      buildParams: () => ({
         workspaceId: sellerWorkspaceId,
         params: {
           customerId: '',
-          pageSize: 40,
+          pageSize: 20,
         },
         body: {
-          searchKey: value,
+          searchKey: searchKey,
         },
       }),
     },

@@ -15,8 +15,10 @@ export const EmptyStateView: React.FC<EmptyStateViewProps> = ({
 }) => {
   return (
     <View className={`empty-state-view ${className}`}>
-      <img src={imageSrc} alt="Empty State" />
-      <Text className="empty-state-view-text font-medium">{message}</Text>
+      <>
+        <img src={imageSrc} alt="Empty State" />
+        <Text className="empty-state-view-text font-medium">{message}</Text>
+      </>
     </View>
   );
 };
