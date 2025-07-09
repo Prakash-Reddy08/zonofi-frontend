@@ -889,6 +889,7 @@ export interface ListOrderRequest {
     startDate?: string;
     endDate?: string;
     includeSummary?: boolean;
+    orderLine?: any[];
     filterModel?: {
       divisionIds?: string[];
       headDivisionIds?: string[];
@@ -1093,5 +1094,5 @@ export interface OrderFilterResponse {
 export interface OrderSearchParameter {
   parameterId: string;
   value: string;
-  updateSearchValue?: string;
+  updateSearchValue?: string | string[];
 }

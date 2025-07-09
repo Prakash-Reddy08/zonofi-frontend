@@ -59,7 +59,7 @@ export const Companies: React.FC = () => {
       }
     };
     updateBatchCounts();
-    const interval = setInterval(updateBatchCounts, 1000);
+    const interval = setInterval(updateBatchCounts, 500);
 
     return () => clearInterval(interval);
   }, []);

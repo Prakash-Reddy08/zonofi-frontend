@@ -32,13 +32,11 @@ export const ProductAvailablityScreen: React.FC = () => {
             onPress: () => setShowSearch(true),
           },
         ],
-        search: {
-          showSearch,
-          placeholderText: 'Search for Product',
-          onSearchLeft: () => {
-            setShowSearch(false);
-            onSearchCancel();
-          },
+        showSearch,
+        placeholderText: 'Search for Product',
+        onSearchLeft: () => {
+          setShowSearch(false);
+          onSearchCancel();
         },
       }}
       screenProps={{ onScroll }}

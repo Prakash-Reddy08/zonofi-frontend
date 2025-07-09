@@ -266,6 +266,7 @@ export interface ActionDrawer {
   orderStatus?: string;
   timestamp?: string | number;
   msgId?: string;
+  orderText?: string;
 }
 
 export interface BotMessage {

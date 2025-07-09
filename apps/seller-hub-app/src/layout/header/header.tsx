@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import './header.scss';
 import {
   SVGS,
@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
+import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
 
 interface RightIconsProps {
   icon: string | JSX.Element;
@@ -22,13 +23,13 @@ export interface HeaderProps {
   onLeftPress?: () => void;
   subtitle?: string;
   rightIcons?: RightIconsProps[];
-  search?: {
-    showSearch?: boolean;
-    placeholderText?: string;
-    onSearchLeft?: () => void;
-    searchElement?: ReactNode;
-    searchResults?: ReactNode;
-  };
+  showSearch?: boolean;
+  showSearchWindow?: boolean;
+  setShowSearchWindow?: (val: boolean) => void;
+  placeholderText?: string;
+  onSearchLeft?: () => void;
+  searchElement?: ReactNode;
+  searchResults?: ReactNode;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -37,21 +38,39 @@ export const Header: React.FC<HeaderProps> = ({
   onLeftPress,
   subtitle = '',
   rightIcons = [],
-  search = {},
+  showSearch = false,
+  placeholderText = '',
+  onSearchLeft,
+  searchElement,
+  searchResults,
+  showSearchWindow,
+  setShowSearchWindow,
 }) => {
-  const {
-    showSearch = false,
-    placeholderText = '',
-    onSearchLeft,
-    searchElement = (
-      <SearchBar
-        leftIcon={<BackIcon color="#000" />}
-        placeholderText={placeholderText}
-        onLeftClick={onSearchLeft}
-      />
-    ),
-    searchResults,
-  } = search;
+  const SearchCompoment = searchElement ?? (
+    <SearchBar
+      leftIcon={<BackIcon color="#000" />}
+      placeholderText={placeholderText}
+      onLeftClick={onSearchLeft}
+      handleFocus={(e) => {
+        e.preventDefault();
+        console.log('focused');
+        setShowSearchWindow?.(true);
+      }}
+      handleClick={(e) => {
+        e.preventDefault();
+        setShowSearchWindow?.(true);
+      }}
+      handleClear={(e) => {
+        e.preventDefault();
+        dispatch(updateSearchKey(''));
+        setShowSearchWindow?.(true);
+      }}
+    />
+  );
+
+  useEffect(() => {
+    console.log('showSearchWindow', showSearchWindow);
+  }, [showSearchWindow]);
 
   return (
     <React.Fragment>
@@ -98,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
           </>
         )}
       </View>
-      {searchResults}
+      {showSearchWindow && searchResults}
     </React.Fragment>
   );
 };

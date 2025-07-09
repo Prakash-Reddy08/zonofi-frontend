@@ -184,6 +184,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                     }
                     setFooterFocusedAction={setFooterFocusedAction}
                     onChangePrice={onChangePrice}
+                    replaceUnmappedProductAPIResponse={addToCartAPIResponse}
                   />
                 ) : tab === 1 && campaignId ? (
                   <CreateOrderRecommendedProducts
