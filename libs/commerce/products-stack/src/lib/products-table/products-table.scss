@@ -28,6 +28,23 @@
     overflow: hidden;
     background-color: white;
 
+    &-hide-parent {
+      display: none;
+    }
+
+    &-only-variant {
+      border-top: 1px solid #d9d9d9 !important;
+
+      &-row {
+        td:first-child {
+          border-top-left-radius: 8px;
+        }
+        td:last-child {
+          border-top-right-radius: 8px;
+        }
+      }
+    }
+
     tr:first-child {
       background-color: #f5f5f5;
       td {

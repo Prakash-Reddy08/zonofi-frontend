@@ -225,7 +225,7 @@ export const useReactTableCell = (
       },
       standardHeaderTextStyle: {
         color: headerConfig.headerColor ?? colors.manatee.color,
-        fontFamily: theme.fontConfig.bold.fontFamily,
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
         marginBlockEnd: '1em',
