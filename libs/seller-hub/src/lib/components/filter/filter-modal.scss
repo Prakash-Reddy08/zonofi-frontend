@@ -50,6 +50,10 @@
 
   &-item {
     padding: 16px 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
   }
 
   .selected-item-bg {
@@ -138,4 +142,32 @@
   padding: 0;
   width: 100%;
   background-color: transparent;
+}
+
+.selected-count {
+  color: #fff;
+  background: #f00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 20px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.filter-button {
+  display: flex;
+
+  .red-dot {
+    background: #f00;
+    height: 8px;
+    border-radius: 8px;
+    width: 8px;
+    position: absolute;
+    right: 4px;
+    top: 4px;
+  }
 }
