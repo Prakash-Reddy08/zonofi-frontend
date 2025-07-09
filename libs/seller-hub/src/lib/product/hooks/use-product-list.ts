@@ -25,18 +25,49 @@ export const useProductList = () => {
   const [buldUpdateProduct, bulkUpdateProductResponse] =
     useBulkUpdateProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
-  // const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
-  const prevCategoryTreeRef = useRef<CategoryTreeType | undefined>();
+  const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const searchKeyRef = useRef(searchKey);
   const totalRef = useRef<number | null>(null);
   const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
     {}
   );
+  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
+    fetchProductsRef.current?.(params);
+  };
+
+  const categoryTree = useMemo(() => {
+    if (!productsResponse.data?.categoryTree?.[0])
+      return prevCategoryTreeRef?.current;
+
+    const rootCategory = productsResponse.data.categoryTree[0];
+
+    const hasSingleChildWithChildren =
+      rootCategory.children?.length === 1 &&
+      rootCategory.children[0]?.children?.length > 0;
+
+    const hasMultipleChildren = rootCategory.children?.length > 1;
+
+    if (hasSingleChildWithChildren || hasMultipleChildren) {
+      const newValue = rootCategory;
+      prevCategoryTreeRef.current = newValue;
+      return newValue;
+    }
+
+    return prevCategoryTreeRef.current;
+  }, [productsResponse.data?.categoryTree]);
+
+  const memoizedProducts = useMemo(() => {
+    return (
+      productsResponse?.data?.products?.flatMap(({ productVariants, id }) =>
+        productVariants.map((x) => ({ ...x, parentProductId: id }))
+      ) ?? []
+    );
+  }, [productsResponse?.data?.products]);
 
   useEffect(() => {
     fetchProductsRef.current = debounce(
@@ -66,66 +97,10 @@ export const useProductList = () => {
     );
   }, [selectedCategories, sellerWorkspaceId]);
 
-  // Use it like this:
-  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
-    fetchProductsRef.current?.(params);
-  };
-
   useEffect(() => {
     searchKeyRef.current = searchKey;
     totalRef.current = null;
   }, [searchKey]);
-
-  const memoizedProducts = useMemo(() => {
-    return (
-      productsResponse?.data?.products?.flatMap(({ productVariants, id }) =>
-        productVariants.map((x) => ({ ...x, parentProductId: id }))
-      ) ?? []
-    );
-  }, [productsResponse?.data?.products]);
-
-  const categoryTree = useMemo(() => {
-    if (!productsResponse.data?.categoryTree?.[0])
-      return prevCategoryTreeRef?.current;
-
-    const rootCategory = productsResponse.data.categoryTree[0];
-
-    const hasSingleChildWithChildren =
-      rootCategory.children?.length === 1 &&
-      rootCategory.children[0]?.children?.length > 0;
-
-    const hasMultipleChildren = rootCategory.children?.length > 1;
-
-    if (hasSingleChildWithChildren || hasMultipleChildren) {
-      const newValue = rootCategory;
-      prevCategoryTreeRef.current = newValue;
-      return newValue;
-    }
-
-    return prevCategoryTreeRef.current;
-  }, [productsResponse.data?.categoryTree]);
-
-  // useEffect(() => {
-  //   if (
-  //     productsResponse.data?.categoryTree &&
-  //     productsResponse.data?.categoryTree?.[0]?.children?.length > 0
-  //   ) {
-  //     if (
-  //       productsResponse?.data?.categoryTree?.[0]?.children.length === 1 &&
-  //       productsResponse?.data?.categoryTree?.[0]?.children?.[0]?.children
-  //         .length > 0
-  //     ) {
-  //       console.log('setting sub category tree');
-  //       setCategoryTree(productsResponse?.data?.categoryTree?.[0]);
-  //     } else if (
-  //       productsResponse?.data?.categoryTree?.[0]?.children.length > 1
-  //     ) {
-  //       setCategoryTree(productsResponse?.data?.categoryTree?.[0]);
-  //     } else {
-  //       setCategoryTree((prev) => prev);
-  //     }
-  //   }
-  // }, [productsResponse.data?.categoryTree]);
 
   useEffect(() => {
     if (
