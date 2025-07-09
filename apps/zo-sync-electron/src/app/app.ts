@@ -145,10 +145,7 @@ export default class App {
               try {
                 console.log('Preferences menu item clicked!');
                 const userDataPath = App.application.getPath('userData');
-                const fileName =
-                  process.env[`NX_APP_ENV`] === 'PROD'
-                    ? 'preferences-prod.json'
-                    : 'preferencesHide.json';
+                const fileName = 'preferences.json';
                 const preferencesFile = path.join(userDataPath, fileName);
                 console.log('Opening preferences file:', preferencesFile);
                 shell.openPath(preferencesFile);
@@ -158,6 +155,26 @@ export default class App {
                   type: 'error',
                   title: 'Error Opening Preferences',
                   message: `Could not open preferences file: ${error.message}`,
+                });
+              }
+            },
+          },
+          {
+            label: 'Log',
+            accelerator: 'CmdOrCtrl+L',
+            click: () => {
+              try {
+                console.log('Log menu item clicked!');
+                const userDataPath = App.application.getPath('userData');
+                const logFile = path.join(userDataPath, 'app.log');
+                console.log('Opening log file:', logFile);
+                shell.openPath(logFile);
+              } catch (error) {
+                console.error('Error opening log file:', error);
+                dialog.showMessageBox(App.mainWindow, {
+                  type: 'error',
+                  title: 'Error Opening Log',
+                  message: `Could not open log file: ${error.message}`,
                 });
               }
             },
