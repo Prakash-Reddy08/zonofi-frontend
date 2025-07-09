@@ -16,7 +16,12 @@ import {
   CustomerGroupListItem,
   BeatPlanViewType,
 } from '@zonofi/seller-rtk-store';
-import { AvatarNew, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  AvatarNew,
+  CustomSvg,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import moment from 'moment';
 
 export interface ListItemOptions {
@@ -69,9 +74,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setSortBy,
     selectedData,
     setSelectedData,
-    typeOptions,
-    secondaryOptions,
-    onSelectSecondary,
+    routeOptions,
+    onSelectRoute,
     anchorEl,
     setAnchorEl,
     hoveredEvents,
@@ -92,9 +96,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   const badgeBgColor =
     sortBy === BeatPlanTypeEnum.Routes ? '#EBF6FD' : '#FFF7E6';
 
-  const selectedTeamMember = teamMemberData?.find(
-    (x) => x?.id === selectedData?.id
-  );
   const selectedRoute = routesData?.find((y) => y.id === selectedData?.id);
 
   return (
@@ -131,50 +132,35 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
             <span className="filter-label">Filter by:</span>
             <div className="filter-group">
               <ZoSelect
-                options={typeOptions}
-                value={sortBy}
-                placeholder={'Select'}
-                onSelectValue={(v) => {
-                  //@ts-ignore
-                  setSortBy(v);
-                  if (v === BeatPlanTypeEnum.Routes) {
-                    setSelectedData(routesList?.[0]);
-                  } else {
-                    setSelectedData(teamMembersList?.[0]);
-                  }
-                }}
-                singleSelect
-                fontSize={14}
-                customMenuItemStyles={{ width: '146px' }}
-                customInputStyle={{
-                  border: 'none',
-                  boxShadow: 'none',
-                  borderRadius: '0px',
-                  height: '36px',
-                  //@ts-ignore
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    border: 0,
-                    height: '36px',
-                  },
-                  //@ts-ignore
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    border: 'none',
-                  },
-                }}
-              />
-              <div
-                style={{ width: 1, height: 36, backgroundColor: '#D9D9D9' }}
-              />
-              <ZoSelect
-                options={secondaryOptions}
+                options={routeOptions}
                 value={selectedData?.value ?? ''}
                 onSelectValue={(val) => {
-                  const id =
-                    sortBy === BeatPlanTypeEnum.Routes
-                      ? routesList?.find((x) => x?.value === val)?.id
-                      : teamMembersList?.find((x) => x?.value === val)?.id;
-                  onSelectSecondary(id || '', val);
+                  const id = routesList?.find((x) => x?.value === val)?.id;
+                  onSelectRoute(id || '', val);
                 }}
+                startAdornment={
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <CustomSvg
+                      svg={SHARED_SVGS.GroupTabIconComponent}
+                      colors={{
+                        fill: '#262626',
+                      }}
+                    />
+                    <div
+                      style={{
+                        height: 16,
+                        width: 1,
+                        backgroundColor: '#D9D9D9',
+                        marginLeft: 8,
+                      }}
+                    />
+                  </div>
+                }
                 fontSize={14}
                 customInputStyle={{
                   border: 'none',
@@ -194,11 +180,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                 isSearch
                 customMenuStyles={{ maxHeight: '400px' }}
                 selectInputStyle={{ fontSize: '14px' }}
-                placeholder={
-                  sortBy === BeatPlanTypeEnum.Routes
-                    ? 'Select Route'
-                    : 'Select Member'
-                }
+                placeholder={'Select Route'}
                 singleSelect
               />
             </div>
@@ -272,6 +254,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
       </div>
 
       {/* Hover Popover */}
+
+      {hoveredEvents?.length > 0}
+
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}

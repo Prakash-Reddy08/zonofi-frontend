@@ -6,26 +6,37 @@ import { AddSalesMemberDetails } from './add-sales-member-details';
 import { AddSalesMemberRole } from './add-sales-member-role';
 import { AddSalesMemberFooter } from './add-sales-member-footer';
 import { useAddSalesTeamDrawer } from './hooks/use-add-sales-team-drawer';
+import { SalesTeamDetailsList } from './interface';
 
 interface AddSalesTeamDrawerProps {
-  open: boolean;
+  open: {
+    open: boolean;
+    drawer: string;
+  };
   setOpen: () => void;
+  addSalesTeamDetails: SalesTeamDetailsList;
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void;
 }
 
 export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
   open,
   setOpen,
+  addSalesTeamDetails,
+  setAddSalesTeamDetails,
 }) => {
   const {
     teamMemberOptions,
-    addSalesTeamDetails,
     updateSalesTeamDetails,
     teamMemberDataValidation,
     submitForm,
-  } = useAddSalesTeamDrawer(setOpen);
+  } = useAddSalesTeamDrawer(
+    setOpen,
+    addSalesTeamDetails,
+    setAddSalesTeamDetails
+  );
   return (
     <Drawer
-      open={open}
+      open={open?.open}
       onClose={() => {
         setOpen();
       }}

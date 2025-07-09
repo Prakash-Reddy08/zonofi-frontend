@@ -3,7 +3,12 @@ import './sidebar-checklist.scss';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { JTBDGroupData, JTBDItemData } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentStepId,
+  JTBDGroupData,
+  JTBDItemData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface ChecklistProps {
   checklistData: JTBDGroupData;
@@ -12,7 +17,6 @@ interface ChecklistProps {
     panel: number
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
   handleItemClick: (item: JTBDItemData) => void;
-  selectedEvent: string;
 }
 
 export const SidebarCheckList: React.FC<ChecklistProps> = ({
@@ -20,8 +24,8 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
   expandedIndexes,
   handleChange,
   handleItemClick,
-  selectedEvent,
 }) => {
+  const currentStepId = useAppSelector(getCurrentStepId);
   return (
     <div
       className="sidebar-checklist-container"
@@ -85,7 +89,7 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
                               fill: item?.isCompleted
                                 ? // ? 'var(--secondary-green-p-g6)'
                                   // : activeChecklistItemIndex === item?.order
-                                  '#32A7E8'
+                                  '#2ABB7F'
                                 : '#8C8C8C',
                             }}
                             svg={
@@ -100,7 +104,7 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
                         <span
                           className="primary-font-regular"
                           style={{
-                            ...(selectedEvent === item?.event
+                            ...(currentStepId === item?.stepId
                               ? { color: '#32A7E8' }
                               : {}),
                           }}
@@ -111,7 +115,7 @@ export const SidebarCheckList: React.FC<ChecklistProps> = ({
                       <div className="sidebar-checklist-item-active">
                         <CustomSvg
                           colors={{
-                            ...(selectedEvent === item?.event
+                            ...(currentStepId === item?.stepId
                               ? { fill: '#32A7E8' }
                               : { fill: '#595959' }),
                           }}

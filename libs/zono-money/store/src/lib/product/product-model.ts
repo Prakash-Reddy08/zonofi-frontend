@@ -37,6 +37,7 @@ export interface ProductsRequestBody {
   sortBy?: string;
   customerId?: string;
   productVariantIds?: number[];
+  groupByProduct?: boolean;
 }
 
 export interface CategoryFilterItem {
@@ -509,4 +510,9 @@ interface Categories {
 interface ProductAttribute {
   baseUom: string;
   packSize: number;
+}
+
+export interface BulkProductUpdateRequest {
+  sellerWorkspaceId: string;
+  items: Omit<CreateProductRequest, 'workspaceId'>[];
 }

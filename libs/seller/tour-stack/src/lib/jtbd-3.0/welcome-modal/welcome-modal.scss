@@ -24,6 +24,14 @@
     background-color: #ffffff;
     border-radius: 20px;
     max-width: 1150px;
+    height: 80%;
+    overflow: hidden;
+
+    &-content {
+      @include flexGap(column, 0px);
+      overflow-y: auto;
+      flex: 1;
+    }
 
     &-close {
       position: absolute;
@@ -44,6 +52,9 @@
       @include flexGap(column, 0px);
       align-items: center;
       padding: 40px 60px;
+      position: sticky;
+      top: 0;
+      background-color: #ffffff;
 
       .header-image {
         width: 264px;
