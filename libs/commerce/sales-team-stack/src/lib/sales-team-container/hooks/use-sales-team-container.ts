@@ -4,7 +4,6 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   getSearchKey,
   getWorkspaceId,
-  TeamMember,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   useUpdateTeamMemberInviteMutation,
