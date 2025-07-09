@@ -2,9 +2,10 @@ import React from 'react';
 import './upload-invoice.scss';
 import { Text, View } from '../../common';
 import { SVGS } from '../../assets';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface UploadProps {
-  files: File[];
+  files: FileUploadOutput[];
   setShowUploadInvoiceDrawer: (val: boolean) => void;
 }
 

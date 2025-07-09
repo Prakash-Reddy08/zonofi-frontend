@@ -69,8 +69,9 @@ export const useReadyToDispatch = (
   const [errorInput, setErrorInput] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [listOptions, setListOptions] = useState<InvoiceLine[]>([]);
-  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [uploadedFileDetails, setUploadedFileDetails] =
+    useState<FileUploadOutput>();
+  const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchNoteState>(
     dispatchNoteInitialState
   );
@@ -111,7 +112,7 @@ export const useReadyToDispatch = (
           multiple: true,
         });
         if (result && result.type === 'success' && result?.output) {
-          processFiles(result?.output?.map((item) => item?.file));
+          processFiles(result?.output);
         }
       } else {
         // New camera/gallery logic
@@ -140,7 +141,7 @@ export const useReadyToDispatch = (
     }
   };
 
-  const processFiles = (files: File[]) => {
+  const processFiles = (files: FileUploadOutput[]) => {
     console.log('files: ', files);
     setUploadedFileDetails(files?.[0]);
 
@@ -150,7 +151,7 @@ export const useReadyToDispatch = (
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setUploadError('Max File Size Exceeded');
         areFilesValid = false;
-      } else if (!checkIfValidFile(file)) {
+      } else if (!checkIfValidFile(file?.file)) {
         setUploadError('Not a valid format');
         areFilesValid = false;
       } else {
