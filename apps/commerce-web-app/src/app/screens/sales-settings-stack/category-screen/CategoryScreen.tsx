@@ -442,174 +442,177 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     categoryName?.value?.length > 2 && categoryCode?.value?.length > 2;
 
   const createCategoryPopup = ({ popup, setPopup }) => (
-    <Hoverable>
-      {({ hovered }) => (
-        <CustomPopUp
-          open={popup}
-          onOpen={() => setPopup(true)}
-          onClose={() => setPopup(false)}
-          icon={
-            <View
-              style={[
-                styles.buttonStyle,
-                {
-                  width: 160,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                },
-              ]}
-            >
-              <AddCircleOutlineIcon
-                sx={{ height: 20, width: 20, color: '#32A7E8' }}
-              />
-              <Text
-                style={{
-                  color: '#33A7E8',
-                  ...theme.fontConfig.semiBold,
-                  ...globalStyles.font16,
-                  ...globalStyles.mB3,
-                  ...globalStyles.mL4,
-                  ...globalStyles.mR4,
-                }}
-              >
-                Add Category
-              </Text>
-              <img src={SHARED_SVGS.ArrowDownBlue} alt="" />
-            </View>
-          }
-          iconStyles={{
-            marginHorizontal: 2,
-            marginVertical: 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            borderRadius: 4,
-            backgroundColor: 'inherit',
-          }}
-          event="click"
-          arrow={false}
-          position={['bottom left', 'bottom right']}
-          content={
-            <View
-              style={[
-                {
-                  borderColor: colors.chineseWhite.primary,
-                  backgroundColor: '#fff',
-                },
-                styles.modelContainer,
-              ]}
-            >
-              <Text
+    <div className="create-category-popup">
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
+            icon={
+              <View
                 style={[
+                  styles.buttonStyle,
                   {
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    marginBottom: 16,
+                    width: 160,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                   },
                 ]}
               >
-                Add Category
-              </Text>
-              <View style={{ flexDirection: 'column' }}>
-                {Object.keys(categoryFileds)?.map((key, index) => {
-                  const item = categoryFileds[key];
-                  return (
-                    <View style={{ marginBottom: 16 }}>
-                      <TextField
-                        variant="outlined"
-                        inputProps={{
-                          style: { fontSize: 13 },
-                          maxLength: 100,
-                        }}
-                        InputLabelProps={{ style: { fontSize: 13 } }}
-                        InputProps={{
-                          sx: { borderRadius: '10px' },
-                        }}
-                        label={item?.label}
-                        name={item?.name}
-                        id={item?.name}
-                        key={item?.id}
-                        placeholder={item?.placeholder}
-                        required={item?.required}
-                        onChange={(e) => item.onChange(e?.target?.value)}
-                        value={inputItem[item?.name]?.value}
-                        onBlur={() => {
-                          const isEmpty = _.isEmpty(
-                            inputItem[item?.name]?.value
-                          );
-                          const isInvalid =
-                            inputItem[item?.name]?.value?.length < 3;
-                          const error = isEmpty || isInvalid;
-                          const errorType = isEmpty
-                            ? 'required'
-                            : isInvalid
-                            ? 'invalid'
-                            : '';
-                          item?.name !== 'description' &&
-                            inputMethods[item?.name]({
-                              value: inputItem[item?.name]?.value,
-                              error,
-                              errorType,
-                            });
-                        }}
-                        disabled={item?.disabled}
-                        style={{
-                          flex: 1,
-                          marginLeft: 5,
-                          marginRight: 5,
-                          borderRadius: 6,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                        error={inputItem[item?.name]?.error}
-                        helperText={
-                          inputItem[item?.name]?.errorType === 'required'
-                            ? 'Required field'
-                            : inputItem[item?.name]?.errorType === 'invalid'
-                            ? 'Invalid'
-                            : null
-                        }
-                      />
-                    </View>
-                  );
-                })}
+                <AddCircleOutlineIcon
+                  sx={{ height: 20, width: 20, color: '#32A7E8' }}
+                />
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font16,
+                    ...globalStyles.mB3,
+                    ...globalStyles.mL4,
+                    ...globalStyles.mR4,
+                  }}
+                >
+                  Add Category
+                </Text>
+                <img src={SHARED_SVGS.ArrowDownBlue} alt="" />
+              </View>
+            }
+            iconStyles={{
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={[
+                  {
+                    borderColor: colors.chineseWhite.primary,
+                    backgroundColor: '#fff',
+                  },
+                  styles.modelContainer,
+                ]}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      marginBottom: 16,
+                    },
+                  ]}
+                >
+                  Add Category
+                </Text>
+                <View style={{ flexDirection: 'column' }}>
+                  {Object.keys(categoryFileds)?.map((key, index) => {
+                    const item = categoryFileds[key];
+                    return (
+                      <View style={{ marginBottom: 16 }}>
+                        <TextField
+                          variant="outlined"
+                          inputProps={{
+                            style: { fontSize: 13 },
+                            maxLength: 100,
+                          }}
+                          InputLabelProps={{ style: { fontSize: 13 } }}
+                          InputProps={{
+                            sx: { borderRadius: '10px' },
+                          }}
+                          label={item?.label}
+                          name={item?.name}
+                          id={item?.name}
+                          key={item?.id}
+                          placeholder={item?.placeholder}
+                          required={item?.required}
+                          onChange={(e) => item.onChange(e?.target?.value)}
+                          value={inputItem[item?.name]?.value}
+                          onBlur={() => {
+                            const isEmpty = _.isEmpty(
+                              inputItem[item?.name]?.value
+                            );
+                            const isInvalid =
+                              inputItem[item?.name]?.value?.length < 3;
+                            const error = isEmpty || isInvalid;
+                            const errorType = isEmpty
+                              ? 'required'
+                              : isInvalid
+                              ? 'invalid'
+                              : '';
+                            item?.name !== 'description' &&
+                              inputMethods[item?.name]({
+                                value: inputItem[item?.name]?.value,
+                                error,
+                                errorType,
+                              });
+                          }}
+                          disabled={item?.disabled}
+                          style={{
+                            flex: 1,
+                            marginLeft: 5,
+                            marginRight: 5,
+                            borderRadius: 6,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          }}
+                          error={inputItem[item?.name]?.error}
+                          helperText={
+                            inputItem[item?.name]?.errorType === 'required'
+                              ? 'Required field'
+                              : inputItem[item?.name]?.errorType === 'invalid'
+                              ? 'Invalid'
+                              : null
+                          }
+                        />
+                      </View>
+                    );
+                  })}
 
-                <View style={styles.button2}>
-                  <Button
-                    variant={'gradient'}
-                    text={'Add'}
-                    onPress={() => {
-                      createCategory({
-                        workspaceId,
-                        sellerWorkspaceId,
-                        languageCode: 'en',
-                        name: categoryName.value,
-                        categoryCode: categoryCode.value,
-                        description: description.value,
-                      });
-                    }}
-                    disabled={!isButtonEnabled}
-                    style={styles.buttonContainer}
-                    gradientColors={
-                      isButtonEnabled
-                        ? Object.values(theme.gradientButton)
-                        : ['#999', '#999']
-                    }
-                    textStyle={[
-                      styles.buttonText,
-                      { fontFamily: theme.fontConfig.regular.fontFamily },
-                    ]}
-                  />
+                  <View style={styles.button2}>
+                    <Button
+                      variant={'gradient'}
+                      text={'Add'}
+                      onPress={() => {
+                        createCategory({
+                          workspaceId,
+                          sellerWorkspaceId,
+                          languageCode: 'en',
+                          name: categoryName.value,
+                          categoryCode: categoryCode.value,
+                          description: description.value,
+                        });
+                      }}
+                      disabled={!isButtonEnabled}
+                      style={styles.buttonContainer}
+                      gradientColors={
+                        isButtonEnabled
+                          ? Object.values(theme.gradientButton)
+                          : ['#999', '#999']
+                      }
+                      textStyle={[
+                        styles.buttonText,
+                        { fontFamily: theme.fontConfig.regular.fontFamily },
+                      ]}
+                    />
+                  </View>
                 </View>
               </View>
-            </View>
-          }
-        />
-      )}
-    </Hoverable>
+            }
+          />
+        )}
+      </Hoverable>
+    </div>
   );
 
   const renderTotalCount = () => (
