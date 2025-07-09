@@ -2,14 +2,16 @@ import React from 'react';
 import './upload-invoice.scss';
 import { Text, View } from '../../common';
 import { SVGS } from '../../assets';
-import { FileUploadOutput } from '@zonofi/common';
 
 interface UploadProps {
-  files: FileUploadOutput[];
-  onUpload: () => Promise<void>;
+  files: File[];
+  setShowUploadInvoiceDrawer: (val: boolean) => void;
 }
 
-export const UploadInvoice: React.FC<UploadProps> = ({ files, onUpload }) => {
+export const UploadInvoice: React.FC<UploadProps> = ({
+  files,
+  setShowUploadInvoiceDrawer,
+}) => {
   return (
     <View className="upload-invoice-container">
       <View className="upload-invoice-container-header">
@@ -23,16 +25,9 @@ export const UploadInvoice: React.FC<UploadProps> = ({ files, onUpload }) => {
       <View className="upload-invoice-container-uploaded">
         <View
           className="upload-invoice-container-uploaded-area"
-          onPress={async () =>
-            onUpload()
-              ?.then((res) => console.log('clicked on upload : ', res))
-              .catch((err) =>
-                console.log(
-                  'got error while listening to getDocumentAsycn : ',
-                  err
-                )
-              )
-          }
+          onPress={async () => {
+            setShowUploadInvoiceDrawer(true);
+          }}
         >
           <View className="upload-invoice-container-uploaded-area-content">
             <View className="upload-invoice-container-uploaded-area-content-icon">
@@ -47,17 +42,6 @@ export const UploadInvoice: React.FC<UploadProps> = ({ files, onUpload }) => {
               Upload
             </Text>
           </View>
-          {/* <input
-            type="file"
-            ref={inputRef}
-            onChange={(e) => {
-              handleFileChange(e);
-              handleUpload(e);
-            }}
-            multiple
-            accept=".pdf,.png,.jpg"
-            style={{ display: 'none' }}
-          /> */}
         </View>
         {files && files?.length > 0 && (
           <View className="upload-invoice-container-uploaded-files">

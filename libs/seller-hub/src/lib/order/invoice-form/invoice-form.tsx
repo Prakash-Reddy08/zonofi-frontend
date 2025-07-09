@@ -37,8 +37,8 @@ interface InvoiceFormProps {
   orderNumId: string;
   refOrderNo: string;
   customerId: string;
-  uploadedFiles: FileUploadOutput[];
-  setUploadedFiles: (val: FileUploadOutput[]) => void;
+  uploadedFiles: File[];
+  setUploadedFiles: (val: File[]) => void;
   activeSelectOption: string;
   setActiveSelectionOption: (val: string) => void;
   errorInput: string;
@@ -523,11 +523,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -552,11 +552,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -582,11 +582,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -625,7 +625,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               width: '100%',
               borderRadius: 8,
               flex: 1,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
               '& .MuiFormLabel-root': {
                 fontSize: 13,
               },
@@ -633,7 +633,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
                 height: 42,
                 padding: '6px',
                 fontSize: 14,
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: 500,
                 color: `rgb(${9}, ${30}, ${66})`,
                 borderRadius: '8px',
@@ -662,7 +662,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               width: '100%',
 
               flex: 1,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
               '& .MuiFormLabel-root': {
                 fontSize: 13,
               },
@@ -670,7 +670,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
                 height: 42,
                 padding: '6px',
                 fontSize: 14,
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: 500,
                 color: `rgb(${9}, ${30}, ${66})`,
                 borderRadius: '8px',
@@ -698,7 +698,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           onChange={(e) => onChange(e?.target?.value, 'note')}
           style={{
             flex: 1,
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
             width: '100%',
           }}
         />

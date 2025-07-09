@@ -70,16 +70,18 @@ export const useReadyToDispatch = (
   const [uploadError, setUploadError] = useState('');
   const [listOptions, setListOptions] = useState<InvoiceLine[]>([]);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
-  const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [dispatchNoteData, setDispatchNoteData] = useState<DispatchNoteState>(
     dispatchNoteInitialState
   );
   const [invoiceDetails, setInvoiceDetails] = useState<InvoiceDetailsProps>(
     threadUploadInvoiceintitalState
   );
+  const [showUploadInvoiceDrawer, setShowUploadInvoiceDrawer] =
+    useState<boolean>(false);
 
   const checkIfValidFile = (file: File) => {
-    if (!ALLOWED_FILE_TYPES.includes(file.type)) {
+    if (!ALLOWED_FILE_TYPES.includes(file.type!)) {
       return false;
     }
     const fileNameParts = file.name.split('.');
@@ -89,7 +91,7 @@ export const useReadyToDispatch = (
     return valid;
   };
 
-  const onUpload = async () => {
+  const handleFileUpload = async (options: any = { type: '*' }) => {
     setDispatchNoteData(dispatchNoteInitialState);
     setInvoiceDetails({
       ...invoiceDetails,
@@ -101,34 +103,64 @@ export const useReadyToDispatch = (
       note: '',
     });
     setErrorInput('');
-    const result = await getDocumentAsync({
-      type: '*',
-      multiple: true,
-    });
-    if (result) {
-      const success = result.type === 'success';
-      if (success && result?.output) {
-        const files = result?.output;
-        console.log('files: ', files);
-        setUploadedFileDetails(result?.output[0].file);
-        let areFilesValid = true;
 
-        files?.forEach((file) => {
-          const fileSize = getFileSize(file.size);
-          if (fileSize.size > 5 && fileSize.unit === 'mb') {
-            setUploadError('Max FIle Size Exceeded');
-            areFilesValid = false;
-          } else if (!checkIfValidFile(file?.file)) {
-            setUploadError('Not a valid format');
-            areFilesValid = false;
-          } else {
-            setUploadError('');
-          }
+    try {
+      if (options.useDocumentAsync) {
+        const result = await getDocumentAsync({
+          type: '*',
+          multiple: true,
         });
-        if (areFilesValid) {
-          setUploadedFiles(files?.slice(0, 5));
+        if (result && result.type === 'success' && result?.output) {
+          processFiles(result?.output?.map((item) => item?.file));
         }
+      } else {
+        // New camera/gallery logic
+        console.log('options: ', options);
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = options.type === 'camera' ? 'image/*' : 'image/*';
+        if (options.type === 'camera') {
+          input.capture = 'environment'; // Use 'user' for front camera
+        }
+
+        return new Promise((resolve: any) => {
+          input.onchange = (e: any) => {
+            const files = e?.target?.files;
+            if (files && files.length > 0) {
+              processFiles(Array.from(files));
+            }
+            resolve();
+          };
+          input.click();
+        });
       }
+    } catch (e) {
+      console.error('Error during file upload:', e);
+      setUploadError('Failed to upload files');
+    }
+  };
+
+  const processFiles = (files: File[]) => {
+    console.log('files: ', files);
+    setUploadedFileDetails(files?.[0]);
+
+    let areFilesValid = true;
+    files.forEach((file) => {
+      const fileSize = getFileSize(file.size);
+      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setUploadError('Max File Size Exceeded');
+        areFilesValid = false;
+      } else if (!checkIfValidFile(file)) {
+        setUploadError('Not a valid format');
+        areFilesValid = false;
+      } else {
+        setUploadError('');
+      }
+    });
+
+    if (areFilesValid) {
+      setUploadedFiles(files?.slice(0, 5));
+      setShowUploadInvoiceDrawer(false);
     }
   };
 
@@ -162,10 +194,12 @@ export const useReadyToDispatch = (
     setUploadedFileDetails,
     dispatchNoteData,
     setDispatchNoteData,
-    onUpload,
+    onUpload: handleFileUpload,
     invoiceDetails,
     setInvoiceDetails,
     uploadedFiles,
     setUploadedFiles,
+    showUploadInvoiceDrawer,
+    setShowUploadInvoiceDrawer,
   };
 };
