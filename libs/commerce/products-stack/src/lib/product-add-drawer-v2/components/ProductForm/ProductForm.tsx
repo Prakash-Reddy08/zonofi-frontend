@@ -114,19 +114,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
   };
 
-  const [displayPrice, setDisplayPrice] = useState(
-    formatCurrency(formData.price || '')
-  );
-  const [displayPTR, setDisplayPTR] = useState(
-    formatCurrency(formData.ptr || '')
-  );
+  const [displayPrice, setDisplayPrice] = useState(formData.price || '');
+  const [displayPTR, setDisplayPTR] = useState(formData.ptr || '');
 
   useEffect(() => {
     if (!displayPTR) {
-      setDisplayPTR(formatCurrency(formData.ptr || ''));
+      setDisplayPTR(formData.ptr || '');
     }
     if (!displayPrice) {
-      setDisplayPrice(formatCurrency(formData.price || ''));
+      setDisplayPrice(formData.price || '');
     }
   }, [formData.price, formData.ptr]);
   useEffect(() => {
@@ -531,10 +527,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       }
                     },
                   }}
-                  onBlur={() => {
-                    const formatted = formatCurrency(displayPrice);
-                    setDisplayPrice(formatted);
-                  }}
+                  onBlur={() => {}}
                   error={!!errors.price}
                   helperText={errors.price}
                   showIcon
@@ -562,10 +555,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   error={!!errors.priceWithMargin}
                   showIcon
                   helperText={errors?.priceWithMargin}
-                  onBlur={() => {
-                    const formatted = formatCurrency(displayPTR);
-                    setDisplayPTR(formatted);
-                  }}
+                  onBlur={() => {}}
                   required={false}
                   startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                   onFocus={() => setIsFocused(true)}
