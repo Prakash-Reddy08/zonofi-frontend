@@ -19,6 +19,7 @@ export const SalesTeamContainer: React.FC = () => {
     setPageSize,
     addSalesTeamDetails,
     setAddSalesTeamDetails,
+    updateTeamMemberAccessFn,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -94,7 +95,7 @@ export const SalesTeamContainer: React.FC = () => {
                     mobile: eachSales?.mobile ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
-                    role: eachSales?.userType ?? '',
+                    role: eachSales?.userRole ?? '',
                   }));
                   setOpenMemberDrawer({
                     open: true,
@@ -106,13 +107,24 @@ export const SalesTeamContainer: React.FC = () => {
               {
                 icon: SHARED_SVGS.SuspendAccessIcon,
                 text: 'Suspend Access',
-                onClick: () => {},
+                onClick: () => {
+                  updateTeamMemberAccessFn(
+                    eachSales?.employeeCode,
+                    eachSales?.isActive
+                  );
+                },
                 fontColor: '#DD360C',
               },
               {
                 icon: SHARED_SVGS.DeleteIcon,
                 text: 'Delete',
-                onClick: () => {},
+                onClick: () => {
+                  updateTeamMemberAccessFn(
+                    eachSales?.employeeCode,
+                    eachSales?.isActive,
+                    'delete'
+                  );
+                },
                 fontColor: '#DD360C',
               },
             ]}
@@ -195,7 +207,7 @@ export const SalesTeamContainer: React.FC = () => {
         />
       </div>
       <AddSalesTeamDrawer
-        open={openMemberDrawer}
+        openMemberDrawer={openMemberDrawer}
         addSalesTeamDetails={addSalesTeamDetails}
         setAddSalesTeamDetails={setAddSalesTeamDetails}
         setOpen={() => {
@@ -203,6 +215,14 @@ export const SalesTeamContainer: React.FC = () => {
             open: false,
             drawer: 'new',
           });
+          setAddSalesTeamDetails((prev) => ({
+            ...prev,
+            name: '',
+            mobile: '',
+            email: '',
+            code: '',
+            role: '',
+          }));
         }}
       />
     </div>

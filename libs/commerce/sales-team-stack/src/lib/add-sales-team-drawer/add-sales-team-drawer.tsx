@@ -9,7 +9,7 @@ import { useAddSalesTeamDrawer } from './hooks/use-add-sales-team-drawer';
 import { SalesTeamDetailsList } from './interface';
 
 interface AddSalesTeamDrawerProps {
-  open: {
+  openMemberDrawer: {
     open: boolean;
     drawer: string;
   };
@@ -19,7 +19,7 @@ interface AddSalesTeamDrawerProps {
 }
 
 export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
-  open,
+  openMemberDrawer,
   setOpen,
   addSalesTeamDetails,
   setAddSalesTeamDetails,
@@ -36,7 +36,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
   );
   return (
     <Drawer
-      open={open?.open}
+      open={openMemberDrawer?.open}
       onClose={() => {
         setOpen();
       }}
@@ -56,7 +56,10 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       id="chat-drawer-root"
       disableEscapeKeyDown
     >
-      <AddSalesTeamDrawerHeader setOpen={setOpen} />
+      <AddSalesTeamDrawerHeader
+        setOpen={setOpen}
+        openMemberDrawer={openMemberDrawer}
+      />
       <AddSalesMemberDetails
         addSalesTeamDetails={addSalesTeamDetails}
         updateSalesTeamDetails={updateSalesTeamDetails}
@@ -68,7 +71,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
       />
-      <AddSalesMemberFooter submitForm={submitForm} />
+      <AddSalesMemberFooter submitForm={submitForm} setOpen={setOpen} />
     </Drawer>
   );
 };

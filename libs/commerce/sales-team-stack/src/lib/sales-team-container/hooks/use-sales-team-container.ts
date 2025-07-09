@@ -7,6 +7,7 @@ import {
   TeamMember,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import { SalesTeamDetailsList } from '../../add-sales-team-drawer/interface';
@@ -33,6 +34,9 @@ export const useSalesTeamContainer = () => {
   const [fetchTeamMembers, fetchTeamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
 
+  const [updateTeamMemberAccess, updateTeamMemberAccessResponse] =
+    useUpdateTeamMemberInviteMutation();
+
   const columns = useReactTableCell(
     salesTeamConfig,
     () => {},
@@ -44,13 +48,28 @@ export const useSalesTeamContainer = () => {
   const fetchTeamMembersApi = () => {
     fetchTeamMembers({
       sellerWorkspaceId: workspaceId,
-      searchKey: searchText,
-      page: pageNo,
-      pageSize: pageSize,
+      ...(searchText ? { searchKey: searchText } : {}),
+      page: searchText ? 1 : pageNo,
+      pageSize: searchText ? 20 : pageSize,
       includeTeamCustomersMapping: true,
       includePendingInvites: true,
       includeBeatPlanCount: true,
       userType: 'Sales',
+    });
+  };
+
+  const updateTeamMemberAccessFn = (
+    empCode: string,
+    isActive: boolean,
+    action: string = 'update'
+  ) => {
+    updateTeamMemberAccess({
+      workspaceId: workspaceId,
+      teamMemberDetails: {
+        employeeCode: empCode,
+      },
+      ...(action === 'update' && { isActive: !isActive }),
+      ...(action !== 'update' && { isArchive: true }),
     });
   };
 
@@ -89,5 +108,6 @@ export const useSalesTeamContainer = () => {
     setPageSize,
     setAddSalesTeamDetails,
     addSalesTeamDetails,
+    updateTeamMemberAccessFn,
   };
 };
