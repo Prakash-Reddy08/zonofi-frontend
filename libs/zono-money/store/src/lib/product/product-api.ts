@@ -1,5 +1,6 @@
 import { zonoApi } from '../api';
 import {
+  BulkProductUpdateRequest,
   CreateProductRequest,
   CreateProductResponse,
   getProductDetailsRequest,
@@ -100,6 +101,17 @@ const ProductApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    bulkUpdateProducts: builder.mutation<
+      CreateProductResponse[],
+      BulkProductUpdateRequest
+    >({
+      query: ({ sellerWorkspaceId, ...body }) => ({
+        url: `hub/commerce-v2/products/bulk/${sellerWorkspaceId}`,
+        method: 'POST',
+        body,
+        params: { sellerWorkspaceId },
+      }),
+    }),
   }),
 });
 
@@ -110,4 +122,5 @@ export const {
   useParseImageToProductsMutation,
   useGetProductDetailsMutation,
   useCreateUpdateProductMutation,
+  useBulkUpdateProductsMutation,
 } = ProductApi;
