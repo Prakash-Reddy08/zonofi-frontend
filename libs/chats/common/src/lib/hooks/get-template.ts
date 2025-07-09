@@ -287,7 +287,11 @@ const getButtonsFromInteractiveTemplate = (
 
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
-): { template: MsgTemplate; buttons: TemplateButtons[] } => {
+): {
+  template: MsgTemplate;
+  buttons: TemplateButtons[];
+  systemButtons: TemplateButtons[];
+} => {
   const { message, channel: channelId, actions } = envelope || {};
 
   const {
@@ -437,15 +441,20 @@ export const useGetTemplateFromData = (
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
   // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
-    return { template: getTextTemplate(text), buttons: [] };
+    return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
     if (interactiveSchema.safeParse(originalTemplate).success) {
       return {
         template: getInteractiveTemplate(originalTemplate),
         buttons: getButtonsFromInteractiveTemplate(originalTemplate),
+        systemButtons: [],
       };
     } else {
-      return { template: getUnknownTemplate(''), buttons: [] };
+      return {
+        template: getUnknownTemplate(''),
+        buttons: [],
+        systemButtons: [],
+      };
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
@@ -455,7 +464,7 @@ export const useGetTemplateFromData = (
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
       const temp = getNoIntentTemplate(url, type, caption, filename);
-      return { template: temp, buttons: [] };
+      return { template: temp, buttons: [], systemButtons: [] };
     }
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
@@ -467,7 +476,7 @@ export const useGetTemplateFromData = (
       const buttons = getButtons(curr) || [];
       // console.log('messageTemplateSchema', envelope?.timetoken);
 
-      return { template, buttons: [...templateButtons, ...buttons] };
+      return { template, buttons: templateButtons, systemButtons: buttons };
     }
     if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
@@ -485,7 +494,8 @@ export const useGetTemplateFromData = (
             components: templateComponents,
           },
         },
-        buttons,
+        buttons: [],
+        systemButtons: buttons,
       };
     }
   }
@@ -524,9 +534,14 @@ export const useGetTemplateFromData = (
       return {
         template: getMediaTemplateFromObject(media, text, fileUrl),
         buttons: [],
+        systemButtons: [],
       };
     } else if (templateName === 'unknown' && !isEmpty(text)) {
-      return { template: getUnknownTemplate(text), buttons: [] };
+      return {
+        template: getUnknownTemplate(text),
+        buttons: [],
+        systemButtons: [],
+      };
     }
 
     if (templateName) {
@@ -538,7 +553,8 @@ export const useGetTemplateFromData = (
         template: {
           [templateName]: { params, components },
         },
-        buttons,
+        buttons: [],
+        systemButtons: buttons,
       };
     }
   }
@@ -546,7 +562,8 @@ export const useGetTemplateFromData = (
     return {
       template: getMediaTemplateFromObject(media, text, fileUrl),
       buttons: [],
+      systemButtons: [],
     };
   }
-  return { template: getUnknownTemplate(text), buttons: [] };
+  return { template: getUnknownTemplate(text), buttons: [], systemButtons: [] };
 };
