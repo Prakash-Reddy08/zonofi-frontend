@@ -1,14 +1,19 @@
-import React, { Ref, forwardRef, useEffect, useState } from 'react';
+import React, { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
+  AppliedTreeFilterItem,
   BooleanFilterKeys,
   ChannelTypeEnum,
   EntityType,
   MobileSiftScreen,
+  TreeFilterKeys,
+  TreeInputData,
   dispatch,
+  getMobileFilterByScreen,
   getWorkspaceId,
   store,
   updateMobileFiltersByScreen,
+  useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import { FeedsModal } from '../bottom-navigation-stack';
@@ -33,6 +38,12 @@ export const ThreadsModalGroup = forwardRef(
     const filterRef = React.useRef<SmartFilterRef>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
     const customerSuccessModalRef = React.useRef<BottomSheetModal>(null);
+    const { filters } =
+      useAppSelector(
+        getMobileFilterByScreen(
+          filterScreen || MobileSiftScreen.CUSTOMER_THREADS
+        )
+      ) || {};
 
     const [customer, setCustomer] = useState<{
       name: string;
@@ -79,6 +90,33 @@ export const ThreadsModalGroup = forwardRef(
       },
     }));
 
+    const appliedTreeFilters = useMemo(() => {
+      const treeFilters = filters.treeFilter || {};
+      const routes = treeFilters[TreeFilterKeys.Routes]?.value || [];
+      const segments = treeFilters[TreeFilterKeys.Segments]?.value || [];
+      const selectedRoutes = traverseForSelected(routes);
+      const selectedSegments = traverseForSelected(segments);
+      const appliedRoutes = selectedRoutes.map((x) => {
+        x.unshift('Routes');
+        return {
+          id: x.join('#'),
+          value: x.slice(-1)[0],
+        };
+      });
+      const appliedSegments = selectedSegments.map((x) => {
+        x.unshift('Segments');
+        return {
+          id: x.join('#'),
+          value: x.slice(-1)[0],
+        };
+      });
+      const appliedTree: Partial<AppliedTreeFilterItem> = {
+        [TreeFilterKeys.Routes]: appliedRoutes,
+        [TreeFilterKeys.Segments]: appliedSegments,
+      };
+      return appliedTree;
+    }, [filters.treeFilter]);
+
     return (
       <>
         <FeedsModal
@@ -91,6 +129,7 @@ export const ThreadsModalGroup = forwardRef(
             ref={filterRef}
             screen={filterScreen}
             booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
+            customAppliedFilter={{ treeFilter: appliedTreeFilters }}
           />
         )}
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
@@ -100,3 +139,20 @@ export const ThreadsModalGroup = forwardRef(
     );
   }
 );
+
+const traverseForSelected = (data: TreeInputData[], path: string[] = []) => {
+  const result: string[][] = [];
+  data
+    .filter(({ selected }) => selected)
+    .forEach(({ id, data }) => {
+      const currentPath = [...path, id];
+
+      if (!data || data.length === 0) {
+        result.push(currentPath);
+      } else {
+        const childResults = traverseForSelected(data, currentPath);
+        result.push(...childResults);
+      }
+    });
+  return result;
+};
