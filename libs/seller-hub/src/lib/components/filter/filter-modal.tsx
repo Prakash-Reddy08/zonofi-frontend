@@ -5,7 +5,6 @@ import Box from '@mui/system/Box';
 import { View, Text, TouchableOpacity } from '../../common';
 import { Divider } from '../divider';
 import { DividerColorVariant } from '../../constants';
-import { isEmpty } from 'lodash';
 import { CommonButton } from '../button';
 import {
   applyFiltersByRoute,
@@ -17,9 +16,9 @@ import {
   updateFiltersByRoute,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { SORT_FILTERS } from './sort-filters';
 import { FilterLeftSection } from './filter-left-section';
 import { FilterRightSection } from './filter-right-section';
+import { initializeStaticFilters, isAnyFilterSelected } from './helpers';
 
 interface FilterModalInterface {
   onClose: () => void;
@@ -34,18 +33,11 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const initializeStaticFilters = () => {
-    const sortOptions = SORT_FILTERS[route];
-    dispatch(
-      updateFiltersByRoute({ loading: false, route, filter: { sortOptions } })
-    );
-  };
-
   const { filters } = useAppSelector(getFilterByRoute(route));
-  const { sortOptions = {} } = filters;
+  const hasSelectedFilters = isAnyFilterSelected(filters);
 
   useEffect(() => {
-    if (open && isEmpty(sortOptions)) initializeStaticFilters();
+    if (open) initializeStaticFilters(route, filters);
   }, [open]);
 
   const onUpdateFilter = (filter: FiltersPayload) => {
@@ -67,11 +59,11 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
           <View className="filter-modal__container-header">
             <TouchableOpacity onPress={onClose}>
               <Text className="filter-modal__heading-subtext font-semibold">
-                Close
+                {'Close'}
               </Text>
             </TouchableOpacity>
             <Text className="filter-modal__heading-text font-semibold">
-              Filter
+              {'Filter'}
             </Text>
             <TouchableOpacity
               onPress={() => {
@@ -79,7 +71,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               }}
             >
               <Text className="filter-modal__heading-subtext font-semibold">
-                Clear All
+                {'Clear All'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -114,7 +106,8 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
             }}
             spinnerStyle="apply-button-view-spinner"
             loading={false}
-            spinnerColor={'white'}
+            spinnerColor="white"
+            disabled={!hasSelectedFilters}
           />
         </View>
       </Box>

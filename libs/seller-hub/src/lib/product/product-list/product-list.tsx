@@ -1,19 +1,14 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   CategoryTreeItem,
-  dispatch,
   FilterRoute,
-  getFilterByRoute,
   ProductCardVariant,
   ProductVariant,
-  updateFiltersByRoute,
-  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
 import { isEmpty } from 'lodash';
 import {
-  DEFINED_FILTERS,
   EmptyStateView,
   FilterModal,
   ListSkeleton,
@@ -23,7 +18,6 @@ import { SVGS } from '../../assets';
 import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-list.scss';
 
-const route = FilterRoute.Product;
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
   onScroll: () => void;
@@ -55,20 +49,6 @@ export const ProductList: React.FC<ProductListProps> = ({
   showFilter,
   ...props
 }) => {
-  const { filters } = useAppSelector(getFilterByRoute(route));
-  const { listFilter = {} } = filters;
-
-  useEffect(() => {
-    if (isEmpty(listFilter)) initializeStaticFilters();
-  }, [open]);
-
-  const initializeStaticFilters = () => {
-    const listFilter = DEFINED_FILTERS[route];
-    dispatch(
-      updateFiltersByRoute({ loading: false, route, filter: { listFilter } })
-    );
-  };
-
   return (
     <>
       <div className="product-list">
