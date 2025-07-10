@@ -56,6 +56,7 @@ export const useSalesTeamContainer = () => {
       includePendingInvites: true,
       includeBeatPlanCount: true,
       userType: 'Sales',
+      includeInactive: true,
     });
   };
 
