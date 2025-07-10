@@ -1,5 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
-import CustomColumnsNew from './svgs/customColumnNew.svg';
+import { ReactComponent as CustomColumnsNew } from './svgs/customColumnNew.svg';
 
 import Email from './svgs/email.svg';
 import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg';
@@ -30,6 +30,7 @@ import DocIcon from './svgs/doc-icon.svg';
 import { ReactComponent as DocIconComp } from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import { ReactComponent as DeleteIcon } from './svgs/delete-icon.svg';
+import { ReactComponent as SuspendAccessIcon } from './svgs/SuspendAccessIcon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
@@ -125,6 +126,15 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
+
+import AdminIcon from './svgs/AdminIcon.svg';
+import MemberIcon from './svgs/MemberIcon.svg';
+import OrderManagerIcon from './svgs/OrderManagerIcon.svg';
+import OrderOperatorIcon from './svgs/OrderOperatorIcon.svg';
+import CatalogueManagerIcon from './svgs/CatalogueManagerIcon.svg';
+import FinanceManagerIcon from './svgs/FinanceManagerIcon.svg';
+import CRMUserIcon from './svgs/CRMUserIcon.svg';
+
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
 import SelectArrowUp from './svgs/select_arrow_up.svg';
@@ -411,6 +421,7 @@ import UploadWhiteIcon from './svgs/upload-file-white.svg';
 import ParseFileIcon from './svgs/parse-file.svg';
 import ImageIcon from './svgs/image-icon.svg';
 import ReminderIcon from './svgs/reminder-icon.svg';
+import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import ProductsEmpty from './pngs/products-empty.png';
@@ -585,6 +596,9 @@ import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
 import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
 import WelcomeCup from './pngs/welcome-cup.png';
 import WelcomeCard1 from './pngs/welcome-card-1.png';
+import BulbWithSettings from './svgs/bulb-with-settings.svg';
+import WelcomeLayer1 from './pngs/welcome-layer-1.png';
+import WelcomeLayer2 from './pngs/welcome-layer-2.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -690,6 +704,8 @@ export const SHARED_PNGS = {
   AgentKnowledge3,
   WelcomeCup,
   WelcomeCard1,
+  WelcomeLayer1,
+  WelcomeLayer2,
 };
 
 export const SHARED_SVGS = {
@@ -890,6 +906,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  SuspendAccessIcon: SuspendAccessIcon,
   FallbackIcon: FallbackIcon,
   MinusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
@@ -982,6 +999,13 @@ export const SHARED_SVGS = {
   ArrowUp,
   BlueArrowDown,
   ArrowDown,
+  AdminIcon,
+  MemberIcon,
+  OrderManagerIcon,
+  OrderOperatorIcon,
+  CatalogueManagerIcon,
+  FinanceManagerIcon,
+  CRMUserIcon,
   SelectArrowDown,
   SelectArrowUp,
   ZotokCircle,
@@ -1114,6 +1138,7 @@ export const SHARED_SVGS = {
   AddIcon,
   AddBlueIcon,
   ReminderIcon,
+  ReminderIconNew,
   languageIcon,
   UploadFileBlack,
   RefreshIcon,
@@ -1180,6 +1205,7 @@ export const SHARED_SVGS = {
   FolderIcon,
   PdfIcon,
   DeleteNewIcon: DeleteNewIconComponent,
+  BulbWithSettings,
 };
 
 export * from './svgs/sidebar-icons';

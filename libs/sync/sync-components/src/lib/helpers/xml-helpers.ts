@@ -81,7 +81,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
           const ledgerName = ledgerNameElement.textContent?.trim();
           if (ledgerName) {
             ledgerNamesSet.add(ledgerName);
-            console.log('Added ledger name:', ledgerName);
           }
         }
       }
@@ -98,7 +97,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
         const ledgerName = match[1].trim();
         if (ledgerName) {
           ledgerNamesSet.add(ledgerName);
-          console.log('Added ledger name (regex):', ledgerName);
         }
       }
     }
@@ -118,7 +116,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
       const ledgerName = match[1].trim();
       if (ledgerName) {
         ledgerNamesSet.add(ledgerName);
-        console.log('Added ledger name (regex fallback):', ledgerName);
       }
     }
 
@@ -196,7 +193,7 @@ export const addTrialBalanceTags = (
         .replace(/-/g, '');
 
       const tagsToInsert = `
-        <TYPE>TRAIL BALANCE</TYPE>
+        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
         <FROMDATE>${date}</FROMDATE>
         <TODATE>${currentDate}</TODATE>`;
 
@@ -223,7 +220,7 @@ export const addStockItemTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `<TYPE>STOCK ITEMS</TYPE>`;
+      const tagsToInsert = `<TYPE>STOCK_ITEMS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -273,8 +270,7 @@ export const addVoucherTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `
-<TYPE>VOUCHERS</TYPE>`;
+      const tagsToInsert = `<TYPE>VOUCHERS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {

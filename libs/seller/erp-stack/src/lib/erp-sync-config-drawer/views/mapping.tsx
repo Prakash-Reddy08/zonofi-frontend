@@ -218,8 +218,10 @@ export const Mapping: React.FC<MappingProps> = ({
 
     updateColumnMappingAPI({
       params: {
-        // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: selectedMaster.endsWith('Beat Plan')
+          ? codeToMaster['BeatPlan']
+          : // @ts-ignore
+            codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {

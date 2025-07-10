@@ -317,7 +317,7 @@ const Customers: React.FC = () => {
   useEffect(() => {
     switch (selectedTab) {
       case 1:
-        goToGroups();
+        goToGroupSegments();
         break;
       case 2:
         goToSegments();
@@ -756,8 +756,8 @@ const Customers: React.FC = () => {
     return navigateFunctions.navigateToSegments();
   };
 
-  const goToGroups = () => {
-    navigateFunctions.navigateToGroups();
+  const goToGroupSegments = () => {
+    navigateFunctions.navigateToGroupSegments();
   };
 
   const goToBeatPlans = () => {

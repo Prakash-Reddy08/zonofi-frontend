@@ -13,6 +13,7 @@ export enum OrderStatusEnum {
 export enum DividerColorVariant {
   DEFAULT = 'default',
   PRIMARY = 'primary',
+  SECONDARY = 'secondary',
 }
 
 export enum CatalogueView {

@@ -1,11 +1,13 @@
 import {
   dispatch,
-  getActiveModuleIndex,
   getJTBDDataFromFirebase,
   getWorkspaceId,
   JTBDItemData,
   JTBDTourData,
-  updateIsTourActive,
+  updateCurrentModuleId,
+  updateCurrentStepId,
+  updateCurrentTooltipId,
+  updateIsJTBDTourActive,
   useAppSelector,
   useFetchEventsMutation,
   useUpsertEventMutation,
@@ -18,10 +20,10 @@ export const useJTBDChecklistDrawer = () => {
   const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
-  const activeModuleIndex = useAppSelector(getActiveModuleIndex);
-  const [expanded, setExpanded] = useState<number>(activeModuleIndex);
+  const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
+    new Set()
+  );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
-  const [selectedEvent, setSelectedEvent] = useState<string>('');
   const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
   const [upsertEventReq, upsertEventRes] = useUpsertEventMutation();
 
@@ -40,34 +42,46 @@ export const useJTBDChecklistDrawer = () => {
   };
 
   const goToHome = () => {
+    dispatch(updateIsJTBDTourActive(false));
     navigate(ALL_ROUTES.HOME_PAGE.path);
   };
 
-  const handleChange =
-    (order: number) => (event: React.SyntheticEvent, isExpanded: boolean) => {
-      setExpanded(isExpanded ? order : 0);
-    };
+  const handleChange = (order: number) => (event: React.SyntheticEvent) => {
+    setExpandedIndexes((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(order)) {
+        newSet.delete(order);
+      } else {
+        newSet.add(order);
+      }
+      return newSet;
+    });
+  };
 
   const handleClose = () => {
-    dispatch(updateIsTourActive(false));
+    dispatch(updateIsJTBDTourActive(false));
   };
 
   const handleItemClick = (item: JTBDItemData) => {
-    upsertEventReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        event: item?.event,
-      },
-    });
-    setSelectedEvent(item?.event);
+    // upsertEventReq({
+    //   params: {
+    //     sellerWorkspaceId: workspaceId,
+    //   },
+    //   body: {
+    //     event: item?.event,
+    //   },
+    // });
+    dispatch(updateCurrentModuleId(item?.moduleId));
+    dispatch(updateCurrentStepId(item?.stepId));
+    dispatch(updateCurrentTooltipId(item?.tooltipConfig));
     navigate(item?.navigateUrl);
   };
 
   useEffect(() => {
-    setExpanded(activeModuleIndex);
-  }, [activeModuleIndex]);
+    if (jtbdData?.groups?.length) {
+      setExpandedIndexes(new Set(jtbdData.groups.map((group) => group.order)));
+    }
+  }, [jtbdData]);
 
   useEffect(() => {
     if (jtbdDataFromFirebase) {
@@ -83,6 +97,8 @@ export const useJTBDChecklistDrawer = () => {
                 title: item?.title,
                 event: item?.event,
                 order: item?.order,
+                stepId: item?.stepId,
+                tooltipConfig: item?.tooltipConfig,
                 navigateUrl: item?.navigateUrl,
               };
             }),
@@ -90,7 +106,6 @@ export const useJTBDChecklistDrawer = () => {
         }),
       };
       setJtbdData(jtbdData);
-      setSelectedEvent(jtbdData?.groups?.[0].items?.[0].event);
 
       fetchEventsData(jtbdData);
     }
@@ -124,12 +139,11 @@ export const useJTBDChecklistDrawer = () => {
   }, [upsertEventRes]);
 
   return {
-    expanded,
+    expandedIndexes,
     goToHome,
     handleChange,
     handleClose,
     handleItemClick,
     jtbdData,
-    selectedEvent,
   };
 };

@@ -1,50 +1,224 @@
-export const useAddSalesTeamDrawer = () => {
+import React, { useEffect, useState } from 'react';
+import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  SalesTeamDetailsList,
+  TeamMemberDataValidationType,
+  ValidationResult,
+} from '../interface';
+import {
+  dispatch,
+  getWorkspaceId,
+  MultiToastType,
+  Roles,
+  updateActionToastData,
+  useAppSelector,
+  useLazyGetRolesAndPermissionsQuery,
+  useUpdateTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
+
+const validationResultInitialState: ValidationResult = {
+  error: false,
+  message: '',
+};
+const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
+  {
+    name: validationResultInitialState,
+    mobile: validationResultInitialState,
+    email: validationResultInitialState,
+    code: validationResultInitialState,
+    role: validationResultInitialState,
+  };
+
+export const useAddSalesTeamDrawer = (
+  setOpen,
+  addSalesTeamDetails: SalesTeamDetailsList,
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void
+) => {
+  const [teamMemberDataValidation, setTeamMemberDataValidation] =
+    useState<TeamMemberDataValidationType>(
+      ValidationTeamMemberVAlidationInitialState
+    );
+  const [rolesList, setRolesList] = useState<Roles[]>([]);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchRole, fetchRoleResponse] = useLazyGetRolesAndPermissionsQuery();
+
+  const [createTeamMember, createTeamMemberResponse] =
+    useUpdateTeamMemberInviteMutation();
+
+  useEffect(() => {
+    fetchRole({ isSeller: true });
+  }, []);
+
+  useEffect(() => {
+    if (fetchRoleResponse?.isSuccess) {
+      setRolesList(fetchRoleResponse?.data?.roles ?? []);
+    }
+  }, [fetchRoleResponse]);
+
+  const validationRules: Record<string, (value, state) => ValidationResult> = {
+    name: (val) => ({
+      error: val.length === 0,
+      message: 'Member Name Required',
+    }),
+    mobile: (val) => ({
+      error: val.length < 10,
+      message: 'Invalid Phone Number',
+    }),
+    email: (val) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+
+    code: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+    role: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+  };
+
+  const handleCreateTeamMember = () => {
+    const findRoleId = rolesList?.find(
+      (eachRole) => eachRole?.title === addSalesTeamDetails?.role
+    );
+    createTeamMember({
+      workspaceId: workspaceId,
+      userType: 'Sales',
+      phone:
+        addSalesTeamDetails?.mobile?.length < 11
+          ? `091${addSalesTeamDetails?.mobile}`
+          : addSalesTeamDetails?.mobile,
+      ...(addSalesTeamDetails?.email
+        ? { email: addSalesTeamDetails?.email }
+        : {}),
+
+      teamMemberDetails: {
+        employeeName: addSalesTeamDetails?.name,
+        employeeCode: addSalesTeamDetails?.code,
+      },
+      ...(findRoleId && { roleIds: [findRoleId?.id] }),
+    });
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: 'Member Created',
+        description: 'The sale team Member has been successfully created',
+        type: MultiToastType.SUCCESS,
+      })
+    );
+  };
+
+  const submitForm = () => {
+    let hasErrors = false;
+    const newValidationState: TeamMemberDataValidationType = {
+      ...teamMemberDataValidation,
+    };
+
+    Object.keys(addSalesTeamDetails).forEach((key) => {
+      if (validationRules[key]) {
+        const value = addSalesTeamDetails[key as keyof SalesTeamDetailsList];
+        const validationResult = validationRules[key](
+          value,
+          teamMemberDataValidation
+        );
+        newValidationState[key as keyof TeamMemberDataValidationType] =
+          validationResult;
+        if (validationResult.error) {
+          hasErrors = true;
+        }
+      }
+    });
+
+    setTeamMemberDataValidation(newValidationState);
+    console.log('hasErrors: ', hasErrors);
+
+    if (!hasErrors) {
+      handleCreateTeamMember();
+    }
+  };
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      setOpen(false);
+    }
+  }, [createTeamMemberResponse]);
+
+  const updateSalesTeamDetails = (name: string, value: string) => {
+    const validationResult = validationRules[name]?.(
+      value,
+      teamMemberDataValidation
+    ) || { error: false, message: '' };
+    setTeamMemberDataValidation((prev) => ({
+      ...prev,
+      [name]: validationResult,
+    }));
+
+    setAddSalesTeamDetails({ ...addSalesTeamDetails, [name]: value });
+  };
+
   const teamMemberOptions = [
     {
-      icon: 'SHARVED_SVG.arrow',
+      icon: SHARED_SVGS.AdminIcon,
       label: 'Admin',
       subValue:
         'Has complete access to all features on the platform, including the ability to create, view, update, and delete anything.',
       value: 'Admin',
     },
     {
-      icon: 'SHARVED_SVG.user',
-      label: 'Editor',
+      icon: SHARED_SVGS.MemberIcon,
+      label: 'Member',
       subValue:
-        'Can create, edit, and publish content, but cannot manage users or access system settings.',
-      value: 'Editor',
+        'Can view all features on the platform but cannot create, update, or delete anything.',
+      value: 'Member',
     },
     {
-      icon: 'SHARVED_SVG.eye',
-      label: 'Viewer',
+      icon: SHARED_SVGS.OrderManagerIcon,
+      label: 'Order Manager',
       subValue:
-        'Has read-only access to all public data and reports, but cannot make changes.',
-      value: 'Viewer',
+        'Can create customers, manage orders, adjust quantities and prices, approve orders, and has view-only access to the rest of the platform.',
+      value: 'Order Manager',
     },
     {
-      icon: 'SHARVED_SVG.shield',
-      label: 'Moderator',
+      icon: SHARED_SVGS.OrderOperatorIcon,
+      label: 'Order Operator',
       subValue:
-        'Can review and manage user-generated content, handle reports, and enforce community guidelines.',
-      value: 'Moderator',
+        'Can create customers and orders, adjust order quantities, and has view-only access to everything else.',
+      value: 'Order Operator',
     },
     {
-      icon: 'SHARVED_SVG.settings',
-      label: 'Developer',
+      icon: SHARED_SVGS.CatalogueManagerIcon,
+      label: 'Catalogue Manager',
       subValue:
-        'Has access to development tools and APIs, and can manage integrations and backend settings.',
-      value: 'Developer',
+        'Can create, update, and delete price lists. Has view-only access to all other features.',
+      value: 'Catalogue Manager',
     },
     {
-      icon: 'SHARVED_SVG.team',
-      label: 'Manager',
+      icon: SHARED_SVGS.FinanceManagerIcon,
+      label: 'Finance Manager',
       subValue:
-        'Can oversee team activity, assign roles, and monitor project progress, but cannot access global settings.',
-      value: 'Manager',
+        'Can manage QR codes and confirm payments, with view-only access to all other features.',
+      value: 'Finance Manager',
+    },
+    {
+      icon: SHARED_SVGS.CRMUserIcon,
+      label: 'CRM User',
+      subValue:
+        'Can create customers and has view-only access to the rest of the platform.',
+      value: 'CRM User',
     },
   ];
 
   return {
     teamMemberOptions,
+    addSalesTeamDetails,
+    updateSalesTeamDetails,
+    teamMemberDataValidation,
+    submitForm,
   };
 };

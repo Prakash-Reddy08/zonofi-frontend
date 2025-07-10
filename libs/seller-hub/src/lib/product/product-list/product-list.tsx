@@ -1,12 +1,17 @@
-import { CategoryTreeItem, ProductVariant } from '@zonofi/zono-money-store';
 import React from 'react';
+import {
+  CategoryTreeItem,
+  FilterRoute,
+  ProductCardVariant,
+  ProductVariant,
+} from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
 import { isEmpty } from 'lodash';
 import {
   EmptyStateView,
-  SearchBar,
-  SearchWithFilter,
+  FilterModal,
+  ListSkeleton,
   SpinnerLoader,
 } from '../../components';
 import { SVGS } from '../../assets';
@@ -21,10 +26,11 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   isPageLoading: boolean;
   categoryTree?: CategoryTreeItem;
   updateSelectedCategories: (val: CategoryTreeItem[]) => void;
-  searchPlaceholder: string;
   total: number;
-  onSearchCancel: () => void;
   searchKey: string;
+  isLoading: boolean;
+  setShowFilter: React.Dispatch<React.SetStateAction<boolean>>;
+  showFilter: boolean;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
@@ -34,50 +40,70 @@ export const ProductList: React.FC<ProductListProps> = ({
   pageNo,
   isPageLoading,
   categoryTree,
-  searchPlaceholder,
   updateSelectedCategories,
   total,
-  onSearchCancel,
   searchKey,
+  variant,
+  isLoading,
+  setShowFilter,
+  showFilter,
   ...props
 }) => {
   return (
-    <div className="product-list">
-      <SearchWithFilter
-        searchElement={(cancelBtn) => (
-          <SearchBar
-            placeholderText={searchPlaceholder}
-            cancelButton={cancelBtn}
+    <>
+      <div className="product-list">
+        {categoryTree && (
+          <NestedCategories
+            categories={categoryTree}
+            updateSelectedCategories={updateSelectedCategories}
           />
         )}
-        filterElement={
-          categoryTree && (
-            <NestedCategories
-              categories={categoryTree}
-              updateSelectedCategories={updateSelectedCategories}
-            />
-          )
-        }
-        onSearchCancel={onSearchCancel}
-      />
-      {searchKey.length > 0 && total > 0 && (
-        <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
-      )}
-      <View className="product-card-container" onScroll={onScroll}>
-        {isEmpty(data) && (
-          <EmptyStateView
-            imageSrc={SVGS.NoProductIcon}
-            message="No Products found"
-            className="product-list-empty-view"
-          />
-        )}
+        {isLoading ? (
+          <ListSkeleton />
+        ) : (
+          <>
+            {searchKey.length > 0 && total > 0 && (
+              <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
+            )}
+            <View className="product-card-container" onScroll={onScroll}>
+              {isEmpty(data) && (
+                <EmptyStateView
+                  imageSrc={SVGS.NoProductIcon}
+                  message="No Products found"
+                />
+              )}
+              {!isEmpty(data) && variant === ProductCardVariant.EDIT_PRICE && (
+                <View className="product-card-container-header">
+                  <Text className="product-card-container-header-text-v1 font-semibold">
+                    {'Products'}
+                  </Text>
+                  <Text className="product-card-container-header-text-v1 price-text-gap font-semibold">
+                    {'Price'}
+                  </Text>
+                </View>
+              )}
 
-        {data?.map((product) => {
-          return <ProductCard key={product.id} product={product} {...props} />;
-        })}
-        <View ref={lastItemRef} />
-        {isPageLoading && <SpinnerLoader />}
-      </View>
-    </div>
+              {data?.map((product) => {
+                return (
+                  <ProductCard
+                    key={product.id}
+                    variant={variant}
+                    product={product}
+                    {...props}
+                  />
+                );
+              })}
+              <View ref={lastItemRef} />
+              {isPageLoading && <SpinnerLoader />}
+            </View>
+          </>
+        )}
+      </div>
+      <FilterModal
+        route={FilterRoute.Product}
+        onClose={() => setShowFilter(false)}
+        open={showFilter}
+      />
+    </>
   );
 };

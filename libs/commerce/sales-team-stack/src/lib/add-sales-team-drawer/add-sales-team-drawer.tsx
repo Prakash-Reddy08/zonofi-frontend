@@ -6,20 +6,37 @@ import { AddSalesMemberDetails } from './add-sales-member-details';
 import { AddSalesMemberRole } from './add-sales-member-role';
 import { AddSalesMemberFooter } from './add-sales-member-footer';
 import { useAddSalesTeamDrawer } from './hooks/use-add-sales-team-drawer';
+import { SalesTeamDetailsList } from './interface';
 
 interface AddSalesTeamDrawerProps {
-  open: boolean;
+  openMemberDrawer: {
+    open: boolean;
+    drawer: string;
+  };
   setOpen: () => void;
+  addSalesTeamDetails: SalesTeamDetailsList;
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void;
 }
 
 export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
-  open,
+  openMemberDrawer,
   setOpen,
+  addSalesTeamDetails,
+  setAddSalesTeamDetails,
 }) => {
-  const { teamMemberOptions } = useAddSalesTeamDrawer();
+  const {
+    teamMemberOptions,
+    updateSalesTeamDetails,
+    teamMemberDataValidation,
+    submitForm,
+  } = useAddSalesTeamDrawer(
+    setOpen,
+    addSalesTeamDetails,
+    setAddSalesTeamDetails
+  );
   return (
     <Drawer
-      open={open}
+      open={openMemberDrawer?.open}
       onClose={() => {
         setOpen();
       }}
@@ -39,10 +56,22 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       id="chat-drawer-root"
       disableEscapeKeyDown
     >
-      <AddSalesTeamDrawerHeader setOpen={setOpen} />
-      <AddSalesMemberDetails />
-      <AddSalesMemberRole teamMemberOptions={[]} />
-      <AddSalesMemberFooter />
+      <AddSalesTeamDrawerHeader
+        setOpen={setOpen}
+        openMemberDrawer={openMemberDrawer}
+      />
+      <AddSalesMemberDetails
+        addSalesTeamDetails={addSalesTeamDetails}
+        updateSalesTeamDetails={updateSalesTeamDetails}
+        teamMemberDataValidation={teamMemberDataValidation}
+      />
+      <AddSalesMemberRole
+        teamMemberOptions={teamMemberOptions}
+        addSalesTeamDetails={addSalesTeamDetails}
+        updateSalesTeamDetails={updateSalesTeamDetails}
+        teamMemberDataValidation={teamMemberDataValidation}
+      />
+      <AddSalesMemberFooter submitForm={submitForm} setOpen={setOpen} />
     </Drawer>
   );
 };

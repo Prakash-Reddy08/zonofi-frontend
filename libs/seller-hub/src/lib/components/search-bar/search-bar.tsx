@@ -18,6 +18,9 @@ interface SearchBarProps {
   cancelButton?: JSX.Element;
   onLeftClick?: () => void;
   leftIcon?: string | JSX.Element;
+  handleClick?: (e: any) => void;
+  handleFocus?: (e: any) => void;
+  handleClear?: (e: any) => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -25,6 +28,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   cancelButton,
   onLeftClick,
   leftIcon = SVGS.SearchIcon,
+  handleClick = (e: any) => {},
+  handleFocus = (e: any) => {},
+  handleClear = (e: any) => {},
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const location = useLocation();
@@ -50,13 +56,23 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           value={searchKey}
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
           inputMode="search"
+          onClick={(e) => {
+            handleClick(e);
+          }}
+          onFocus={(e) => {
+            handleFocus(e);
+          }}
         />
         {!isEmpty(searchKey) && (
           <CrossIcon
             color="#000"
-            onClick={() => dispatch(updateSearchKey(''))}
+            onClick={(e) => {
+              dispatch(updateSearchKey(''));
+              handleClear(e);
+            }}
             height={16}
             width={16}
+            className="cross-icon"
           />
         )}
       </View>

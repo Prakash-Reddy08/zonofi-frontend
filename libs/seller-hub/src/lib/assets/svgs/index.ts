@@ -57,8 +57,13 @@ import CityIcon from './city.svg';
 import Pincode from './pincode.svg';
 import CheckBoxZonoBlue from './checked.svg';
 import UncheckedBox from './unchecked_checkbox.svg';
+import DefaultProduct from './default-product.svg';
+import CameraIcon from './camera.svg';
+import PhotosIcon from './photos.svg';
+import DiscountRedIcon from './discount-red-icon.svg';
 
 export const SVGS = {
+  DiscountRedIcon,
   ReplaceIcon,
   NoProductIcon,
   MinusBlueIcon,
@@ -118,4 +123,7 @@ export const SVGS = {
   Pincode,
   CheckBoxZonoBlue,
   UncheckedBox,
+  DefaultProduct,
+  CameraIcon,
+  PhotosIcon,
 };

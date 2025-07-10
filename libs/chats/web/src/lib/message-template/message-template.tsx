@@ -30,11 +30,8 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
-  getUserInviteId,
-  getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
@@ -42,7 +39,6 @@ import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
-import { v4 as uuidv4 } from 'uuid';
 import { VideoView } from './video-view';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
@@ -61,9 +57,6 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const userInviteId = useAppSelector(getUserInviteId);
-    const [publishToBotAPI] = usePublishToBotMutation();
 
     const {
       variant,
@@ -144,31 +137,14 @@ const MessageTemplateView = forwardRef(
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
       actionEvents: {
         createOrder: () => {
-          const activity = {
-            type: 'create',
-            intent: 'order',
-            conversation: { id: uuidv4() },
-            channelId: channelId,
-            inviteId: customerId,
-            workspaceId: workspaceId,
-            sellerInviteId: userInviteId,
-            text,
-          };
-          const formData = new FormData();
-          formData.append('activity', JSON.stringify(activity));
-          publishToBotAPI({
-            body: { formData: formData, sellerWorkspaceId: workspaceId },
-          })
-            .unwrap()
-            .then((res: any) => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.CREATE_ORDER,
-                  customerId,
-                })
-              );
-            });
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_ORDER,
+              customerId,
+              orderText: text,
+            })
+          );
         },
       },
     });
@@ -337,8 +313,7 @@ const MessageTemplateView = forwardRef(
             (
               {
                 text,
-                onPress,
-                color = theme.text.highlight,
+                color,
                 isLoading = false,
                 disabled = false,
                 navigateTo,
@@ -352,13 +327,13 @@ const MessageTemplateView = forwardRef(
                   key={index}
                   style={{
                     color: disabled ? theme.text.secondary : color,
-                    cursor: disabled ? 'not-allowed' : 'pointer',
                   }}
                   onClick={() => {
                     if (navigateTo) window.open(navigateTo, '_target');
-                    else onPress();
                   }}
-                  className="comms-font-size-regular primary-font-semibold"
+                  className={`template-button comms-font-size-regular primary-font-semibold ${
+                    disabled ? 'disabled' : ''
+                  }`}
                   disabled={disabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (

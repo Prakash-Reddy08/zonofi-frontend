@@ -62,7 +62,7 @@ export const SecondarySidebar: Record<
       trackFinEvent: 'customer-list-view',
       activePaths: [
         CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-        CFA_COMMERCE_APP_ROUTES.GROUPS,
+        CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS,
         CFA_COMMERCE_APP_ROUTES.SEGMENTS_LIST,
         CFA_COMMERCE_APP_ROUTES.SEGMENT_VIEW_DETAILS,
         CFA_COMMERCE_APP_ROUTES.SEGMENT_CREATE,
@@ -121,6 +121,23 @@ export const SecondarySidebar: Record<
       icon: 'Ledger',
       section: 'section2',
       activePaths: [CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST],
+    },
+    {
+      key: 'fieldOps',
+      path: CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD,
+      displayText: 'Field Ops',
+      permissions: CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.permissions,
+      icon: 'FieldOps',
+      section: 'section3',
+      activePaths: [
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_DASHBOARD,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_EDIT,
+        CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE,
+      ],
     },
     // {
     //   key: 'channels',

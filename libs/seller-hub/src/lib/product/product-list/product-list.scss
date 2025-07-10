@@ -15,6 +15,22 @@
   flex: 1;
   overflow: scroll;
   padding: 0px 16px 30px;
+
+  &-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  &-header-text-v1 {
+    font-size: 12px;
+    color: #8c8c8c;
+
+    &.price-text-gap {
+      margin-right: 70px;
+    }
+  }
 }
 
 .product-card-view {
@@ -24,6 +40,12 @@
   flex-direction: row;
   justify-content: space-between;
   gap: 12px;
+  border-radius: 8px;
+
+  &.edit-price {
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 .product-image-view {
@@ -36,7 +58,6 @@
   justify-content: center;
   align-items: center;
   flex-shrink: 0;
-
   .product-image-bg {
     background-color: var(--white);
   }
@@ -60,6 +81,7 @@
 
 .product-details-view {
   flex: 1;
+
   &-heading {
     flex-direction: row;
     justify-content: space-between;
@@ -69,10 +91,21 @@
     font-size: 16px;
     color: var(--black);
     flex: 1;
+
+    &.edit-price-text {
+      align-self: center;
+    }
   }
 
-  &.edit-price {
-    justify-content: space-between;
+  .stock-price {
+    font-size: 14px;
+    color: #8c8c8c;
+    display: flex;
+    gap: 4px;
+
+    &-amount {
+      color: #000000;
+    }
   }
 }
 
@@ -83,6 +116,10 @@
   border-radius: 6px;
   margin-left: 12px;
   border-bottom-width: 3px;
+
+  &.replace-padding {
+    padding: 10px 20px;
+  }
 
   &-text {
     font-size: 16px;
@@ -166,31 +203,32 @@
   outline: none;
 }
 
-.product-list-empty-view {
-  margin-top: 50%;
-}
-
 .product-card-stock {
-  display: flex;
   align-items: center;
-  gap: 4px;
-  align-self: flex-start;
+  justify-content: center;
 
   &-text {
     color: #595959;
     font-size: 12px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  &--divider {
+    width: 1px;
+    height: 90%;
+    background-color: #d9d9d9;
   }
 }
 
 .product-edit-price-view {
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  padding-right: 10px;
+  justify-content: center;
 
-  .edit-title {
-    font-size: 12px;
-    color: #595959;
-    margin: 10px 0 4px;
+  &--divider {
+    width: 1px;
+    height: 80%;
+    background-color: #d9d9d9;
   }
 }

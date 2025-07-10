@@ -137,20 +137,48 @@ export default class App {
             },
           },
           { role: 'reload' }, // Adds a reload option
-          // {
-          //   label: 'Preferences',
-          //   click: () => {
-          //     if (existsSync(preferencesFile)) {
-          //       shell.openPath(path.dirname(preferencesFile));
-          //     } else {
-          //       dialog.showMessageBox(App.mainWindow, {
-          //         type: 'error',
-          //         title: 'Preferences Not Found',
-          //         message: `The preferences folder does not exist: ${preferencesFile}`,
-          //       });
-          //     }
-          //   },
-          // },
+          { type: 'separator' },
+          {
+            label: 'Preferences',
+            accelerator: 'CmdOrCtrl+,',
+            click: () => {
+              try {
+                console.log('Preferences menu item clicked!');
+                const userDataPath = App.application.getPath('userData');
+                const fileName = 'preferences.json';
+                const preferencesFile = path.join(userDataPath, fileName);
+                console.log('Opening preferences file:', preferencesFile);
+                shell.openPath(preferencesFile);
+              } catch (error) {
+                console.error('Error opening preferences file:', error);
+                dialog.showMessageBox(App.mainWindow, {
+                  type: 'error',
+                  title: 'Error Opening Preferences',
+                  message: `Could not open preferences file: ${error.message}`,
+                });
+              }
+            },
+          },
+          {
+            label: 'Log',
+            accelerator: 'CmdOrCtrl+L',
+            click: () => {
+              try {
+                console.log('Log menu item clicked!');
+                const userDataPath = App.application.getPath('userData');
+                const logFile = path.join(userDataPath, 'app.log');
+                console.log('Opening log file:', logFile);
+                shell.openPath(logFile);
+              } catch (error) {
+                console.error('Error opening log file:', error);
+                dialog.showMessageBox(App.mainWindow, {
+                  type: 'error',
+                  title: 'Error Opening Log',
+                  message: `Could not open log file: ${error.message}`,
+                });
+              }
+            },
+          },
         ],
       },
       {
@@ -171,8 +199,12 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    // Menu.setApplicationMenu(menu);
+    Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
+
+    // Debug: Log menu creation
+    console.log('Menu created and set:', menu);
+    console.log('Platform:', process.platform);
 
     App.mainWindow.center();
 
@@ -941,6 +973,7 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          console.log('Order response1: ', response.data);
 
           if (response?.data) {
             return response?.data;

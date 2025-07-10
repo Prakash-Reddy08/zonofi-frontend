@@ -293,7 +293,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
               Download Customers
             </Text>
           </div>
-          <div
+          {/* <div
             className="create-customer-pop-up-item"
             onClick={() => {
               setSelectedAction(
@@ -310,7 +310,7 @@ export const CreateCustomerDropdown: React.FC<CreateCustomerDropdownProps> = ({
             >
               Beat Plans
             </div>
-          </div>
+          </div> */}
 
           <div
             className="create-customer-pop-up-item"

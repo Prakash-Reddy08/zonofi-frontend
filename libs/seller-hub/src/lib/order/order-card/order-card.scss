@@ -1,6 +1,8 @@
 .order-card {
   display: flex;
+  width: 100%;
   padding: 16px;
+  box-sizing: border-box;
   background-color: var(--white);
   margin-bottom: 8px;
   border-radius: 12px;

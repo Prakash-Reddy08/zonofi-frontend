@@ -4,6 +4,11 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import './ProductForm.scss';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAllFacetsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface Facet {
   name: string;
@@ -13,29 +18,30 @@ interface Facet {
 interface FacetCreatorProps {
   facetNames?: string[];
   facetValues?: string[];
-  availableFacets?: Facet[];
-  onFacetsChange?: (facets: Facet[]) => void;
+  facets: Facet[];
+  onFacetsChange: (facets: Facet[]) => void;
 }
 
 export const FacetCreator: React.FC<FacetCreatorProps> = ({
   facetNames = [],
   facetValues = [],
-  availableFacets,
+  facets = [],
   onFacetsChange,
 }) => {
-  const [facets, setFacets] = useState<Facet[]>(() => {
-    if (availableFacets && availableFacets.length > 0) {
-      return [...availableFacets, { name: '', value: '' }];
-    }
-    return [{ name: '', value: '' }];
-  });
+  const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const [focusedField, setFocusedField] = useState<{
     index: number;
     type: 'name' | 'value' | null;
   }>({ index: -1, type: null });
 
-  const dropdownRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [getAllFacetsAPI, getAllFacetsAPIResponse] = useLazyGetAllFacetsQuery();
+
+  const onAddNewFacet = () => {
+    onFacetsChange([...facets, { name: '', value: '' }]);
+  };
 
   const getFilteredOptions = (type: 'name' | 'value', currentValue: string) => {
     const options = type === 'name' ? facetNames : facetValues;
@@ -54,18 +60,18 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
     const updatedFacets = [...facets];
     updatedFacets[index] = { ...updatedFacets[index], [key]: value };
 
-    if (
-      index === facets.length - 1 &&
-      updatedFacets[index].name.trim() &&
-      updatedFacets[index].value.trim()
-    ) {
-      updatedFacets.push({ name: '', value: '' });
-    }
+    console.log('updatedFacets: ', updatedFacets);
 
-    setFacets(updatedFacets);
-    onFacetsChange?.(
-      updatedFacets.filter((f) => f.name.trim() && f.value.trim())
-    );
+    // if (
+    //   index === facets.length - 1 &&
+    //   updatedFacets[index].name.trim() &&
+    //   updatedFacets[index].value.trim()
+    // ) {
+    //   updatedFacets.push({ name: '', value: '' });
+    // }
+
+    // setFacets(updatedFacets);
+    onFacetsChange(updatedFacets);
   };
 
   const handleSelect = (
@@ -90,14 +96,12 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
       updated.push({ name: '', value: '' });
     }
 
-    setFacets(updated);
-    onFacetsChange?.(updated.filter((f) => f.name.trim() && f.value.trim()));
+    onFacetsChange(updated.filter((f) => f.name.trim() && f.value.trim()));
   };
 
   const handleClearAll = () => {
-    setFacets([{ name: '', value: '' }]);
     setFocusedField({ index: -1, type: null });
-    onFacetsChange?.([]);
+    onFacetsChange([]);
   };
 
   const handleFocus = (index: number, type: 'name' | 'value') => {
@@ -131,27 +135,23 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
   }, []);
 
   useEffect(() => {
-    if (availableFacets) {
-      const newFacets =
-        availableFacets.length > 0
-          ? [...availableFacets, { name: '', value: '' }]
-          : [{ name: '', value: '' }];
-      setFacets(newFacets);
-    }
-  }, [availableFacets]);
+    getAllFacetsAPI({
+      workspaceId: workspaceId,
+    });
+  }, []);
 
   return (
-    <div className="facets-section-add-container">
+    <div className="facet-section-add-container">
       <div className="facet-section-top">
-        <div className="facets-section-top-left">
-          <div className="facets-section-top-left-heading primary-font-semibold">
+        <div className="facet-section-top-left">
+          <div className="facet-section-top-left-heading primary-font-semibold">
             Facets
           </div>
-          <div className="facets-section-top-left-subheading primary-font-regular">
+          <div className="facet-section-top-left-subheading primary-font-regular">
             Manage facets like color or size.
           </div>
         </div>
-        <div className="facets-section-right">
+        <div className="facet-section-right">
           <ZoButton
             variant="secondaryDanger"
             label="Remove"
@@ -170,7 +170,7 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
         const canDelete = facets.length > 1 && !isLastEmptyFacet;
 
         return (
-          <div key={index} className="facets-section-add-dropdowns">
+          <div key={index} className="facet-section-add-dropdowns">
             <div
               style={{ position: 'relative' }}
               ref={(el) => (dropdownRefs.current[`name-${index}`] = el)}
@@ -308,6 +308,12 @@ export const FacetCreator: React.FC<FacetCreatorProps> = ({
           </div>
         );
       })}
+      <span
+        className="facet-section-add-new primary-font-semibold seller-font-size-small"
+        onClick={onAddNewFacet}
+      >
+        + Add Facet
+      </span>
     </div>
   );
 };

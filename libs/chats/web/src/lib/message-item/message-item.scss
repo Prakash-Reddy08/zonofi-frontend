@@ -37,6 +37,29 @@
       flex-direction: row;
       align-items: center;
     }
+
+    .template-container {
+      background: #002e73;
+      border: 1px solid #002e73;
+      border-radius: 8px 8px 0 8px;
+
+      .system-button-container {
+        padding: 8px 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        button.system-button {
+          border: none;
+          text-transform: none;
+          line-height: 1;
+          cursor: pointer;
+          border-radius: 4px;
+          color: #ffffff;
+          background: #32a7e8;
+        }
+      }
+    }
   }
 
   .view-thread {

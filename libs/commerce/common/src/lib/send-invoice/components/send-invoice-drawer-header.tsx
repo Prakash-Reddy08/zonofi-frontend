@@ -1,4 +1,4 @@
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React from 'react';
 import InvoiceStatusTags from '../../invoice-status-tags/invoice-status-tags';
 import { SendInvoice } from '../common/interface';
@@ -47,19 +47,23 @@ export const SendInvoiceDrawerHeader: React.FC<{
         </div>
       </div>
       <div className="send-invoice-drawer-header-right">
-        <img
-          src={SHARED_SVGS.Download}
-          alt=""
-          className="send-invoice-drawer-header-right-download"
-          onClick={() => fetchDownload()}
-        />
+        <Tooltip title="Download" arrow>
+          <img
+            src={SHARED_SVGS.Download}
+            alt=""
+            className="send-invoice-drawer-header-right-download"
+            onClick={() => fetchDownload()}
+          />
+        </Tooltip>
         <div className="send-invoice-drawer-header-right-seperator"></div>
-        <img
-          src={SHARED_SVGS.CloseIconNew}
-          alt=""
-          className="send-invoice-drawer-header-right-close"
-          onClick={() => onClose()}
-        />
+        <Tooltip title="Close" arrow>
+          <img
+            src={SHARED_SVGS.CloseIconNew}
+            alt=""
+            className="send-invoice-drawer-header-right-close"
+            onClick={() => onClose()}
+          />
+        </Tooltip>
       </div>
     </div>
   );

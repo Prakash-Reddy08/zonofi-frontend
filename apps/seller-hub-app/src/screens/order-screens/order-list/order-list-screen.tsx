@@ -1,25 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,
   DateRangeSelector,
-  SVGS,
   View,
+  Text,
   OrderCard,
   SpinnerLoader,
   getTextFromRange,
   EmptyStateView,
   useOrderList,
-  StatusFilters,
-  SearchWithFilter,
+  ChipFilters,
   SearchByCriteria,
-  SearchCriteriaItems,
   useUrlDateRange,
+  FilterModal,
+  DateRangeFilter,
+  searchCriterias,
+  OrderSearchResult,
+  ListSkeleton,
+  FilterButton,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
-import { OrderDataResponse } from '@zonofi/zono-money-store';
+import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
 import moment from 'moment';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
   const {
@@ -41,96 +46,150 @@ export const OrderListScreen: React.FC = () => {
     updateStatusFilter,
     onScroll,
     onSearchCancel,
+    selectedCriteria,
+    setSelectedCriteria,
     updateSearchParameter,
+    fetchSearchListApi,
+    searchResult,
+    searchParameter,
+    showSearchWindow,
+    setShowSearchWindow,
+    searchFilterKey,
+    setSearchFilterKey,
+    showFilter,
+    setShowFilter,
+    showSearch,
+    setShowSearch,
+    isSearchListApiLoading,
+    isLoading,
   } = useOrderList();
-
-  const searchCriterias: SearchCriteriaItems[] = [
-    {
-      id: 'searchKeyword',
-      name: 'Order Number',
-      placeholder: 'Search by Order Number',
-      searchResults: [],
-      onSearch: () => {},
-    },
-    {
-      id: 'customerId',
-      name: 'Customer',
-      placeholder: 'Search by customer',
-      searchResults: [],
-      onSearch: () => {},
-    },
-    {
-      id: 'userId',
-      name: 'Team Member',
-      placeholder: 'Search by team member',
-      searchResults: [],
-      onSearch: () => {},
-    },
-    {
-      id: 'productVariantId',
-      name: 'Product',
-      placeholder: 'Search by product',
-      searchResults: [],
-      onSearch: () => {},
-    },
-  ];
-
-  const [selectedCriteria, setSelectedCriteria] = useState(
-    searchCriterias[0].id
-  );
 
   const { dateRangeSelection: appliedDateRange, resetRange } =
     useUrlDateRange();
+
+  const dataToRender =
+    searchParameter?.parameterId === 'searchKeyword' && searchResult
+      ? searchResult
+      : ordersData;
+
+  const chips = useMemo(
+    () => [
+      {
+        items: [
+          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
+        ],
+        onItemPress: () => {},
+      },
+      {
+        items: statusFilters,
+        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+      },
+    ],
+    [appliedDateRange, statusFilters]
+  );
 
   return (
     <>
       <BaseLayout
         headerProps={{
           title: titleMap[lastPath as string],
-          subtitle: getTextFromRange(appliedDateRange),
-          rightIcons: [SVGS.CalenderIcon],
-          onRightPress: (index) => {
-            if (index === 0) setShowCalender(true);
-          },
-        }}
-        screenProps={{ onScroll }}
-      >
-        <SearchWithFilter
-          searchElement={(cancelBtn) => (
+          rightIcons: [
+            {
+              icon: <SearchIcon color="#ffffff" />,
+              onPress: () => setShowSearch(true),
+            },
+            {
+              icon: <FilterButton route={FilterRoute.Order} />,
+              onPress: () => setShowFilter(true),
+            },
+            {
+              icon: (
+                <DateRangeFilter
+                  dateRange={appliedDateRange}
+                  setDateRange={(datesRange) => {
+                    setDateRangeSelection(datesRange);
+                    applyNewDateRange(datesRange);
+                  }}
+                  handleCustomRange={() => {
+                    setShowCalender(true);
+                  }}
+                />
+              ),
+              allowCustomStyle: true,
+            },
+          ],
+          showSearch,
+          showSearchWindow,
+          setShowSearchWindow,
+          searchElement: (
             <SearchByCriteria
-              cancelButton={cancelBtn}
               criterias={searchCriterias}
               onSelectCriteria={setSelectedCriteria}
               selectedCriteria={selectedCriteria}
+              onUpdateSearchParameter={updateSearchParameter}
+              fetchSearchListApi={fetchSearchListApi}
+              searchKey={searchFilterKey}
+              setSearchKey={setSearchFilterKey}
+              onSearchCancel={() => {
+                setShowSearch(false);
+                onSearchCancel();
+              }}
             />
-          )}
-          filterElement={
-            <StatusFilters
-              items={statusFilters}
-              onItemPress={({ id }) => updateStatusFilter(id)}
-            />
-          }
-          onSearchCancel={onSearchCancel}
-        />
-        <View className="order-list-content">
-          {isEmpty(ordersData) && (
-            <EmptyStateView
-              imageSrc={emptyStateMap[lastPath as string]?.image}
-              message={emptyStateMap[lastPath as string]?.message}
-            />
-          )}
+          ),
+          searchResults: searchResult &&
+            searchResult.length > 0 &&
+            searchParameter?.parameterId !== 'searchKeyword' && (
+              <OrderSearchResult
+                searchResults={searchResult}
+                searchParameter={searchParameter}
+                onUpdateSearchParameter={updateSearchParameter}
+                setShowSearchWindow={setShowSearchWindow}
+                isLoading={isSearchListApiLoading}
+              />
+            ),
+        }}
+        screenProps={{ onScroll }}
+      >
+        {isLoading ? (
+          <ListSkeleton />
+        ) : (
+          <>
+            <ChipFilters sections={chips} />
+            <View className="order-list-content">
+              {isEmpty(ordersData) && (
+                <EmptyStateView
+                  imageSrc={emptyStateMap[lastPath as string]?.image}
+                  message={emptyStateMap[lastPath as string]?.message}
+                />
+              )}
+              {searchParameter?.parameterId === 'searchKeyword' &&
+                searchParameter?.value.length > 0 &&
+                searchResult && (
+                  <Text className="order-list-content-search-result font-regular">
+                    {searchResult?.length} result
+                    {searchResult?.length > 1 ? 's' : ''} found for "
+                    <Text className="font-semibold">
+                      {searchParameter?.value}
+                    </Text>
+                    "
+                  </Text>
+                )}
 
-          {ordersData.map((orderItem: OrderDataResponse) => (
-            <OrderCard
-              key={orderItem.id}
-              orderItem={orderItem}
-              onOrderItemPress={onOrderItemPress}
-            />
-          ))}
+              {(dataToRender as OrderDataResponse[])?.map(
+                (orderItem: OrderDataResponse) => (
+                  <OrderCard
+                    key={orderItem.id}
+                    orderItem={orderItem}
+                    onOrderItemPress={onOrderItemPress}
+                  />
+                )
+              )}
 
-          <View ref={lastItemRef} />
-          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-        </View>
+              <View ref={lastItemRef} />
+              {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+            </View>
+          </>
+        )}
       </BaseLayout>
 
       {showCalender && (
@@ -139,6 +198,7 @@ export const OrderListScreen: React.FC = () => {
           leftText={'Close'}
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
+          isVisible={showCalender}
           onRightAction={() => {
             resetRange();
             setDateRangeSelection(null);
@@ -161,6 +221,12 @@ export const OrderListScreen: React.FC = () => {
           onBottomAction={applyNewDateRange}
         />
       )}
+
+      <FilterModal
+        route={FilterRoute.Order}
+        onClose={() => setShowFilter(false)}
+        open={showFilter}
+      />
     </>
   );
 };

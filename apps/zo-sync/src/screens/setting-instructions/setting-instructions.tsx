@@ -7,9 +7,13 @@ import { Settings } from '../settings/settings';
 export const SettingInstructions: React.FC = () => {
   const navigate = useNavigate();
   const columnMappingCompleted = useAppSelector(getSettingsPreference);
+  const appUrl =
+    process.env.NX_APP_ENV === 'PROD'
+      ? 'https://app-prod.zono.digital/'
+      : 'https://app-qa.zono.digital/';
 
   const handleNavigation = () => {
-    window.open('https://app-prod.zono.digital', '_blank');
+    window.open(appUrl, '_blank');
   };
 
   const handleConfiguration = () => {
