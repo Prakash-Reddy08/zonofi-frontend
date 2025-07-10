@@ -626,6 +626,8 @@ export const useSettings = () => {
           'LEDGER_DETAILS',
           'INVOICE_INBOUND',
           'PRICE_LIST',
+          'CFA_MASTER',
+          'DIVISION_MASTER',
         ];
 
         const responses = await Promise.all(
@@ -658,6 +660,12 @@ export const useSettings = () => {
               break;
             case 'PRICE_LIST':
               setIsPriceListMapped(isMapped);
+              break;
+            case 'CFA_MASTER':
+              setIsCfaMapped(isMapped);
+              break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
               break;
             default:
               break;

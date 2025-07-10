@@ -557,9 +557,7 @@ export const TallyVoucherAPI = async ({
 
         await uploadVoucherDataCallback(combinedResponse);
       } else {
-        console.log(
-          'Trial balance response does not contain LEDGERNAME tags, skipping upload'
-        );
+        console.log('Empty trial balance response...');
       }
     }
   } else {
