@@ -39,6 +39,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const firmName = searchParams.get('firmName');
   const pvIds = searchParams.get('pvIds');
   const productId = searchParams.get('productId');
+  const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
@@ -141,7 +142,7 @@ export const InviteLoadingScreen: React.FC = () => {
           } else if (target === 'product') {
             navigate(
               `${WEBROUTES.PRODUCT_DETAILS}${productId ? `/${productId}` : ``}${
-                pvIds ? `?pvIds=${pvIds}` : ``
+                pvId ? `?pvId=${pvId}` : ``
               }`
             );
           } else if (target) {

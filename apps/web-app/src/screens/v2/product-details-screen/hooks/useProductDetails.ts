@@ -167,7 +167,7 @@ export const useProductDetails = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (productId) {
+    if (productId || activeProductVariantId) {
       getProductDetails({
         workspaceId: workspaceId,
         params: {
@@ -184,7 +184,7 @@ export const useProductDetails = () => {
         },
       });
     }
-  }, [productId]);
+  }, [productId, activeProductVariantId]);
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
