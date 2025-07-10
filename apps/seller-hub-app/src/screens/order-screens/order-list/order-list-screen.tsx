@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import './order-list-screen.scss';
 import {
   CommonModal,

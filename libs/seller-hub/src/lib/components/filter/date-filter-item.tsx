@@ -1,25 +1,31 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity } from '../../common';
-import { DateRangeItem, SortDirection } from '@zonofi/zono-money-store';
+import { DateRangeItem, DateRangeKeys } from '@zonofi/zono-money-store';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { DATE_RANGE_FILTERS } from './date-range-filters';
+import { getTextFromRange } from '../../helper';
 
 interface DateFilterItemProps {
-  date: DateRangeItem;
-  onDatePress: (id: string, direction: SortDirection) => void;
+  data: DateRangeItem;
+  onItemPress: (
+    id: string,
+    dates: { startDate: string; endDate: string }
+  ) => void;
 }
 
 export const DateFilterItem: React.FC<DateFilterItemProps> = ({
-  date,
-  onDatePress,
+  data,
+  onItemPress,
 }) => {
+  const [showCalender, setShowCalender] = useState(false);
+
   const displayItems = useMemo(() => {
     const items = Object.entries(DATE_RANGE_FILTERS).map(
       ([key, { startDate, endDate }]) => ({
         id: key,
         value: key,
-        selected: false,
+        selected: startDate === data?.startDate && endDate === data?.endDate,
       })
     );
     const custom = {
@@ -29,7 +35,22 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
     };
     items.push(custom);
     return items;
-  }, []);
+  }, [data?.startDate, data?.endDate]);
+
+  const onPress = useCallback(
+    (id: string) => {
+      if (id === 'Custom') {
+        setShowCalender(true);
+      } else {
+        const { startDate, endDate } = DATE_RANGE_FILTERS[id as DateRangeKeys];
+        onItemPress(getTextFromRange({ startDate, endDate }), {
+          startDate,
+          endDate,
+        });
+      }
+    },
+    [onItemPress]
+  );
 
   return (
     <View>
@@ -44,7 +65,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
               <TouchableOpacity
                 key={id}
                 className="filter-modal__sort-option-view"
-                onPress={() => {}}
+                onPress={() => onPress?.(id)}
               >
                 {selected ? (
                   <RadioButtonCheckedOutlinedIcon className="filter-radio-checked" />

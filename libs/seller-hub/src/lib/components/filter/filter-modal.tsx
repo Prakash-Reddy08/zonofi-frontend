@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './filter-modal.scss';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/system/Box';
@@ -11,14 +11,10 @@ import {
   clearAppliedFilters,
   dispatch,
   FilterRoute,
-  FiltersPayload,
-  getFilterByRoute,
-  updateFiltersByRoute,
-  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { FilterLeftSection } from './filter-left-section';
 import { FilterRightSection } from './filter-right-section';
-import { initializeStaticFilters, isAnyFilterSelected } from './helpers';
+import { useInitializeFilters } from '../../hooks';
 
 interface FilterModalInterface {
   onClose: () => void;
@@ -33,16 +29,10 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const { filters } = useAppSelector(getFilterByRoute(route));
-  const hasSelectedFilters = isAnyFilterSelected(filters);
-
-  useEffect(() => {
-    if (open) initializeStaticFilters(route, filters);
-  }, [open]);
-
-  const onUpdateFilter = (filter: FiltersPayload) => {
-    dispatch(updateFiltersByRoute({ route, filter }));
-  };
+  const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters(
+    route,
+    open
+  );
 
   return (
     <SwipeableDrawer

@@ -73,7 +73,6 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
           const updatedData = { ...data };
           updatedData.startDate = dateRange.startDate as Date;
           updatedData.endDate = dateRange.endDate as Date;
-          onItemPress('Date Range', updatedData);
           setIsModalVisible(false);
         }}
         onDismiss={() => {

@@ -58,18 +58,14 @@ export type ListFiltersMap = {
 };
 
 export interface DateRangeItem {
-  startDate: Date;
-  endDate: Date;
-}
-
-export interface DateRangeFilter extends DateRangeItem {
-  defaultRange?: DateRangeItem;
+  startDate: Date | string;
+  endDate: Date | string;
 }
 
 export interface FiltersPayload {
   sortOptions?: SortOptionsMap;
   listFilter?: Partial<ListFiltersMap>;
-  dateRange?: DateRangeFilter;
+  dateRange?: DateRangeItem;
 }
 
 export type RouteFilterState = {

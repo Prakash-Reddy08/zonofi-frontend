@@ -39,3 +39,19 @@ export function isYesterday(startDate: string, endDate: string): boolean {
 
   return start.isSame(yesterday) && end.isSame(yesterday);
 }
+
+export const formatToDDMMYYYY = (date: Date): string => {
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}-${month}-${year}`;
+};
+
+export const formatDate = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+export const getDate = (diff: number = 0) => {
+  const date = new Date();
+  const diffDays = date.getDate() - diff;
+  return new Date(date.setDate(diffDays));
+};
