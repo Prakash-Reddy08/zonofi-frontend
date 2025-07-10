@@ -39,6 +39,8 @@ import {
   InteractiveButtonAction,
   ctaUrlSchema,
   InteractiveCtaUrlAction,
+  flowActionSchema,
+  InteractiveFlowAction,
 } from '@zonofi/common';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
 import {
@@ -279,6 +281,17 @@ const getButtonsFromInteractiveTemplate = (
       permissions: [],
       onPress: () => {},
       navigateTo: ctaAction.parameters.url,
+    };
+    return [button];
+  } else if (type === 'flow' && flowActionSchema.safeParse(action).success) {
+    const flowAction = action as InteractiveFlowAction;
+    const button: TemplateButtons = {
+      text: flowAction.parameters.flow_cta,
+      type: TemplateButtonTypeEnum.QUICK_REPLY,
+      condition: true,
+      permissions: [],
+      onPress: () => {},
+      disabled: true,
     };
     return [button];
   }
