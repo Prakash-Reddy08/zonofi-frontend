@@ -1547,3 +1547,61 @@ export interface DownloadDynamicSegmentsDetailsRequest {
   };
   format: string;
 }
+
+export interface WeeklySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+    dynamicSegmentId: string;
+  };
+}
+export interface WeeklySalesReportResponse {
+  week: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    totalSales: string;
+    meetingsPlanned: string;
+    meetingsAchieved: string;
+    totalFieldSales: string;
+    totalInvoiceValue: string;
+    routeId: string;
+    route: string;
+    dynamicSegmentId: string;
+    dynamicSegment: string;
+  }[];
+}
+export interface MonthlySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+  };
+}
+export interface MonthlySalesReportResponse {
+  route: MonthlySalesReportRoute;
+}
+
+export interface MonthlySalesReportRoute {
+  name: string;
+  route?: MonthlySalesReportRoute[];
+  metrics: MonthlySalesReportMetrics;
+}
+
+export interface MonthlySalesReportMetrics {
+  totalSales: string;
+  totalSalesPercentInc: string;
+  meetingsPlanned: string;
+  meetingsPlannedPercentInc: string;
+  meetingsAchieved: string;
+  meetingsAchievedPercentInc: string;
+  totalFieldSales: string;
+  totalFieldSalesPercentInc: string;
+  totalInvoiceValue: string;
+  totalInvoiceValuePercentInc: string;
+}
