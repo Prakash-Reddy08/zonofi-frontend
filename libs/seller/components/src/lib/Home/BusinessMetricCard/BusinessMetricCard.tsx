@@ -250,7 +250,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT ||
+            metricsData?.type === BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT ||
             metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
             metricsData?.type ===
               BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (

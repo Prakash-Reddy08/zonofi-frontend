@@ -42,6 +42,7 @@ export const useJTBDChecklistDrawer = () => {
   };
 
   const goToHome = () => {
+    dispatch(updateIsJTBDTourActive(false));
     navigate(ALL_ROUTES.HOME_PAGE.path);
   };
 

@@ -231,8 +231,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           (
             {
               text,
-              onPress,
-              color = theme.text.highlight,
+              color = colors.mountainMeadow,
               disabled = false,
               navigateTo,
               type,
@@ -246,12 +245,8 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                   conversationStyles.flexRowAlCenterJcCenter,
                   styles.actionButton,
                 ]}
-                eventType={
-                  text.toLowerCase().replace(/ /g, '_') as TrackEventType
-                }
                 onPress={() => {
                   if (navigateTo) Linking.openURL(navigateTo);
-                  else onPress();
                 }}
                 disabled={disabled}
               >

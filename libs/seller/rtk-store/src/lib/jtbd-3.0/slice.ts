@@ -11,6 +11,7 @@ interface JTBDTourState {
   currentTooltipIndex: number;
   currentTourId: string;
   isJTBDTourActive: boolean;
+  isSchemesEmpty: boolean;
   jtbdDataFromFirebase: JTBDTourData[];
 }
 
@@ -21,6 +22,7 @@ export const initialJTBDTourState: JTBDTourState = {
   currentTooltipIndex: 0,
   currentTourId: '',
   isJTBDTourActive: false,
+  isSchemesEmpty: false,
   jtbdDataFromFirebase: [],
 };
 
@@ -46,6 +48,9 @@ export const jtbdTourSlice = createSlice({
     updateIsJTBDTourActive(state, action: PayloadAction<boolean>) {
       state.isJTBDTourActive = action.payload;
     },
+    updateIsSchemesEmpty(state, action: PayloadAction<boolean>) {
+      state.isSchemesEmpty = action.payload;
+    },
     updateJTBDDataFromFirebase(state, action: PayloadAction<JTBDTourData[]>) {
       state.jtbdDataFromFirebase = action.payload;
     },
@@ -59,6 +64,7 @@ export const {
   updateCurrentTooltipIndex,
   updateCurrentTourId,
   updateIsJTBDTourActive,
+  updateIsSchemesEmpty,
   updateJTBDDataFromFirebase,
 } = jtbdTourSlice.actions;
 
@@ -93,6 +99,11 @@ export const getCurrentTourId = createSelector(
 export const getIsJTBDTourActive = createSelector(
   getJTBDTourSliceState,
   (state) => state.isJTBDTourActive
+);
+
+export const getIsSchemesEmpty = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.isSchemesEmpty
 );
 
 export const getJTBDDataFromFirebase = createSelector(
