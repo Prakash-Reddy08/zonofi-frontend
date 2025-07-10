@@ -113,6 +113,9 @@ export const useAddSalesTeamDrawer = (
       })
     );
   };
+  const updateTeamMemberDataValidation = () => {
+    setTeamMemberDataValidation(ValidationTeamMemberVAlidationInitialState);
+  };
 
   const submitForm = () => {
     let hasErrors = false;
@@ -220,5 +223,6 @@ export const useAddSalesTeamDrawer = (
     updateSalesTeamDetails,
     teamMemberDataValidation,
     submitForm,
+    updateTeamMemberDataValidation,
   };
 };
