@@ -1,0 +1,127 @@
+import CalenderIcon from './calendar-icon.svg';
+import CalenderIconBlack from './calendarIcon.svg';
+import DrawerIcon from './drawer-icon.svg';
+import CircleSelected from './circle-selected.svg';
+import CircleUnselected from './circle-unselected.svg';
+import ArrowLeft from './arrow-left.svg';
+import ExcludeIcon from './exclude-icon.svg';
+import BackArrow from './back-arrow.svg';
+import CodeIcon from './code-icon.svg';
+import Envelope from './envelope.svg';
+import FirmIcon from './firm-icon.svg';
+import Location from './location.svg';
+import PhoneIcon from './phone-icon.svg';
+import UserIcon from './user-icon.svg';
+import OrderWhatsAppSource from './whatsapp-source.svg';
+import TagIcon from './tag-icon.svg';
+import NoCustomer from './no-customers.svg';
+import NoAcceptOrder from './no-accept-order.svg';
+import NoDraftOrder from './no-draft-order.svg';
+import CheckDone from './check-done.svg';
+import DangerIcon from './danger-icon.svg';
+import UrlErrorIcon from './url-error-icon.svg';
+import OrderIconGray from './order-icon-gray.svg';
+import TagIconGray from './tag-icon-gray.svg';
+import UserIconGray from './user-icon-gray.svg';
+import EmptyProduct from './empty-product.svg';
+import DiscountIcon from './discount-icon.svg';
+import MinusIcon from './minus-icon.svg';
+import PlusIcon from './plus-icon.svg';
+import DeleteIcon from './delete-icon.svg';
+import ZotokLogo from './zotok-logo-green.svg';
+import OrderSuccess from './order_success.svg';
+import ArrowRightWhite from './arrow_right-white.svg';
+import NoFulfillOrder from './no-fulfill-order.svg';
+import SearchIcon from './search-icon.svg';
+import PromotionDiscount from './promotion-discount.svg';
+import FreePromotionIcon from './free-promotion-icon.svg';
+import MinusBlueIcon from './minus-blue-icon.svg';
+import PlusBlueIcon from './plus-blue-icon.svg';
+import NoProductIcon from './no-products-icon.svg';
+import ReplaceIcon from './replace-icon.svg';
+import InputInfoError from './InputInfo_error.svg';
+import InputInfo from './InputInfo.svg';
+import UploadFile from './upload_file.svg';
+import FileUploadImg from './file-upload-img.svg';
+import KebabMenu from './kebab-menu.svg';
+import SuccesIcon from './SuccessIcon.svg';
+import Share from './share.svg';
+import Assets from './assets.svg';
+import Weight from './weight.svg';
+import CloseCross from './close.svg';
+import UploadIconBlue from './upload-icon-blue.svg';
+import Truck from './truck.svg';
+import DriverIcon from './driver.svg';
+import Steering from './steering.svg';
+import CityIcon from './city.svg';
+import Pincode from './pincode.svg';
+import CheckBoxZonoBlue from './checked.svg';
+import UncheckedBox from './unchecked_checkbox.svg';
+import DefaultProduct from './default-product.svg';
+import CameraIcon from './camera.svg';
+import PhotosIcon from './photos.svg';
+
+export const SVGS = {
+  ReplaceIcon,
+  NoProductIcon,
+  MinusBlueIcon,
+  PlusBlueIcon,
+  FreePromotionIcon,
+  PromotionDiscount,
+  SearchIcon,
+  NoFulfillOrder,
+  ArrowRightWhite,
+  DeleteIcon,
+  MinusIcon,
+  PlusIcon,
+  DiscountIcon,
+  EmptyProduct,
+  UserIconGray,
+  TagIconGray,
+  OrderIconGray,
+  UrlErrorIcon,
+  DangerIcon,
+  CheckDone,
+  NoDraftOrder,
+  NoAcceptOrder,
+  NoCustomer,
+  TagIcon,
+  CodeIcon,
+  Envelope,
+  FirmIcon,
+  Location,
+  PhoneIcon,
+  UserIcon,
+  CalenderIcon,
+  CalenderIconBlack,
+  DrawerIcon,
+  CircleSelected,
+  CircleUnselected,
+  ArrowLeft,
+  ExcludeIcon,
+  BackArrow,
+  OrderWhatsAppSource,
+  ZotokLogo,
+  OrderSuccess,
+  InputInfoError,
+  InputInfo,
+  UploadFile,
+  FileUploadImg,
+  KebabMenu,
+  SuccesIcon,
+  Share,
+  Assets,
+  Weight,
+  CloseCross,
+  UploadIconBlue,
+  Truck,
+  DriverIcon,
+  Steering,
+  CityIcon,
+  Pincode,
+  CheckBoxZonoBlue,
+  UncheckedBox,
+  DefaultProduct,
+  CameraIcon,
+  PhotosIcon,
+};

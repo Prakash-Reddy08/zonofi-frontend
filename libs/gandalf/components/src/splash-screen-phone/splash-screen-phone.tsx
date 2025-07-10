@@ -64,8 +64,8 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
             <CustomSvg
               svg={SVGS.RightArrowComponent}
               colors={{
-                fill: '#32A7E8',
-                stroke: '#32A7E8',
+                fill: '#000000',
+                stroke: '#000000',
               }}
               width={15}
               height={13}
@@ -85,12 +85,9 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
           onClick={goBack}
           style={screenNumber === 0 ? { visibility: 'hidden' } : {}}
         >
-          <CustomSvg
-            svg={SVGS.RightArrowComponent}
-            colors={{
-              fill: '#000000',
-              stroke: '#000000',
-            }}
+          <SVGS.RightArrowComponent
+            fill="#000000"
+            stroke="#000000"
             className="navigate-left-icon"
           />
         </div>
@@ -100,12 +97,9 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
           onClick={goToNextScreen}
           style={screenNumber === 4 ? { visibility: 'hidden' } : {}}
         >
-          <CustomSvg
-            svg={SVGS.RightArrowComponent}
-            colors={{
-              fill: '#000000',
-              stroke: '#000000',
-            }}
+          <SVGS.RightArrowComponent
+            fill="#000000"
+            stroke="#000000"
             className="navigate-right-icon"
           />
         </div>
@@ -140,7 +134,7 @@ export const SplashScreenPhone: React.FC<SplashScreenProps> = ({
                 }}
                 error={inputErrors?.isError}
                 onBlur={() => {}}
-                placeholder="Enter Mobile no / Email"
+                placeholder="Enter Mobile no"
                 startAdornment={sellerDetails?.isEmail ? '' : '+91'}
                 containerStyles={{
                   backgroundColor: '#ffffff',

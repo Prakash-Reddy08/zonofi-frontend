@@ -6,6 +6,7 @@ import { FileParams, GenerateLinkParams } from './interface';
 import { BannerTypeKeys } from '../types';
 
 type TemplateComponentsType =
+  | 'video'
   | 'image'
   | 'header'
   | 'body'
@@ -58,6 +59,14 @@ export const useRenderComponent = (
           ...item,
           generateLinkParams: generateFileUrlPayload?.('image'),
         }));
+      const videoParameters: FileParams[] = parameters
+        .map(({ video }) => video)
+        .filter((x) => !isUndefined(x))
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('document'),
+        }));
       const documentParameters: FileParams[] = parameters
         .map(({ document }) => document)
         .filter((x) => !isUndefined(x))
@@ -72,6 +81,7 @@ export const useRenderComponent = (
       switch (type) {
         case 'HEADER':
           if (imageParameters.length > 0) templateType = 'image';
+          else if (videoParameters.length > 0) templateType = 'video';
           else if (documentParameters.length > 0) templateType = 'document';
           else templateType = 'header';
           break;
@@ -90,6 +100,7 @@ export const useRenderComponent = (
 
       const result = replacePlaceholders(text, textParameters);
       const element = templateUI[templateType](templateName, result, [
+        ...videoParameters,
         ...imageParameters,
         ...documentParameters,
       ]);

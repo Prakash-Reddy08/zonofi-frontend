@@ -16,7 +16,7 @@ import {
   getUserId,
   getWorkspaces,
   getWorkspace,
-  updateIsTourActive,
+  updateIsJTBDTourActive,
   getTourDataFromFirbase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -30,6 +30,7 @@ import {
   initializeUserChecklist,
   initializeUserWorkspace,
 } from '@zonofi/seller-tour-stack';
+import { fetchJTBDData, WelcomeModal } from '@zonofi/seller-tour-stack';
 
 declare global {
   interface Window {
@@ -53,6 +54,7 @@ export const HomeLayout: React.FC = () => {
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
+  const [openWelcomeModal, setOpenWelcomeModal] = useState<boolean>(true);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
@@ -136,18 +138,20 @@ export const HomeLayout: React.FC = () => {
         try {
           await initializeUserChecklist(userId);
           await initializeUserWorkspace(userId);
+          fetchJTBDData();
           setIsLoading(false);
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
           setIsLoading(false);
           getTourProgress();
+          fetchJTBDData();
         }
       };
 
       fetchData();
       console.log('making tour false in useChecklistCard for home-screen');
-      dispatch(updateIsTourActive(false));
+      dispatch(updateIsJTBDTourActive(false));
     }
   }, []);
 
@@ -156,7 +160,17 @@ export const HomeLayout: React.FC = () => {
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : showHomeScreenTour ? (
-        <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
+        <>
+          {openWelcomeModal && (
+            <WelcomeModal
+              onClose={() => {
+                setOpenWelcomeModal(false);
+              }}
+              tradeName={workspace?.spaceName ?? ''}
+            />
+          )}
+          <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
+        </>
       ) : (
         <CompanyHome />
       )}

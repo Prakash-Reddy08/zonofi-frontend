@@ -197,7 +197,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </div>
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
-                svg={SHARED_SVGS.CustomersIconNewComp}
+                svg={SHARED_SVGS.OrderComp}
                 width={20}
                 height={20}
                 className="top-up-modal-content-main-usage-metrics-block-icon"
@@ -221,7 +221,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
             </div>
             <div className="top-up-modal-content-main-usage-metrics-block">
               <CustomSvg
-                svg={SHARED_SVGS.OrderComp}
+                svg={SHARED_SVGS.SettingsIconComponent}
                 width={20}
                 height={20}
                 className="top-up-modal-content-main-usage-metrics-block-icon"

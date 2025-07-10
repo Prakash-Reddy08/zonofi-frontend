@@ -106,7 +106,7 @@ export const useSalesLeaderboardReport = () => {
   };
 
   const teamMember = React.useMemo(
-    () => teamMemberResponse?.data?.find((x) => x?.id === inviteId),
+    () => teamMemberResponse?.data?.data?.find((x) => x?.id === inviteId),
     [teamMemberResponse]
   );
 

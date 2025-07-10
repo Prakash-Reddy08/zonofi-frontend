@@ -1,0 +1,18 @@
+export const SELLER_WEBAPP_ROUTES = {
+  SURVEY_FORM: '/form',
+  ERROR_SCREEN: '/error-screen',
+  CUSTOMERS_LIST: '/active-customers',
+  CUSTOMER_DETAILS: '/active-customer/details',
+  ORDERS_LIST: '/orders',
+  ACCEPT_ORDERS_LIST: '/orders/submitted',
+  DRAFT_ORDERS_LIST: '/orders/draft',
+  FULFILLED_ORDERS_LIST: '/orders/accepted',
+  ORDER_DETAILS: '/order/details',
+  READY_TO_DISPATCH: '/order/dispatch',
+  CREATE_INVOICE_SUCCESS: '/success',
+  ADD_PRODUCT: '/product/add',
+  PRODUCT_AVAILABILITY: '/product/availability',
+  PRICING: '/pricing',
+  CUSTOMER_PRICING: '/pricing/customer-pricing',
+  CFA_PRICING: '/pricing/cfa-pricing',
+};

@@ -187,15 +187,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   console.log(formData, 'formData formData formData');
-  const formatCurrency = (value: string | number): string => {
-    if (!value) return '';
-    const number = parseFloat(value.toString().replace(/,/g, ''));
-    if (isNaN(number)) return '';
-    return new Intl.NumberFormat('en-IN', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(number);
-  };
 
   const isValidDecimal = (value: string): boolean => {
     // This regex allows for:
@@ -205,9 +196,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     const cleanValue = value.replace(/,/g, '');
     return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
   };
-  const [displayMrp, setDisplayMrp] = useState(
-    formatCurrency(formData.price || '')
-  );
+  const [displayMrp, setDisplayMrp] = useState(formData.price || '');
   // Effects
   useEffect(() => {
     if (listDivisionAPIResponse?.isSuccess) {
@@ -227,7 +216,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   useEffect(() => {
     if (formData.mrp !== displayMrp) {
-      setDisplayMrp(formatCurrency(formData.mrp || ''));
+      setDisplayMrp(formData.mrp || '');
     }
   }, [formData.mrp]);
   // Simplify division change handler
@@ -896,10 +885,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 title="MRP"
                 placeholder="Ex: 200"
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => {
-                  const formatted = formatCurrency(displayMrp);
-                  setDisplayMrp(formatted);
-                }}
+                onBlur={() => {}}
                 inputFieldProps={{
                   name: 'mrp',
                   value: displayMrp || '',

@@ -444,5 +444,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     reactions: reactionList,
     channelId: channel,
     generateFileUrlPayload,
+    customerId,
   };
 };

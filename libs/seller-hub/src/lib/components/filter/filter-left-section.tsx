@@ -1,0 +1,79 @@
+import React, { useMemo } from 'react';
+import { TouchableOpacity, View, Text } from '../../common';
+import { isEmpty } from 'lodash';
+import { FiltersPayload, ListFilterKey } from '@zonofi/zono-money-store';
+import { countSelectedListFilter, hasSelectedSort } from './helpers';
+
+interface FilterLeftSectionProps {
+  currentIndex: number;
+  setCurrentIndex: (val: number) => void;
+  filters: FiltersPayload;
+}
+
+export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
+  currentIndex,
+  setCurrentIndex,
+  filters,
+}) => {
+  const { sortOptions = {}, listFilter = {} } = filters;
+  const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
+
+  const allFilters = useMemo(() => Object.keys(listFilter), [listFilter]);
+
+  return (
+    <View className="filter-modal-left-box">
+      {hasSortFilters && (
+        <TouchableOpacity
+          onPress={() => setCurrentIndex(0)}
+          className={`filter-modal-left-box-item ${
+            currentIndex === 0 ? 'selected-item-bg' : ''
+          }`}
+        >
+          <Text
+            className={`filter-modal-left-box-text ${
+              currentIndex === 0 ? 'selected-item-text' : ''
+            } font-semibold`}
+          >
+            Sort
+          </Text>
+          {hasSelectedSort(sortOptions) > 0 && (
+            <div className="selected-count font-semibold">
+              {hasSelectedSort(sortOptions)}
+            </div>
+          )}
+        </TouchableOpacity>
+      )}
+      <View className="filter-modal-left-box-selected">
+        <Text className="filter-modal-left-box--filter-text font-semibold">
+          FILTER
+        </Text>
+      </View>
+      {allFilters.map((item, index) => {
+        const updatedIndex = hasSortFilters ? index + 1 : index;
+        const isActive = currentIndex === updatedIndex;
+        return (
+          <TouchableOpacity
+            key={item}
+            onPress={() => setCurrentIndex(updatedIndex)}
+            className={`filter-modal-left-box-item ${
+              isActive ? 'selected-item-bg' : ''
+            }`}
+          >
+            <Text
+              className={`filter-modal-left-box-text ${
+                isActive ? 'selected-item-text' : ''
+              } font-semibold`}
+            >
+              {item}
+            </Text>
+            {countSelectedListFilter(listFilter, item as ListFilterKey) > 0 && (
+              <div className="selected-count font-semibold">
+                {countSelectedListFilter(listFilter, item as ListFilterKey)}
+              </div>
+            )}
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+};

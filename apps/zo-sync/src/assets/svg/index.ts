@@ -64,6 +64,8 @@ import infoCompanies from './Info2.svg';
 import warningVector from './warningVector .svg';
 import rightDown from './Right_Down.svg';
 import leftUp from './Left_Up.svg';
+import rightUpWhite from './Right_up_white.svg';
+import leftDownWhite from './Left_down_white.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -132,4 +134,6 @@ export const ZO_SVGS = {
   warningVector: warningVector,
   rightDown: rightDown,
   leftUp: leftUp,
+  rightUpWhite: rightUpWhite,
+  leftDownWhite: leftDownWhite,
 };

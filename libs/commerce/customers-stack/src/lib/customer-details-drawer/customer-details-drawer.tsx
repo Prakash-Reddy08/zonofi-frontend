@@ -23,6 +23,7 @@ import {
   SHARED_SVGS,
   CustomBeacon,
   CustomSvg,
+  Tooltip,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Drawer } from '@mui/material';
@@ -350,83 +351,89 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               }}
             >
               {onClickEdit ? (
+                <Tooltip title="Edit" arrow>
+                  <div
+                    className={`customer-details-drawer-edit-icon ${
+                      [2, 5].includes(currentTourStepIndex) && isTourActive
+                        ? 'customer-details-drawer-edit-icon-disabled'
+                        : ''
+                    }`}
+                    onClick={() => {
+                      if (isTourActive) {
+                        if (![2, 5].includes(currentTourStepIndex)) {
+                          currentTourStepIndex === 3 &&
+                            dispatch(
+                              updateActiveTourTooltipIndex(
+                                currentTourStepIndex + 1
+                              )
+                            );
+                          onClickEdit &&
+                            onClickEdit(selectedId, customerCode ?? '');
+                          setIsCustomerDetailsDrawerOpen?.(false);
+                        }
+                      } else {
+                        onClickEdit &&
+                          onClickEdit(selectedId, customerCode ?? '');
+                      }
+                    }}
+                  >
+                    <SHARED_SVGS.EditIcon
+                      color={
+                        isTourActive && currentTourStepIndex === 2
+                          ? '#8c8c8c'
+                          : 'black'
+                      }
+                    />
+                    {currentTourStepIndex === 3 && isTourActive && (
+                      <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
+                    )}
+                  </div>
+                </Tooltip>
+              ) : null}
+              <Tooltip title="Close" arrow>
                 <div
-                  className={`customer-details-drawer-edit-icon ${
-                    [2, 5].includes(currentTourStepIndex) && isTourActive
-                      ? 'customer-details-drawer-edit-icon-disabled'
+                  className={`customer-details-drawer-close-icon ${
+                    [2, 3].includes(currentTourStepIndex) && isTourActive
+                      ? 'customer-details-drawer-close-icon-disabled'
                       : ''
-                  }`}
+                  } tour-customer-drawer-close-icon`}
                   onClick={() => {
                     if (isTourActive) {
-                      if (![2, 5].includes(currentTourStepIndex)) {
-                        currentTourStepIndex === 3 &&
+                      if (![2, 3].includes(currentTourStepIndex)) {
+                        setIsCustomerDetailsDrawerOpen?.(false);
+                        if (currentTourStepIndex === 5) {
                           dispatch(
                             updateActiveTourTooltipIndex(
                               currentTourStepIndex + 1
                             )
                           );
-                        onClickEdit &&
-                          onClickEdit(selectedId, customerCode ?? '');
-                        setIsCustomerDetailsDrawerOpen?.(false);
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (tour) => tour.order === currentChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                        }
                       }
                     } else {
-                      onClickEdit &&
-                        onClickEdit(selectedId, customerCode ?? '');
+                      setIsCustomerDetailsDrawerOpen?.(false);
+                      closeDrawer();
                     }
                   }}
                 >
-                  <SHARED_SVGS.EditIcon
-                    color={
-                      isTourActive && currentTourStepIndex === 2
-                        ? '#8c8c8c'
-                        : 'black'
-                    }
+                  <CustomSvg
+                    svg={SHARED_SVGS.CloseIconNewComp}
+                    colors={{
+                      fill:
+                        isTourActive && [2, 3].includes(currentTourStepIndex)
+                          ? '#8c8c8c'
+                          : '#000',
+                    }}
                   />
-                  {currentTourStepIndex === 3 && isTourActive && (
-                    <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
+                  {isTourActive && currentTourStepIndex === 5 && (
+                    <CustomBeacon style={{ top: '70%', left: '25%' }} />
                   )}
                 </div>
-              ) : null}
-
-              <div
-                className={`customer-details-drawer-close-icon ${
-                  [2, 3].includes(currentTourStepIndex) && isTourActive
-                    ? 'customer-details-drawer-close-icon-disabled'
-                    : ''
-                } tour-customer-drawer-close-icon`}
-                onClick={() => {
-                  if (isTourActive) {
-                    if (![2, 3].includes(currentTourStepIndex)) {
-                      setIsCustomerDetailsDrawerOpen?.(false);
-                      if (currentTourStepIndex === 5) {
-                        dispatch(
-                          updateActiveTourTooltipIndex(currentTourStepIndex + 1)
-                        );
-                        const checklistItemId = tourDataFromFirebase?.find(
-                          (tour) => tour.order === currentChecklistItemIndex
-                        )?.id;
-                        checklistItemId && updateTourProgress(checklistItemId);
-                      }
-                    }
-                  } else {
-                    setIsCustomerDetailsDrawerOpen?.(false);
-                    closeDrawer();
-                  }
-                }}
-              >
-                <CustomSvg
-                  svg={SHARED_SVGS.CloseIconNewComp}
-                  colors={{
-                    fill:
-                      isTourActive && [2, 3].includes(currentTourStepIndex)
-                        ? '#8c8c8c'
-                        : '#000',
-                  }}
-                />
-                {isTourActive && currentTourStepIndex === 5 && (
-                  <CustomBeacon style={{ top: '70%', left: '25%' }} />
-                )}
-              </div>
+              </Tooltip>
             </div>
           </div>
           <TabNavigator
