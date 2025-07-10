@@ -669,7 +669,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   )}
                 />
               ) : (
-                <div className="facet-section-add-text primary-font-regular">
+                <div className="facet-section-add-text primary-font-regular seller-font-size-regular">
                   If this product has facets, click{' '}
                   <span
                     className="facet-section-add-text-action primary-font-semibold"
