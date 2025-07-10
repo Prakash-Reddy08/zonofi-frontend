@@ -10,12 +10,17 @@ interface AddSalesMemberDetailsProps {
   addSalesTeamDetails: SalesTeamDetailsList;
   updateSalesTeamDetails: (key: string, value: string) => void;
   teamMemberDataValidation: TeamMemberDataValidationType;
+  openMemberDrawer: {
+    open: boolean;
+    drawer: string;
+  };
 }
 
 export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
   addSalesTeamDetails,
   updateSalesTeamDetails,
   teamMemberDataValidation,
+  openMemberDrawer,
 }) => {
   return (
     <div className="add-sales-member-details-container">
@@ -118,6 +123,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
       <ZoInputText
         title="Employee Code"
         placeholder="Enter"
+        disabled={openMemberDrawer?.drawer === 'edit'}
         showIcon={teamMemberDataValidation['code'].error}
         error={teamMemberDataValidation['code'].error}
         helperText={
@@ -136,9 +142,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
           onChange: (e: { target: { value: string } }) =>
             updateSalesTeamDetails('code', e.target.value),
           maxLength: 10,
-          style: {
-            textTransform: 'uppercase',
-          },
+          className: 'zo-uppercase-input',
         }}
         required={true}
         name="code"
