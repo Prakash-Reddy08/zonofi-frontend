@@ -1,182 +1,12 @@
+import {
+  MonthlySalesReportResponse,
+  getWorkspaceId,
+  useAppSelector,
+  useGetMonthlySalesReportMutation,
+} from '@zonofi/seller-rtk-store';
 import { EChartsOption } from 'echarts';
-import React from 'react';
-const mockData = {
-  route: {
-    name: 'Hyderabad',
-    route: [
-      {
-        name: 'L.B. Nagar',
-        metrics: {
-          totalSales: '8200000',
-          totalSalesPercentInc: '10.2',
-          meetingsPlanned: '720',
-          meetingsPlannedPercentInc: '5.0',
-          meetingsAchieved: '680',
-          meetingsAchievedPercentInc: '7.5',
-          totalFieldSales: '7900000',
-          totalFieldSalesPercentInc: '9.0',
-          totalInvoiceValue: '8100000',
-          totalInvoiceValuePercentInc: '10.1',
-        },
-      },
-      {
-        name: 'shad Nagar',
-        metrics: {
-          totalSales: '8200000',
-          totalSalesPercentInc: '10.2',
-          meetingsPlanned: '320',
-          meetingsPlannedPercentInc: '5.0',
-          meetingsAchieved: '680',
-          meetingsAchievedPercentInc: '7.5',
-          totalFieldSales: '7900000',
-          totalFieldSalesPercentInc: '9.0',
-          totalInvoiceValue: '8100000',
-          totalInvoiceValuePercentInc: '10.1',
-        },
-      },
-      {
-        name: 'Prakash Nagar',
-        metrics: {
-          totalSales: '8200000',
-          totalSalesPercentInc: '10.2',
-          meetingsPlanned: '520',
-          meetingsPlannedPercentInc: '5.0',
-          meetingsAchieved: '680',
-          meetingsAchievedPercentInc: '7.5',
-          totalFieldSales: '7900000',
-          totalFieldSalesPercentInc: '9.0',
-          totalInvoiceValue: '8100000',
-          totalInvoiceValuePercentInc: '10.1',
-        },
-      },
-      {
-        name: 'North Division',
-        route: [
-          {
-            name: 'Mahankali',
-            metrics: {
-              totalSales: '3700000',
-              totalSalesPercentInc: '2.5',
-              meetingsPlanned: '400',
-              meetingsPlannedPercentInc: '1.2',
-              meetingsAchieved: '300',
-              meetingsAchievedPercentInc: '1.8',
-              totalFieldSales: '3500000',
-              totalFieldSalesPercentInc: '2.0',
-              totalInvoiceValue: '3600000',
-              totalInvoiceValuePercentInc: '2.3',
-            },
-          },
-          {
-            name: 'Secunderabad',
-            metrics: {
-              totalSales: '4100000',
-              totalSalesPercentInc: '3.0',
-              meetingsPlanned: '420',
-              meetingsPlannedPercentInc: '1.5',
-              meetingsAchieved: '380',
-              meetingsAchievedPercentInc: '2.0',
-              totalFieldSales: '3900000',
-              totalFieldSalesPercentInc: '2.8',
-              totalInvoiceValue: '4000000',
-              totalInvoiceValuePercentInc: '3.0',
-            },
-          },
-        ],
-      },
-      {
-        name: 'South Division',
-        route: [
-          {
-            name: 'Charminar',
-            metrics: {
-              totalSales: '2900000',
-              totalSalesPercentInc: '1.8',
-              meetingsPlanned: '300',
-              meetingsPlannedPercentInc: '1.0',
-              meetingsAchieved: '250',
-              meetingsAchievedPercentInc: '1.3',
-              totalFieldSales: '2800000',
-              totalFieldSalesPercentInc: '1.5',
-              totalInvoiceValue: '2850000',
-              totalInvoiceValuePercentInc: '1.7',
-            },
-          },
-        ],
-      },
-      {
-        name: 'East Division',
-        route: [
-          {
-            name: 'Hayathnagar',
-            metrics: {
-              totalSales: '3200000',
-              totalSalesPercentInc: '2.1',
-              meetingsPlanned: '330',
-              meetingsPlannedPercentInc: '1.1',
-              meetingsAchieved: '300',
-              meetingsAchievedPercentInc: '1.6',
-              totalFieldSales: '3100000',
-              totalFieldSalesPercentInc: '1.9',
-              totalInvoiceValue: '3150000',
-              totalInvoiceValuePercentInc: '2.0',
-            },
-          },
-          {
-            name: 'Nagole',
-            metrics: {
-              totalSales: '3100000',
-              totalSalesPercentInc: '2.0',
-              meetingsPlanned: '320',
-              meetingsPlannedPercentInc: '1.0',
-              meetingsAchieved: '290',
-              meetingsAchievedPercentInc: '1.5',
-              totalFieldSales: '3000000',
-              totalFieldSalesPercentInc: '1.7',
-              totalInvoiceValue: '3050000',
-              totalInvoiceValuePercentInc: '1.8',
-            },
-          },
-        ],
-      },
-      {
-        name: 'West Division',
-        route: [
-          {
-            name: 'Gachibowli',
-            metrics: {
-              totalSales: '5000000',
-              totalSalesPercentInc: '4.0',
-              meetingsPlanned: '520',
-              meetingsPlannedPercentInc: '2.0',
-              meetingsAchieved: '480',
-              meetingsAchievedPercentInc: '2.5',
-              totalFieldSales: '4900000',
-              totalFieldSalesPercentInc: '3.8',
-              totalInvoiceValue: '4950000',
-              totalInvoiceValuePercentInc: '3.9',
-            },
-          },
-          {
-            name: 'Kukatpally',
-            metrics: {
-              totalSales: '4800000',
-              totalSalesPercentInc: '3.9',
-              meetingsPlanned: '500',
-              meetingsPlannedPercentInc: '1.9',
-              meetingsAchieved: '460',
-              meetingsAchievedPercentInc: '2.3',
-              totalFieldSales: '4700000',
-              totalFieldSalesPercentInc: '3.5',
-              totalInvoiceValue: '4750000',
-              totalInvoiceValuePercentInc: '3.7',
-            },
-          },
-        ],
-      },
-    ],
-  },
-};
+import React, { useEffect } from 'react';
+
 const colorPalettes = [
   {
     // Green Palette
@@ -206,21 +36,6 @@ const colorPalettes = [
       '#1565C0',
       '#0D47A1',
       '#1E88E5',
-    ],
-  },
-  {
-    // Purple Palette
-    main: '#9C27B0',
-    children: [
-      '#AB47BC',
-      '#BA68C8',
-      '#CE93D8',
-      '#E1BEE7',
-      '#F3E5F5',
-      '#7B1FA2',
-      '#6A1B9A',
-      '#4A148C',
-      '#8E24AA',
     ],
   },
   {
@@ -328,15 +143,35 @@ const colorPalettes = [
       '#00ACC1',
     ],
   },
+  {
+    // Purple Palette
+    main: '#9C27B0',
+    children: [
+      '#AB47BC',
+      '#BA68C8',
+      '#CE93D8',
+      '#E1BEE7',
+      '#F3E5F5',
+      '#7B1FA2',
+      '#6A1B9A',
+      '#4A148C',
+      '#8E24AA',
+    ],
+  },
 ];
 export const useMonthlySalesTrends = () => {
-  const transformDataForTreemap = (data: any) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getMonthlySalesReportAPI, getMonthlySalesReportAPIResponse] =
+    useGetMonthlySalesReportMutation();
+  const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
+    if (!data) return [];
     const routes = data.route.route;
     const treemapData = [];
     const othersGroup = [];
     let parentIndex = 0;
 
-    routes.forEach((route: any) => {
+    routes.forEach((route) => {
       const toLakhs = (value: string) =>
         Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
 
@@ -344,7 +179,7 @@ export const useMonthlySalesTrends = () => {
         const currentPalette =
           colorPalettes[parentIndex % colorPalettes.length];
 
-        const children = route.route.map((child: any, childIndex: number) => ({
+        const children = route.route.map((child, childIndex: number) => ({
           name: child.name,
           value: toLakhs(child.metrics.totalSales),
           percentInc: child.metrics.totalSalesPercentInc,
@@ -358,7 +193,7 @@ export const useMonthlySalesTrends = () => {
         }));
 
         const totalValue = children.reduce(
-          (sum: number, child: any) => sum + child.value,
+          (sum: number, child) => sum + child.value,
           0
         );
 
@@ -388,7 +223,7 @@ export const useMonthlySalesTrends = () => {
     if (othersGroup.length > 0) {
       const othersPalette = colorPalettes[parentIndex % colorPalettes.length];
       const totalOthersValue = othersGroup.reduce(
-        (sum: number, item: any) => sum + item.value,
+        (sum: number, item) => sum + item.value,
         0
       );
 
@@ -409,7 +244,9 @@ export const useMonthlySalesTrends = () => {
 
     return treemapData;
   };
-  const treemapData = transformDataForTreemap(mockData);
+  const treemapData = transformDataForTreemap(
+    getMonthlySalesReportAPIResponse?.data
+  );
 
   const option: EChartsOption = {
     tooltip: {
@@ -506,8 +343,9 @@ export const useMonthlySalesTrends = () => {
             itemStyle: {
               borderColor: '#EAF8F2',
               borderWidth: 0.6,
-              gapWidth: 1,
+              gapWidth: 2,
               borderRadius: 4,
+              borderJoin: 'round',
             },
             label: {
               show: false,
@@ -518,6 +356,9 @@ export const useMonthlySalesTrends = () => {
             upperLabel: {
               align: 'center',
               show: true,
+              fontSize: 16,
+              color: '#262626',
+              fontFamily: 'Segoe-UI-VF',
               position: ['50%', '50%'],
             },
           },
@@ -544,20 +385,20 @@ export const useMonthlySalesTrends = () => {
               },
               rich: {
                 valueStyle: {
-                  fontSize: 16,
+                  fontSize: 18,
                   fontWeight: 600,
                   color: '#262626',
                   fontFamily: 'Segoe-UI-VF',
                 },
                 nameStyle: {
-                  fontSize: 10,
+                  fontSize: 14,
                   fontWeight: 600,
                   color: '#262626',
                   padding: [2, 0],
                   fontFamily: 'Segoe-UI-VF',
                 },
                 percentStyle: {
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 600,
                   color: '#2ABB7F',
                   backgroundColor: '#fff',
@@ -574,5 +415,16 @@ export const useMonthlySalesTrends = () => {
     ],
   };
 
+  useEffect(() => {
+    getMonthlySalesReportAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        month: '2025-07',
+        routeId: 'TEL-001',
+      },
+    });
+  }, []);
   return { option };
 };
