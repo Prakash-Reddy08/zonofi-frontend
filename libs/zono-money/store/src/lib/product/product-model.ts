@@ -38,6 +38,7 @@ export interface ProductsRequestBody {
   customerId?: string;
   productVariantIds?: number[];
   groupByProduct?: boolean;
+  schemeType?: string[];
 }
 
 export interface CategoryFilterItem {

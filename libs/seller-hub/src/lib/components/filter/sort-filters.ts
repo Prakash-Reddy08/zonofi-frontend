@@ -1,12 +1,13 @@
 import {
   FilterRoute,
   SortDirection,
+  SortOptionKey,
   SortOptionsMap,
 } from '@zonofi/zono-money-store';
 
 export const SORT_FILTERS: Record<FilterRoute, SortOptionsMap> = {
   [FilterRoute.Order]: {
-    'By Date': {
+    [SortOptionKey.Date]: {
       field: 'orderPlacedAt',
       display: {
         [SortDirection.Ascending]: 'Oldest to Newest',
@@ -15,7 +16,7 @@ export const SORT_FILTERS: Record<FilterRoute, SortOptionsMap> = {
       isDefault: SortDirection.Descending,
       selected: SortDirection.Descending,
     },
-    'By Order Amount': {
+    [SortOptionKey.OrderAmount]: {
       field: 'orderedAmount',
       display: {
         [SortDirection.Ascending]: 'Low to High',
@@ -23,8 +24,18 @@ export const SORT_FILTERS: Record<FilterRoute, SortOptionsMap> = {
       },
       selected: false,
     },
-    'By Order Savings': {
+    [SortOptionKey.OrderSavings]: {
       field: 'orderSavings',
+      display: {
+        [SortDirection.Ascending]: 'Low to High',
+        [SortDirection.Descending]: 'High to Low',
+      },
+      selected: false,
+    },
+  },
+  [FilterRoute.Product]: {
+    [SortOptionKey.Price]: {
+      field: 'price',
       display: {
         [SortDirection.Ascending]: 'Low to High',
         [SortDirection.Descending]: 'High to Low',

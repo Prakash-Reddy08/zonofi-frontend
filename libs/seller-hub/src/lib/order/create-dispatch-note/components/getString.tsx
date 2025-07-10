@@ -1,4 +1,5 @@
 import React from 'react';
+
 interface getStringProps {
   text: string;
   fontSize?: string;
@@ -21,8 +22,8 @@ const GetString: React.FC<getStringProps> = ({
 }) => {
   const fontConfig =
     fontStyle === 'semibold'
-      ? { fontFamily: 'TTHoves-Medium' }
-      : { fontFamily: 'TTHoves-Regular' };
+      ? { fontFamily: 'Segoe-UI-VF', fontWeight: 500 }
+      : { fontFamily: 'Segoe-UI-VF' };
   return (
     <span
       onClick={() => onClick && onClick()}
