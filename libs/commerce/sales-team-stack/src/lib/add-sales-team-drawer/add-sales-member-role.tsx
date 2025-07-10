@@ -22,7 +22,7 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
     <div className="add-sales-member-role">
       <div className="add-sales-member-role-header">
         <span className="add-sales-member-role-header-title primary-font-semibold">
-          Role
+          Roles
         </span>
         <span className="add-sales-member-role-header-text primary-font-regular">
           Assign role to this team member
@@ -37,6 +37,11 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
         onSelectValue={(value) => {
           updateSalesTeamDetails('role', value);
         }}
+        error={teamMemberDataValidation?.role?.error ?? false}
+        helperText="Member Role Required"
+        showIcon={teamMemberDataValidation?.role?.error ?? false}
+        title={'Role'}
+        required={true}
         placeholder={'Select'}
         customMenuItemStyles={{
           whiteSpace: 'normal',
@@ -47,6 +52,8 @@ export const AddSalesMemberRole: React.FC<AddSalesMemberRoleProps> = ({
           paddingBottom: '12px',
         }}
         customMenuStyles={{
+          height: '170px',
+          overflowY: 'auto',
           paddingTop: '8px',
           paddingBottom: '8px',
         }}
