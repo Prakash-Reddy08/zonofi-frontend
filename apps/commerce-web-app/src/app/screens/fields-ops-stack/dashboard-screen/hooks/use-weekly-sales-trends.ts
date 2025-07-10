@@ -186,9 +186,10 @@ export const useWeeklySalesTrends = () => {
         nameLocation: 'middle',
         nameRotate: 90,
         nameTextStyle: {
-          fontSize: 12,
+          fontSize: 14,
           padding: [0, 0, 20, 10],
           fontWeight: 600,
+          fontFamily: 'Segoe-UI-VF',
           color: '#000',
         },
         axisLabel: {
@@ -203,10 +204,11 @@ export const useWeeklySalesTrends = () => {
         nameLocation: 'middle',
         nameRotate: 270,
         nameTextStyle: {
-          fontSize: 12,
+          fontSize: 14,
           padding: [0, 10, 20, 0],
           fontWeight: 600,
           color: '#000',
+          fontFamily: 'Segoe-UI-VF',
         },
         position: 'right',
         axisLabel: {
