@@ -18,9 +18,9 @@ import './app.scss';
 import { setChonkyDefaults } from 'chonky';
 import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import i18n from 'i18next';
-import { TourController } from '@zonofi/seller-tour-stack';
 import { initReactI18next } from 'react-i18next';
 import { i18nNamespaces, i18nResources } from '@zonofi/i18n';
+import { Controller } from './controller';
 
 setChonkyDefaults({ iconComponent: ChonkyIconFA });
 
@@ -90,7 +90,7 @@ const App: React.FC = () => {
             <ThemeContextProvider>
               <Router>
                 <Routes />
-                <TourController />
+                <Controller />
               </Router>
             </ThemeContextProvider>
             <ToastComponent />

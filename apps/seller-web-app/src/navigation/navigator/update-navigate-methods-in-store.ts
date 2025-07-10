@@ -82,7 +82,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
     navigateToBeatPlans: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN);
+      navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
     },
     navigateToSyncCustomers: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);
@@ -102,8 +102,8 @@ export const useUpdateNavigateMethodsInStore = () => {
     navigateToUploadProducts: () => {
       navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },
-    navigateToGroups: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.GROUPS);
+    navigateToGroupSegments: () => {
+      navigate(CFA_COMMERCE_APP_ROUTES.GROUP_SEGMENTS);
     },
 
     navigateToUploadProductsHistory: () => {

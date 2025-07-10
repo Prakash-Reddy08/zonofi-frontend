@@ -1,5 +1,5 @@
 import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
-import { Asset, Cfa } from '../products';
+import { Asset, Cfa, Facet } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -54,7 +54,7 @@ export interface CreateOrderResponse {
   taxAmount: number;
   lines: LineData[];
   poFile: OrderDetailPoFile;
-  facets: Facet3[];
+  facets: Facet[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
   divisions?: Divisions[];
@@ -99,16 +99,6 @@ export enum OrderedUserType {
   CUSTOMER_2 = 'Customer',
 }
 
-export interface Facet3 {
-  facetName: string;
-  facetValues: FacetValue2[];
-}
-
-export interface FacetValue2 {
-  facetValue: string;
-  facetValueCode: string;
-  product: number;
-}
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
@@ -179,7 +169,7 @@ export interface OrderLine {
   uom: string;
   orderLineHistory: any[];
   productVariantAttribute: any;
-  facets: Facet2[];
+  facets: Facet[];
   discountedUnitPriceWithTax: string;
   proratedUnitPriceWithTax: string;
   adjustments: {
@@ -765,19 +755,6 @@ export interface Status {
   WAITING_FOR_CONFIRMATION: string;
 }
 
-export interface Facet {
-  facetName: string;
-  facetValues: FacetValue[];
-  facetValueCode: string;
-}
-
-export interface FacetValue {
-  facetValueCode: string;
-  facetValue: string;
-  facetName: string;
-  products: number;
-}
-
 export interface ListOrderRequest {
   params: {
     workspaceId: string;
@@ -984,23 +961,6 @@ export interface OrderLineItem {
   description?: string;
 }
 
-export interface Facet {
-  facetName: string;
-  facetValue: string;
-  facetValueCode: string;
-}
-
-export interface Facet2 {
-  facetName: string;
-  facetValues: FacetValue[];
-  facetValueCode: string;
-}
-
-export interface FacetValue {
-  facetValue: string;
-  facetValueCode: string;
-  product: number;
-}
 export interface AddItemToActiveOrderRequest {
   customerId: string;
   sellerWorkspaceId: string;

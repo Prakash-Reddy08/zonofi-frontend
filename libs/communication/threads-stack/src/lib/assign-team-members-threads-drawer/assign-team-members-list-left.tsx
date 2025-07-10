@@ -153,7 +153,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                     className="assign-team-member-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
-                    {tM?.teamCustomers?.length || 0} Customers
+                    {tM?.teamCustomers || 0} Customers
                   </span>
                 </span>
               </div>
@@ -200,7 +200,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                     className="assign-team-member-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
-                    {tM?.teamCustomers?.length || 0} Customers
+                    {tM?.teamCustomers || 0} Customers
                   </span>
                 </span>
               </div>
@@ -247,7 +247,7 @@ export const AssignTeamMembersListLeft: React.FC<{
                     className="assign-team-member-list-item-name comms-font-size-small"
                     style={{ ...theme.fontConfig.regular, color: 'grey' }}
                   >
-                    {sM?.teamCustomers?.length || 0} Customers
+                    {sM?.teamCustomers || 0} Customers
                   </span>
                 </span>
               </div>

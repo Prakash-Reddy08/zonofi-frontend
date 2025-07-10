@@ -1,0 +1,196 @@
+import React, { useContext, useMemo } from 'react';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+  HeaderFeatures,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
+import {
+  AllInclusiveTable,
+  Modal,
+  ModalType,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
+import './views.scss';
+import Footer from './footer';
+import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
+import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
+import { useErpDivisionView } from '../hooks/use-erp-divisions-view';
+
+interface DivisionProps {
+  onContinue: () => any;
+  uploadBatchId: string;
+  isLastPage: boolean;
+}
+
+export const Divisions: React.FC<DivisionProps> = ({
+  uploadBatchId,
+  onContinue,
+  isLastPage,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
+
+  const {
+    pageNo,
+    pageSize,
+    setPageNo,
+    onSelectPage,
+    getDivisionsPreviewAPIResponse,
+    columns,
+    getColumnData,
+    mappedValue,
+    openConfirmationModal,
+    setOpenConfirmationModal,
+    ConfirmModalContent,
+    isModalBtnDisable,
+    onConfirm,
+    updateRecordAPIResponse,
+    firstButtonText,
+    secondButtonText,
+    progressBar,
+    onClickFirstButton,
+    customersListDrawer,
+    setCustomersListDrawer,
+  } = useErpDivisionView(onContinue, uploadBatchId, isLastPage);
+
+  const tableHeaderRightItems = useMemo(() => {
+    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    if (erpBatchStatus === 'COMPLETED') {
+      items.splice(2, 0, 'filter');
+    }
+    return items;
+  }, [erpBatchStatus]);
+  return (
+    <>
+      <div className="erp-sync-preview-custom-header">
+        <CustomHeader
+          customHeight={50}
+          heading={{ text: 'Divisions', fontSize: 16 }}
+          subHeading={{
+            text: 'Below are the Divisions from the file.',
+            textColor: '#44546F',
+            fontSize: 16,
+          }}
+          left={['heading']}
+          right={tableHeaderRightItems}
+          pagination={{
+            startRecord: getDivisionsPreviewAPIResponse?.data?.startRecord ?? 0,
+            endRecord: getDivisionsPreviewAPIResponse?.data?.endRecord ?? 0,
+            totalRecords:
+              getDivisionsPreviewAPIResponse?.data?.totalRecords ?? 0,
+            pageNo: pageNo,
+            setPageNo: setPageNo,
+            lastPage: Math.ceil(
+              getDivisionsPreviewAPIResponse?.data?.totalRecords / pageSize
+            ),
+            setPageSize: onSelectPage,
+            pageSize: pageSize,
+          }}
+          filter={{
+            listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
+          }}
+          search={{}}
+        />
+      </div>
+      <div style={{ zIndex: 1, position: 'relative' }}>
+        <AppliedSmartFilterView />
+      </div>
+      <div className="invoice-table">
+        {getDivisionsPreviewAPIResponse?.isFetching ||
+        getDivisionsPreviewAPIResponse?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : getDivisionsPreviewAPIResponse?.isSuccess ? (
+          <>
+            {getDivisionsPreviewAPIResponse?.data?.records?.length !== 0 ? (
+              <AllInclusiveTable
+                headerPaddingLeft={32}
+                rowPaddingLeft={32}
+                columns={columns}
+                data={getColumnData() || []}
+                wrapperClassName={'fixActionColumn'}
+                isLastColumnFixed={true}
+                showFixedColumnShadow={true}
+              />
+            ) : (
+              <div className="erp-error-screen">
+                <span style={theme.fontConfig.regular}>No records found</span>
+              </div>
+            )}
+            <Footer
+              progressBar={progressBar}
+              firstButtonText={firstButtonText}
+              onClickFirstButton={onClickFirstButton}
+              secondButtonText={secondButtonText}
+              onClickSecondButton={onConfirm}
+            />
+          </>
+        ) : getDivisionsPreviewAPIResponse?.isError ? (
+          <div className="erp-error-screen">
+            <span style={theme.fontConfig.regular}>Something went wrong!</span>
+          </div>
+        ) : null}
+      </div>
+      <PriceListAssignedCustomerList
+        open={customersListDrawer?.open}
+        onClose={() =>
+          setCustomersListDrawer({
+            open: false,
+            customerList: [],
+          })
+        }
+        customerList={customersListDrawer?.customerList}
+        headingText="View Customers"
+      />
+      <Modal
+        open={openConfirmationModal}
+        onClickClose={() => setOpenConfirmationModal(false)}
+        type={ModalType.MUI}
+        customModalStyle={{
+          paddingVertical: 40,
+          paddingHorizontal: 50,
+        }}
+        customModalCloseButtonStyle={{ display: 'none' }}
+        modalContent={
+          <div className="erp-confirmation-modal">
+            <div>
+              <img src={Z_SVGS.InfoIcon2} />
+            </div>
+            <span
+              className="erp-confirmation-modal-title"
+              style={theme.fontConfig.semiBold}
+            >
+              Price List sync confirmation!
+            </span>
+            <ConfirmModalContent />
+            <div
+              className="erp-confirmation-modal-btns"
+              style={theme.fontConfig.semiBold}
+            >
+              <div
+                className="erp-footer-btn-secondary"
+                onClick={() =>
+                  isModalBtnDisable ? {} : setOpenConfirmationModal(false)
+                }
+                aria-disabled={isModalBtnDisable}
+              >
+                Cancel
+              </div>
+              <div
+                className="erp-footer-btn-primary"
+                onClick={isModalBtnDisable ? null : onConfirm}
+              >
+                {updateRecordAPIResponse?.isLoading
+                  ? 'Please Wait...'
+                  : `Confirm`}
+              </div>
+            </div>
+          </div>
+        }
+      />
+    </>
+  );
+};

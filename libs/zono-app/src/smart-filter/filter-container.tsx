@@ -25,6 +25,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
   item,
   handleCloseModalPress,
   hideFilters,
+  customAppliedFilter,
 }) => {
   const { filters } = useAppSelector(getMobileFilterByScreen(screen)) || {};
   const booleanFilterFields = filters?.booleanFilter;
@@ -66,6 +67,7 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
         screen={screen}
         handleCloseModalPress={handleCloseModalPress}
         hideFilters={hideFilters}
+        customAppliedFilter={customAppliedFilter}
       />
     </View>
   );

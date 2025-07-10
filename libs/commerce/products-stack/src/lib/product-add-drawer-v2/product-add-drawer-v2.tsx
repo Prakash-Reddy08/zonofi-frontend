@@ -20,6 +20,7 @@ import {
   getActiveChecklistItemIndex,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
@@ -31,6 +32,7 @@ import {
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
+import form from 'libs/seller/components/src/lib/FirmDetails/form';
 
 interface TostMsg {
   toast: boolean;
@@ -130,6 +132,10 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     grossWeight: '',
     netWeight: '',
     volume: '',
+    facets: [],
+
+    additionalUOM: '',
+    weightUOM: '',
   });
 
   React.useEffect(() => {
@@ -182,6 +188,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         grossWeight: '',
         netWeight: '',
         volume: '',
+        facets: [],
+        additionalUOM: '',
+        weightUOM: '',
       });
     }
   }, [isOpenDrawer]);
@@ -201,10 +210,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
       return;
     }
-
+    const updatedFacets = (formData?.facets || [])?.map((facet) => ({
+      name: facet?.name,
+      facetCode: `${facet?.name}Facet`,
+      facetValues: [
+        {
+          facetValue: facet?.value,
+          facetValueCode: facet?.value,
+        },
+      ],
+      facetValueCode: `${facet?.name}Value`,
+    }));
     try {
       // Create product variant with all fields
-      const productVariant = {
+      let productVariant: ProductVariants = {
         name: formData?.title,
         sku: formData?.sku,
         sortOrder: Number(formData?.sortOrder) || 0,
@@ -222,7 +241,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         volume: Number(formData?.volume),
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
-        facets: [],
+        facets: updatedFacets as any,
         MRP: Number(formData?.mrp) * 100,
 
         price: Number(formData?.price) * 100,
@@ -241,10 +260,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
-        id: undefined,
+        additionalUOM: formData?.additionalUOM,
+        weightUOM: formData?.weightUOM,
       };
+
       if (isOpenDrawer?.type === 'edit') {
-        productVariant.id = selectedId;
+        productVariant = {
+          ...productVariant,
+          id: selectedId,
+        };
       }
 
       const divisionCFACodes = formData.cfas?.map((cfa) => ({
@@ -255,8 +279,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       // Create main product payload
       const createBody: CreateProductRequest = {
-        parentSku: formData?.sku,
-        name: formData?.title,
+        parentSku:
+          formData?.parentSku ||
+          productDetailsResponse?.[0]?.parentSku ||
+          formData?.sku,
+        name: productVariant?.name,
         productVariants: [productVariant],
         customFields: {},
         productAttributes: [
@@ -272,10 +299,13 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       if (isOpenDrawer?.type === 'edit') {
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
-          //@ts-ignore
           body: {
             ...createBody,
-            id: productId || productDetailsResponse?.[0]?.id,
+            ...(formData?.parentSku === productDetailsResponse?.[0]?.parentSku
+              ? {
+                  id: productId || productDetailsResponse?.[0]?.id,
+                }
+              : {}),
           },
         })
           .unwrap()
@@ -285,7 +315,6 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       } else {
         await createProduct({
           workspaceId: selectedPrincipal?.sellerId,
-          //@ts-ignore
           body: createBody,
         })
           .unwrap()
@@ -334,8 +363,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         assignCategoriesToProduct({
           workspaceId,
           sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-          productVariantIds: createProductResponse?.data?.productVariantId
-            ? [createProductResponse?.data?.productVariantId]
+          productIds: createProductResponse?.data?.productVariantId
+            ? [createProductResponse?.data?.product]
             : [],
           categoryIds: formData?.categories.map((item) => Number(item)),
         });
@@ -408,6 +437,14 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       if (productDetails) {
         setFormData({
           // Basic details
+          parentSku: data?.products?.[0]?.parentSku,
+          facets:
+            productDetails?.facets?.map((i) => {
+              return {
+                name: i?.name || 'NA',
+                value: i?.values?.[0]?.facetValue || 'NA',
+              };
+            }) || [],
           title: productDetails.name || '',
           description: productDetails.shortDescription || '',
           price: productDetails.price
@@ -482,6 +519,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           grossWeight: productDetails.grossWeight?.toString() || '',
           netWeight: productDetails.netWeight?.toString() || '',
           volume: productDetails.volume?.toString() || '',
+          weightUOM: productDetails.weightUOM?.toString() || '',
+          additionalUOM: productDetails.additionalUOM?.toString() || '',
         });
       }
     }

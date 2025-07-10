@@ -132,6 +132,17 @@ export const useBusinessMetrics = ({
     }
   };
 
+  const onToggleTransactionType = (val: 'order' | 'invoice') => {
+    fetchBusinessReportApi(
+      val === 'order' ? fetchTotalRevenue : fetchTotalInvoicesAmountAPI,
+      val === 'order'
+        ? BusinessMetricsEnum.TOTAL_REVENUE
+        : BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
+      appliedFiltersData
+    );
+    setTransactionType(val);
+  };
+
   const businesMetricsData = useMemo(() => {
     return [
       {
@@ -207,16 +218,6 @@ export const useBusinessMetrics = ({
     compare,
     workspaceId,
   ]);
-  const onToggleTransactionType = (val: 'order' | 'invoice') => {
-    fetchBusinessReportApi(
-      val === 'order' ? fetchTotalRevenue : fetchTotalInvoicesAmountAPI,
-      val === 'order'
-        ? BusinessMetricsEnum.TOTAL_REVENUE
-        : BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT,
-      appliedFiltersData
-    );
-    setTransactionType(val);
-  };
 
   return {
     businesMetricsData: businesMetricsData,

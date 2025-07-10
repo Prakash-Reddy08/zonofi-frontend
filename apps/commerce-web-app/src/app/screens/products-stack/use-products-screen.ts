@@ -54,7 +54,7 @@ import {
   useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -68,6 +68,8 @@ interface TostMsg {
 
 export const useProductScreen = ({ extraComponents }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = Number(searchParams.get('tab'));
   const {
     userViewPreference,
     updatePreferences,
@@ -319,6 +321,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -340,6 +343,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -476,6 +480,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
+        groupByProduct: true,
       },
     };
     if (eventType === 'searchTerm') {
@@ -623,7 +628,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        parentSku: selectedProduct?.parentSku,
         name: selectedProduct?.productVariants?.[0]?.name,
         id: selectedProductId,
         productVariants: [
@@ -659,7 +664,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProducts[0]?.productVariants[0]?.sku,
+        parentSku: selectedProducts[0]?.parentSku,
         name: selectedProducts[0]?.productVariants[0]?.name,
         productVariants: selectedProductVariants,
         customFields: {},
@@ -844,6 +849,14 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab,
     searchKey,
   ]);
+
+  useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    } else {
+      setSelectedTab(0);
+    }
+  }, [tab]);
 
   useEffect(() => {
     setSelectedRows([]);

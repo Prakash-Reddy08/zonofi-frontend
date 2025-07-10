@@ -29,7 +29,6 @@ import {
 
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
@@ -424,17 +423,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           customerDetailsResponse={undefined}
           getCustomerDetailsIsLoading={false}
           getCustomerDetailsIsError={false}
-        />
-      )}
-
-      {openAddProductDrawer && (
-        <ProductAddDrawer
-          isOpenDrawer={openAddProductDrawer}
-          setIsOpenDrawer={setOpenAddProductDrawer}
-          getProducts={() => null}
-          productDetailsResponse={[]}
-          productDetailsResponseIsLoading={false}
-          productDetailsDivisionSummary={undefined}
         />
       )}
     </div>

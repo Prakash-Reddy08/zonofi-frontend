@@ -1,5 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
-import CustomColumnsNew from './svgs/customColumnNew.svg';
+import { ReactComponent as CustomColumnsNew } from './svgs/customColumnNew.svg';
 
 import Email from './svgs/email.svg';
 import CampaginSuccessSvg from './svgs/campaignSuccessIcon.svg';
@@ -30,6 +30,7 @@ import DocIcon from './svgs/doc-icon.svg';
 import { ReactComponent as DocIconComp } from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import { ReactComponent as DeleteIcon } from './svgs/delete-icon.svg';
+import { ReactComponent as SuspendAccessIcon } from './svgs/SuspendAccessIcon.svg';
 import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
@@ -125,6 +126,15 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
+
+import AdminIcon from './svgs/AdminIcon.svg';
+import MemberIcon from './svgs/MemberIcon.svg';
+import OrderManagerIcon from './svgs/OrderManagerIcon.svg';
+import OrderOperatorIcon from './svgs/OrderOperatorIcon.svg';
+import CatalogueManagerIcon from './svgs/CatalogueManagerIcon.svg';
+import FinanceManagerIcon from './svgs/FinanceManagerIcon.svg';
+import CRMUserIcon from './svgs/CRMUserIcon.svg';
+
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
 import SelectArrowUp from './svgs/select_arrow_up.svg';
@@ -236,6 +246,7 @@ import LocationIcon from './svgs/location-icon.svg';
 import KebabMenu from './svgs/kebab-menu.svg';
 import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
+import { ReactComponent as ShareIconComp } from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import DotmenuIcon from './svgs/3dot_menuIcon.svg';
@@ -410,6 +421,7 @@ import UploadWhiteIcon from './svgs/upload-file-white.svg';
 import ParseFileIcon from './svgs/parse-file.svg';
 import ImageIcon from './svgs/image-icon.svg';
 import ReminderIcon from './svgs/reminder-icon.svg';
+import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import ProductsEmpty from './pngs/products-empty.png';
@@ -491,12 +503,14 @@ import customersPng from './pngs/customers.png';
 import locationPng from './pngs/location.png';
 import CrossIconCircleRed from './svgs/cross-icon-circle-red.svg';
 import SuccessTickIcon from './svgs/success-tick-icon.svg';
+import GreenCheckIcon from './svgs/Check.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
 import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
 import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
 import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
+
 import { ReactComponent as OnBoardingpopuptopIcon } from './svgs/onBoardingpopuptopIcon.svg';
 import { ReactComponent as GrowRevenuWhatsAppIcon } from './svgs/GrowRevenuWhatsAppIcon.svg';
 import { ReactComponent as IncreaseGrowthIcon } from './svgs/IncreaseGrowthIcon.svg';
@@ -582,6 +596,11 @@ import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
 import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
+import WelcomeCup from './pngs/welcome-cup.png';
+import WelcomeCard1 from './pngs/welcome-card-1.png';
+import BulbWithSettings from './svgs/bulb-with-settings.svg';
+import WelcomeLayer1 from './pngs/welcome-layer-1.png';
+import WelcomeLayer2 from './pngs/welcome-layer-2.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -685,6 +704,10 @@ export const SHARED_PNGS = {
   AgentKnowledge1,
   AgentKnowledge2,
   AgentKnowledge3,
+  WelcomeCup,
+  WelcomeCard1,
+  WelcomeLayer1,
+  WelcomeLayer2,
 };
 
 export const SHARED_SVGS = {
@@ -767,6 +790,9 @@ export const SHARED_SVGS = {
   ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   ShareIcon: ShareIcon,
+  ShareIconComp,
+  WalletComp,
+  TopupCreditsImage,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
@@ -864,7 +890,6 @@ export const SHARED_SVGS = {
   PromotionPurplePath,
   AddButton,
   TickIcon,
-  WalletComp,
   KebabMenuIcon,
   KebabMenuIconFC: KebabMenuIconFC,
   CrossIcon,
@@ -883,6 +908,7 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  SuspendAccessIcon: SuspendAccessIcon,
   FallbackIcon: FallbackIcon,
   MinusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
@@ -975,6 +1001,13 @@ export const SHARED_SVGS = {
   ArrowUp,
   BlueArrowDown,
   ArrowDown,
+  AdminIcon,
+  MemberIcon,
+  OrderManagerIcon,
+  OrderOperatorIcon,
+  CatalogueManagerIcon,
+  FinanceManagerIcon,
+  CRMUserIcon,
   SelectArrowDown,
   SelectArrowUp,
   ZotokCircle,
@@ -1107,6 +1140,7 @@ export const SHARED_SVGS = {
   AddIcon,
   AddBlueIcon,
   ReminderIcon,
+  ReminderIconNew,
   languageIcon,
   UploadFileBlack,
   RefreshIcon,
@@ -1160,7 +1194,6 @@ export const SHARED_SVGS = {
   ConnectIcon,
   CloseIconSmall,
   ToggleOff,
-  TopupCreditsImage,
   ViewEye,
   CloseIconSmallGrey,
   Filter,
@@ -1173,7 +1206,9 @@ export const SHARED_SVGS = {
   TickDoneCheckGreen,
   FolderIcon,
   PdfIcon,
+  GreenCheckIcon,
   DeleteNewIcon: DeleteNewIconComponent,
+  BulbWithSettings,
 };
 
 export * from './svgs/sidebar-icons';
