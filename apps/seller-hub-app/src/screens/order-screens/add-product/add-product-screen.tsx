@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   useProductByCustomerList,
   OrderProductActionType,
   ProductList,
   getTitleByVariant,
+  FilterButton,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
+import {
+  useAppSelector,
+  getOrderDetails,
+  FilterRoute,
+} from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
 
@@ -29,9 +34,11 @@ export const AddProductScreen: React.FC = () => {
     searchKey,
     onScroll,
     isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   } = useProductByCustomerList();
-
-  const [showSearch, setShowSearch] = useState(false);
 
   return (
     <ScreenWrapper
@@ -46,6 +53,12 @@ export const AddProductScreen: React.FC = () => {
           setShowSearch(false);
           onSearchCancel();
         },
+        rightIcons: [
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
+          },
+        ],
       }}
     >
       <ProductList
@@ -65,6 +78,8 @@ export const AddProductScreen: React.FC = () => {
         }
         onReplaceProductPress={onReplaceProductPress}
         isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
       />
     </ScreenWrapper>
   );
