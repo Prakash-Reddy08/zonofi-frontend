@@ -61,7 +61,7 @@ const flowActionParameterSchema = z.object({
     .optional(),
 });
 
-const flowActionSchema = z.object({
+export const flowActionSchema = z.object({
   name: z.string(),
   parameters: flowActionParameterSchema,
 });
