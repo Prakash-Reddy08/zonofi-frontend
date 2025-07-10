@@ -111,7 +111,8 @@ export const OrderListScreen: React.FC = () => {
                     applyNewDateRange(datesRange);
                   }}
                   handleCustomRange={() => {
-                    setShowCalender(true);
+                    setShowFilter(true);
+                    // setShowCalender(true);
                   }}
                 />
               ),
@@ -192,6 +193,12 @@ export const OrderListScreen: React.FC = () => {
         )}
       </BaseLayout>
 
+      <FilterModal
+        route={FilterRoute.Order}
+        onClose={() => setShowFilter(false)}
+        open={showFilter}
+      />
+
       {showCalender && (
         <CommonModal
           title={'Date Selection'}
@@ -221,12 +228,6 @@ export const OrderListScreen: React.FC = () => {
           onBottomAction={applyNewDateRange}
         />
       )}
-
-      <FilterModal
-        route={FilterRoute.Order}
-        onClose={() => setShowFilter(false)}
-        open={showFilter}
-      />
     </>
   );
 };
