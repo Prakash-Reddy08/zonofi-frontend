@@ -21,6 +21,15 @@ export enum ListFilterKey {
   Schemes = 'Schemes',
 }
 
+export enum DateRangeKeys {
+  Today = 'Today',
+  Yesterday = 'Yesterday',
+  ThisWeek = 'This Week',
+  LastWeek = 'Last Week',
+  ThisMonth = 'This Month',
+  Last3Months = 'Last 3 Months',
+}
+
 export interface SortOption {
   field: string;
   display: Record<SortDirection, string>;
@@ -48,9 +57,19 @@ export type ListFiltersMap = {
   [key in ListFilterKey]: ListFilterOption;
 };
 
+export interface DateRangeItem {
+  startDate: Date;
+  endDate: Date;
+}
+
+export interface DateRangeFilter extends DateRangeItem {
+  defaultRange?: DateRangeItem;
+}
+
 export interface FiltersPayload {
   sortOptions?: SortOptionsMap;
   listFilter?: Partial<ListFiltersMap>;
+  dateRange?: DateRangeFilter;
 }
 
 export type RouteFilterState = {
@@ -60,12 +79,17 @@ export type RouteFilterState = {
   };
 };
 
+export interface AppliedDateRange extends DateRangeItem {
+  isDefault: boolean;
+}
+
 export interface AppliedFilters {
   sortOptions?: {
     field: string;
     direction: SortDirection;
   };
   listFilter?: Partial<Record<ListFilterKey, string[]>>;
+  dateRange?: AppliedDateRange;
 }
 
 export type AppliedFilterState = {

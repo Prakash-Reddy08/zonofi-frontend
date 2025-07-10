@@ -56,6 +56,9 @@ export const filtersSlice = createSlice({
           ...(existing.filters?.listFilter ?? {}),
           ...filter.listFilter,
         },
+        dateRange: filter.dateRange
+          ? filter.dateRange
+          : existing.filters?.dateRange,
       };
 
       state.routeFilters[route] = {

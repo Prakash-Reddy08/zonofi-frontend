@@ -10,7 +10,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 import { SORT_FILTERS } from './sort-filters';
-import { DEFINED_FILTERS } from './defined-filter';
+import { DEFINED_FILTERS } from './defined-filters';
 
 export const hasSelectedSort = (sortFilter: SortOptionsMap): number => {
   const selectedSort = Object.values(sortFilter).find((x) => x.selected);

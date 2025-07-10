@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { TouchableOpacity, View, Text } from '../../common';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { FiltersPayload, ListFilterKey } from '@zonofi/zono-money-store';
 import { countSelectedListFilter, hasSelectedSort } from './helpers';
 
@@ -15,10 +15,20 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   setCurrentIndex,
   filters,
 }) => {
-  const { sortOptions = {}, listFilter = {} } = filters;
+  const { sortOptions = {}, listFilter = {}, dateRange = {} } = filters;
   const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
+  const hasDateRangeFilter = useMemo(
+    () => !isUndefined(dateRange),
+    [dateRange]
+  );
 
-  const allFilters = useMemo(() => Object.keys(listFilter), [listFilter]);
+  const allFilters = useMemo(() => {
+    const filters = [...Object.keys(listFilter)];
+    if (hasDateRangeFilter) {
+      filters.push('Date Range');
+    }
+    return filters;
+  }, [hasDateRangeFilter, listFilter]);
 
   return (
     <View className="filter-modal-left-box">
@@ -45,7 +55,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
       )}
       <View className="filter-modal-left-box-selected">
         <Text className="filter-modal-left-box--filter-text font-semibold">
-          FILTER
+          {'FILTER'}
         </Text>
       </View>
       {allFilters.map((item, index) => {

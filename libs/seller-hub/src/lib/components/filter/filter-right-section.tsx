@@ -4,6 +4,7 @@ import { isEmpty } from 'lodash';
 import { SortItem } from './sort-item';
 import { ListFilterItem } from './list-filter-item';
 import {
+  DateRangeItem,
   FiltersPayload,
   ListFilterKey,
   ListFiltersMap,
@@ -11,6 +12,7 @@ import {
   SortOption,
   SortOptionsMap,
 } from '@zonofi/zono-money-store';
+import { DateFilterItem } from './date-filter-item';
 
 interface FilterRightSectionProps {
   currentIndex: number;
@@ -23,7 +25,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   filters,
   onUpdateFilter,
 }) => {
-  const { sortOptions = {}, listFilter = {} } = filters;
+  const { sortOptions = {}, listFilter = {}, dateRange = {} } = filters;
 
   const onSortItemPress = (itemId: string, direction: SortDirection) => {
     const updatedSort = Object.fromEntries(
@@ -77,6 +79,15 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
         />
       );
     });
+
+    if (dateRange) {
+      filterPages.push(
+        <DateFilterItem
+          date={dateRange as DateRangeItem}
+          onDatePress={() => {}}
+        />
+      );
+    }
 
     return filterPages;
   }, [listFilter, sortOptions]);
