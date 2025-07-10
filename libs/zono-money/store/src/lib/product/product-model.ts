@@ -389,6 +389,8 @@ export enum ProductCardVariant {
   ORDER_REPLACE = 'order-replace',
   STOCK = 'stock',
   EDIT_PRICE = 'edit-price',
+  SHARE_PRODUCT = 'share-product',
+  VIEW_PRODUCT = 'view-product',
 }
 
 export interface CreateProductResponse {
@@ -515,4 +517,8 @@ interface ProductAttribute {
 export interface BulkProductUpdateRequest {
   sellerWorkspaceId: string;
   items: Omit<CreateProductRequest, 'workspaceId'>[];
+}
+
+export enum SelectedTemplateType {
+  PARENT_PRODUCT_CATALOGUE = 'parent_product_catalouge',
 }

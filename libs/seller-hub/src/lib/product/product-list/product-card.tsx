@@ -1,9 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import './product-card.scss';
 import {
   CatalogueView,
+  dispatch,
   getCatalogConfig,
   ProductCardVariant,
   ProductVariant,
+  removeSelectedProducts,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
@@ -17,6 +20,8 @@ import { StockToggle } from './stock-toggle';
 import { EditPriceFields } from './edit-price-fields';
 import { ProductMeta } from './product-meta';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import { ShareProductCheckbox } from './share-product-checkbox';
+import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
 
 export interface ProductCardProps {
   variant: ProductCardVariant;
@@ -30,6 +35,8 @@ export interface ProductCardProps {
   toggleProductAvaiablity?: (val: ProductVariant) => Promise<boolean>;
   updatedProducts?: ProductPriceUpdateMap;
   onUpdatePrice?: (item: PriceUpdatedProduct) => void;
+  selectedProducts?: Set<number>;
+  onSelectProduct?: (val: number) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -41,8 +48,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   toggleProductAvaiablity,
   updatedProducts,
   onUpdatePrice,
+  selectedProducts,
+  onSelectProduct,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
+
   const showImage = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
     [catalogueConfig]
@@ -60,7 +70,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       key={product.id}
       className={`product-card-view ${
         (variant === ProductCardVariant.EDIT_PRICE ||
-          variant === ProductCardVariant.STOCK) &&
+          variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) &&
         'edit-price'
       }`}
     >
@@ -123,7 +135,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             )}
           </>
         )}
-        {variant === ProductCardVariant.STOCK && (
+        {(variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) && (
           <div className="stock-price font-semibold">
             Price:{' '}
             <div className="stock-price-amount">
@@ -150,6 +164,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             toggleProductAvaiablity={toggleProductAvaiablity}
           />
         </>
+      )}
+      {variant === ProductCardVariant.SHARE_PRODUCT && (
+        <>
+          <View className="product-card-stock--divider" />
+          <ShareProductCheckbox
+            product={product}
+            selectedProducts={selectedProducts!}
+            onSelectProduct={onSelectProduct!}
+          />
+        </>
+      )}
+      {variant === ProductCardVariant.VIEW_PRODUCT && (
+        <View
+          className="product-card-view-delete"
+          onPress={() => {
+            dispatch(removeSelectedProducts(product.id));
+          }}
+        >
+          <DeleteIcon color="#DD360C" />
+        </View>
       )}
     </View>
   );

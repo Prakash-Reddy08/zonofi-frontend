@@ -5,7 +5,9 @@ import {
   getSearchKey,
   getSellerWorkspaceId,
   ProductVariant,
+  removeSelectedProduct,
   showToast,
+  updateSelectedProducts,
   useAppSelector,
   useBulkUpdateProductsMutation,
   useCreateUpdateProductMutation,
@@ -35,6 +37,9 @@ export const useProductList = () => {
   const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
     {}
+  );
+  const [selectedProducts, setSelectedProducts] = useState<Set<number>>(
+    new Set()
   );
   const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
     fetchProductsRef.current?.(params);
@@ -68,6 +73,18 @@ export const useProductList = () => {
       ) ?? []
     );
   }, [productsResponse?.data?.products]);
+
+  const onSelectProduct = (productId: number) => {
+    setSelectedProducts((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(productId)) {
+        newSet.delete(productId);
+      } else {
+        newSet.add(productId);
+      }
+      return newSet;
+    });
+  };
 
   useEffect(() => {
     fetchProductsRef.current = debounce(
@@ -229,5 +246,8 @@ export const useProductList = () => {
     isLoading:
       pageNo === 1 &&
       (productsResponse?.isUninitialized || productsResponse?.isLoading),
+    selectedProducts,
+    onSelectProduct: onSelectProduct,
+    setSelectedProducts,
   };
 };
