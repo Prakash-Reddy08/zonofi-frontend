@@ -1,6 +1,11 @@
 import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS, ToastNew } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ToastNew,
+  WarningModal,
+} from '@zonofi/shared';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
 import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import './sales-team-container.scss';
@@ -48,7 +53,7 @@ export const SalesTeamContainer: React.FC = () => {
               </span>
               <div className="sales-team-container-list-right-below">
                 <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                  +{eachSales?.mobile}
+                  +91 {eachSales?.mobile.slice(3)}
                 </span>
                 <span className="sales-team-container-list-right-below-code primary-font-regular">
                   • Code:{eachSales?.employeeCode}
@@ -97,7 +102,7 @@ export const SalesTeamContainer: React.FC = () => {
                   setAddSalesTeamDetails((prev) => ({
                     ...prev,
                     name: eachSales?.name ?? '',
-                    mobile: eachSales?.mobile ?? '',
+                    mobile: eachSales?.mobile.slice(3) ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
                     role: eachSales?.teamMemberRole[0]?.title ?? '',
