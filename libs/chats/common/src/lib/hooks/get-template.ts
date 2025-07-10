@@ -287,7 +287,7 @@ const getButtonsFromInteractiveTemplate = (
     const flowAction = action as InteractiveFlowAction;
     const button: TemplateButtons = {
       text: flowAction.parameters.flow_cta,
-      type: TemplateButtonTypeEnum.QUICK_REPLY,
+      type: TemplateButtonTypeEnum.INTERACTIVE,
       condition: true,
       permissions: [],
       onPress: () => {},
