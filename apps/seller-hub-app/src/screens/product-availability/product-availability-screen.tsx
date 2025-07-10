@@ -1,8 +1,15 @@
 import React from 'react';
 import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
-import { FilterRoute, ProductCardVariant } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  ProductCardVariant,
+  FilterRoute,
+  updateSelectedProducts,
+} from '@zonofi/zono-money-store';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 
 export const ProductAvailablityScreen: React.FC = () => {
   const {
@@ -22,12 +29,17 @@ export const ProductAvailablityScreen: React.FC = () => {
     showFilter,
     setShowSearch,
     showSearch,
+    selectedProducts,
+    onSelectProduct,
+    setSelectedProducts,
+    sharing,
+    setSharing,
   } = useProductList();
 
   return (
     <BaseLayout
       headerProps={{
-        title: 'Product Availability',
+        title: sharing ? 'Share Availabilty' : 'Product Availability',
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -37,7 +49,23 @@ export const ProductAvailablityScreen: React.FC = () => {
             icon: <FilterButton route={FilterRoute.Product} />,
             onPress: () => setShowFilter(true),
           },
+          ...(!sharing
+            ? [
+                {
+                  icon: <ShareIcon color="#ffffff" />,
+                  onPress: () => setSharing(true),
+                },
+              ]
+            : []),
         ],
+        ...(sharing && {
+          leftIcon: <BackArrow color="#ffffff" />,
+          onLeftPress: () => {
+            setSharing(false);
+            setSelectedProducts(new Set());
+            dispatch(updateSelectedProducts([]));
+          },
+        }),
         showSearch,
         placeholderText: 'Search for Product',
         onSearchLeft: () => {
@@ -53,7 +81,9 @@ export const ProductAvailablityScreen: React.FC = () => {
         lastItemRef={lastItemRef}
         pageNo={pageNo}
         isPageLoading={isPageLoading}
-        variant={ProductCardVariant.STOCK}
+        variant={
+          sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
+        }
         total={total}
         searchKey={searchKey}
         categoryTree={categoryTree}
@@ -62,6 +92,8 @@ export const ProductAvailablityScreen: React.FC = () => {
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
+        selectedProducts={selectedProducts}
+        onSelectProduct={onSelectProduct}
       />
     </BaseLayout>
   );
