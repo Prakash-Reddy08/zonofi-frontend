@@ -2,9 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { salesTeamConfig } from '../config/sales-team-config';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  getActionToastData,
   getSearchKey,
   getWorkspaceId,
-  TeamMember,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   useUpdateTeamMemberInviteMutation,
@@ -28,6 +28,7 @@ export const useSalesTeamContainer = () => {
       code: '',
       role: '',
     });
+  const actionToastData = useAppSelector(getActionToastData);
 
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -109,5 +110,6 @@ export const useSalesTeamContainer = () => {
     setAddSalesTeamDetails,
     addSalesTeamDetails,
     updateTeamMemberAccessFn,
+    actionToastData,
   };
 };

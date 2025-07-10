@@ -38,8 +38,8 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   }) => {
     const fontConfig =
       fontStyle === 'semibold'
-        ? { fontFamily: 'TTHoves-Medium' }
-        : { fontFamily: 'TTHoves-Regular' };
+        ? { fontFamily: 'Segoe-UI-VF', fontWeight: 500 }
+        : { fontFamily: 'Segoe-UI-VF' };
     return (
       <span
         style={{
@@ -56,7 +56,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   };
 
   const styleInputContainer: React.CSSProperties = {
-    fontFamily: 'TTHoves-Regular',
+    fontFamily: 'Segoe-UI-VF',
     fontSize: '14px',
     color: '#091E42',
     padding: '6px 8px',

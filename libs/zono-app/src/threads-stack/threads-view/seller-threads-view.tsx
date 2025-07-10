@@ -7,7 +7,7 @@ import {
 import { ACTUAL_WIDTH } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
-import { colors, globalStyles } from '../../styles';
+import { globalStyles } from '../../styles';
 import { ThreadsList } from '../threads-list';
 import { ThreadsScreenTabs } from '../../types';
 import { RoutesList } from '../threads-list/route-list/routes-list';
@@ -19,14 +19,12 @@ const MAX_THREAD_TAB_WIDTH = 180;
 interface SellerThreadsViewProps {
   selectedTab: number;
   setSelectedTab: (val: number) => void;
-  filterScreen?: MobileSiftScreen;
   onActiveCheckIn: () => void;
 }
 
 const SellerThreadsContainer: React.FC<SellerThreadsViewProps> = ({
   selectedTab,
   setSelectedTab,
-  filterScreen,
   onActiveCheckIn,
 }) => {
   const pagerViewRef = React.useRef<PagerView>(null);

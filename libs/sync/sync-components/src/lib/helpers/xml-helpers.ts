@@ -193,7 +193,7 @@ export const addTrialBalanceTags = (
         .replace(/-/g, '');
 
       const tagsToInsert = `
-        <TYPE>TRAIL BALANCE</TYPE>
+        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
         <FROMDATE>${date}</FROMDATE>
         <TODATE>${currentDate}</TODATE>`;
 
@@ -220,7 +220,7 @@ export const addStockItemTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `<TYPE>STOCK ITEMS</TYPE>`;
+      const tagsToInsert = `<TYPE>STOCK_ITEMS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -270,8 +270,7 @@ export const addVoucherTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `
-<TYPE>VOUCHERS</TYPE>`;
+      const tagsToInsert = `<TYPE>VOUCHERS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {

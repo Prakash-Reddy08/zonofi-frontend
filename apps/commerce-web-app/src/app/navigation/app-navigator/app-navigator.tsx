@@ -59,6 +59,7 @@ import {
   GroupsScreen,
   BeatPlanScreen,
   SalesTeamScreen,
+  PlanListScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -352,12 +353,16 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [
-          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN,
-          PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN,
-        ].map((path) => ({
+        [PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN].map((path) => ({
           path,
           element: permissionWrapper([], BeatPlanScreen),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS].map((path) => ({
+          path,
+          element: permissionWrapper([], PlanListScreen),
         }))
       )}
 

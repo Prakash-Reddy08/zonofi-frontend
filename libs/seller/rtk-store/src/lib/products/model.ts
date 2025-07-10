@@ -255,6 +255,11 @@ export interface ProductVariants {
   redirectUrl?: string;
   stockQuantity?: string;
 
+  additionalUOM?: string;
+  weightUOM?: string;
+  popularity?: number;
+  salesOrg?: any;
+
   // Unified assets
   assets?:
     | {
@@ -795,4 +800,32 @@ export interface PIMatchedProduct {
   imageUrl: string;
   adjustedQuantity?: number;
   isLoading?: boolean;
+}
+
+export interface GetAllFacetsResponse {
+  items: {
+    createdAt: string;
+    updatedAt: string;
+    isPrivate: boolean;
+    code: string;
+    channelId: number;
+    id: number;
+    channel: any;
+    translations: {
+      createdAt: string;
+      updatedAt: string;
+      languageCode: string;
+      name: string;
+      id: number;
+    }[];
+    values: {
+      createdAt: string;
+      updatedAt: string;
+      code: string;
+      id: number;
+    }[];
+    languageCode: string;
+    name: string;
+  }[];
+  totalItems: number;
 }

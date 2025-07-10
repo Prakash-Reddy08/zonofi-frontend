@@ -93,6 +93,7 @@ export const getTallyVouchersWithinAlterIds = (
       <BODY>
           <DESC>
             <STATICVARIABLES>
+            <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                        ${
                          companyName
                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`

@@ -15,12 +15,14 @@ export const useFiledsOpsHeader = () => {
     switch (path) {
       case 'dashboard':
         return 0;
-      case 'beat-plan':
+      case 'schedules':
         return 1;
-      case 'routes':
+      case 'plans':
         return 2;
-      case 'sales-team':
+      case 'routes':
         return 3;
+      case 'sales-team':
+        return 4;
       default:
         return 0;
     }
@@ -39,9 +41,12 @@ export const useFiledsOpsHeader = () => {
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
         break;
       case 2:
-        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES);
+        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
         break;
       case 3:
+        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_ROUTES);
+        break;
+      case 4:
         navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_SALES_TEAM);
         break;
       default:
@@ -59,6 +64,11 @@ export const useFiledsOpsHeader = () => {
       tabName: 'Schedules',
       tabIcon: SHARED_SVGS.SchedulerIcon,
       tabWidth: 125,
+    },
+    {
+      tabName: 'Plans',
+      tabIcon: SHARED_SVGS.dynamicSegment,
+      tabWidth: 98,
     },
     {
       tabName: 'Routes',

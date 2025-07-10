@@ -93,13 +93,15 @@ export const SearchByCriteria: React.FC<SearchByCriteriaProps> = ({
                 onUpdateSearchParameter(selectedCriteria, e.target.value);
               }}
             />
-            <CrossIcon
-              color="#000"
-              onClick={() => setSearchKey('')}
-              height={16}
-              width={16}
-              className="cross-icon"
-            />
+            {searchKey && (
+              <CrossIcon
+                color="#000"
+                onClick={() => setSearchKey('')}
+                height={16}
+                width={16}
+                className="cross-icon"
+              />
+            )}
           </div>
         </div>
         <div className="font-medium cancel-text" onClick={onSearchCancel}>

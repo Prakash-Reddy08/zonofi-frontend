@@ -47,7 +47,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   CUSTOMERS_UPLOAD_HISTORY: '/admin/customers/history',
 
   FIELD_OPS_DASHBOARD: '/admin/field-ops/dashboard',
-  FIELD_OPS_BEAT_PLAN: '/admin/field-ops/beat-plan',
+  FIELD_OPS_BEAT_PLAN: '/admin/field-ops/beat-plan/schedules',
+  FIELD_OPS_PLANS: '/admin/field-ops/plans',
   FIELD_OPS_BEAT_PLAN_ROUTE: '/admin/field-ops/beat-plan/create/route',
   FIELD_OPS_BEAT_PLAN_CUSTOMER: '/admin/field-ops/beat-plan/create/customer',
   FIELD_OPS_BEAT_PLAN_EDIT: '/admin/field-ops/beat-plan/edit/:id',

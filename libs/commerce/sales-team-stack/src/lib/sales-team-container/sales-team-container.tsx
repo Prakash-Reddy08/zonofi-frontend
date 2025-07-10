@@ -1,11 +1,20 @@
 import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ToastNew,
+  WarningModal,
+} from '@zonofi/shared';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
 import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import './sales-team-container.scss';
 import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
 import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
+import {
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -20,6 +29,7 @@ export const SalesTeamContainer: React.FC = () => {
     addSalesTeamDetails,
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
+    actionToastData,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -43,7 +53,7 @@ export const SalesTeamContainer: React.FC = () => {
               </span>
               <div className="sales-team-container-list-right-below">
                 <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                  +{eachSales?.mobile}
+                  +91 {eachSales?.mobile.slice(3)}
                 </span>
                 <span className="sales-team-container-list-right-below-code primary-font-regular">
                   • Code:{eachSales?.employeeCode}
@@ -54,7 +64,7 @@ export const SalesTeamContainer: React.FC = () => {
         ),
         role: (
           <span className="sales-team-text primary-font-regular">
-            {eachSales?.userType ?? '-'}
+            {eachSales?.teamMemberRole[0]?.title ?? '-'}
           </span>
         ),
         plannedMeeting: (
@@ -92,10 +102,10 @@ export const SalesTeamContainer: React.FC = () => {
                   setAddSalesTeamDetails((prev) => ({
                     ...prev,
                     name: eachSales?.name ?? '',
-                    mobile: eachSales?.mobile ?? '',
+                    mobile: eachSales?.mobile.slice(3) ?? '',
                     email: eachSales?.email ?? '',
                     code: eachSales?.employeeCode ?? '',
-                    role: eachSales?.userRole ?? '',
+                    role: eachSales?.teamMemberRole[0]?.title ?? '',
                   }));
                   setOpenMemberDrawer({
                     open: true,
@@ -103,6 +113,7 @@ export const SalesTeamContainer: React.FC = () => {
                   });
                 },
                 fontColor: 'black',
+                className: 'kebab-menu-each-option',
               },
               {
                 icon: SHARED_SVGS.SuspendAccessIcon,
@@ -225,6 +236,16 @@ export const SalesTeamContainer: React.FC = () => {
           }));
         }}
       />
+      <div style={{ zIndex: '999999' }}>
+        {actionToastData.visibility && (
+          <ToastNew
+            open={actionToastData.visibility}
+            type={actionToastData.type}
+            onClose={() => dispatch(updateActionToastDataVisibility(false))}
+            message={actionToastData.title}
+          />
+        )}
+      </div>
     </div>
   );
 };

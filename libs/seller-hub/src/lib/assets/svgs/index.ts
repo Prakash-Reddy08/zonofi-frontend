@@ -60,8 +60,10 @@ import UncheckedBox from './unchecked_checkbox.svg';
 import DefaultProduct from './default-product.svg';
 import CameraIcon from './camera.svg';
 import PhotosIcon from './photos.svg';
+import DiscountRedIcon from './discount-red-icon.svg';
 
 export const SVGS = {
+  DiscountRedIcon,
   ReplaceIcon,
   NoProductIcon,
   MinusBlueIcon,

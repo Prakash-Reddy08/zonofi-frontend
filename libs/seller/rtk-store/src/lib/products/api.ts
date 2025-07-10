@@ -19,6 +19,7 @@ import {
   ProductsRequest,
   ParseImageToProductsRequest,
   ParseImageToProductsResponse,
+  GetAllFacetsResponse,
 } from './model';
 import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
 import { handleProductListFilters } from './helpers';
@@ -273,10 +274,13 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
-    getAllFacets: builder.query<any, { workspaceId: string }>({
+    getAllFacets: builder.query<GetAllFacetsResponse, { workspaceId: string }>({
       query(arg) {
         return {
           url: `hub/commerce-v2/facets/${arg.workspaceId}`,
+          params: {
+            sellerWorkspaceId: arg?.workspaceId,
+          },
         };
       },
     }),

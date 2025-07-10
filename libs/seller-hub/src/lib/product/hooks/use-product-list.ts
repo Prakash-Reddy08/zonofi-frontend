@@ -2,8 +2,11 @@ import {
   CategoryTreeItem,
   dispatch,
   ErrorVariants,
+  FilterRoute,
+  getAppliedFilters,
   getSearchKey,
   getSellerWorkspaceId,
+  ListFilterKey,
   ProductVariant,
   showToast,
   useAppSelector,
@@ -16,6 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import { shallowEqual } from 'react-redux';
 
 export const useProductList = () => {
   const searchKey = useAppSelector(getSearchKey);
@@ -25,17 +29,59 @@ export const useProductList = () => {
   const [buldUpdateProduct, bulkUpdateProductResponse] =
     useBulkUpdateProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
-  const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const appliedFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Product),
+    shallowEqual
+  );
+
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
+  const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const searchKeyRef = useRef(searchKey);
   const totalRef = useRef<number | null>(null);
   const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
     {}
   );
+  const [showFilter, setShowFilter] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+
+  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
+    fetchProductsRef.current?.(params);
+  };
+
+  const categoryTree = useMemo(() => {
+    if (!productsResponse.data?.categoryTree?.[0])
+      return prevCategoryTreeRef?.current;
+
+    const rootCategory = productsResponse.data.categoryTree[0];
+
+    const hasSingleChildWithChildren =
+      rootCategory.children?.length === 1 &&
+      rootCategory.children[0]?.children?.length > 0;
+
+    const hasMultipleChildren = rootCategory.children?.length > 1;
+
+    if (hasSingleChildWithChildren || hasMultipleChildren) {
+      const newValue = rootCategory;
+      prevCategoryTreeRef.current = newValue;
+      return newValue;
+    }
+
+    return prevCategoryTreeRef.current;
+  }, [productsResponse.data?.categoryTree]);
+
+  const memoizedProducts = useMemo(() => {
+    return (
+      productsResponse?.data?.products?.flatMap(({ productVariants, id }) =>
+        productVariants.map((x) => ({ ...x, parentProductId: id }))
+      ) ?? []
+    );
+  }, [productsResponse?.data?.products]);
+
+  const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
 
   useEffect(() => {
     fetchProductsRef.current = debounce(
@@ -47,8 +93,9 @@ export const useProductList = () => {
             ...(searchKeyRef.current
               ? { searchKey: searchKeyRef.current }
               : {}),
-            sortBy: 'sortOrder',
-            sortDirection: SortDirection.ASCENDING,
+            sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
+            sortDirection:
+              appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
             includeCategoryTreeList: true,
             ...(searchKeyRef.current?.length === 0
               ? {
@@ -58,39 +105,18 @@ export const useProductList = () => {
                 }
               : {}),
             statusFilter: 'ACTIVE',
+            schemeType,
           },
         });
       },
-      500
+      300
     );
-  }, [selectedCategories, sellerWorkspaceId]);
-
-  // Use it like this:
-  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
-    fetchProductsRef.current?.(params);
-  };
+  }, [selectedCategories, sellerWorkspaceId, schemeType]);
 
   useEffect(() => {
     searchKeyRef.current = searchKey;
     totalRef.current = null;
   }, [searchKey]);
-
-  const memoizedProducts = useMemo(() => {
-    return (
-      productsResponse?.data?.products?.flatMap(({ productVariants, id }) =>
-        productVariants.map((x) => ({ ...x, parentProductId: id }))
-      ) ?? []
-    );
-  }, [productsResponse?.data?.products]);
-
-  useEffect(() => {
-    if (
-      productsResponse.data?.categoryTree &&
-      productsResponse.data?.categoryTree?.[0]?.children?.length > 0
-    ) {
-      setCategoryTree(productsResponse.data?.categoryTree?.[0]);
-    }
-  }, [productsResponse.data?.categoryTree]);
 
   useEffect(() => {
     if (
@@ -118,7 +144,7 @@ export const useProductList = () => {
     apiResponseData: memoizedProducts,
     isLoading: productsResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey, selectedCategories],
+    dependencies: [searchKey, selectedCategories, appliedFilters],
     isError: productsResponse.isError,
   });
 
@@ -219,5 +245,9 @@ export const useProductList = () => {
     isLoading:
       pageNo === 1 &&
       (productsResponse?.isUninitialized || productsResponse?.isLoading),
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   };
 };

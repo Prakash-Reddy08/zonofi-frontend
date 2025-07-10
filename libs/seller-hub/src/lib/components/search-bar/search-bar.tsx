@@ -57,11 +57,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onChange={(e) => dispatch(updateSearchKey(e.target.value))}
           inputMode="search"
           onClick={(e) => {
-            console.log('Input clicked'); // Add this debug log
             handleClick(e);
           }}
           onFocus={(e) => {
-            console.log('Input focused'); // Add this debug log
             handleFocus(e);
           }}
         />
@@ -74,6 +72,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             }}
             height={16}
             width={16}
+            className="cross-icon"
           />
         )}
       </View>

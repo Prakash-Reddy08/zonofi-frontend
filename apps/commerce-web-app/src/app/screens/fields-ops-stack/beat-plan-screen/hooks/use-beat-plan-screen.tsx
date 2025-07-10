@@ -29,10 +29,11 @@ import {
 import _ from 'lodash';
 import moment, { Moment } from 'moment';
 import { useEffect, useMemo, useState } from 'react';
-import { beatPlanConfig } from '../../../customers-stack/config/beat-plan';
-import { beatPlanNonPeriodicConfig } from '../../../customers-stack/config/beat-plan-non-periodic-config';
+
 import { useNavigate } from 'react-router-dom';
 import { CFA_COMMERCE_ROUTES_VARIABLES } from '@zonofi/shared';
+import { beatPlanNonPeriodicConfig } from '../../config/beat-plan-non-periodic-config';
+import { beatPlanConfig } from '../../config/beat-plan';
 
 export interface ListItemOptions {
   id: string;

@@ -15,6 +15,20 @@
     color: #8c8c8c;
     background-color: #fff;
     z-index: 1;
+
+    border-top: 1px solid #d9d9d9;
+    border-bottom: 1px solid #d9d9d9;
+    padding: 0 12px;
+  }
+
+  thead {
+    th:first-child {
+      border-left: 1px solid #d9d9d9;
+    }
+
+    th:last-child {
+      border-right: 1px solid #d9d9d9;
+    }
   }
 
   th,
