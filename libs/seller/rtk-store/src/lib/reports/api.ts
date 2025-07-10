@@ -103,6 +103,8 @@ import {
   GetDynamicSegmentsDetailsRequest,
   GetDynamicSegmentsDetailsResponse,
   DownloadDynamicSegmentsDetailsRequest,
+  WeeklySalesReportResponse,
+  WeeklySalesReportRequest,
 } from './model';
 import {
   mapDataToInputItems,
@@ -1344,6 +1346,19 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    getWeeklySalesReport: builder.mutation<
+      WeeklySalesReportResponse,
+      WeeklySalesReportRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/reports/api/v1/field-ops/weekly-sales-report`,
+          method: 'POST',
+          params: args.params,
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -1403,4 +1418,5 @@ export const {
   useListDynamicSegmentsMutation,
   useGetDynamicSegmentsDetailsMutation,
   useDownloadDynamicSegmentsDetailsMutation,
+  useGetWeeklySalesReportMutation,
 } = reportsApi;

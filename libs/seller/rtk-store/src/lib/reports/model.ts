@@ -1547,3 +1547,30 @@ export interface DownloadDynamicSegmentsDetailsRequest {
   };
   format: string;
 }
+
+export interface WeeklySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+    dynamicSegmentId: string;
+  };
+}
+export interface WeeklySalesReportResponse {
+  week: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    totalSales: string;
+    meetingsPlanned: string;
+    meetingsAchieved: string;
+    totalFieldSales: string;
+    totalInvoiceValue: string;
+    routeId: string;
+    route: string;
+    dynamicSegmentId: string;
+    dynamicSegment: string;
+  }[];
+}
