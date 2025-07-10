@@ -2,8 +2,11 @@ import {
   CategoryTreeItem,
   dispatch,
   ErrorVariants,
+  FilterRoute,
+  getAppliedFilters,
   getSearchKey,
   getSellerWorkspaceId,
+  ListFilterKey,
   ProductVariant,
   showToast,
   useAppSelector,
@@ -16,6 +19,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import { shallowEqual } from 'react-redux';
 
 export const useProductList = () => {
   const searchKey = useAppSelector(getSearchKey);
@@ -25,6 +29,11 @@ export const useProductList = () => {
   const [buldUpdateProduct, bulkUpdateProductResponse] =
     useBulkUpdateProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const appliedFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Product),
+    shallowEqual
+  );
+
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -36,6 +45,9 @@ export const useProductList = () => {
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
     {}
   );
+  const [showFilter, setShowFilter] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+
   const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
     fetchProductsRef.current?.(params);
   };
@@ -69,6 +81,8 @@ export const useProductList = () => {
     );
   }, [productsResponse?.data?.products]);
 
+  const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+
   useEffect(() => {
     fetchProductsRef.current = debounce(
       (pageParams: { pageNo: number; pageSize: number }) => {
@@ -79,8 +93,9 @@ export const useProductList = () => {
             ...(searchKeyRef.current
               ? { searchKey: searchKeyRef.current }
               : {}),
-            sortBy: 'sortOrder',
-            sortDirection: SortDirection.ASCENDING,
+            sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
+            sortDirection:
+              appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
             includeCategoryTreeList: true,
             ...(searchKeyRef.current?.length === 0
               ? {
@@ -90,12 +105,13 @@ export const useProductList = () => {
                 }
               : {}),
             statusFilter: 'ACTIVE',
+            schemeType,
           },
         });
       },
-      500
+      300
     );
-  }, [selectedCategories, sellerWorkspaceId]);
+  }, [selectedCategories, sellerWorkspaceId, schemeType]);
 
   useEffect(() => {
     searchKeyRef.current = searchKey;
@@ -128,7 +144,7 @@ export const useProductList = () => {
     apiResponseData: memoizedProducts,
     isLoading: productsResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey, selectedCategories],
+    dependencies: [searchKey, selectedCategories, appliedFilters],
     isError: productsResponse.isError,
   });
 
@@ -229,5 +245,9 @@ export const useProductList = () => {
     isLoading:
       pageNo === 1 &&
       (productsResponse?.isUninitialized || productsResponse?.isLoading),
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   };
 };

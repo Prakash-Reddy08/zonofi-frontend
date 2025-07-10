@@ -133,6 +133,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     netWeight: '',
     volume: '',
     facets: [],
+
+    additionalUOM: '',
+    weightUOM: '',
   });
 
   React.useEffect(() => {
@@ -186,6 +189,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         netWeight: '',
         volume: '',
         facets: [],
+        additionalUOM: '',
+        weightUOM: '',
       });
     }
   }, [isOpenDrawer]);
@@ -255,6 +260,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
+        additionalUOM: formData?.additionalUOM,
+        weightUOM: formData?.weightUOM,
       };
 
       if (isOpenDrawer?.type === 'edit') {
@@ -512,6 +519,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           grossWeight: productDetails.grossWeight?.toString() || '',
           netWeight: productDetails.netWeight?.toString() || '',
           volume: productDetails.volume?.toString() || '',
+          weightUOM: productDetails.weightUOM?.toString() || '',
+          additionalUOM: productDetails.additionalUOM?.toString() || '',
         });
       }
     }

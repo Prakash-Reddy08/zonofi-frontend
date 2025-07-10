@@ -16,7 +16,7 @@ export const JTBDSidebarHeader: React.FC<JTBDSidebarHeaderProps> = ({
       <div className="close-button" onClick={handleClose}>
         <SHARED_SVGS.ChecklistCloseComp width={20} height={20} />
       </div>
-      <div className="objective-container">
+      <div className="jtbd-objective-container">
         <span className="objective-label primary-font-regular">User Guide</span>
         <span className="primary-font-semibold objective-title">{heading}</span>
       </div>

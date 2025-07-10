@@ -27,6 +27,7 @@ import { campaignSchema } from './campaign-schema';
 import {
   buttonsActionSchema,
   ctaUrlSchema,
+  flowActionSchema,
   interactiveSchema,
   listActionSchema,
 } from './interactive-template-schema';
@@ -76,3 +77,5 @@ export type InteractiveListAction = z.infer<typeof listActionSchema>;
 export type InteractiveButtonAction = z.infer<typeof buttonsActionSchema>;
 
 export type InteractiveCtaUrlAction = z.infer<typeof ctaUrlSchema>;
+
+export type InteractiveFlowAction = z.infer<typeof flowActionSchema>;

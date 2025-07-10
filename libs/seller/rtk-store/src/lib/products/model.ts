@@ -255,6 +255,11 @@ export interface ProductVariants {
   redirectUrl?: string;
   stockQuantity?: string;
 
+  additionalUOM?: string;
+  weightUOM?: string;
+  popularity?: number;
+  salesOrg?: any;
+
   // Unified assets
   assets?:
     | {

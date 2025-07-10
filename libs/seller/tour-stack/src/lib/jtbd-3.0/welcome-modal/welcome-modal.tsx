@@ -6,7 +6,12 @@ import {
 } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import './welcome-modal.scss';
-import { dispatch, updateIsJTBDTourActive } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateCurrentTourId,
+  updateIsJTBDTourActive,
+  updateIsTourActive,
+} from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 
 interface WelcomeHighlight {
@@ -27,31 +32,40 @@ export const WelcomeModal = ({ onClose, tradeName }: WelcomeModalProps) => {
 
   const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
     {
-      heading: 'Setup digital order management on WhatsApp 📦📲🛒',
+      heading: 'Capture Orders Directly from Your Whatsapp Store',
+      description:
+        'Show complete catalogs with photos and capture handwritten/text/voice/cart orders synced with Tally/ERP.',
+      imageUrl: SHARED_PNGS.WelcomeCard1,
+      btnText: 'View',
+      onBtnClick: () => {
+        dispatch(updateCurrentTourId('order_management'));
+        dispatch(updateIsJTBDTourActive(true));
+        navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+      },
+    },
+    // {
+    //   heading: 'Integrate Field & Operations Teams',
+    //   description:
+    //     'View and Manage all business chats on WhatsApp - distributors, sales teams, operations - in one virtual Dashboard.',
+    //   imageUrl: SHARED_PNGS.WelcomeCard1,
+    //   btnText: 'View',
+    //   onBtnClick: () => {
+    //     dispatch(updateCurrentTourId('user_tour'));
+    //     dispatch(updateIsTourActive(true));
+    //     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+    //   },
+    // },
+    {
+      heading: 'Grow revenue by WhatsApp Campaigns! 🚀',
       description:
         'Quickly add new customer details to manage and streamline your client interactions.',
       imageUrl: SHARED_PNGS.WelcomeCard1,
       btnText: 'View',
       onBtnClick: () => {
-        dispatch(updateIsJTBDTourActive(true));
-        navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+        dispatch(updateCurrentTourId('user_tour'));
+        dispatch(updateIsTourActive(true));
+        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
       },
-    },
-    {
-      heading: 'Grow revenue by WhatsApp Campaigns! 🚀',
-      description:
-        'Quickly add new customer details to manage and streamline your client interactions.',
-      imageUrl: SHARED_PNGS.WelcomeCard1,
-      btnText: 'View',
-      onBtnClick: () => {},
-    },
-    {
-      heading: 'Grow revenue by WhatsApp Campaigns! 🚀',
-      description:
-        'Quickly add new customer details to manage and streamline your client interactions.',
-      imageUrl: SHARED_PNGS.WelcomeCard1,
-      btnText: 'View',
-      onBtnClick: () => {},
     },
   ];
 

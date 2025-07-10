@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   CommonButton,
+  FilterButton,
   ProductList,
   SuccessModal,
   useProductList,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
-import { ProductCardVariant } from '@zonofi/zono-money-store';
+import { FilterRoute, ProductCardVariant } from '@zonofi/zono-money-store';
 import './general-pricing-screen.scss';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
@@ -29,9 +30,11 @@ export const GeneralPricingScreen: React.FC = () => {
     successState,
     setSuccessState,
     isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   } = useProductList();
-
-  const [showSearch, setShowSearch] = useState(false);
 
   return (
     <BaseLayout
@@ -41,6 +44,10 @@ export const GeneralPricingScreen: React.FC = () => {
           {
             icon: <SearchIcon color="#ffffff" />,
             onPress: () => setShowSearch(true),
+          },
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
           },
         ],
         showSearch,
@@ -66,6 +73,8 @@ export const GeneralPricingScreen: React.FC = () => {
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
         isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <div className="save-prices-btn">

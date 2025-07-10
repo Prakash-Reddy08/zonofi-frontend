@@ -1,11 +1,15 @@
 import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, ToastNew } from '@zonofi/shared';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
 import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import './sales-team-container.scss';
 import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
 import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
+import {
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -20,6 +24,7 @@ export const SalesTeamContainer: React.FC = () => {
     addSalesTeamDetails,
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
+    actionToastData,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -54,7 +59,7 @@ export const SalesTeamContainer: React.FC = () => {
         ),
         role: (
           <span className="sales-team-text primary-font-regular">
-            {eachSales?.userType ?? '-'}
+            {eachSales?.teamMemberRole[0]?.title ?? '-'}
           </span>
         ),
         plannedMeeting: (
@@ -103,6 +108,7 @@ export const SalesTeamContainer: React.FC = () => {
                   });
                 },
                 fontColor: 'black',
+                className: 'kebab-menu-each-option',
               },
               {
                 icon: SHARED_SVGS.SuspendAccessIcon,
@@ -225,6 +231,16 @@ export const SalesTeamContainer: React.FC = () => {
           }));
         }}
       />
+      <div style={{ zIndex: '999999' }}>
+        {actionToastData.visibility && (
+          <ToastNew
+            open={actionToastData.visibility}
+            type={actionToastData.type}
+            onClose={() => dispatch(updateActionToastDataVisibility(false))}
+            message={actionToastData.title}
+          />
+        )}
+      </div>
     </div>
   );
 };

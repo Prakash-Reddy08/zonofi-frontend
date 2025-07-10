@@ -1,7 +1,7 @@
-import { ProductList, useProductList } from '@zonofi/seller-hub';
-import React, { useState } from 'react';
+import React from 'react';
+import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
-import { ProductCardVariant } from '@zonofi/zono-money-store';
+import { FilterRoute, ProductCardVariant } from '@zonofi/zono-money-store';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const ProductAvailablityScreen: React.FC = () => {
@@ -18,9 +18,11 @@ export const ProductAvailablityScreen: React.FC = () => {
     searchKey,
     toggleProductAvaiablity,
     isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   } = useProductList();
-
-  const [showSearch, setShowSearch] = useState(false);
 
   return (
     <BaseLayout
@@ -30,6 +32,10 @@ export const ProductAvailablityScreen: React.FC = () => {
           {
             icon: <SearchIcon color="#ffffff" />,
             onPress: () => setShowSearch(true),
+          },
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
           },
         ],
         showSearch,
@@ -54,6 +60,8 @@ export const ProductAvailablityScreen: React.FC = () => {
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
         isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
       />
     </BaseLayout>
   );

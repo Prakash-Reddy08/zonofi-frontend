@@ -32,7 +32,7 @@ const Destination = (props: DestinationProps) => {
   //   }, [dispatchNoteData]);
 
   const styleInputContainer: React.CSSProperties = {
-    fontFamily: 'TTHoves-Regular',
+    fontFamily: 'Segoe-UI-VF',
     fontSize: '14px',
     color: '#091E42',
     padding: '6px 8px',

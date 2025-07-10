@@ -18,7 +18,7 @@ export const PromotionChips: React.FC<PromotionChipsProps> = ({
     <>
       {filteredPromos.slice(0, 2).map((promotionItem) => (
         <View key={promotionItem} className="order-details-promotions-view">
-          <img src={SVGS.FreePromotionIcon} />
+          <img src={SVGS.FreePromotionIcon} width={16} height={16} />
           <Text className="order-details-promotions-text font-regular">
             {promotionItem}
           </Text>
