@@ -1,10 +1,8 @@
 import {
-  getCurrentModuleId,
-  getCurrentStepId,
   getCurrentTooltipId,
   getCurrentTooltipIndex,
-  getCurrentTourId,
   getIsJTBDTourActive,
+  getIsSchemesEmpty,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -17,6 +15,7 @@ export const useJTBDTourController = () => {
   const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
   const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
+  const isSchemesEmpty = useAppSelector(getIsSchemesEmpty);
   const [holdTourRun, setHoldTourRun] = useState<boolean>(false);
 
   const steps = useMemo(() => {
@@ -32,7 +31,11 @@ export const useJTBDTourController = () => {
       let interval: any;
 
       const checkElement = () => {
-        const selectors = JTBDTourTooltipData(currentTooltipId);
+        let tooltipId = currentTooltipId;
+        if (isSchemesEmpty) {
+          tooltipId = 'add-trail-scheme';
+        }
+        const selectors = JTBDTourTooltipData(tooltipId);
         const selector = selectors[0]?.target;
 
         if (!selector) return;
@@ -52,7 +55,7 @@ export const useJTBDTourController = () => {
       return () => clearInterval(interval);
     }
     return () => {};
-  }, [currentTooltipId, isJtbdTourActive]);
+  }, [currentTooltipId, isJtbdTourActive, isSchemesEmpty]);
 
   return {
     checkDrawerReady,

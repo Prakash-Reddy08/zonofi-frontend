@@ -10,7 +10,10 @@ import {
   dispatch,
   findCfaId,
   getActionToastData,
+  getWorkspaceId,
   updateActionToastDataVisibility,
+  updateIsSchemesEmpty,
+  useCreateTrailSchemeMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -106,6 +109,7 @@ export const SchemesScreen: React.FC = () => {
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const loggedInUserType = useGetLoggedInUserType();
@@ -116,6 +120,8 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [createTrailSchemeReq, createTrailSchemeRes] =
+    useCreateTrailSchemeMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
@@ -606,8 +612,16 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    console.log('isOpenDrawer: ', isOpenDrawer);
-  }, [isOpenDrawer]);
+    if (isEmpty(schemesData)) {
+      dispatch(updateIsSchemesEmpty(true));
+    }
+  }, [schemesData]);
+
+  useEffect(() => {
+    if (createTrailSchemeRes?.isSuccess && createTrailSchemeRes?.data) {
+      setSchemeFilters();
+    }
+  }, [createTrailSchemeRes]);
 
   return (
     <>
@@ -668,7 +682,13 @@ export const SchemesScreen: React.FC = () => {
             extraJSXElements={
               isUserPermittedToCreateSchemes
                 ? [
-                    <div className="create-scheme-dropdown">
+                    <div
+                      className={`${
+                        !isEmpty(schemesData)
+                          ? 'jtbd-add-trail-schemes-button'
+                          : ''
+                      }`}
+                    >
                       <CreateSchemeDropdown />
                     </div>,
                   ]
@@ -754,20 +774,84 @@ export const SchemesScreen: React.FC = () => {
                 'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
               }
               button={
-                <ZoButton
-                  onClick={() => {
-                    navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
-                  }}
-                  label={'Add Scheme'}
-                  startIcon={
-                    <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
-                  }
+                <div
+                  className="schemes-empty-view-buttons"
                   style={{
-                    width: '140px',
-                    color: '#ffffff',
-                    fontSize: '14px',
+                    display: 'flex',
+                    gap: '16px',
+                    alignItems: 'center',
                   }}
-                />
+                >
+                  <div
+                    style={{
+                      position: 'relative',
+                      cursor: 'pointer',
+                    }}
+                    className="jtbd-add-trail-schemes-button"
+                    onClick={() => {
+                      createTrailSchemeReq({ workspaceId: workspaceId });
+                    }}
+                  >
+                    <span
+                      className="primary-font-regular"
+                      style={{
+                        display: 'flex',
+                        gap: '8px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                        position: 'absolute',
+                        top: '11px',
+                        left: '16px',
+                        zIndex: 9,
+                      }}
+                    >
+                      <img
+                        alt=""
+                        src={SHARED_SVGS.BulbWithSettings}
+                        width={20}
+                        height={20}
+                      />
+                      Add Trail Schemes
+                    </span>
+                    <ZoButton
+                      onClick={() => {
+                        navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                      }}
+                      label={'Add Trail Schemes'}
+                      startIcon={
+                        <img
+                          alt=""
+                          src={SHARED_SVGS.BulbWithSettings}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        borderRadius: '50px',
+                        background:
+                          'conic-gradient(from 90deg at 50% 50%, var(--Web-Colours-Secoundary-Purple-p-p6, #8C3CFF) 56.18286967277527deg, var(--Web-Colours-Primary-Cyan-p-prim-c6, #32A7E8) 135.17964363098145deg, var(--Web-Colours-Secoundary-Green-p-g6, #2ABB7F) 203.57414960861206deg, var(--Web-Colours-Primary-Blue-p-blu6, #0067FF) 269.7537088394165deg, var(--Web-Colours-Text-black9, #262626) 344.45024728775024deg)',
+                        filter: 'blur(4px)',
+                        width: 'fit-content',
+                        height: 'fit-content',
+                      }}
+                    />
+                  </div>
+                  <span className="">or</span>
+                  <ZoButton
+                    onClick={() => {
+                      navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                    }}
+                    label={'Add Scheme'}
+                    startIcon={
+                      <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                    }
+                    style={{
+                      width: '140px',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                    }}
+                  />
+                </div>
               }
             />
           )}
