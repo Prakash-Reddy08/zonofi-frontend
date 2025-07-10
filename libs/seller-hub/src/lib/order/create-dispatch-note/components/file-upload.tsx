@@ -76,7 +76,7 @@ const FileUpload = (props: FileUploadProps) => {
             {!isEmpty(fileError) ? (
               <span
                 style={{
-                  fontFamily: 'TTHoves-Regular',
+                  fontFamily: 'Segoe-UI-VF',
                   fontSize: '12px',
                   color: 'red',
                 }}
@@ -95,7 +95,7 @@ const FileUpload = (props: FileUploadProps) => {
                   })}
                   <span
                     style={{
-                      fontFamily: 'TTHoves-Regular',
+                      fontFamily: 'Segoe-UI-VF',
                       fontSize: '10px',
                       color: '#808285',
                     }}
@@ -123,8 +123,9 @@ const FileUpload = (props: FileUploadProps) => {
             {getImageIcon(SVGS.UploadIconBlue, '0', '14px')}
             <span
               style={{
-                fontFamily: 'TTHoves-Medium',
+                fontFamily: 'Segoe-UI-VF',
                 fontSize: '14px',
+                fontWeight: 500,
                 color: fileError ? 'red' : '#32A7E8',
               }}
             >

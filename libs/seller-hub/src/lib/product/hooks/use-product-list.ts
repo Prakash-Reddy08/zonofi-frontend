@@ -111,7 +111,7 @@ export const useProductList = () => {
       },
       300
     );
-  }, [selectedCategories, sellerWorkspaceId]);
+  }, [selectedCategories, sellerWorkspaceId, schemeType]);
 
   useEffect(() => {
     searchKeyRef.current = searchKey;
@@ -144,7 +144,7 @@ export const useProductList = () => {
     apiResponseData: memoizedProducts,
     isLoading: productsResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey, selectedCategories],
+    dependencies: [searchKey, selectedCategories, appliedFilters],
     isError: productsResponse.isError,
   });
 

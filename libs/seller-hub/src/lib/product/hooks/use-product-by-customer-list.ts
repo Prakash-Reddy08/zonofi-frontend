@@ -85,7 +85,7 @@ export const useProductByCustomerList = () => {
         },
       });
     }, 300),
-    [selectedCategories, JSON.stringify(appliedFilters)]
+    [selectedCategories, schemeType]
   );
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export const useProductByCustomerList = () => {
     apiResponseData: memoizedProducts,
     isLoading: getProductsListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey, selectedCategories],
+    dependencies: [searchKey, selectedCategories, appliedFilters],
     isError: getProductsListApiResponse.isError,
   });
 
