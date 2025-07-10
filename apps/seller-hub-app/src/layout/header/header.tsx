@@ -53,7 +53,6 @@ export const Header: React.FC<HeaderProps> = ({
       onLeftClick={onSearchLeft}
       handleFocus={(e) => {
         e.preventDefault();
-        console.log('focused');
         setShowSearchWindow?.(true);
       }}
       handleClick={(e) => {

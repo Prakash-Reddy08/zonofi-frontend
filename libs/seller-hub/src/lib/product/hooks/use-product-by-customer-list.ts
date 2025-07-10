@@ -44,6 +44,7 @@ export const useProductByCustomerList = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
 
+  const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
   const lastActionRef = useRef<
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
   >(null);
@@ -63,36 +64,42 @@ export const useProductByCustomerList = () => {
 
   const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
 
-  const fetchProducts = useCallback(
-    debounce((pageParams: { pageNo: number; pageSize: number }) => {
-      getProductsListApi({
-        workspaceId: sellerWorkspaceId,
-        params: {
-          customerId: orderInfo.customerId,
-          ...pageParams,
-        },
-        body: {
-          ...(searchKeyRef.current ? { searchKey: searchKeyRef.current } : {}),
-          sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
-          sortDirection:
-            appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId,
-          includeCategoryTreeList: true,
-          ...(searchKeyRef.current?.length === 0
-            ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
-            : {}),
-          schemeType,
-        },
-      });
-    }, 300),
-    [selectedCategories, schemeType]
-  );
+  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
+    fetchProductsRef.current?.(params);
+  };
 
   useEffect(() => {
-    return () => {
-      fetchProducts.cancel?.();
-    };
-  }, [fetchProducts]);
+    fetchProductsRef.current = debounce(
+      (pageParams: { pageNo: number; pageSize: number }) => {
+        getProductsListApi({
+          workspaceId: sellerWorkspaceId,
+          params: {
+            customerId: orderInfo.customerId,
+            ...pageParams,
+          },
+          body: {
+            ...(searchKeyRef.current
+              ? { searchKey: searchKeyRef.current }
+              : {}),
+            sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
+            sortDirection:
+              appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
+            customerId: orderInfo.customerId,
+            includeCategoryTreeList: true,
+            ...(searchKeyRef.current?.length === 0
+              ? {
+                  categoryCodes: selectedCategories?.map(
+                    (i) => i?.categoryCode
+                  ),
+                }
+              : {}),
+            schemeType,
+          },
+        });
+      },
+      300
+    );
+  }, [selectedCategories, sellerWorkspaceId, schemeType]);
 
   const memoizedProducts = useMemo(() => {
     return (

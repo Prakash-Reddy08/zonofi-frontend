@@ -33,13 +33,13 @@ export const isAnyFilterSelected = (filters: FiltersPayload): boolean => {
   if (!filters) return false;
 
   const listFilter = filters?.listFilter || {};
-  const listSelected = Object.values(listFilter).some((filter: any) =>
-    filter?.values?.some((item: any) => item.selected)
+  const listSelected = Object.values(listFilter).some((filter) =>
+    filter?.values?.some((item) => item.selected)
   );
 
   const sortOptions = filters?.sortOptions || {};
   const sortSelected = Object.values(sortOptions).some(
-    (option: any) => option.selected
+    (option) => option.selected
   );
 
   return listSelected || sortSelected;

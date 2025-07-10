@@ -14,6 +14,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -54,6 +55,10 @@ export const AddProductScreen: React.FC = () => {
           onSearchCancel();
         },
         rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
           {
             icon: <FilterButton route={FilterRoute.Product} />,
             onPress: () => setShowFilter(true),
