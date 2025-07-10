@@ -1010,7 +1010,6 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </button>
               </Tooltip> */}
             </div>
-
             <div className="form-field">
               {/* <label>Pack Size</label> */}{' '}
               {/* <input
@@ -1045,6 +1044,34 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       position: 'static',
                     }}
                   />
+                }
+              />
+            </div>
+          </div>
+          <div className="product-form-row two-columns">
+            <div className="form-field">
+              <ZoSelect
+                title="Weight UoM"
+                value={formData.weightUOM || 'Select UoM'}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  label: `${option.label} (${option.value})`,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) => handleInputChange('weightUOM', value)}
+              />
+            </div>
+            <div className="form-field">
+              <ZoSelect
+                title="Additional UoM"
+                value={formData.additionalUOM || 'Select UoM'}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  label: `${option.label} (${option.value})`,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) =>
+                  handleInputChange('additionalUOM', value)
                 }
               />
             </div>
