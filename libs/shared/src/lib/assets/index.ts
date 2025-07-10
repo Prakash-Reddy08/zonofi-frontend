@@ -502,12 +502,14 @@ import customersPng from './pngs/customers.png';
 import locationPng from './pngs/location.png';
 import CrossIconCircleRed from './svgs/cross-icon-circle-red.svg';
 import SuccessTickIcon from './svgs/success-tick-icon.svg';
+import GreenCheckIcon from './svgs/Check.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
 import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
 import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
 import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
+
 import { ReactComponent as OnBoardingpopuptopIcon } from './svgs/onBoardingpopuptopIcon.svg';
 import { ReactComponent as GrowRevenuWhatsAppIcon } from './svgs/GrowRevenuWhatsAppIcon.svg';
 import { ReactComponent as IncreaseGrowthIcon } from './svgs/IncreaseGrowthIcon.svg';
@@ -1197,6 +1199,7 @@ export const SHARED_SVGS = {
   TickDoneCheckGreen,
   FolderIcon,
   PdfIcon,
+  GreenCheckIcon,
   DeleteNewIcon: DeleteNewIconComponent,
 };
 

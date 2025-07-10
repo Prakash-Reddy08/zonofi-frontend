@@ -116,15 +116,17 @@ export const SalesTeamContainer: React.FC = () => {
                 className: 'kebab-menu-each-option',
               },
               {
-                icon: SHARED_SVGS.SuspendAccessIcon,
-                text: 'Suspend Access',
+                icon: eachSales?.isActive
+                  ? SHARED_SVGS.SuspendAccessIcon
+                  : SHARED_SVGS?.GreenCheckIcon,
+                text: eachSales?.isActive ? 'Suspend Access' : 'Re-Active',
                 onClick: () => {
                   updateTeamMemberAccessFn(
                     eachSales?.employeeCode,
                     eachSales?.isActive
                   );
                 },
-                fontColor: '#DD360C',
+                fontColor: eachSales?.isActive ? '#DD360C' : '#07bc0c',
               },
               {
                 icon: SHARED_SVGS.DeleteIcon,
