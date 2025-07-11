@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import './filter-modal.scss';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/system/Box';
@@ -9,16 +9,13 @@ import { CommonButton } from '../button';
 import {
   applyFiltersByRoute,
   clearAppliedFilters,
+  DateRangeItem,
   dispatch,
   FilterRoute,
-  FiltersPayload,
-  getFilterByRoute,
-  updateFiltersByRoute,
-  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { FilterLeftSection } from './filter-left-section';
 import { FilterRightSection } from './filter-right-section';
-import { initializeStaticFilters, isAnyFilterSelected } from './helpers';
+import { useInitializeFilters, useUrlDateRange } from '../../hooks';
 
 interface FilterModalInterface {
   onClose: () => void;
@@ -32,17 +29,14 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
   route,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [dateRangeSelection, setDateRangeSelection] =
+    useState<DateRangeItem | null>(null);
 
-  const { filters } = useAppSelector(getFilterByRoute(route));
-  const hasSelectedFilters = isAnyFilterSelected(filters);
-
-  useEffect(() => {
-    if (open) initializeStaticFilters(route, filters);
-  }, [open]);
-
-  const onUpdateFilter = (filter: FiltersPayload) => {
-    dispatch(updateFiltersByRoute({ route, filter }));
-  };
+  const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters(
+    route,
+    open
+  );
+  const { updateRange } = useUrlDateRange();
 
   return (
     <SwipeableDrawer
@@ -66,9 +60,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               {'Filter'}
             </Text>
             <TouchableOpacity
-              onPress={() => {
-                dispatch(clearAppliedFilters({ route }));
-              }}
+              onPress={() => dispatch(clearAppliedFilters({ route }))}
             >
               <Text className="filter-modal__heading-subtext font-semibold">
                 {'Clear All'}
@@ -94,6 +86,8 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               currentIndex={currentIndex}
               filters={filters}
               onUpdateFilter={onUpdateFilter}
+              dateRangeSelection={dateRangeSelection}
+              setDateRangeSelection={setDateRangeSelection}
             />
           </View>
         </View>
@@ -101,6 +95,12 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
           <CommonButton
             text="Apply Filter"
             onPress={() => {
+              if (
+                dateRangeSelection?.startDate &&
+                dateRangeSelection?.endDate
+              ) {
+                updateRange(dateRangeSelection);
+              }
               dispatch(applyFiltersByRoute({ route }));
               onClose();
             }}

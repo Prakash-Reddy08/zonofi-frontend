@@ -50,8 +50,7 @@ export const useOrderList = () => {
   const [fetchProductSearchApi, productSearchApiResponse] =
     useGetProductsMutation();
 
-  const { dateRangeSelection: appliedDateRange, updateRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
   const [showFilter, setShowFilter] = useState(false);

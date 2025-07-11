@@ -64,8 +64,7 @@ export const OrderListScreen: React.FC = () => {
     isLoading,
   } = useOrderList();
 
-  const { dateRangeSelection: appliedDateRange, resetRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
 
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' && searchResult
@@ -111,7 +110,7 @@ export const OrderListScreen: React.FC = () => {
                     applyNewDateRange(datesRange);
                   }}
                   handleCustomRange={() => {
-                    setShowCalender(true);
+                    setShowFilter(true);
                   }}
                 />
               ),
