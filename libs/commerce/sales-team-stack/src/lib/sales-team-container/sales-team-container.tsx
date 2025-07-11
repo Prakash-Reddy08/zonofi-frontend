@@ -41,12 +41,10 @@ export const SalesTeamContainer: React.FC = () => {
       (eachSales: any, index) => {
         const roleTitleRaw = eachSales?.teamMemberRole?.[0]?.title ?? '-';
 
-        // Make sure the check is done against enum values as strings
         const isValidRole = (Object.values(TeamRole) as string[]).includes(
           roleTitleRaw
         );
 
-        // If valid, cast to TeamRole for safe usage
         const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
 
         const roleColorClass = roleTitle

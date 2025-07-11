@@ -1,4 +1,3 @@
-// -- RoleEnum.ts --
 export enum TeamRole {
   OrderOperator = 'Order Operator',
   OrderManager = 'Order Manager',
