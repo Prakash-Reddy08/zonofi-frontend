@@ -23,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ALL_ROUTES,
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
@@ -460,7 +461,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
         })
       );
       setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST, {
+        navigate(ALL_ROUTES.DIVISIONS_LIST.path, {
           state: {
             selectedTab: screen === 'Divisions' ? 1 : 0,
           },

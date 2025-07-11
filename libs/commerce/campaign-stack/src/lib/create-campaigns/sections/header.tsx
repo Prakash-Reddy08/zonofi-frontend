@@ -1,0 +1,430 @@
+import React from 'react';
+import {
+  ALL_ROUTES,
+  CustomBeacon,
+  CustomSvg,
+  globalStyles,
+  Hoverable,
+  SHARED_SVGS,
+  TexWithTruncate,
+} from '@zonofi/shared';
+import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
+import {
+  CampaignActionType,
+  dispatch,
+  getChecklistSidebarCompletionStatus,
+  getShowChecklistSidebar,
+  getUserId,
+  PublishStatus,
+  updateSearchActive,
+  updateSearchKey,
+  useAppSelector,
+  CampaignDataProps,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
+} from '@zonofi/seller-rtk-store';
+
+import _ from 'lodash';
+import { useFooter } from '../hooks/useFooter';
+import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
+import { fileData } from '../hooks/useCustomerUpload';
+import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
+import { useNavigate } from 'react-router-dom';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
+
+interface CampaignHeaderProps {
+  steps?: string[];
+  currentStep: string;
+  onClick?: () => void;
+  onClose: () => void;
+  actionType: CampaignActionType;
+  status?: PublishStatus;
+  setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
+  fileData: fileData;
+  fileSize?: {
+    size: number;
+    unit: string;
+  };
+  setWarningModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  isFileParsed?: boolean;
+  campaignData: CampaignDataProps;
+  onButtonClick: () => void;
+  onClickPublish: (publishedNow: boolean) => Promise<void>;
+  onChange: (key: string, val: any) => void;
+  error: string;
+  onCloseDrawer?: () => void;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
+  setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
+  setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
+}
+export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
+  steps,
+  currentStep,
+  onClick,
+  onClose,
+  actionType,
+  status,
+  setActionType,
+  fileData,
+  fileSize,
+  setWarningModal,
+  isFileParsed,
+  onButtonClick,
+  campaignData,
+  onClickPublish,
+  onChange,
+  error,
+  onCloseDrawer,
+  setCurrentStep,
+  setShowTemplateSelectWarning,
+  setPublishNow,
+}) => {
+  const userId = useAppSelector(getUserId);
+  const navigate = useNavigate();
+  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
+  const updatedChecklistItemsStatus = useAppSelector(
+    getChecklistSidebarCompletionStatus
+  );
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const {
+    openAddProductDrawer,
+    openAddCustomerDrawer,
+    setOpenCustomerDrawer,
+    setOpenAddProductDrawer,
+    getPrimaryButtonStatus,
+    isSaveDisabled,
+  } = useFooter({ currentStep, campaignData, fileData, error, actionType });
+
+  const getColor = (status: PublishStatus) => {
+    if (status === PublishStatus.NOT_PUBLISHED) {
+      return {
+        bgColor: '#fdf3ec',
+        fontColor: '#F08943',
+      };
+    }
+
+    return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
+  };
+
+  const renderColseIcon = () => (
+    <Hoverable>
+      {(isHovered) => (
+        <div
+          className="create-campaign-header-coin-close-btn"
+          style={{ backgroundColor: isHovered ? '#ebf6fd' : 'transparent' }}
+          onClick={() => {
+            onCloseDrawer && onCloseDrawer();
+            onClose();
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
+          }}
+        >
+          <CustomSvg
+            svg={SHARED_SVGS.CrossIconComponent}
+            colors={{ fill: isHovered ? '#32A7E8' : '#000000' }}
+          />
+        </div>
+      )}
+    </Hoverable>
+  );
+  return (
+    <div className="create-campaign-header">
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenterJcSpaceBetn,
+          width: '75%',
+        }}
+      >
+        {actionType === CampaignActionType.CREATE_CAMPAIGN ||
+        actionType === CampaignActionType.TEMPLATE_VIEW ? (
+          <>
+            <div className="create-campaign-header-back-icon-header">
+              {currentStep !== 'Template' ? (
+                <img
+                  alt="back-btn"
+                  src={SHARED_SVGS.LeftArrowIcon}
+                  height={'20px'}
+                  width={'20px'}
+                  onClick={() => {
+                    if (currentStep !== 'Details') {
+                      onClick && onClick();
+                    } else {
+                      setActionType &&
+                        setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    }
+                  }}
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              ) : (
+                // <img
+                //   alt="right"
+                //   src={SHARED_SVGS.CloseCrossSvg}
+                //   style={{
+                //     cursor: 'pointer',
+                //   }}
+                //   width={'24px'}
+                //   height={'24px'}
+
+                renderColseIcon()
+              )}
+
+              <GetString
+                text="Create Campaign"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+            </div>
+            <ScreenStepper
+              steps={steps ?? []}
+              activeStep={currentStep ?? ''}
+              setCurrentStep={(val: string) => {
+                setCurrentStep && setCurrentStep(val);
+                if (val === 'Template') {
+                  setActionType &&
+                    setActionType(CampaignActionType.TEMPLATE_VIEW);
+                }
+              }}
+            />
+          </>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
+            <GetString
+              text={
+                actionType === CampaignActionType.UPLOAD_CUSTOMER
+                  ? 'Upload from File'
+                  : actionType === CampaignActionType.CAMPAIGN_EDIT
+                  ? 'Edit Campaign'
+                  : actionType === CampaignActionType.CUSTOMER_EDIT
+                  ? 'Edit Customer'
+                  : 'Edit Product'
+              }
+              fontSize="16px"
+              fontStyle="semibold"
+              style={{ marginRight: 4 }}
+            />
+            {status && (
+              <GetStatus
+                text={status}
+                bgColor={getColor(status).bgColor}
+                fontColor={getColor(status).fontColor}
+                customStyles={{ marginTop: 4 }}
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {actionType === CampaignActionType.UPLOAD_CUSTOMER && isFileParsed ? (
+        <div className="create-campaign-header-upload-preview">
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <img src={SHARED_SVGS.FileNew} style={{ ...globalStyles.mR10 }} />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+                ...globalStyles.mR4,
+              }}
+            >
+              <TexWithTruncate
+                title={fileData?.fileName ?? '-'}
+                truncateValue={26}
+                fontSize={12}
+                fontStyle={'semibold'}
+              />
+              <GetString
+                text={`${fileSize?.size}${fileSize?.unit}`}
+                fontColor="#8C8C8C"
+                fontSize="10px"
+                style={{ marginTop: 0 }}
+              />
+            </div>
+          </div>
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              setWarningModal && setWarningModal(true);
+            }}
+          >
+            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
+          </div>
+        </div>
+      ) : (
+        <>
+          {actionType === CampaignActionType.CREATE_CAMPAIGN ||
+          actionType === CampaignActionType.TEMPLATE_VIEW ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              {currentStep === 'Products' && (
+                <DualButton
+                  primary={{
+                    text: 'Skip',
+                    onClick: () => {
+                      onButtonClick();
+                    },
+                    disabled: false,
+                    backgroundColor: 'transparent',
+                    borderRadius: '4px',
+                    font: 'semibold',
+                    fontColor: '#32A7E8',
+                  }}
+                  buttonStyles={{
+                    ...globalStyles.mR16,
+                  }}
+                />
+              )}
+              <DualButton
+                primary={{
+                  text:
+                    currentStep === 'Template'
+                      ? 'Next'
+                      : currentStep === 'Details'
+                      ? 'Next'
+                      : currentStep === 'Products'
+                      ? 'Next'
+                      : currentStep === 'Customers'
+                      ? 'Next'
+                      : currentStep === 'Preview'
+                      ? campaignData.scheduleEnable
+                        ? 'Schedule Campaign'
+                        : 'Publish Campaign'
+                      : 'Publish Campaign',
+                  onClick: () => {
+                    if (currentStep === 'Details') {
+                      onClickPublish(false);
+                      onButtonClick();
+                    } else if (currentStep === 'Preview') {
+                      onClickPublish(
+                        campaignData.scheduleEnable ? false : true
+                      );
+                      setPublishNow &&
+                        setPublishNow(
+                          _.isEmpty(campaignData.startDate) ? true : false
+                        );
+                    } else if (currentStep === 'Template') {
+                      setShowTemplateSelectWarning &&
+                        setShowTemplateSelectWarning(true);
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
+                    } else {
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted;
+                      onButtonClick();
+                      isChecklistSidebarRendering &&
+                        !updatedChecklistItemsStatus[userId]?.find(
+                          (item) => item?.title === 'Create Campaign'
+                        )?.isCompleted &&
+                        navigate(ALL_ROUTES.HOME_PAGE.path);
+                    }
+                  },
+                  styles: {
+                    ...(currentStep === 'Preview'
+                      ? { padding: '2px 16px' }
+                      : { padding: '0px 16px' }),
+                  },
+                  showArrow: currentStep === 'Preview' ? false : true,
+                  isSendButton: currentStep === 'Preview' ? true : false,
+                  font: 'semibold',
+                  borderRadius: '4px',
+                  disabled: !getPrimaryButtonStatus(),
+                  backgroundColor: !getPrimaryButtonStatus()
+                    ? '#7EC8F1'
+                    : '#32A7E8',
+                }}
+                secondary={undefined}
+              />
+            </div>
+          ) : (
+            actionType === CampaignActionType.CAMPAIGN_EDIT && (
+              <div
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <DualButton
+                  primary={{
+                    text: 'Save',
+                    onClick: () => {
+                      onChange('publishNow', false);
+                      setPublishNow && setPublishNow(false);
+                      onClickPublish(false);
+                      onCloseDrawer && onCloseDrawer();
+                      if (isTourActive) {
+                        if (activeTourStepIndex === 8) {
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (tour) => tour.order === activeChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourStepIndex + 1
+                            )
+                          );
+                        }
+                      } else {
+                        updateTourItemsThroughNormalFlow(
+                          false,
+                          tourDataFromFirebase,
+                          8
+                        );
+                      }
+                    },
+                    showTick: true,
+                    disabled: isSaveDisabled,
+                    backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                    borderRadius: '4px',
+                    font: 'semibold',
+                    width: '169px',
+                  }}
+                  customClassName="tour-campaign-save-button"
+                />
+                {isTourActive && activeTourStepIndex === 8 && (
+                  <CustomBeacon
+                    style={{ top: 'calc(50% - 8px)', left: '-8px' }}
+                  />
+                )}
+              </div>
+            )
+          )}
+        </>
+      )}
+      {openAddCustomerDrawer && (
+        <CustomerAddDrawer
+          isOpenDrawer={openAddCustomerDrawer}
+          setIsOpenDrawer={setOpenCustomerDrawer}
+          getCustomers={() => null}
+          customerDetailsResponse={undefined}
+          getCustomerDetailsIsLoading={false}
+          getCustomerDetailsIsError={false}
+        />
+      )}
+    </div>
+  );
+};

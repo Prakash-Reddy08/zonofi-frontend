@@ -14,10 +14,12 @@ import { campaignSchema } from './campaign-schema';
 import { interactiveSchema } from './interactive-template-schema';
 import { priceListMessageSchema } from './price-list-message-schema';
 
-const actionSchema = z.object({
+export const actionSchema = z.object({
   uuid: z.string(),
   actionTimetoken: z.union([z.string(), z.number()]),
 });
+
+export const actionValueSchema = z.record(z.array(actionSchema));
 
 export const messageTypeSchema = z.nativeEnum(MessageType);
 
@@ -61,7 +63,7 @@ export const invoiceListMessageSchema = z.array(invoiceListItemSchema);
 
 export const mediaSchema = z.object({
   _id: z.string(),
-  name: z.string(),
+  name: z.string().optional(),
   cntType: z.string(),
   type: z.nativeEnum(MediaType),
   size: z.number().optional(),
@@ -69,6 +71,8 @@ export const mediaSchema = z.object({
   cUrl: z.string().optional(),
   text: z.string().optional(),
   caption: z.string().optional(),
+  provider: z.string().optional(),
+  waConfigId: z.string().optional(),
 });
 
 export const textSchema = z.string();
@@ -126,19 +130,23 @@ const messagePayloadSchema = (
         provider: z.string(),
       })
       .optional(),
-    waGroup: z.object({
-      id: z.string(),
-      from: z.string(),
-      name: z.string(),
-      icon: z.string().optional(),
-      timestamp: z.number().optional(),
-    }).optional(),
-    replyData: z.object({
-      id: z.string(),
-      paticipant: z.string(),
-      body: z.string(),
-      name: z.string(),
-    }).optional(),
+    waGroup: z
+      .object({
+        id: z.string(),
+        from: z.string(),
+        name: z.string(),
+        icon: z.string().optional(),
+        timestamp: z.number().optional(),
+      })
+      .optional(),
+    replyData: z
+      .object({
+        id: z.string(),
+        paticipant: z.string(),
+        body: z.string(),
+        name: z.string(),
+      })
+      .optional(),
   });
 
 export const messagePayload = z.union([
@@ -175,6 +183,7 @@ export const messagePayload = z.union([
     type: z.union([
       z.literal(MessageType.CAMPAIGN),
       z.literal(MessageType.TYPEBOT),
+      z.literal(MessageType.WHATSAPP_TEMPLATE),
     ]),
     intent: z.literal(MessageType.CAMPAIGN).optional(),
   }),
@@ -195,7 +204,7 @@ export const messagePayload = z.union([
   }),
 ]);
 
-export const messageActionSchema = z.record(z.record(z.array(actionSchema)));
+export const messageActionSchema = z.record(actionValueSchema);
 
 export const messageEnvelopeSchema = z.object({
   channel: z.string(),

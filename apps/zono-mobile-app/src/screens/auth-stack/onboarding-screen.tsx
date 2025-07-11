@@ -1,6 +1,6 @@
 import React from 'react';
-import { AuthStackNavProps } from '@zonofi/zono-app';
-import { StatusBar, View } from 'react-native';
+import { AuthStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
+import { View } from 'react-native';
 import {
   AsyncStorageKeys,
   GradientButton,
@@ -15,7 +15,7 @@ import {
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
-const ZONODIGITAL_SLIDER_DATA = [
+const SLIDER_DATA = [
   {
     image: <SVGS.ZonoDigitalSliderImg1 />,
     heading: Strings.SEC_ODR_MNGMT,
@@ -34,8 +34,8 @@ const ZONODIGITAL_SLIDER_DATA = [
   },
 ];
 
-const SliderArray = ZONODIGITAL_SLIDER_DATA.map(({ image, heading }, index) => (
-  <OnboardingSlide image={image} heading={heading} key={index} />
+const SliderArray = SLIDER_DATA.map((item, index) => (
+  <OnboardingSlide {...item} key={index} />
 ));
 
 export const OnboardingScreen: React.FC<
@@ -46,8 +46,8 @@ export const OnboardingScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
   };
   return (
-    <View
-      style={[
+    <ScreenWrapper
+      containerStyle={[
         { backgroundColor: colors['lightTheme'].white },
         globalStyles.pH30,
         globalStyles.flex1,
@@ -55,10 +55,6 @@ export const OnboardingScreen: React.FC<
         globalStyles.pB10,
       ]}
     >
-      <StatusBar
-        backgroundColor={colors['lightTheme'].header}
-        barStyle="dark-content"
-      />
       <Swiper
         horizontal={true}
         loop={false}
@@ -87,6 +83,6 @@ export const OnboardingScreen: React.FC<
         />
         <PoweredBy containerStyle={[globalStyles.mT100]} />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

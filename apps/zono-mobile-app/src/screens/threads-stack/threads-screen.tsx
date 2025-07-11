@@ -1,6 +1,7 @@
-import { View } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
 import {
   BottomNavigationStackNavProps,
+  ScreenWrapper,
   ThreadsScreenTabs,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
@@ -13,25 +14,27 @@ import {
   TopHeader,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import React, { useMemo } from 'react';
 import {
   MobileSiftScreen,
+  getShowRoutesState,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
+import { isAndroid } from '@zonofi/common';
 
-const THREADS_FILTER_SCREEN: Record<
-  ThreadsScreenTabs,
-  MobileSiftScreen | undefined
-> = {
+const THREADS_FILTER_SCREEN = (
+  isSales: boolean
+): Record<ThreadsScreenTabs, MobileSiftScreen | undefined> => ({
   [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
-  [ThreadsScreenTabs.Customers]: MobileSiftScreen.CUSTOMER_THREADS,
+  [ThreadsScreenTabs.Customers]: isSales
+    ? undefined
+    : MobileSiftScreen.CUSTOMER_THREADS,
   [ThreadsScreenTabs.Routes]: undefined,
   [ThreadsScreenTabs.Groups]: undefined,
-};
+});
 
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
@@ -40,20 +43,22 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
+  const isSales = loggedInUser === InviteUserType.SALES_LOWER;
   const [selectedTab, setSelectedTab] = React.useState(0);
   const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
+  const showRoutes = useAppSelector(getShowRoutesState);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
 
   const filterScreen: MobileSiftScreen | undefined = useMemo(() => {
-    const tab = Object.values(ThreadsScreenTabs).slice(
-      loggedInUser !== 'sales' ? 1 : 0
-    )[selectedTab];
-    const screen = THREADS_FILTER_SCREEN?.[tab];
+    const tab = Object.values(ThreadsScreenTabs).slice(showRoutes ? 0 : 1)[
+      selectedTab
+    ];
+    const screen = THREADS_FILTER_SCREEN(isSales)?.[tab];
     return screen;
-  }, [selectedTab, loggedInUser]);
+  }, [selectedTab, showRoutes, isSales]);
 
   const handleSearchModalPress = () => {
     //@ts-ignore
@@ -63,45 +68,49 @@ export const ThreadsScreen: React.FC<
   };
 
   const handleOpenAddCustomerModal = () => {
-    ref.current?.onOpenAddCustomerModal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+    });
   };
 
   const handleActiveCheckinModal = () => {
     ref.current?.onOpenActiveCheckInModal();
   };
 
+  useEffect(() => {
+    if (route.params.newCustomer) {
+      ref.current?.onCustomerSuccessModal(route.params.newCustomer);
+    }
+  }, [route.params]);
+
   return (
-    <>
-      <View
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-          {
-            marginBottom: route?.params?.bottomInsets,
-          },
-        ]}
-      >
-        <TopHeader
-          onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer());
-          }}
-          headerText={Strings.THREADS}
-          subHeaderText={subHeaderText}
-          onSearchClick={handleSearchModalPress}
-          onFilterClick={!isDistributor && filterScreen && showFilter}
-          filterScreen={filterScreen}
-          onPlusIconPress={
-            isUserAllowedToAddCustomer && handleOpenAddCustomerModal
-          }
-        />
-        <ThreadsView
-          filterScreen={filterScreen}
-          selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
-          onActiveCheckIn={handleActiveCheckinModal}
-        />
-      </View>
+    <ScreenWrapper
+      containerStyle={[
+        { backgroundColor: colors['lightTheme'].background },
+        { marginBottom: isAndroid() ? route?.params?.bottomInsets : 0 },
+      ]}
+    >
+      <TopHeader
+        onOpenMenuDrawer={() => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }}
+        headerText={Strings.THREADS}
+        subHeaderText={subHeaderText}
+        onSearchClick={handleSearchModalPress}
+        onFilterClick={!isDistributor && filterScreen && showFilter}
+        filterScreen={filterScreen}
+        onPlusIconPress={
+          isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+        }
+      />
+      <ThreadsView
+        filterScreen={filterScreen}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
+        onActiveCheckIn={handleActiveCheckinModal}
+      />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
-    </>
+    </ScreenWrapper>
   );
 };

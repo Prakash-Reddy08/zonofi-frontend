@@ -65,7 +65,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             onClick={onToggleFilter}
           >
             <CustomSvg
-              svg={SHARED_SVGS.FilterNew}
+              svg={SHARED_SVGS.FilterIcon}
               colors={{
                 fill: '#6A6A6A',
               }}
@@ -106,118 +106,136 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
         {isKpiLoading ? (
           <ZoAiCockpitSkeleton />
         ) : (
-          kpiDetailsList?.map((item) => (
-            <div
-              className="kpi-summary-card"
-              style={{ backgroundColor: item?.color_code }}
-            >
+          kpiDetailsList?.map((item) => {
+            let isCurrency = false;
+            let kpi_value = item?.kpi_value;
+            if (
+              (item &&
+                item?.kpi_name?.toLowerCase()?.includes('order value')) ||
+              item?.kpi_name?.toLowerCase()?.includes(' sales per salesperson')
+            ) {
+              isCurrency = true;
+              kpi_value = kpi_value / 100;
+            }
+            return (
               <div
-                className="kpi-summary-card-header seller-font-size-regular"
-                style={theme.fontConfig.regular}
+                className="kpi-summary-card"
+                style={{ backgroundColor: item?.color_code }}
               >
-                {item?.kpi_name}
-              </div>
+                <div
+                  className="kpi-summary-card-header seller-font-size-regular"
+                  style={theme.fontConfig.regular}
+                >
+                  {item?.kpi_name}
+                </div>
 
-              <div className="kpi-summary-card-content">
-                {(item &&
-                  item?.kpi_name?.toLowerCase()?.includes('order value')) ||
-                item?.kpi_name
-                  ?.toLowerCase()
-                  ?.includes(' sales per salesperson') ? (
-                  <SummaryCurrencyValue
-                    value={item?.kpi_value}
-                    popupLabel={item?.kpi_name}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                    }}
-                    className="seller-font-size-heading-large"
-                  >
-                    {Math.abs(
-                      Math.round(
-                        (item?.kpi_value
-                          ? item?.kpi_value
-                          : 0 + Number.EPSILON) * 100
-                      ) / 100
-                    )}
-                  </div>
-                )}
-
-                {item?.comparison_percent ? (
-                  <div
-                    style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
-                  >
-                    <img
-                      alt="trending-up"
-                      src={
-                        item?.comparison_percent < 0
-                          ? SHARED_SVGS.TrendingDownIcon
-                          : SHARED_SVGS.TrendingUpIcon
-                      }
-                      style={{ marginRight: '4px' }}
+                <div className="kpi-summary-card-content">
+                  {isCurrency ? (
+                    <SummaryCurrencyValue
+                      value={kpi_value}
+                      popupLabel={item?.kpi_name}
                     />
+                  ) : (
+                    <div
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                      }}
+                      className="seller-font-size-heading-large"
+                    >
+                      {Math.abs(
+                        Math.round(
+                          (item?.kpi_value
+                            ? item?.kpi_value
+                            : 0 + Number.EPSILON) * 100
+                        ) / 100
+                      )}
+                    </div>
+                  )}
 
-                    <span
+                  {item?.comparison_percent ? (
+                    <div
                       style={{
-                        ...theme.fontConfig.semiBold,
-                        color:
-                          item?.comparison_percent < 0 ? '#DD360C' : '#3FC227',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.mL6,
+                        gap: '2px',
+                        marginLeft: '0px',
+                        lineHeight: '1.4',
+                        alignItems: 'end',
                       }}
-                      className="seller-font-size-small"
                     >
-                      {' '}
-                      {Math.abs(
-                        Math.round(
-                          (item?.comparison_percent
-                            ? item?.comparison_percent
-                            : 0 + Number.EPSILON) * 100
-                        ) / 100
-                      )}
-                      {'% '}
-                    </span>
-                  </div>
-                ) : (
-                  <div
-                    style={{ ...globalStyles.displayFlex, ...globalStyles.mL6 }}
-                  >
-                    <span
+                      <img
+                        alt="trending-up"
+                        src={
+                          item?.comparison_percent < 0
+                            ? SHARED_SVGS.TrendingDownIcon
+                            : SHARED_SVGS.TrendingUpIcon
+                        }
+                      />
+
+                      <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color:
+                            item?.comparison_percent < 0
+                              ? '#DD360C'
+                              : '#2ABB7F',
+                        }}
+                        className="seller-font-size-small"
+                      >
+                        {' '}
+                        {Math.abs(
+                          Math.round(
+                            (item?.comparison_percent
+                              ? item?.comparison_percent
+                              : 0 + Number.EPSILON) * 100
+                          ) / 100
+                        )}
+                        {'% '}
+                      </span>
+                    </div>
+                  ) : compare ? (
+                    <div
                       style={{
-                        ...theme.fontConfig.semiBold,
-                        color: item?.isAbs ? '#DD360C' : '#3FC227',
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.mL6,
                       }}
-                      className="seller-font-size-small"
                     >
-                      {' '}
-                      {Math.abs(
-                        Math.round(
-                          (item?.comparison_percent
-                            ? item?.comparison_percent
-                            : 0 + Number.EPSILON) * 100
-                        ) / 100
-                      )}
-                      {'% '}
-                    </span>
-                  </div>
-                )}
+                      <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color: item?.isAbs ? '#DD360C' : '#3FC227',
+                        }}
+                        className="seller-font-size-small"
+                      >
+                        {' '}
+                        {Math.abs(
+                          Math.round(
+                            (item?.comparison_percent
+                              ? item?.comparison_percent
+                              : 0 + Number.EPSILON) * 100
+                          ) / 100
+                        )}
+                        {'% '}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ))
+            );
+          })
         )}
         {!isKpiLoading && kpiDetailsList.length < 8 && (
           <div
             className="kpi-summary-card align-center kpi-summary-card-add"
             onClick={handleKpiClick}
           >
-            <div className="add-kpi-button">
-              <div
-                className="add-kpi-button-text"
-                style={theme.fontConfig.bold}
-              >
-                +
-              </div>
-            </div>
+            <SHARED_SVGS.AddCircleUnfilled
+              color="#33a7e8"
+              style={{
+                width: '24px',
+                height: '24px',
+              }}
+            />
             <div
               className="add-kpi-text seller-font-size-small"
               style={theme.fontConfig.regular}
@@ -227,16 +245,20 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
           </div>
         )}
       </div>
-      <div
-        style={{
-          flex: '1 1 0',
-          borderTop: '1px solid #D9D9D9',
-        }}
-      ></div>
-      <ZoAiAnalysis
-        kpiDetailsList={kpiDetailsList}
-        isKpiLoading={isKpiLoading}
-      />
+      {compare && (
+        <>
+          <div
+            style={{
+              flex: '1 1 0',
+              borderTop: '1px solid #D9D9D9',
+            }}
+          ></div>
+          <ZoAiAnalysis
+            kpiDetailsList={kpiDetailsList}
+            isKpiLoading={isKpiLoading}
+          />
+        </>
+      )}
     </div>
   );
 };

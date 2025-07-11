@@ -24,12 +24,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteProductFormData } from '../../types';
-import { AvatarNameStatus, taxOptions, uomOptions, SHARED_SVGS } from '@zonofi/shared';
+import {
+  AvatarNameStatus,
+  taxOptions,
+  uomOptions,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import { ZoTooltip } from '@zonofi/zo-components';
 import dayjs from 'dayjs';
 import { width } from '@mui/system';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
@@ -55,7 +61,7 @@ const commonSelectStyles = {
     paddingBottom: '8px',
     color: 'black',
     fontSize: '14px',
-    fontFamily: 'Segoe-UI',
+    fontFamily: 'Segoe-UI-VF',
   },
   '& .MuiOutlinedInput-notchedOutline': {
     borderColor: '#e5e7eb',
@@ -64,11 +70,37 @@ const commonSelectStyles = {
     borderColor: '#e5e7eb',
   },
   // '& .MuiInputBase-input::placeholder': {
-  //   fontFamily: 'Segoe-UI',
+  //   fontFamily: 'Segoe-UI-VF',
   //   fontSize: '10px',
   // },
 };
 
+const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
+  <div
+    onClick={(e) => e.stopPropagation()}
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      position: 'absolute',
+      right: 0,
+    }}
+  >
+    <img
+      src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
+      alt="Arrow Icon"
+      style={{
+        width: '16px',
+        height: '16px',
+        marginRight: '10px',
+        transition: 'transform 0.3s ease',
+        cursor: 'pointer',
+        filter: isOpen
+          ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)'
+          : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)',
+      }}
+    />
+  </div>
+);
 interface OtherDetailsProps {
   formData: CompleteProductFormData;
   setFormData: (data: CompleteProductFormData) => void;
@@ -113,6 +145,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [isFocused, setIsFocused] = useState(false);
+  const [isHeadDivisionDropdownOpen, setIsHeadDivisionDropdownOpen] =
+    useState(false);
+  const [isSelectCfaDropdownOpen, setIsSelectCfaDropdownOpen] = useState(false);
 
   // Selectors
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -153,6 +188,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   console.log(formData, 'formData formData formData');
 
+  const isValidDecimal = (value: string): boolean => {
+    // This regex allows for:
+    // - Optional digits before decimal point
+    // - Optional decimal point followed by up to 2 digits
+    // - Accounts for commas being removed before testing
+    const cleanValue = value.replace(/,/g, '');
+    return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
+  };
+  const [displayMrp, setDisplayMrp] = useState(formData.price || '');
   // Effects
   useEffect(() => {
     if (listDivisionAPIResponse?.isSuccess) {
@@ -170,6 +214,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     });
   };
 
+  useEffect(() => {
+    if (formData.mrp !== displayMrp) {
+      setDisplayMrp(formData.mrp || '');
+    }
+  }, [formData.mrp]);
   // Simplify division change handler
   const handleDivisionChange = (event: SelectChangeEvent<unknown>) => {
     const value = event.target.value as string;
@@ -265,37 +314,60 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   };
 
   return (
-    <div className="other-details-container">
+    <div className="products-other-details-container tour-product-add-drawer tour-product-edit-drawer">
       <div className="product-form-header fixed">
         <div className="header-left">
-          <button className="back-button" onClick={onBack}>
-            <ChevronLeft size={18} />
-          </button>
+          <div className="back-button" onClick={onBack}>
+            <SVGS.LeftArrowComp width={20} height={20} />
+          </div>
           <div className="header-content">
             <h2>Other details</h2>
-            <div className="breadcrumb"><button className="back-button-addNewProduct" onClick={onClose}>Add new product</button> / Product list</div>
+            <div className="breadcrumb primary-font-regular">
+              {/* <button className="back-button-addNewProduct" onClick={onBack}>
+                {isEdit ? 'Edit product' : 'Add new product'}
+              </button>{' '}
+              / Product list */}
+              {formData.title}
+            </div>
           </div>
         </div>
-        <button className="close-button" onClick={onClose} style={{
-          backgroundColor: '#d9d9d9',
-          borderRadius: '50%',
-          padding: '4px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-          <X size={18} />
-        </button>
+        <Tooltip title="Close" arrow>
+          <div
+            className="product-details-header-right-close-icon tour-product-drawer-close-icon"
+            onClick={() => {
+              onClose();
+            }}
+          >
+            <SHARED_SVGS.CloseIconNewComp className="product-details-header-close-icon icon-button" />
+          </div>
+        </Tooltip>
       </div>
 
-      <div className="form-content scrollable">
-        <section className="organize-product" style={{ marginTop: '16px' }}>
-          <h3 style={{ marginBottom: 16, }}>Organize product</h3>
-          {/* <p className="section-description">
+      <div className="product-form-content scrollable">
+        <section
+          className="organize-product primary-font-regular"
+          style={{ marginTop: '16px' }}
+        >
+          <div className="organize-product-header">
+            <span
+              style={{ fontSize: '16px', lineHeight: '22px', color: 'black' }}
+              className="primary-font-semibold"
+            >
+              Organize product
+            </span>
+            <span
+              className="primary-font-regular"
+              style={{ fontSize: '12px', lineHeight: '16px', color: '#8C8C8C' }}
+            >
+              Below are details to classify a product by HSN, UPC, category,
+              division, and CFA assignment.
+            </span>
+          </div>
+          {/* <p className="products-section-description">
             Below are CFAs assigned to this product.
           </p> */}
 
-          <div className="form-row">
+          <div className="product-form-row two-columns">
             <div className="form-field">
               {/* <label>HSN</label>
               <div
@@ -315,7 +387,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   style={{
                     //@ts-ignore
                     '&::placeholder': {
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                       fontSize: '14px',
                     },
                   }}
@@ -337,9 +409,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   maxLength: 8,
                 }}
                 required={false}
-                endAdornment={<span className="character-count">
-                  {formData.hsn?.length || 0}/8
-                </span>} name={''} />
+                endAdornment={
+                  <span className="character-count primary-font-regular">
+                    {formData.hsn?.length || 0}/8
+                  </span>
+                }
+                name={''}
+              />
             </div>
 
             <div className="form-field">
@@ -375,258 +451,382 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   maxLength: 8,
                 }}
                 required={false}
-                endAdornment={<span className="character-count">
-                  {formData.upc?.length || 0}/8
-                </span>} name={''} />
+                endAdornment={
+                  <span className="character-count primary-font-regular">
+                    {formData.upc?.length || 0}/8
+                  </span>
+                }
+                name={''}
+              />
             </div>
           </div>
 
-          <div className="form-field">
-            <div className="form-row">
-              <FormControl fullWidth>
-                <label>Head Division and Division</label>
-                <Select
-                  value={formData.division || ''}
-                  onChange={(e) => handleDivisionChange(e)}
-                  IconComponent={CustomDropdownIcon}
-                  sx={commonSelectStyles}
-                  displayEmpty
-                  renderValue={(selected) => {
-                    if (!selected) {
-                      return (
-                        <span
-                          style={{
-                            color: 'rgba(0, 0, 0, 0.38)',
-                            fontSize: '14px',
-                            fontFamily: 'Segoe-UI',
-                          }}
-                        >
-                          Select Head Division and Division
-                        </span>
-                      );
-                    }
-                    const selectedValue = String(selected);
-                    const selectedDivision = headDivisionOptions
-                      .flatMap((hd) =>
-                        hd.data.map((d) => ({
-                          ...d,
-                          headDivisionName: hd.name,
-                        }))
-                      )
-                      .find((d) => d.code === selectedValue);
+          <div className="product-form-row one-column">
+            <div className="zo-select-container product-select-field">
+              <span
+                className="primary-font-regular"
+                style={{
+                  fontSize: '14px',
+                  color: isHeadDivisionDropdownOpen ? '#32a7e8' : '#000000',
+                }}
+              >
+                Head Division and Division
+              </span>
+              <Select
+                value={formData.division || ''}
+                onChange={(e) => handleDivisionChange(e)}
+                IconComponent={() => (
+                  <ArrowIcon isOpen={isHeadDivisionDropdownOpen} />
+                )}
+                sx={{
+                  '& .MuiSelect-select': {
+                    color: '#bfbfbf',
+                    fontSize: '16px',
+                    padding: '10px',
+                    paddingRight: '0px',
+                    zIndex: 99,
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#32a7e8',
+                  },
+                  borderRadius: '6px',
+                }}
+                className="custom-select font-regular"
+                displayEmpty
+                renderValue={(selected) => {
+                  if (!selected) {
+                    return (
+                      <span
+                        className="seller-font-regular primary-font-regular"
+                        style={{ color: '#bfbfbf' }}
+                      >
+                        Select Head Division and Division
+                      </span>
+                    );
+                  }
+                  const selectedValue = String(selected);
+                  const selectedDivision = headDivisionOptions
+                    .flatMap((hd) =>
+                      hd.data.map((d) => ({
+                        ...d,
+                        headDivisionName: hd.name,
+                      }))
+                    )
+                    .find((d) => d.code === selectedValue);
 
-                    return selectedDivision
-                      ? `${selectedDivision.headDivisionName} / ${selectedDivision.name}`
-                      : '';
-                  }}
-                  MenuProps={{
-                    PaperProps: {
-                      style: {
-                        maxHeight: 400,
-                      },
+                  return (
+                    <div
+                      className="seller-font-regular primary-font-regular"
+                      style={{ color: '#000' }}
+                    >
+                      {selectedDivision
+                        ? `${
+                            selectedDivision.headDivisionName
+                              ? selectedDivision.headDivisionName + ' / '
+                              : ''
+                          }${selectedDivision.name}`
+                        : ''}
+                    </div>
+                  );
+                }}
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      maxHeight: 400,
                     },
-                  }}
-                >
-                  {headDivisionOptions.map((headDiv, index) => [
-                    <ListSubheader
-                      key={`header-${headDiv.code}`}
-                      disableSticky
-                      sx={{ padding: '0px' }}
-                      style={{
-                        fontWeight: 'bold',
-                        fontSize: '12px',
-                        color: '#414854',
-                        lineHeight: '20px',
-                        padding: '0px 16px',
-                        textTransform: 'uppercase',
+                  },
+                }}
+                onOpen={() => setIsHeadDivisionDropdownOpen(true)}
+                onClose={() => setIsHeadDivisionDropdownOpen(false)}
+              >
+                {headDivisionOptions.map((headDiv, index) => [
+                  <ListSubheader
+                    key={`header-${headDiv.code}`}
+                    disableSticky
+                    sx={{ padding: '0px' }}
+                    style={{
+                      fontWeight: 'bold',
+                      fontSize: '12px',
+                      color: '#414854',
+                      lineHeight: '20px',
+                      padding: '0px 16px',
+                      textTransform: 'uppercase',
+                      fontFamily: 'Segoe-UI-VF',
+                    }}
+                  >
+                    {headDiv.name}
+                  </ListSubheader>,
+                  ...(headDiv.data?.map((subDiv) => (
+                    <MenuItem
+                      className="divisionMenuItem"
+                      key={subDiv.code}
+                      value={subDiv.code}
+                      sx={{
+                        '& .option-container': {
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                          boxSizing: 'border-box',
+                          fontFamily: 'Segoe-UI-VF',
+                        },
+                        '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                        '&:hover': {
+                          backgroundColor: '#ebf6fd', // Replace with your desired hover color
+                        },
                       }}
                     >
-                      {headDiv.name}
-                    </ListSubheader>,
-                    ...(headDiv.data?.map((subDiv) => (
+                      {subDiv.name}
+                    </MenuItem>
+                  )) || []),
+                  headDivisionOptions.length - 1 !== index && (
+                    <div
+                      key={`divider-${headDiv.code}`}
+                      className="head-divison-divider"
+                    />
+                  ),
+                ])}
+              </Select>
+            </div>
+          </div>
+
+          <div className="product-form-row one-column">
+            {formData.division && (
+              <div className="zo-select-container product-select-field">
+                <span
+                  className="primary-font-regular"
+                  style={{
+                    fontSize: '14px',
+                    color: isSelectCfaDropdownOpen ? '#32a7e8' : '#000000',
+                  }}
+                >
+                  Select CFAs
+                  <span style={{ color: '#DD360C', marginLeft: '2px' }}>*</span>
+                </span>
+                <FormControl
+                  fullWidth
+                  error={
+                    formData.division &&
+                    (!formData.cfas || formData.cfas.length === 0)
+                  }
+                >
+                  <Select
+                    multiple
+                    value={formData.cfas?.map((cfa) => cfa.cfaCode) || []}
+                    onChange={(event) => {
+                      event.stopPropagation();
+                      const selectedIds = event.target.value as string[];
+                      const selectedCfas = cfaSearchAPIResponse?.data?.cfas
+                        ?.filter((cfa) =>
+                          selectedIds.includes(cfa.fulfillmentLocationCode)
+                        )
+                        .map((cfa) => ({
+                          ...cfa,
+                          minOrderQty: 1,
+                          cfaCode: cfa.fulfillmentLocationCode || '',
+                        }));
+                      console.log(selectedCfas, 'selectedCfas');
+                      selectedCfas &&
+                        setFormData({
+                          ...formData,
+                          cfas: selectedCfas || [],
+                        });
+                    }}
+                    IconComponent={() => (
+                      <ArrowIcon isOpen={isSelectCfaDropdownOpen} />
+                    )}
+                    sx={{
+                      '& .MuiSelect-select': {
+                        color: '#bfbfbf',
+                        fontSize: '16px',
+                        padding: '10px',
+                        paddingRight: '0px',
+                        zIndex: 99,
+                      },
+                      '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                        borderColor: '#32a7e8',
+                      },
+                      borderRadius: '6px',
+                    }}
+                    className="custom-select font-regular"
+                    renderValue={(selected) => (
+                      <Box
+                        sx={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}
+                      >
+                        {formData.cfas?.map((cfa) => (
+                          <Chip
+                            key={cfa.id}
+                            label={cfa.supplierName}
+                            size="small"
+                            className="seller-font-regular primary-font-regular"
+                            onMouseDown={(e) => e.stopPropagation()}
+                            deleteIcon={
+                              <X
+                                size={16}
+                                onMouseDown={(e) =>
+                                  handleChipDelete(cfa.cfaCode, e)
+                                }
+                              />
+                            }
+                            onDelete={() => {}} // Empty handler to show delete icon
+                            style={{
+                              margin: '2px',
+                              fontFamily: 'Segoe-UI-VF',
+                              fontSize: '14px',
+                            }}
+                          />
+                        ))}
+                      </Box>
+                    )}
+                    MenuProps={{
+                      PaperProps: {
+                        style: {
+                          maxHeight: 400,
+                        },
+                      },
+                    }}
+                    onOpen={() => setIsSelectCfaDropdownOpen(true)}
+                    onClose={() => setIsSelectCfaDropdownOpen(false)}
+                  >
+                    <MenuItem
+                      disableRipple
+                      style={{
+                        padding: '8px 16px',
+                        position: 'sticky',
+                        top: 0,
+                        backgroundColor: 'white',
+                        zIndex: 1,
+                      }}
+                      sx={{
+                        '& .option-container': {
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          gap: '12px',
+                          boxSizing: 'border-box',
+                          fontFamily: 'Segoe-UI-VF',
+                        },
+                        '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                        '&:hover': {
+                          backgroundColor: '#ebf6fd',
+                        },
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      <TextField
+                        size="small"
+                        placeholder="Search CFAs..."
+                        className="primary-font-regular seller-font-regular"
+                        value={cfaSearchTerm}
+                        onChange={(e) => handleCfaSearch(e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        fullWidth
+                        variant="outlined"
+                        sx={{
+                          '& .MuiOutlinedInput-root': {
+                            backgroundColor: '#f9fafb',
+                          },
+                          '& .MuiOutlinedInput-input': {
+                            fontFamily: 'Segoe-UI-VF',
+                            fontSize: '14px',
+                          },
+                        }}
+                        style={{ fontSize: '14px', fontFamily: 'Segoe-UI-VF' }}
+                      />
+                    </MenuItem>
+                    {cfaSearchAPIResponse.isLoading && (
                       <MenuItem
-                        className="divisionMenuItem"
-                        key={subDiv.code}
-                        value={subDiv.code}
+                        disabled
+                        style={{ justifyContent: 'center' }}
+                        sx={{
+                          '& .option-container': {
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: '12px',
+                            boxSizing: 'border-box',
+                            fontFamily: 'Segoe-UI-VF',
+                          },
+                          '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                          '&:hover': {
+                            backgroundColor: '#ebf6fd',
+                          },
+                        }}
+                      >
+                        Loading...
+                      </MenuItem>
+                    )}
+                    {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
+                      <MenuItem
+                        key={cfa.id}
+                        value={cfa.fulfillmentLocationCode}
                         style={{
                           fontSize: '14px',
                           color: '#414854',
                           textTransform: 'capitalize',
-                          lineHeight: '20px',
                           padding: '8px 16px',
-                          background: 'white',
                         }}
                         sx={{
-                          '&.Mui-selected': {
-                            backgroundColor: '#E8F4FA !important',
+                          '& .option-container': {
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            gap: '12px',
+                            boxSizing: 'border-box',
+                            fontFamily: 'Segoe-UI-VF',
+                          },
+                          '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                          '&:hover': {
+                            backgroundColor: '#ebf6fd',
                           },
                         }}
                       >
-                        {subDiv.name}
-                      </MenuItem>
-                    )) || []),
-                    headDivisionOptions.length - 1 !== index && (
-                      <div
-                        key={`divider-${headDiv.code}`}
-                        className="head-divison-divider"
-                      />
-                    ),
-                  ])}
-                </Select>
-              </FormControl>
-            </div>
-          </div>
-
-          {formData.division && (
-            <div className="form-field">
-              <label>
-                Select CFAs
-                <span style={{ color: '#DD360C', marginLeft: '2px' }}>*</span>
-              </label>
-              <FormControl
-                fullWidth
-                error={
-                  formData.division &&
-                  (!formData.cfas || formData.cfas.length === 0)
-                }
-              >
-                <Select
-                  multiple
-                  value={formData.cfas?.map((cfa) => cfa.cfaCode) || []}
-                  onChange={(event) => {
-                    event.stopPropagation();
-                    const selectedIds = event.target.value as string[];
-                    const selectedCfas = cfaSearchAPIResponse?.data?.cfas
-                      ?.filter((cfa) =>
-                        selectedIds.includes(cfa.fulfillmentLocationCode)
-                      )
-                      .map((cfa) => ({
-                        ...cfa,
-                        minOrderQty: 1,
-                        cfaCode: cfa.fulfillmentLocationCode || '',
-                      }));
-                    console.log(selectedCfas, 'selectedCfas');
-                    selectedCfas &&
-                      setFormData({
-                        ...formData,
-                        cfas: selectedCfas || [],
-                      });
-                  }}
-                  IconComponent={CustomDropdownIcon}
-                  renderValue={(selected) => (
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                      {formData.cfas?.map((cfa) => (
-                        <Chip
-                          key={cfa.id}
-                          label={cfa.supplierName}
-                          size="small"
-                          onMouseDown={(e) => e.stopPropagation()}
-                          deleteIcon={
-                            <X
-                              size={16}
-                              onMouseDown={(e) =>
-                                handleChipDelete(cfa.cfaCode, e)
-                              }
-                            />
-                          }
-                          onDelete={() => { }} // Empty handler to show delete icon
-                          style={{ margin: '2px' }}
+                        <Checkbox
+                          checked={formData.cfas?.some(
+                            (selected) =>
+                              selected.cfaCode === cfa.fulfillmentLocationCode
+                          )}
+                          style={{ padding: '4px' }}
                         />
-                      ))}
-                    </Box>
-                  )}
-                  sx={{
-                    ...commonSelectStyles,
-                    height: 'auto',
-                    minHeight: '40px',
-                    '& .MuiSelect-select': {
-                      ...commonSelectStyles['& .MuiSelect-select'],
-                      padding: '8px',
-                    },
-                  }}
-                  MenuProps={{
-                    PaperProps: {
-                      style: {
-                        maxHeight: 400,
-                      },
-                    },
-                  }}
-                >
-                  <MenuItem
-                    disableRipple
-                    style={{
-                      padding: '8px 16px',
-                      position: 'sticky',
-                      top: 0,
-                      backgroundColor: 'white',
-                      zIndex: 1,
-                    }}
-                    onKeyDown={(e) => e.stopPropagation()}
-                  >
-                    <TextField
-                      size="small"
-                      placeholder="Search CFAs..."
-                      value={cfaSearchTerm}
-                      onChange={(e) => handleCfaSearch(e.target.value)}
-                      onClick={(e) => e.stopPropagation()}
-                      fullWidth
-                      variant="outlined"
-                      sx={{
-                        '& .MuiOutlinedInput-root': {
-                          backgroundColor: '#f9fafb',
-                        },
-                      }}
-                    />
-                  </MenuItem>
-                  {cfaSearchAPIResponse.isLoading && (
-                    <MenuItem disabled style={{ justifyContent: 'center' }}>
-                      Loading...
-                    </MenuItem>
-                  )}
-                  {cfaSearchAPIResponse?.data?.cfas?.map((cfa) => (
-                    <MenuItem
-                      key={cfa.id}
-                      value={cfa.fulfillmentLocationCode}
-                      style={{
-                        fontSize: '14px',
-                        color: '#414854',
-                        textTransform: 'capitalize',
-                        padding: '8px 16px',
-                      }}
-                    >
-                      <Checkbox
-                        checked={formData.cfas?.some(
-                          (selected) =>
-                            selected.cfaCode === cfa.fulfillmentLocationCode
-                        )}
-                        style={{ padding: '4px' }}
-                      />
-                      {cfa.supplierName}
-                    </MenuItem>
-                  ))}
-                  {!cfaSearchAPIResponse.isLoading &&
-                    cfaSearchAPIResponse?.data?.cfas?.length === 0 && (
-                      <MenuItem disabled style={{ justifyContent: 'center' }}>
-                        No CFAs found
+                        {cfa.supplierName}
                       </MenuItem>
+                    ))}
+                    {!cfaSearchAPIResponse.isLoading &&
+                      cfaSearchAPIResponse?.data?.cfas?.length === 0 && (
+                        <MenuItem
+                          disabled
+                          style={{ justifyContent: 'center' }}
+                          sx={{
+                            '& .option-container': {
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              gap: '12px',
+                              boxSizing: 'border-box',
+                              fontFamily: 'Segoe-UI-VF',
+                            },
+                            '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                            '&:hover': {
+                              backgroundColor: '#ebf6fd',
+                            },
+                          }}
+                        >
+                          No CFAs found
+                        </MenuItem>
+                      )}
+                  </Select>
+                  {formData.division &&
+                    (!formData.cfas || formData.cfas.length === 0) && (
+                      <div
+                        style={{
+                          color: '#DD360C',
+                          fontSize: '12px',
+                          marginTop: '4px',
+                          fontFamily: 'Segoe-UI-VF',
+                        }}
+                      >
+                        Please select at least one CFA
+                      </div>
                     )}
-                </Select>
-                {formData.division &&
-                  (!formData.cfas || formData.cfas.length === 0) && (
-                    <div
-                      style={{
-                        color: '#DD360C',
-                        fontSize: '12px',
-                        marginTop: '4px',
-                        fontFamily: 'Segoe-UI',
-                      }}
-                    >
-                      Please select at least one CFA
-                    </div>
-                  )}
-              </FormControl>
-            </div>
-          )}
+                </FormControl>
+              </div>
+            )}
+          </div>
           {/* {formData.cfas && formData.cfas.length > 0 && (
             <div className="moq-inputs" style={{ marginTop: '10px' }}>
               {formData.cfas.map((cfa) => (
@@ -659,13 +859,15 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           )} */}
         </section>
 
-        <section className="pricing-tax">
-          <h3>Pricing and tax</h3>
-          <p className="section-description">
-            Provide the pricing details and tax information for your product.
-          </p>
+        <section className="pricing-tax primary-font-regular">
+          <div className="pricing-tax-header">
+            <h3>Pricing and tax</h3>
+            <p className="products-section-description">
+              Provide the pricing details and tax information for your product.
+            </p>
+          </div>
 
-          <div className="form-row">
+          <div className="product-form-row two-columns">
             <div className="form-field">
               {/* <label>MRP</label>
               <div className="input-wrapper" style={{ position: 'relative' }}>
@@ -681,103 +883,70 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div> */}
               <ZoInputText
                 title="MRP"
-                placeholder="200"
+                placeholder="Ex: 200"
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                onBlur={() => {}}
                 inputFieldProps={{
                   name: 'mrp',
-                  value: formData.mrp || '',
-                  onChange: (e) => handleInputChange('mrp', e.target.value),
+                  value: displayMrp || '',
+                  onChange: (e) => {
+                    if (isValidDecimal(e.target.value)) {
+                      setDisplayMrp(e.target.value);
+                      handleInputChange('mrp', e.target.value);
+                    }
+                  },
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={<span>₹</span>} name={''} />
-
+                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
+                name={''}
+              />
             </div>
 
             <div className="form-field">
-              {/* <label>Tax Category</label> */}
-              <FormControl fullWidth>
-                {/* <Select
-                  value={formData.taxCategory || ''}
-                  onChange={(e) =>
-                    handleInputChange('taxCategory', e.target.value)
-                  }
-                  IconComponent={CustomDropdownIcon}
-                  sx={commonSelectStyles}
-                  displayEmpty
-                  renderValue={(selected) => {
-                    if (!selected) {
-                      return (
-                        <span
-                          style={{
-                            color: 'rgba(0, 0, 0, 0.38)',
-                            fontSize: '14px',
-                            fontFamily: 'Segoe-UI',
-                          }}
-                        >
-                          Select Tax Category
-                        </span>
-                      );
-                    }
-                    return (
-                      taxOptions.find((option) => option.value === selected)
-                        ?.label || ''
-                    );
-                  }}
-                >
-                  {taxOptions.map((option) => (
-                    <MenuItem
-                      key={option.value}
-                      value={option.value}
-                      style={{
-                        fontSize: '14px',
-                        color: '#414854',
-                        textTransform: 'capitalize',
-                        padding: '8px 16px',
-                      }}
-                    >
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </Select> */}
-                <ZoSelect
-                  title="Tax Category"
-                  value={formData.taxCategory || 'Select Tax Category'}
-                  options={taxOptions.map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                  }))}
-                  placeholder="Select Tax Category"
-                  onSelectValue={(value) => handleInputChange('taxCategory', value)}
-                  required={false} // Set `true` if the field is required
-                // endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                // customInputStyle={{
-                //   color: formData.taxCategory ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
-                //   fontSize: '14px',
-                //   paddingTop: '10px',
-                //   paddingBottom: '10px',
-                //   fontFamily: 'Segoe UI',
-                // }}
-                />
-              </FormControl>
-
+              <ZoSelect
+                title="Tax Category"
+                value={formData?.taxCategory || 'Select Tax Category'}
+                options={taxOptions?.map((option) => ({
+                  value: option?.value,
+                  label: option?.label,
+                }))}
+                customZoContainerStyle={{
+                  width: '100%',
+                }}
+                placeholder="Select Tax Category"
+                onSelectValue={(value) =>
+                  handleInputChange('taxCategory', value)
+                }
+                renderValue={(val) => {
+                  const foundLabel = taxOptions.find(
+                    (option) => option.value === val
+                  )?.label;
+                  return (
+                    <div className="primary-font-regular">
+                      {foundLabel || val}
+                    </div>
+                  );
+                }}
+                required={false} // Set `true` if the field is required
+              />
             </div>
           </div>
         </section>
 
-        <section className="base-unit">
-          <h3>Base unit and pack size</h3>
-          <p className="section-description">
-            Specify the base unit of measure and packaging details for your
-            product.
-          </p>
+        <section className="base-unit primary-font-regular">
+          <div className="base-unit-header">
+            <h3>Base unit and pack size</h3>
+            <p className="products-section-description">
+              Specify the base unit of measure and packaging details for your
+              product.
+            </p>
+          </div>
 
-          <div className="form-row ">
+          <div className="product-form-row two-columns">
             <div className="form-field">
               {/* <label>Base UoM</label> */}
-              <FormControl fullWidth>
-                {/* <Select
+              {/* <Select
                   value={formData.baseUom || ''}
                   onChange={(e) => handleInputChange('baseUom', e.target.value)}
                   IconComponent={CustomDropdownIcon}
@@ -790,7 +959,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                           style={{
                             color: 'rgba(0, 0, 0, 0.38)',
                             fontSize: '14px',
-                            fontFamily: 'Segoe-UI',
+                            fontFamily: 'Segoe-UI-VF',
                           }}
                         >
                           Select UoM
@@ -818,27 +987,17 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     </MenuItem>
                   ))}
                 </Select> */}
-                <ZoSelect
-                  title="Base UoM"
-                  value={formData.baseUom || 'Select UoM'}
-                  options={uomOptions.map((option) => ({
-                    value: option.value,
-                    label: `${option.label} (${option.value})`,
-                  }))}
-                  placeholder="Select UoM"
-                  onSelectValue={(value) => handleInputChange('baseUom', value)}
-                  endAdornment={<CustomDropdownIcon />} // Custom dropdown icon
-                  customInputStyle={{
-                    color: formData.baseUom ? '#000' : '#8C8C8C', // Black for selected value, gray for placeholder
-
-                  }}
-                  singleSelect={true} // Ensure it's a single-select dropdown
-                  required={false} // Optional: Set to true if it's required
-                  disabled={false} // Optional: Disable the select if needed
-                />
-
-              </FormControl>
-              <Tooltip
+              <ZoSelect
+                title="Base UoM"
+                value={formData.baseUom || 'Select UoM'}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  label: `${option.label} (${option.value})`,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) => handleInputChange('baseUom', value)}
+              />
+              {/* <Tooltip
                 title="Select the unit of measure for your product"
                 arrow
               >
@@ -849,13 +1008,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 >
                   i
                 </button>
-              </Tooltip>
+              </Tooltip> */}
             </div>
-
             <div className="form-field">
-              {/* <label>Pack Size</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
+              {/* <label>Pack Size</label> */}{' '}
+              {/* <input
                   type="number"
                   placeholder="10"
                   value={formData.packSize || ''}
@@ -863,236 +1020,275 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('packSize', e.target.value)
                   }
                 /> */}
-                <ZoInputText
-                  title="Pack Size"
-                  placeholder="10"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'packSize',
-                    value: formData.packSize || '',
-                    onChange: (e) => handleInputChange('packSize', e.target.value),
-                    type: 'number',
-                  }}
-                  required={false} name={''} />
-                {/* <Tooltip
-                  title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Enter the Pack size, e.g., 6 bottles, 12 pcs, 500g pack, etc."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark' />
-              </div>
+              <ZoInputText
+                title="Pack Size"
+                placeholder="Ex: 10"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'packSize',
+                  value: formData.packSize || '',
+                  onChange: (e) =>
+                    handleInputChange('packSize', e.target.value),
+                  type: 'number',
+                }}
+                required={false}
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title="Number of units in a single pack. Helps define how the product is sold or dispatched"
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
             </div>
           </div>
-          <div className="form-row">
+          <div className="product-form-row two-columns">
+            <div className="form-field">
+              <ZoSelect
+                title="Weight UoM"
+                value={formData.weightUOM || 'Select UoM'}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  label: `${option.label} (${option.value})`,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) => handleInputChange('weightUOM', value)}
+              />
+            </div>
+            <div className="form-field">
+              <ZoSelect
+                title="Additional UoM"
+                value={formData.additionalUOM || 'Select UoM'}
+                options={uomOptions.map((option) => ({
+                  value: option.value,
+                  label: `${option.label} (${option.value})`,
+                }))}
+                placeholder="Select UoM"
+                onSelectValue={(value) =>
+                  handleInputChange('additionalUOM', value)
+                }
+              />
+            </div>
+          </div>
+          <div className="product-form-row one-column">
             <div className="form-field">
               {/* <label>Box Quantity</label> */}
-              <div className="input-wrapper zoinputIcon" style={{width:'48%'}}>
-                {/* <input
+              {/* <input
                   type="number"
                   placeholder="1"
                   value={formData.boxQty || ''}
                   onChange={(e) => handleInputChange('boxQty', e.target.value)}
                 /> */}
-                <ZoInputText
-                  title="Box Quantity"
-                  placeholder="1"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'boxQty',
-                    value: formData.boxQty || '',
-                    onChange: (e) => handleInputChange('boxQty', e.target.value),
-                    type: 'number',
-                  }}
-                  required={false} // Optional, can be changed if needed
-                  name={''} />
-                {/* <Tooltip
-                  title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark' />
-              </div>
+              <ZoInputText
+                title="Box Quantity"
+                placeholder="Ex: 1"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'boxQty',
+                  value: formData.boxQty || '',
+                  onChange: (e) => handleInputChange('boxQty', e.target.value),
+                  type: 'number',
+                }}
+                required={false} // Optional, can be changed if needed
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title="Enter the Box Quantity, e.g., 10, 24, 50, etc."
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
             </div>
           </div>
         </section>
 
-        <section className="product-attributes">
-          <h3>Product attributes</h3>
-          <p className="section-description">
-            Provide the product attributes information for your product.
-          </p>
+        <section className="product-attributes primary-font-regular">
+          <div className="product-attributes-head">
+            <h3>Product attributes</h3>
+            <p className="products-section-description">
+              Provide the product attributes information for your product.
+            </p>
+          </div>
 
-          <div className="form-row">
+          <div className="product-form-row two-columns">
             <div className="form-field">
               {/* <label>Sort Order</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="number"
-                  placeholder="Ex: 1"
-                  value={formData.sortOrder || ''}
-                  onChange={(e) =>
-                    handleInputChange('sortOrder', e.target.value)
-                  }
-                /> */}
-                <ZoInputText
-                  title="Sort Order"
-                  placeholder="Ex: 1"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'sortOrder',
-                    value: formData.sortOrder || '',
-                    onChange: (e) => handleInputChange('sortOrder', e.target.value),
-                    type: 'number',
-                  }}
-                  required={false} // Optional, can be changed if needed
-                  name={''} />
-
-                {/* <Tooltip
-                  title="Specify the display order, e.g., 1 for top, 2 for second, etc."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Specify the display order, e.g., 1 for top, 2 for second, etc."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark'
-                />
-              </div>
+              <ZoInputText
+                title="Sort Order"
+                placeholder="Ex: 1"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'sortOrder',
+                  value: formData.sortOrder || '',
+                  onChange: (e) => {
+                    if (parseFloat(e.target.value) < 0) return;
+                    handleInputChange('sortOrder', e.target.value);
+                  },
+                  type: 'number',
+                }}
+                required={false} // Optional, can be changed if needed
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title="Specify the display order, e.g., 1 for top, 2 for second, etc."
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
             </div>
 
-            <div className="form-field">
-              {/* <label>Remaining Shelf Life</label> */}
+            {/* <div className="form-field">
+              <label>Remaining Shelf Life</label>
               <div className="input-wrapper zoinputIcon">
-                {/* <input
+                <input
                   type="number"
                   placeholder="Enter remaining shelf life"
                   value={formData.shelfLife || ''}
                   onChange={(e) =>
                     handleInputChange('shelfLife', e.target.value)
                   }
-                /> */}
+                />
+                <span className="primary-font-regular">
+                  Remaining Shelf Life
+                </span>
                 <ZoInputText
-                  title="Remaining Shelf Life"
                   placeholder="Enter remaining shelf life"
                   onFocus={() => setIsFocused(true)}
                   onBlur={() => setIsFocused(false)}
                   inputFieldProps={{
                     name: 'shelfLife',
                     value: formData.shelfLife || '',
-                    onChange: (e) => handleInputChange('shelfLife', e.target.value),
+                    onChange: (e) =>
+                      handleInputChange('shelfLife', e.target.value),
                     type: 'number',
                   }}
                   required={false} // Optional, based on your requirements
-                  name={''} />
-
-                {/* <button type="button" className="info-button">
-                  i
-                </button> */}
-              </div>
-            </div>
-          </div>
-
-          <div className="form-row">
-            <div className="form-field">
-              {/* <label>Max Order Qty</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="number"
-                  placeholder="Enter Max Order Qty"
-                  value={formData.maxOrderQty || ''}
-                  onChange={(e) =>
-                    handleInputChange('maxOrderQty', e.target.value)
-                  }
-                /> */}
-                <ZoInputText
-                  title="Max Order Qty"
-                  placeholder="Enter Max Order Qty"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'maxOrderQty',
-                    value: formData.maxOrderQty || '',
-                    onChange: (e) => handleInputChange('maxOrderQty', e.target.value),
-                    type: 'number',
-                  }}
-                  required={false} // Optional, adjust based on requirements
                   name={''}
                 />
 
-                {/* <Tooltip
-                  title="Enter the maximum quantity that can be ordered, e.g., 100 units."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Enter the maximum quantity that can be ordered, e.g., 100 units."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark' />
-              </div>
-            </div>
-
-            <div className="form-field">
-              {/* <label>Qty Multiplier</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="number"
-                  placeholder="Ex: 10"
-                  value={formData.qtyMultiplier || ''}
-                  onChange={(e) =>
-                    handleInputChange('qtyMultiplier', e.target.value)
-                  }
-                /> */}
-                <ZoInputText
-                  title="Qty Multiplier"
-                  placeholder="Ex: 10"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'qtyMultiplier',
-                    value: formData.qtyMultiplier || '',
-                    onChange: (e) => handleInputChange('qtyMultiplier', e.target.value),
-                    type: 'number',
-                  }}
-                  required={false} // Optional, adjust based on requirements
-                  name={''} />
-
-                {/* <button type="button" className="info-button">
+                 <button type="button" className="info-button">
                   i
-                </button> */}
+                </button> 
               </div>
+            </div> */}
+            <div className="form-field">
+              {/* <label>Max Order Qty</label> */}
+              <ZoInputText
+                title="Max Order Qty"
+                placeholder="Enter Max Order Qty"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'maxOrderQty',
+                  value: formData.maxOrderQty || '',
+                  onChange: (e) => {
+                    if (parseFloat(e.target.value) < 0) return;
+                    handleInputChange('maxOrderQty', e.target.value);
+                  },
+                  type: 'number',
+                }}
+                required={false} // Optional, adjust based on requirements
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title="Enter the maximum quantity that can be ordered, e.g., 100 units."
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
             </div>
           </div>
 
-          <div className="form-row">
+          <div className="product-form-row two-columns">
             <div className="form-field">
-              {/* <label>Product Expiry</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
+              {/* <label>Qty Multiplier</label> */}
+              <ZoInputText
+                title="Qty Multiplier"
+                placeholder="Ex: 10"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'qtyMultiplier',
+                  value: formData.qtyMultiplier || '',
+                  onChange: (e) => {
+                    if (parseFloat(e.target.value) < 0) return;
+                    handleInputChange('qtyMultiplier', e.target.value);
+                  },
+                  type: 'number',
+                }}
+                required={false} // Optional, adjust based on requirements
+                name={''}
+              />
+            </div>
+            <div className="form-field">
+              {/* <label>Conditions</label> */}
+
+              {/* <input
+                  type="text"
+                  placeholder="Enter few conditions"
+                  value={formData.conditions || ''}
+                  onChange={(e) =>
+                    handleInputChange('conditions', e.target.value)
+                  }
+                /> */}
+              {/* <ZoInputText
+                  title="Conditions"
+                  placeholder="Enter few conditions"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'conditions',
+                    value: formData.conditions || '',
+                    onChange: (e) => handleInputChange('conditions', e.target.value),
+                    type: 'text',
+                  }}
+                  required={false} // Adjust based on requirements
+                  name={''}
+                /> */}
+              <ZoSelect
+                title="Conditions"
+                placeholder="Select a Condition"
+                options={[
+                  { value: 'New', label: 'New' },
+                  { value: 'Old', label: 'Old' },
+                ]}
+                value={formData.conditions || 'Select a Condition'}
+                onSelectValue={(selectedValue) =>
+                  handleInputChange('conditions', selectedValue)
+                }
+                required={false} // Adjust based on requirements
+              />
+            </div>
+          </div>
+
+          {/* <div className="product-form-row two-columns"> */}
+          {/* <div className="form-field"> */}
+          {/* <label>Product Expiry</label> */}
+          {/* <div className="input-wrapper zoinputIcon"> */}
+          {/* <input
                   type="date"
                   value={formData.expiryDate || ''}
                   onChange={(e) =>
@@ -1100,7 +1296,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   }
                   min={new Date().toISOString().split('T')[0]}
                 /> */}
-                {/* <ZoInputText
+          {/* <ZoInputText
                   title="Product Expiry"
                   placeholder="Select a date"
                   onFocus={() => setIsFocused(true)}
@@ -1122,11 +1318,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     i
                   </button>
                 </Tooltip> */}
+          {/* <span className="primary-font-regular">Product Expiry</span>
                 <ZoDatePicker
-                  label={''}
-                  title="Product Expiry"
+                  label=""
                   placeholder="DD-MM-YYYY"
-                  value={formData.expiryDate ? dayjs(formData.expiryDate) : null}
+                  value={
+                    formData.expiryDate ? dayjs(formData.expiryDate) : null
+                  }
                   onChange={(e) => {
                     const formattedDate = e ? e.format('YYYY-MM-DD') : '';
                     handleInputChange('expiryDate', formattedDate);
@@ -1135,192 +1333,115 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   dateFeildStyleProps={{ paddingRight: 28 }}
                   endAdornment={getImageIcon(SHARED_SVGS.CalendarIcon, '0px')}
                   inputFieldProps={{ padding: '6px 8px' }}
-                />
-
-
-              </div>
-            </div>
-
-            <div className="form-field">
-              {/* <label>Conditions</label> */}
-              
-                {/* <input
-                  type="text"
-                  placeholder="Enter few conditions"
-                  value={formData.conditions || ''}
-                  onChange={(e) =>
-                    handleInputChange('conditions', e.target.value)
-                  }
                 /> */}
-                {/* <ZoInputText
-                  title="Conditions"
-                  placeholder="Enter few conditions"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'conditions',
-                    value: formData.conditions || '',
-                    onChange: (e) => handleInputChange('conditions', e.target.value),
-                    type: 'text',
-                  }}
-                  required={false} // Adjust based on requirements
-                  name={''}
-                /> */}
-                <FormControl fullWidth>
-                <ZoSelect
-                  title="Conditions"
-                  placeholder="Select a Condition"
-                  options={[
-                    { value: 'New', label: 'New' },
-                    { value: 'Old', label: 'Old' },
-                  ]}
-                  value={formData.conditions || 'Select a Condition'}
-                  onSelectValue={(selectedValue) =>
-                    handleInputChange('conditions', selectedValue)
-                  }
-                  required={false} // Adjust based on requirements
-                  />
-                </FormControl>
-
-                {/* <button type="button" className="info-button">
-                  i
-                </button> */}
-              
-            </div>
-          </div>
+          {/* </div> */}
+          {/* </div> */}
+          {/* </div> */}
         </section>
 
-        <section className="shipping-size">
-          <h3>Shipping and size</h3>
-          <p className="section-description">
-            Specify the shipping and size details for your product. product.
-          </p>
+        <section className="shipping-size primary-font-regular">
+          <div className="shipping-size-header">
+            <h3>Shipping and size</h3>
+            <p className="products-section-description">
+              Specify the shipping and size details for your product. product.
+            </p>
+          </div>
 
-          <div className="form-row">
+          <div className="product-form-row two-columns">
             <div className="form-field">
               {/* <label>Gross Weight</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="text"
-                  placeholder="Ex: 1.2 kg"
-                  value={formData.grossWeight || ''}
-                  onChange={(e) =>
-                    handleInputChange('grossWeight', e.target.value)
-                  }
-                /> */}
-                <ZoInputText
-                  title="Gross Weight"
-                  placeholder="Ex: 1.2 kg"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'grossWeight',
-                    value: formData.grossWeight || '',
-                    onChange: (e) => handleInputChange('grossWeight', e.target.value),
-                    type: 'text',
-                  }}
-                  required={false} // Optional, set to true if the field is mandatory
-                  name={''}
-                />
-
-                {/* <Tooltip
-                  title="Enter the total weight including packaging, e.g., 1.2 kg."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Enter the total weight including packaging, e.g., 1.2 kg."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark' />
-
-              </div>
+              <ZoInputText
+                title="Gross Weight"
+                placeholder="Ex: 1.2 kg"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'grossWeight',
+                  value: formData.grossWeight || '',
+                  onChange: (e) =>
+                    handleInputChange('grossWeight', e.target.value),
+                  type: 'text',
+                }}
+                required={false} // Optional, set to true if the field is mandatory
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title="Enter the total weight including packaging, e.g., 1.2 kg."
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
             </div>
 
             <div className="form-field">
-              {/* <label>Net Weight</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="text"
-                  placeholder="Ex: 1.0 kg"
-                  value={formData.netWeight || ''}
-                  onChange={(e) =>
-                    handleInputChange('netWeight', e.target.value)
-                  }
-                /> */}
-                <ZoInputText
-                  title="Net Weight"
-                  placeholder="Ex: 1.0 kg"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'netWeight',
-                    value: formData.netWeight || '',
-                    onChange: (e) => handleInputChange('netWeight', e.target.value),
-                    type: 'text',
-                  }}
-                  required={false} // Optional, set to true if the field is mandatory
-                  name={''}
-                />
-
-                {/* <Tooltip
-                  title="Enter the net weight of the product, e.g., 1.0 kg."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Enter the net weight of the product, e.g., 1.0 kg."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark' />
-              </div>
+              <ZoInputText
+                title="Net Weight"
+                placeholder="Ex: 1.0 kg"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'netWeight',
+                  value: formData.netWeight || '',
+                  onChange: (e) =>
+                    handleInputChange('netWeight', e.target.value),
+                  type: 'text',
+                }}
+                required={false} // Optional, set to true if the field is mandatory
+                name={''}
+                endAdornment={
+                  <ZoTooltip
+                    title="Enter the net weight of the product, e.g., 1.0 kg."
+                    arrowDirection="bottom"
+                    buttonText="i"
+                    theme="dark"
+                    buttonStyle={{
+                      position: 'static',
+                    }}
+                  />
+                }
+              />
             </div>
           </div>
-          <div className="form-row" style={{ width: 'calc(50% - 1rem' }}>
+          <div className="product-form-row one-column">
             <div className="form-field">
-              {/* <label>Volume</label> */}
-              <div className="input-wrapper zoinputIcon">
-                {/* <input
-                  type="text"
-                  placeholder="Ex: 500 ml"
-                  value={formData.volume || ''}
-                  onChange={(e) => handleInputChange('volume', e.target.value)}
-                /> */}
-                <ZoInputText
-                  title="Volume"
-                  placeholder="Ex: 500 ml"
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  inputFieldProps={{
-                    name: 'volume',
-                    value: formData.volume || '',
-                    onChange: (e) => handleInputChange('volume', e.target.value),
-                    type: 'text',
-                  }}
-                  required={false} // Optional, set to true if the field is mandatory
-                  name={''}
-                />
-
-                {/* <Tooltip
-                  title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
-                  arrow
-                >
-                  <button type="button" className="info-button">
-                    i
-                  </button>
-                </Tooltip> */}
-                <ZoTooltip
-                  title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
-                  arrowDirection="bottom"
-                  buttonText="i"
-                  theme='dark' />
-              </div>
+              <ZoInputText
+                title="Volume"
+                placeholder="Ex: 500 ml"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'volume',
+                  value: formData.volume || '',
+                  onChange: (e) => handleInputChange('volume', e.target.value),
+                  type: 'text',
+                }}
+                required={false} // Optional, set to true if the field is mandatory
+                name={''}
+                endAdornment={
+                  <div
+                    className=""
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <ZoTooltip
+                      title="Enter the product volume, e.g., 500 ml, 1 cubic meter, etc."
+                      arrowDirection="bottom"
+                      buttonText="i"
+                      theme="dark"
+                      buttonStyle={{
+                        position: 'static',
+                      }}
+                    />
+                  </div>
+                }
+              />
             </div>
           </div>
         </section>
@@ -1338,11 +1459,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           left: 0,
           right: 0,
           padding: '1rem',
-          backgroundColor: 'white',
+          paddingLeft: '24px',
+          paddingRight: '24px',
           borderTop: '1px solid #e5e7eb',
           display: 'flex',
           justifyContent: 'space-around',
           zIndex: 100,
+          backgroundColor: '#132c45',
         }}
       >
         {/* <button
@@ -1355,13 +1478,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           Cancel
         </button>
         */}
-        <ZoButton className='font-semiBold'
-          style={{ width: '40%', marginLeft: 24, }}
+        <ZoButton
+          className="primary-font-semibold"
+          style={{ width: '40%', marginLeft: 24 }}
           label="Cancel"
           variant="secondaryDanger"
-          size='medium'
-          shape='squared'
-          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          size="medium"
+          shape="squared"
+          startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
           // endIcon={<ArrowForwardIcon />}
           onClick={onClose}
         />
@@ -1375,9 +1499,10 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           {isEdit ? 'Continue' : 'Add Product'}
         </button> */}
 
-        <ZoButton className='font-semiBold'
-          style={{ width: '40%', marginRight: 24, }}
-          label="Add Product"
+        <ZoButton
+          className="font-semiBold"
+          style={{ width: '40%', marginRight: 24 }}
+          label={isEdit ? 'Update Product' : 'Add Product'}
           variant="primary"
           size="medium"
           shape="squared"

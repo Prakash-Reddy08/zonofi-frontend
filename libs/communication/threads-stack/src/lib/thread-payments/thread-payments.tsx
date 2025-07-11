@@ -68,7 +68,7 @@ export const getThreadPaymentItem = (
           dispatch(
             updateChatActionDrawer({
               open: true,
-              type: ChatActionType.VIEW_PAYMENT,
+              type: ChatActionType.REVIEW_AND_ACCEPT_PAYMENT,
               entityId: payment?.id,
               customerId: payment?.inviteId,
               onClickNavigation: () => {

@@ -74,7 +74,7 @@ const DatePickers = (props: DatePickerProps) => {
     <Icon
       disabled={disabled}
       type={'font-awesome'}
-      name={ !disabled && open ? 'sort-up' : 'sort-down'}
+      name={!disabled && open ? 'sort-up' : 'sort-down'}
       size={12}
       color={`${open || value ? '#091E42' : '#BFC0C2'}`}
     />
@@ -129,7 +129,7 @@ const DatePickers = (props: DatePickerProps) => {
                   color: `${open ? '#091E42' : '#BFC0C2'}`,
                   opacity: 1,
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                   display: 'block !important',
                 },
               },

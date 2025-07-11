@@ -1,8 +1,11 @@
+import React, { useEffect, useMemo } from 'react';
 import {
+  dispatch,
+  updateDefaultOrderSourceFiles,
   useGetOrderDetailsMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import { mapOrderSourceFilesWithMediaType } from '../../helpers';
 
 export const useOrderDetailsFetch = (
   orderId: string,
@@ -11,7 +14,7 @@ export const useOrderDetailsFetch = (
 ) => {
   const [fetchOrder, orderResponse] = useGetOrderDetailsMutation();
   const [fetchPoFile, poFileResponse] = useGetTrackPODetailsMutation();
-  const isPOFile = React.useMemo(() => isNaN(Number(orderId)), [orderId]);
+  const isPOFile = useMemo(() => isNaN(Number(orderId)), [orderId]);
   const getOrder = React.useCallback(() => {
     if (!isPOFile) {
       fetchOrder({
@@ -40,5 +43,17 @@ export const useOrderDetailsFetch = (
     }
   }, [customerId, isPOFile, orderId, sellerWorkspaceId]);
 
-  return { getOrder, orderResponse, poFileResponse };
+  const poOrderSourceFiles = useMemo(() => {
+    return mapOrderSourceFilesWithMediaType(
+      poFileResponse?.data?.orderSourceFiles
+    );
+  }, [poFileResponse?.data?.orderSourceFiles]);
+
+  useEffect(() => {
+    if (poOrderSourceFiles?.length) {
+      dispatch(updateDefaultOrderSourceFiles(poOrderSourceFiles));
+    }
+  }, [poOrderSourceFiles]);
+
+  return { getOrder, orderResponse, poFileResponse, poOrderSourceFiles };
 };

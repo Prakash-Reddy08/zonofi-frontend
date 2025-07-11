@@ -223,9 +223,8 @@ export const AboutChannelView: React.FC<AboutChannelViewProps> = ({
                 onClick={() => setIsEditView(true)}
                 label={'Edit Details'}
                 startIcon={
-                  <img
-                    src={SHARED_SVGS.EditPencilIconWhite}
-                    alt=""
+                  <SHARED_SVGS.EditIcon
+                    color="white"
                     width={'20px'}
                     height={'20px'}
                   />

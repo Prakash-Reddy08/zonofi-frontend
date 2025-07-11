@@ -115,14 +115,14 @@ export const CampaignTrackingCTWA: React.FC<CampaignTrackingCTWAProps> = ({
                   key={item.key}
                   ref={inputRef}
                   value={ctwaInfo[item.key]}
-                  label={` ${item.label} `}
+                  label={`${item.label}`}
                   onChangeText={(text) => onCtwaInfoChangeText(item.key, text)}
                   onValidate={(isValid) => onValidate(item.key, isValid)}
-                  textInputheight={47}
                   containerStyle={[
                     globalStyles.width100,
                     globalStyles.alignSelfCenter,
                     globalStyles.height47,
+                    globalStyles.pV0,
                     index !== ctwaInputs.length - 1 && globalStyles.mB20,
                   ]}
                   keyboardType={item.keyboardType}

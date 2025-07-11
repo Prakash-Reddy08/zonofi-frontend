@@ -223,14 +223,14 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               z.mainText ===
               convertCamelCaseToRegularCase(
                 //@ts-ignore
-                configDetailsRes?.data?.config[x].toString()
+                configDetailsRes?.data?.config[x]?.toString() || ''
               )
           )?.id;
           settingsObj.settingValue = {
             id: id ?? name,
             mainText: convertCamelCaseToRegularCase(
               //@ts-ignore
-              configDetailsRes?.data?.config[x].toString()
+              configDetailsRes?.data?.config[x]?.toString() || ''
             ),
           };
         }

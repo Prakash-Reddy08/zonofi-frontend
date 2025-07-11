@@ -375,7 +375,8 @@ export const CreateAndEditCategory: React.FC<CreateAndEditCategory> = ({
                       } else {
                         if (
                           category?.productCount &&
-                          category?.productCount > 0
+                          category?.productCount > 0 &&
+                          category?.childrenData?.length === 0
                         ) {
                           setToastMsg({
                             toast: true,

@@ -48,11 +48,16 @@ export const InVoiceItem = ({
             downloadFormat: 'text/csv',
             startDate: '',
             endDate: '',
-            includeHeaders: false
+            includeHeaders: false,
           },
         });
       }}
-      style={{ flexDirection: 'row', marginVertical: 20, alignItems: 'center' }}
+      style={{
+        flexDirection: 'row',
+        marginTop: 12,
+        marginBottom: 8,
+        alignItems: 'center',
+      }}
     >
       {downloadInvoiceRequest.isLoading ? (
         <ActivityIndicator
@@ -66,7 +71,7 @@ export const InVoiceItem = ({
           name={'download'}
           color={theme.text.primary}
           size={16}
-          style={{ marginRight: 5 }}
+          style={{ marginRight: 12 }}
         />
       )}
       <Text

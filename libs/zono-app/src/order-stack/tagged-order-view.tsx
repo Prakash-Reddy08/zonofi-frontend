@@ -22,17 +22,14 @@ import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { DateRangeInString } from '../types';
 import { getSelectedFilterIds } from '../smart-filter';
 interface TaggedOrderViewProps {
   navigate: (orderId: string, customerId?: string) => void;
-  dateRange: DateRangeInString;
   selectedIds?: string[];
 }
 
 export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
   navigate,
-  dateRange,
   selectedIds = [],
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
@@ -56,6 +53,7 @@ export const TaggedOrderView: React.FC<TaggedOrderViewProps> = ({
     field: 'orderDate',
     direction: 'desc',
   };
+  const dateRange = appliedFilters?.dateRange;
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();

@@ -17,9 +17,11 @@ interface TimeLineProps {
   visits: VisitResponse[];
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
+  visitId?: string;
 }
 const TimeLine = (props: TimeLineProps) => {
-  const { clockinTime, clockOutTime, visits, activityData, mapData } = props;
+  const { clockinTime, clockOutTime, visits, activityData, mapData, visitId } =
+    props;
   const { theme } = React.useContext(ThemeContext);
 
   const Content = styled(TimelineContent)(
@@ -45,6 +47,20 @@ const TimeLine = (props: TimeLineProps) => {
       </TimelineSeparator>
     );
   };
+
+  React.useEffect(() => {
+    if (visitId) {
+      const element = document.querySelector(`.visit-item-${visitId}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        element.classList.remove('flash-effect');
+        element.classList.add('flash-effect');
+        setTimeout(() => {
+          element.classList.remove('flash-effect');
+        }, 1000);
+      }
+    }
+  }, [visitId]);
 
   return (
     <Timeline
@@ -77,13 +93,15 @@ const TimeLine = (props: TimeLineProps) => {
         visits.map((visit) => (
           <Item>
             <SeperatorWithIcon icon={SHARED_SVGS.TimelineLocation} />
-            <Content>
-              <VisitedCard
-                activityData={activityData}
-                visits={visit}
-                mapData={mapData}
-              />
-            </Content>
+            <div className={`visit-item-${visit?.id}`}>
+              <Content>
+                <VisitedCard
+                  activityData={activityData}
+                  visits={visit}
+                  mapData={mapData}
+                />
+              </Content>
+            </div>
           </Item>
         ))}
       <Item>

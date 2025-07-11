@@ -19,9 +19,9 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export const useChatActionViewCampaignDrawer = ({
-  campaignId
+  campaignId,
 }: {
-  campaignId: string
+  campaignId: string;
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -39,7 +39,7 @@ export const useChatActionViewCampaignDrawer = ({
     CampaignActionType.CREATE_CAMPAIGN
   );
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
-  const [selectedTab, setSelectedTab] = useState('Customers');
+  const [selectedTab, setSelectedTab] = useState('Analytics');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
@@ -56,18 +56,6 @@ export const useChatActionViewCampaignDrawer = ({
   });
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
-
-  const tabs = [
-    {
-      tabName: 'Customers',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
-    {
-      tabName: 'Products',
-      tabIcon: SHARED_SVGS.ProductIcon,
-    },
-  ];
-  
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -112,7 +100,6 @@ export const useChatActionViewCampaignDrawer = ({
     );
   }, [campaignId]);
 
-
   const onClickPublish = async (
     sendAll: boolean,
     customerIds?: string[],
@@ -148,7 +135,6 @@ export const useChatActionViewCampaignDrawer = ({
     setActionType,
     selectedTab,
     setSelectedTab,
-    tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
     recentAddedProductIds,
@@ -162,9 +148,9 @@ export const useChatActionViewCampaignDrawer = ({
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
-    isRefreshing, 
+    isRefreshing,
     setIsRefreshing,
-    removalSuccess, 
-    setRemovalSuccess
+    removalSuccess,
+    setRemovalSuccess,
   };
 };

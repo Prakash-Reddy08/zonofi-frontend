@@ -2,7 +2,7 @@ import {
   ChannelTypeEnum,
   IssueStatus,
   dispatch,
-  getAllChannelsAndThreads,
+  getChannelById,
   getChatActionDrawer,
   getWorkspaceId,
   store,
@@ -28,7 +28,7 @@ export const useChatActionViewIssueThread = ({
     [channelId, actionDrawer?.channelId]
   );
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const channelDetails = useAppSelector(getAllChannelsAndThreads)[subChannelId];
+  const channelDetails = getChannelById(subChannelId)(store.getState());
 
   const [updateThreadAPI, updateThreadAPIResponse] =
     useUpdateThreadStateMutation();

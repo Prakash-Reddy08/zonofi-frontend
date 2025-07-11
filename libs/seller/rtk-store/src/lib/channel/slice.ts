@@ -227,10 +227,16 @@ export const commsSlice = createSlice({
     updateNotFoundChannelId(state, action: PayloadAction<string>) {
       state.notFoundChannelId = action.payload;
     },
-    updateGreaterThanChannelsFetchedForNotFoundChannel(state, action: PayloadAction<boolean>) {
+    updateGreaterThanChannelsFetchedForNotFoundChannel(
+      state,
+      action: PayloadAction<boolean>
+    ) {
       state.greaterThanChannelsFetchedForNotFoundChannel = action.payload;
     },
-    updateLessThanChannelsFetchedForNotFoundChannel(state, action: PayloadAction<boolean>) {
+    updateLessThanChannelsFetchedForNotFoundChannel(
+      state,
+      action: PayloadAction<boolean>
+    ) {
       state.lessThanChannelsFetchedForNotFoundChannel = action.payload;
     },
     upsertChannel(
@@ -299,6 +305,9 @@ export const commsSlice = createSlice({
       state.channels = Object.fromEntries(filteredChannels);
       const newChannelId = Object.keys(state.channels)[0];
       state.currentChannelId = newChannelId;
+    },
+    removeCustomerThreads(state, action: PayloadAction<void>) {
+      state.customerThreads = {};
     },
     removeThread(state, action: PayloadAction<string>) {
       const channelId = action.payload;
@@ -466,6 +475,7 @@ export const {
   updateNotFoundChannelId,
   updateGreaterThanChannelsFetchedForNotFoundChannel,
   updateLessThanChannelsFetchedForNotFoundChannel,
+  removeCustomerThreads,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -494,7 +504,7 @@ export const getAllFolders = createSelector(
 export const getWaConfigId = createSelector(
   getCommsSliceState,
   (state) => state.waConfigId
-)
+);
 
 export const getNotFoundChannelId = createSelector(
   getCommsSliceState,
@@ -645,3 +655,17 @@ export const getUserChannelGroups = createSelector(
   getCommsSliceState,
   (state) => state.channelGroups
 );
+
+export const getChannelById = (channelId: string) =>
+  createSelector(
+    getCommsSliceState,
+    (state) =>
+      ({
+        ...state.channels,
+        ...state.waChannels,
+        ...state.appChannels,
+        ...state.customerThreads,
+        ...state.issueThreads,
+        ...state.groupThreads,
+      }?.[channelId])
+  );

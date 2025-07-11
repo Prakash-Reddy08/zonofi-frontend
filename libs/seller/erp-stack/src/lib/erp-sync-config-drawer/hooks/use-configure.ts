@@ -9,11 +9,9 @@ import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 
 export const useConfigure = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [priceLevel, setPriceLevel] = useState('');
-  const [updateErpSyncSettings, updateErpSyncSettingsResponse] =
-    useUpdateErpSyncSettingsMutation();
-  const [getErpSyncSettings, erpSyncSettingsResponse] =
-    useLazyGetErpSyncSettingsQuery();
+  const [productCategory, setProductCategory] = useState<string>('false');
   const [toastMsg, setToastMsg] = useState<TostMsg>({
     toast: false,
     toastType: ToastType.WARNING,
@@ -21,12 +19,43 @@ export const useConfigure = () => {
     msg: '',
   });
 
+  const [updateErpSyncSettings, updateErpSyncSettingsResponse] =
+    useUpdateErpSyncSettingsMutation();
+  const [getErpSyncSettings, erpSyncSettingsResponse] =
+    useLazyGetErpSyncSettingsQuery();
+
+  const updateConfig = () => {
+    if (!_.isEmpty(priceLevel)) {
+      updateErpSyncSettings({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          priceLevel: priceLevel,
+        },
+      });
+    }
+  };
+
+  const isSaveDisabled = _.isEmpty(priceLevel);
+
+  const onUpdateProductCategory = () => {
+    updateErpSyncSettings({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        includeProductCategories: Boolean(productCategory),
+      },
+    });
+  };
+
   useEffect(() => {
     if (updateErpSyncSettingsResponse?.isSuccess) {
       setToastMsg({
         toast: true,
         toastType: ToastType.SUCCESS,
-        msg: `Price Level Updated Successfully`,
+        msg: `Settings Updated Successfully`,
         title: ToastType.SUCCESS,
       });
     } else if (updateErpSyncSettingsResponse?.isError) {
@@ -50,23 +79,14 @@ export const useConfigure = () => {
   useEffect(() => {
     if (erpSyncSettingsResponse?.isSuccess) {
       setPriceLevel(erpSyncSettingsResponse?.data?.priceLevel);
+      setProductCategory(
+        String(erpSyncSettingsResponse?.data?.includeProductCategories)
+      );
     }
   }, [erpSyncSettingsResponse]);
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const updateConfig = () => {
-    if (!_.isEmpty(priceLevel)) {
-      updateErpSyncSettings({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          priceLevel: priceLevel,
-        },
-      });
-    }
-  };
-  const isSaveDisabled = _.isEmpty(priceLevel);
+  console.log('productCategory: ', productCategory);
+
   return {
     priceLevel,
     setPriceLevel,
@@ -74,5 +94,8 @@ export const useConfigure = () => {
     isSaveDisabled,
     toastMsg,
     setToastMsg,
+    productCategory,
+    setProductCategory,
+    onUpdateProductCategory,
   };
 };

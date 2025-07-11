@@ -19,3 +19,10 @@ export interface WorkspaceRole {
   workspaceId: string;
   roles: string[];
 }
+
+export interface Version {
+  version: string;
+  isCurrent: boolean;
+  branchName: string;
+  listUpdateVersions: string[];
+}

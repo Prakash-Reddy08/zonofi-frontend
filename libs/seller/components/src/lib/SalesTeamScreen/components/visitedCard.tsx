@@ -5,12 +5,13 @@ import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
 import _ from 'lodash';
+// import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+
 interface VisitedCarsProps {
   visits: VisitResponse;
   activityData: UseActivityTabState;
@@ -155,14 +156,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
               text={`Address: ${
                 !isEmpty(visits?.customerDetails?.physicalAddress?.address1)
                   ? visits?.customerDetails?.physicalAddress?.address1
-                  : '-'
+                  : 'NA'
               }`}
             />
             <GetString
-              text={`Lat & Lon: ${
+              text={`Lat & Long: ${
                 !isEmpty(visits?.customerDetails?.location)
                   ? `${visits?.customerDetails?.location}`
-                  : '-'
+                  : 'NA'
               }`}
               fontSize="12px"
               fontColor="#758195"
@@ -191,14 +192,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     style={{
                       ...theme.fontConfig.semiBold,
                       fontSize: '12px',
-                      color: '#32A7E8',
-                      textDecoration: 'underline',
-                      cursor: 'pointer',
+                      // color: '#32A7E8',
+                      // textDecoration: 'underline',
+                      // cursor: 'pointer',
                     }}
                   >
                     {order.refOrderNumber}
                   </span>{' '}
-                  <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '}
+                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '} */}
                   <span
                     style={{
                       ...theme.fontConfig.regular,
@@ -253,11 +254,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     <GetString
                       text={payment.paymentRefCode}
                       fontSize="12px"
-                      fontColor="#32A7E8"
-                      showTextUnderLine={true}
-                      style={{ cursor: 'pointer' }}
+                      // fontColor="#32A7E8"
+                      // showTextUnderLine={true}
+                      // style={{ cursor: 'pointer' }}
                     />
-                    <img alt="navigation" src={SHARED_SVGS.Navigation} />
+                    {/* <img alt="navigation" src={SHARED_SVGS.Navigation} /> */}
                   </span>
                 </span>
               </div>
@@ -292,7 +293,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               fontColor="#44546F"
             />
             <GetString
-              text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
+              text={` Lat & Long: ${visits?.lat}, ${visits?.lng}`}
               fontSize="12px"
               fontColor="#44546F"
             />
@@ -458,7 +459,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   fontColor="#151515"
                   fontStyle="semibold"
                 />
-                <GetString
+                {/* <GetString
                   text={`Address: ${isEmpty(location) ? '-' : location}`}
                   fontSize="12px"
                   fontColor="#44546F"
@@ -467,17 +468,17 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
                   fontSize="12px"
                   fontColor="#44546F"
-                />
+                /> */}
               </div>
             </div>
           )}
         </div>
       </div>
-      <CustomerDetailsDrawer
+      {/* <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
-      />
+      /> */}
     </>
   );
 };

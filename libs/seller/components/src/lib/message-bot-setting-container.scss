@@ -1,0 +1,39 @@
+.message-bot-setting-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 12px;
+  background-color: #ffffff;
+
+  &-header {
+    display: flex;
+    align-items: center;
+    &-left {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      &-top {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        .bot-setting-badge {
+          display: flex;
+          align-items: center;
+          border-radius: 4px;
+          background-color: #f0f0f0;
+          color: #000000;
+          padding: 2px 4px;
+        }
+      }
+      .bot-setting-description {
+        color: #8c8c8c;
+      }
+    }
+    &-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+  }
+}

@@ -16,6 +16,7 @@ export interface WabaAccountDetails {
   mobileNumber: number;
   password: string;
   email: string;
+  wabaId: string;
 }
 
 interface WhatappAddWabaAccountDrawerProps {
@@ -25,15 +26,17 @@ interface WhatappAddWabaAccountDrawerProps {
   options: option[];
   handleConnect: () => void;
   handleCreate: () => void;
-  handleShowError: () => void;
   isSuccess: boolean;
   value: string;
-  showError: boolean;
   disabled: boolean;
   isLoading: boolean;
   onChange: (key: string, val: any) => void;
   wabaAccountDetails: WabaAccountDetails;
   wabaResponse: string;
+  errorHandler: {
+    text: string;
+    message: string;
+  };
 }
 
 export const WhatsappAddWabaAccountDrawer: React.FC<
@@ -44,15 +47,14 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   options,
   handleConnect,
   handleCreate,
-  handleShowError,
-  showError,
   isSuccess,
   value,
   disabled,
   isLoading,
   onChange,
   wabaAccountDetails,
-  wabaResponse
+  wabaResponse,
+  errorHandler,
 }) => {
   const [showPassword, setShowPassword] = React.useState<boolean>(false);
 
@@ -60,11 +62,13 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
     setShowPassword((prev) => !prev);
   };
 
+  console.log(errorHandler, 'errorHandler');
+
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
       <div className="add-waba-account-drawer">
         <div className="add-waba-account-drawer-header">
-          <span className="add-waba-account-drawer-header-name font-primary-semibold">
+          <span className="add-waba-account-drawer-header-name primary-font-semibold">
             Connect/Add WABA Account
           </span>
           <img
@@ -77,12 +81,14 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
         </div>
         {!isSuccess ? (
           <div className="add-waba-account-drawer-body">
-            <span className="add-waba-account-drawer-body-heading font-primary-semibold">
-             Connect to existing WABA
-            </span>
-            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
-             Please provide your existing WABA credentials below
-            </span>
+            <div className="add-waba-account-drawer-heading-container">
+              <span className="add-waba-account-drawer-body-heading primary-font-semibold">
+                Connect to existing WABA
+              </span>
+              <span className="add-waba-account-drawer-body-subHeading primary-font-regular">
+                Please provide your existing WABA credentials below
+              </span>
+            </div>
             <div className="add-waba-account-drawer-body-input">
               <div className="add-waba-account-drawer-body-select-container">
                 <ZoSelect
@@ -96,6 +102,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   customInputStyle={{
                     width: '100%',
                     backgroundColor: disabled ? '#F0F0F0' : '#FFFFFF',
+                    fontSize: 14,
                   }}
                 />
               </div>
@@ -103,6 +110,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 title="Project ID"
                 name="projectID"
                 onBlur={() => {}}
+                error={errorHandler?.text === 'projectId'}
                 required={true}
                 placeholder="Enter Project ID"
                 inputFieldProps={{
@@ -110,37 +118,48 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   value: wabaAccountDetails?.projectId || '',
                   onChange: (e) => onChange('projectId', e.target.value),
                   type: 'text',
+                  style: { fontSize: 14 },
+                }}
+                customZoInputContainerStyle={{
+                  gap: 4,
                 }}
               />
             </div>
-            <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
+            <span className="add-waba-account-drawer-body-subHeading primary-font-regular">
               Provide Your Login Details
             </span>
 
             <div className="add-waba-account-drawer-body-input">
               <ZoInputText
-                title="Email ID"
-                name="emailID"
+                title="Email"
+                name="email"
                 onBlur={() => {}}
                 required={true}
+                error={errorHandler?.text === 'email'}
                 inputFieldProps={{
-                  name: 'emailID',
+                  name: 'email',
                   value: wabaAccountDetails?.email || '',
                   onChange: (e) => onChange('email', e.target.value),
                   type: 'email',
+                  style: { fontSize: 14 },
                 }}
-                placeholder="companyname@email.com"
+                customZoInputContainerStyle={{
+                  gap: 4,
+                }}
+                placeholder="example@gmail.com"
               />
               <ZoInputText
                 title="Password"
                 name="password"
                 onBlur={() => {}}
                 required={true}
+                error={errorHandler?.text === 'password'}
                 placeholder="Enter Your Password"
                 inputFieldProps={{
                   type: showPassword ? 'text' : 'password',
                   onChange: (e) => onChange('password', e.target.value),
                   value: wabaAccountDetails?.password || '',
+                  style: { fontSize: 14 },
                 }}
                 showIcon={true}
                 endAdornment={
@@ -150,6 +169,33 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                     onClick={handlePasswordVisibility}
                   />
                 }
+                customZoInputContainerStyle={{
+                  gap: 4,
+                }}
+              />
+            </div>
+
+            <div
+              className="add-waba-account-drawer-body-input"
+              style={{ width: '49%' }}
+            >
+              <ZoInputText
+                title="WABA ID"
+                name="WABAID"
+                onBlur={() => {}}
+                required={true}
+                error={errorHandler?.text === 'WABAID'}
+                inputFieldProps={{
+                  name: 'WABAID',
+                  value: wabaAccountDetails?.wabaId || '',
+                  onChange: (e) => onChange('wabaId', e.target.value),
+                  type: 'wabaId',
+                  style: { fontSize: 14 },
+                }}
+                customZoInputContainerStyle={{
+                  gap: 4,
+                }}
+                placeholder="WABAID"
               />
             </div>
 
@@ -158,25 +204,25 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 <div className="add-waba-account-drawer-body-loading-container">
                   {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
                   <Spinner color="#32A7E8" size="small" />
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
+                  <span className="add-waba-account-drawer-body-loading-container-text primary-font-regular">
                     Verifying Details
                   </span>
                 </div>
                 <div className="add-waba-account-drawer-body-loading-container">
                   <Spinner color="#32A7E8" size="small" />
                   {/* <LoadingSpinner size="small" color="#32A7E8" /> */}
-                  <span className="add-waba-account-drawer-body-loading-container-text font-primary-regular">
+                  <span className="add-waba-account-drawer-body-loading-container-text primary-font-regular">
                     Genrating Auth Key
                   </span>
                 </div>
               </div>
             )}
-            {showError && (
-              <IncorrectCredsSnackbar errorTxt="Provided user name or password is incorrect." />
+            {errorHandler?.text && (
+              <IncorrectCredsSnackbar errorTxt={errorHandler?.message} />
             )}
             <div className="add-waba-account-drawer-body-button-container">
               <ZoButton
-                className="font-primary-semibold"
+                className="primary-font-semibold"
                 label="Connect Account"
                 onClick={handleConnect}
                 // isLoading={isLoading}
@@ -190,15 +236,15 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                   fontSize: '14px',
                 }}
               />
-              <span className="add-waba-account-drawer-body-button-text1 font-primary-regular">
+              {/* <span className="add-waba-account-drawer-body-button-text1 primary-font-regular">
                 Or
               </span>
               <div
-                className="add-waba-account-drawer-body-button-text2 font-primary-semibold"
+                className="add-waba-account-drawer-body-button-text2 primary-font-semibold"
                 onClick={handleCreate}
               >
                 Add New Account
-              </div>
+              </div> */}
             </div>
           </div>
         ) : (

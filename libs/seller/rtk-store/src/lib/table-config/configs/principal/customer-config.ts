@@ -1,12 +1,12 @@
 import { ColumnConfig, CustomersColumnKey } from '../../model';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
-  checkBox:{
-    name:'',
-    field: "checkbox",
+  checkBox: {
+    name: '',
+    field: 'checkbox',
     isCheckboxField: false,
   },
-  slNumber: { name: 'S.No' },
+  // slNumber: { name: 'S.No' },
   customerSelection: {
     name: 'Customer',
     field: 'checkboxText',
@@ -20,7 +20,7 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   //   name: 'Status',
   //   field: 'customerListStatusTag',
   // },
-  customerCode: { name: 'Customer Code',field:'component' },
+  customerCode: { name: 'Customer Code', field: 'component' },
   routes: {
     name: 'Routes',
     field: 'component',
@@ -31,10 +31,15 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     field: 'component',
     isComponent: true,
   },
+  // priceList: {
+  //   name: 'Price List',
+  //   field: 'component',
+  //   isComponent: true,
+  // },
   // mobileNumber: {
   //   name: 'Mobile Number',
   // },
-  numberOfDivisions: { name: 'No. of divisions', alignment: 'flex-end' },
+  // numberOfDivisions: { name: 'No. of Divisions', alignment: 'flex-end' },
   // dlNumber: {
   //   name: 'DL Number',
   // },
@@ -49,6 +54,24 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     name: 'Team Members',
     alignment: 'flex-end',
     field: 'addAction',
+  },
+  creditLimit: {
+    name: 'Credit Limit',
+    alignment: 'flex-end',
+    isAdditional: true,
+    isVisible: false,
+  },
+  outstanding: {
+    name: 'Outstanding',
+    alignment: 'flex-end',
+    isAdditional: true,
+    isVisible: false,
+  },
+  city: {
+    name: 'City',
+    alignment: 'flex-end',
+    isAdditional: true,
+    isVisible: false,
   },
   action: {
     name: 'Actions',

@@ -12,6 +12,7 @@ import {
   DateRangeInString,
   EmptyStateView,
   globalStyles,
+  ScreenWrapper,
   Strings,
   SVGS,
   TopHeader,
@@ -90,11 +91,8 @@ export const CustomerCheckinListScreen: React.FC<
   ];
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.CHECKIN_LIST}
@@ -206,6 +204,6 @@ export const CustomerCheckinListScreen: React.FC<
         label="Select Range"
       />
       <CheckinSearchModal ref={checkinSearchModalRef} data={sortedData || []} />
-    </View>
+    </ScreenWrapper>
   );
 };

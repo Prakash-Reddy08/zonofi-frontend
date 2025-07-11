@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Role, Workspace} from './model';
+import { Role, Workspace } from './model';
 import _ from 'lodash';
 import { workspaceApi } from './api';
 
@@ -20,13 +20,14 @@ export const initialWorkspaceState: workspaceState = {
     address: null,
     userId: '',
     createdDate: null,
-    updatedDate: "",
+    updatedDate: '',
     updatedBy: null,
     profilePic: null,
     timeZone: '',
     isBuyer: false,
     isSeller: false,
     defaultCurrencyCode: '',
+    gstValidityEndDate: '',
     isoLanguageCode: null,
     isoCountryCode: null,
     businessDetails: {
@@ -43,7 +44,7 @@ export const initialWorkspaceState: workspaceState = {
         state: '',
         neighborhood: '',
         formatted: '',
-        suburb: ''
+        suburb: '',
       },
       gstPortalUserName: null,
       legalName: '',
@@ -54,7 +55,7 @@ export const initialWorkspaceState: workspaceState = {
       isAutoInvoiceComm: false,
       communicationHierarchy: null,
       routeHierarchy: null,
-      companyRefCode: ''
+      companyRefCode: '',
     },
     user: {
       mobile: '',
@@ -67,13 +68,13 @@ export const initialWorkspaceState: workspaceState = {
       refreshToken: '',
       isVerified: false,
       integrationToken: '',
-      workspaceId: ''
+      workspaceId: '',
     },
     workspaceMembers: [],
     client: [],
-    role: Role.Admin
+    role: Role.Admin,
   },
-  workspaces: []
+  workspaces: [],
 };
 
 export const workspaceSlice = createSlice({
@@ -84,24 +85,22 @@ export const workspaceSlice = createSlice({
       if (!_.isEmpty(action.payload)) {
         state.workspace = action.payload[0];
         state.workspaces = action.payload;
-         }
+      }
     },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       workspaceApi.endpoints.getWorkspace.matchFulfilled,
-      (state,action) => {
-        workspaceSlice.caseReducers.addWorkspace(state,action)
+      (state, action) => {
+        workspaceSlice.caseReducers.addWorkspace(state, action);
       }
-    )
-  }  
+    );
+  },
 });
 
 export const workspaceReducer = workspaceSlice.reducer;
 
-export const {
-  addWorkspace,
-} = workspaceSlice.actions;
+export const { addWorkspace } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
   rootState[WORKSPACE_FEATURE_KEY];
@@ -110,7 +109,6 @@ export const getWorkspaceId = createSelector(
   getWorkspaceState,
   (state) => state?.workspace?.id
 );
-
 
 export const getWorkspace = createSelector(
   getWorkspaceState,
@@ -126,4 +124,3 @@ export const getWorkspaceTimezone = createSelector(
   getWorkspaceState,
   (state) => state.workspace?.timeZone
 );
-

@@ -1,17 +1,22 @@
 import {
   Button,
   CustomPopUp,
+  EmptyViewNew,
   Environment,
   LinearGradientCard,
+  SHARED_PNGS,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
   fontConfig,
+  globalStyles,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS, ToastType } from '@zonofi/commerce-design-system';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {
   dispatch,
   getAppliedFilters,
@@ -76,8 +81,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     []
   );
 
-
-
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [categoryName, setCategoryName] = useState({
@@ -100,6 +103,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const location = useLocation();
   const [popup, setPopup] = useState(false);
+  const [popupEmpty, setPopupEmpty] = useState<boolean>(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -127,14 +131,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
 
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
-
-  useEffect(() => {
-    if (toastMsg) {
-      setTimeout(() => {
-        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
-      }, 5000);
-    }
-  }, [categoriesResponse]);
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
@@ -445,193 +441,186 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const isButtonEnabled =
     categoryName?.value?.length > 2 && categoryCode?.value?.length > 2;
 
-  const createCategoryPopup = () => (
-    <Hoverable>
-      {({ hovered }) => (
-        <CustomPopUp
-          open={popup}
-          onOpen={() => setPopup(true)}
-          onClose={() => setPopup(false)}
-          icon={
-            <View
-              style={[
-                styles.buttonStyle,
-                {
-                  width: 140,
-                  backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
-                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                },
-              ]}
-            >
+  const createCategoryPopup = ({ popup, setPopup }) => (
+    <div className="create-category-popup">
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            open={popup}
+            onOpen={() => setPopup(true)}
+            onClose={() => setPopup(false)}
+            icon={
               <View
-                style={{
-                  backgroundColor: '#33A7E8',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 4,
-                  paddingBottom: 0.3,
-                  height: 18,
-                  width: 18,
-                }}
-              >
-                <span style={{ color: '#fff' }}>+</span>
-              </View>
-              <Text
-                style={{
-                  color: '#33A7E8',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 16,
-                  marginBottom: 3,
-                }}
-              >
-                Add Category
-              </Text>
-            </View>
-          }
-          iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            borderRadius: 4,
-            backgroundColor: 'inherit',
-          }}
-          event="click"
-          arrow={false}
-          position={['bottom left', 'bottom right']}
-          content={
-            <View
-              style={[
-                {
-                  borderColor: colors.chineseWhite.primary,
-                  backgroundColor: '#fff',
-                },
-                styles.modelContainer,
-              ]}
-            >
-              <Text
                 style={[
+                  styles.buttonStyle,
                   {
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    marginBottom: 16,
+                    width: 160,
+                    backgroundColor:
+                      hovered || popup ? '#e8f4fb' : 'transparent',
+                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                   },
                 ]}
               >
-                Add Category
-              </Text>
-              <View style={{ flexDirection: 'column' }}>
-                {Object.keys(categoryFileds)?.map((key, index) => {
-                  const item = categoryFileds[key];
-                  return (
-                    <View style={{ marginBottom: 16 }}>
-                      <TextField
-                        variant="outlined"
-                        inputProps={{
-                          style: { fontSize: 13 },
-                          maxLength: 100,
-                        }}
-                        InputLabelProps={{ style: { fontSize: 13 } }}
-                        InputProps={{
-                          sx: { borderRadius: '10px' },
-                        }}
-                        label={item?.label}
-                        name={item?.name}
-                        id={item?.name}
-                        key={item?.id}
-                        placeholder={item?.placeholder}
-                        required={item?.required}
-                        onChange={(e) => item.onChange(e?.target?.value)}
-                        value={inputItem[item?.name]?.value}
-                        onBlur={() => {
-                          const isEmpty = _.isEmpty(
-                            inputItem[item?.name]?.value
-                          );
-                          const isInvalid =
-                            inputItem[item?.name]?.value?.length < 3;
-                          const error = isEmpty || isInvalid;
-                          const errorType = isEmpty
-                            ? 'required'
-                            : isInvalid
-                            ? 'invalid'
-                            : '';
-                          item?.name !== 'description' &&
-                            inputMethods[item?.name]({
-                              value: inputItem[item?.name]?.value,
-                              error,
-                              errorType,
-                            });
-                        }}
-                        disabled={item?.disabled}
-                        style={{
-                          flex: 1,
-                          marginLeft: 5,
-                          marginRight: 5,
-                          borderRadius: 6,
-                          fontFamily: theme.fontConfig.regular.fontFamily,
-                        }}
-                        error={inputItem[item?.name]?.error}
-                        helperText={
-                          inputItem[item?.name]?.errorType === 'required'
-                            ? 'Required field'
-                            : inputItem[item?.name]?.errorType === 'invalid'
-                            ? 'Invalid'
-                            : null
-                        }
-                      />
-                    </View>
-                  );
-                })}
+                <AddCircleOutlineIcon
+                  sx={{ height: 20, width: 20, color: '#32A7E8' }}
+                />
+                <Text
+                  style={{
+                    color: '#33A7E8',
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font16,
+                    ...globalStyles.mB3,
+                    ...globalStyles.mL4,
+                    ...globalStyles.mR4,
+                  }}
+                >
+                  Add Category
+                </Text>
+                <img src={SHARED_SVGS.ArrowDownBlue} alt="" />
+              </View>
+            }
+            iconStyles={{
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={[
+                  {
+                    borderColor: colors.chineseWhite.primary,
+                    backgroundColor: '#fff',
+                  },
+                  styles.modelContainer,
+                ]}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      marginBottom: 16,
+                    },
+                  ]}
+                >
+                  Add Category
+                </Text>
+                <View style={{ flexDirection: 'column' }}>
+                  {Object.keys(categoryFileds)?.map((key, index) => {
+                    const item = categoryFileds[key];
+                    return (
+                      <View style={{ marginBottom: 16 }}>
+                        <TextField
+                          variant="outlined"
+                          inputProps={{
+                            style: { fontSize: 13 },
+                            maxLength: 100,
+                          }}
+                          InputLabelProps={{ style: { fontSize: 13 } }}
+                          InputProps={{
+                            sx: { borderRadius: '10px' },
+                          }}
+                          label={item?.label}
+                          name={item?.name}
+                          id={item?.name}
+                          key={item?.id}
+                          placeholder={item?.placeholder}
+                          required={item?.required}
+                          onChange={(e) => item.onChange(e?.target?.value)}
+                          value={inputItem[item?.name]?.value}
+                          onBlur={() => {
+                            const isEmpty = _.isEmpty(
+                              inputItem[item?.name]?.value
+                            );
+                            const isInvalid =
+                              inputItem[item?.name]?.value?.length < 3;
+                            const error = isEmpty || isInvalid;
+                            const errorType = isEmpty
+                              ? 'required'
+                              : isInvalid
+                              ? 'invalid'
+                              : '';
+                            item?.name !== 'description' &&
+                              inputMethods[item?.name]({
+                                value: inputItem[item?.name]?.value,
+                                error,
+                                errorType,
+                              });
+                          }}
+                          disabled={item?.disabled}
+                          style={{
+                            flex: 1,
+                            marginLeft: 5,
+                            marginRight: 5,
+                            borderRadius: 6,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                          }}
+                          error={inputItem[item?.name]?.error}
+                          helperText={
+                            inputItem[item?.name]?.errorType === 'required'
+                              ? 'Required field'
+                              : inputItem[item?.name]?.errorType === 'invalid'
+                              ? 'Invalid'
+                              : null
+                          }
+                        />
+                      </View>
+                    );
+                  })}
 
-                <View style={styles.button2}>
-                  <Button
-                    variant={'gradient'}
-                    text={'Add'}
-                    onPress={() => {
-                      createCategory({
-                        workspaceId,
-                        sellerWorkspaceId,
-                        languageCode: 'en',
-                        name: categoryName.value,
-                        categoryCode: categoryCode.value,
-                        description: description.value,
-                      });
-                    }}
-                    disabled={!isButtonEnabled}
-                    style={styles.buttonContainer}
-                    gradientColors={
-                      isButtonEnabled
-                        ? Object.values(theme.gradientButton)
-                        : ['#999', '#999']
-                    }
-                    textStyle={[
-                      styles.buttonText,
-                      { fontFamily: theme.fontConfig.regular.fontFamily },
-                    ]}
-                  />
+                  <View style={styles.button2}>
+                    <Button
+                      variant={'gradient'}
+                      text={'Add'}
+                      onPress={() => {
+                        createCategory({
+                          workspaceId,
+                          sellerWorkspaceId,
+                          languageCode: 'en',
+                          name: categoryName.value,
+                          categoryCode: categoryCode.value,
+                          description: description.value,
+                        });
+                      }}
+                      disabled={!isButtonEnabled}
+                      style={styles.buttonContainer}
+                      gradientColors={
+                        isButtonEnabled
+                          ? Object.values(theme.gradientButton)
+                          : ['#999', '#999']
+                      }
+                      textStyle={[
+                        styles.buttonText,
+                        { fontFamily: theme.fontConfig.regular.fontFamily },
+                      ]}
+                    />
+                  </View>
                 </View>
               </View>
-            </View>
-          }
-        />
-      )}
-    </Hoverable>
+            }
+          />
+        )}
+      </Hoverable>
+    </div>
   );
 
   const renderTotalCount = () => (
     <Text
       style={{
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        ...theme.fontConfig.regular,
         fontSize: 16,
-        color: theme.text.primary,
+        ...globalStyles.mR8,
       }}
     >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</Text>
   );
@@ -657,9 +646,15 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         borderRadius: 4,
         overflow: 'hidden',
         height: '100%',
+        width: '100%',
       }}
     >
-      <View style={{ paddingVertical: 8, paddingRight: 12 }}>
+      <View
+        style={{
+          paddingLeft: 0,
+          paddingRight: 12,
+        }}
+      >
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
@@ -683,7 +678,18 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setSelectedTab: setSelectedTab,
             selectedTab: selectedTab,
             tabContent: tabs,
+            tabButtonContainerStyles: {
+              paddingLeft: 0,
+              marginLeft: 0,
+              paddingBottom: 0,
+            },
+            tabTextStyle: {
+              fontSize: '16px',
+              lineHeight: '22px',
+            },
+            tabButtonStyle: {},
           }}
+          subHeading={{ text: '' }}
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
@@ -692,11 +698,14 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             placeholderText: 'Search by Category Name, Category Code ....',
             isLoading: false,
           }}
+          customHeight={50}
           iconViewColor={theme.table.linearGradient.primary}
           textJsxElement={renderTotalCount()}
           extraJSXElements={
             isZonoDigital &&
-            loggedInUserType === 'principal' && [createCategoryPopup()]
+            loggedInUserType === 'principal' && [
+              createCategoryPopup({ popup, setPopup }),
+            ]
           }
         />
         <AppliedSmartFilterView />
@@ -708,17 +717,33 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
           flex: 1,
         }}
       >
-        {categoriesResponse?.isLoading ? (
-          <View style={{ height: '83%' }}>
+        {categoriesResponse?.isLoading ||
+        categoriesResponse?.isUninitialized ? (
+          <View style={{ display: 'flex', flex: 1 }}>
             <TableSkeleton columnCount={5} />
           </View>
         ) : isListEmpty() ? (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={'No Categories Available.'}
-            subHeader={''}
-            minHeight="83vh"
-          />
+          searchTerm ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any categories matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoCategoryImage}
+              text={'No categories added yet, would you like to add now?'}
+              button={createCategoryPopup({
+                popup: popupEmpty,
+                setPopup: setPopupEmpty,
+              })}
+            />
+          )
         ) : (
           <CategoryList
             data={
@@ -739,16 +764,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             categoryFilters={categoryFilters}
           />
         )}
-        <Toast
-          open={toastMsg.toast}
-          setToast={() =>
-            setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-          }
-          title={toastMsg.title}
-          description={toastMsg.msg}
-          toastType={toastMsg.toastType}
-        />
       </LinearGradientCard>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </LinearGradientCard>
   );
 };

@@ -22,8 +22,6 @@ import {
   showToast,
   ErrorVariants,
   updateSelectedMessage,
-  getUserRoles,
-  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -33,13 +31,11 @@ import {
   CheckoutScreenData,
   CurrentPage,
   FooterFocusedAction,
-  CheckoutScreenDataTypeEnum,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { downloadOrder } from '@zonofi/commerce-orders-stack';
 
 export const useChatActionCreateOrder = () => {
@@ -81,6 +77,7 @@ export const useChatActionCreateOrder = () => {
       filename: string;
       uploadeddate: string;
       uploadedby: string;
+      parsedOutput: string;
     }[]
   >([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
@@ -98,6 +95,7 @@ export const useChatActionCreateOrder = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -107,6 +105,7 @@ export const useChatActionCreateOrder = () => {
     }
     return CurrentPage.THREADS;
   }, []);
+
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -138,6 +137,7 @@ export const useChatActionCreateOrder = () => {
     setIsFirstCall,
     onChangePrice,
   } = useGetOrderOrCartData({ customerId });
+
   const isOpen = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -150,6 +150,7 @@ export const useChatActionCreateOrder = () => {
         : false,
     [actionDrawer, cartModalState, currentPage]
   );
+
   const tabs = useMemo(() => {
     if (campaignId) {
       return [
@@ -184,6 +185,7 @@ export const useChatActionCreateOrder = () => {
     return [
       { tabName: 'Images', tabIcon: '' },
       { tabName: 'Files', tabIcon: '' },
+      { tabName: 'Text', tabIcon: '' },
     ];
   }, []);
 
@@ -628,10 +630,11 @@ export const useChatActionCreateOrder = () => {
           filename: string;
           uploadeddate: string;
           uploadedby: string;
+          parsedOutput: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i?.orderSourceFiles) {
-            imgs = imgs.concat(i?.orderSourceFiles || []);
+            imgs = imgs.concat((i?.orderSourceFiles as any) || []);
           }
         });
         console.log('imgs: ', imgs);
@@ -647,6 +650,7 @@ export const useChatActionCreateOrder = () => {
           filename: string;
           uploadeddate: string;
           uploadedby: string;
+          parsedOutput: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.orderSourceFiles?.forEach((i) => {
           imgs.push(i);
@@ -657,6 +661,7 @@ export const useChatActionCreateOrder = () => {
       }
     }
   }, [orderOrCartAPIResponse]);
+
   useEffect(() => {
     if (cancelOrderResponse?.isSuccess) {
       dispatch(
@@ -671,6 +676,7 @@ export const useChatActionCreateOrder = () => {
       onCloseDrawer();
     }
   }, [cancelOrderResponse]);
+
   return {
     isOpen,
     tabs,

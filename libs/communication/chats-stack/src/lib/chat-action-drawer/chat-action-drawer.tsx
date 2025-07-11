@@ -11,7 +11,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import uuid from 'react-native-uuid';
@@ -21,7 +21,6 @@ import {
   ChatActionProductDetails,
   ChatActionReviewInvoiceDrawer,
   ChatActionSchemesDrawer,
-  ChatActionSendPaymentLink,
   ChatActionsLedgersDrawer,
   ChatDrawerForCreateCustomer,
   ChatDrawerForCreateOrder,
@@ -36,11 +35,15 @@ import {
   ChatActionSendOrderReceiptDrawer,
   ChatActionSendPaymentReceipt,
 } from './drawers';
+
+import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
+
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
+import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -55,7 +58,6 @@ export const ChatActionDrawer: React.FC = () => {
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
-  const [trackEventAPI] = useTrackEventMutation();
   const { type, suggestions, timetoken } = actionDrawer;
 
   React.useEffect(() => {
@@ -112,7 +114,7 @@ export const ChatActionDrawer: React.FC = () => {
           //@ts-ignore
           const trackEventType = messageTypeEventTypeConfig[type];
           if (trackEventType) {
-            trackEventAPI({ eventType: trackEventType });
+            finService.trackEvent(trackEventType);
           }
           if (timetoken)
             pubnub.addMessageAction({
@@ -133,7 +135,7 @@ export const ChatActionDrawer: React.FC = () => {
         };
         const trackEventType = messageTypeEventTypeConfig[type];
         if (trackEventType) {
-          trackEventAPI({ eventType: trackEventType });
+          finService.trackEvent(trackEventType);
         }
         await publishBotMessage(sellerWorkspaceId, data, onSuccess);
       }
@@ -170,29 +172,25 @@ export const ChatActionDrawer: React.FC = () => {
       return <ChatActionCreateOrder />;
     case ChatActionType.ACCEPT_PAYMENT:
       return <ChatActionAcceptPaymentDrawer />;
-    // case ChatActionType.VIEW_ORDER:
-    //   return <x />;
-    // case ChatActionType.VIEW_INVOICE:
-    //   return <ChatActionViewInvoiceDrawer />;
     case ChatActionType.PRODUCT_DETAILS:
       return <ChatActionProductDetails />;
     case ChatActionType.ACCEPT_CUSTOMER:
       return <ChatDrawerForCreateCustomer publishMessage={onPublishMessage} />;
     case ChatActionType.SEND_PAYMENT_REQUEST:
-      return <ChatActionSendPaymentLink onPublishMessage={onPublishMessage} />;
+      return (
+        <ChatActionSendPaymentRequest
+          onPublishMessage={onPublishMessage}
+          fromInvoices_={false}
+        />
+      );
     case ChatActionType.UPLOAD_PAYMENT:
-      return <ChatActionAcceptPaymentDrawer />;
+      return <ReviewAcceptPaymentDrawer />;
     case ChatActionType.SEND_TEMPLATE:
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:
       return <ChatActionReviewInvoiceDrawer />;
     case ChatActionType.SEND_PRICE_LIST:
-      return (
-        <ChatActionSendPriceListDrawer
-        // suggestions={suggestions ?? ['']}
-        // publishMessage={onPublishMessage}
-        />
-      );
+      return <ChatActionSendPriceListDrawer />;
     case ChatActionType.SEND_DISPATCH_NOTES:
       return (
         <ChatActionSendDispatchNotesDrawer publishMessage={onPublishMessage} />
@@ -205,8 +203,6 @@ export const ChatActionDrawer: React.FC = () => {
       return <CreateDispatchNote />;
     case ChatActionType.SEND_PAYMENT_RECEIPT:
       return <ChatActionSendPaymentReceipt publishMessage={onPublishMessage} />;
-    // case ChatActionType.VIEW_ISSUE_THREAD:
-    //   return <div />;
     case ChatActionType.VIEW_DISPATCH_NOTE:
       return (
         <DispatchNoteDetailDrawer
@@ -217,6 +213,8 @@ export const ChatActionDrawer: React.FC = () => {
       );
     case ChatActionType.MESSAGE_INFO:
       return <ChatActionMessageInfoDrawer />;
+    case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
+      return <ReviewAcceptPaymentDrawer />;
     default:
       return null;
   }

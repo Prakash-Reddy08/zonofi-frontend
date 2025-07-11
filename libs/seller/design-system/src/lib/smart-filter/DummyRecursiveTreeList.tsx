@@ -110,7 +110,7 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   const [openTreeRoute, setOpenTreeRoute] = useState<{
     [key: string]: boolean;
   }>({});
- 
+
   const dispatch = useDispatch();
   const filterInputs = useSelector(getFilters);
   const treeInputItem = filterInputs.treeInputItem as TreeInputItem;
@@ -119,7 +119,6 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   if (localSearchKey) {
     dataToRender = filterTreeBySearchKey(dataToRender, localSearchKey);
   }
-  
 
   const onTreeItemPress = (id: string) => {
     setOpenTreeRoute((prev) => ({
@@ -146,10 +145,10 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap:'4px',
-            marginTop:'4px',
+            gap: '4px',
+            marginTop: '4px',
             marginBottom: '4px',
-            height:'32px',
+            height: '32px',
           }}
         >
           {item?.TreeData?.length > 0 ? (
@@ -159,22 +158,27 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               </button>
               <span
                 className="tree-item-text"
-                style={{ fontFamily: 'Segoe-UI', textTransform: 'capitalize' }}
+                style={{
+                  fontFamily: 'Segoe-UI-VF',
+                  textTransform: 'capitalize',
+                }}
               >
                 {item?.value}
               </span>
             </>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap:'8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <div
                 className="checkbox-icon"
-                style={{ marginTop: 5, paddingRight: 0, cursor:'pointer' }}
+                style={{ marginTop: 5, paddingRight: 0, cursor: 'pointer' }}
               >
                 {item?.selected ? (
                   <span className="checkbox-selected">
                     <img
                       src={SHARED_SVGS?.CheckBoxBlueSVG}
-                      width={16} height={16} sizes='16'
+                      width={16}
+                      height={16}
+                      sizes="16"
                       alt="checkBoxBlue"
                     />
                   </span>
@@ -195,7 +199,12 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
               />
               <span
                 className="tree-item-text"
-                style={{ padding: 0, fontFamily: 'Segoe-UI', fontSize: 14, textTransform: 'capitalize' }}
+                style={{
+                  padding: 0,
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: 14,
+                  textTransform: 'capitalize',
+                }}
               >
                 {item?.value}
               </span>
@@ -215,7 +224,12 @@ export const DummyRecursiveTreeList: React.FC<RecursiveTreeListProps> = ({
   return (
     <div>
       <ul
-        style={{ display: 'flex', flexDirection: 'column', paddingLeft: '4px' }}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          paddingLeft: '4px',
+          marginTop: '4px',
+        }}
       >
         {dataToRender &&
           dataToRender.map((item: TreeInput) => renderRecursiveItem(item, 0))}

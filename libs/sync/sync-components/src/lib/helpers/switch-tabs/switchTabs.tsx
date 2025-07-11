@@ -5,6 +5,8 @@ import './switch-tabs.scss';
 interface Tabs {
   tabName: string;
   tabIcon?: any;
+  selectedIcon?: any;
+  unselectedIcon?: any;
   tabInfo?: any;
 }
 export interface NewSwitchTabsProps {
@@ -73,7 +75,11 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
             </div>
           )}
           <img
-          src={tab?.tabIcon}></img>
+            src={
+              selectedTab === index ? tab?.selectedIcon : tab?.unselectedIcon
+            }
+            alt={tab?.tabName}
+          />
           <div
             style={{
               alignSelf: 'center',

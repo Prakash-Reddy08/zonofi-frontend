@@ -1,16 +1,6 @@
-import React, { useState, useRef } from 'react';
-import {
-  GripVertical,
-  MoreVertical,
-  Play,
-  Eye,
-  RotateCw,
-  Trash2,
-  Upload,
-  Link2,
-} from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Play } from 'lucide-react';
 import './ImagesTab.scss';
-import noProductImage from './no-product-image.png';
 import {
   getWorkspaceId,
   useUploadWorkspaceDocumentsMutation,
@@ -18,15 +8,20 @@ import {
   Products,
   usePostProductDetailsMutation,
   getPrincipalWorkspaceDetails,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import { getDocumentAsync } from '@zonofi/shared';
-import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
+import { getDocumentAsync, SHARED_SVGS, useOuterClick } from '@zonofi/shared';
+import { Button, Dialog, DialogContent } from '@mui/material';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { KebabMenu, ZoButton } from '@zonofi/zo-components';
 
 interface ProductImagesProps {
   images: any[];
   data: Products;
   fetchProductDetails: () => void;
+  productId?: number;
 }
 
 interface MediaItem {
@@ -43,13 +38,15 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   images,
   data,
   fetchProductDetails,
+  productId,
 }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const currentTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
-
 
   const [isFileError, setIsFileError] = useState<boolean>(false);
 
@@ -116,32 +113,19 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   const [updateProduct, updateProductResponse] =
     usePostProductDetailsMutation();
 
-  const handleMenuClick = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveMenu(activeMenu === id ? null : id);
-  };
-
-  const handleClickOutside = () => {
-    setActiveMenu(null);
-    setShowAddMediaMenu(false);
-  };
-
-  React.useEffect(() => {
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getPresignedUrl, getPresignedUrlRespnse] =
+  const [getPresignedUrl, getPresignedUrlResponse] =
     useUploadWorkspaceDocumentsMutation();
 
   const handleFileSelect = async () => {
     const result = await getDocumentAsync({
-      type: 'image/*',
+      type: 'image/jpeg,image/jpg,image/png',
       multiple: true,
     });
 
     if (result && result.type === 'success' && result.output) {
+      console.log('File received : ', result);
       setIsUploading(true);
       const imageFile = result.output[0]; // Handle first file for now
       setFile(imageFile);
@@ -159,11 +143,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         mimeType:
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
-            : imageFile.file.type,
-        // subType:
-        //   data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
-        //     ? 'featured'
-        //     : 'gallery',
+            : imageFile?.file.type,
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -185,6 +165,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   }) => {
     // if (!file) return;
 
+    console.log('uploadType', uploadType, ' File : ', file);
     const uploadFile = {
       type: file?.file?.type,
       uri: file?.uri,
@@ -210,11 +191,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       if (uploadType === 'new_upload') {
         assets = [
           {
-            fileName: file.file.name,
+            fileName: file?.file?.name,
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
-                : file.file.type,
+                : file?.file?.type,
             sequence: productVariant.assets.length + 1,
             type: 'IMAGE',
             subType:
@@ -254,7 +235,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
-                : file.file.type,
+                : file?.file.type,
             sequence: highestSequence + 1,
             type: 'IMAGE',
             subType:
@@ -307,8 +288,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
       // Create minimal update payload with just the images
       const updateBody = {
-        parentSku: productVariant.sku,
+        parentSku: existingProduct?.parentSku,
         name: productVariant.name,
+        id: existingProduct?.id,
         productVariants: [updatedVariant],
         productAttributes: [
           {
@@ -353,78 +335,92 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   };
 
   React.useEffect(() => {
-    if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
-      const { presignedUrl } = getPresignedUrlRespnse.data;
+    if (getPresignedUrlResponse?.isSuccess && getPresignedUrlResponse?.data) {
+      const { presignedUrl } = getPresignedUrlResponse.data;
+      console.log('success in file uploade : ', getPresignedUrlResponse.data);
       onUploadFile({
         presignedUrl,
         uploadType: reuploading ? 'reupload' : 'new_upload',
         sequenceNo: reuploadSequenceNo,
       });
     }
-    if (getPresignedUrlRespnse?.isError) {
+    if (getPresignedUrlResponse?.isError) {
+      console.error(
+        'error getting presigned url : ',
+        getPresignedUrlResponse?.error
+      );
       setIsFileError(true);
     }
-  }, [getPresignedUrlRespnse]);
+  }, [getPresignedUrlResponse]);
 
   const emptyStateRender = () => {
     return (
       <div className="empty-state-container">
         <img
-          src={noProductImage}
+          src={SVGS.NoProductSVG}
           alt="No images"
           className="empty-state-illustration"
+          width={140}
+          height={140}
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
-          Showcase your product with images to give customers a clearer view.
+          Add images to showcase your product and help customers get a better
+          look.
         </p>
 
         <div className="dropdown-wrapper">
-          {!isFileError &&
+          {!isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 fontSize: '12px',
                 color: '#000000',
-                marginTop: '0px'
+                marginTop: '0px',
               }}
             >
               Accepted file formats <b>JPEG, PNG</b>
             </p>
-          }
+          )}
           <button
-            className="add-image-btn"
-            onClick={() => {
+            className={`add-image-btn ${
+              isTourActive ? 'add-image-btn-disabled' : ''
+            }`}
+            onClick={(e) => {
               // setShowEmptyState(false);
-              setIsDropdownOpen(!isDropdownOpen);
+              e.preventDefault();
+              !isTourActive &&
+                //   setIsDropdownOpen(!isDropdownOpen);
+                handleUploadClick();
             }}
           >
-            <Upload size={18} />
-            Add Image
+            <img src={SVGS.AddImage} alt="Add" />
+            Add Images
           </button>
 
-          {isDropdownOpen && (
+          {/* {isDropdownOpen && (
             <div className="dropdown-menu">
               <button className="menu-item" onClick={handleUploadClick}>
-                <Upload size={18} />
+                <img src={SVGS.AddImage} alt="Add" />
                 Upload Image
               </button>
-              {/* <button className="menu-item">
+              <button className="menu-item">
                 <Link2 size={18} />
                 Add Video Link
-              </button> */}
+              </button>
             </div>
-          )}
-          {isFileError &&
+          )} */}
+          {isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 color: 'red',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
-            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
-
-          }
+            >
+              <b>Invalid file format </b>Please upload JPEG/PNG format images
+            </p>
+          )}
         </div>
       </div>
     );
@@ -439,8 +435,34 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     setPreviewImage(null);
   };
 
-  const renderImages = () => {
+  const getImagesTabListActions = (item: any) => {
+    return [
+      {
+        icon: SHARED_SVGS.EyeSvg,
+        text: 'View Image',
+        onClick: () => handlePreviewImage(item.redirectUrl),
+        fontColor: 'black',
+      },
+      {
+        icon: SHARED_SVGS.DeleteIcon,
+        text: 'Delete',
+        onClick: () => {
+          onUploadFile({
+            presignedUrl: item?.redirectUrl,
+            uploadType: 'delete_upload',
+            sequenceNo: item?.sequenceNo,
+          });
+        },
+        fontColor: 'black',
+      },
+    ];
+  };
+
+  const RenderImages: React.FC<{ getImagesTabListActions: any }> = ({
+    getImagesTabListActions,
+  }) => {
     const images = data?.products?.[0]?.productVariants?.[0]?.assets;
+
     return (
       <div
         style={{
@@ -456,98 +478,114 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           </div>
 
           <div className="media-items">
-            {images.map((item) => (
-              <div key={item.filename} className="media-item">
-                <div className="media-item-drag">
-                  <GripVertical size={16} />
-                </div>
+            {images.map((item, idx) => {
+              console.log(
+                'item : ',
+                item,
+                ' extension : ',
+                item?.filename.split('.').pop()?.toUpperCase()
+              );
+              return (
+                <div key={item.filename} className="media-item">
+                  <div className="media-item-drag">
+                    {/* <GripVertical size={16} /> */}
+                    <img src={SVGS.DragMoveGrab} alt="Grip" />
+                  </div>
 
-                <div className="media-item-preview">
-                  {false ? (
-                    <div className="video-preview">
-                      <Play size={20} />
-                    </div>
-                  ) : (
-                    <img src={item.redirectUrl} alt={item.filename} />
-                  )}
-                </div>
-
-                <div className="media-item-info">
-                  <div className="media-item-name">
-                    {item.filename}
-                    {item.subType === 'featured' && (
-                      <span className="main-image-badge">Main Image</span>
+                  <div className="media-item-preview">
+                    {false ? (
+                      <div className="video-preview">
+                        <Play size={20} />
+                      </div>
+                    ) : (
+                      <img src={item.redirectUrl} alt={item.filename} />
                     )}
                   </div>
-                  <div className="media-item-meta">
-                    {false ? 'MP4' : 'JPG'}
-                    {/* • */}
-                    {/* {item.size} */}
-                    {/* {item.source && (
+
+                  <div className="media-item-info">
+                    <div className="media-item-name">
+                      <div className="media-item-name-file-name">
+                        {item?.filename}
+                      </div>
+                      {item?.subType === 'featured' && (
+                        <span className="main-image-badge">Main Image</span>
+                      )}
+                    </div>
+                    <div className="media-item-meta">
+                      {false
+                        ? 'MP4'
+                        : item?.filename?.split('.')?.pop()?.toUpperCase()}
+                      {/* • */}
+                      {/* {item.size} */}
+                      {/* {item.source && (
                     <div className="media-item-source">
                       Source: {item.source}
                     </div>
                   )} */}
+                    </div>
                   </div>
+                  <KebabMenu
+                    options={[
+                      {
+                        icon: SHARED_SVGS.ViewEye,
+                        text: 'View Image',
+                        onClick: () => handlePreviewImage(item.redirectUrl),
+                        fontColor: 'black',
+                      },
+                      {
+                        isDivider: true,
+                        onClick: () => {},
+                        text: '',
+                      },
+                      {
+                        icon: SHARED_SVGS.DeleteIcon,
+                        text: 'Delete',
+                        onClick: () => {
+                          onUploadFile({
+                            presignedUrl: item?.redirectUrl,
+                            uploadType: 'delete_upload',
+                            sequenceNo: item?.sequenceNo,
+                          });
+                        },
+                        fontColor: '#DD360C',
+                      },
+                    ]}
+                    anchorOrigin={{
+                      vertical: 'bottom',
+                      horizontal: 'right',
+                    }}
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                  />
                 </div>
-
-                <button
-                  className="media-item-menu"
-                  onClick={(e) => handleMenuClick(item.filename, e)}
-                >
-                  <MoreVertical size={16} />
-                </button>
-
-                {activeMenu === item.filename && (
-                  <div
-                    className="menu-dropdown"
-                    style={{
-                      position: 'absolute',
-                      top: 'auto',
-
-                      right: 0,
-                      zIndex: 1000,
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      className="menu-item"
-                      onClick={() => handlePreviewImage(item.redirectUrl)}
-                    >
-                      <Eye size={16} />
-                      View Image
-                    </button>
-                    {/* <button
-                    onClick={() => {
-                      setReuploading(true);
-                      setReuploadSequenceNo(item.sequenceNo);
-                      handleUploadClick();
-                    }}
-                    className="menu-item"
-                  >
-                    <RotateCw size={16} />
-                    Re-upload
-                  </button> */}
-                    <button
-                      onClick={() =>
-                        onUploadFile({
-                          presignedUrl: item.redirectUrl,
-                          uploadType: 'delete_upload',
-                          sequenceNo: item.sequenceNo,
-                        })
-                      }
-                      className="menu-item delete"
-                    >
-                      <Trash2 size={16} />
-                      Delete
-                    </button>
-                  </div>
-                )}
+              );
+            })}
+            <div className="custom-hr">
+              <span className="diamond"></span>
+              <hr />
+              <span className="diamond"></span>
+            </div>
+            <div className="media-items-footer">
+              <div className="media-items-footer-left-text primary-font-regular">
+                {images.length}/{images.length} image(s) uploaded
               </div>
-            ))}
+              <div className="media-items-footer-right">
+                <ZoButton
+                  label="Add Image"
+                  disabled={isTourActive}
+                  variant="secondary"
+                  size="small"
+                  className="media-items-footer-right-button"
+                  onClick={handleUploadClick}
+                  startIcon={<img src={SVGS.AddImageBlue} alt="" />}
+                />
+              </div>
+            </div>
           </div>
         </div>
-        <div
+        {/* <div
           style={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -559,22 +597,23 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             color: 'red',
           }}
         >
-          {!isFileError &&
+          {!isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 fontSize: '12px',
                 color: '#000000',
-                marginTop: '0px'
+                marginTop: '0px',
               }}
             >
               Accepted file formats <b>JPEG, PNG</b>
             </p>
-          }
+          )}
           <button
             className="add-image-btn"
-            onClick={() => {
-              handleUploadClick();
+            onClick={(e) => {
+              e.preventDefault();
+              ![2, 3].includes(currentTourStepIndex) && handleUploadClick();
               // setIsDropdownOpen(!isDropdownOpen);
             }}
           >
@@ -599,23 +638,29 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
-          {isFileError &&
+          {isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 color: 'red',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
-            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
-
-          }
-        </div>
+            >
+              <b>Invalid file format </b>Please upload JPEG/PNG format images
+            </p>
+          )}
+        </div> */}
       </div>
     );
   };
+
   return (
     <div className="product-images">
-      {showEmptyState ? emptyStateRender() : renderImages()}
+      {showEmptyState ? (
+        emptyStateRender()
+      ) : (
+        <RenderImages getImagesTabListActions={getImagesTabListActions} />
+      )}
 
       <Dialog
         open={!!previewImage}

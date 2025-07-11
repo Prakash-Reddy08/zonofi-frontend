@@ -18,9 +18,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
+  ALL_ROUTES,
   AllInclusiveTable,
   Button,
-  CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   Environment,
   ThemeContext,
@@ -60,6 +60,7 @@ interface CfaUpload {
   country: string;
   city: string;
   stateCode?: string;
+  priceListCode?: string;
 }
 
 export const BulkUploadCfa = ({ fileData, fileName }: any) => {
@@ -318,6 +319,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
         cfaCode: item?.cfaCode ? item?.cfaCode : '',
         mobileNumber: item?.mobileNumber ? item?.mobileNumber : '',
         email: item?.email ? item?.email : '',
+        priceListCode: item?.priceListCode ? item?.priceListCode : '-',
         pinCode: item?.pinCode ? item?.pinCode : '',
         state: item?.state?.label ? item?.state?.label : '',
         country: 'IN',
@@ -441,6 +443,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
           postalCode: item?.pinCode ? item?.pinCode : '',
           country: item?.country ?? '',
           phone: item?.mobileNumber ? item?.mobileNumber : '',
+          priceListCode: item?.priceListCode ? item?.priceListCode : '',
         };
       });
 
@@ -466,7 +469,7 @@ export const BulkUploadCfa = ({ fileData, fileName }: any) => {
         })
       );
       setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.CFA_LIST);
+        navigate(ALL_ROUTES.CFA_LIST.path);
       }, 1500);
     }
   }, [cfasResponse]);

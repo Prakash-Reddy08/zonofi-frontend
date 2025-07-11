@@ -3,9 +3,9 @@ import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
-import { SchemeTypes, Status } from '../types';
+import { AddToCartVariant, SchemeTypes, Status } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
 import { AddToCart, Divider, Text } from '../common';
 import moment from 'moment';
@@ -27,11 +27,10 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
     schemeItem?.startsAt,
     schemeItem?.endsAt
   );
-  const {
-    status: statusText,
-    color: statusColor,
-    backgroundColor: statusBackgroundColor,
-  } = getSchemeStatusConfig(schemeItem?.startsAt, schemeItem?.endsAt);
+  const { status: statusText } = getSchemeStatusConfig(
+    schemeItem?.startsAt,
+    schemeItem?.endsAt
+  );
 
   const promotionType = schemeItem.promotionType;
 
@@ -39,7 +38,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   const isProductDiscount = promotionType === SchemeTypes.PRODUCTDISCOUNT;
 
   const cartProduct = {
-    id: Number(
+    productVariantId: Number(
       JSON.parse(
         isBuyXGetY
           ? schemeItem.variantIdsX ?? '[0]'
@@ -47,12 +46,10 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
       )[0]
     ),
     baseUom: schemeItem.baseUom ? schemeItem.baseUom : '-',
-    minOrderQty: isBuyXGetY
-      ? Number(schemeItem.qtyXFrom)
-      : schemeItem.minimumQty ?? 1,
-    maxOrderQty: isBuyXGetY
-      ? Number(schemeItem.qtyXTo)
-      : schemeItem.maximumQty ?? 100,
+    minOrderQty:
+      (isBuyXGetY ? Number(schemeItem.qtyXFrom) : schemeItem.minimumQty) ?? 1,
+    maxOrderQty:
+      (isBuyXGetY ? Number(schemeItem.qtyXTo) : schemeItem.maximumQty) ?? 100,
     packSize: schemeItem?.packSize ?? '1',
   };
   return (
@@ -63,18 +60,21 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
-            <Text
-              style={[
-                globalStyles.textSecondaryGreyHmedium14,
-                { fontSize: 12 },
-              ]}
-            >
-              {`${Strings.SKU_X.replace('X', '')}`}
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text style={[globalStyles.textSecondaryGreyHmedium12]}>
+                {`${Strings.SKU_X.replace('X', '')}`}
+              </Text>
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textPrimaryGrey },
+                  {
+                    color: colors['lightTheme'].textPrimaryGrey,
+                    maxWidth: isBuyXGetY
+                      ? ACTUAL_WIDTH * 0.5
+                      : ACTUAL_WIDTH * 0.41,
+                  },
                 ]}
+                numberOfLines={1}
               >
                 {isBuyXGetY
                   ? schemeItem?.skusX?.toString()
@@ -82,7 +82,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   ? schemeItem?.sku?.toString()
                   : '-'}
               </Text>
-            </Text>
+            </View>
             {Status.ACTIVE === statusText ? (
               <Icon
                 type="material-community"
@@ -106,7 +106,9 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
             )}
             <PromotionTag
               promotionType={schemeItem?.promotionType}
-              baseQty={Number(schemeItem?.minimumQty)}
+              baseQty={
+                isBuyXGetY ? Number(schemeItem.qtyXFrom) : schemeItem.minimumQty
+              }
               freeQty={Number(schemeItem?.qtyY)}
               discount={Number(schemeItem?.discountPercentage)}
             />
@@ -223,7 +225,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                   moment(schemeItem.endsAt).isBefore(moment()) ||
                   moment(schemeItem.startsAt).isAfter(moment())
                 }
-                variant="list"
+                variant={AddToCartVariant.LIST}
               />
             )}
           </View>

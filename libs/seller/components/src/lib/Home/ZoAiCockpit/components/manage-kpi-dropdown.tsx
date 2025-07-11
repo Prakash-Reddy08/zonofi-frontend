@@ -81,7 +81,7 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
   return (
     <div className="manage-kpi-dropdown">
       <div
-        className="manage-kpi-dropdown-trigger"
+        className={`manage-kpi-dropdown-trigger ${open ? 'dropdown-open' : ''}`}
         ref={kpiDropdownRef}
         onClick={handleClick}
       >
@@ -113,8 +113,14 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
       >
         <MenuList>
           {pinnedList.length > 0 && (
-            <ListSubheader className="primary-font-semibold seller-font-size-regular">
-              Pinned Max 8 metrics
+            <ListSubheader
+              sx={{
+                lineHeight: '24px',
+              }}
+            >
+              <span className="manage-kpi-dropdown-container-label-heading primary-font-semibold seller-font-size-regular">
+                Pinned Max 8 metrics
+              </span>
             </ListSubheader>
           )}
           {pinnedList.map((item) => (
@@ -134,8 +140,14 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
             </MenuItem>
           ))}
           {unPinnedList.length > 0 && (
-            <ListSubheader className="primary-font-semibold seller-font-size-regular">
-              Others
+            <ListSubheader
+              sx={{
+                lineHeight: '24px',
+              }}
+            >
+              <span className="manage-kpi-dropdown-container-label-heading primary-font-semibold seller-font-size-regular">
+                Others
+              </span>
             </ListSubheader>
           )}
           {unPinnedList.map((item) => (
@@ -145,7 +157,7 @@ export const ManageKpiDropdown: React.FC<ManageKpiDropdownProps> = ({
               className="manage-kpi-dropdown-container-label"
             >
               <img
-                src={SHARED_SVGS.UnPinnedIcon}
+                src={SHARED_SVGS.PaperPinBlack}
                 alt=""
                 className="manage-kpi-dropdown-container-label-icon"
               />

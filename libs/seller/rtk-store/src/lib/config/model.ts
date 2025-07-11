@@ -24,6 +24,7 @@ export interface ConfigSummaryRequest {
   hierarchy?: Hierarchy;
   entityIds?: string[];
 }
+
 export interface ConfigSummaryResponse {
   workspaceId: string;
   noOfSettings: string;
@@ -172,6 +173,8 @@ export interface WabaTemplateResponse {
   info: any;
   wabaTemplates: EachWabaTemplatesRes[];
   pagination: TemplateDetailsPagination;
+  refreshedMessageLimit: any;
+  refreshedQualityRating: any;
 }
 
 export interface EachWabaTemplatesRes {
@@ -250,4 +253,215 @@ export interface TemplateDetailsPagination {
   page: number;
   limit: number;
   totalPages: number;
+}
+
+export type TemplateStatus =
+  | 'REJECTED'
+  | 'APPROVED'
+  | 'PENDING_DELETION'
+  | 'FAIL'
+  | 'SUCCESS';
+
+export type Languages = 'en' | 'hi';
+
+export type TemplateCategory = 'UTILITY' | 'MARKETING';
+
+export enum ComponentTypeEnum {
+  BODY = 'BODY',
+  HEADER = 'HEADER',
+  FOOTER = 'FOOTER',
+  BUTTONS = 'BUTTONS',
+}
+
+export enum ButtonTypeEnum {
+  URL = 'URL',
+  FLOW = 'FLOW',
+  QUICK_REPLY = 'QUICK_REPLY',
+}
+
+export enum ButtonURLSubTypeEnum {
+  VIEW_CATALOGUE = 'catalogue_url',
+  VIEW_PRODUCT = 'product_url',
+  VIEW_ORDER = 'order_url',
+  VIEW_CAMPAIGN = 'campaign_url',
+  REORDER = 'reorder_url',
+  CUSTOM_URL = 'custom_url',
+}
+
+// Display texts for button types
+export const ButtonTypeDisplayText: Record<ButtonTypeEnum, string> = {
+  [ButtonTypeEnum.URL]: 'URL',
+  [ButtonTypeEnum.FLOW]: 'Flow',
+  [ButtonTypeEnum.QUICK_REPLY]: 'Quick Reply',
+};
+
+// Button type constraints
+export const ButtonTypeConstraints: Record<
+  ButtonTypeEnum,
+  { maxCount: number; description: string }
+> = {
+  [ButtonTypeEnum.URL]: { maxCount: 2, description: '2 buttons maximum' },
+  [ButtonTypeEnum.FLOW]: { maxCount: 1, description: '1 button maximum' },
+  [ButtonTypeEnum.QUICK_REPLY]: {
+    maxCount: 2,
+    description: '2 replies maximum',
+  },
+};
+
+export const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> =
+  {
+    [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
+    [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
+    [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
+    [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
+    [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
+    [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+  };
+
+export const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> =
+  {
+    [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
+      'https://mobile.zotok.ai/{{catalogue_url}}',
+    [ButtonURLSubTypeEnum.VIEW_PRODUCT]:
+      'https://mobile.zotok.ai/{{product_url}}',
+    [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://mobile.zotok.ai/{{order_url}}',
+    [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
+      'https://mobile.zotok.ai/{{campaign_url}}',
+    [ButtonURLSubTypeEnum.REORDER]: 'https://mobile.zotok.ai/{{reorder_url}}',
+    [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
+  };
+
+export interface ButtonType {
+  type: ButtonTypeEnum;
+  text: string;
+  url?: string;
+  example?: string[];
+  _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  };
+}
+
+export interface UIButtonType extends ButtonType {
+  id: string; // Temporary ID for drag and drop
+  _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  };
+}
+
+export interface BodyComponent {
+  type: ComponentTypeEnum.BODY;
+  text: string;
+  example: { body_text: string[][] };
+}
+
+export interface HeaderComponent {
+  type: ComponentTypeEnum.HEADER;
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
+  text?: string; // Only if format is TEXT
+  example?: { header_handle: string[] };
+}
+
+export interface FooterComponent {
+  type: ComponentTypeEnum.FOOTER;
+  text: string;
+}
+
+export interface ButtonsComponent {
+  type: ComponentTypeEnum.BUTTONS;
+  buttons: ButtonType[];
+}
+
+// Discriminated union for ComponentType
+export type ComponentType =
+  | BodyComponent
+  | HeaderComponent
+  | FooterComponent
+  | ButtonsComponent;
+
+export interface TemplateFilterPayload {
+  status: TemplateStatus[];
+  language: Languages[];
+  category: TemplateCategory[];
+}
+export interface TemplateFilterRequest {
+  payload: TemplateFilterPayload;
+  sellerWorkspaceId: string;
+}
+
+export interface VariableOptions {
+  name: string;
+  value: string;
+}
+
+export interface consumptionReportRequest {
+  startDate?: string;
+  endDate?: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ConsumptionMetricResponse {
+  data: ConSumptionMetricData[];
+  total_auth_conversation_count: number;
+  total_marketing_conversation_count: number;
+  total_utility_conversation_count: number;
+  total_service_conversation_count: number;
+  total_auth_conversation_charge: string;
+  total_marketing_conversation_charge: string;
+  total_utility_conversation_charge: string;
+  total_service_conversation_charge: string;
+  total_count: number;
+  total_charge: string;
+}
+
+export interface ConSumptionMetricData {
+  workspaceId: string;
+  whatsAppId: string;
+  projectId: string;
+  date: string;
+  auth_conversation_count: number;
+  auth_conversation_charge: string;
+  marketing_conversation_count: number;
+  marketing_conversation_charge: string;
+  utility_conversation_count: number;
+  utility_conversation_charge: string;
+  service_conversation_count: number;
+  service_conversation_charge: string;
+}
+
+export interface RefreshTemplateRequest {
+  sellerWorkspaceId: string;
+  payload: {
+    waConfigId: string;
+  };
+}
+
+export interface RefreshTemplateResponse {
+  message: string;
+  data: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    workspaceId: string;
+    wabaId: string;
+    whatsappPhoneNoId: string;
+    whatsappPhoneNo: string;
+    namespaceId: string;
+    metaBusinessToken: string;
+    provider: string;
+    sid: string;
+    qualityRating: string;
+    messageLimit: number;
+    isDefault: boolean;
+    isShared: boolean;
+    status: string;
+    displayName: string;
+    profilePic: string;
+    projectId: string;
+    branch: string;
+    tag: string;
+    esLinkID: string;
+    info: string;
+  };
 }

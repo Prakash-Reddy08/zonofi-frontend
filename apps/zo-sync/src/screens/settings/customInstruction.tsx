@@ -18,9 +18,15 @@ const CustomInstruction = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isCfaMapped, setIsCfaMapped] = useState(false);
+  const [isDivisionMapped, setIsDivisionMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showError, setShowError] = useState(false);
+  const appUrl =
+    process.env.NX_APP_ENV === 'PROD'
+      ? 'https://app-prod.zono.digital/'
+      : 'https://app-qa.zono.digital/';
 
   const onLogout = () => {
     dispatch(logOut());
@@ -46,7 +52,11 @@ const CustomInstruction = () => {
   const navigate = useNavigate();
 
   const handleGoToWebApp = () => {
-    window.open('https://app-prod.zono.digital/', '_blank');
+    const url =
+      process.env.NX_APP_ENV === 'PROD'
+        ? 'https://app-prod.zono.digital/'
+        : 'https://app-qa.zono.digital/';
+    window.open(url, '_blank');
   };
 
   const handleNavigation = () => {
@@ -62,6 +72,8 @@ const CustomInstruction = () => {
       'LEDGER_DETAILS',
       'INVOICE_INBOUND',
       'PRICE_LIST',
+      'CFA_MASTER',
+      'DIVISION_MASTER',
     ];
 
     Promise.all(
@@ -95,6 +107,12 @@ const CustomInstruction = () => {
             case 'PRICE_LIST':
               setIsPriceListMapped(isMapped);
               break;
+            case 'CFA_MASTER':
+              setIsCfaMapped(isMapped);
+              break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
+              break;
             default:
               break;
           }
@@ -119,7 +137,9 @@ const CustomInstruction = () => {
     isProductMapped ||
     isLedgerMapped ||
     isInvoiceMapped ||
-    isPriceListMapped;
+    isPriceListMapped ||
+    isCfaMapped ||
+    isDivisionMapped;
 
   return (
     <div className="instrutionMain">
@@ -170,12 +190,8 @@ const CustomInstruction = () => {
                 <h5>Step 1:</h5>
                 <p>
                   Go to the web app:{' '}
-                  <a
-                    href="https://app-prod.zono.digital"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    https://app-prod.zono.digital/
+                  <a href={appUrl} target="_blank" rel="noopener noreferrer">
+                    {appUrl}
                   </a>{' '}
                   and configure column mapping settings.
                   <br />
@@ -188,6 +204,8 @@ const CustomInstruction = () => {
                   <li>Ledger</li>
                   <li>Price Lists</li>
                   <li>Invoices</li>
+                  <li>CFA</li>
+                  <li>Divisions</li>
                 </ul>
                 <h5>Step 3:</h5>
                 <p>
@@ -216,9 +234,7 @@ const CustomInstruction = () => {
               Refresh Configuration
             </button>
             {showError && !isLoading && (
-              <span className="error-message">
-                No column mapping found.
-              </span>
+              <span className="error-message">No column mapping found.</span>
             )}
           </div>
         </div>

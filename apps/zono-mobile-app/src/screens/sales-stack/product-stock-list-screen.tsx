@@ -8,16 +8,15 @@ import {
   colors,
   globalStyles,
   mapStockProductToProductVariant,
+  ProductCard,
   ProductCardType,
-  ProductsInfoCard,
   SalesStackNavProps,
+  ScreenWrapper,
   TopHeader,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import React from 'react';
 import { View } from 'react-native';
-
-const IMAGE_SIZE = { width: 40, height: 42 };
 
 export const ProductStockListScreen: React.FC<
   SalesStackNavProps<'ProductStockListScreen'>
@@ -28,34 +27,31 @@ export const ProductStockListScreen: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
-  
+
   React.useEffect(() => {
     if (tripStockList.length) {
       const tempProductList: ProductVariants[] = tripStockList.map(
         mapStockProductToProductVariant
       );
-
       setProductList(tempProductList);
     }
   }, [tripStockList]);
 
   const renderItem = ({ item }: { item: ProductVariants }) => {
     return (
-      <ProductsInfoCard
+      <ProductCard
+        key={item.productVariantId}
         item={item}
-        type={ProductCardType.STOCK}
         quantityValue={item.quantity}
-        requiredSecondSection={<></>}
-        productImageStyle={IMAGE_SIZE}
+        type={ProductCardType.STOCK}
+        hidePriceView
+        hideActiveView
       />
     );
   };
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={headerText}
@@ -65,6 +61,6 @@ export const ProductStockListScreen: React.FC<
       <View style={[globalStyles.pH16, globalStyles.pT10, globalStyles.flex1]}>
         <FlashList data={productList} renderItem={renderItem} />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

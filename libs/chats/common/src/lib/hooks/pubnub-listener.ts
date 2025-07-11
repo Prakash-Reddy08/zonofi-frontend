@@ -13,6 +13,9 @@ import {
   getChannelMessages,
   getCurrentChannelId,
   getUnreadMesssageCount,
+  getUserChannelGroups,
+  getUserId,
+  getWorkspaceId,
   removeChannel,
   store,
   updateUnreadMessageCount,
@@ -26,7 +29,7 @@ import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { formatChannelMetaData, getPresignedUrl } from '../functions';
-import { useSetMessageStatus } from './set-message-status';
+// import { useSetMessageStatus } from './set-message-status';
 import { ChannelMetaData } from '../types';
 
 export const usePubnubListener = () => {
@@ -35,7 +38,11 @@ export const usePubnubListener = () => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
-  const { setMessageDelivered } = useSetMessageStatus();
+  const userId = useAppSelector(getUserId);
+  const channelGroups = useAppSelector(getUserChannelGroups);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  // const { setMessageDelivered } = useSetMessageStatus();
 
   // Memoized channel type determination
   const getChannelType = useCallback(
@@ -76,17 +83,14 @@ export const usePubnubListener = () => {
   );
 
   // Batch process messages
-  const processMessage = useCallback(
-    (envelope: MessageEnvelope) => {
-      try {
-        dispatch(upsertMessage(envelope));
-        setMessageDelivered(envelope);
-      } catch (error) {
-        console.error('Error processing message batch:', error);
-      }
-    },
-    [setMessageDelivered]
-  );
+  const processMessage = useCallback((envelope: MessageEnvelope) => {
+    try {
+      dispatch(upsertMessage(envelope));
+      // setMessageDelivered(envelope);
+    } catch (error) {
+      console.error('Error processing message batch:', error);
+    }
+  }, []);
 
   // Handle PubNub messages
   const handleMessage = useCallback(
@@ -259,6 +263,9 @@ export const usePubnubListener = () => {
           const channelMetadata = (data as any)?.['custom'] as ChannelMetaData;
           const channelObj: Partial<ChannelDetails> =
             formatChannelMetaData(channelMetadata);
+          const { sellerWorkspaceId } = channelObj;
+
+          if (sellerWorkspaceId !== workspaceId) return;
 
           dispatch(
             upsertChannel({
@@ -297,17 +304,32 @@ export const usePubnubListener = () => {
 
   // Setup and cleanup listeners
   useEffect(() => {
-    if (pubnub) {
-      try {
-        pubnub.addListener(listener);
-      } catch (error) {
-        console.error('Error adding PubNub listener:', error);
+    if (!pubnub || !userId) return () => {};
+
+    try {
+      pubnub.setUUID(userId);
+      pubnub.addListener(listener);
+
+      if (channelGroups.length > 0) {
+        pubnub.subscribe({
+          channels: [],
+          channelGroups,
+        });
       }
+
+      // Optional: You can log status when successfully connected
+      // Make sure your listener has a status handler
+    } catch (e) {
+      console.error('Error in PubNub setup:', e);
     }
+
     return () => {
-      if (pubnub?.removeListener) {
+      try {
         pubnub.removeListener(listener);
+        pubnub.unsubscribeAll();
+      } catch (cleanupError) {
+        console.error('Error during PubNub cleanup:', cleanupError);
       }
     };
-  }, [pubnub, listener]);
+  }, [pubnub, userId, channelGroups, listener]);
 };

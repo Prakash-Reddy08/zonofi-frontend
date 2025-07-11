@@ -26,7 +26,6 @@ import StatusCancelled from './svgs/statusCancelled.svg';
 import StatusPending from './svgs/statusPending.svg';
 import Boxes from './svgs/boxes.svg';
 import Download from './svgs/download.svg';
-import Share from './svgs/share.svg';
 import Cancel from './svgs/cancel.svg';
 import Bell from './svgs/bell.svg';
 import ClaimFeed from './svgs/claimFeed.svg';
@@ -75,7 +74,6 @@ import OmniCollect from './svgs/omnicollect.svg';
 import Collaborate from './svgs/collaborate.svg';
 import WorkspaceSuccess from './svgs/workspaceSuccess.svg';
 import QR from './svgs/Qr.svg';
-import ShareIcon from './svgs/share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
 import Link from './svgs/link.svg';
 import WhiteTick from './svgs/whiteTick.svg';
@@ -101,6 +99,7 @@ import PharmarackLogo from './svgs/pharmarackLogo.svg';
 import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
 import SuccessTick from './svgs/tick.svg';
+import GreenSuccessTick from './svgs/Success-Tick.svg';
 import CheckUnselected from './svgs/checkbox.svg';
 import CheckSelected from './svgs/checkboxGreen.svg';
 import Verified from './svgs/verified.svg';
@@ -109,7 +108,9 @@ import WarningSymbol from './svgs/warning.svg';
 import TourIntro from './pngs/tourIntro.png';
 import PeopleGray from './pngs/people.png';
 import DoubleTick from './svgs/double_tick.svg';
+import { ReactComponent as DoubleTickComp } from './svgs/double_tick.svg';
 import Danger from './svgs/danger.svg';
+import { ReactComponent as DangerComp } from './svgs/danger.svg';
 import Free from './svgs/Free.svg';
 import Offer from './svgs/offer.svg';
 import PencilIcon from './svgs-module/pencil';
@@ -140,8 +141,12 @@ import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
 import Calender from './svgs/Calender.svg';
+import CalenderNew from './svgs/calendarNewIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
+import { ReactComponent as FilterNewIcon } from './svgs/filterNewIcon.svg';
 import SearchNew from './svgs/SearchNew.svg';
+import { ReactComponent as SearchNewComp } from './svgs/SearchNew.svg';
+import SearchNewIcon from './svgs/searchNewIcon.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
@@ -153,6 +158,7 @@ import GSReturns from './svgs/GS_Return.svg';
 import GSSchemes from './svgs/GS_Schemes.svg';
 import InfoIcon from './svgs/infoIcon.svg';
 import InfoIcon2 from './svgs/infoIcon2.svg';
+import InfoIcon3 from './svgs/infoIcon3.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
@@ -185,12 +191,14 @@ import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
+import { ReactComponent as RewindIcon } from './svgs/RewindIcon.svg';
+import { ReactComponent as DownloadHistoryIcon } from './svgs/DownloadHistoryIcon.svg';
 import AcceptTick from './svgs/accept-tick.svg';
 import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
 import { ReactComponent as CheckboxUncheckedSVG } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as CheckboxCheckedSVG } from './svgs/checkbox-checked-pharma-blue.svg';
-import { ReactComponent as CheckboxNeutralSVG} from './svgs/checkbox-neutral.svg';
+import { ReactComponent as CheckboxNeutralSVG } from './svgs/checkbox-neutral.svg';
 import { ReactComponent as CheckboxChecked } from './svgs/checkbox-checked.svg';
 import { ReactComponent as CheckboxUnchecked } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as DownloadIconBlue } from './svgs/download-blue.svg';
@@ -210,6 +218,7 @@ import ERP6Blur from './pngs/erp-6-blur.png';
 import RightArrow from './svgs/arrow-right.svg';
 import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
+import { ReactComponent as WarningBlack } from './svgs/WarningBlack.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
 import TickBlueRound from './svgs/tick-blue-small.svg';
 import NewCustomer from './svgs/newCustomer.svg';
@@ -226,7 +235,16 @@ import QR_Holder from './svgs/frame.svg';
 import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
-import {ReactComponent as Refresh} from './svgs/Refresh.svg';
+import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import { ReactComponent as DownloadHistory } from './svgs/download_history.svg';
+import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
+import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
+import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
+import ERPFailed from './svgs/erp-list-status-icons-1.svg';
+import ERPSuccess from './svgs/erp-list-status-icons-2.svg';
+import ERPNotProcessed from './svgs/erp-list-status-icons-3.svg';
+import { ReactComponent as FreeProduct } from './svgs/free_product.svg';
+import { ReactComponent as DiscountOffer } from './svgs/discount_offer.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -272,7 +290,6 @@ export const Z_SVGS = {
   StatusPending: StatusPending,
   Boxes: Boxes,
   Download: Download,
-  Share: Share,
   Cancel: Cancel,
   Bell: Bell,
   ClaimFeed: ClaimFeed,
@@ -281,6 +298,7 @@ export const Z_SVGS = {
   InvoiceFeedGrey: InvoiceFeedGrey,
   LedgerFeed: LedgerFeed,
   LedgerFeedGrey: LedgerFeedGrey,
+  DownloadHistory,
   OrderFeed: OrderFeed,
   OrderFeedGrey: OrderFeedGrey,
   PaymentFeed: PaymentFeed,
@@ -320,7 +338,6 @@ export const Z_SVGS = {
   Collaborate: Collaborate,
   WorkspaceSuccess: WorkspaceSuccess,
   QR: QR,
-  ShareIcon: ShareIcon,
   RupeeDownload: RupeeDownload,
   Link: Link,
   WhiteTick: WhiteTick,
@@ -341,6 +358,7 @@ export const Z_SVGS = {
   Team: Team,
   TeamGrey: TeamGrey,
   Warning: Warning,
+  WarningBlack: WarningBlack,
   PharmarackLogo: PharmarackLogo,
   PharmarackHorizontal: PharmarackHorizontal,
   PharmarackVertical: PharmarackVertical,
@@ -351,7 +369,9 @@ export const Z_SVGS = {
   NoSearchResults: NoSearchResults,
   WarningSymbol: WarningSymbol,
   DoubleTick: DoubleTick,
+  DoubleTickComp,
   Danger: Danger,
+  DangerComp,
   Free: Free,
   Offer: Offer,
   Document: Document,
@@ -389,8 +409,12 @@ export const Z_SVGS = {
   DefaultCheck: DefaultCheck,
   Checked: Checked,
   Calender: Calender,
+  CalenderNew: CalenderNew,
   FilterNew: FilterNew,
+  FilterNewIcon: FilterNewIcon,
   SearchNew: SearchNew,
+  SearchNewComp: SearchNewComp,
+  SearchNewIcon: SearchNewIcon,
   DownloadNew: DownloadNew,
   InfoIcon: InfoIcon,
   CloseIcon: CloseIcon,
@@ -427,6 +451,8 @@ export const Z_SVGS = {
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
   DownloadFile,
+  RewindIcon,
+  DownloadHistoryIcon,
   AcceptTick,
   UploadBlue,
   SettingsBlue,
@@ -436,11 +462,21 @@ export const Z_SVGS = {
   TickGreenRound,
   TickBlueRound,
   InfoIcon2,
+  InfoIcon3,
   NewCustomer,
   NewProduct,
   XLSFile,
   SearchEnter,
+  GreenSuccessTick,
   SearchIcon: SearchIcon,
+  ERPConfigTabIcon1,
+  ERPConfigTabIcon2,
+  ERPConfigTabIcon3,
+  ERPFailed,
+  ERPSuccess,
+  ERPNotProcessed,
+  FreeProduct,
+  DiscountOffer,
 };
 
 export const Z_PNGS = {

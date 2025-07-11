@@ -9,11 +9,20 @@ import {
   updateSelectedMessage,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
+  TeamMember,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
-import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
+import { isEmpty, uniqBy } from 'lodash';
+import {
+  forwardRef,
+  Ref,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { ModalWrapper, ThreadMemberItem, ThreadMemberList } from '../../common';
 import { Strings } from '../../constants';
+import { usePagination } from '../../helpers';
 
 interface CreateIssueModalProps {
   envelope: MessageEnvelope;
@@ -25,15 +34,20 @@ export const CreateIssueModal = forwardRef(
   (props: CreateIssueModalProps, ref: Ref<BottomSheetModal>) => {
     const { envelope, closeModal, onSuccess } = props;
 
-    const [teamMembers, setTeamMembers] = useState([]);
-    const [selectedIds, setSelectedIds] = useState([]);
+    const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [searchText, setSearchText] = useState('');
     const [loader, setLoader] = useState(false);
+    const { config, nextPage, pageNo, paginate, stopPagination, resetPageNo } =
+      usePagination();
 
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
       setSelectedIds([]);
       setLoader(false);
+      setSearchText('');
+      resetPage();
+      closeModal();
       //@ts-ignore
       ref.current.dismiss();
     };
@@ -51,58 +65,70 @@ export const CreateIssueModal = forwardRef(
     const workspaceId = useAppSelector(getWorkspaceId);
 
     useEffect(() => {
-      fetchTeamMembersApi();
-    }, [ref]);
+      if (ref?.current) fetchTeamMembersApi();
+    }, [searchText, pageNo]);
 
     const fetchTeamMembersApi = () => {
       fetchTeamMembers({
-        workspaceId: workspaceId,
+        sellerWorkspaceId: workspaceId,
+        searchKey: searchText,
+        page: pageNo,
+        pageSize: 20,
       });
     };
 
+    const parseData = useCallback(() => {
+      const teamMemberData = fetchTeamMembersResponse?.data?.data || [];
+      setTeamMembers((prevData) => {
+        const mergedData =
+          pageNo === 1 ? teamMemberData : [...prevData, ...teamMemberData];
+        if (fetchTeamMembersResponse?.data?.totalPages === pageNo)
+          stopPagination();
+        return uniqBy(mergedData, 'id');
+      });
+    }, [fetchTeamMembersResponse.data]);
+
     useEffect(() => {
-      if (fetchTeamMembersResponse.isSuccess) {
-        setTeamMembers(fetchTeamMembersResponse?.data ?? []);
-      }
+      paginate(
+        fetchTeamMembersResponse,
+        fetchTeamMembersResponse?.data?.data ?? [],
+        parseData
+      );
     }, [fetchTeamMembersResponse]);
+
+    useEffect(() => {
+      resetPageNo();
+    }, [searchText]);
 
     useEffect(() => {
       if (isIssueError) {
         dispatch(
           showToast({
             type: ErrorVariants.DANGER,
-            message: 'Failed to Create Issue Thread!',
+            message: Strings.FAILED_TO_CREATE_ISSUE_THREAD,
             canDisplay: true,
-            responseStatus: 'Error',
+            responseStatus: '',
           })
         );
         onCloseModal();
       }
     }, [isIssueError]);
 
-    const filteredList: { title: string; data: ThreadMemberItem[] }[] =
-      useMemo(() => {
-        const filteredMembers = !!searchText
-          ? teamMembers.filter((member) =>
-              member?.name?.toLowerCase()?.includes(searchText?.toLowerCase())
-            )
-          : teamMembers;
-
-        return [
-          {
-            title: Strings.TEAM_MEMBERS,
-            data: filteredMembers?.map(
-              ({ id, name, teamMemberRole }, index) => ({
-                id: id,
-                name: name || '-',
-                isFirst: index === 0,
-                isLast: index === filteredMembers?.length - 1,
-                role: teamMemberRole.map((role: any) => role.title).join(', '),
-              })
-            ),
-          },
-        ];
-      }, [teamMembers, searchText]);
+    const filteredList: { title: string; data: ThreadMemberItem[] }[] = useMemo(
+      () => [
+        {
+          title: Strings.TEAM_MEMBERS,
+          data: teamMembers?.map(({ id, name, teamMemberRole }, index) => ({
+            id: id,
+            name: name || '-',
+            isFirst: index === 0,
+            isLast: index === teamMembers?.length - 1,
+            role: teamMemberRole.map((role: any) => role.title).join(', '),
+          })),
+        },
+      ],
+      [teamMembers]
+    );
 
     const onItemPress = (id: string) => {
       const isSelected = selectedIds.includes(id);
@@ -125,6 +151,13 @@ export const CreateIssueModal = forwardRef(
           selectedIds={[...selectedIds]}
           onItemPress={onItemPress}
           list={filteredList}
+          onListEnd={() => {
+            if (pageNo === fetchTeamMembersResponse.data?.totalPages) {
+              stopPagination();
+            } else {
+              nextPage();
+            }
+          }}
         />
       );
     };
@@ -132,20 +165,16 @@ export const CreateIssueModal = forwardRef(
     return (
       <ModalWrapper
         ref={ref}
-        title={'Start thread'}
+        title={Strings.START_THREAD}
         leftText={Strings.CLOSE}
-        onLeftPress={() => {
-          closeModal();
-        }}
-        onBackdropPress={closeModal}
+        onLeftPress={onCloseModal}
+        onBackdropPress={onCloseModal}
         content={renderContent()}
-        onActionPress={() => {
-          closeModal();
-        }}
+        onActionPress={onCloseModal}
         requireSearchBar
         onSearchChangeText={(text: string) => setSearchText(text)}
         onCrossIconPress={() => setSearchText('')}
-        rightText={!isEmpty(selectedIds) && 'Start'}
+        rightText={!isEmpty(selectedIds) ? Strings.START : undefined}
         onRightPress={onStartPress}
         loading={loader}
       />

@@ -1,15 +1,25 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Customers, Invoices, Products, Ledger, PriceList } from '../views';
-import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
-  ErpUploadBatchDetailsResponse,
+  Customers,
+  Invoices,
+  Products,
+  Ledger,
+  PriceList,
+  Orders,
+  Divisions,
+} from '../views';
+import { MasterToStepperEnum } from '../model';
+import {
   ListErpUploadsStatus,
+  MasterEnum,
   dispatch,
   updateAppliedFilters,
   useErpUploadBatchDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES, ThemeContext } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Cfas } from '../views/cfas';
+import { BeatPlans } from '../views/beatPlans';
 
 export const useERPDataSyncPreview = () => {
   const navigate = useNavigate();
@@ -97,6 +107,54 @@ export const useERPDataSyncPreview = () => {
             }
           />
         );
+      case 'Orders':
+        return (
+          <Orders
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.CART_INBOUND
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'CFAs':
+        return (
+          <Cfas
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.CFA_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'Beat Plan':
+        return (
+          <BeatPlans
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.BEATPLAN_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'Divisions':
+        return (
+          <Divisions
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.DIVISION_MASTER
+              )?.[0]?.id
+            }
+          />
+        );
       default:
         return <div></div>;
     }
@@ -110,6 +168,9 @@ export const useERPDataSyncPreview = () => {
       'INVOICE_INBOUND',
       'LEDGER_DETAILS',
       'PRICE_LIST',
+      'CFA_MASTER',
+      'BEATPLAN_MASTER',
+      'DIVISION_MASTER',
     ];
     const orderedEntitySteps = data2?.sort((a, b) => {
       const indexA = entityOrder.indexOf(a.entity);

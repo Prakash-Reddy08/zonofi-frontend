@@ -1,8 +1,9 @@
 import React from 'react';
-import { ChatMobileLayout } from '../../../../chat-mobile-layout/chat-mobile-layout';
+
 import GetString from './getString';
 import { DispatchNoteState } from '../create-dispatch-note';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 
 interface MobilePreviewProps {
   dispatchNoteData: DispatchNoteState;
@@ -14,7 +15,10 @@ const MobilePreview = (props: MobilePreviewProps) => {
   const MobilePreviewObject = {
     dispatchDetails: {
       'AWB, LR, Docket Number': dispatchNoteData.awbLrDocketNumber,
-      '🗓️Dispatch Date:': (dispatchNoteData.dispatchDate).split('-').reverse().join('-'),
+      '🗓️Dispatch Date:': dispatchNoteData.dispatchDate
+        .split('-')
+        .reverse()
+        .join('-'),
       '📦Boxes': dispatchNoteData.totalBox,
       '⏲️Weight': dispatchNoteData.totalWeight,
     },

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import {
   Route,
@@ -9,19 +9,17 @@ import {
   TopHeader,
   globalStyles,
   ZONOAPPROUTES,
-  DatePickerModal,
   SendCampaignList,
   OfferSchemesView,
   useGetHeaderText,
-  DateRangeInString,
   useGetIsUserPermitted,
   BottomNavigationStackNavProps,
   SmartFilterRef,
   SmartFilter,
   AppliedFilters,
   FilterSelectionItemOptions,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import {
   dispatch,
   CampaignItem,
@@ -36,8 +34,10 @@ import {
   updateTemplateCampaignData,
   updateTemplateData,
   MobileSiftScreen,
+  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { DrawerActions } from '@react-navigation/native';
+import { isAndroid } from '@zonofi/common';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -54,12 +54,8 @@ export const PromotionsListScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
   const workspaceId = useAppSelector(getWorkspaceId) ?? '';
   const campaignWritePermitted = useGetIsUserPermitted(['campaign_write']);
-
-  const [dateRange, setDateRange] = useState<DateRangeInString>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = useState(false);
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PROMOTION_LIST_SCREEN];
 
   useEffect(() => {
     dispatch(removeSelectedIds());
@@ -86,18 +82,6 @@ export const PromotionsListScreen: React.FC<
     });
   };
 
-  const onDismiss = useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = useCallback(
-    ({ startDate, endDate }: any) => {
-      setOpenDateRange(false);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
   const sceneList: Route[] = React.useMemo(() => {
     return [
       { key: 'first', title: Strings.CAMPAIGNS },
@@ -109,7 +93,6 @@ export const PromotionsListScreen: React.FC<
     <SendCampaignList
       onCampaignItemPress={onCampaignItemPress}
       showTargetCount
-      dateRange={dateRange}
     />
   );
 
@@ -133,10 +116,6 @@ export const PromotionsListScreen: React.FC<
 
   const onMenuOptionClick = () => {
     navigation?.dispatch(DrawerActions?.toggleDrawer());
-  };
-
-  const onCalendarClick = () => {
-    setOpenDateRange(true);
   };
 
   const onPlusIconPress = () => {
@@ -166,12 +145,12 @@ export const PromotionsListScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flex1,
         {
-          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-          marginBottom: route?.params?.bottomInsets,
+          backgroundColor: colors['lightTheme'].background,
+          marginBottom: isAndroid() ? route?.params?.bottomInsets : 20,
         },
       ]}
     >
@@ -183,7 +162,6 @@ export const PromotionsListScreen: React.FC<
             subHeaderText={subHeaderText}
             onSearchClick={handlePresentSearchModalPress}
             onFilterClick={handlePresentModalPress}
-            onCalendarClick={onCalendarClick}
             onPlusIconPress={campaignWritePermitted && onPlusIconPress}
           />
           <View style={{ backgroundColor: colors['lightTheme'].white }}>
@@ -215,19 +193,16 @@ export const PromotionsListScreen: React.FC<
             showHeader: true,
             handlePresentModalPress,
             handlePresentSearchModalPress,
-            onCalendarClick,
             onMenuOptionClick,
             onPlusIconPress,
             handleAppliedFilterPress: appliedFilterComponent,
-            dateRange,
           }}
           headerProps={{
             headerText: Strings.PROMOTIONS,
-            showFilter: true,
-            showSearch: true,
-            showCalender: true,
+            showFilter: currentTabIndex === 0,
+            showSearch: currentTabIndex === 0,
             showMenuDrawer: true,
-            showAddIcon: campaignWritePermitted,
+            showAddIcon: currentTabIndex === 0 && campaignWritePermitted,
             subHeaderText: subHeaderText,
           }}
           viewBackgroundColor={colors['lightTheme'].background}
@@ -235,21 +210,6 @@ export const PromotionsListScreen: React.FC<
       )}
       {loggedInUserType === 'sales' && FirstRoute()}
       <SmartFilter ref={filterModalRef} screen={MobileSiftScreen.CAMPAIGNS} />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={
-          dateRange.endDate
-            ? moment(dateRange.endDate).toDate()
-            : moment(dateRange.startDate).toDate()
-        }
-        onConfirm={onConfirm}
-        saveLabel="apply"
-        label={Strings.SELECT_RANGE}
-      />
-    </View>
+    </ScreenWrapper>
   );
 };

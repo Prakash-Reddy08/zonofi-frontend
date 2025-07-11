@@ -52,7 +52,7 @@ export interface PrincipalInvite {
   senderWorkspace: InviteSenderWorkspace;
   isConflict?: boolean;
   mfaStatus: boolean;
-  profilePic?:string
+  profilePic?: string;
 }
 
 export interface InviteDetails {

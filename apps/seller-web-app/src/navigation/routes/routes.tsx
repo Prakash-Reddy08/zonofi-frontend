@@ -6,23 +6,31 @@ import {
   getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
+  getUser,
   getUserId,
   getWorkspaceId,
   getWorkspaceTimezone,
   updateIsSessionStarted,
   useAppSelector,
   useLazyGetUserChannelGroupsQuery,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
+import { useLocation } from 'react-router-dom';
+import mixpanel from 'mixpanel-browser';
+import { isEmpty } from 'lodash';
+import { PaymentNudge } from '../../components/PaymentNudge';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
+  const location = useLocation();
+
+  const mixPanelToken = getConfigValue('MIXPANEL_TOKEN');
 
   useEffect(() => {
     if (workspaceTimezone) {
@@ -33,19 +41,18 @@ function Routes() {
   const loginTracked = useAppSelector(getLogInTracked);
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-
-  const [trackEventAPI] = useTrackEventMutation();
+  const userData = useAppSelector(getUser);
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
 
   const trackSessionStart = useCallback(() => {
-    trackEventAPI({ eventType: TrackEventType.SESSION_START });
+    finService.trackEvent(TrackEventType.SESSION_START);
     dispatch(updateIsSessionStarted(true));
-  }, [trackEventAPI]);
+  }, []);
 
   const trackSessionEnd = useCallback(() => {
     dispatch(updateIsSessionStarted(false));
-    trackEventAPI({ eventType: TrackEventType.SESSION_END });
-  }, [trackEventAPI]);
+    finService.trackEvent(TrackEventType.SESSION_END);
+  }, []);
 
   React.useEffect(() => {
     if (isAuthenticated && !loginTracked && !isSessionStarted) {
@@ -65,19 +72,45 @@ function Routes() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated)
+    if (isAuthenticated) {
+      finService.trackNavigation({ location });
+    }
+  }, [location]);
+
+  useEffect(() => {
+    if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
+      finService.init('j0l85hdq', {
+        app_id: 'j0l85hdq',
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+        user_id: userData?.id,
+      });
+      mixpanel.init(mixPanelToken, {
+        debug: true,
+        track_pageview: true,
+        persistence: 'localStorage',
+      });
+      mixpanel.people.set({
+        user_id: userData?.id,
+        email: userData?.email,
+        name: userData?.firstName + ' ' + userData?.lastName,
+      });
+    }
   }, [workspaceId, isAuthenticated]);
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-    userId: userId || PubNub.generateUUID(),
+    userId: userId || 'unknown-web-user',
+    suppressLeaveEvents: true,
+    // logVerbosity: true,
   });
 
   return (
     <PubNubProvider client={pubnub}>
+      <PaymentNudge />
       <Navigator />
     </PubNubProvider>
   );

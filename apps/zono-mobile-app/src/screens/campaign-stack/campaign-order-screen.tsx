@@ -14,9 +14,11 @@ import {
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
+  ProductCard,
   ProductSearchWithImageModal,
-  ProductsInfoCard,
   ProductsScreenSearchFilterModal,
+  ScreenWrapper,
+  SelectedTabData,
   SelectionTabs,
   Strings,
   SVGS,
@@ -30,7 +32,7 @@ import {
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
@@ -80,8 +82,8 @@ export const CampaignOrderScreen: React.FC<
   );
 
   // Header Selection Tab Handler
-  const onTabPress = (item: { id: number }) => {
-    setSelectedTabId(item.id);
+  const onTabPress = (item: SelectedTabData) => {
+    setSelectedTabId(Number(item.id));
     const updatedOptions = tabList.map((option) =>
       option.id === item.id
         ? { ...option, isSelected: true }
@@ -177,11 +179,8 @@ export const CampaignOrderScreen: React.FC<
   }, []);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CREATE_ORDER))}
@@ -204,14 +203,14 @@ export const CampaignOrderScreen: React.FC<
         <FlashList
           data={productList}
           renderItem={({ item, index }) => {
-            return <ProductsInfoCard item={item} key={index} />;
+            return <ProductCard key={item.productVariantId} item={item} />;
           }}
           keyExtractor={(item) => item.id?.toString()}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.3}
           contentContainerStyle={{
             paddingHorizontal: 16,
-            paddingBottom: 16,
+            paddingBottom: 80,
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (
@@ -236,8 +235,9 @@ export const CampaignOrderScreen: React.FC<
           ListFooterComponent={
             config.paginatedLoading && pageNo !== 1 ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
+                style={[globalStyles.mT5]}
               />
             ) : null
           }
@@ -251,19 +251,16 @@ export const CampaignOrderScreen: React.FC<
           onPress={navigateToCart}
           disabled={totalSkuCounts === 0}
           buttonText={Strings.VIEW_CART}
-          topGradientStyles={globalStyles.posRelative}
-          gradientStyles={[{ bottom: 4 + bottomInsets }]}
         />
       )}
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
-        navigation={navigation}
         isShowInitialData={true}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}
         onCloseHandler={handleSearch}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

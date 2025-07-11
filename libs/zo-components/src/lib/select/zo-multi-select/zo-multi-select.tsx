@@ -5,7 +5,7 @@ import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
 import Icon from 'react-native-easy-icon';
 import { Chip } from '@mui/material';
 import './zo-multi-select.scss';
-import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 
 interface option {
   name: string;
@@ -74,6 +74,14 @@ interface MultiSelectProps {
    * Provide the Limit tags. by defaut 4 is given
    */
   limitTag?: number;
+  /**
+   * Options are loading
+   */
+  loading?: boolean;
+  /**
+   * On open the dropdown
+   */
+  onOpenDropdown?: any;
 }
 
 const uncheckedIcon = (
@@ -86,7 +94,13 @@ const uncheckedIcon = (
   />
 );
 const checkedIcon = (
-  <Icon type={'antdesign'} name={'checksquare'} size={16} color="#2C9AD9" style={{ borderRadius: 6, }} />
+  <Icon
+    type={'antdesign'}
+    name={'checksquare'}
+    size={16}
+    color="#2C9AD9"
+    style={{ borderRadius: 6 }}
+  />
 );
 const closeIcon = (
   <Icon
@@ -110,7 +124,7 @@ const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
       transition: 'transform 0.3s ease',
       filter: isOpen
         ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example dark color
-        : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example gray color
+        : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)', // Example gray color
     }}
   />
 );
@@ -132,8 +146,9 @@ export function MultiSelect(props: MultiSelectProps) {
     disabled = false,
     limitTag = 4,
     onclick,
+    loading,
+    onOpenDropdown,
   } = props;
-  const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#D9D9D9');
   const [textColor, setTextColor] = useState('#000');
   const [isOpen, setIsOpen] = useState(false);
@@ -148,8 +163,8 @@ export function MultiSelect(props: MultiSelectProps) {
     >
       {title && (
         <span
+          className="primary-font-regular"
           style={{
-            ...theme.fontConfig.regular,
             fontSize: '14px',
             color: textColor,
             fontWeight: 400,
@@ -165,14 +180,14 @@ export function MultiSelect(props: MultiSelectProps) {
         limitTags={limitTag}
         options={options}
         readOnly={disabled}
+        loading={loading}
         className="autocomplete-search-location"
         sx={{
-
           '& fieldset': {
             border: 'none',
           },
           '& MuiAutocomplete-inputRoot': {
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
             fontSize: '14px',
             fontWeight: '500',
           },
@@ -188,9 +203,16 @@ export function MultiSelect(props: MultiSelectProps) {
             },
           },
         }}
-        style={{ width: '100%', backgroundColor: 'white', ...customMultiSelectStyle }}
+        style={{
+          width: '100%',
+          backgroundColor: 'white',
+          ...customMultiSelectStyle,
+        }}
         clearIcon={null}
-        onOpen={() => setIsOpen(true)}
+        onOpen={() => {
+          setIsOpen(true);
+          onOpenDropdown && onOpenDropdown();
+        }}
         onClose={() => setIsOpen(false)}
         onChange={(event, newValue) => {
           if (!singleSelect) {
@@ -218,7 +240,7 @@ export function MultiSelect(props: MultiSelectProps) {
         }}
         renderOption={(props, option, { selected }) => {
           return (
-            <li {...props}>
+            <li {...props} key={props?.id}>
               <div
                 style={{
                   display: 'flex',
@@ -247,7 +269,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   ))}
                 <span
                   style={{
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                     fontSize: '14px',
                     textTransform: 'capitalize',
                   }}
@@ -301,10 +323,10 @@ export function MultiSelect(props: MultiSelectProps) {
                   color: '#BFC0C2',
                   opacity: 1,
                   fontSize: '14px',
-                  fontFamily: 'Segoe-UI',
+                  fontFamily: 'Segoe-UI-VF',
                 },
               },
-              style: { padding: '0px', fontFamily: 'Segoe-UI' },
+              style: { padding: '0px', fontFamily: 'Segoe-UI-VF' },
             }}
           />
         )}
@@ -328,7 +350,7 @@ export function MultiSelect(props: MultiSelectProps) {
               {...getTagProps({ index })}
               style={{
                 fontSize: '12px',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 border: '0.5px solid #D9D9D9',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '20px',

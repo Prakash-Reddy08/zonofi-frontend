@@ -127,7 +127,7 @@ export const TemplateTypeButtonsMap: Record<
   payment_request_with_amount: [],
   payment_confirmation: [],
   invoice_list: [],
-  payment_received: ['accept_payment', 'confirm_payment', 'reject_payment'],
+  payment_received: ['accept_payment', 'reject_payment'],
   unknown: [],
   campaign: ['view_campaign', 'create_order'],
   media: [],

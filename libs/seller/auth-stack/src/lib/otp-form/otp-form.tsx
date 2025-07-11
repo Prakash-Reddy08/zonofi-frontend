@@ -119,10 +119,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     useLazyGetUserPermissionsQuery();
   const [getAllAssignedCustomers, getAllAssignedCustomersResponse] =
     useLazyGetAllAssignedCustomersQuery();
-  const [getCatalogueConfigDetails] =
-    useLazyGetConfigDetailsQuery();
-  const [getOrderConfigDetails] =
-    useLazyGetConfigDetailsQuery();
+  const [getCatalogueConfigDetails] = useLazyGetConfigDetailsQuery();
+  const [getOrderConfigDetails] = useLazyGetConfigDetailsQuery();
   const loggedInUserType = useGetLoggedInUserType();
 
   const numberRegexCheck = (otpCode: string) => {
@@ -405,11 +403,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           console.log('number: ', value);
           if (TourEnabledLogins.includes(value)) {
             console.log('run tour');
-            navigateFunction(ALL_ROUTES.THREAD_BASE_ROUTE.path, {
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
               state: { runTour: true },
             });
           } else {
-            navigateFunction(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+            navigateFunction(ALL_ROUTES.HOME_PAGE.path);
           }
         }
       } else {
@@ -537,9 +535,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
           <img
-            src={
-              isPharmConnect ? SHARED_SVGS.brandLogo : SHARED_SVGS.ZotokCircle
-            }
+            src={SHARED_SVGS.ZotokCircle}
             // @ts-ignore
             style={{
               ...styles.brandLogo,
@@ -656,7 +652,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 //   until={locked ? 0 : RESEND_COUNTER_SECONDS}
                 //   // @ts-ignore
                 //   digitStyle={styles.digitBackgroundStyle}
-                //   digitTxtStyle={styles.digitTextStyle}
+                //   digitTxtStyle={styles.digitTxtStyle}
                 //   onFinish={() => {
                 //     if (!locked) {
                 //       setResendCodeEnabled(true);
@@ -805,7 +801,7 @@ const styles = StyleSheet.create({
     width: 'auto',
     height: 'auto',
   },
-  digitTextStyle: {
+  digitTxtStyle: {
     color: colors.eerieBlack.teritiary,
     ...fontConfig.default.segoeRegular,
   },

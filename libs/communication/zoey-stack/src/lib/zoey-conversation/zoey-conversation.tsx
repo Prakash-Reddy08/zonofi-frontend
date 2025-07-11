@@ -21,7 +21,7 @@ import {
 import {
   PendingDraftOrders,
   PendingSubmittedOrders,
-  ChatActionSendPaymentRequest,
+  SendPaymentRequest,
 } from '../zoey-pages';
 import moment from 'moment';
 import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
@@ -161,9 +161,7 @@ export const ZoeyConversation: React.FC = () => {
         });
       case 'pendingInvoices':
         // return <PendingInvoices />;
-        return (
-          <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
-        );
+        return <SendPaymentRequest onPublishMessage={onPublishMessage} />;
       case 'pendingSubmittedOrders':
         return <PendingSubmittedOrders />;
       case 'pendingDraftOrders':

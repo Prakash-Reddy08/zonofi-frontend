@@ -12,7 +12,6 @@ export const SettingsLayout = () => {
       // @ts-ignore
       style={{
         flex: 1,
-        maxHeight: '90vh',
       }}
     >
       <Settings />

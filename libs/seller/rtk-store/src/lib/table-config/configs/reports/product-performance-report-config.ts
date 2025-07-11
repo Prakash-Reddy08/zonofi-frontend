@@ -7,17 +7,11 @@ export const ProductPerformanceReportConfig: Record<
   sNo: {
     name: 'S.No',
   },
-  sku: {
-    name: 'Sku',
-  },
   productName: {
     name: 'Product Name',
   },
-  category: {
-    name: 'Category',
-  },
-  division: {
-    name: 'Division',
+  sku: {
+    name: 'Sku',
   },
   noOfOrders: {
     name: 'Total Orders',
@@ -34,5 +28,8 @@ export const ProductPerformanceReportConfig: Record<
   avgSellingPrice: {
     name: 'Avg Selling Price',
     alignment: 'flex-end',
+  },
+  category: {
+    name: 'Category',
   },
 };

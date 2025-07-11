@@ -114,7 +114,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div> */}
         <SHARED_SVGS.CloseCross
           onClick={() => onClose()}
-          style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+          style={{ cursor: 'pointer' }}
         />
       </div>
     </div>

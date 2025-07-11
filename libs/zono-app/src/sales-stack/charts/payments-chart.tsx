@@ -13,7 +13,6 @@ import { colors, globalStyles } from '../../styles';
 import { PaymentsChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
-import { LoadingChartView } from './commons/loading-chart-view';
 import { Text } from '../../common';
 interface Props {
   data: PaymentsChartData;
@@ -116,9 +115,7 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
           </View>
         </View>
       </View>
-      {data?.isLoading ? (
-        <LoadingChartView />
-      ) : maxPayment <= 0 || chartData?.length === 0 ? (
+      {maxPayment <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
       ) : (
         <VictoryChart
@@ -126,7 +123,7 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
           width={ACTUAL_WIDTH * 0.9}
           height={ACTUAL_HEIGHT * 0.4}
           domain={{ y: [0, maxPayment] }}
-          style={{ background: { fill: 'white' } }} // Set background to transparent
+          style={{ background: { fill: colors['lightTheme'].white } }} // Set background to transparent
           // animate={{ duration: 500 }}
         >
           <VictoryAxis
@@ -157,8 +154,8 @@ export const PaymentBarChart: React.FC<Props> = ({ data }) => {
                 stroke: colors['lightTheme'].background,
                 strokeWidth: 1,
               },
-              axis: { stroke: 'transparent' },
-              ticks: { stroke: 'transparent' },
+              axis: { stroke: colors['lightTheme'].transparent },
+              ticks: { stroke: colors['lightTheme'].transparent },
               tickLabels: {
                 fill: colors['lightTheme'].textPrimaryGrey,
                 ...globalStyles.ttHovesMedium12,

@@ -3,52 +3,75 @@ import {
   getTallyProductsWithAlterId,
   getTallyProductsWithDateRange,
 } from '../helpers/tally-product-payload';
+import {
+  replaceXmlSpecialCharacters,
+  addStockItemTags,
+} from '../helpers/xml-helpers';
 
 interface TallyProductAPIProps {
-  PRODUCT_CUSTOMER_ALTERID: string;
+  PRODUCT_ALTERID: string;
   hostname: string;
   workspaceId: string;
   fromDate: string;
   toDate: string;
+  companyName?: string;
 }
 
 export const TallyProductAPI = async ({
-  PRODUCT_CUSTOMER_ALTERID,
+  PRODUCT_ALTERID,
   hostname,
   workspaceId,
   fromDate,
   toDate,
+  companyName,
 }: TallyProductAPIProps) => {
-  toast.info('Initiated fetching Products from Tally');
+  // toast.info('Initiated fetching Products from Tally');
+  // @ts-ignore
+  const pref = await window.electron?.getPreferences();
 
   let productsResponse = null;
-  if (PRODUCT_CUSTOMER_ALTERID && PRODUCT_CUSTOMER_ALTERID !== undefined) {
-    console.log(
-      'Request Payload Products(Stock Items): ',
-      getTallyProductsWithAlterId(PRODUCT_CUSTOMER_ALTERID)
+  if (
+    PRODUCT_ALTERID &&
+    PRODUCT_ALTERID !== undefined &&
+    PRODUCT_ALTERID > '0'
+  ) {
+    const xmlPayload = getTallyProductsWithAlterId(
+      PRODUCT_ALTERID,
+      companyName || pref?.settings?.companyNamePrev
     );
+    console.log('Request Payload Products(Stock Items): ', xmlPayload);
     //@ts-ignore
     productsResponse = await window.electron.getStockItems({
       hostname,
-      xmlReqData: getTallyProductsWithAlterId(PRODUCT_CUSTOMER_ALTERID),
+      xmlReqData: xmlPayload,
       workspaceId,
+      companyName: companyName || pref?.settings?.companyNamePrev,
     });
   } else {
-    console.log(
-      'Request Payload Products(Stock Items): ',
-      getTallyProductsWithDateRange(fromDate, toDate)
+    const xmlPayload = getTallyProductsWithDateRange(
+      fromDate,
+      toDate,
+      companyName || pref?.settings?.companyName
     );
+    console.log('Request Payload Products(Stock Items): ', xmlPayload);
 
     //@ts-ignore
     productsResponse = await window.electron.getStockItems({
       hostname,
-      xmlReqData: getTallyProductsWithDateRange(fromDate, toDate),
+      xmlReqData: xmlPayload,
       workspaceId,
+      companyName: companyName || pref?.settings?.companyNamePrev,
     });
     console.log('productsResponse: ', productsResponse);
   }
 
-  toast.success('Successfully fetched Products from Tally');
+  if (productsResponse) {
+    productsResponse = await replaceXmlSpecialCharacters(productsResponse);
+    productsResponse = addStockItemTags(productsResponse);
+  }
+  console.log('productsResponseAfterReplacement', productsResponse);
+
+  // toast.success('Successfully fetched Products from Tally');
 
   return { productsResponse };
 };

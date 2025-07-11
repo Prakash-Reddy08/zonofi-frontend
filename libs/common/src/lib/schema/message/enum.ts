@@ -91,10 +91,11 @@ export enum ChatActionType {
   NONE = 'None',
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
   TAG_MANAGEMENT = 'Modify Tags',
+  REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
 }
 
 export enum CommerceActionType {
-  SEND_PAYMENT_REQUEST = 'Send Payment Request'
+  SEND_PAYMENT_REQUEST = 'Send Payment Request',
 }
 
 export type MessageActionType =
@@ -104,9 +105,10 @@ export type MessageActionType =
   | 'issue'
   | 'view_order'
   | 'download_invoice'
-  | 'accept_payment'
   | 'reject_payment'
-  | 'create_customer';
+  | 'create_customer'
+  | 'modify_tags'
+  | 'accept_payment';
 
 export enum MediaType {
   AUDIO = 'audio',

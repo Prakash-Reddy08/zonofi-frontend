@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isAndroid } from '@zonofi/common';
 import {
   store,
   getToken,
@@ -16,34 +15,10 @@ import { Strings } from '../constants';
 const MIMEMAP: Record<string, string> = {
   csv: 'text/csv',
   pdf: 'application/pdf',
-  xls: 'application/vnd.ms-excel',
-};
-
-const REQUEST_PERMISSION_NOTIFICATION = {
-  title: 'Storage Permission',
-  message: 'This app needs access to your storage to download files.',
-  buttonNeutral: 'Ask Me Later',
-  buttonNegative: 'Cancel',
-  buttonPositive: 'OK',
-};
-
-const requestPermission = async () => {
-  try {
-    if (Platform.OS === 'android') {
-      await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-        REQUEST_PERMISSION_NOTIFICATION
-      );
-      await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-        REQUEST_PERMISSION_NOTIFICATION
-      );
-    }
-    return true;
-  } catch (err) {
-    console.warn(err);
-    return false;
-  }
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
 };
 
 interface DownloadFileProps {
@@ -51,6 +26,8 @@ interface DownloadFileProps {
   downloadFormat: string;
   onClose: () => void;
   onSuccess?: () => void;
+  errorMessage?: string;
+  skipFileCheck?: boolean;
 }
 
 export interface DownloadFileUrlData {
@@ -64,10 +41,14 @@ export interface DownloadFileUrlData {
 
 export const useDownloadFile = (props: DownloadFileProps) => {
   const {
-    saveFilePath = ReactNativeBlobUtil.fs.dirs.DownloadDir,
+    saveFilePath = isAndroid()
+      ? ReactNativeBlobUtil.fs.dirs.DownloadDir
+      : ReactNativeBlobUtil.fs.dirs.DocumentDir,
     downloadFormat,
     onClose,
     onSuccess,
+    errorMessage = Strings.SOMETHING_WENT_WRONG,
+    skipFileCheck = false,
   } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
@@ -92,45 +73,44 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     return fileExists;
   };
 
+  const viewFile = async (filePath: string) => {
+    if (isAndroid()) {
+      await ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+    } else {
+      await ReactNativeBlobUtil.ios.openDocument(filePath);
+    }
+  };
+
   const downloadFile = async (props: DownloadFileUrlData) => {
     const { filename, method, url, body, isShare, shareTitle } = props;
     const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
 
-    if (!isShare && isFileExists) {
-      ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
-    } else {
-      setLoading(true);
-      const hasPermission = await requestPermission();
-      if (!hasPermission) {
-        setLoading(false);
-        onClose();
-        Alert.alert(
-          'Permission denied',
-          'Storage permission is required to download the file.'
-        );
-        return;
-      }
-      const isUrl = url.startsWith('http');
-      const requestEndPoint = isUrl
-        ? url
-        : `${getConfigValue('API_ENDPOINT')}${url}`;
+    if (!isShare && !skipFileCheck && isFileExists) {
+      await viewFile(filePath);
+      return;
+    }
+    setLoading(true);
 
-      const headers = isUrl
-        ? {
-            'Content-Type': 'application/json',
-          }
-        : {
-            Accept: '*/*',
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          };
-      const requestBody = !isNull(body) ? JSON.stringify(body) : null;
+    const isUrl = url.startsWith('http');
+    const requestEndPoint = isUrl
+      ? url
+      : `${getConfigValue('API_ENDPOINT')}${url}`;
 
-      ReactNativeBlobUtil.config({
+    const headers: Record<string, string> = isUrl
+      ? { 'Content-Type': 'application/json' }
+      : {
+          Accept: '*/*',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        };
+    const requestBody = !isNull(body) ? JSON.stringify(body) : null;
+
+    try {
+      await ReactNativeBlobUtil.config({
         fileCache: true,
         path: filePath,
         appendExt: fileExtention,
-        ...(!requestBody
+        ...(isAndroid() && !requestBody
           ? {
               addAndroidDownloads: {
                 useDownloadManager: true,
@@ -140,49 +120,44 @@ export const useDownloadFile = (props: DownloadFileProps) => {
               },
             }
           : {}),
-      })
-        .fetch(method, requestEndPoint, headers, requestBody)
-        .then(async () => {
-          setLoading(false);
-          setIsSuccess(true);
-          setIsError(false);
-          onSuccess?.();
-          checkFileExists(filename);
+      }).fetch(method, requestEndPoint, headers, requestBody);
 
-          if (isShare) {
-            const filePath = `${saveFilePath}/${filename}.${fileExtention}`;
+      setLoading(false);
+      setIsSuccess(true);
+      setIsError(false);
+      onSuccess?.();
+      checkFileExists(filename);
 
-            const options = {
-              title: shareTitle,
-              url: `file://${filePath}`, // You need to prefix file paths with "file://"
-              type: mimeType, // MIME type for PDFs
-              failOnCancel: false,
-            };
+      if (isShare) {
+        const options = {
+          title: shareTitle,
+          url: `file://${filePath}`,
+          type: mimeType,
+          failOnCancel: false,
+        };
 
-            try {
-              const shareResponse = await Share.open(options);
-              console.log('Share response:', shareResponse);
-            } catch (error) {
-              console.log('Error sharing file:', error);
-            }
-          }
+        try {
+          await Share.open(options);
+        } catch (error) {
+          console.log('Error sharing file:', error);
+        }
+      }
+    } catch (e) {
+      setLoading(false);
+      setIsSuccess(false);
+      setIsError(true);
+      onClose();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: errorMessage,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
         })
-        .catch((e) => {
-          setLoading(false);
-          setIsSuccess(false);
-          setIsError(true);
-          onClose();
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: Strings.SOMETHING_WENT_WRONG,
-              responseStatus: 'Error',
-              type: ErrorVariants.DANGER,
-            })
-          );
-        });
+      );
     }
   };
+
   return {
     downloadFile,
     checkFileExists,

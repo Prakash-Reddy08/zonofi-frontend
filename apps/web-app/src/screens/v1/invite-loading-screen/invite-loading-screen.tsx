@@ -3,9 +3,11 @@ import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
+  CustomerInviteDetailsResponse,
   CustomerInviteResponse,
   OnGuestUserAuthenticated,
   onSuccess,
+  useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
 import React, { useContext, useEffect, useState } from 'react';
@@ -30,20 +32,26 @@ export const InviteLoadingScreen: React.FC = () => {
   const invoiceId = searchParams.get('invoiceId');
   const campaignId = searchParams.get('campaignId');
   const pricelistId = searchParams.get('pricelistId');
+  const surveyFormId = searchParams.get('formId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
+  const esLinkId = searchParams.get('esLinkID');
+  const firmName = searchParams.get('firmName');
+  const pvIds = searchParams.get('pvIds');
+  const productId = searchParams.get('productId');
+  const pvId = searchParams.get('pvId');
+  const userId = searchParams.get('userId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
-
+  const isMember = searchParams.get('isMember') === 'true';
   const [error, setError] = useState({
     show: false,
     code: null,
     details: null,
   });
-
-
+  const [recordEngagement] = useRecordEngagementMutation();
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -82,19 +90,22 @@ export const InviteLoadingScreen: React.FC = () => {
           // Log the response data
           // Store the response data in a variable or wherever you need
           // For example, you can assign it to a variable
-          const responseData = response?.data;
+          const responseData = response?.data as CustomerInviteDetailsResponse;
           const storeData: CustomerInviteResponse = {
             inviteId: responseData?.inviteId,
             seller: {
               name: responseData?.workspace?.spaceName,
               phone: '',
               workspaceId: sellerWorkspaceId,
+              profileImg: responseData?.sellerWorkspaceImage,
             },
             buyer: {
               name: responseData?.companyName,
               phone: responseData?.telephone,
               workspaceId: '',
+              inviteType: responseData?.invite?.inviteType,
             },
+            isMember,
           };
           if (responseData?.waConfig) {
             storeData.waConfig = {
@@ -116,13 +127,31 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
-          } else if (campaignId)
+          } else if (campaignId) {
+            recordEngagement({
+              campaignId: campaignId,
+              customerId: inviteId,
+              sellerWorkspaceId: sellerWorkspaceId,
+              workspaceId: sellerWorkspaceId,
+            });
             navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          else if (pricelistId)
+          } else if (pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
-          else if (target) {
+          } else if (surveyFormId && target === 'survey') {
+            navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
+          } else if (target === 'product') {
+            navigate(
+              `${WEBROUTES.PRODUCT_DETAILS}${productId ? `/${productId}` : ``}${
+                pvId ? `?pvId=${pvId}` : ``
+              }`
+            );
+          } else if (target) {
             if (target === 'catalog') {
-              navigate(`${WEBROUTES.CATALOGUE}`);
+              if (pvIds) {
+                navigate(`${WEBROUTES.CATALOGUE}?pvIds=${pvIds}`);
+              } else {
+                navigate(`${WEBROUTES.CATALOGUE}`);
+              }
             } else if (target === 'kyc') {
               navigate(`${WEBROUTES.GST_SCREEN}`);
             } else {
@@ -150,39 +179,81 @@ export const InviteLoadingScreen: React.FC = () => {
   }, [inviteId]);
 
   React.useEffect(() => {
-    console.log('targettttttttttttt', target);
-    if(target === 'es'){
-      navigate(`${WEBROUTES.ES_SCREEN}`);
+    console.log('targettttttttttttt', target, esLinkId, searchParams);
+    if (target === 'es') {
+      navigate(
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
+      );
     }
   }, [target]);
 
   const getRedirectUrl = () => {
-    const allParams = new URLSearchParams(window.location.search);
-    console.log('allParams: ', allParams);
+    const temp = new URLSearchParams(window.location.search);
 
     // Get and remove redirectUrl from parameters
-    const redirectUrl = allParams.get('redirectUrl');
+    const redirectUrl = temp.get('redirectUrl');
+
     if (!redirectUrl) {
       console.error('No redirectUrl found in query parameters');
       return;
     }
-    allParams.delete('redirectUrl');
-    // Extract the domain from redirectUrl
+
     let redirectBaseUrl;
+    let allParams;
+
     try {
-      const parsedUrl = new URL(redirectUrl);
+      const parsedUrl = new URL(redirectUrl, window.location.origin); // Ensure it works with relative URLs
       redirectBaseUrl = `${parsedUrl.origin}${parsedUrl.pathname}`; // Keep domain + path only
+      allParams = new URLSearchParams(parsedUrl.search); // Extract only query parameters from redirectUrl
     } catch (error) {
       console.error('Invalid redirectUrl:', redirectUrl);
       return;
     }
+    console.log('allParams:', allParams);
+    // Remove redirectUrl from the original URL params
+    temp.delete('redirectUrl');
 
-    // Construct the final URL without redirectUrl but keeping other params
-    const newUrl = `${redirectBaseUrl}?${allParams.toString()}`;
+    // Merge remaining parameters from the original URL
+    for (const [key, value] of temp.entries()) {
+      allParams.append(key, value);
+    }
+
+    // Construct the final URL
+    const newUrl = `${redirectBaseUrl}${
+      allParams.toString() ? `?${allParams.toString()}` : ''
+    }`;
 
     console.log('Redirecting to:', newUrl);
     window.location.assign(newUrl);
   };
+
+  //   const getRedirectUrl = () => {
+  //     const allParams = new URLSearchParams(window.location.search);
+  //     console.log('allParams: ', allParams);
+
+  //     // Get and remove redirectUrl from parameters
+  //     const redirectUrl = allParams.get('redirectUrl');
+  //     if (!redirectUrl) {
+  //       console.error('No redirectUrl found in query parameters');
+  //       return;
+  //     }
+  //     allParams.delete('redirectUrl');
+  //     // Extract the domain from redirectUrl
+  //     let redirectBaseUrl;
+  //     try {
+  //       const parsedUrl = new URL(redirectUrl);
+  //       redirectBaseUrl = `${parsedUrl.origin}${parsedUrl.pathname}`; // Keep domain + path only
+  //     } catch (error) {
+  //       console.error('Invalid redirectUrl:', redirectUrl);
+  //       return;
+  //     }
+
+  //     // Construct the final URL without redirectUrl but keeping other params
+  //     const newUrl = `${redirectBaseUrl}?${allParams.toString()}`;
+
+  //     console.log('Redirecting to:', newUrl);
+  //     window.location.assign(newUrl);
+  //   };
 
   // const getRedirectUrl = () => {
   //   const allParams = decodeURIComponent(location.search);

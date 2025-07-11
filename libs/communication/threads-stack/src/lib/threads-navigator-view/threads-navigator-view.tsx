@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import TabContext from '@mui/lab/TabContext';
 import { ThreadsTabBar } from './threads-tab-bar';
 import {
@@ -7,6 +7,7 @@ import {
   dispatch,
   getAppliedThreadsFilter,
   threadsFiltersInitialState,
+  ThreadTypeEnum,
   updateAppliedThreadsFitler,
   updateCurrentChannel,
   updateSelectedMessage,
@@ -18,12 +19,12 @@ import { ThreadsList } from '../threads-list';
 import { ThreadSidePanelClearFilter } from '../threads-side-panel-header';
 
 export const ThreadsNavigatorView: React.FC = () => {
-  const [value, setValue] = React.useState<ChannelTypeEnum>(
+  const [value, setValue] = useState<ThreadTypeEnum>(
     ChannelTypeEnum.CUSTOMERTHREAD
   );
   const appliedFilters = useAppSelector(getAppliedThreadsFilter);
 
-  const handleChange = (_: React.SyntheticEvent, newValue: ChannelTypeEnum) => {
+  const handleChange = (_: React.SyntheticEvent, newValue: ThreadTypeEnum) => {
     setValue(newValue);
     dispatch(updateThreadTabNavigationValue(newValue));
     dispatch(closeChatActionDrawer());
@@ -32,7 +33,7 @@ export const ThreadsNavigatorView: React.FC = () => {
   };
 
   const appliedFiltersCount = useMemo(() => {
-    return appliedFilters?.filteredChannels?.length;
+    return appliedFilters?.filteredChannels?.length || 0;
   }, [appliedFilters]);
 
   return (
@@ -44,7 +45,10 @@ export const ThreadsNavigatorView: React.FC = () => {
           clearFilters={() => {
             dispatch(
               updateAppliedThreadsFitler({
-                threadsFilters: threadsFiltersInitialState,
+                threadsFilters: {
+                  ...threadsFiltersInitialState,
+                  filteredChannels: null,
+                },
               })
             );
           }}

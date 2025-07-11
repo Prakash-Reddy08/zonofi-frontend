@@ -30,10 +30,12 @@ export type ColumnKey =
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
   | PriceProductListColumnKey
+  | WabaUserReportColumnKey
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
-  | CfaReportsColumnKey;
+  | CfaReportsColumnKey
+  | SendInvoicedProductsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -358,9 +360,8 @@ export type WabaUserReportColumnKey =
   | 'principal'
   | 'wabaphonenumber'
   | 'wabaId'
-  | 'projectName'
+  | 'projectId'
   | 'currentVersion'
-  | 'newVersion'
   | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
@@ -441,9 +442,9 @@ export type PrincipalSchemesColumnKey =
   | 'schemeName'
   | 'schemeCode'
   | 'status'
-  | 'skuCode'
+  // | 'skuCode'
   | 'schemeTitle'
-  | 'schemeType'
+  // | 'schemeType'
   | 'pts'
   | 'minQty'
   | 'freeQty'
@@ -503,7 +504,7 @@ export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
   | 'checkBox'
-  | 'slNumber'
+  // | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -511,11 +512,15 @@ export type CustomersColumnKey =
   | 'segments'
   | 'routes'
   // | 'mobileNumber'
-  | 'numberOfDivisions'
+  // | 'numberOfDivisions'
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'creditLimit'
+  | 'outstanding'
+  | 'city';
+// | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -574,6 +579,7 @@ export type BulkProductColumnKey =
   | 'netWeight'
   | 'volume'
   | 'cfa'
+  | 'categoryCode'
   | 'action';
 
 export type BulkCustomersColumnKey =
@@ -584,6 +590,7 @@ export type BulkCustomersColumnKey =
   | 'email'
   | 'cfa'
   | 'division'
+  | 'priceListCode'
   | 'gstNumber'
   | 'cstNumber'
   | 'licenseNumber'
@@ -608,6 +615,7 @@ export type BulkCfaCoulmnkey =
   | 'cfaCode'
   | 'mobileNumber'
   | 'email'
+  | 'priceListCode'
   | 'pinCode'
   | 'state'
   | 'city'
@@ -649,8 +657,7 @@ export type BulkPriceListUploadColumnKey =
   | 'sku'
   | 'productName'
   | 'price'
-  | 'priceWithMargin'
-  | 'customers';
+  | 'priceWithMargin';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -795,7 +802,7 @@ export type UploadOrderDetailsColumnKey =
 export type CustomerPaymentsColumnKey =
   | 'paymentDate'
   | 'paymentId'
-  | 'typeOfPayment'
+  // | 'typeOfPayment'
   | 'amount'
   | 'status'
   | 'docType';
@@ -886,6 +893,7 @@ export type CustomerProductColumnKey =
   | 'scheme'
   | 'currentStock'
   | 'margin'
+  | 'marginPrice'
   | 'cfaInventory'
   | 'packSize'
   | 'addToCart';
@@ -916,7 +924,10 @@ export type CfaProductColumnKey =
   | 'scheme'
   | 'margin'
   | 'taxCategory'
-  | 'packSize';
+  | 'packSize'
+  | 'productWithImage';
+
+export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
 
 export type CfaReportsColumnKey =
   | 'sNo'
@@ -951,7 +962,8 @@ export type CustomerCfaReportColumnKey =
   | 'cfaName'
   | 'customerName'
   | 'totalOrderValue'
-  | 'totalSku';
+  | 'totalSku'
+  | 'noOfOrders';
 // | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =
@@ -974,7 +986,6 @@ export type ProductPerformanceReportColumnKey =
   | 'sku'
   | 'productName'
   | 'category'
-  | 'division'
   | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
@@ -984,6 +995,7 @@ export type OrderDetailsReportsColumnKey =
   | 'sNo'
   | 'orderNumber'
   | 'orderDate'
+  | 'orderStatus'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'
@@ -1046,9 +1058,9 @@ export type InvoiceReportColumnKey =
   | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
-  | 'dispacthDate'
-  | 'paymentID'
-  | 'amountPaid';
+  | 'dispacthDate';
+// | 'paymentID'
+// | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1073,6 +1085,7 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   // | 'margin'
   | 'taxCategory'
+  | 'marginPrice'
   | 'packSize'
   | 'action';
 
@@ -1138,21 +1151,28 @@ export type LedgerOutstandingKey =
   | 'balance';
 
 export type CustomerInvoiceColumnKey =
-  | 'invoiceNumber'
-  | 'invoiceDate'
-  | 'status'
+  | 'invoiceNumberDate'
   | 'dueDate'
   | 'invoiceAmount'
-  | 'amountPaid'
-  | 'paymentId'
-  | 'action'
-  | 'orderNumber'
-  | 'coNumber'
-  | 'docType';
+  | 'status'
+  | 'action';
+// | 'invoiceNumber'
+// | 'invoiceDate'
+// | 'status'
+// | 'dueDate'
+// | 'invoiceAmount'
+// | 'amountPaid'
+// | 'paymentId'
+// | 'action'
+// | 'orderNumber'
+// | 'coNumber'
+// | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
-  | 'customerName';
+  | 'customerName'
+  | 'reminders'
+  | 'engaged';
 
 export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
 
@@ -1173,6 +1193,44 @@ export type InvoiceDetailsColumnKey =
   | 'freeQuantity'
   | 'bouncedQuantity'
   | 'ptr';
+
+export type SendInvoicedProductsColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'invoiceAmount';
+
+export type CustomFieldsDrawerTabelColumnKey =
+  | 'displayName'
+  | 'type'
+  | 'actions';
+
+export type DynamicSegmentsReportColumnKey =
+  | 'sNo'
+  | 'segmentsName'
+  | 'description'
+  | 'totalCustomers'
+  | 'rule'
+  | 'actions';
+
+export type CustomerSegmentColumnKey =
+  | 'sNo'
+  | 'customerNameWithAvatar'
+  | 'totalOrders'
+  | 'totalPayments'
+  | 'outstandingAmount'
+  | 'totalPaymentsValue'
+  | 'totalOrderValue'
+  | 'avgOrderValue'
+  | 'avgItemsPerOrder'
+  | 'totalInvoiceValue'
+  | 'avgInvoiceValue'
+  | 'dueDate'
+  | 'noOfSkus'
+  | 'dispatchDocNumber'
+  | 'noOrdersSince'
+  | 'dispatchDate';
 
 export type TableKey =
   | 'priceProductListConfig'
@@ -1247,6 +1305,7 @@ export type TableKey =
   | 'bulkPriceListUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
+  | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
@@ -1291,7 +1350,16 @@ export type TableKey =
   | 'salesTeamCheckInReport'
   | 'paymentReport'
   | 'wabaUser'
-  | 'principalSellerPayments';
+  | 'principalSellerPayments'
+  | 'sendInvoicedProducts'
+  | 'productCFATableKey'
+  | 'credits'
+  | 'customFieldsDrawerTableConfig'
+  | 'dynamicSegmentsReportConfig'
+  | 'customerSegmentsReportConfig'
+  | 'productCFATableKey'
+  | 'agentAudienceConfig'
+  | 'agentKnowledgeConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -1300,6 +1368,14 @@ export type BankAccountColumnKey =
   | 'ifscCode'
   | 'alias'
   | 'settings';
+
+export type CreditsColumnKey =
+  | 'date'
+  | 'type'
+  | 'count'
+  | 'credit'
+  | 'debit'
+  | 'balance';
 
 export type UPIIdColumnKey =
   | 'UPIId'
@@ -1381,6 +1457,17 @@ export type PaymentRequestKey =
   | 'invoiceAmount'
   | 'action';
 
+export type AgentAudienceKey =
+  | 'checkBox'
+  | 'sno'
+  | 'customer'
+  | 'customerCode'
+  | 'routes'
+  | 'segments'
+  | 'status';
+
+export type AgentKnowledgeKey = 'docName' | 'status' | 'tags' | 'actions';
+
 export interface ColumnConfig {
   name: string;
   field?: string;
@@ -1411,6 +1498,7 @@ export interface ColumnConfig {
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
     onClick?: any;
     disabled?: boolean;
+    iconTextArray?: any[];
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;

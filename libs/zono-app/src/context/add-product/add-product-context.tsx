@@ -25,6 +25,7 @@ interface IAddProduct {
   expiryDate: string;
   currentStock: string;
   id: string;
+  pvId: string;
   ptr?: string;
 }
 
@@ -34,10 +35,6 @@ interface CFAWithMOQ {
   cfaCode: string;
   moq: string;
   isDefault?: boolean;
-  // divisionId: string;
-  // divisionName: string;
-  // divisionCode: string;
-  // divionsCount: number;
 }
 
 enum AddProductScreenEnum {
@@ -46,6 +43,7 @@ enum AddProductScreenEnum {
   PREVIEW_SCREEN = 'Product Details Preview',
   OTHER_DETAILS = 'Other details (optional)',
 }
+
 interface FormContextType {
   product: IAddProduct;
   images: UploadFile[];
@@ -93,6 +91,7 @@ const initialFormData = {
     currentStock: '',
     id: '',
     ptr: '',
+    pvId: '',
   },
   images: [],
   banners: [],

@@ -29,6 +29,7 @@ import {
   TemplateComponentTypeEnum,
   ChipFilter,
   getSelectedFilterIds,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { getConfigValue } from '@zonofi/common';
 import { FlashList } from '@shopify/flash-list/src';
@@ -145,11 +146,8 @@ export const SelectCampaignTemplateScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -196,6 +194,6 @@ export const SelectCampaignTemplateScreen: React.FC<
           estimatedItemSize={350}
         />
       )}
-    </View>
+    </ScreenWrapper>
   );
 };

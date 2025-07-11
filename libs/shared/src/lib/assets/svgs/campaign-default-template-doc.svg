@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="89" viewBox="0 0 236 89" fill="none">
+  <rect width="236" height="89" rx="8" fill="#F0F0F0"/>
+  <g transform="translate(93,17) scale(0.8,0.81967)">
+    <polygon points="0,0 40,0 50,10 50,61 0,61" fill="#D8D8D8"/>
+    <polygon points="40,0 50,10 40,10" fill="#AAAAAA"/>
+    <text x="25" y="32.5" fill="#333" font-size="14" font-family="Segoe-UI-SemiBold" text-anchor="middle" dominant-baseline="middle">
+      DOC
+    </text>
+  </g>
+</svg>

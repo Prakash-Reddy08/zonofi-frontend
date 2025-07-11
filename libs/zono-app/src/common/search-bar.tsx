@@ -22,6 +22,7 @@ import { Tag } from './tag';
 import { Text } from './text';
 import { SVGS } from '../assets';
 import { TextInput } from './text-input';
+import { isIos } from '@zonofi/common';
 
 const IMAGE_SIZE = 22;
 interface SearchBarProps {
@@ -46,11 +47,14 @@ interface SearchBarProps {
   addHorizontalPadding?: boolean;
   showBackIcon?: boolean;
   showImageSearch?: boolean;
+  maxWidth?: number;
+  showFilter?: boolean;
+  onShowFilterPress?: () => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
-  placeHolderStyle = [globalStyles.ttHovesMedium14],
+  placeHolderStyle = [],
   containerStyle = [],
   searchParentViewStyle,
   crossIcon = false,
@@ -70,6 +74,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   addHorizontalPadding = true,
   showBackIcon = false,
   showImageSearch = false,
+  maxWidth,
+  showFilter = false,
+  onShowFilterPress = () => {},
 }) => {
   const textInputRef = React.useRef<RNTextInput>(null);
   React.useEffect(() => {
@@ -126,7 +133,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           globalStyles.borderRd8,
           {
             backgroundColor: colors['lightTheme'].secondary,
-            maxWidth: hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75,
+            maxWidth:
+              maxWidth || (hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75),
           },
           ...containerStyle,
         ]}
@@ -138,7 +146,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               textColor={colors['lightTheme'].white}
               backgroundColor={colors['lightTheme'].black}
               variant="small"
-              containerStyle={[globalStyles.pV8]}
+              containerStyle={[
+                globalStyles.pV8,
+                globalStyles.pH6,
+                isIos() && globalStyles.mR6,
+              ]}
             />
           )}
           {showSearchIcon && (
@@ -193,6 +205,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             style={[
               placeHolderStyle,
               globalStyles.flex1,
+              globalStyles.height47,
+              globalStyles.pV0,
+              globalStyles.ttHovesMedium15,
               { color: colors['lightTheme'].black },
             ]}
             onChangeText={onChangeTextHandler}
@@ -228,6 +243,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             >
               {Strings.CANCEL}
             </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {showFilter && (
+        <View>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={globalStyles.hitSlopStyle}
+            onPress={onShowFilterPress}
+          >
+            <SVGS.FilterIconBold />
           </TouchableOpacity>
         </View>
       )}

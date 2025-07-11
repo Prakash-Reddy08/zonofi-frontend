@@ -15,53 +15,127 @@ import {
   useGetProductsListMutation,
   useLazyGetSchemeQuery,
   GetScheme,
+  useLazyGetCustomersByParamsQuery,
+  ProductVariants,
+  useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
-import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';
+import { SchemeDrawerHeader } from './Components/scheme-drawer-header';
+import { SchemeDetailsList } from './Components/SchemeDetailsList';
+import { SchemeProductDetails } from './Components/SchemeProductDetails';
+import { SchemeDetailsApplied } from './Components/scheme-details-applied';
 
 export interface SchemeDetailsDrawerProps {
   open: boolean;
   schemeId: number;
   onClose: () => void;
+  onClickEdit?: (id: number) => any;
 }
 
 export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
   open,
   schemeId,
   onClose,
+  onClickEdit,
 }) => {
+  const defaultScheme: GetScheme = {
+    productVariantId: 0,
+    selectedOrder: {} as ProductVariants,
+    startsAt: '',
+    endsAt: '',
+    couponCode: null,
+    perCustomerUsageLimit: null,
+    name: '',
+    enabled: false,
+    promotionType: null,
+    sku: '',
+    id: 0,
+    packSize: 0,
+    baseUom: null,
+    boxQty: '',
+    pts: 0,
+    ptr: 0,
+    mrp: null,
+    upc: null,
+    maximumQty: 0,
+    cfaDetails: [],
+    schemeMinQty: 0,
+    schemeMaxQty: 0,
+    isExclusive: false,
+    customersRes: [],
+    schemeappliedStatus: '',
+    slabs: [],
+    promotionCode: null,
+  };
   const [fetch, response] = useLazyGetSchemeQuery();
   const [fetchXSKUs, responseXSKUs] = useGetProductsListMutation();
+  const [fetchCustomerList, fetchCustomerResponse] =
+    useLazyGetCustomerListQuery();
   const currentTheme = useContext(ThemeContext);
-  const [data, setData] = useState<GetScheme>();
+  const [data, setData] = useState<GetScheme>(defaultScheme);
   const { theme } = currentTheme;
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
-  const cfaView = principalWorkspaceDetails.isCfa;
+  // const cfaView = principalWorkspaceDetails.isCfa;
 
   React.useEffect(() => {
-    //TODO : Clean up needed
-    if (response?.isSuccess) {
-      response?.data?.skusX &&
-        fetchXSKUs({
-          workspaceId: principalWorkspaceDetails.sellerId,
-          body: {
-            skuCode: response?.data?.skusX[0],
-            includeFacets: true,
-            includeDivisions: true,
-            includeCfas: true,
-          },
-          params: {
-            pageNo: 1,
-            pageSize: 10,
-            customerId: principalWorkspaceDetails?.inviteId,
-          },
-        });
+    if (!response?.isSuccess || !response.data) return;
+
+    const { skusX, customerCodes } = response.data;
+
+    // Fetch X SKUs if available
+    if (skusX?.length > 0) {
+      fetchXSKUs({
+        workspaceId: principalWorkspaceDetails.sellerId,
+        body: {
+          skuCode: skusX[0],
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId: principalWorkspaceDetails?.inviteId,
+        },
+      });
     }
-  }, [response]);
+
+    // Fetch customer if 'All' is not the only code
+    const validCustomerCodes = customerCodes ?? [];
+    if (validCustomerCodes[0] !== 'ALL') {
+      const payloadObj = {
+        workspaceId: principalWorkspaceDetails.sellerId,
+        pageNo: 1,
+        pageSize: 10,
+        customerCodes: validCustomerCodes,
+      };
+      fetchCustomerList(payloadObj);
+    }
+  }, [response, principalWorkspaceDetails]);
+
+  React.useEffect(() => {
+    if (fetchCustomerResponse?.isSuccess) {
+      const customers = fetchCustomerResponse?.data?.customers;
+      const updateCustomers = customers?.map((each) => {
+        return {
+          companyName: each?.companyName || each?.name || '',
+          customerCode: each?.distributorCode || '',
+          mobileNo: each?.phone,
+        };
+      });
+
+      setData(
+        (prev) =>
+          ({
+            ...(prev ?? {}),
+            customersRes: updateCustomers,
+          } as GetScheme)
+      );
+    }
+  }, [fetchCustomerResponse]);
 
   React.useEffect(() => {
     if (response?.data && responseXSKUs?.data?.products) {
@@ -70,7 +144,9 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
       setData({
         productVariantId: product?.id,
         selectedOrder: product,
+        productImageLink: product?.assets?.[0]?.redirectUrl,
         name: scheme?.title,
+        category: product?.categories?.[0]?.categoryName,
         startsAt: scheme?.startsAt ?? '-',
         endsAt: scheme?.endsAt ?? '-',
         minimumQty: product?.minOrderQty ?? '-',
@@ -91,16 +167,24 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           product?.baseUom !== '' && product?.baseUom ? product?.baseUom : '-',
         boxQty: product?.packingInfo ?? '-',
         pts: scheme?.pts ?? '-',
-        ptr: product?.PTR ?? 0,
-        mrp: product?.MRP ? product?.MRP : '-',
+        ptr: scheme?.ptr ?? 0,
+        mrp: scheme?.mrp ? scheme?.mrp : '-',
         upc:
           product?.upcCode !== '' && product?.upcCode ? product?.upcCode : '-',
         cfaDetails: scheme?.cfaResponse ?? [],
         schemeMinQty: scheme?.minimumQty ?? 0,
         schemeMaxQty: scheme?.maximumQty ?? 0,
         isExclusive:
-          scheme?.slabs[0].args.find((x) => x.name === 'type')?.value === '2',
+          scheme?.slabs?.[0].args.find((x) => x?.name === 'type')?.value ===
+          '2',
         slabs: scheme?.slabs,
+        customersRes: data?.customersRes ? data?.customersRes : [],
+        schemeappliedStatus:
+          (scheme?.cfaResponse ?? [])?.length > 0
+            ? 'SelectedCfa'
+            : scheme?.customerCodes?.[0] === 'ALL'
+            ? 'AllCustomers'
+            : 'SelectedCustomers',
       });
     }
   }, [response, responseXSKUs]);
@@ -114,65 +198,23 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
     }
   }, [principalWorkspaceDetails?.sellerId, schemeId]);
 
-  const tabs: TabBarItem[] = [
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="Details"
-          icon={
-            focus ? (
-              <Image source={{ uri: SVGS.DetailsGreen }} />
-            ) : (
-              <Image source={{ uri: SVGS.Details }} />
-            )
-          }
-        />
-      ),
-      tabView: (
-        <>
-          {data && (
-            <SchemeDetails
-              schemeDetails={data}
-              isPrincipal={principalWorkspaceDetails.type === 'S'}
-              isCfa={cfaView}
-            />
-          )}
-        </>
-      ),
-    },
-    {
-      tabOption: (focus: boolean) => (
-        <DrawerTab
-          focused={focus}
-          text="CFAs"
-          icon={
-            focus ? (
-              <Image source={{ uri: SVGS.CFAGreen }} />
-            ) : (
-              <Image source={{ uri: SVGS.CFA }} />
-            )
-          }
-        />
-      ),
-      tabView: (
-        <SchemeCfaList
-          data={data && data?.cfaDetails ? data.cfaDetails : []}
-          isLoading={false}
-        />
-      ),
-    },
-  ];
-
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
-        onClose={onClose}
+        onClose={() => {
+          setData((prev) => {
+            return {
+              ...prev,
+              schemeappliedStatus: '',
+            };
+          });
+          onClose();
+        }}
         direction="right"
         style={{
-          backgroundColor: theme.drawer.background,
-          width: '35%',
+          backgroundColor: '#ECF2F7',
+          width: '28%',
           zIndex: 999999,
           display: 'flex',
           flexDirection: 'column',
@@ -202,22 +244,30 @@ export const SchemeDetailsDrawer: React.FC<SchemeDetailsDrawerProps> = ({
           <>
             <SchemeDrawerHeader
               closeDrawer={onClose}
-              schemeName={response?.data?.promotionCode || ''}
-              startsAt={response?.data?.startsAt}
-              endsAt={response?.data?.endsAt}
+              schemeName={response?.data?.name}
               schemeDetails={response?.data}
+              editScheme={onClickEdit}
             />
-            {principalWorkspaceDetails.type === 'S' ? (
+            <div
+              style={{
+                overflowY: 'scroll',
+              }}
+            >
+              <SchemeDetailsList schemeDetails={data} />
+              <SchemeProductDetails schemeDetails={data} />
+              <SchemeDetailsApplied schemeDetails={data} />
+            </div>
+            {/* {principalWorkspaceDetails.type === 'S' ? (
               <TabNavigator TabList={tabs} />
             ) : (
               data && (
-                <SchemeDetails
+                <de
                   schemeDetails={data}
                   isPrincipal={false}
                   isCfa={cfaView}
                 />
               )
-            )}
+            )} */}
           </>
         )}
       </Drawer>

@@ -1,5 +1,5 @@
 import { OrderImportSourceEnum, OrderStatusEnum } from '../helpers';
-import { Asset, Cfa } from '../products';
+import { Asset, Cfa, Facet } from '../products';
 
 export enum OrderLogsTypes {
   UPDATE = 'update',
@@ -54,7 +54,7 @@ export interface CreateOrderResponse {
   taxAmount: number;
   lines: LineData[];
   poFile: OrderDetailPoFile;
-  facets: Facet3[];
+  facets: Facet[];
   estimatedDeliveryDate: any;
   invoice: Invoice3;
   divisions?: Divisions[];
@@ -99,16 +99,6 @@ export enum OrderedUserType {
   CUSTOMER_2 = 'Customer',
 }
 
-export interface Facet3 {
-  facetName: string;
-  facetValues: FacetValue2[];
-}
-
-export interface FacetValue2 {
-  facetValue: string;
-  facetValueCode: string;
-  product: number;
-}
 export interface PrincipalWorkspaceDetails {
   sellerId: string;
   customerId: string;
@@ -179,7 +169,7 @@ export interface OrderLine {
   uom: string;
   orderLineHistory: any[];
   productVariantAttribute: any;
-  facets: Facet2[];
+  facets: Facet[];
   discountedUnitPriceWithTax: string;
   proratedUnitPriceWithTax: string;
   adjustments: {
@@ -765,19 +755,6 @@ export interface Status {
   WAITING_FOR_CONFIRMATION: string;
 }
 
-export interface Facet {
-  facetName: string;
-  facetValues: FacetValue[];
-  facetValueCode: string;
-}
-
-export interface FacetValue {
-  facetValueCode: string;
-  facetValue: string;
-  facetName: string;
-  products: number;
-}
-
 export interface ListOrderRequest {
   params: {
     workspaceId: string;
@@ -801,6 +778,8 @@ export interface ListOrderRequest {
       customerIds?: string[];
       importSource?: string;
       tagIds?: any[];
+      sourceFilter?: string;
+      usertype?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -982,23 +961,6 @@ export interface OrderLineItem {
   description?: string;
 }
 
-export interface Facet {
-  facetName: string;
-  facetValue: string;
-  facetValueCode: string;
-}
-
-export interface Facet2 {
-  facetName: string;
-  facetValues: FacetValue[];
-  facetValueCode: string;
-}
-
-export interface FacetValue {
-  facetValue: string;
-  facetValueCode: string;
-  product: number;
-}
 export interface AddItemToActiveOrderRequest {
   customerId: string;
   sellerWorkspaceId: string;
@@ -1118,14 +1080,19 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  orderSourceFiles?: {
-    url: string;
-    filename: string;
-    uploadeddate: string;
-    uploadedby: string;
-    'content-disposition': string;
-  }[];
+  orderSourceFiles?: OrderSourceFiles[];
   // orderLines?: POLineData[];
+}
+
+export interface OrderSourceFiles {
+  id?: number;
+  url?: string;
+  filename: string;
+  uploadeddate: string;
+  uploadedby: string;
+  'content-disposition': string;
+  parsedOutput?: string;
+  mediaType?: string;
 }
 
 export interface InvoiceData {
@@ -1418,6 +1385,7 @@ export interface PoOrderDetailsResponse {
     uploadeddate: string;
     uploadedby: string;
     'content-disposition': string;
+    parsedOutput: string;
   }[];
   subTotal?: string;
 }
@@ -2128,6 +2096,16 @@ export interface OrderFilterResponse {
     customerId: string;
     customerName: string;
   }[];
+  sourceFilter: {
+    selfService: string;
+    erpOrUploadFile: string;
+    campaign: string;
+    sales: string;
+    [key: string]: string; // allows extra properties of string type
+  };
+  userType: {
+    [key: string]: string;
+  };
 }
 
 // common order res from order and po
@@ -2153,6 +2131,7 @@ export interface ComOrderData {
   cfaId?: string;
   tags?: { id: number; name: string }[];
   userType?: OrderedUserType;
+  orderDiscount?: OrderDiscount;
 }
 
 export interface OrderDataLine {

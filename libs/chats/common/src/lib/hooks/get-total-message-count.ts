@@ -17,8 +17,9 @@ export const useGetTotalMessageCount = () => {
   const getMessageCount = async (threadId: string, timetoken: string) => {
     const channel = allChannnels?.[threadId];
     if (
-      channel?.type === ChannelTypeEnum.ISSUETHREAD &&
-      isUndefined(allChannnels?.[threadId]?.totalMessageCount)
+      !channel ||
+      (channel?.type === ChannelTypeEnum.ISSUETHREAD &&
+        isUndefined(allChannnels?.[threadId]?.totalMessageCount))
     ) {
       try {
         const response = await pubnub.messageCounts({

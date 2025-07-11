@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
 import { ZO_SVGS } from '../../assets/svg';
 import { NewSwitchTabs } from '@zonofi/sync-components';
+import { ZO_SYNC_PNGS } from '../../assets/png';
 
 interface Props {
   config: any;
@@ -14,6 +15,7 @@ interface Props {
   handleSalesSelectFolder: () => void;
   handleCheckConfiguration: (value: any) => void;
   setSalesOrderDate: (date: Date) => void;
+  handleInvoicedFolderChangeCustom: () => void;
   unmappedColumns: string[];
   latestAuditLogDate: Date | null;
   isSyncing: boolean;
@@ -23,6 +25,8 @@ interface Props {
   isLedgerMapped: boolean;
   isInvoiceMapped: boolean;
   isPriceListMapped: boolean;
+  isCfaMapped: boolean;
+  isDivisionMapped: boolean;
 }
 
 const CustomConfiguration: React.FC<Props> = ({
@@ -39,16 +43,35 @@ const CustomConfiguration: React.FC<Props> = ({
   isLedgerMapped,
   isInvoiceMapped,
   isPriceListMapped,
+  isCfaMapped,
+  isDivisionMapped,
   salesOrderDate,
   isSyncing,
   isChanged,
   latestAuditLogDate,
+  handleInvoicedFolderChangeCustom,
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
+  const lastYear = new Date();
+  lastYear.setFullYear(lastYear.getFullYear() - 2);
   const tabs = [
-    { tabName: 'Configuartions', tabIcon: ZO_SVGS.Settings },
-    { tabName: 'Column Mappings', tabIcon: ZO_SVGS.Custom_column },
+    {
+      tabName: 'Configurations',
+      selectedIcon: ZO_SVGS.Settings,
+      unselectedIcon: ZO_SVGS.settingsOnTab,
+    },
+    {
+      tabName: 'Column Mappings',
+      selectedIcon: ZO_SVGS.Custom_column,
+      unselectedIcon: ZO_SVGS.custom_column_onTab,
+    },
   ];
+
+  useEffect(() => {
+    if (!salesOrderDate && latestAuditLogDate) {
+      setSalesOrderDate(moment(latestAuditLogDate).toDate());
+    }
+  }, [latestAuditLogDate]);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue }: any, ref) => (
@@ -71,29 +94,44 @@ const CustomConfiguration: React.FC<Props> = ({
     {
       icon: ZO_SVGS.CustomerSettings,
       name: 'Customers',
-      isMapped: isCustomerMapped
-    }, {
+      isMapped: isCustomerMapped,
+    },
+    {
       icon: ZO_SVGS.ProductSettings,
       name: 'Products',
-      isMapped: isProductMapped
-    }, {
+      isMapped: isProductMapped,
+    },
+    {
       icon: ZO_SVGS.InvoiceSettings,
       name: 'Invoices',
-      isMapped: isInvoiceMapped
-    }, {
+      isMapped: isInvoiceMapped,
+    },
+    {
       icon: ZO_SVGS.LedgerSettings,
       name: 'Ledgers',
-      isMapped: isLedgerMapped
-    },{
+      isMapped: isLedgerMapped,
+    },
+    {
       icon: ZO_SVGS.PriceList,
       name: 'Price List',
-      isMapped: isPriceListMapped
+      isMapped: isPriceListMapped,
     },
-  ]
+    {
+      icon: ZO_SYNC_PNGS.cfaIcon,
+      name: 'CFA',
+      isMapped: isCfaMapped,
+    },
+    {
+      icon: ZO_SYNC_PNGS.divisionIcon,
+      name: 'Divisions',
+      isMapped: isDivisionMapped,
+    },
+  ];
+
+  const [openSalesOrder, setOpenSalesOrder] = useState(false);
 
   return (
     <>
-
       <NewSwitchTabs
         setSelectedTab={(val) => setActiveTab(val)}
         selectedTab={activeTab}
@@ -101,7 +139,7 @@ const CustomConfiguration: React.FC<Props> = ({
       />
 
       {activeTab === 0 && (
-        <div className="general-configuration">
+        <div className="general-configuration custom">
           <div className="warning">
             <span className="step">
               {unmappedColumns.length > 0 ? (
@@ -126,7 +164,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   <label
                     className={`custom-radio ${
                       config?.syncType === 'Automatic Sync' ? 'select' : ''
-                    } disabled-radio`}
+                    }`}
                   >
                     <input
                       type="radio"
@@ -134,7 +172,6 @@ const CustomConfiguration: React.FC<Props> = ({
                       value="Automatic Sync"
                       checked={config?.syncType === 'Automatic Sync'}
                       onChange={(e) => onChangeVal('syncType', e.target.value)}
-                      disabled
                     />
                     <span className="radio-icon"></span>
                     Automatic Sync
@@ -156,7 +193,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   </label>
                 </div>
               </div>
-              <div className="form-group arrow" style={{ width: '420px' }}>
+              <div className="form-group arrow" style={{ width: '394px' }}>
                 <label htmlFor="syncFrequency">Sync Frequency:</label>
                 <select
                   id="syncFrequency"
@@ -169,11 +206,19 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <option value="1">Every 1 Minute</option>
-                  <option value="5">Every 5 Minutes</option>
-                  <option value="30">Every 30 Minutes</option>
-                  <option value="45">Every 45 Minutes</option>
-                  <option value="60">Every 60 Minutes</option>
+                  {process.env.NX_APP_ENV === 'PROD' ? (
+                    <>
+                      <option value="1">Every 1 hour</option>
+                      <option value="3">Every 3 hours</option>
+                      <option value="6">Every 6 hours</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="5">Every 5 Minutes</option>
+                      <option value="10">Every 10 Minutes</option>
+                      <option value="15">Every 15 Minutes</option>
+                    </>
+                  )}
                 </select>
               </div>
             </div>
@@ -182,7 +227,7 @@ const CustomConfiguration: React.FC<Props> = ({
           <div className="customTopSection">
             <h3 className="head">Import</h3>
             <div className="form-groupTop">
-              <div className="form-group">
+              <div className="form-group folderPath">
                 <label htmlFor="path">Folder Path:</label>
                 <input
                   type="text"
@@ -265,6 +310,84 @@ const CustomConfiguration: React.FC<Props> = ({
                     />
                     Ledger
                   </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncCfa}
+                      onChange={(e) =>
+                        onChangeVal('isSyncCfa', e.target.checked)
+                      }
+                    />
+                    CFA
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={config.isSyncDivisions}
+                      onChange={(e) =>
+                        onChangeVal('isSyncDivisions', e.target.checked)
+                      }
+                    />
+                    Divisions
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div
+              className="line"
+              style={{ marginTop: '30px', marginBottom: '15px' }}
+            ></div>
+            <div className="invoiceBlock Custom">
+              <div
+                className="checkbox-container"
+                style={{ alignItems: 'center', marginLeft: 0 }}
+              >
+                <input
+                  className="checkBoxInput"
+                  style={{ width: '13px', height: '13px', marginTop: '10px' }}
+                  type="checkbox"
+                  checked={config.isInvoicedDocumentCustom}
+                  onChange={(e) =>
+                    onChangeVal('isInvoicedDocumentCustom', e.target.checked)
+                  }
+                />
+                <label className="checkBoxSettings">
+                  {' '}
+                  Sales voucher document
+                </label>
+              </div>
+              <div
+                className={`form-group folderPath custom ${
+                  !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                }`}
+              >
+                <label htmlFor="invoicedFolderPath">Folder Path:</label>
+                <div className="inputButtonBlock">
+                  <input
+                    type="text"
+                    id="invoicedFolderPath"
+                    placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                    value={config?.invoicedFolderPathCustom}
+                    onChange={(e) =>
+                      onChangeVal('invoicedFolderPath', e.target.value)
+                    }
+                    disabled={!config?.isInvoicedDocumentCustom}
+                    className={
+                      !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                    }
+                  />
+                  <button
+                    onClick={handleInvoicedFolderChangeCustom}
+                    className="select-folder-btn blue"
+                    type="button"
+                    disabled={!config?.isInvoicedDocumentCustom}
+                  >
+                    <span>
+                      {config?.invoicedFolderPath
+                        ? 'Change Folder'
+                        : 'Select Folder'}
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -275,7 +398,7 @@ const CustomConfiguration: React.FC<Props> = ({
           <div className="customTopSection">
             <h3 className="head">Export</h3>
             <div className="form-groupTop">
-              <div className="form-group">
+              <div className="form-group folderPath">
                 <label htmlFor="salesOrderFolderPath">
                   Sales Order Folder Path:
                 </label>
@@ -305,38 +428,82 @@ const CustomConfiguration: React.FC<Props> = ({
               {/* Sales Order Date Picker */}
               <div className="form-group">
                 <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                <DatePicker
-                  selected={salesOrderDate}
-                  onChange={(date: Date | null) => {
-                    if (date) {
-                      const selectedDate = moment(date);
-                      setSalesOrderDate(date);
-                      onChangeVal(
-                        'salesOrderDate',
-                        selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
-                      );
-                    }
-                  }}
-                  showTimeSelect
-                  timeFormat="HH:mm:ss"
-                  timeIntervals={1}
-                  dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
-                  placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-                  customInput={
-                    <CustomDateInput
-                      displayValue={
-                        salesOrderDate
-                          ? moment(salesOrderDate).format(
-                              'YYYY-MM-DD HH:mm:ss.SSS'
-                            )
-                          : latestAuditLogDate
+                <div
+                  className="my-date-container"
+                  onClick={() => setOpenSalesOrder(!openSalesOrder)}
+                >
+                  <DatePicker
+                    showMonthDropdown
+                    showYearDropdown
+                    maxDate={new Date()}
+                    minDate={lastYear}
+                    dropdownMode="select"
+                    selected={salesOrderDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        const selectedDate = moment(date);
+                        setSalesOrderDate(date);
+                        onChangeVal(
+                          'salesOrderDate',
+                          selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
+                        );
                       }
-                    />
-                  }
-                />
+                    }}
+                    onChangeRaw={(e) => {
+                      const inputValue = (e.target as HTMLInputElement).value;
+                      const fullFormat = moment(
+                        inputValue,
+                        'YYYY-MM-DD HH:mm:ss.SSS',
+                        true
+                      );
+                      const partialFormats = [
+                        'YYYY',
+                        'YYYY-MM',
+                        'YYYY-MM-DD',
+                        'YYYY-MM-DD HH',
+                        'YYYY-MM-DD HH:mm',
+                        'YYYY-MM-DD HH:mm:ss',
+                      ];
+
+                      if (fullFormat.isValid()) {
+                        setSalesOrderDate(fullFormat.toDate());
+                        onChangeVal(
+                          'salesOrderDate',
+                          fullFormat.format('YYYY-MM-DD HH:mm:ss.SSS')
+                        );
+                      } else {
+                        for (const format of partialFormats) {
+                          const parsed = moment(inputValue, format, true);
+                          if (parsed.isValid()) {
+                            setSalesOrderDate(parsed.toDate());
+                            onChangeVal(
+                              'salesOrderDate',
+                              parsed.format('YYYY-MM-DD HH:mm:ss.SSS')
+                            );
+                            break;
+                          }
+                        }
+                      }
+                    }}
+                    showTimeSelect
+                    timeFormat="HH:mm:ss"
+                    timeIntervals={1}
+                    dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
+                    placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
+                    open={openSalesOrder}
+                    onInputClick={() => setOpenSalesOrder(!openSalesOrder)}
+                    onClickOutside={() => setOpenSalesOrder(false)}
+                  />
+
+                  <img
+                    src={ZO_SVGS.Calendar}
+                    alt="Calendar Icon"
+                    className="calendar-icon"
+                  />
+                </div>
               </div>
               {/* Export Data Checkbox */}
-              <div className="form-group">
+              <div className="form-group custom">
                 <label htmlFor="isSalesOrder">Data:</label>
                 <input
                   style={{ width: '14px' }}

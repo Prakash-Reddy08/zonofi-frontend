@@ -127,3 +127,24 @@
   margin-left: 16px;
   margin-top: 10px;
 }
+
+.invoiceBlock.Custom {
+  display: flex;
+  padding: 0 16px;
+  .checkbox-container {
+    min-width: 148px;
+    gap: 4px;
+    margin-top: 12px;
+    margin-bottom: 20px;
+  }
+  .form-group.folderPath.custom {
+    gap: 4px;
+    label {
+      min-width: 85px;
+      width: 10px;
+    }
+    .inputButtonBlock {
+      display: flex;
+    }
+  }
+}

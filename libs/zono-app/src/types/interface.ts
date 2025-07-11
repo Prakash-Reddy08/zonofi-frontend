@@ -1,3 +1,4 @@
+import { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 import {
   BooleanFilterKeys,
@@ -9,9 +10,9 @@ import {
   SectionFilterKeys,
   TreeFilterKeys,
   TrackEventType,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
-import { StyleProp, TextStyle } from 'react-native';
-import { UploadActionType } from './enum';
+import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -97,6 +98,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  viewStyle?: StyleProp<ViewStyle>;
   eventType?: TrackEventType;
   onPress: () => void;
 }
@@ -136,15 +138,23 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckInOrOut: () => void;
-  onCollectPayment: () => void;
+  onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
+  onModifyTags: () => void;
+}
+
+export interface AssignSegmentsOrRoutesModalRef {
+  onShowSegmentsOrRoutesModal: () => void;
 }
 
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
-  onOpenAddCustomerModal: () => void;
   onOpenActiveCheckInModal: () => void;
+  onCustomerSuccessModal: (val: {
+    name: string;
+    address?: string;
+    routeName?: string;
+  }) => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -158,6 +168,8 @@ export interface HomeModalGroupRef {
   showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
   showActiveCheckinModal: () => void;
+  showWorkspaceModal: () => void;
+  closeWorkspaceModal: () => void;
 }
 
 export interface RouteDataType {
@@ -170,8 +182,6 @@ export interface RouteDataType {
   memberSelected?: ChannelTeamMember;
 }
 export interface OrderChartData {
-  isLoading: boolean;
-  isError: boolean;
   data: {
     order_date_range: string;
     cfaOrderCount: number;
@@ -181,8 +191,6 @@ export interface OrderChartData {
 }
 
 export interface InvoiceChartData {
-  isLoading: boolean;
-  isError: boolean;
   invoicesRaised: number;
   data: {
     invoice_date_range: string;
@@ -190,8 +198,6 @@ export interface InvoiceChartData {
   }[];
 }
 export interface PaymentsChartData {
-  isLoading: boolean;
-  isError: boolean;
   paymentsMade: number;
   data: {
     payments_date_range: string;
@@ -287,9 +293,15 @@ export interface DaybookScreenModalRef {
   onShowSearchModal: () => void;
   onShowFilterModal: () => void;
   openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+  onActivityDownload: () => void;
 }
 
-export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
+export type DaybookRoutes =
+  | 'orders'
+  | 'invoices'
+  | 'payments'
+  | 'checkins'
+  | 'dispatch';
 
 export interface SmartFilterRef {
   openFilterModal: () => void;
@@ -334,4 +346,69 @@ export interface UploadDispatchFrom {
 
 export interface ProductStockGroupModalRef {
   onOpenCofirm: () => void;
+}
+
+export interface UploadDispatchError {
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
+}
+
+export interface CollectMediaItem {
+  id: number;
+  path: string;
+  name: string;
+  mime: string;
+  date?: string;
+  time?: string;
+}
+
+export interface CollectPaymentModalRef {
+  uploadFilesModal: () => void;
+  closeUploadModal: () => void;
+  filesThreeDotModal: () => void;
+  closeThreeDotModal: () => void;
+  deleteActionModal: () => void;
+  closeDeleteActionModal: () => void;
+  viewImageModal: (item: CollectMediaItem) => void;
+  viewSuccessModal: (type?: string) => void;
+}
+
+export type PaymentDetailValue = string | number | undefined;
+export type PaymentDetailsState = Record<string, PaymentDetailValue>;
+
+export interface MediaState {
+  files: CollectMediaItem[];
+  error: string;
+}
+
+export interface MediaFileState {
+  selectedFile: CollectMediaItem | null;
+  isParse: boolean;
+  isParsingLoader: boolean;
+  isMenuSelection: boolean;
+  parseId?: string;
+}
+
+export interface PaymentFieldState {
+  key: string;
+  label: string;
+  type?: string;
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
+  value?: string;
+  required?: boolean;
+}
+
+export interface PaymentDataState {
+  selectedPaymentMode: PaymentModeType | null;
+  paymentType: string;
+  uploadPaymentLoader: boolean;
+}
+
+export interface MappedPaymentDetailsState {
+  mappedPaymentDetails: PaymentFieldState[];
+  paymentMediaFiles: CollectMediaItem[];
+  mappedPaymentInvoice: Invoice[];
 }

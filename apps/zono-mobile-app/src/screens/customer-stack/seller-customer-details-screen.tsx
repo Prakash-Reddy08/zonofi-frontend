@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Linking } from 'react-native';
 import {
+  PhysicalAddress,
   dispatch,
   getSellerCustomerDetail,
   getWorkspaceId,
@@ -11,10 +12,12 @@ import {
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  ChannelMmeberInfo,
+  ChannelMemberInfo,
   ContactButton,
+  CustomerStackNavProps,
   InviteUserType,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   ThreadDetailSection,
@@ -28,12 +31,8 @@ import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { hash } from '@zonofi/common';
 
-interface SellerCustomerDetailScreenProps {
-  navigation: any;
-}
-
 export const SellerCustomerDetailScreen: React.FC<
-  SellerCustomerDetailScreenProps
+  CustomerStackNavProps<'SellerCustomerDetailScreen'>
 > = ({ navigation }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
 
@@ -53,6 +52,7 @@ export const SellerCustomerDetailScreen: React.FC<
   const onGoBack = React.useCallback(() => {
     navigation.canGoBack() && navigation.goBack();
   }, [isEnabled]);
+
   const options = ['call', 'message'];
 
   const FirmDetailsObj = [
@@ -60,11 +60,8 @@ export const SellerCustomerDetailScreen: React.FC<
       leftIcon: <SVGS.FirmName />,
       descText: Strings.FIRM_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
-          screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
-          params: {
-            inviteId: getSellerCustomer?.inviteId,
-          },
+        navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
+          inviteId: getSellerCustomer?.inviteId,
         });
       },
       showRightIcon: true,
@@ -73,7 +70,7 @@ export const SellerCustomerDetailScreen: React.FC<
 
   const fetchCustomerStatusApi = () => {
     fetchCustomerStatus({
-      workspaceId: getSellerCustomer?.inviteId,
+      workspaceId: getSellerCustomer?.inviteId || '',
       isActive: isEnabled,
     }).unwrap();
   };
@@ -120,7 +117,7 @@ export const SellerCustomerDetailScreen: React.FC<
   const CfsDivisions =
     !isEmpty(getSellerCustomer?.cfa) && !isEmpty(getSellerCustomer?.cfa[0])
       ? getSellerCustomer?.cfa?.map((division) => ({
-          code: `#${division.cfaCode}` ?? 'N.A',
+          code: division?.cfaCode ? `#${division?.cfaCode}` : 'N.A',
           id: division.id,
           name: division.name,
         }))
@@ -162,9 +159,8 @@ export const SellerCustomerDetailScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -175,10 +171,12 @@ export const SellerCustomerDetailScreen: React.FC<
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[globalStyles.pV10]}
       >
-        <ChannelMmeberInfo
-          channelName={getSellerCustomer?.companyName}
+        <ChannelMemberInfo
+          channelName={String(getSellerCustomer?.companyName)}
           profilePic={getSellerCustomer?.profilePic}
-          address={formatAddress(getSellerCustomer?.physicalAddress)}
+          address={formatAddress(
+            getSellerCustomer?.physicalAddress as PhysicalAddress
+          )}
           distributorCode={getSellerCustomer?.distributorCode}
           userStatus={getSellerCustomer?.invite?.status}
           isActive={getSellerCustomer?.invite?.isActive}
@@ -198,7 +196,6 @@ export const SellerCustomerDetailScreen: React.FC<
         ) : (
           <>
             <ContactButton
-              //@ts-ignore
               options={options}
               onPressCall={openDailPaid}
               onPressMessage={onPressMessage}
@@ -227,6 +224,6 @@ export const SellerCustomerDetailScreen: React.FC<
           </>
         )}
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };

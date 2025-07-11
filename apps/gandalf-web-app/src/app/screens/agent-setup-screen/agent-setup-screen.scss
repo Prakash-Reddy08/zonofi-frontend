@@ -1,0 +1,165 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.agent-setup-screen {
+  @include flexGap(column, 24px);
+  padding: 20px 16px;
+  overflow-y: scroll;
+  flex: 1;
+  background-color: #ecf0f5;
+
+  &-header {
+    @include flexGap(row, 12px);
+    justify-content: space-between;
+
+    &-left {
+      @include flexGap(row, 12px);
+
+      &-image {
+        width: 38px;
+        height: 38px;
+      }
+
+      &-content {
+        @include flexGap(column, 0px);
+
+        &-text {
+          color: #262626;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        &-heading {
+          color: #262626;
+          font-size: 16px;
+          line-height: 22px;
+        }
+      }
+    }
+
+    &-right {
+      width: 36px;
+      height: 36px;
+      border-radius: 50px;
+
+      &-icon {
+        width: 20px;
+        height: 20px;
+        padding: 8px;
+        background-color: #ffffff;
+        border-radius: 50px;
+        cursor: pointer;
+
+        &:hover {
+          background-color: #f7f7f7;
+        }
+      }
+    }
+  }
+
+  &-container {
+    @include flexGap(column, 0px);
+    border-radius: 8px;
+    background-color: #ffffff;
+
+    &-strip {
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        #8c3cff -0.88%,
+        #32a7e8 24.28%,
+        #2abb7f 49.35%,
+        #0067ff 74.08%,
+        #262626 99.16%
+      );
+      height: 8px;
+      border-radius: 8px 8px 0px 0px;
+    }
+
+    &-body {
+      @include flexGap(column, 32px);
+      padding: 16px;
+
+      &-context {
+        @include flexGap(column, 4px);
+
+        &-text {
+          color: #595959;
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        &-heading {
+          color: #262626;
+          font-size: 20px;
+          line-height: 28px;
+        }
+
+        &-description {
+          color: #595959;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+
+      &-progress {
+        @include flexGap(column, 4px);
+
+        &-body {
+          @include flexGap(row, 2px);
+          align-items: center;
+
+          .tick-icon {
+            width: 16px;
+            height: 16px;
+          }
+
+          .progress-text {
+            color: #262626;
+            font-size: 12px;
+            line-height: 16px;
+          }
+        }
+      }
+
+      &-steps {
+        @include flexGap(column, 16px);
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 4px);
+    align-items: center;
+    justify-content: center;
+
+    &-text {
+      color: #8c8c8c;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &-logo {
+      width: 40px;
+      height: 15px;
+    }
+  }
+}
+
+@media screen and (min-width: 600px) {
+  .agent-setup-screen {
+    overflow-y: auto;
+
+    &-container {
+      &-body {
+        &-steps {
+          @include flexGap(row, 16px);
+          flex-wrap: wrap;
+        }
+      }
+    }
+  }
+}

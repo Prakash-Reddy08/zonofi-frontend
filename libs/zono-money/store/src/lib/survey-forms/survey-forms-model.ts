@@ -1,0 +1,35 @@
+export interface GetSurveyFormByIdRequest {
+  params: {
+    sellerWorkspaceId: string;
+    customerId?: string;
+    teamMemberId?: string;
+  };
+  formId: string;
+}
+
+export interface GetSurveyFormByIdResponse {
+  id: string;
+  title: string;
+  description: string;
+  formJson: any;
+  formType: string;
+  workspaceId: string;
+  createdBy: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubmitSurveyFormRequest {
+  formId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerId: string;
+    teamMemberId?: string;
+    typebotId: string;
+    resultId: string;
+    answers: any;
+  };
+}

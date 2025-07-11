@@ -12,17 +12,14 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  AddCustomerHeader,
-  CfaItemView,
-  colors,
-  globalStyles,
-  Strings,
-  Text,
-} from '@zonofi/zono-app';
-import { BottomSheetModalWrapper, GradientButton } from '../common';
+import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, globalStyles } from '../styles';
+import { AddCustomerHeader } from '../sales-stack';
+import { Strings } from '../constants';
+import { CfaItemView } from './cfa-item-view';
+import { isIos } from '@zonofi/common';
 
 interface CustomerCFAsDivisionSelectionModalProps {
   onBackdropPress: () => void;
@@ -70,7 +67,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     }, [fetchCFAsLoactionResponse, searchedKey]);
 
     useEffect(() => {
-      if (searchedKey?.length > 2) {
+      if (searchedKey && searchedKey?.length > 2) {
         fetchCFAsLoaction({
           workspaceId,
           searchKey: searchedKey,
@@ -82,7 +79,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       }
     }, [searchedKey]);
 
-    const onItemPress = (item: any) => {
+    const onItemPress = (item: Location) => {
       dispatch(updateAllSelectedItem(item));
     };
 
@@ -165,7 +162,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
           <View
             style={[
               globalStyles.posAbsolute,
-              globalStyles.posBottom10,
+              isIos() ? globalStyles.posBottom20 : globalStyles.posBottom12,
               globalStyles.posLeft16,
               globalStyles.posRight16,
             ]}

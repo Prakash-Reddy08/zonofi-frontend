@@ -1,11 +1,17 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   PriceListForm,
   PriceListUploadHeader,
   BottomView,
   PriceProductList,
   PriceListDetails,
-  TexitWithBgColor
+  TexitWithBgColor,
 } from '@zonofi/commerce-price-list-stack';
 import '../price-list.scss';
 import {
@@ -82,7 +88,6 @@ interface ColumnData {
 }
 
 export const PriceListUpload: React.FC = () => {
-
   /*
   const [params] = useSearchParams();
   const priceListId = params?.get('id');
@@ -616,7 +621,9 @@ export const PriceListUpload: React.FC = () => {
     columns,
     modifiedRows,
     selectedId,
-    isOpenDetailsDrawer
+    isOpenDetailsDrawer,
+    setIsSearchFocused,
+    isSearchFocused,
   } = usePriceListHook();
 
   // Switch condition for the which page is to be shown
@@ -678,6 +685,8 @@ export const PriceListUpload: React.FC = () => {
             setActiveInputType={setActiveInputType}
             keyboardHandler={keyboardHandler}
             handleInputChange={handleInputChange}
+            setIsSearchFocused={setIsSearchFocused}
+            isSearchFocused={isSearchFocused}
           />
         );
       case 3:
@@ -688,7 +697,9 @@ export const PriceListUpload: React.FC = () => {
             <PriceProductList
               priceListData={{
                 ...priceListData,
-                modifiedList: priceListData.modifiedList.filter((item) => item.isModified),
+                modifiedList: priceListData.modifiedList.filter(
+                  (item) => item.isModified
+                ),
               }}
               onChange={onChange}
               page={page}
@@ -735,6 +746,8 @@ export const PriceListUpload: React.FC = () => {
               setActiveInputType={setActiveInputType}
               keyboardHandler={keyboardHandler}
               handleInputChange={handleInputChange}
+              setIsSearchFocused={setIsSearchFocused}
+              isSearchFocused={isSearchFocused}
             />
           </div>
         );
@@ -758,42 +771,12 @@ export const PriceListUpload: React.FC = () => {
         bottomData={totalProduct}
         modifiedProductsData={modifiedProductsData}
       />
-      {<ConfirmationModal
-        open={openConfirmationModal}
-        onClose={() => setOpenConfirmationModal(false)}
-        onCheckout={() => setPage((prev) => prev + 1)}
-        confirmMessage={
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: '16px',
-              color: '#414854',
-            }}
-          >
-            We’ve mapped {totalProduct} products, with price modifications for{' '}
-            {priceListData?.modifiedList?.length} of them . Are you sure you
-            want to proceed to review these records?
-          </span>
-        }
-      />}
-      {<SuccessModal
-        open={openSuccessModal}
-        onClose={() => {
-          setOpenSuccessModal(false);
-          navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
-        }}
-        successMessage={
-          <>
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: '20px',
-                color: '#414854',
-                marginBottom: '18px',
-              }}
-            >
-              Price List {isUpdated}
-            </span>
+      {
+        <ConfirmationModal
+          open={openConfirmationModal}
+          onClose={() => setOpenConfirmationModal(false)}
+          onCheckout={() => setPage((prev) => prev + 1)}
+          confirmMessage={
             <span
               style={{
                 ...theme.fontConfig.regular,
@@ -801,29 +784,65 @@ export const PriceListUpload: React.FC = () => {
                 color: '#414854',
               }}
             >
-              {`Price list with name “${priceListData?.name}” and code
-                      “${priceListData?.code}” has been ${isUpdated} successfully.`}
+              We’ve mapped {totalProduct} products, with price modifications for{' '}
+              {priceListData?.modifiedList?.length} of them . Are you sure you
+              want to proceed to review these records?
             </span>
-          </>
-        }
-        buttonText={'Done'}
-        onButtonPress={() => {
-          setOpenSuccessModal(false);
-          navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
-        }}
-      />}
-      {<WarningModal
-        open={openWarningModal}
-        onClose={() => closeWarningModal()}
-        heading={warningMessage}
-        cancelButton={{
-          text: 'View Price List',
-          onPress: () => {
-            closeWarningModal();
-            setWarningMessage('');
-          },
-        }}
-      />}
+          }
+        />
+      }
+      {
+        <SuccessModal
+          open={openSuccessModal}
+          onClose={() => {
+            setOpenSuccessModal(false);
+            navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+          }}
+          successMessage={
+            <>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  fontSize: '20px',
+                  color: '#414854',
+                  marginBottom: '18px',
+                }}
+              >
+                Price List {isUpdated}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: '16px',
+                  color: '#414854',
+                }}
+              >
+                {`Price list with name “${priceListData?.name}” and code
+                      “${priceListData?.code}” has been ${isUpdated} successfully.`}
+              </span>
+            </>
+          }
+          buttonText={'Done'}
+          onButtonPress={() => {
+            setOpenSuccessModal(false);
+            navigate(CFA_COMMERCE_APP_ROUTES.PRICE_LIST);
+          }}
+        />
+      }
+      {
+        <WarningModal
+          open={openWarningModal}
+          onClose={() => closeWarningModal()}
+          heading={warningMessage}
+          cancelButton={{
+            text: 'View Price List',
+            onPress: () => {
+              closeWarningModal();
+              setWarningMessage('');
+            },
+          }}
+        />
+      }
     </div>
   );
 };

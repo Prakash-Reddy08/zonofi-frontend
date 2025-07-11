@@ -183,7 +183,7 @@ export const BeginCampaignScreen: React.FC<
             ref={inputRef}
             editable={true}
             value={state.gstNumber}
-            label={` GSTIN `}
+            label={`GSTIN`}
             onChangeText={(text) => {
               setState((prevState) => ({
                 ...prevState,

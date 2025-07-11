@@ -40,11 +40,15 @@ export interface fileData {
 
 const campaignInitialState: CampaignDataProps = {
   customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
+  assignedParsedCustomerIds: [],
   campaignName: '',
   campaignDescription: '',
+  templateDescription: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
@@ -52,6 +56,18 @@ const campaignInitialState: CampaignDataProps = {
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
+  whatsAddEnabled: false,
+  scheduleEnable: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  totalCustomers: 0,
+  productList: [],
+  dateError: '',
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
@@ -217,7 +233,7 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
   }, [getCampaignDetailsResponse]);
 
   useEffect(() => {
-    console.log(campaignCustomersResponse?.data, 'check47')
+    console.log(campaignCustomersResponse?.data, 'check47');
     if (
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
@@ -228,7 +244,6 @@ export const useCreateCampaign = (props: CreareCampaignProps) => {
         );
       setCampaignData({ ...campaignData, assignedCustomerIds });
     }
-
   }, [campaignCustomersResponse]);
 
   const base64ToFile = (dataURI: string, fileName: string) => {

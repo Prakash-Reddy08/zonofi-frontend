@@ -1,6 +1,6 @@
 .product-details-content {
   background-color: #f0f0f0;
-  margin-bottom: 20px;
+
   &-info {
     z-index: 1;
     position: relative;
@@ -8,7 +8,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding-bottom: 80px;
+
     &.append-margin {
       padding-top: 75px;
     }

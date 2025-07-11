@@ -1,5 +1,4 @@
 //@ts-nocheck
-import _ from 'lodash';
 import { Api } from '../api/root-api';
 import { dispatch } from '../root';
 import {
@@ -190,10 +189,37 @@ export const userApi = Api.injectEndpoints({
         };
       },
       invalidatesTags: ['userData'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            console.log(response);
+            dispatch(
+              updateUser({
+                firstName: response?.data?.data?.firstName,
+                lastName: response?.data?.data?.lastName,
+                mobile: response?.data?.data?.mobile,
+                city: response?.data?.data?.city,
+                role: response?.data?.data?.role,
+                profilePic: response?.data?.data?.profilePic,
+                email: response?.data?.data?.email,
+                address: response?.data?.data?.address,
+                isVerified: response?.data?.data?.isVerified,
+                isProfileUpdate: response?.data?.data?.isProfileUpdate,
+                subtitle: response?.data?.data?.subtitle,
+                userType: response?.data?.data?.userType,
+                contentType: response?.data?.data?.contentType,
+                isEmailVerified: response?.data?.data?.isEmailVerified,
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     regenerateToken: build.mutation<
       UserTokens,
-      { refreshToken: string; token: string }
+      { refreshToken: string; token: string; workspaceId?: string }
     >({
       query(arg) {
         return {
@@ -234,24 +260,21 @@ export const userApi = Api.injectEndpoints({
       },
     }),
 
-    logout: build.mutation<any, void>({
+    logout: build.mutation<string, void>({
       query() {
         dispatch(
           userApi.endpoints.trackEvent.initiate({
             eventType: TrackEventType.LOG_OUT,
           })
         );
-        return { url: 'logout', method: 'PUT' };
+        return {
+          url: 'logout',
+          method: 'PUT',
+          responseHandler(response) {
+            return response.text();
+          },
+        };
       },
-      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
-      //   queryFulfilled.then((response) => {
-      //     dispatch(
-      //       userApi.endpoints.trackEvent.initiate({
-      //         eventType: TrackEventType.LOG_OUT,
-      //       })
-      //     );
-      //   });
-      // },
     }),
 
     getWorkspaceAuthDetails: build.query<

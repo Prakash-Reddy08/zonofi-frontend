@@ -11,6 +11,7 @@ import { Strings } from '../constants';
 import { GradientButton } from '../common';
 import { FilterCommonProps } from './interface';
 import { getCleanedFiltersData, getTotalSelectedFiltersCount } from './helper';
+import { isIos } from '@zonofi/common';
 
 interface ApplyFilterButtonProps extends FilterCommonProps {
   handleCloseModalPress: () => void;
@@ -20,6 +21,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   screen,
   handleCloseModalPress,
   hideFilters = [],
+  customAppliedFilter,
 }) => {
   const { filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -38,10 +40,21 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   }, [selectedFilterCount]);
 
   return (
-    <View style={[globalStyles.p12]}>
+    <View
+      style={[
+        globalStyles.pH12,
+        isIos() ? globalStyles.pB26 : globalStyles.pV12,
+        isIos() && globalStyles.pT12,
+      ]}
+    >
       <GradientButton
         onPress={() => {
-          dispatch(updateMobileAppliedFiltersByScreen({ screen }));
+          dispatch(
+            updateMobileAppliedFiltersByScreen({
+              screen,
+              customHandler: customAppliedFilter,
+            })
+          );
           handleCloseModalPress();
         }}
         text={buttonText}

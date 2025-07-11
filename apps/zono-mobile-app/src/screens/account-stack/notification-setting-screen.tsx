@@ -1,5 +1,11 @@
-import { ActivityIndicator, SafeAreaView, View } from 'react-native';
-import { AccountStackNavProps } from '@zonofi/zono-app';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import {
+  ACTUAL_WIDTH,
+  AccountStackNavProps,
+  ScreenWrapper,
+  TopHeader,
+} from '@zonofi/zono-app';
 import {
   AppId,
   NotificationCard,
@@ -19,7 +25,7 @@ import {
 
 const NotificationSettingView: React.FC<
   AccountStackNavProps<'NotificationSettingScreen'>
-> = () => {
+> = ({ navigation }) => {
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
@@ -37,12 +43,12 @@ const NotificationSettingView: React.FC<
     {
       appId: AppId.order,
       label: Strings.ORDER_UPDATES,
-      infoMessage: Strings.ORDER_UPDATES_INFO_ZONO,
+      infoMessage: Strings.ORDER_UPDATES_INFO,
     },
     {
       appId: AppId.claim,
       label: Strings.RETURNS_UPDATES,
-      infoMessage: Strings.RETURNS_UPDATES_INFO_ZONO,
+      infoMessage: Strings.RETURNS_UPDATES_INFO,
     },
   ];
 
@@ -51,12 +57,17 @@ const NotificationSettingView: React.FC<
   }, []);
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].grey97Opacity },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
+      <TopHeader
+        headerText={Strings.NOTIFICATION_SETTINGS}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+        headerTextWidth={ACTUAL_WIDTH * 0.8}
+        truncateText={false}
+      />
       {notificationsResponse.isFetching ||
       notificationsResponse.isUninitialized ? (
         <View style={[globalStyles.flex1, globalStyles.justifyContentCenter]}>
@@ -73,11 +84,11 @@ const NotificationSettingView: React.FC<
               notificationsResponse.data?.NotificationPreferences ?? []
             }
             onUpdateNotification={onUpdateNotification}
-            isSeller={workspace.isSeller}
+            isSeller={workspace?.isSeller}
           />
         ))
       )}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };
 

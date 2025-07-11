@@ -7,6 +7,7 @@ import {
   colors,
   globalStyles,
   LOTTIE,
+  ScreenWrapper,
   Strings,
   Text,
   ZONOAPPROUTES,
@@ -89,7 +90,6 @@ export const CartSuccessScreen: React.FC<
     useCallback(() => {
       const backAction = () => {
         navigation.goBack();
-        navigation.goBack();
         return true; // Prevent the default back action
       };
 
@@ -101,15 +101,19 @@ export const CartSuccessScreen: React.FC<
       return () => backHandler.remove(); // Clean up the back handler on component unmount
     }, [navigation])
   );
+
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flexColAlCenterJcCenter,
-        {
-          backgroundColor: 'green',
-        },
+        { backgroundColor: colors['lightTheme'].classicGreen },
       ]}
+      statusColor={showMessage ? undefined : colors['lightTheme'].classicGreen}
+      backgroundColor={
+        showMessage
+          ? colors['lightTheme'].white
+          : colors['lightTheme'].classicGreen
+      }
     >
       {!showMessage && (
         <LottieView
@@ -210,6 +214,6 @@ export const CartSuccessScreen: React.FC<
           </View>
         </Animated.View>
       )}
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -1,0 +1,15 @@
+.erp-order-list-container {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 8px;
+  height: -webkit-fill-available;
+  &-footer {
+    background-color: #132c45;
+    border-radius: 8px;
+    padding: 8px 16px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+}

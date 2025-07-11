@@ -2,18 +2,27 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
+  CampaignDataProps,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   CampaignMobilePreview,
+  processProductText,
   processText,
-} from '../../create-campaigns-drawer/views';
+} from '../../create-campaigns/views';
 import dayjs from 'dayjs';
-import { CampaignDataProps } from '../../create-campaigns-drawer/CreateCampaignsDrawer';
 import _ from 'lodash';
-import { globalStyles, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  globalStyles,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TexWithTruncate,
+  ThemeContext,
+} from '@zonofi/shared';
 import { CampaignFunnel } from './campaign-funnel';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface AnalyticsProps {
   data: {
@@ -21,7 +30,8 @@ interface AnalyticsProps {
     data?: CampaignDetails;
   };
   setSelectedTab?: React.Dispatch<React.SetStateAction<string>>;
-  setSelectedStatusFilter?: React.Dispatch<React.SetStateAction<string>>
+  setSelectedStatusFilter?: React.Dispatch<React.SetStateAction<string>>;
+  productsData: Product[];
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -59,6 +69,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
   data,
   setSelectedTab,
   setSelectedStatusFilter,
+  productsData,
 }) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
@@ -94,6 +105,20 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
       );
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+
+      const headerDetails = {
+        campaignHeaderFormat: headerBody?.format ?? '',
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };
+
+      const buttons =
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
@@ -108,6 +133,11 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             x?.components?.find((y) => y?.type === 'HEADER')?.example
               ?.header_handle?.[0] ?? '';
           const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
+
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
@@ -115,12 +145,19 @@ export const Analytics: React.FC<AnalyticsProps> = ({
           return {
             imgUrl,
             productDescription: productDescription,
+            carouselButtons,
             messages: bodyTextValues?.map((x, index) => ({
               id: `message${index}`,
               value: x,
             })),
           };
         }) ?? [];
+
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
@@ -168,11 +205,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
+        headerDetails,
         fileError: false,
         publishNow: false,
         AddId: data_?.adId,
         postId: data_?.postId,
+        footerText,
+        isfooterIncludes,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        buttons,
         scheduleEnable:
           !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
         productList,
@@ -199,7 +240,13 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
-          <GetString text={`${data?.data?.customerCount} Total Customers`} />
+          <div className="campaign-analytics-card-header-customers-count">
+            <GetString
+              text={`${data?.data?.customerCount ?? '0'}`}
+              fontStyle="bold"
+            />
+            <GetString text="Total Customers" />
+          </div>
         </div>
         <CampaignFunnel
           data={[
@@ -210,202 +257,58 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0,
             },
-            { name: 'Impressions', value: funnel?.engaged?.number ?? 0 },
+            { name: 'Impressions', value: funnel?.MESSAGE_SEEN?.number ?? 0 },
             { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
             { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
             { name: 'Error', value: funnel?.error?.number ?? 0 },
           ]}
           navigateToCampaignCustomers={(status: string) => {
             setSelectedTab && setSelectedTab('Customers');
-            setSelectedStatusFilter && setSelectedStatusFilter(status)
-          
+            setSelectedStatusFilter && setSelectedStatusFilter(status);
           }}
           isDataLoading={data?.isLoading}
         />
-        {/* <div
-          className="campaign-analytics-card-content"
-          style={{ whiteSpace: 'nowrap' }}
-        >
-          <div className="campaign-analytics-card-section">
-            <GetString
-              text="Total Sents"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text="Total Impressions"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text="Total Customers Engaged"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text="Total Customers Ordered"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-          </div>
-          <div
-            className="campaign-analytics-card-section"
-            style={{ alignItems: 'center', flex: 1 }}
-          >
-            {ProgressBar({
-              percentage: `${
-                funnel?.sentCount?.percentage?.toFixed(2) ??
-                funnel?.MESSAGE_SENT?.percentage?.toFixed(2) ??
-                0
-              }`,
-              bgColor: '#F4ECFF',
-            })}
-            {ProgressBar({
-              percentage: `${
-                funnel?.MESSAGE_SEEN?.percentage?.toFixed(2) ?? 0
-              }`,
-              bgColor: '#E3D0FF',
-            })}
-            {ProgressBar({
-              percentage: `${funnel?.engaged?.percentage?.toFixed(2) ?? 0}`,
-              bgColor: '#CEABFF',
-            })}
-            {ProgressBar({
-              percentage: `${
-                funnel?.orderedCount?.percentage?.toFixed(2) ?? 0
-              }`,
-              bgColor: '#B784FF',
-            })}
-          </div>
-          <div
-            className="campaign-analytics-card-section"
-            style={{ whiteSpace: 'nowrap' }}
-          >
-            <GetString
-              text={`${
-                funnel?.MESSAGE_SENT?.number ??
-                funnel?.MESSAGE_DELIVERED?.number ??
-                0
-              }`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text={`${funnel?.MESSAGE_SEEN?.number ?? 0}`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text={`${funnel?.engaged?.number ?? 0}`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text={`${funnel?.orderedCount?.number ?? 0}`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-          </div>
-        </div> */}
       </div>
-      {/* <div className="campaign-analytics-card">
-        <div className="campaign-analytics-card-header">
-          <GetString
-            text={'Return on Investments (ROI)'}
-            fontStyle="semibold"
-          />
-        </div>
-        <div
-          className="campaign-analytics-card-content"
-          style={{ paddingRight: '16px', gap: '44px' }}
-        >
-          <img src={SHARED_SVGS.RoiIcon} />
-          <div className="campaign-analytics-roi-content">
-            <div className="campaign-analytics-roi-content-box">
-              <GetString
-                text="Campaign Budget"
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                fontStyle="semibold"
-              />
-
-              <GetString
-                icon={SHARED_SVGS.ZoCoinIcon}
-                text={
-                  data?.data?.returnOnInvestments?.campaignBudget
-                    ? getFormattedAmount(
-                        data?.data?.returnOnInvestments?.campaignBudget
-                      )
-                    : '-'
-                }
-              />
-            </div>
-            <div
-              className="campaign-analytics-roi-content-box"
-              style={{ backgroundColor: '#EAF8F2' }}
-            >
-              <GetString
-                text="Total Returns"
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                fontStyle="semibold"
-              />
-              <GetString
-                text={getFormattedAmount(
-                  data?.data?.returnOnInvestments?.totalReturn
-                )}
-                fontStyle="semibold"
-              />
-            </div>
-          </div>
-        </div>
-      </div> */}
-      <div className="analytics-mobile-preview">
+      <div
+        className="analytics-mobile-preview"
+        style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
+      >
         <div className="analytics-mobile-preview-header">
           <div className="analytics-mobile-preview-header-title primary-font-semibold">
             Template Preview
           </div>
-          <div className="analytics-mobile-preview-header-chip primary-font-regular">
-            One Frame
+          <div
+            className="analytics-mobile-preview-header-chip primary-font-regular"
+            style={{
+              backgroundColor: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#8C3CFF'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#d9d9d9'
+                  : '#D99100'
+                : '-',
+              color: data?.data?.productView
+                ? data?.data?.productView === 'LIST'
+                  ? '#fff'
+                  : data?.data?.productView === 'CUSTOM'
+                  ? '#000'
+                  : '#fff'
+                : '#fff',
+            }}
+          >
+            {data?.data?.productView
+              ? data?.data?.productView === 'LIST'
+                ? 'One Frame'
+                : data?.data?.productView === 'CUSTOM'
+                ? 'Custom'
+                : 'Carousel'
+              : '-'}
           </div>
         </div>
-        <MobilePreview campaignData={campaignData} />
+        <MobilePreview
+          campaignData={campaignData}
+          productsData={productsData}
+        />
       </div>
     </div>
   );
@@ -413,18 +316,26 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 
 const MobilePreview = ({
   campaignData,
+  productsData,
 }: {
   campaignData: CampaignDataProps;
+  productsData: Product[];
 }) => {
   const { theme } = useContext(ThemeContext);
-  const renderCarousItem = (product: {
-    imgUrl: string;
-    productDescription: string;
-    messages: {
-      id: string;
-      value: string;
-    }[];
-  }) => {
+  const renderCarousItem = (
+    item: Product,
+    templateProduct: {
+      imgUrl: string;
+      productDescription: string;
+      carouselButtons: string[];
+      messages: {
+        id: string;
+        value: string;
+      }[];
+    }
+  ) => {
+    const product = item.productVariants?.[0];
+    console.log('check47', product);
     return (
       <div
         className="campaign-mobile-preview-msg-template"
@@ -437,17 +348,30 @@ const MobilePreview = ({
             marginTop: 6,
             backgroundColor: 'transparent',
             border: 'none',
+            ...(product?.assets?.[0]?.redirectUrl ? { height: '140px' } : {}),
           }}
         >
-          <img
-            src={SHARED_SVGS.Image}
-            alt="Uploaded"
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 16,
-            }}
-          />
+          {product?.assets?.[0]?.redirectUrl ? (
+            <img
+              src={product?.assets?.[0]?.redirectUrl}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 16,
+              }}
+            />
+          ) : (
+            <img
+              src={SHARED_SVGS.DefaultProduct}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 16,
+              }}
+            />
+          )}
         </div>
 
         <div
@@ -457,17 +381,18 @@ const MobilePreview = ({
             ...globalStyles.mT4,
           }}
         >
-          <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
-                {processProductText(
-                  {
-                    messages: product?.messages?.map((x) => x?.value),
-                    productDescription: product?.productDescription ?? '',
-                  },
-                  theme
-                )}
-              </div> */}
+          {/* <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} /> */}
+          <div>
+            {processProductText(
+              {
+                messages: [product?.name, product?.price?.toString()],
+                productDescription: templateProduct?.productDescription ?? '',
+              },
+              theme
+            )}
+          </div>
         </div>
+
         <div
           className="campaign-mobile-preview-hr-line"
           style={globalStyles.mT12}
@@ -480,7 +405,11 @@ const MobilePreview = ({
           }}
         >
           <img src={SHARED_SVGS.ArrowLeftIcon} />
-          <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {templateProduct?.carouselButtons?.[0]
+              ? templateProduct?.carouselButtons?.[0]
+              : 'Order Now'}
+          </span>
         </div>
         <div className="campaign-mobile-preview-hr-line" />
         <div
@@ -492,11 +421,16 @@ const MobilePreview = ({
           }}
         >
           <img src={SHARED_SVGS.View} />
-          <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {templateProduct?.carouselButtons?.[1]
+              ? templateProduct?.carouselButtons?.[1]
+              : 'View Catalogue'}
+          </span>
         </div>
       </div>
     );
   };
+
   return campaignData.productView === 'LIST' ? (
     <div className="campaign-mobile-preview-msg-template">
       <div
@@ -509,24 +443,22 @@ const MobilePreview = ({
             alt="Uploaded"
             style={{
               width: '100%',
-              height: '100%',
-              borderRadius: 16,
+              borderRadius: 8,
             }}
           />
         ) : (
           <img
-            src={SHARED_SVGS.Image}
+            src={SHARED_SVGS.PhotoIcon}
             alt="Uploaded"
             style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 16,
+              width: 50,
+              height: 50,
             }}
           />
         )}
       </div>
 
-      <div style={{ ...globalStyles.mL12, ...globalStyles.mR12 }}>
+      <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
         <div>
           {processText(
             {
@@ -564,8 +496,193 @@ const MobilePreview = ({
         <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
       </div>
     </div>
+  ) : campaignData.productView === 'CUSTOM' ? (
+    <div className="campaign-mobile-preview-msg-template">
+      {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
+        campaignData.imageUri && !_.isEmpty(campaignData.imageUri) ? (
+          <div
+            className="campaign-mobile-preview-img"
+            style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+          >
+            <img
+              src={campaignData.imageUri}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                borderRadius: 8,
+              }}
+            />
+          </div>
+        ) : (
+          <div
+            className="campaign-mobile-preview-img"
+            style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+          >
+            <img
+              src={SHARED_SVGS.PhotoIcon}
+              alt="Uploaded"
+              style={{
+                width: 50,
+                maxWidth: 50,
+                height: 50,
+              }}
+            />
+          </div>
+        )
+      ) : null}
+
+      {campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
+        campaignData.imageUri && !_.isEmpty(campaignData.imageUri) ? (
+          <div
+            className="campaign-mobile-preview-img"
+            style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+          >
+            <video
+              controls
+              src={campaignData.imageUri}
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        ) : (
+          <div
+            className="campaign-mobile-preview-img"
+            style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+          >
+            <img
+              src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+              alt="Uploaded"
+              style={{
+                width: 55,
+                height: 55,
+              }}
+            />
+          </div>
+        )
+      ) : null}
+
+      {campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' ? (
+        campaignData.imageUri && !_.isEmpty(campaignData.imageUri) ? (
+          <div className="campaign-document-mobile-preview-box">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <img
+                src={SHARED_SVGS?.DocumentIcon}
+                alt=""
+                className="campaign-document-preview-box-icon"
+              />
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                  marginLeft: 10,
+                }}
+              >
+                <TexWithTruncate
+                  title={getFileNameFromUrl(campaignData?.imageUri ?? '')}
+                  truncateValue={26}
+                  fontStyle="semibold"
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div
+            className="campaign-mobile-preview-img"
+            style={{
+              padding: campaignData.uploadFile ? '0px' : '',
+              height: 110,
+            }}
+          >
+            <img
+              src={SHARED_SVGS.FileUpload}
+              alt="Uploaded"
+              className="campaign-document-preview-box-icon"
+            />
+          </div>
+        )
+      ) : null}
+
+      {campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+        <GetString
+          text={
+            !_.isEmpty(campaignData.headerDetails?.headerText)
+              ? campaignData.headerDetails?.headerText
+              : '{[header]}'
+          }
+          fontSize="14px"
+          style={{ ...globalStyles.p12, ...globalStyles.pB0 }}
+          fontColor={
+            !_.isEmpty(campaignData.headerDetails?.headerText)
+              ? '#000'
+              : '#32A7E8'
+          }
+        />
+      ) : null}
+
+      <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
+        <div>
+          {processText(
+            {
+              messages: campaignData?.messages,
+              templateDescription: campaignData?.templateDescription ?? '',
+            },
+            theme
+          )}
+        </div>
+      </div>
+      {campaignData?.isfooterIncludes ? (
+        <GetString
+          text={
+            !_.isUndefined(campaignData.footerText) &&
+            !_.isEmpty(campaignData.footerText)
+              ? campaignData.footerText
+              : '{[footer}'
+          }
+          fontSize="14px"
+          fontColor={
+            !_.isUndefined(campaignData.footerText) &&
+            !_.isEmpty(campaignData.footerText)
+              ? '#000'
+              : '#32A7E8'
+          }
+          style={{ ...globalStyles.p12, ...globalStyles.pT0 }}
+        />
+      ) : null}
+
+      {campaignData.buttons?.map((buttonText, index) => (
+        <>
+          <div
+            className="campaign-mobile-preview-hr-line"
+            style={globalStyles.mT6}
+          />
+          <div
+            className="campaign-mobile-preview-bottom-button"
+            style={{
+              ...theme.fontConfig.semiBold,
+              ...globalStyles.font14,
+              ...(campaignData.buttons?.length === index + 1
+                ? globalStyles.mB12
+                : {}),
+            }}
+          >
+            <img src={SHARED_SVGS.ArrowLeftIcon} />
+            <span style={{ ...globalStyles.mL3 }}>{buttonText}</span>
+          </div>
+        </>
+      ))}
+    </div>
   ) : (
-    <div className="campaign-mobile-preview-msg-carousel-template">
+    <div
+      className="campaign-mobile-preview-msg-template"
+      style={{ backgroundColor: 'transparent' }}
+    >
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(
@@ -577,13 +694,19 @@ const MobilePreview = ({
           )}
         </div>
       </div>
-
       <div className="campaign-mobile-preview-carousel-container">
-        {campaignData?.productList && campaignData?.productList?.length > 0
+        {productsData
+          ?.slice(0, campaignData?.productList?.length)
+          ?.map((product, index) => {
+            return campaignData?.productList
+              ? renderCarousItem(product, campaignData?.productList?.[index])
+              : null;
+          })}
+        {/* {campaignData?.productList && campaignData?.productList?.length > 0
           ? campaignData?.productList?.map((product) =>
               renderCarousItem(product)
             )
-          : null}
+          : null} */}
       </div>
     </div>
   );

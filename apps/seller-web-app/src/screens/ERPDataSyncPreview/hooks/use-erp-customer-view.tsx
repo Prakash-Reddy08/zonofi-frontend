@@ -7,6 +7,7 @@ import {
   ERPMappingSuggested,
   ErrorVariants,
   ListErpUploadsStatus,
+  MasterEnum,
   SiftScreenEnum,
   dispatch,
   getAppliedFilters,
@@ -16,6 +17,7 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, {
@@ -29,10 +31,9 @@ import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import {
   DropDown,
   MappingStatusTag,
-  SVGS,
   TextPair,
   confirmModalDataCustomer,
-} from '@zonofi/seller-components';
+} from '@zonofi/seller-erp-stack';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getTaskTag } from './getTaskStatus';
 
@@ -73,7 +74,8 @@ export const useErpCustomerView = (
     useLazyGetBulkImportDataQuery();
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
-
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -270,36 +272,50 @@ export const useErpCustomerView = (
   };
 
   const selectAll = () => {
-    let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
-      return {
-        ...i,
-        toBeProcessed: true,
-      };
-    });
-    let tempEditedRecords = {};
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: true,
+    //   };
+    // });
+    // let tempEditedRecords = {};
 
-    temp?.forEach((i) => {
-      tempEditedRecords[i?.id] = i;
-    });
-    setEditedRecords((prevState) => {
-      return { ...prevState, ...tempEditedRecords };
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.CUSTOMER_MASTER,
+        selectAll: true,
+      },
     });
   };
 
   const unselectAll = () => {
-    let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
-      return {
-        ...i,
-        toBeProcessed: false,
-      };
-    });
-    let tempEditedRecords = {};
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: false,
+    //   };
+    // });
+    // let tempEditedRecords = {};
 
-    temp?.forEach((i) => {
-      tempEditedRecords[i?.id] = i;
-    });
-    setEditedRecords((prevState) => {
-      return { ...prevState, ...tempEditedRecords };
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.CUSTOMER_MASTER,
+        selectAll: false,
+      },
     });
   };
 
@@ -422,6 +438,7 @@ export const useErpCustomerView = (
             secondText={isMapped ? mappedTo?.gstin : 'N/A'}
           />
         ),
+        priceList: item?.priceListCode || '-',
         mappingStatus: (
           <MappingStatusTag
             status={
@@ -567,23 +584,40 @@ export const useErpCustomerView = (
   }, [getCustomersPreviewAPIResponse]);
 
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
-  }, [erpBatchStatus, getCustomersPreviewAPIResponse, updateRecordAPIResponse]);
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
+  }, [
+    erpBatchStatus,
+    getCustomersPreviewAPIResponse,
+    isLastPage,
+    updateRecordAPIResponse,
+  ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getCustomersPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else if (isLastPage) {
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
   }, [erpBatchStatus, isLastPage, getCustomersPreviewAPIResponse]);
 
   const progressBar = useMemo(() => {
@@ -685,6 +719,7 @@ export const useErpCustomerView = (
     searchKey,
     appliedFilters?.listInputItem,
     appliedSiftFilters,
+    updateProcessingStatusAPIResponse,
   ]);
 
   useEffect(() => {

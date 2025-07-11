@@ -9,11 +9,29 @@
     border-radius: 6px;
     cursor: pointer;
 
+    &:hover {
+      border: 1px solid #32a7e8;
+    }
+
     &-left {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+    }
+  }
+
+  .dropdown-open {
+    border: 1px solid #32a7e8;
+  }
+
+  &-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &-label-heading {
+      color: #000000;
     }
   }
 }

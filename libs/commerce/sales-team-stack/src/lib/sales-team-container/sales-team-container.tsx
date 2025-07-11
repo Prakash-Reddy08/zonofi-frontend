@@ -1,0 +1,251 @@
+import React from 'react';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  ToastNew,
+  WarningModal,
+} from '@zonofi/shared';
+import { useSalesTeamContainer } from './hooks/use-sales-team-container';
+import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import './sales-team-container.scss';
+import { AddMemberDropDown } from '../add-member-drop-down/add-member-drop-down';
+import { AddSalesTeamDrawer } from '../add-sales-team-drawer/add-sales-team-drawer';
+import {
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
+
+export const SalesTeamContainer: React.FC = () => {
+  const {
+    columns,
+    openMemberDrawer,
+    setOpenMemberDrawer,
+    fetchTeamMembersResponse,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    addSalesTeamDetails,
+    setAddSalesTeamDetails,
+    updateTeamMemberAccessFn,
+    actionToastData,
+  } = useSalesTeamContainer();
+
+  const getColumnData = () => {
+    return fetchTeamMembersResponse?.data?.data?.map(
+      (eachSales: any, index) => ({
+        sNo: (pageNo - 1) * pageSize + index + 1,
+        teamMember: (
+          <div className="sales-team-container-list">
+            <ZoAvatar
+              title={
+                typeof eachSales?.name === 'string'
+                  ? eachSales?.name
+                  : 'Default Title'
+              }
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <div className="sales-team-container-list-right">
+              <span className="sales-team-container-list-right-name primary-font-regular">
+                {eachSales?.name}
+              </span>
+              <div className="sales-team-container-list-right-below">
+                <span className="sales-team-container-list-right-below-mobile primary-font-regular">
+                  +91 {eachSales?.mobile.slice(3)}
+                </span>
+                <span className="sales-team-container-list-right-below-code primary-font-regular">
+                  • Code:{eachSales?.employeeCode}
+                </span>
+              </div>
+            </div>
+          </div>
+        ),
+        role: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.teamMemberRole[0]?.title ?? '-'}
+          </span>
+        ),
+        plannedMeeting: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.plannedMeeting ?? '-'}
+          </span>
+        ),
+        achievedMeeting: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.acheivedMeeting ?? '-'}
+          </span>
+        ),
+        totalSales: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.TotalSales ?? '-'}
+          </span>
+        ),
+        beatPlan:
+          eachSales?.beatPlanning ?? 0 > 0 ? (
+            <span className="sales-team-beat-plan primary-font-semibold">
+              {eachSales?.beatPlanning ?? '-'}
+            </span>
+          ) : (
+            <span className="sales-team-beat-plan primary-font-semibold">
+              +Assign
+            </span>
+          ),
+        action: (
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditIcon,
+                text: 'Edit',
+                onClick: () => {
+                  setAddSalesTeamDetails((prev) => ({
+                    ...prev,
+                    name: eachSales?.name ?? '',
+                    mobile: eachSales?.mobile.slice(3) ?? '',
+                    email: eachSales?.email ?? '',
+                    code: eachSales?.employeeCode ?? '',
+                    role: eachSales?.teamMemberRole[0]?.title ?? '',
+                  }));
+                  setOpenMemberDrawer({
+                    open: true,
+                    drawer: 'edit',
+                  });
+                },
+                fontColor: 'black',
+                className: 'kebab-menu-each-option',
+              },
+              {
+                icon: SHARED_SVGS.SuspendAccessIcon,
+                text: 'Suspend Access',
+                onClick: () => {
+                  updateTeamMemberAccessFn(
+                    eachSales?.employeeCode,
+                    eachSales?.isActive
+                  );
+                },
+                fontColor: '#DD360C',
+              },
+              {
+                icon: SHARED_SVGS.DeleteIcon,
+                text: 'Delete',
+                onClick: () => {
+                  updateTeamMemberAccessFn(
+                    eachSales?.employeeCode,
+                    eachSales?.isActive,
+                    'delete'
+                  );
+                },
+                fontColor: '#DD360C',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        ),
+      })
+    );
+  };
+  return (
+    <div className="sales-team-container">
+      <CustomHeader
+        left={['heading']}
+        right={[
+          'search',
+          'filter',
+          'refresh',
+          'break',
+          'other',
+          'break',
+          'pagination',
+        ]}
+        filter={{}}
+        pagination={{
+          startRecord: fetchTeamMembersResponse?.data?.page ?? 0,
+          endRecord: fetchTeamMembersResponse?.data?.pageSize ?? 0,
+          totalRecords: fetchTeamMembersResponse?.data?.totalRecords ?? 0,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(
+            (fetchTeamMembersResponse?.data?.totalRecords || 0) / pageSize
+          ),
+          // lastPage: Math.ceil(
+          //   (campaignListResponse?.data?.totalCount || 0) / pageSize
+          // ),
+          setPageSize: setPageSize,
+          pageSize: pageSize,
+        }}
+        search={{
+          placeholderText: 'Search by Team Member',
+          searchActiveScreen: 'campaignScreen',
+        }}
+        headingStyle={{
+          fontFamily: 'Segoe-UI',
+          marginLeft: 12,
+          lineHeight: 20,
+          color: '#595959',
+        }}
+        heading={{
+          text: 'Last Updated at 7th July, 2025 05:14:17 AM',
+          fontSize: 14,
+        }}
+        extraJSXElements={[
+          <AddMemberDropDown
+            openMemberDrawer={openMemberDrawer}
+            setOpenMemberDrawer={setOpenMemberDrawer}
+          />,
+        ]}
+      />
+      <div className="sales-team-container-table">
+        <AllInclusiveTable
+          columns={columns}
+          data={getColumnData() || []}
+          overrideCellWidth={true}
+          headerPaddingLeft={28}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+          wrapperClassName={
+            'fixActionColumn product-data-table tour-campaign-data-table'
+          }
+        />
+      </div>
+      <AddSalesTeamDrawer
+        openMemberDrawer={openMemberDrawer}
+        addSalesTeamDetails={addSalesTeamDetails}
+        setAddSalesTeamDetails={setAddSalesTeamDetails}
+        setOpen={() => {
+          setOpenMemberDrawer({
+            open: false,
+            drawer: 'new',
+          });
+          setAddSalesTeamDetails((prev) => ({
+            ...prev,
+            name: '',
+            mobile: '',
+            email: '',
+            code: '',
+            role: '',
+          }));
+        }}
+      />
+      <div style={{ zIndex: '999999' }}>
+        {actionToastData.visibility && (
+          <ToastNew
+            open={actionToastData.visibility}
+            type={actionToastData.type}
+            onClose={() => dispatch(updateActionToastDataVisibility(false))}
+            message={actionToastData.title}
+          />
+        )}
+      </div>
+    </div>
+  );
+};

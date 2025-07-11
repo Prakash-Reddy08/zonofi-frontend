@@ -90,7 +90,7 @@ export const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
                     textAlign: 'center',
                     fontWeight: 600,
                     fontSize: 12,
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   Assigned

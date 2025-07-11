@@ -8,8 +8,8 @@ const WORKSPACE_FEATURE_KEY = 'workspace';
 export interface workspaceState {
   workspace: Workspace;
   workspaces: Workspace[];
-  userInviteId: string;
   selectedPrincipal: Principal | undefined;
+  balance?: number;
 }
 
 export const initialWorkspaceState: workspaceState = {
@@ -26,6 +26,8 @@ export const initialWorkspaceState: workspaceState = {
     defaultCurrencyCode: '',
     isoLanguageCode: '',
     isoCountryCode: '',
+    isSelfService: false,
+    isSellerTeamOwner: false,
     workspaceMembers: [],
     client: [],
     principal: [],
@@ -34,7 +36,6 @@ export const initialWorkspaceState: workspaceState = {
     isSeller: false,
     code: '',
   },
-  userInviteId: '',
   workspaces: [],
   selectedPrincipal: {
     id: '',
@@ -93,13 +94,13 @@ export const workspaceSlice = createSlice({
     updateIsPaymentInvoicesAvailable(state, action: PayloadAction<boolean>) {
       state.workspace.isPaymentInvoicesAvailable = action.payload;
     },
-    updateUserInviteId(state, action: PayloadAction<string>) {
-      state.userInviteId = action.payload;
-    },
     clearWorkspaceData(state) {
       state.workspace = initialWorkspaceState.workspace;
       state.workspaces = initialWorkspaceState.workspaces;
       state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
+    },
+    updateAccountBalance(state, action: PayloadAction<number>) {
+      state.balance = action.payload;
     },
   },
 });
@@ -113,7 +114,7 @@ export const {
   clearWorkspaceData,
   updateSpaceName,
   updateWorkspaceBusinessDetails,
-  updateUserInviteId,
+  updateAccountBalance,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>
@@ -150,7 +151,13 @@ export const getWorkspaceTimezone = createSelector(
   (state) => state.workspace?.timeZone
 );
 
-export const getUserInviteId = createSelector(
+export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
+  if (state.workspace.isBuyer && state.workspace.isSeller) return 'both';
+  if (state.workspace.isSeller) return 'seller';
+  return 'buyer';
+});
+
+export const getAccountBalance = createSelector(
   getWorkspaceState,
-  (state) => state.userInviteId
+  (state) => state.balance
 );

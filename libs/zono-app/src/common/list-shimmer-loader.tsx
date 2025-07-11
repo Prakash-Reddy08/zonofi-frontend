@@ -43,7 +43,7 @@ export const ListShimmerLoader: React.FC<ListShimmerLoaderProps> = ({
           visible={false}
           shimmerStyle={[
             globalStyles.mV10,
-            globalStyles.borderRd16,
+            globalStyles.borderRd6,
             shimmerStyle,
           ]}
         />

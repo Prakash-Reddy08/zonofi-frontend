@@ -1,13 +1,9 @@
 import React from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
   ErrorVariants,
@@ -22,15 +18,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   colors,
   DatePickerModal,
   Encoding,
   globalStyles,
   ListShimmerLoader,
+  ScreenWrapper,
   SellerActionStackNavProps,
   Strings,
   Text,
   TopHeader,
+  UploadDispatchError,
   UploadDispatchFrom,
   UploadFile,
   UploadFileToBotApi,
@@ -70,6 +69,13 @@ const initialUploadForm: UploadDispatchFrom = {
   updateCustomerMaster: false,
 };
 
+const initialDispatchError = {
+  dispatchDocNumber: '',
+  dispatchDate: '',
+  numOfBoxes: '',
+  totalWeightINKg: '',
+};
+
 export const UploadDispatchScreen: React.FC<
   SellerActionStackNavProps<'UploadDispatchScreen'>
 > = ({ navigation, route }) => {
@@ -77,6 +83,8 @@ export const UploadDispatchScreen: React.FC<
   const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
   const [uploadForm, setUploadForm] =
     React.useState<UploadDispatchFrom>(initialUploadForm);
+  const [uploadError, setUploadError] =
+    React.useState<UploadDispatchError>(initialDispatchError);
   const [uploadedDoc, setUploadedDoc] = React.useState<UploadFile[]>([]);
   const [isFileParsing, setIsFileParsing] = React.useState<boolean>(false);
   const [isSubmitButtonLoading, setIsSubmitButtonLoading] =
@@ -92,12 +100,17 @@ export const UploadDispatchScreen: React.FC<
   const [createDispatchNote] = useCreateDispatchNoteMutation();
   const [createDispatchNote2] = useCreateDispatchNoteMutation();
 
+  const isError = React.useMemo(
+    () => Object.values(uploadError).some(Boolean),
+    [uploadError]
+  );
+
   // Helper: dispatch error toast
   const showErrorToast = React.useCallback((errorMessage?: string) => {
     dispatch(
       showToast({
         canDisplay: true,
-        message: errorMessage || 'Something went wrong. Please try again!',
+        message: errorMessage || Strings.SOMETHING_WENT_WRONG,
         responseStatus: 'Error',
         type: ErrorVariants.DANGER,
       })
@@ -108,7 +121,7 @@ export const UploadDispatchScreen: React.FC<
     dispatch(
       showToast({
         canDisplay: true,
-        message: 'Dispatch Note Created Successfully',
+        message: Strings.DISPATCH_CREATED_SUCCESS,
         responseStatus: 'Error',
         type: ErrorVariants.SUCCESS,
       })
@@ -227,6 +240,25 @@ export const UploadDispatchScreen: React.FC<
     }
   }, [route.params?.file, onUploadDispatchDoc]);
 
+  // Handle Error
+  React.useEffect(() => {
+    setUploadError((prev) => ({
+      ...prev,
+      dispatchDocNumber: uploadForm.dispatchDocNumber
+        ? ''
+        : Strings.FILL_MANDATORY_FIELD,
+      dispatchDate: uploadForm.dispatchDocNumber
+        ? ''
+        : Strings.FILL_MANDATORY_FIELD,
+      numOfBoxes:
+        uploadForm.numOfBoxes || uploadForm.totalWeightINKg
+          ? ''
+          : Strings.FILL_MANDATORY_FIELD,
+      totalWeightINKg:
+        uploadForm.numOfBoxes || uploadForm.totalWeightINKg ? '' : ' ',
+    }));
+  }, [uploadForm]);
+
   // Submit handler for creating dispatch note and uploading document
   const onSubmitButtonPress = React.useCallback(async () => {
     if (!uploadedDoc.length) {
@@ -234,22 +266,6 @@ export const UploadDispatchScreen: React.FC<
       return;
     }
 
-    const missingFields = [
-      !uploadForm.dispatchDocNumber && 'AWB / LR/ Docket Number',
-      !uploadForm.dispatchDate && 'Dispatch date',
-      !uploadForm.numOfBoxes &&
-        !uploadForm.totalWeightINKg &&
-        'Total box or total weight',
-    ].filter(Boolean);
-
-    if (missingFields.length) {
-      showErrorToast(
-        `Please fill mandatory fields:\n${missingFields
-          .map((field) => `• ${field}`)
-          .join('\n')}`
-      );
-      return;
-    }
     setIsSubmitButtonLoading(true);
     try {
       // Create initial dispatch note
@@ -299,9 +315,6 @@ export const UploadDispatchScreen: React.FC<
           type: uploadedDoc[0]?.type,
         });
 
-        // Update the dispatch note with the document URL.
-        // If this API call fails, unwrap() will throw an error,
-        // and the control will jump directly to the catch block.
         await createDispatchNote2({
           id: createRes.id,
           inviteId: selectedPrincipal.inviteId || '',
@@ -313,7 +326,6 @@ export const UploadDispatchScreen: React.FC<
           docs: { [getDispatchNoteEnum()]: presignedUrl },
         }).unwrap();
         showSuccessToast();
-        // If all calls are successful, navigate to the next screen.
 
         setTimeout(
           () =>
@@ -348,12 +360,8 @@ export const UploadDispatchScreen: React.FC<
   ]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        // globalStyles.mB80,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.UPLOAD_DISPATCH}
@@ -377,10 +385,24 @@ export const UploadDispatchScreen: React.FC<
         />
 
         {isFileParsing ? (
-          <ListShimmerLoader listItemCount={4} height={ACTUAL_HEIGHT * 0.1} />
+          <View
+            style={[
+              globalStyles.p16,
+              globalStyles.borderRd12,
+              { backgroundColor: colors['lightTheme'].white },
+            ]}
+          >
+            <ListShimmerLoader
+              listItemCount={5}
+              height={ACTUAL_HEIGHT * 0.065}
+              width={ACTUAL_WIDTH * 0.84}
+              shimmerStyle={globalStyles.borderRd6}
+            />
+          </View>
         ) : (
           <>
             <DispatchDetailsEditSection
+              uploadError={uploadError}
               uploadForm={uploadForm}
               onUpdateForm={onUpdateForm}
               onOpenDatePicker={onOpenDatePicker}
@@ -408,7 +430,7 @@ export const UploadDispatchScreen: React.FC<
       </ScrollView>
 
       <TouchableOpacity
-        disabled={isFileParsing || isSubmitButtonLoading}
+        disabled={isFileParsing || isSubmitButtonLoading || isError}
         style={[
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.p16,
@@ -417,7 +439,7 @@ export const UploadDispatchScreen: React.FC<
           globalStyles.mB16,
           {
             backgroundColor:
-              isFileParsing || isSubmitButtonLoading
+              isFileParsing || isSubmitButtonLoading || isError
                 ? colors['lightTheme'].grey
                 : colors['lightTheme'].black,
           },
@@ -425,7 +447,10 @@ export const UploadDispatchScreen: React.FC<
         onPress={onSubmitButtonPress}
       >
         {isSubmitButtonLoading ? (
-          <ActivityIndicator color={colors['lightTheme'].white} />
+          <ActivityIndicator
+            color={colors['lightTheme'].white}
+            size={'small'}
+          />
         ) : (
           <Text
             style={[
@@ -456,6 +481,6 @@ export const UploadDispatchScreen: React.FC<
         saveLabel="apply"
         label="Select Dispatch Date"
       />
-    </View>
+    </ScreenWrapper>
   );
 };

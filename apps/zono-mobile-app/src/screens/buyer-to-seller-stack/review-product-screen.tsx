@@ -69,7 +69,7 @@ export const ReviewProductScreen: React.FC<
   };
 
   const onProductSelectedPress = (id: number) => {
-    dispatch(updatedBuyerSelectedIds(id));
+    dispatch(updatedBuyerSelectedIds({ id }));
   };
 
   const handlePriceChange = (productVariantId: number, newPrice: number) => {
@@ -119,7 +119,7 @@ export const ReviewProductScreen: React.FC<
       >
         {`${getMetricValue(allSelectedProductIds.length)} / ${getMetricValue(
           productVariantsData.length
-        )} ${Strings.PRODUCT_SELECTED}`}
+        )} ${Strings.PRODUCTS_SELECTED}`}
       </Text>
 
       <KeyboardAwareScrollView

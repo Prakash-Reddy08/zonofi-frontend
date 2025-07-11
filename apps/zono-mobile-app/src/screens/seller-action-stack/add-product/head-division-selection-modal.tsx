@@ -23,14 +23,11 @@ import {
 } from '@zonofi/zono-app';
 import { cloneDeep, groupBy, isEmpty } from 'lodash';
 import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { FlatList, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Checkbox } from './check-box';
+import { isIos } from '@zonofi/common';
 
 interface Props {}
 const DIVISION_PER_PAGE = 10;
@@ -144,9 +141,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
               <Text
                 style={[
                   globalStyles.ttHovesMedium16,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                  },
+                  { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
                 {subItem.name || 'N / A'}
@@ -216,7 +211,6 @@ export const HeadDivisionSelectionModal = React.forwardRef<
       enableOverDrag={false}
       enableContentPanningGesture={false}
       topInset={topInset}
-      bottomInset={bottomInset}
       handleIndicatorStyle={[
         globalStyles.mB12,
         {
@@ -229,9 +223,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
       <View
         style={[
           globalStyles.flex1,
-          {
-            backgroundColor: colors['lightTheme'].cloudedPearl,
-          },
+          { backgroundColor: colors['lightTheme'].cloudedPearl },
         ]}
       >
         <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
@@ -246,7 +238,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
             containerStyle={[
               {
                 borderBottomWidth: 0,
-                paddingBottom: 0,
+                paddingBottom: 5,
               },
             ]}
           />
@@ -266,13 +258,13 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           extraData={tempSelectedDiv}
           contentContainerStyle={{
             paddingHorizontal: 16,
-            paddingBottom: 16,
+            paddingBottom: isIos() ? 40 : 25,
           }}
           keyboardShouldPersistTaps={'handled'}
           ListEmptyComponent={() => {
             return isLoading ? (
               <ActivityIndicator
-                size={'large'}
+                size={'small'}
                 color={colors['lightTheme'].secondaryBlack}
                 style={[globalStyles.mT5]}
               />
@@ -282,6 +274,7 @@ export const HeadDivisionSelectionModal = React.forwardRef<
           }}
           onEndReachedThreshold={0.3}
           onEndReached={handleEndReached}
+          showsVerticalScrollIndicator={false}
         />
       </View>
     </BottomSheetModalWrapper>

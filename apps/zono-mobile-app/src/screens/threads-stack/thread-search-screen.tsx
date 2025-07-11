@@ -6,6 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AnimatedSearchBar,
+  ScreenWrapper,
   Strings,
   ThreadSearchView,
   colors,
@@ -14,6 +15,7 @@ import {
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const ThreadSearchScreen: React.FC<
   ThreadsStackNavProps<'ThreadSearchScreen'>
@@ -26,28 +28,33 @@ export const ThreadSearchScreen: React.FC<
   };
 
   return (
-    <Animated.View
-      entering={SlideInRight.duration(300)}
-      exiting={SlideOutLeft.duration(300)}
-      style={[
-        globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].background,
-          marginTop: insets.top,
-        },
-        globalStyles.bottomBorderR12,
-        globalStyles.pT10,
-        globalStyles.pB20,
-      ]}
+    <ScreenWrapper
+      statusColor={colors['lightTheme'].background}
+      containerStyle={{
+        backgroundColor: colors['lightTheme'].background,
+        marginTop: isIos() ? 0 : insets.top,
+      }}
     >
-      <AnimatedSearchBar
-        onPress={onClose}
-        recentSearchType={RecentSearchTypes.THREADS}
-        placeholder={Strings.SEARCH_BY_THREAD_NAME}
-        searchBarBackGroundColor={colors['lightTheme'].white}
-      />
+      <Animated.View
+        entering={SlideInRight.duration(300)}
+        exiting={SlideOutLeft.duration(300)}
+        style={[
+          globalStyles.flex1,
+          globalStyles.bottomBorderR12,
+          globalStyles.pT10,
+          globalStyles.pB20,
+        ]}
+      >
+        <AnimatedSearchBar
+          onPress={onClose}
+          recentSearchType={RecentSearchTypes.THREADS}
+          placeholder={Strings.SEARCH_BY_THREAD_NAME}
+          searchBarBackGroundColor={colors['lightTheme'].white}
+          placeHolderStyle={[globalStyles.pH6]}
+        />
 
-      <ThreadSearchView />
-    </Animated.View>
+        <ThreadSearchView />
+      </Animated.View>
+    </ScreenWrapper>
   );
 };

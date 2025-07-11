@@ -18,7 +18,6 @@ import { SchemesScreenSearchView } from './schemes-screen-search-view';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 interface ProductsScreenSearchFilterModalProps {
-  screen?: string;
   isShowInitialData?: boolean;
 }
 
@@ -27,7 +26,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const { screen, isShowInitialData = true } = props;
+    const { isShowInitialData = true } = props;
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const navigation = useNavigation();
     const route = useRoute();
@@ -51,7 +50,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           style={[
             { backgroundColor: colors['lightTheme'].white },
             globalStyles.bottomBorderR12,
-            globalStyles.pT10,
+            globalStyles.mT10,
           ]}
         >
           <AnimatedSearchBar
@@ -71,7 +70,6 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             showImageSearch={true}
           />
         </View>
-
         {currentTabIndex === 1 ? (
           <SchemesScreenSearchView
             navigation={navigation}
@@ -82,7 +80,6 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             navigation={navigation}
             route={route}
             closeSearch={onClose}
-            screen={screen}
             isShowInitialData={isShowInitialData}
           />
         )}

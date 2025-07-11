@@ -3,13 +3,11 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   dispatch,
-  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  DEFAULT_DATE_RANGE_MAP,
   FilterSelectionItemOptions,
   LedgerScreenModalGroup,
   LedgerSummary,
@@ -18,6 +16,7 @@ import {
   QuickLinksStackNavProps,
   SVGS,
   ScreenHeaderModalGroupRefObject,
+  ScreenWrapper,
   SearchFilterHeader,
   Strings,
   Text,
@@ -25,8 +24,8 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useCallback, useMemo, useState } from 'react';
-import { SafeAreaView, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View } from 'react-native';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -40,15 +39,7 @@ export const LedgerScreen: React.FC<
 
   const [menuOptions, setMenuOptions] = useState(false);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
-  );
-  const dateRange = useMemo(
-    () =>
-      appliedFilters?.dateRange ||
-      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
-    [appliedFilters?.dateRange]
-  );
+
   const moreOptionActionItems = [
     {
       text: Strings.DOWNLOAD,
@@ -69,9 +60,8 @@ export const LedgerScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         { backgroundColor: colors['lightTheme'].background },
         globalStyles.mB12,
       ]}
@@ -89,14 +79,14 @@ export const LedgerScreen: React.FC<
       <View style={[globalStyles.mV2]}>
         <LedgerSummary />
       </View>
-      <View style={[globalStyles.mV16, globalStyles.mB10, globalStyles.pH12]}>
+      <View style={[globalStyles.mB8, globalStyles.pH12]}>
         <Text
           style={[
             globalStyles.ttHovesDemiBold10,
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
       <SearchFilterHeader
@@ -104,9 +94,8 @@ export const LedgerScreen: React.FC<
         screen={MobileSiftScreen.LEDGER}
         chipfilterKey={ListFilterKeys.LedgerTransaction}
       />
-      <LedgerView containerStyle={globalStyles.pH12} dateRange={dateRange} />
+      <LedgerView containerStyle={globalStyles.pH12} />
       <LedgerScreenModalGroup ref={ref} />
-
       <MoreOptionTootlip
         showToolTip={menuOptions}
         onClose={() => {
@@ -114,6 +103,6 @@ export const LedgerScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

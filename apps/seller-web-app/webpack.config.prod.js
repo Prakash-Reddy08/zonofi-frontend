@@ -5,15 +5,11 @@ const webpack = require('webpack');
 const withModuleFederation = require('@nx/module-federation/webpack');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
-const TerserPlugin = require('terser-webpack-plugin');
-const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 const WebpackObfuscator = require('webpack-obfuscator');
+const HtmlReplacementPlugin = require('./webpack-html-replacement');
 
 // const BundleAnalyzerPlugin =
 //   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
-
-// const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
-// const smp = new SpeedMeasurePlugin();
 
 module.exports = composePlugins(
   withNx(),
@@ -48,15 +44,19 @@ module.exports = composePlugins(
         ),
         __DEV__: process.env.NODE_ENV !== 'production',
         'process.env.VERSION': JSON.stringify(packageJson.version),
+        'process.env.GTM_CONTAINER_ID': JSON.stringify(
+          process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N'
+        ),
       })
     );
 
-    // config.plugins.push(
-    //   new LodashModuleReplacementPlugin({
-    //     collections: true,
-    //     paths: true,
-    //   })
-    // );
+    // Add HTML replacement plugin for GTM container ID
+    const gtmContainerId = process.env.GTM_CONTAINER_ID || 'GTM-TJWGDL6N';
+    config.plugins.push(
+      new HtmlReplacementPlugin({
+        gtmContainerId: gtmContainerId,
+      })
+    );
 
     config.plugins.push(
       new webpack.IgnorePlugin({
@@ -80,23 +80,12 @@ module.exports = composePlugins(
     //   new BundleAnalyzerPlugin({
     //     analyzerMode: 'static', // Generates a static HTML file for the report
     //     reportFilename: 'report.html', // Name of the report file
-    //     openAnalyzer: true, // Don't open the report automatically in the browser
+    //     openAnalyzer: false, // Don't open the report automatically in the browser
     //     // ... other options
     //   })
     // );
 
     config.optimization.minimize = true;
-
-    // config.optimization.minimizer = [
-    //   new TerserPlugin({
-    //     terserOptions: {
-    //       compress: {
-    //         drop_console: true,
-    //         // minify: true,
-    //       },
-    //     },
-    //   }),
-    // ];
 
     config.module.rules.push(
       {
@@ -126,11 +115,6 @@ module.exports = composePlugins(
             !/\/react-native-easy-icon\//.test(content)
           );
         },
-        // include: function (content) {
-        //   return (
-        //     // !/\/react-native-easy-icon\//.test(content)
-        //   );
-        // },
         use: [
           {
             loader: 'thread-loader',

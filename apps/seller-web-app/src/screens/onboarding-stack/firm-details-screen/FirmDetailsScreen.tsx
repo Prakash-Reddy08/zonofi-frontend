@@ -13,7 +13,7 @@ export const FirmDetailsScreen: React.FC = () => {
     });
   };
   const connectedPOD = useGetConnectedPOD();
-  
+
   return (
     <PatternedBackdrop>
       <FirmCreationSteps

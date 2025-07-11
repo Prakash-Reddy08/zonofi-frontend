@@ -3,15 +3,14 @@ import {
   View,
   ScrollView,
   useWindowDimensions,
-  ActivityIndicator,
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
-import { Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar } from './animated-search-bar';
 import { Strings } from '../constants';
@@ -195,10 +194,8 @@ export const ModalWrapper = forwardRef(
                 iconColor={colors['lightTheme'].textSecondaryGRey}
                 placeholderTextColor={colors['lightTheme'].textSecondaryGRey}
                 placeHolderStyle={[
-                  globalStyles.ttHovesMedium16,
                   globalStyles.pH6,
                   globalStyles.height40,
-                  globalStyles.pV0,
                   globalStyles.width100,
                 ]}
                 ICON_SIZE={16}

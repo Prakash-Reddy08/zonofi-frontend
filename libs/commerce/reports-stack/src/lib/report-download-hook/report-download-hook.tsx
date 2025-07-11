@@ -19,9 +19,12 @@ import {
   useSupplyTrackerReportDownloadMutation,
   getAppliedFiltersByScreen,
   SiftScreenEnum,
+  getConfigByTableKey,
+  useDownloadDynamicSegmentsDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { ReportType } from '../../model';
+import { useSearchParams } from 'react-router-dom';
 
 interface IReportDownloadHookProps {
   reportType: ReportType;
@@ -29,6 +32,7 @@ interface IReportDownloadHookProps {
   sortDirection?: string;
   pageNo?: number;
   pageSize?: number;
+  totalRecords?: number;
 }
 
 interface ReportDownloadHookReturnInterface {
@@ -58,10 +62,16 @@ export function useReportDownloadHook({
   sortDirection,
   pageNo,
   pageSize,
+  totalRecords,
 }: IReportDownloadHookProps): ReportDownloadHookReturnInterface {
+  const [searchParams] = useSearchParams();
+  const customerAnalysisReportColumnConfig = useAppSelector(
+    getConfigByTableKey('customerPerformanceReport')
+  );
   const { startDate, endDate } = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.REPORT)
   );
+  const segmentId = searchParams.get('id') ?? '';
 
   const loggedInUserType = useGetLoggedInUserType();
   const sellerWorkspaceId = useAppSelector(
@@ -104,6 +114,11 @@ export function useReportDownloadHook({
     salesTeamCheckinReportDownload,
     salesTeamCheckinReportDownloadResponse,
   ] = useSalesTeamCheckinDownloadMutation();
+
+  const [
+    dynamicSegmentsReportDetailsDownloadReq,
+    dynamicSegmentsReportDetailsDownloadRes,
+  ] = useDownloadDynamicSegmentsDetailsMutation();
 
   const downlaodCsv = (data: string, fileName: string) => {
     const blob = new Blob([data], {
@@ -152,10 +167,7 @@ export function useReportDownloadHook({
 
   useEffect(() => {
     if (downloadCfaReportsResponse?.status === 'fulfilled') {
-      downloadXLSX(
-        downloadCfaReportsResponse?.data,
-        `order_Items_report`
-      );
+      downloadXLSX(downloadCfaReportsResponse?.data, `order_Items_report`);
     }
   }, [downloadCfaReportsResponse]);
 
@@ -252,23 +264,45 @@ export function useReportDownloadHook({
     }
   }, [salesTeamCheckinReportDownloadResponse]);
 
+  useEffect(() => {
+    if (
+      dynamicSegmentsReportDetailsDownloadRes?.isSuccess &&
+      dynamicSegmentsReportDetailsDownloadRes?.data
+    ) {
+      downloadXLSX(
+        dynamicSegmentsReportDetailsDownloadRes?.data,
+        'dynamic_segments_report_details'
+      );
+    }
+  }, [dynamicSegmentsReportDetailsDownloadRes]);
+
   const getFetchDownloadApi = () => {
     const commomParams = {
       startDate: moment(startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(endDate).format('YYYY-MM-DD').toString(),
       sellerWorkspaceId,
       format: 'xlsx',
+      orderBy: [
+        {
+          column: sortBy || '',
+          order: sortDirection || '',
+        },
+      ],
     };
     switch (reportType) {
       case ReportType.CFA_ORDER_REPORT:
         const cfaIds = appliedSiftFilters?.fulfillments;
         const supplyTrackerTags = appliedSiftFilters?.tags;
+        const customers = appliedSiftFilters?.customer;
         supplyTrackerReportDownload({
           body: {
             ...commomParams,
             isSeller: false,
-            cfaIds: cfaIds,
-            slot: supplyTrackerTags,
+            filters: {
+              slot: supplyTrackerTags,
+              cfaIds: cfaIds,
+              inviteIds: customers,
+            },
           },
         });
         break;
@@ -303,7 +337,9 @@ export function useReportDownloadHook({
       case ReportType.SALES_LEADERBOARD_REPORT:
         salesLeaderboardReportDownload({
           ...commomParams,
-          filters: [{ range: pageSize ?? 20 }],
+          pageNo: 1,
+          pageSize: totalRecords,
+          filters: [{ range: totalRecords ?? 20 }],
         });
         break;
       case ReportType.CUSTOMER_PERFORMANCE_REPORT:
@@ -311,6 +347,11 @@ export function useReportDownloadHook({
         const pincodes = appliedSiftFilters?.pincode;
         const districts = appliedSiftFilters?.district;
         const states = appliedSiftFilters?.state;
+        const optionalFields = Object.entries(
+          customerAnalysisReportColumnConfig || {}
+        )
+          .filter(([key, value]) => value.isVisible)
+          .map(([key, val]) => val.name);
         customerPerformanceReportDownload({
           ...commomParams,
           filters: {
@@ -319,6 +360,7 @@ export function useReportDownloadHook({
             state: states,
             salesTeamMemberId: salesTeamMemberId,
           },
+          optionalFields: optionalFields,
         });
         break;
       case ReportType.PRODUCT_PERFORMANCE_REPORT:
@@ -370,13 +412,24 @@ export function useReportDownloadHook({
         const teamMemberIds = appliedSiftFilters?.teamMemberIds;
         salesTeamCheckinReportDownload({
           ...commomParams,
+          pageNo: 1,
+          pageSize: totalRecords,
           filters: {
             customerIds: customer,
             teamMemberIds: teamMemberIds,
+            range: totalRecords ?? 20,
           },
         });
         break;
-
+      case ReportType.DYNAMIC_SEGMENTS_REPORTS:
+        dynamicSegmentsReportDetailsDownloadReq({
+          segmentId: segmentId,
+          startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+          endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+          sellerWorkspaceId: sellerWorkspaceId,
+          format: 'xlsx',
+        });
+        break;
       default:
         break;
     }

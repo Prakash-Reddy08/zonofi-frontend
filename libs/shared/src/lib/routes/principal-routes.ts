@@ -21,6 +21,13 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   PRODUCT_PERFORMACE_REPORTS: '/admin/product-performance-reports',
   INVOICE_REPORTS: '/admin/invoice-reports',
   SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
+  DYNAMIC_SEGMENTS_REPORTS: '/admin/dynamic-segments-reports',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS: '/admin/dynamic-segment-reports-details',
+  PAYMENT_SCREEN: '/admin/payments',
+  CFA_LIST: '/admin/cfa',
+  DIVISIONS_LIST: '/admin/divisions',
+  CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+  DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
 
   PAYMENT_REPORTS: '/admin/payment-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
@@ -36,12 +43,25 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   WORKSPACE_SETTINGS: '/admin/workspace-config',
   DIVISION_CONFIGURATION_SETTINGS: '/admin/division-config',
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
+  PRODUCTS_UPLOAD_HISTORY: '/admin/products/history',
+  CUSTOMERS_UPLOAD_HISTORY: '/admin/customers/history',
+
+  FIELD_OPS_DASHBOARD: '/admin/field-ops/dashboard',
+  FIELD_OPS_BEAT_PLAN: '/admin/field-ops/beat-plan/schedules',
+  FIELD_OPS_PLANS: '/admin/field-ops/plans',
+  FIELD_OPS_BEAT_PLAN_ROUTE: '/admin/field-ops/beat-plan/create/route',
+  FIELD_OPS_BEAT_PLAN_CUSTOMER: '/admin/field-ops/beat-plan/create/customer',
+  FIELD_OPS_BEAT_PLAN_EDIT: '/admin/field-ops/beat-plan/edit/:id',
+  FIELD_OPS_SALES_TEAM: '/admin/field-ops/sales-team',
+  //   CUSTOMERS_UPLOAD: '/admin/customers/upload',
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/sales/orders/${id}`,
   TRACK_PO_VIEW_DETAILS: (id: any) => `/admin/sales/track-po/${id}`,
   RETURNS_VIEW_DETAILS: (id: any) => `/admin/sales/returns/${id}`,
+  FIELD_OPS_BEAT_PLAN_EDIT: (id: any) =>
+    `/admin/field-ops/beat-plan/edit/${id}`,
   LEDGERS_PAYMENT_DETAILS: (paymentId: any) =>
     `/admin/sales/ledgers/${paymentId}`,
 };

@@ -1,4 +1,4 @@
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './incorrect-credentials-error.scss';
 interface IncorrectCredsSnackbarProps {
@@ -10,8 +10,15 @@ export const IncorrectCredsSnackbar: React.FC<IncorrectCredsSnackbarProps> = ({
 }) => {
   return (
     <div className="font-primary-regular incorrect-creds-snackbar">
-      <img src={SHARED_SVGS.ErrorIconRed} alt="error" />
-      {errorTxt}
+      <CustomSvg
+        svg={SHARED_SVGS.ErrorIconRed}
+        colors={{
+          fill: '#9d2609',
+        }}
+      />
+      <span className="font-primary-regular incorrect-creds-snackbar-text">
+        {errorTxt}
+      </span>
     </div>
   );
 };

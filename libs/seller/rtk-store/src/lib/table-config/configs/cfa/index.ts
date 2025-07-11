@@ -17,3 +17,4 @@ export * from './track-po-details-edit-config';
 export * from './invoice-config';
 export * from './payments-config';
 export * from './report-config';
+export * from './products-cfa-config';

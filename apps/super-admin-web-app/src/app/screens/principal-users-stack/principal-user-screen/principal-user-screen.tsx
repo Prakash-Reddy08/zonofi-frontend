@@ -23,6 +23,7 @@ import { dummyUsers } from './dummy-data';
 import { PrincipalUserList } from './principal-user-list';
 import { AddPrincipalUserAction } from './add-principal-user-action';
 import { isEmpty } from 'lodash';
+import { AddPrincipalUserModal } from '@zonofi/super-admin-components';
 // import './style.css';
 
 export const PrincipalUserScreen: React.FC = () => {
@@ -33,7 +34,8 @@ export const PrincipalUserScreen: React.FC = () => {
     useLazyGetCustomersQuery();
   const [principalUserList, setPrincipalUserList] = React.useState<
     PrincipalUser[]
-  >([]);principalsRes
+  >([]);
+  principalsRes;
 
   const [pageNo, setPageNo] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(20);
@@ -41,7 +43,9 @@ export const PrincipalUserScreen: React.FC = () => {
   const searchKey = useAppSelector(getSearchKey);
   const [sortBy, setSortBy] = React.useState('spaceName');
   const [showSearchCard, setShowSearchCard] = React.useState(true);
- console.log(principalsRes,"return the principalsREsponse")
+  const [openAddPrincipalModal, setOpenAddPrincipalModal] =
+    React.useState(false);
+  console.log(principalsRes, 'return the principalsREsponse');
   const payloadParams = {
     pageNo,
     pageSize,
@@ -93,7 +97,14 @@ export const PrincipalUserScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <div style={{ paddingLeft: '16px', zIndex: 9, marginTop: 8, marginBottom: 8 }}>
+      <div
+        style={{
+          paddingLeft: '16px',
+          zIndex: 9,
+          marginTop: 8,
+          marginBottom: 8,
+        }}
+      >
         <CustomHeader
           heading={{ text: 'Principal User' }}
           left={['heading']}
@@ -123,6 +134,9 @@ export const PrincipalUserScreen: React.FC = () => {
               getUserList={() => {
                 fetchPrincipals(payloadParams);
               }}
+              openAddPrincipalModal={() => {
+                setOpenAddPrincipalModal(true);
+              }}
             />,
           ]}
         />
@@ -139,6 +153,12 @@ export const PrincipalUserScreen: React.FC = () => {
         <EmptyView
           image={Z_SVGS.InfoIcon}
           header={'No principal user found.'}
+        />
+      )}
+      {openAddPrincipalModal && (
+        <AddPrincipalUserModal
+          isOpen={openAddPrincipalModal}
+          onClose={() => setOpenAddPrincipalModal(false)}
         />
       )}
     </ListingPageBaseLayout>

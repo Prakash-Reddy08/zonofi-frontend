@@ -5,7 +5,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import _, { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
@@ -21,12 +21,10 @@ import { getCalculatedAmount } from '@zonofi/common';
 
 interface CheckInsListProps {
   paddingTop?: number;
-  dateRange?: DateRangeInString;
 }
 
 export const CheckInsList: React.FC<CheckInsListProps> = ({
   paddingTop = 4,
-  dateRange,
 }) => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = React.useState(false);
@@ -38,6 +36,10 @@ export const CheckInsList: React.FC<CheckInsListProps> = ({
   }, []);
 
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const dateRange: DateRangeInString = {
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().endOf('day').add(1, 'days').toString(),
+  };
   const { isLoading, sortedData } = useCustomerCheckinList({
     dateRange,
     isRefetch: refreshing,
@@ -64,7 +66,7 @@ export const CheckInsList: React.FC<CheckInsListProps> = ({
       renderItem={renderItem}
       ListEmptyComponent={() =>
         !isLoading &&
-        _.isEmpty(sortedData) && (
+        isEmpty(sortedData) && (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
             headerText={Strings.NO_VISITS_FOUND}
@@ -192,7 +194,7 @@ const VisitListItem: React.FC<VisitListItemProps> = ({ item, isSales }) => {
           />
           <HeaderWithSub
             header={Strings.ORDERS}
-            sub={ordersCount}
+            sub={ordersCount.toString()}
             headerFontStyle={[
               globalStyles.ttHovesMedium12,
               { color: colors['lightTheme'].textSecondary },
@@ -231,7 +233,7 @@ const styles = StyleSheet.create({
 
 function formatDateTime(visitedDateTime: string) {
   if (!moment.utc(visitedDateTime).isValid()) {
-    return 'Invalid date and time'; // Or handle differently
+    return Strings.INVALID_DATE_TIME; // Or handle differently
   }
 
   return `${moment(visitedDateTime).format('MMMM D, h:mm a')}`;

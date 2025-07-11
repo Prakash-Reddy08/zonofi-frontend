@@ -21,19 +21,18 @@ export const PriceProductListConfig2: Record<
     name: 'Categories',
   },
 
-
   sellingPrice: {
     name: 'Selling Price',
   },
-//   sellingPriceInput: {
-//     name: 'Selling Price',
-//     field: 'component',
-//   },
+  //   sellingPriceInput: {
+  //     name: 'Selling Price',
+  //     field: 'component',
+  //   },
   marginPrice: {
     name: 'Price with Margin',
   },
-//   marginPriceInput: {
-//     name: 'Price with Margin',
-//     field: 'component',
-//   },
+  //   marginPriceInput: {
+  //     name: 'Price with Margin',
+  //     field: 'component',
+  //   },
 };

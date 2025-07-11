@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, Modal } from 'react-native';
-import Drawer from 'react-modern-drawer';
-import { X, Edit, Leaf } from 'lucide-react';
+import React, { useContext } from 'react';
 import './index.css';
 import ProductDetails from './components/ProductDetails/ProductDetails';
+import { Drawer } from '@mui/material';
+import { ThemeContext } from '@zonofi/shared';
 
 interface ProductDetailsDrawerProps {
   open: boolean;
@@ -15,9 +14,10 @@ interface ProductDetailsDrawerProps {
   fetchProducts?: () => void;
   onOpenEditDrawer?: () => void;
   getForSpecificCustomer?: boolean;
+  productId?: number;
 }
 
-export const ProductDetailsDrawer = ({
+export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   open,
   closeDrawer,
   selectedId,
@@ -27,34 +27,37 @@ export const ProductDetailsDrawer = ({
   fetchProducts,
   onOpenEditDrawer,
   getForSpecificCustomer,
-}: ProductDetailsDrawerProps) => {
-  const [activeTab, setActiveTab] = React.useState('details');
+  productId,
+}) => {
+  const { theme } = useContext(ThemeContext);
 
-  const tabs = [
-    { id: 'details', label: 'Details' },
-    { id: 'images', label: 'Images' },
-    { id: 'cfas', label: 'CFAs' },
-  ];
   return (
-    <Modal visible={open} transparent animationType="fade">
-      <Drawer
-        open={open}
-        onClose={closeDrawer}
-        direction="right"
-        style={{
+    <Drawer
+      open={open}
+      onClose={() => {
+        closeDrawer();
+      }}
+      anchor="right"
+      PaperProps={{
+        sx: {
+          backgroundColor: theme.drawer.background,
           width: '35%',
+          overflowX: 'hidden',
           zIndex: 999999,
+        },
+      }}
+    >
+      <ProductDetails
+        onOpenEditDrawer={onOpenEditDrawer}
+        selectedId={selectedId?.toString()}
+        onClose={() => {
+          closeDrawer();
         }}
-      >
-        <ProductDetails
-          onOpenEditDrawer={onOpenEditDrawer}
-          selectedId={selectedId?.toString()}
-          onClose={closeDrawer}
-          open={open}
-          getForSpecificCustomer={getForSpecificCustomer}
-        />
-      </Drawer>
-    </Modal>
+        open={open}
+        getForSpecificCustomer={getForSpecificCustomer}
+        productId={productId}
+      />
+    </Drawer>
   );
 };
 

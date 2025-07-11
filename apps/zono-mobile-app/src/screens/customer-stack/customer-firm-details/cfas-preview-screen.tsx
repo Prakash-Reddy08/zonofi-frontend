@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, FlatList } from 'react-native';
+import { View, FlatList } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CFAPreviewItem,
   EmptyStateView,
   GradientButton,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -21,7 +22,6 @@ import {
   showToast,
   updateSellerCustomerDetails,
   useAppSelector,
-  useCreateCustomerMutation,
   useLazySearchCustomerQuery,
   Location,
   DivisionDaum,
@@ -31,10 +31,11 @@ import {
   removeCfaItem,
   updateShowDivisionIdsData,
   ErrorVariants,
+  useOrgsUpdateCustomersMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty, isNull, isUndefined } from 'lodash';
-import moment from 'moment';
+import { isEmpty } from 'lodash';
 import { CustomerStackNavProps } from '@zonofi/zono-app';
+import { isIos } from '@zonofi/common';
 
 export const CustomerCFAsPreviewScreen: React.FC<
   CustomerStackNavProps<'CustomerCFAsPreviewScreen'>
@@ -44,14 +45,13 @@ export const CustomerCFAsPreviewScreen: React.FC<
   const [allCFAsDivisionData, setAllCFAsDivisionData] = useState<Location[]>(
     []
   );
-  const getSellerCustomer = useAppSelector(getSellerCustomerDetail);
+  const getCustomer = useAppSelector(getSellerCustomerDetail);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
-
+  const [updateCustomerAPI, updateCustomerResponse] =
+    useOrgsUpdateCustomersMutation();
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -59,10 +59,10 @@ export const CustomerCFAsPreviewScreen: React.FC<
   }, [data]);
 
   useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess && createCustomerAPIResponse.data) {
+    if (updateCustomerResponse.isSuccess && updateCustomerResponse.data) {
       getCustomerDetails({
         workspaceId: workspaceId,
-        inviteId: String(getSellerCustomer?.inviteId),
+        inviteId: String(getCustomer?.inviteId),
         includeInactive: true,
         includeCFA: true,
       })
@@ -73,13 +73,22 @@ export const CustomerCFAsPreviewScreen: React.FC<
           navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
             initialPage: 2,
           });
-          setIsLoading(false);
         })
         .finally(() => {
           setIsLoading(false);
         });
+    } else if (updateCustomerResponse.isError) {
+      setIsLoading(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
-  }, [createCustomerAPIResponse]);
+  }, [updateCustomerResponse]);
 
   const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
     dispatch(
@@ -115,65 +124,32 @@ export const CustomerCFAsPreviewScreen: React.FC<
         })),
     }));
 
-    if (newCfaData.length > 0) {
+    const existingCfaCodes = getCustomer?.cfa?.map((cfa) => cfa?.cfaCode);
+
+    const hasNewCfa = newCfaData?.some(
+      (cfa) => !existingCfaCodes?.includes(cfa?.cfaCode)
+    );
+
+    if (hasNewCfa) {
       const newCustomer: CreateCustomerRequest = {
         senderWorkspaceId: workspaceId,
-        phone: getSellerCustomer?.invite?.phone as string,
-        ...(!isEmpty(getSellerCustomer?.invite?.phone2)
-          ? { phone2: getSellerCustomer?.invite?.phone2 }
+        phone: getCustomer?.invite?.phone as string,
+        inviteId: String(getCustomer?.inviteId),
+        ...(!isEmpty(getCustomer?.invite?.phone2)
+          ? { phone2: getCustomer?.invite?.phone2 }
           : {}),
         customerDetails: {
-          name: getSellerCustomer?.name as string,
-          companyName: getSellerCustomer?.companyName as string,
-          telephone: isNull(getSellerCustomer?.telephone)
-            ? getSellerCustomer?.invite?.phone
-            : getSellerCustomer?.telephone,
-          email: (getSellerCustomer?.email as string) ?? '',
-          CSTNumber: getSellerCustomer?.CSTNumber ?? '',
-          gstin: getSellerCustomer?.gstin ?? '',
-          ...(!isEmpty(getSellerCustomer?.dlNumber)
-            ? { dlNumber: getSellerCustomer?.dlNumber }
-            : {}),
-          ...(!isEmpty(getSellerCustomer?.dlExpiry) &&
-          !isNull(getSellerCustomer?.dlExpiry) &&
-          !isUndefined(getSellerCustomer?.dlExpiry)
-            ? {
-                dlExpiry: moment(getSellerCustomer?.dlExpiry).format(
-                  'YYYY-MM-DD'
-                ),
-              }
-            : {}),
-          id: getSellerCustomer?.id,
-          inviteId: getSellerCustomer?.inviteId,
-          distributorCode: getSellerCustomer?.distributorCode ?? '',
-          physicalAddress: {
-            address1: getSellerCustomer?.physicalAddress?.address1 ?? '',
-            address2: getSellerCustomer?.physicalAddress?.address2 ?? '',
-          },
           shippingAddress: {
-            shippingAddress1:
-              getSellerCustomer?.shippingAddress?.shippingAddress1 ?? '',
-            shippingAddress2:
-              getSellerCustomer?.shippingAddress?.shippingAddress2 ?? '',
-            city: getSellerCustomer?.cityName ?? '',
-            state: (getSellerCustomer?.stateDetails?.name as string) ?? '',
             countryCode: 'IN',
-            pincode: getSellerCustomer?.postalCode ?? '',
           },
-          postalCode: getSellerCustomer?.postalCode ?? '',
-          stateCode:
-            (getSellerCustomer?.stateDetails?.stateCode as string) ?? '',
-          countryCode: 'IN',
-          cityName: getSellerCustomer?.cityName ?? '',
-          grossCreditLimit: Number(getSellerCustomer?.grossCreditLimit),
-          creditLimitPeriod: Number(getSellerCustomer?.creditLimitPeriod),
         },
         cfa: newCfaData,
       };
 
-      createCustomerAPI({
+      updateCustomerAPI({
         workspaceId: workspaceId,
         body: newCustomer,
+        inviteId: String(getCustomer?.inviteId),
       });
     } else {
       setIsLoading(false);
@@ -203,11 +179,8 @@ export const CustomerCFAsPreviewScreen: React.FC<
   };
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.PREVIEW_ADD_CFA}
@@ -270,7 +243,7 @@ export const CustomerCFAsPreviewScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom10,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}
@@ -283,6 +256,6 @@ export const CustomerCFAsPreviewScreen: React.FC<
           disabled={selectedCfaDivisions.length === 0}
         />
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

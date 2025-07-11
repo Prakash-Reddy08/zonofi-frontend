@@ -18,18 +18,32 @@ if (pod === 'zono-digital') {
 let s3Bucket = `s3://app-${env}.${s3Domain}`;
 const region = 'ap-southeast-1';
 
-if (appName !== 'seller') {
+if (appName === 'gandalf') {
+  s3Bucket = s3Bucket + `/apps/signup`;
+}
+
+if (appName !== 'seller' && appName !== 'gandalf') {
   s3Bucket = s3Bucket + `/apps/${appName}`;
 }
 
 if (appName === 'web' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money`;
   appName = '';
-  invalidationId = 'E2HRK4Y67G3L1O';
+  invalidationId = 'E17GARU5VVYD71';
 } else if (appName === 'web' && env === 'prod') {
   s3Bucket = `s3://app.zono.money`;
   appName = '';
   invalidationId = 'E13R5WA1R0NV16';
+}
+
+if (appName === 'seller-hub-app' && env === 'qa') {
+  s3Bucket = `s3://stage.app.zono.money/seller`;
+  appName = 'seller-hub-app';
+  invalidationId = 'E27K3YZF80Q5LX';
+} else if (appName === 'seller-hub-app' && env === 'prod') {
+  s3Bucket = `s3://app.zono.money/seller`;
+  appName = 'seller-hub-app';
+  invalidationId = 'E3TYZII8GE4RBI';
 }
 
 // Define AWS CLI commands
@@ -60,6 +74,23 @@ if (appName === '') {
     --region ${region}`;
 
   command2 = `aws s3 cp dist/apps/web-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*' \
+    --include '*.js' \
+    --region ${region} \
+    --content-encoding gzip`;
+}
+
+if (appName === 'seller-hub-app') {
+  // Modify commands for web app case
+  command1 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
+    --cache-control max-age=0 \
+    --recursive \
+    --exclude '*.js' \
+    --region ${region}`;
+
+  command2 = `aws s3 cp dist/apps/seller-hub-app/ ${s3Bucket} \
     --cache-control max-age=0 \
     --recursive \
     --exclude '*' \

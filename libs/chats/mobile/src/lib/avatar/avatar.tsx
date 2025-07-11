@@ -4,7 +4,7 @@ import {
   AvatarProps,
   ChatSVGS,
   getBackgroundColor,
-  getEmojiFromId,
+  getEmojiFromUnicode,
 } from '@zonofi/chats-common';
 import { avatarSizes, avatarStyles, fontSizeRatios } from './styles';
 import { Text } from '../text';
@@ -19,7 +19,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   imgUrl,
 }) => {
   const bgColor = getBackgroundColor(id);
-  const display = getEmojiFromId(emojiId) || getNameInitials(title || id);
+  const display = getEmojiFromUnicode(emojiId) || getNameInitials(title || id);
 
   return (
     <View

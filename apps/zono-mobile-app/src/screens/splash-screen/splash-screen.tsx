@@ -1,18 +1,18 @@
-import React from 'react';
-import { InteractionManager, StatusBar, View } from 'react-native';
+import React, { useCallback, useEffect } from 'react';
+import { View } from 'react-native';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  LOTTIE,
   PoweredBy,
+  SVGS,
+  ScreenWrapper,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
-import LottieView from 'lottie-react-native';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '@zonofi/zono-app';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
@@ -24,95 +24,71 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
-  const [animationFinished, setAnimationFinished] = React.useState(false);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      InteractionManager.runAfterInteractions(() => {
-        getData();
-        getMaybeLater();
-      });
-    }, [])
-  );
+  const fetchData = useCallback(async () => {
+    try {
+      const hideIntroScreens = await getDataFromAsyncStorage(
+        AsyncStorageKeys.HIDEINTROSCREENS
+      );
+      setShowIntroScreens(hideIntroScreens === null);
 
+      const maybeLater = await getDataFromAsyncStorage(
+        AsyncStorageKeys.MAYBELATERPRESSED
+      );
+      setMaybeLaterPressed(maybeLater === 'true');
+    } catch (error) {
+      console.error('Error fetching data from AsyncStorage:', error);
+    }
+  }, []);
+
+  // Navigate to the appropriate screen
   const navigateToHomeScreen = () => {
-    //@ts-ignore
+    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.SIDE_DRAWER_STACK, {
       screen: ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK,
     });
   };
 
-  const checkNotificationPermission = async () => {
+  const handleNotificationPermission = async () => {
     if (maybeLaterPressed) {
       navigateToHomeScreen();
-    } else {
-      checkNotifications()
-        .then(({ status }) => {
-          switch (status) {
-            case RESULTS.GRANTED:
-              navigateToHomeScreen();
-              break;
-            default:
-              navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
-              break;
-          }
-        })
-        .catch((err) => console.log(err));
+      return;
     }
-  };
 
-  React.useEffect(() => {
-    if (animationFinished) {
-      setTimeout(() => {
-        if (isAuthenticated) {
-          checkNotificationPermission();
-        } else {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-            screen: showIntroScreens
-              ? ZONOAPPROUTES.ONBOARDING_SCREEN
-              : ZONOAPPROUTES.LOGIN_SCREEN,
-          });
-        }
-      }, 300); // Small delay prevents blocking
-    }
-  }, [animationFinished, showIntroScreens]);
-
-  const onAnimationFinish = () => {
-    setAnimationFinished(!animationFinished);
-  };
-
-  const getData = async () => {
     try {
-      const value = await getDataFromAsyncStorage(
-        AsyncStorageKeys.HIDEINTROSCREENS
-      );
-      if (value !== null) {
-        setShowIntroScreens(false);
+      const { status } = await checkNotifications();
+      if (status === RESULTS.GRANTED) {
+        navigateToHomeScreen();
       } else {
-        setShowIntroScreens(true);
+        navigation.navigate(ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN);
       }
-    } catch (e) {
-      //
+    } catch (error) {
+      console.error('Error checking notification permissions:', error);
+      navigateToHomeScreen();
     }
   };
 
-  const getMaybeLater = async () => {
-    const myabePressed = await getDataFromAsyncStorage(
-      AsyncStorageKeys.MAYBELATERPRESSED
-    );
-    setMaybeLaterPressed(myabePressed === 'true');
-  };
+  useEffect(() => {
+    if (isAuthenticated) {
+      handleNotificationPermission();
+    } else {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+        screen: showIntroScreens
+          ? ZONOAPPROUTES.ONBOARDING_SCREEN
+          : ZONOAPPROUTES.LOGIN_SCREEN,
+      });
+    }
+  }, [isAuthenticated, showIntroScreens, maybeLaterPressed]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [fetchData])
+  );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.alignItemsCenter,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      <StatusBar translucent backgroundColor={'transparent'} />
+    <ScreenWrapper containerStyle={[globalStyles.alignItemsCenter]}>
       <View
         style={[
           globalStyles.posAbsolute,
@@ -125,14 +101,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       ></View>
       <View style={[globalStyles.flex50Percent]} />
       <View style={[globalStyles.flex1]}>
-        <LottieView
-          source={LOTTIE.Logo}
-          loop={false}
-          autoPlay
-          speed={0.6}
-          duration={1000}
-          onAnimationFinish={onAnimationFinish}
-          key={`${Math.random() * 123}`}
+        <SVGS.Logo
           style={[
             {
               height: ACTUAL_HEIGHT * 0.2,
@@ -140,8 +109,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             },
             globalStyles.alignSelfCenter,
           ]}
-          useNativeLooping
-          renderMode="HARDWARE"
         />
         <View style={[globalStyles.mH24, globalStyles.mT40]}>
           <ProgressBar
@@ -158,6 +125,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

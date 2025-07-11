@@ -1,5 +1,6 @@
 module.exports = {
   name: 'super-admin-web-app',
+  library: { type: 'global', name: 'super-admin-web-app' },
   exposes: {
     './Module': './src/remote-entry.ts',
   },

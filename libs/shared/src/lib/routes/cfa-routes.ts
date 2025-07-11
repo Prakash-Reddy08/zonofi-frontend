@@ -16,7 +16,9 @@ export const CFA_COMMERCE_APP_ROUTES = {
   LEDGERS_PAYMENT_DETAILS:
     '/admin/ledgers/customers/:id/paymentDetails/:paymentId',
   PRODUCTS_LIST: '/admin/catalog/products',
+
   SCHEMES_LIST: '/admin/catalog/schemes',
+  CREATE_SCHEME_VIEW: '/admin/catalog/schemes/create',
   ORDERS_LIST: '/admin/orders',
   RETURNS_LIST: '/admin/returns',
   REPORTS_LIST: '/admin/reports',
@@ -32,25 +34,42 @@ export const CFA_COMMERCE_APP_ROUTES = {
   UPLOAD_ORDER_SELECT_CUSTOMER: '/admin/orders/place-order/select-customer',
   UPLOAD_RETURN_SELECT_CUSTOMER: '/admin/returns/create-return/select-customer',
   CUSTOMERS_LIST: '/admin/customers',
-  DIVISIONS_LIST: '/admin/divisions',
+  SEGMENTS_LIST: '/admin/segments',
+  SEGMENT_CREATE: '/admin/segment/create',
+  SEGMENT_VIEW_DETAILS: '/admin/segments/:id',
+  SEGMENT_EDIT: '/admin/segment/:id',
+  SYNC_CUSTOMERS: '/admin/customers/sync',
+  // DIVISIONS_LIST: '/admin/divisions',
   PRICE_LIST: '/admin/priceList',
   CAMPAIGN_LIST: '/admin/campaigns',
   CAMPAIGN_DETAILS: '/admin/campaign/details',
   PRICE_LIST_UPLOAD: '/admin/priceList/upload',
   EDIT_PRICE_LIST: '/admin/priceList/edit',
-  CFA_LIST: '/admin/cfa',
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
+
   PAYMENTS_LIST: '/admin/payments',
+  // CFA_LIST:'/admin/cfa','
   PAYMENTS_VIEW_DETAILS: '/admin/payments/details/:id',
   CUSTOMER_BULK_FILE_UPLOAD: '/admin/customer/bulk/upload',
   PRODUCTS_BULK_FILE_UPLOAD: '/admin/product/bulk/upload',
-  DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
+  // DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
   HEAD_DIVISIONS_BULK_FILE_UPLOAD: '/admin/head/divisions/bulk/upload',
   SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
-  CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+  // CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+
   LEDGER_BULK_FILE_UPLOAD: '/admin/ledger/bulk/upload',
+
+  GROUP_SEGMENTS: '/admin/groups/segments',
+  FIELD_OPS_ROUTES: '/admin/field-ops/routes',
+  FIELD_OPS_DASHBOARD: '/admin/field-ops/dashboard',
+  FIELD_OPS_BEAT_PLAN: '/admin/field-ops/beat-plan/schedules',
+  FIELD_OPS_PLANS: '/admin/field-ops/plans',
+  FIELD_OPS_BEAT_PLAN_ROUTE: '/admin/field-ops/beat-plan/create/route',
+  FIELD_OPS_BEAT_PLAN_CUSTOMER: '/admin/field-ops/beat-plan/create/customer',
+  FIELD_OPS_BEAT_PLAN_EDIT: '/admin/field-ops/beat-plan/edit/:id',
+  FIELD_OPS_SALES_TEAM: '/admin/field-ops/sales-team',
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
@@ -66,8 +85,15 @@ export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
 export const CFA_COMMERCE_ROUTES_VARIABLES = {
   ORDERS_VIEW_DETAILS: (id: any) => `/admin/orders/${id}`,
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
+  SEGMENT_VIEW_DETAILS: (id: string) => `/admin/segments/${id}`,
+  SEGMENT_EDIT: (id: string) => `/admin/segment/${id}`,
+  CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) =>
+    `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,
   PAYMENT_VIEW_DETAILS: (id: string) => `/admin/payments/details/${id}`,
+  FIELD_OPS_BEAT_PLAN_EDIT: (id: any) =>
+    `/admin/field-ops/beat-plan/edit/${id}`,
 };

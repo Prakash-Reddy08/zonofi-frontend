@@ -7,6 +7,7 @@ import {
   dispatch,
   getActiveVisitId,
   getCurrentTripId,
+  getIsFirstTimeHome,
   getUserData,
   getWorkspace,
   store,
@@ -16,22 +17,26 @@ import {
 import { getFormattedName } from '../../helpers';
 import { DatePickerModal } from '../../common';
 import { useCheckLocation } from '../../hooks';
-import { ActiveCheckInModal } from '../../sales-stack';
+import { ActiveCheckInModal, WorkspacesListModal } from '../../sales-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../../constants';
 import { isNull } from 'lodash';
+import moment from 'moment';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
   setDateRange: React.Dispatch<React.SetStateAction<DateRangeInDate>>;
+  onWorkspaceModalClose?: () => void;
 }
 
 export const HomeModalGroup = forwardRef(
   (props: HomeModalGroupProps, ref: Ref<HomeModalGroupRef>) => {
-    const { dateRange, setDateRange } = props;
+    const { dateRange, setDateRange, onWorkspaceModalClose } = props;
     const teamInviteWecomeRef = React.useRef<BottomSheetModal>(null);
     const salesClockinRef = React.useRef<BottomSheetModal>(null);
     const activeCheckinRef = React.useRef<BottomSheetModal>(null);
+    const showWorkspaceListRef = React.useRef<BottomSheetModal>(null);
+
     const workspace = getWorkspace(store.getState());
     const workspaceName = getFormattedName(workspace?.spaceName || '');
     const userData = getUserData(store.getState());
@@ -41,6 +46,7 @@ export const HomeModalGroup = forwardRef(
     const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
       Strings.CONFIRM_CLOCK_IN
     );
+    const isFirstTimeHome = useAppSelector(getIsFirstTimeHome);
 
     const [openDateRange, setOpenDateRange] = React.useState(false);
 
@@ -64,6 +70,8 @@ export const HomeModalGroup = forwardRef(
       },
       showDatePickerModal: setOpenDateRange,
       showActiveCheckinModal: () => activeCheckinRef.current?.present(),
+      showWorkspaceModal: () => showWorkspaceListRef.current?.present(),
+      closeWorkspaceModal: () => showWorkspaceListRef.current?.dismiss(),
     }));
 
     const onTeamInviteOkayPress = () => {
@@ -83,17 +91,20 @@ export const HomeModalGroup = forwardRef(
     const onConfirm = React.useCallback(
       ({ startDate, endDate }) => {
         setOpenDateRange(false);
-        setDateRange({ startDate: startDate, endDate: endDate });
+        setDateRange({
+          startDate: moment(startDate).startOf('day').toDate(),
+          endDate: moment(endDate).endOf('day').toDate(),
+        });
       },
       [setOpenDateRange, setDateRange]
     );
 
     useFocusEffect(
       useCallback(() => {
-        if (visitId) {
+        if (visitId && isFirstTimeHome) {
           activeCheckinRef.current?.present();
         }
-      }, [visitId])
+      }, [visitId, isFirstTimeHome])
     );
 
     return (
@@ -119,7 +130,11 @@ export const HomeModalGroup = forwardRef(
           endDate={dateRange.endDate}
           onConfirm={onConfirm}
           saveLabel="apply"
-          label="Select Range"
+          label={Strings.SELECT_RANGE}
+        />
+        <WorkspacesListModal
+          ref={showWorkspaceListRef}
+          onBackdropPress={() => onWorkspaceModalClose?.()}
         />
       </React.Fragment>
     );

@@ -46,7 +46,7 @@ import {
   RevenueBreakdownResponse,
   RevenueBreakdownRequest,
   CampaignReportResponse,
-  CampaignReportRequest
+  CampaignReportRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -214,7 +214,7 @@ export const campaginsApi = Api.injectEndpoints({
           url: `/hub/commerce-v2/campaigns/customers`,
           method: 'DELETE',
           params: { ...params, random: Math.random() },
-          body: { customerIds },
+          body: { customerIds, workspaceId: params.sellerWorkspaceId },
         };
       },
     }),
@@ -248,16 +248,22 @@ export const campaginsApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           const { data } = response;
           if (isWeb()) {
-            const statusArray = data?.status?.map((status) => ({
-              id: status,
-              name: status,
-              eitherOr: true,
-              selected: false,
-            })) ?? [];
+            const statusArray =
+              data?.status?.map((status) => ({
+                id: status,
+                name: status,
+                eitherOr: true,
+                selected: false,
+              })) ?? [];
             const imagePreviewArray = data?.imagePreview?.map(
               (imagePreview) => ({
                 id: imagePreview,
-                name: imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+                name:
+                  imagePreview === 'LIST'
+                    ? 'One Frame'
+                    : imagePreview === 'CUSTOM'
+                    ? 'Custom'
+                    : 'Carousel',
                 eitherOr: true,
                 selected: false,
               })
@@ -386,18 +392,17 @@ export const campaginsApi = Api.injectEndpoints({
     }),
 
     getCampaignReport: builder.mutation<
-    CampaignReportResponse,
-    CampaignReportRequest
-  >({
-    query: (args) => {
-      return {
-        url: `/hub/reports/api/v2/revenue-by-source`,
-        method: 'POST',
-        body: args,
-      };
-    },
-  }),
-
+      CampaignReportResponse,
+      CampaignReportRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v2/revenue-by-source`,
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
 });
 

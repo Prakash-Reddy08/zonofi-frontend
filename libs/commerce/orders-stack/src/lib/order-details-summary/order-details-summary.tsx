@@ -4,13 +4,14 @@ import {
   useGetLoggedInUserType,
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, DetailsItem } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 import { OrderTypeTag, DetailsSummaryWrapper } from '@zonofi/commerce-common';
 import _, { isFinite } from 'lodash';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { OrderDetailsItem } from '../orders-details-item';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsSummaryProps {
@@ -200,7 +201,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
         ]}
       >
         {item.id === 'orderVia' ? (
-          <DetailsItem
+          <OrderDetailsItem
             heading={item.header}
             list={
               item.value === '-' ? (
@@ -220,7 +221,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
             headingFont={theme.fontConfig.bold}
           />
         ) : (
-          <DetailsItem
+          <OrderDetailsItem
             heading={item.header}
             value={item.value}
             padding={false}

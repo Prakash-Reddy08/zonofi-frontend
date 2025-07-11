@@ -15,6 +15,8 @@ import {
   Schemes,
   SchemesRequest,
   CreateSchemeDiscountRequest,
+  CreateTrailSchemeResponse,
+  CreateTrailSchemeRequest,
 } from './model';
 
 export const schemesApi = Api.injectEndpoints({
@@ -82,7 +84,7 @@ export const schemesApi = Api.injectEndpoints({
                 const mapping: Mappings<Schemes>[] = [
                   {
                     dataKey: 'cfa',
-                    idKey: 'id',
+                    idKey: 'cfaId',
                     valueKey: 'supplierName',
                     filterKey: ListFilterKeys.Cfa,
                   },
@@ -151,6 +153,17 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
     }),
+    createTrailScheme: builder.mutation<
+      CreateTrailSchemeResponse,
+      CreateTrailSchemeRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/scheme/buyXgetYfree/trial/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          method: 'POST',
+        };
+      },
+    }),
   }),
 });
 
@@ -159,4 +172,5 @@ export const {
   useCreateProductDiscountMutation,
   useLazyGetSchemeQuery,
   useGetAllSchemesMutation,
+  useCreateTrailSchemeMutation,
 } = schemesApi;

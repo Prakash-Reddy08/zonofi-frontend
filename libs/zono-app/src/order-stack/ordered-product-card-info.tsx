@@ -77,7 +77,7 @@ const OrderedProductInfoCardView: React.FC<OrderedProductInfoCardViewProps> = ({
 
   const borderStyles = {
     borderWidth: 1,
-    borderColor: 'black',
+    borderColor: colors['lightTheme'].black,
   };
 
   return (

@@ -9,9 +9,11 @@ import {
   BulkImportDataRecord,
   BulkImportStatus,
   BulkRecordMappingStatus,
+  ColumnConfig,
   ERPMappingSuggested,
   ErrorVariants,
   ListErpUploadsStatus,
+  MasterEnum,
   ProductVariants,
   dispatch,
   getAppliedFilters,
@@ -20,18 +22,19 @@ import {
   useAppSelector,
   useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
+  useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../configs/products';
-import {
-  DropDown,
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataProduct,
-} from '@zonofi/seller-components';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from './getTaskStatus';
+import {
+  confirmModalDataProduct,
+  DropDown,
+  MappingStatusTag,
+  TextPair,
+} from '@zonofi/seller-erp-stack';
 
 export const useErpProductView = (
   onContinue,
@@ -70,30 +73,125 @@ export const useErpProductView = (
   const [updateRecordAPI, updateRecordAPIResponse] =
     useErpUploadBatchUpdateMutation();
 
+  const [updateProcessingStatusAPI, updateProcessingStatusAPIResponse] =
+    useUpdateProcessingStatusMutation();
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
 
+  const isBatchEditable = useMemo(() => {
+    if (
+      getProductsPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
+    ) {
+      return true;
+    }
+    return false;
+  }, [getProductsPreviewAPIResponse]);
+
+  const isAllChecked = useMemo(() => {
+    let res = true;
+    for (
+      let i = 0;
+      i < getProductsPreviewAPIResponse?.data?.records?.length;
+      i++
+    ) {
+      const element = getProductsPreviewAPIResponse?.data?.records?.[i];
+      let isEdited = editedRecords?.[element?.id];
+      if (isEdited) {
+        if (!isEdited?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      } else if (!element?.toBeProcessed) {
+        res = false;
+        break;
+      }
+    }
+    return res;
+  }, [getProductsPreviewAPIResponse, editedRecords]);
+
+  const selectAll = () => {
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: true,
+    //   };
+    // });
+    // let tempEditedRecords = {};
+
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.PRODUCT_MASTER,
+        selectAll: true,
+      },
+    });
+  };
+
+  const unselectAll = () => {
+    // let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+    //   return {
+    //     ...i,
+    //     toBeProcessed: false,
+    //   };
+    // });
+    // let tempEditedRecords = {};
+
+    // temp?.forEach((i) => {
+    //   tempEditedRecords[i?.id] = i;
+    // });
+    // setEditedRecords((prevState) => {
+    //   return { ...prevState, ...tempEditedRecords };
+    // });
+    updateProcessingStatusAPI({
+      uploadBatchId: uploadBatchId,
+      params: {
+        entity: MasterEnum.PRODUCT_MASTER,
+        selectAll: false,
+      },
+    });
+  };
+
   const tempConfig = useMemo(() => {
+    let temp: Record<any, ColumnConfig> = {
+      ...ERPDataSyncProductConfig,
+      updateData: {
+        ...ERPDataSyncProductConfig.updateData,
+        headerExtra: {
+          type: 'checkbox',
+          onClick: isAllChecked ? unselectAll : selectAll,
+          disabled: !isBatchEditable,
+        },
+      },
+    };
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
       erpBatchStatus !== BulkImportStatus.FAILED &&
       erpBatchStatus !== BulkImportStatus.CONFIRMED &&
       erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = ERPDataSyncProductConfig;
+      const { taskStatus, reason, ...rest } = temp;
       return rest;
     }
-    return ERPDataSyncProductConfig;
-  }, [erpBatchStatus]);
+    return temp;
+  }, [erpBatchStatus, isBatchEditable, isAllChecked]);
 
   const columns = useReactTableCell(
     tempConfig,
     () => {},
     '',
     () => {},
-    ''
+    '',
+    () => {},
+    null,
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
   );
 
   const onConfirm = () => {
@@ -562,33 +660,41 @@ export const useErpProductView = (
     return false;
   }, [editedRecords, getProductsPreviewAPIResponse]);
 
-  const isBatchEditable = useMemo(() => {
-    if (
-      getProductsPreviewAPIResponse?.data?.status === BulkImportStatus.ANALYSED
-    ) {
-      return true;
-    }
-    return false;
-  }, [getProductsPreviewAPIResponse]);
-
   const firstButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getProductsPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? 'Next'
-      : updateRecordAPIResponse?.isLoading
-      ? 'Please Wait...'
-      : 'Skip';
-  }, [erpBatchStatus, getProductsPreviewAPIResponse, updateRecordAPIResponse]);
+    ) {
+      if (isLastPage) {
+        return undefined;
+      } else {
+        return 'Next';
+      }
+    } else if (updateRecordAPIResponse?.isLoading) {
+      return 'Please Wait...';
+    } else {
+      return 'Skip';
+    }
+  }, [
+    erpBatchStatus,
+    getProductsPreviewAPIResponse,
+    isLastPage,
+    updateRecordAPIResponse,
+  ]);
 
   const secondButtonText = useMemo(() => {
-    return erpBatchStatus === 'COMPLETED' ||
+    if (
+      erpBatchStatus === 'COMPLETED' ||
       getProductsPreviewAPIResponse?.data?.records?.length === 0 ||
       !isBatchEditable
-      ? undefined
-      : isLastPage
-      ? 'Done'
-      : 'Confirm & Continue';
+    ) {
+      return undefined;
+    } else if (isLastPage) {
+      return 'Done';
+    } else {
+      return 'Confirm & Continue';
+    }
   }, [erpBatchStatus, isLastPage, getProductsPreviewAPIResponse]);
 
   const progressBar = useMemo(() => {
@@ -632,6 +738,7 @@ export const useErpProductView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    updateProcessingStatusAPIResponse,
   ]);
 
   useEffect(() => {

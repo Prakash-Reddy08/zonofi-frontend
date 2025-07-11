@@ -1,0 +1,30 @@
+.empty-view-new {
+  display: flex;
+  flex: 1;
+  background-color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-direction: column;
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+
+    &-heading {
+      font-size: 14px;
+      line-height: 20px;
+      color: #262626;
+    }
+
+    &-subheading {
+      font-size: 14px;
+      line-height: 20px;
+      color: #595959;
+      text-align: center;
+    }
+  }
+}

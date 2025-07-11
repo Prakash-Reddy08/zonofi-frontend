@@ -118,13 +118,14 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
       let promotion = '';
       if (promotions.length > 0) {
-        const { promotionType, minQtyASC, freeQtyASC, discount } =
+        const { promotionType, minQtyASC, freeQtyASC, discount, name } =
           promotions[0];
-        if (promotionType === SchemeTypes.BUYXGETY) {
-          promotion = `Order ${minQtyASC} quantity and get ${freeQtyASC} free`;
-        } else {
-          promotion = `Order ${minQtyASC} quantity, get ${discount}% off`;
-        }
+        // if (promotionType === SchemeTypes.BUYXGETY) {
+        //   promotion = `Order ${minQtyASC} quantity and get ${freeQtyASC} free`;
+        // } else {
+        //   promotion = `Order ${minQtyASC} quantity, get ${discount}% off`;
+        // }
+        promotion = name;
       }
 
       return {
@@ -440,9 +441,9 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
       const selectedSchemeType = appliedFilters?.listInputItem?.['Scheme Type']
         ?.filter((scheme) => scheme?.selected)
         ?.map((scheme) => scheme?.id?.toString());
-      const selectedCfas = appliedFilters?.listInputItem?.["CFA's"]?.filter(
-        (cfa) => cfa?.selected
-      )?.map((cfa) => cfa?.id?.toString());
+      const selectedCfas = appliedFilters?.listInputItem?.["CFA's"]
+        ?.filter((cfa) => cfa?.selected)
+        ?.map((cfa) => cfa?.id?.toString());
       const selectedStatus = appliedFilters?.listInputItem?.['Status ']
         ?.filter((status) => status?.selected)
         ?.map((status) => status?.id?.toString());

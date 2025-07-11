@@ -21,7 +21,8 @@ export const CampaignReviewCard: React.FC<CampaignReviewCardProps> = ({
       style={[
         globalStyles.p12,
         globalStyles.borderRd12,
-        { backgroundColor: colors['lightTheme'].white, elevation: 2 },
+        globalStyles.shadowEffect,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
     >
       {mediafile && (

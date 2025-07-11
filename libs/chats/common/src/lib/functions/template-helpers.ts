@@ -1,17 +1,24 @@
 import {
   MessageAction,
   messageTemplateSchema,
+  MessageType,
   MsgTemplate,
   templateSchemaV2,
   templateSchemaV3,
   transformSchemaV2toV1,
   transformSchemaV3toV1,
 } from '@zonofi/common';
-import { BannerTypeKeys, TemplateKeys } from '../types';
+import {
+  BannerTypeKeys,
+  OrderSubTag,
+  PaymentSubTag,
+  SupportSubTag,
+  TemplateKeys,
+} from '../types';
+import { DocumentRequest } from '@zonofi/seller-rtk-store';
 
 export const getValidTemplate = (
   template: MsgTemplate,
-  mediaLink?: string,
   templateName?: TemplateKeys
 ): MsgTemplate => {
   let result: MsgTemplate = template;
@@ -22,7 +29,6 @@ export const getValidTemplate = (
   } else if (templateSchemaV3.safeParse(template).success) {
     result = transformSchemaV3toV1.parse(template) as MsgTemplate;
   }
-  if (mediaLink) result = replaceLinkInTemplate(result, mediaLink);
   if (templateName) {
     result = Object.fromEntries(
       Object.entries(result).map(([k, v]) => [templateName ?? k, v])
@@ -31,43 +37,41 @@ export const getValidTemplate = (
   return result;
 };
 
-const replaceLinkInTemplate = (
-  template: MsgTemplate,
-  link?: string
-): MsgTemplate => {
-  // Create a new template object by mapping over its values
-  const newTemplate = Object.fromEntries(
-    Object.entries(template).map(([key, templateItem]) => {
-      const newParams = templateItem.params.map((param) => {
-        const newParameters = param.parameters.map((parameter) => {
-          if (parameter.type === 'image' && parameter.image) {
-            const currentLink = parameter.image.link;
-            return {
-              ...parameter,
-              image: { ...parameter.image, link: link || currentLink },
-            };
-          }
-          if (parameter.type === 'document' && parameter.document) {
-            const currentLink = parameter.document.link;
-            return {
-              ...parameter,
-              document: { ...parameter.document, link: link || currentLink },
-            };
-          }
-          return parameter;
-        });
-
-        return {
-          ...param,
-          parameters: newParameters,
-        };
-      });
-
-      return [key, { ...templateItem, params: newParams }];
-    })
-  );
-
-  return newTemplate;
+export const generateMediaParams = (
+  type: MessageType,
+  data: any,
+  mimeType: 'image' | 'document'
+): Omit<DocumentRequest, 'workspaceId'> | undefined => {
+  if (type === MessageType.INVOICE) {
+    return {
+      documentType: 'invoice',
+      entityId: data?.invoiceId || data?.id,
+      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+      subType: 'official',
+    };
+  }
+  // if (
+  //   type === MessageType.PAYMENT &&
+  //   data?.status === 'sendPaymentRequest' &&
+  //   data?.invoice?.upiAccount
+  // ) {
+  //   return {
+  //     documentType: 'payment',
+  //     entityId: data.invoice.upiAccount?.id || '',
+  //     mimeType: 'image/*',
+  //     subType: 'qr_code',
+  //     sequenceNo: 1,
+  //   };
+  // }
+  if (type === MessageType.DISPATCH) {
+    return {
+      documentType: 'dispatch',
+      entityId: data?.dispatchId || data?.id,
+      mimeType: mimeType === 'image' ? 'image/*' : 'application/pdf',
+      subType: 'courier_receipt',
+    };
+  }
+  return undefined;
 };
 
 export const getMessageActionsData = (
@@ -126,4 +130,25 @@ export const getCampaignStatus = (
     }
   }
   return null;
+};
+
+export function isOrderSubTag(item: string): item is OrderSubTag {
+  return Object.values(OrderSubTag).includes(item as OrderSubTag);
+}
+
+export function isPaymentSubTag(item: string): item is PaymentSubTag {
+  return Object.values(PaymentSubTag).includes(item as PaymentSubTag);
+}
+
+export function isSupportSubTag(item: string): item is SupportSubTag {
+  return Object.values(SupportSubTag).includes(item as SupportSubTag);
+}
+
+export const getMessageTagColor = (tag: string): string => {
+  const isOrderTag = isOrderSubTag(tag);
+  const isPaymentTag = isPaymentSubTag(tag);
+  if (tag === '' || tag === null) return 'transparent';
+  if (isOrderTag) return '#DD360C';
+  if (isPaymentTag) return '#2ABB7F';
+  return '#8C8C8C';
 };

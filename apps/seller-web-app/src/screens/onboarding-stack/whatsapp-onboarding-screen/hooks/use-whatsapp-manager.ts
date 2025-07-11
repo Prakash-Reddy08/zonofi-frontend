@@ -14,6 +14,7 @@ import {
   actionToastContent,
   dispatch,
   MultiToastType,
+  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -32,6 +33,7 @@ export interface WabaAccountDetails {
   mobileNumber: number;
   password: string;
   email: string;
+  wabaId: string;
 }
 
 export const useWhatsappManager = () => {
@@ -39,7 +41,10 @@ export const useWhatsappManager = () => {
     useLazyGetConnectedUsersDataApiQuery();
   const [createLinkUserApi, createLinkUserApiResponse] =
     useCreateLinkUserApiMutation();
-
+  const [errorHandler, setErrorHandler] = useState({
+    text: '',
+    message: '',
+  });
   const [createWabaAccountApi, createWabaAccountApiResponse] =
     useCreateLinkUserApiMutation();
 
@@ -48,9 +53,11 @@ export const useWhatsappManager = () => {
 
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
-
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
     useMakeWabaAsDefaultMutation();
+
+  const [deleteWabaAccountApi, deleteWabaAccountApiResponse] =
+    useDeleteWabaAccountMutation();
 
   const [DisconnectWaha, DisconnectWahaResponse] = useDisconnectWahaMutation();
 
@@ -68,6 +75,7 @@ export const useWhatsappManager = () => {
       mobileNumber: null,
       password: '',
       email: '',
+      wabaId: '',
     });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
@@ -102,8 +110,8 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    const alreadyExists = getConnectedUsersDataResponse?.data?.some(
-      (user) => user?.whatsappPhoneNo?.includes(phoneNumber)
+    const alreadyExists = getConnectedUsersDataResponse?.data?.some((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
     );
     if (alreadyExists) {
       dispatch(
@@ -120,6 +128,7 @@ export const useWhatsappManager = () => {
           workspaceId: workspaceId,
           phoneNumber: phoneNumber,
           provider: 'WAHA',
+          disableMessageEventWebhooks: false,
         },
         params: {
           sellerWorkspaceId: workspaceId,
@@ -128,7 +137,6 @@ export const useWhatsappManager = () => {
       setInputDisabled(true);
       setIsEdit(true);
     }
-
   };
 
   const onChange = (key: string, val: any) => {
@@ -167,6 +175,16 @@ export const useWhatsappManager = () => {
   }, []);
 
   useEffect(() => {
+    if (
+      deleteWabaAccountApiResponse?.isSuccess &&
+      deleteWabaAccountApiResponse?.data?.message ===
+        'WaConfig deleted successfully'
+    ) {
+      fetchConnectedUsersData();
+    }
+  }, [deleteWabaAccountApiResponse]);
+
+  useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
       fetchConnectedUsersData();
     }
@@ -198,7 +216,6 @@ export const useWhatsappManager = () => {
         }
       });
     }
-    fetchUpdateWahaQrCodeApi();
     fetchUpdateWahaQrCodeApi(id);
   };
 
@@ -236,7 +253,7 @@ export const useWhatsappManager = () => {
         phone: '',
         profilePic: '',
       });
-      setWahaLinkQRCode(null)
+      setWahaLinkQRCode(null);
       setInputDisabled(false);
     }
   }, [isLinkWhatsappOpen]);
@@ -383,7 +400,35 @@ export const useWhatsappManager = () => {
     () => {}
   );
 
+  const handleValidationError = (text, message) => {
+    setErrorHandler({ text, message });
+  };
+
   const handleConnectWabaAccount = () => {
+    switch (true) {
+      case !wabaAccountDetails?.projectId:
+        handleValidationError('projectId', 'Project ID is required.');
+        return;
+
+      case !wabaAccountDetails?.email:
+        handleValidationError('email', 'Email is required.');
+        return;
+
+      case !wabaAccountDetails?.password:
+        handleValidationError('password', 'Password is required.');
+        return;
+
+      case !wabaAccountDetails?.wabaId:
+        handleValidationError('wabaId', 'WABAID is required');
+        return;
+
+      default:
+        setErrorHandler({
+          text: 'apiFailure',
+          message: 'Provided user name or password is incorrect.',
+        });
+    }
+
     createWabaAccountApi({
       body: {
         workspaceId: workspaceId,
@@ -392,6 +437,7 @@ export const useWhatsappManager = () => {
         projectId: wabaAccountDetails?.projectId,
         provider: 'redington',
         email: wabaAccountDetails?.email,
+        wabaId: wabaAccountDetails?.wabaId,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -479,7 +525,9 @@ export const useWhatsappManager = () => {
     wahaLinkQRCode,
     setWahaLinkQRCode,
     connectedUserData: getConnectedUsersDataResponse?.data,
-    isDataLoading: getConnectedUsersDataResponse?.isLoading,
+    isDataLoading:
+      getConnectedUsersDataResponse?.isLoading ||
+      getConnectedUsersDataResponse?.isUninitialized,
     wahaColumns,
     wabaColumns,
     wabaAccountDetails,
@@ -501,5 +549,9 @@ export const useWhatsappManager = () => {
     warningModal,
     setWarningModal,
     actionToastData,
+    errorHandler,
+    setErrorHandler,
+    deleteWabaAccountApi,
+    deleteWabaAccountApiResponse,
   };
 };

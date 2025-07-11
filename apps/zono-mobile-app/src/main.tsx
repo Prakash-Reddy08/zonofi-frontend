@@ -4,14 +4,13 @@ import 'react-native-get-random-values';
 import App from './app/App';
 import NewRelic from 'newrelic-react-native-agent';
 import * as appVersion from '../package.json';
-import { Platform } from 'react-native';
-import { getConfigValue } from '@zonofi/common';
-import React from 'react';
+import { getConfigValue, isIos } from '@zonofi/common';
+import Bugsnag from '@bugsnag/react-native';
 
 let appToken;
 
-if (Platform.OS === 'ios') {
-  appToken = '<YOUR_IOS_TOKEN>';
+if (isIos()) {
+  appToken = getConfigValue('NEW_RELIC_IOS_TOKEN');
 } else {
   appToken = getConfigValue('NEW_RELIC_ANDROID_TOKEN');
 }
@@ -54,19 +53,16 @@ const agentConfiguration = {
   // crashCollectorAddress: ""
 };
 
+const env = getConfigValue('ENV');
+
 if (!__DEV__) {
   try {
     NewRelic.startAgent(appToken, agentConfiguration);
     NewRelic.setJSAppVersion(appVersion.version);
+    if (env === 'prod') Bugsnag.start();
   } catch (err) {
     console.error('Failed to start New Relic agent', err);
   }
 }
 
-const StrictApp = () => (
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
-
-AppRegistry.registerComponent('Zotok', () => StrictApp);
+AppRegistry.registerComponent('Zotok', () => App);

@@ -1,5 +1,8 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BottomNavigationStackParamList } from '@zonofi/zono-app';
+import React from 'react';
+import {
+  BottomNavigationStackParamList,
+  ErrorBoundary,
+} from '@zonofi/zono-app';
 import {
   DayBookScreen,
   HomeScreen,
@@ -9,20 +12,13 @@ import {
   PrincipalSelectionScreen,
   PromotionsListScreen,
 } from '../screens';
-import {
-  Strings,
-  TabBar,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
-import { StyleSheet } from 'react-native';
+import { Strings, TabBar, ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
   getBottomTabBarHeight,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 
@@ -57,34 +53,6 @@ const distributorStackList: TabBarItemProps[] = [
     name: ZONOAPPROUTES.OFFERS_SCREEN,
     component: OffersScreen,
     tabBarLabel: Strings.OFFERS,
-  },
-];
-
-const salesStackList: TabBarItemProps[] = [
-  {
-    name: ZONOAPPROUTES.HOME_SCREEN,
-    component: HomeScreen,
-    tabBarLabel: Strings.HOME,
-  },
-  {
-    name: ZONOAPPROUTES.THREAD_SCREEN,
-    component: ThreadsScreen,
-    tabBarLabel: Strings.THREADS,
-  },
-  {
-    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
-    component: MoreOptionsScreen,
-    tabBarLabel: Strings.ACTIONS,
-  },
-  {
-    name: ZONOAPPROUTES.DAYBOOK_SCREEN,
-    component: DayBookScreen,
-    tabBarLabel: Strings.DAYBOOK,
-  },
-  {
-    name: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-    component: PromotionsListScreen,
-    tabBarLabel: Strings.PROMOTIONS,
   },
 ];
 
@@ -125,48 +93,28 @@ export const BottomNavigationStack: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const BottomNavigationStackRouteList: TabBarItemProps[] =
-    loggedInUserType === 'distributor'
-      ? distributorStackList
-      : loggedInUserType === 'sales'
-      ? salesStackList
-      : sellerStackList;
+    loggedInUserType === 'distributor' ? distributorStackList : sellerStackList;
 
   return (
-    <Tab.Navigator
-      tabBar={(props) => <TabBar bottomTabBarProps={props} />}
-      screenOptions={{
-        tabBarActiveTintColor: colors['lightTheme'].primary,
-        tabBarInactiveTintColor: colors['lightTheme'].davysGrey,
-        tabBarStyle: [
-          globalStyles.pT5,
-          styles.tabBarStyle,
-          {
-            backgroundColor: colors['lightTheme'].primary,
-          },
-        ],
-        tabBarLabelStyle: [globalStyles.ttHovesBold10, globalStyles.mB5],
-        headerShown: false,
-      }}
-    >
-      {BottomNavigationStackRouteList.map(
-        ({ name, component, tabBarLabel }) => (
-          <Tab.Screen
-            name={name}
-            component={component}
-            initialParams={{ bottomInsets: bottomInsets }}
-            options={{ tabBarLabel }}
-          />
-        )
-      )}
-    </Tab.Navigator>
+    <ErrorBoundary>
+      <Tab.Navigator
+        tabBar={(props) => <TabBar bottomTabBarProps={props} />}
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        {BottomNavigationStackRouteList.map(
+          ({ name, component, tabBarLabel }, index) => (
+            <Tab.Screen
+              key={index}
+              name={name}
+              component={component}
+              initialParams={{ bottomInsets: bottomInsets }}
+              options={{ tabBarLabel }}
+            />
+          )
+        )}
+      </Tab.Navigator>
+    </ErrorBoundary>
   );
 };
-
-const styles = StyleSheet.create({
-  tabBarStyle: {
-    borderTopWidth: 0,
-    height: 60,
-    alignItems: 'center',
-    elevation: 10,
-  },
-});

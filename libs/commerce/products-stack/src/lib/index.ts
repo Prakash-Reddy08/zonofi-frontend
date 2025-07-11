@@ -1,5 +1,4 @@
 export * from './add-product-drawer/add-product-drawer';
-export * from './product-add-drawer/product-add-drawer';
 export * from './product-cfa-list/product-cfa-list';
 export * from './product-details/product-details';
 export * from './product-details-drawer/product-details-drawer-new';
@@ -13,3 +12,5 @@ export * from './download-products-drawer/download-products-drawer';
 export * from './product-list-drawer/product-list-drawer';
 export * from './product-add-drawer-v2/product-add-drawer-v2';
 export * from './create-product-dropdown/create-product-dropdown';
+export * from './products-upload-history-list/products-upload-history-list';
+export * from './products-table/products-table';

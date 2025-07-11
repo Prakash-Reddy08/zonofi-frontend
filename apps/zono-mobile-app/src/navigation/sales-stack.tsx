@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SalesStackParamList } from '@zonofi/zono-app';
+import { ErrorBoundary, SalesStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   CheckinScreen,
@@ -12,21 +12,23 @@ const Stack = createNativeStackNavigator<SalesStackParamList>();
 
 export const SalesStack: React.FC = () => {
   return (
-    <Stack.Navigator
-      screenOptions={{ headerShown: false, gestureEnabled: false }}
-    >
-      <Stack.Screen
-        name={ZONOAPPROUTES.PRODUCT_STOCK_SCREEN}
-        component={ProductStockScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CHECKIN_SCREEN}
-        component={CheckinScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PRODUCT_STOCK_LIST_SCREEN}
-        component={ProductStockListScreen}
-      />
-    </Stack.Navigator>
+    <ErrorBoundary>
+      <Stack.Navigator
+        screenOptions={{ headerShown: false, gestureEnabled: false }}
+      >
+        <Stack.Screen
+          name={ZONOAPPROUTES.PRODUCT_STOCK_SCREEN}
+          component={ProductStockScreen}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.CHECKIN_SCREEN}
+          component={CheckinScreen}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.PRODUCT_STOCK_LIST_SCREEN}
+          component={ProductStockListScreen}
+        />
+      </Stack.Navigator>
+    </ErrorBoundary>
   );
 };

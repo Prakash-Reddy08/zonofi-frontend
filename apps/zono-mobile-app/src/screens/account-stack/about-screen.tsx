@@ -1,17 +1,19 @@
 import {
   PoweredBy,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
+  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
+import { Linking, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 
-export const AboutScreen: React.FC<
-  AccountStackNavProps<'AboutScreen'>
-> = () => {
+export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
+  navigation,
+}) => {
   const legalOptions = [
     {
       text: Strings.TERMS_AND_CONDITIONS,
@@ -41,21 +43,26 @@ export const AboutScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flexColJcSpaceBetn,
         { backgroundColor: colors['lightTheme'].grey97Opacity },
       ]}
     >
       <View>
+        <TopHeader
+          headerText={Strings.ABOUT}
+          onGoBack={() => {
+            navigation.canGoBack() && navigation.goBack();
+          }}
+        />
         <View
           style={[
             globalStyles.mV12,
             globalStyles.p16,
             globalStyles.mH16,
             globalStyles.borderRd8,
-            globalStyles.shadowLight,
+            globalStyles.shadowEffect,
             globalStyles.flexColAlCenterJcCenter,
             { backgroundColor: colors['lightTheme'].white },
           ]}
@@ -69,7 +76,7 @@ export const AboutScreen: React.FC<
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {Strings.ZOTOK_ABOUT_SECTION_TEXT}
+            {Strings.ABOUT_SECTION_TEXT}
           </Text>
         </View>
 
@@ -78,7 +85,7 @@ export const AboutScreen: React.FC<
             globalStyles.p16,
             globalStyles.mH16,
             globalStyles.borderRd8,
-            globalStyles.shadowLight,
+            globalStyles.shadowEffect,
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
@@ -126,6 +133,6 @@ export const AboutScreen: React.FC<
         </View>
         <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]} />
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

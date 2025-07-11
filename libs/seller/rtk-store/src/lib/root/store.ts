@@ -1,24 +1,25 @@
 import { configureStore, Middleware } from '@reduxjs/toolkit';
-import { localAppStorage } from './local-storage';
 import { persistReducer, persistStore } from 'redux-persist';
+import { TypedUseSelectorHook, useSelector } from 'react-redux';
+import { localAppStorage } from './local-storage';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
 import { inviteSlice } from '../invite';
 import { getAppVersion, updateAppVersion } from '../user-preference';
-import { TypedUseSelectorHook, useSelector } from 'react-redux';
-import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
 import { miscellaneousSlice } from '../miscellaneous';
 import { customersSlice } from '../customers';
 import { divisionSlice } from '../division/slice';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
-import autoMergeLevel2 from 'redux-persist/lib/stateReconciler/autoMergeLevel2';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const createDebugger = require('redux-flipper').default;
+import { tourSlice } from '../tour';
+import { store as signupStore } from './signupStore';
+import createDebugger from 'redux-flipper';
+import { jtbdTourSlice } from '../jtbd-3.0';
 
+// ✅ Redux Persist Config
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
@@ -26,19 +27,20 @@ const persistConfig = {
     userSlice.name,
     workspaceSlice.name,
     inviteSlice.name,
-    userPreferenceSlice.name,
     tableConfigSlice.name,
-    miscellaneousSlice.name,
     customersSlice.name,
     divisionSlice.name,
     configSlice.name,
     tripSlice.name,
+    tourSlice.name,
+    jtbdTourSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
-  stateReconciler: autoMergeLevel2, // Merge new state with persisted state
-  timeout: 10000, // for example, 10 seconds
+  // stateReconciler: autoMergeLevel2,
+  timeout: 10000,
 };
 
+// ✅ Root reducer with logout reset
 const rootReducer = (state: any, action: any) => {
   if (action.type === 'userAuth/logOut') {
     return appReducer(undefined, action);
@@ -46,6 +48,9 @@ const rootReducer = (state: any, action: any) => {
   return appReducer(state, action);
 };
 
+const pReducer = persistReducer(persistConfig, rootReducer);
+
+// ✅ App Version Middleware
 const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
   const result = next(action);
   const appVersion = getAppVersion(store.getState());
@@ -58,24 +63,31 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
   return result;
 };
 
-const pReducer = persistReducer(persistConfig, rootReducer);
-
+// ✅ Middleware Setup
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
+
 if (__DEV__) {
-  middlewares.push(createDebugger());
+  middlewares.push(createDebugger()); // ✅ Add redux-flipper middleware for Flipper debugging
 }
 
+// ✅ Configure Redux Store
 const reduxStore = configureStore({
   reducer: pReducer,
-  middleware: (gDM) =>
-    gDM({
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
     }).concat(middlewares),
+  devTools: __DEV__,
 });
 
+// ✅ Exports
 export const store = reduxStore;
-export type RootState = ReturnType<typeof store.getState>;
 export const persistor = persistStore(reduxStore);
 export const dispatch = reduxStore?.dispatch;
+
+// ✅ Typed Selector Hook
+export type RootState = ReturnType<
+  typeof store.getState | typeof signupStore.getState
+>;
 export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;

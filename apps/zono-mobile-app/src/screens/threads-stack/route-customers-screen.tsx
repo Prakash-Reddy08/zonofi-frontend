@@ -1,112 +1,61 @@
+import React, { useEffect } from 'react';
 import {
-  ChannelCustomType,
-  useGetChannelDetails,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
-import {
-  ChannelDetails,
-  getCustomerThreads,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import {
-  colors,
   globalStyles,
   Strings,
-  SVGS,
-  ThreadsList,
-  ThreadsScreenTabs,
   ThreadsStackNavProps,
   TopHeader,
-  Text,
+  ScreenWrapper,
+  RouteCustomersList,
+  ThreadsModalGroup,
+  ThreadScreenModalRef,
+  colors,
+  useGetIsUserPermitted,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
 
 export const RouteCustomersScreen: React.FC<
   ThreadsStackNavProps<'RouteCustomersScreen'>
 > = ({ route, navigation }) => {
-  const { id: routeChannelId } = route.params;
+  const { name, newCustomer, id } = route.params;
+  const ref = React.useRef<ThreadScreenModalRef>(null);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
 
-  const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
-    useGetChannelDetails({});
-  const { fetchChannelMetadataByCustomerIds } = useGetPaginatedThreadsList(
-    ChannelCustomType.CustomerThread
-  );
-  const customerThreads = useAppSelector(getCustomerThreads);
+  const handleAddCustomer = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+      params: { route: { id, name } },
+    });
+  };
 
-  const [customerIds, setCustomerIds] = useState<string[]>([]);
-  const [routeCustomers, setRouteCustomers] = useState<ChannelDetails[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    getChannelDetails(routeChannelId);
-  }, [routeChannelId]);
-
-  useEffect(() => {
-    setIsLoading(channelDetailsIsLoading);
-  }, [channelDetailsIsLoading]);
+  const handleActiveCheckinModal = () => {
+    ref.current?.onOpenActiveCheckInModal();
+  };
 
   useEffect(() => {
-    const customers = channelDetails?.customers;
-    if (customers) {
-      setCustomerIds(customers.map((customer) => customer.inviteId));
+    if (newCustomer) {
+      ref.current?.onCustomerSuccessModal({
+        ...newCustomer,
+        routeName: name,
+      });
     }
-  }, [channelDetails]);
-
-  useEffect(() => {
-    const foundCustomers = customerThreads.filter(
-      (thread) => thread.customerId && customerIds.includes(thread.customerId)
-    );
-    if (foundCustomers.length < customerIds.length) {
-      const foundCustomerIds = foundCustomers.map(
-        (customer) => customer.customerId
-      );
-      const notFoundCustomerIds = customerIds.filter(
-        (x) => !foundCustomerIds.includes(x)
-      );
-      fetchChannelMetadataByCustomerIds(notFoundCustomerIds);
-    }
-    setRouteCustomers(foundCustomers);
-  }, [customerIds, customerThreads]);
+  }, [newCustomer]);
 
   return (
-    <View style={[globalStyles.flex1]}>
+    <ScreenWrapper
+      containerStyle={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].background },
+      ]}
+    >
       <TopHeader
-        headerText={
-          isLoading ? '...' : `${channelDetails?.channelName} ${Strings.ROUTE}`
-        }
-        subHeaderText={
-          isLoading ? (
-            '...'
-          ) : routeCustomers?.length > 0 ? (
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
-              <SVGS.CustomerGroup />
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular14,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {`${routeCustomers?.length} ${
-                  routeCustomers?.length > 1
-                    ? Strings.CUSTOMERS
-                    : Strings.CUSTOMER
-                }`}
-              </Text>
-            </View>
-          ) : (
-            ''
-          )
-        }
+        headerText={`${name} ${Strings.ROUTE}`}
         onGoBack={() => navigation.goBack()}
         showBorderBottom={true}
+        onPlusIconPress={isUserAllowedToAddCustomer && handleAddCustomer}
       />
-      <ThreadsList
-        data={routeCustomers || []}
-        type={ThreadsScreenTabs.Customers}
-        isLoading={isLoading}
-        filtersApplied={true}
-      />
-    </View>
+      <RouteCustomersList onActiveCheckIn={handleActiveCheckinModal} />
+      <ThreadsModalGroup ref={ref} />
+    </ScreenWrapper>
   );
 };

@@ -1,7 +1,9 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
+  EmptyViewNew,
   SelectedDateRange,
+  SHARED_PNGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -101,7 +103,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span
               style={{
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 whiteSpace: 'nowrap',
                 display: 'flex',
                 alignItems: 'center',
@@ -113,7 +115,7 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
             <span
               style={{
                 color: 'rgb(117, 129, 149)',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: '500',
                 fontSize: 12,
                 margin: 1,
@@ -212,12 +214,16 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
         </div>
       ) : fetchRecentPaytmentsResponse?.isError ||
         fetchRecentPaytmentsResponse?.data?.data?.length === 0 ? (
-        <span
-          className="recent-latest-no-data-table"
-          style={{ ...theme.fontConfig.regular }}
-        >
-          No data found
-        </span>
+        <EmptyViewNew
+          imageUrl={SHARED_PNGS.NoPaymentsImage}
+          heading={'No Payments Found'}
+          text={
+            'No payment transactions found for this period. You’ll be able to track collections, modes of payment, and payment status here'
+          }
+          textContainerStyles={{
+            width: '570px',
+          }}
+        />
       ) : (
         <AllInclusiveTable
           columns={columns}

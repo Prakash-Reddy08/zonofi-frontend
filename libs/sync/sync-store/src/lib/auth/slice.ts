@@ -23,29 +23,49 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
+    customerStartDate: string | undefined;
+    productStartDate: string | undefined;
+    voucherProductStartDate: string | undefined;
     voucherStartDate: string | undefined;
+    voucherCustomerStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
+    invoicedFolderPath: string | undefined;
+    invoicedFolderPathCustom: string | undefined;
     syncType: string | undefined;
-    frequency: number | undefined;
+    frequency: string | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
-    scheduler: {
-      type: string | undefined;
-      frequenncy: string | undefined;
-    };
     batchSize: number | undefined;
     isSyncMaster: boolean;
+    isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
+    isCustomerMaster: boolean;
+    isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
+    isInvoicedDocuments: boolean;
+    isInvoicedDocumentCustom: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
     isSyncProducts: boolean;
     isSyncPriceList: boolean;
     isSyncInvoices: boolean;
     isSyncLedger: boolean;
+    isSyncCfa: boolean;
+    isSyncDivisions: boolean;
     isAll: boolean;
-    latestAuditLogDate:string | undefined;
+    latestAuditLogDate: string | undefined;
+    isTallyConnected: boolean;
+    customerAlterId: string;
+    productAlterId: string;
+    voucherProductAlterID: string;
+    voucherAlterId: string;
+    voucherCustomerAlterId: string;
+    companyName: string;
+    companyNamePrev: string;
+    totalBatches: string;
+    uploadedBatches: string;
   };
 }
 
@@ -74,29 +94,49 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
+    productStartDate: undefined,
+    voucherProductStartDate: undefined,
+    customerStartDate: undefined,
     voucherStartDate: undefined,
+    voucherCustomerStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
+    invoicedFolderPath: undefined,
+    invoicedFolderPathCustom: undefined,
     syncType: 'Manual Sync',
-    frequency: 1,
+    frequency: undefined,
     selectedErpType: undefined,
     mappingCompleted: false,
-    scheduler: {
-      type: undefined,
-      frequenncy: undefined,
-    },
     batchSize: 5000,
     isSyncMaster: true,
-    isSyncVoucher: true,
+    isProductMaster: false,
+    isVoucherProductMaster: false,
+    isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
+    isSyncVoucher: false,
+    isInvoicedDocuments: false,
+    isInvoicedDocumentCustom: false,
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
     isSyncInvoices: false,
     isSyncLedger: false,
+    isSyncDivisions: false,
+    isSyncCfa: false,
     isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
+    isTallyConnected: false,
+    customerAlterId: '0',
+    productAlterId: '0',
+    voucherProductAlterID: '0',
+    voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
+    companyName: '',
+    companyNamePrev: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
   },
 };
 

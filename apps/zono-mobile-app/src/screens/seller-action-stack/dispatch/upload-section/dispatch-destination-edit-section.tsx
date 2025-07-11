@@ -2,6 +2,7 @@ import {
   colors,
   globalStyles,
   InputType,
+  Strings,
   SVGS,
   Switch,
   Text,
@@ -21,18 +22,6 @@ interface Action {
   onPress?: () => void;
 }
 
-// dispatchDocNumber: string;
-// numOfBoxes: string;
-// totalWeightINKg: string;
-// transporterName: string;
-// vehicleNumber: string;
-// driverName: string;
-// type: string;
-// driverPhone: string;
-// destinationCity: string;
-// destinationZipCode: string;
-// destinationAddress: string;
-// termsOfDelivery: string;
 interface Props {
   uploadForm: UploadDispatchFrom;
   onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
@@ -45,29 +34,30 @@ export const DispatchDestinationEditSection: React.FC<Props> = ({
   const actions: Action[] = [
     {
       key: 'destinationCity',
-      label: 'Enter the delivery destination of the customer',
+      label: Strings.ENTER_DELIVERY_DESTINATION,
       placeHolder: 'Enter City Name',
       type: InputType.TEXT,
       icon: <SVGS.CityLocation />,
     },
     {
       key: 'destinationZipCode',
-      placeHolder: 'Enter Pincode',
+      placeHolder: Strings.ENTER_PINCODE,
       type: InputType.TEXT,
       icon: <SVGS.Pincode />,
     },
     {
       key: 'destinationAddress',
-      placeHolder: 'Enter Provide Address',
+      placeHolder: Strings.ENTER_PROVIDE_ADDRESS,
       type: InputType.TEXT,
-      icon: <SVGS.LocationBlack />,
+      icon: <SVGS.LocationBlack fill={colors['lightTheme'].black} />,
     },
     {
       type: InputType.CHECKBOX,
       key: 'updateCustomerMaster',
-      label: 'Update the customer master',
+      label: Strings.UPDATE_CUSTOMER_MASTER,
     },
   ];
+
   return (
     <Container style={globalStyles.gap16}>
       <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
@@ -150,6 +140,7 @@ export const DispatchDestinationEditSection: React.FC<Props> = ({
                   });
                 }}
                 icon={input.icon}
+                style={[globalStyles.height50]}
               />
             </View>
           );

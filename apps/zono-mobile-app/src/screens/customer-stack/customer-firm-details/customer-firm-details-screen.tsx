@@ -1,5 +1,5 @@
 import React from 'react';
-import { SafeAreaView, Animated as RNAnimated } from 'react-native';
+import { BackHandler, Animated as RNAnimated } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CustomerCFAsDivisionSelectionModal,
@@ -7,16 +7,20 @@ import {
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
   FloatingButton,
+  ScreenWrapper,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useCustomerFirmDetails,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CustomerStackNavProps } from '@zonofi/zono-app';
+import {
+  dispatch,
+  updateSellerCustomerDetails,
+} from '@zonofi/seller-rtk-store';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
@@ -28,7 +32,6 @@ export const CustomerFirmDetailsScreen: React.FC<
   const headerTransparentOnScroll = new RNAnimated.Value(0);
   const customerCFAsSelectionModalRef = React.useRef<BottomSheetModal>(null);
 
-  //@ts-ignore
   const initialPage = route?.params?.initialPage || 0;
   const inviteId = route?.params?.inviteId || '';
 
@@ -39,7 +42,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <CustomerFirmDetailsView
         onFirmSaveDetails={(firmDetails) => {
-          handleSavePress('details', firmDetails);
+          handleSavePress(firmDetails);
         }}
       />
     );
@@ -49,7 +52,7 @@ export const CustomerFirmDetailsScreen: React.FC<
     return (
       <CustomerFirmAddressView
         onAddressSaveDetails={(addressDetails) => {
-          handleSavePress('address', addressDetails);
+          handleSavePress(addressDetails);
         }}
       />
     );
@@ -60,10 +63,10 @@ export const CustomerFirmDetailsScreen: React.FC<
       <>
         <CustomerFirmCFAsDivisionView
           onCfasDivisionSave={(cfasDivisionSave) => {
-            handleSavePress('savecfa', cfasDivisionSave);
+            handleSavePress(cfasDivisionSave, 'savecfa');
           }}
           onCfasDivisionRemove={(onCfasDivisionRemove) => {
-            handleSavePress('removecfa', onCfasDivisionRemove);
+            handleSavePress(onCfasDivisionRemove, 'removecfa');
           }}
         />
         <CustomerCFAsDivisionSelectionModal
@@ -110,12 +113,25 @@ export const CustomerFirmDetailsScreen: React.FC<
     }
   };
 
+  const handleBackAction = () => {
+    dispatch(updateSellerCustomerDetails(null));
+    return false;
+  };
+
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      handleBackAction
+    );
+
+    return () => {
+      backHandler.remove();
+    };
+  }, []);
+
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].grey97Opacity },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
       <TabView
         currScreenName={ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN}
@@ -143,11 +159,12 @@ export const CustomerFirmDetailsScreen: React.FC<
           showNavigator: true,
           headerTextWidth: ACTUAL_WIDTH * 0.7,
           truncateText: false,
+          onGoBack: handleBackAction,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
         headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
       />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

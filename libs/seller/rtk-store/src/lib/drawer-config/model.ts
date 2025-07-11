@@ -5,7 +5,8 @@ export type DrawerInputTypes =
   | 'checkboxDropdownInput'
   | 'multiDropdownInput'
   | 'datePicker'
-  | 'dropDonwWithCustomOption';
+  | 'dropDonwWithCustomOption'
+  | 'priceListDropdown';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;
@@ -60,4 +61,5 @@ export type ThreadCustomerKey = 'details';
 export interface isOpenDrawerProps {
   open: boolean;
   type: 'edit' | 'details' | 'new';
+  productName?: string;
 }

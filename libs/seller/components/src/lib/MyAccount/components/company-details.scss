@@ -1,0 +1,82 @@
+.company-details-container {
+  width: 100%;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.horizontal-line {
+  width: 100%;
+  height: 1px;
+  background-color: #d9d9d9;
+}
+.company-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  .company-details-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+  }
+  .company-icon {
+    margin-right: 10px;
+    color: #333;
+    font-size: 20px;
+  }
+
+  .edit-button {
+    background-color: transparent;
+    border: none;
+    width: max-content;
+  }
+}
+
+.company-details-content {
+  .detail-row {
+    display: flex;
+    margin-bottom: 20px;
+
+    &.full-width {
+      flex-direction: column;
+
+      .detail-item {
+        width: 100%;
+      }
+    }
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .detail-item {
+    flex: 1;
+    margin-right: 20px;
+
+    &:last-child {
+      margin-right: 0;
+    }
+
+    .label {
+      display: block;
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 6px;
+    }
+
+    .value {
+      display: block;
+      font-size: 16px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .gstin-value {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+}

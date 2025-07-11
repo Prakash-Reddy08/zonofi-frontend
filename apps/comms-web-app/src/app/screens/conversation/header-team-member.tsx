@@ -132,7 +132,7 @@ const HeaderAssignTeamMember: React.FC = () => {
             border: '1px solid #D9D9D9',
             borderRadius: 6,
             outline: 'none',
-            fontFamily: 'Segoe-UI',
+            fontFamily: 'Segoe-UI-VF',
           }}
           onFocus={(e) => {
             e.target.style.borderColor = '#D9D9D9'; // Keeps the border color the same on focus
@@ -181,7 +181,7 @@ const HeaderAssignTeamMember: React.FC = () => {
         {!teamMemberSearch.length && (
           <p
             style={{
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
               fontWeight: 400,
               color: '#595959',
               fontSize: 12,
@@ -203,7 +203,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                         justifyContent: 'space-between',
                         marginBottom: 9,
                         alignContent: 'center',
-                        fontFamily: 'Segoe-UI',
+                        fontFamily: 'Segoe-UI-VF',
                         paddingRight: 4,
                       }}
                     >
@@ -231,7 +231,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                               fontSize: '14px',
                               fontWeight: 500,
                               color: '#000000',
-                              fontFamily: 'Segoe-UI',
+                              fontFamily: 'Segoe-UI-VF',
                             }}
                           >
                             {eachAssigned?.employeeName}
@@ -241,7 +241,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                               fontSize: '12px',
                               fontWeight: 400,
                               color: '#000000',
-                              fontFamily: 'Segoe-UI',
+                              fontFamily: 'Segoe-UI-VF',
                             }}
                           >
                             {getStringRole(eachAssigned?.role)}
@@ -265,7 +265,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                     fontSize: '14px',
                     fontWeight: 400,
                     textAlign: 'center',
-                    fontFamily: 'Segoe-UI',
+                    fontFamily: 'Segoe-UI-VF',
                   }}
                 >
                   No Data Found
@@ -275,7 +275,7 @@ const HeaderAssignTeamMember: React.FC = () => {
           )}
           <p
             style={{
-              fontFamily: 'Segoe-UI',
+              fontFamily: 'Segoe-UI-VF',
               fontWeight: 400,
               color: '#595959',
               fontSize: 12,
@@ -295,7 +295,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                       justifyContent: 'space-between',
                       marginBottom: 9,
                       alignContent: 'center',
-                      fontFamily: 'Segoe-UI',
+                      fontFamily: 'Segoe-UI-VF',
                       paddingRight: 4,
                     }}
                   >
@@ -323,7 +323,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                             fontSize: '14px',
                             fontWeight: 500,
                             color: '#000000',
-                            fontFamily: 'Segoe-UI',
+                            fontFamily: 'Segoe-UI-VF',
                           }}
                         >
                           {item?.employeeName}
@@ -333,7 +333,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                             fontSize: '14px',
                             fontWeight: 400,
                             color: '#000000',
-                            fontFamily: 'Segoe-UI',
+                            fontFamily: 'Segoe-UI-VF',
                           }}
                         >
                           {getStringRole(item?.role)}
@@ -359,7 +359,7 @@ const HeaderAssignTeamMember: React.FC = () => {
                 fontSize: '14px',
                 fontWeight: 400,
                 textAlign: 'center',
-                fontFamily: 'Segoe-UI',
+                fontFamily: 'Segoe-UI-VF',
               }}
             >
               No Data Found

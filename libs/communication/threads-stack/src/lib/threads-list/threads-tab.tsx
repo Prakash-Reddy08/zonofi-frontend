@@ -139,7 +139,7 @@ const TabContents: React.FC<{
             }}
             className="comms-font-size-regular thread-title text-ellipsis"
           >
-            {channelName || description}
+            {channelName || description || '-'}
             {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
           </div>
           {type === ChannelTypeEnum.ISSUETHREAD && (
@@ -197,13 +197,13 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
   } = tab;
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
+
   const threadTab = useAppSelector(getThreadTabNavigationValue);
   const activeTheadTab = fromActivites
     ? ChannelTypeEnum.ISSUETHREAD
     : threadTab;
 
   const onPress = () => {
-    const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
@@ -224,7 +224,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (
           <Avatar
-            title={channelName || description || threadId}
+            title={channelName || description || threadId || '#'}
             id={threadId}
             size={'small'}
           />

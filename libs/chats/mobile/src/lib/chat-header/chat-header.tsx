@@ -1,10 +1,12 @@
+import React from 'react';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import {
   ChatHeaderProps,
   chatStyles,
   ChatSVGS,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { colors, theme, titleTruncate } from '@zonofi/common';
+import { colors, isIos, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   getActiveVisitCustomer,
@@ -13,10 +15,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, isUndefined, startCase } from 'lodash';
-import React from 'react';
-import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { isUndefined } from 'lodash';
+import { conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
@@ -24,7 +24,7 @@ import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
-  onCheckInOrOut?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 
   rightSection?: JSX.Element[];
   isIssueThread?: boolean;
@@ -38,7 +38,6 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
   onCheckInOrOut = false,
-
   rightSection = [],
   isIssueThread = false,
   issueThreadData,
@@ -78,22 +77,26 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         ]}
       >
         <StatusBar translucent backgroundColor={'transparent'} />
-        <View style={[conversationStyles.flexRowAlCenter, styles.leftSection]}>
-          <TouchableOpacity onPress={onGoBack}>
+        <View
+          style={[
+            conversationStyles.flexRowAlCenter,
+            styles.leftSection,
+            { flex: 0.9 },
+          ]}
+        >
+          <TouchableEvent onPress={onGoBack}>
             <ChatSVGS.BackIcon />
-          </TouchableOpacity>
+          </TouchableEvent>
           <View>
             <View style={[conversationStyles.flexRowAlCenter, styles.titleGap]}>
               <Text
                 style={[
                   chatStyles.fontSemiBold16Primary,
-                  styles.title,
-                  !!rightSection?.length && {
-                    maxWidth: ACTUAL_WIDTH * 0.4,
-                  },
+                  { flexShrink: 1, marginRight: 8 },
                 ]}
+                numberOfLines={2}
               >
-                {titleTruncate(startCase(camelCase(title)), 30)}
+                {title}
               </Text>
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
@@ -119,16 +122,19 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
             onCheckInOrOut && (
-              <TouchableOpacity onPress={onCheckInOrOut}>
+              <TouchableEvent onPress={() => onCheckInOrOut(false, true)}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>
                     <ChatSVGS.CheckIn />
                   </View>
                 )}
-              </TouchableOpacity>
+              </TouchableEvent>
             )}
-          {!!rightSection.length && rightSection?.map((section) => section)}
+          {!!rightSection.length &&
+            rightSection?.map((section, index) => (
+              <React.Fragment key={index}>{section}</React.Fragment>
+            ))}
           {!isIssueThread && type === ChannelTypeEnum.CUSTOMERTHREAD && (
             <View style={[conversationStyles.flexRowAlCenter]}>
               <TouchableEvent
@@ -156,7 +162,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           status={issueThreadData?.issueStatus || IssueStatusEnum.OPEN}
         />
       )}
-      <Tooltip
+      {/* <Tooltip
         showToolTip={showToolTip}
         onClose={onToolTipClose}
         top={tooltipPosition.top + tooltipPosition.height + 5}
@@ -167,14 +173,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           position={tooltipPosition}
           onPress={onToolTipClose}
         />
-      </Tooltip>
+      </Tooltip> */}
     </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 40,
+    paddingTop: isIos() ? 0 : 40,
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: theme.chat.header,
@@ -188,7 +194,6 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     gap: 12,
   },
-  title: { maxWidth: ACTUAL_WIDTH * 0.5 },
   titleGap: { gap: 2 },
   tooltipContainer: {
     backgroundColor: '#589981',

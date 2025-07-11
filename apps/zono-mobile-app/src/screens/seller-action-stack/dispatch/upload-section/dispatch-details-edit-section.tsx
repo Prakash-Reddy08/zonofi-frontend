@@ -1,3 +1,5 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -5,11 +7,10 @@ import {
   Strings,
   SVGS,
   Text,
+  UploadDispatchError,
   UploadDispatchFrom,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
 import { Container } from './container';
 import { SelectInput } from './select-input';
 import { TextInputWithIcon } from './text-input-with-icon';
@@ -17,11 +18,13 @@ import { TextInputWithIcon } from './text-input-with-icon';
 interface Props {
   onOpenDatePicker: () => void;
   uploadForm: UploadDispatchFrom;
+  uploadError: UploadDispatchError;
   onUpdateForm: (params: Partial<UploadDispatchFrom>) => void;
 }
 export const DispatchDetailsEditSection: React.FC<Props> = ({
   onOpenDatePicker,
   uploadForm,
+  uploadError,
   onUpdateForm,
 }) => {
   return (
@@ -35,6 +38,8 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
           onChangeText={(text) => {
             onUpdateForm({ dispatchDocNumber: text });
           }}
+          error={uploadError['dispatchDocNumber']}
+          style={[globalStyles.height50]}
         />
         <SelectInput
           placeholder="Select Date"
@@ -48,6 +53,7 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
           }
           onPress={onOpenDatePicker}
           rightIcon={<SVGS.CalendarIcon height={18} width={18} />}
+          error={uploadError['dispatchDate']}
         />
 
         <Text style={styles.text}>{Strings.DISPATCH_BOX_OR_WEIGHT_TXT}</Text>
@@ -62,17 +68,21 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
               onUpdateForm({ numOfBoxes: text, totalWeightINKg: '' });
             }}
             keyboardType={InputKeyboardType.NUMBER}
+            error={uploadError['numOfBoxes']}
+            style={[globalStyles.height50]}
           />
           <Text style={styles.or}>OR</Text>
           <TextInputWithIcon
             placeholder={'Total Weight'}
             value={uploadForm['totalWeightINKg']}
             icon={<SVGS.WeightInKg />}
-            style={[globalStyles.flex1]}
+            style={[globalStyles.flex1, globalStyles.height50]}
             keyboardType={InputKeyboardType.NUMBER}
             onChangeText={(text) => {
               onUpdateForm({ numOfBoxes: '', totalWeightINKg: text });
             }}
+            isShowErrorIcon={false}
+            error={uploadError['totalWeightINKg']}
           />
         </View>
       </Container>
@@ -91,6 +101,7 @@ const styles = StyleSheet.create({
   },
   or: {
     ...globalStyles.ttHovesMedium16,
+    ...globalStyles.mB15,
     color: colors['lightTheme'].black,
   },
 });

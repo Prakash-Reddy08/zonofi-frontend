@@ -77,21 +77,23 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     if (item?.ptr && item?.pts) {
       margin = item.ptr / 100 - item.pts / 100;
     }
-    showStrikeThroughPrice =
-      !isNaN(disc) &&
-      discType !== 'buy_x_get_y_free' &&
-      item?.isAddedToCart &&
-      item?.addedQty >= item?.minOrderQty;
+    showStrikeThroughPrice = Boolean(
+      item?.pts && item?.mrp && item?.mrp > 0 && item?.mrp > item?.pts
+    );
+    // !isNaN(disc) &&
+    // discType !== 'buy_x_get_y_free' &&
+    // item?.isAddedToCart &&
+    // item?.addedQty >= item?.minOrderQty;
     let updatedImageURL = item?.productImage;
     if (updatedImageURL && updatedImageURL.startsWith('http')) {
       const urlObj = new URL(item?.productImage ?? '');
       if (urlObj) {
         if (!listView) {
           urlObj.searchParams.set('width', '100');
-          urlObj.searchParams.set('height', '100');
+          urlObj.searchParams.delete('height');
         } else {
           urlObj.searchParams.set('width', '300');
-          urlObj.searchParams.set('height', '300');
+          urlObj.searchParams.delete('height');
         }
         updatedImageURL = urlObj.toString();
       }
@@ -104,7 +106,9 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         >
           <div
             className={`catalog-list-item${listView ? '-grid' : ''}`}
-            onClick={() => openProductDetails(item?.productVariantId)}
+            onClick={() =>
+              openProductDetails(item?.productId, item?.productVariantId)
+            }
           >
             {showImage && (
               <div
@@ -153,10 +157,12 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   <span className="catalog-list-item-info-price-container font-primary-semibold">
                     {showStrikeThroughPrice ? (
                       <div className="catalog-list-item-info-price-container">
-                        <span className="catalog-list-item-info-price-container-striked">
+                        <span className="catalog-list-item-info-price-container font-primary-semibold">
                           {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                         </span>
-                        {getFormattedAmount(item?.discountedPrice ?? 0) ?? 0}
+                        <span className="catalog-list-item-info-price-container-striked font-primary-semibold">
+                          {getFormattedAmount((item?.mrp ?? 0) / 100) ?? 0}
+                        </span>
                       </div>
                     ) : (
                       <span className="catalog-list-item-info-price-container font-primary-semibold">
@@ -195,10 +201,11 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   <div className="catalog-list-item-promotion">
                     <img src={SVGS.DiscountIcon} alt="discount" />
                     <span className="catalog-list-item-promotion-text font-primary-semibold">
-                      {item?.promotions?.[0]?.promotionType ===
+                      {item?.promotions?.[0]?.name}
+                      {/* {item?.promotions?.[0]?.promotionType ===
                       SchemeTypes.BUYXGETY
                         ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`} */}
                     </span>
                   </div>
                 )}

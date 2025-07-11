@@ -5,16 +5,30 @@ import {
   SchemesSearchCard,
   SchemeAddDrawer,
 } from '@zonofi/commerce-schemes-stack';
-import { findCfaId } from '@zonofi/seller-rtk-store';
+import {
+  clearAppliedFilter,
+  dispatch,
+  findCfaId,
+  getActionToastData,
+  getWorkspaceId,
+  updateActionToastDataVisibility,
+  updateIsSchemesEmpty,
+  useCreateTrailSchemeMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   Button,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
   colors,
   CustomPopUp,
   CustomSvg,
+  EmptyViewNew,
   Environment,
   highlight,
   KeyboardItemMetaData,
   LinearGradientCard,
+  SHARED_PNGS,
+  SHARED_SVGS,
   SuccessModal,
   TableSkeleton,
   ThemeContext,
@@ -53,11 +67,14 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
+  MultiToast,
 } from '@zonofi/seller-design-system';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
 import { Hoverable } from 'react-native-web-hover';
+import { ZoButton } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 
 export const SchemesScreen: React.FC = () => {
   // State Hooks
@@ -88,9 +105,11 @@ export const SchemesScreen: React.FC = () => {
     type: 'new',
   });
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const navigate = useNavigate();
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const sellerWorkspaceId = pricipalWorkspaceDetails?.sellerId;
   const loggedInUserType = useGetLoggedInUserType();
@@ -101,6 +120,8 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [schemeDetailsAPI, schemeDetailsAPIResponse] = useLazyGetSchemeQuery();
+  const [createTrailSchemeReq, createTrailSchemeRes] =
+    useCreateTrailSchemeMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
   const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
@@ -118,15 +139,12 @@ export const SchemesScreen: React.FC = () => {
     getConfigByTableKey('principalSchemes')
   );
 
+  const actionToastData = useAppSelector(getActionToastData);
+
   const onClickEdit = (selectedSchemeId: number) => {
-    setIsOpenDrawer({
-      open: true,
-      type: 'edit',
-    });
-    schemeDetailsAPI({
-      principalWorkspaceId: sellerWorkspaceId,
-      id: selectedSchemeId,
-    });
+    navigate(
+      `${CFA_COMMERCE_ROUTES_VARIABLES.SCHEME_VIEW_DETAILS(selectedSchemeId)}`
+    );
   };
 
   React.useEffect(() => {
@@ -185,6 +203,7 @@ export const SchemesScreen: React.FC = () => {
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
         includeCFA: true,
+        includeProducts: true,
         startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
         endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
@@ -449,7 +468,7 @@ export const SchemesScreen: React.FC = () => {
           <CustomPopUp
             open={popup}
             onOpen={() => setPopup(true)}
-            onClose={() => setPopup(false)}
+            // onClose={() => setPopup(false)}
             icon={
               <View
                 style={[
@@ -524,7 +543,7 @@ export const SchemesScreen: React.FC = () => {
               >
                 <Pressable
                   onPress={() => {
-                    setIsOpenDrawer({ open: true, type: 'new' });
+                    navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
                     setPopup(false);
                   }}
                   style={[
@@ -592,6 +611,18 @@ export const SchemesScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    if (isEmpty(schemesData)) {
+      dispatch(updateIsSchemesEmpty(true));
+    }
+  }, [schemesData]);
+
+  useEffect(() => {
+    if (createTrailSchemeRes?.isSuccess && createTrailSchemeRes?.data) {
+      setSchemeFilters();
+    }
+  }, [createTrailSchemeRes]);
+
   return (
     <>
       <LinearGradientCard
@@ -649,7 +680,19 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isUserPermittedToCreateSchemes ? [<CreateSchemeDropdown />] : []
+              isUserPermittedToCreateSchemes
+                ? [
+                    <div
+                      className={`${
+                        !isEmpty(schemesData)
+                          ? 'jtbd-add-trail-schemes-button'
+                          : ''
+                      }`}
+                    >
+                      <CreateSchemeDropdown />
+                    </div>,
+                  ]
+                : []
             }
             iconViewColor={theme.table.linearGradient.primary}
           />
@@ -693,12 +736,123 @@ export const SchemesScreen: React.FC = () => {
               }
               onClickEdit={onClickEdit}
             />
+          ) : isSearchShow ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any schemes matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant schemes.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
+                  }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
+                />
+              }
+            />
           ) : (
-            <EmptyView
-              image={SVGS.NoSchemeIcon}
-              header={'No schemes available.'}
-              subHeader={''}
-              minHeight="85vh"
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSchemesImage}
+              heading={'No Schemes Available'}
+              text={
+                'No schemes created yet. Schemes help promote products with offers, discounts, or free units'
+              }
+              button={
+                <div
+                  className="schemes-empty-view-buttons"
+                  style={{
+                    display: 'flex',
+                    gap: '16px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <div
+                    style={{
+                      position: 'relative',
+                      cursor: 'pointer',
+                    }}
+                    className="jtbd-add-trail-schemes-button"
+                    onClick={() => {
+                      createTrailSchemeReq({ workspaceId: workspaceId });
+                    }}
+                  >
+                    <span
+                      className="primary-font-regular"
+                      style={{
+                        display: 'flex',
+                        gap: '8px',
+                        color: '#ffffff',
+                        fontSize: '14px',
+                        position: 'absolute',
+                        top: '11px',
+                        left: '16px',
+                        zIndex: 9,
+                      }}
+                    >
+                      <img
+                        alt=""
+                        src={SHARED_SVGS.BulbWithSettings}
+                        width={20}
+                        height={20}
+                      />
+                      Add Trail Schemes
+                    </span>
+                    <ZoButton
+                      onClick={() => {
+                        navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                      }}
+                      label={'Add Trail Schemes'}
+                      startIcon={
+                        <img
+                          alt=""
+                          src={SHARED_SVGS.BulbWithSettings}
+                          width={20}
+                          height={20}
+                        />
+                      }
+                      style={{
+                        borderRadius: '50px',
+                        background:
+                          'conic-gradient(from 90deg at 50% 50%, var(--Web-Colours-Secoundary-Purple-p-p6, #8C3CFF) 56.18286967277527deg, var(--Web-Colours-Primary-Cyan-p-prim-c6, #32A7E8) 135.17964363098145deg, var(--Web-Colours-Secoundary-Green-p-g6, #2ABB7F) 203.57414960861206deg, var(--Web-Colours-Primary-Blue-p-blu6, #0067FF) 269.7537088394165deg, var(--Web-Colours-Text-black9, #262626) 344.45024728775024deg)',
+                        filter: 'blur(4px)',
+                        width: 'fit-content',
+                        height: 'fit-content',
+                      }}
+                    />
+                  </div>
+                  <span className="">or</span>
+                  <ZoButton
+                    onClick={() => {
+                      navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
+                    }}
+                    label={'Add Scheme'}
+                    startIcon={
+                      <img src={SHARED_SVGS.IconPlus} width={20} height={20} />
+                    }
+                    style={{
+                      width: '140px',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                    }}
+                  />
+                </div>
+              }
             />
           )}
         </LinearGradientCard>
@@ -742,6 +896,7 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
+        onClickEdit={onClickEdit}
       />
       <SchemeAddDrawer
         isOpenDrawer={isOpenDrawer}
@@ -772,6 +927,21 @@ export const SchemesScreen: React.FC = () => {
           onPress: () => setShowSuccessModal(false),
         }}
       />
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };

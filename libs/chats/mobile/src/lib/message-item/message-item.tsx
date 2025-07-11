@@ -1,21 +1,24 @@
-import { MessageType, theme } from '@zonofi/common';
-import React, { useRef, useState } from 'react';
+import { colors, MessageType, theme } from '@zonofi/common';
+import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
-  AvatarVariant,
+  chatStyles,
+  isOrderSubTag,
+  isPaymentSubTag,
   MessageItemProps,
   useGetMessageData,
+  useGetTagActions,
 } from '@zonofi/chats-common';
-import { Avatar } from '../avatar';
 import { MessageActions } from '../message-actions';
 import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
 import { ChannelUpdateMessage } from './channel-update-message';
-
-interface Position {
-  x: number;
-  y: number;
-}
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { MessageReactions } from '../message-reactions';
+import { MoreActions } from '../message-tags';
+import { TouchableEvent } from '../touchable-event';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { Text } from '../text';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -23,32 +26,16 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
 }) => {
-  const ref = useRef<View>(null);
-  const [itemWidth, setItemWidth] = useState(0);
-  const [position, setPosition] = useState<Position>({
-    y: 0,
-    x: 0,
-  });
+  const actionsModalRef = useRef<BottomSheetModal>(null);
+  const tagActionsModalRef = useRef<BottomSheetModal>(null);
 
-  const [showActions, setShowActions] = useState(false);
-
-  const onShowActions = () => setShowActions(true);
-  const onHideActions = () => setShowActions(false);
-
-  const updatePosition = () => {
-    if (ref.current) {
-      ref.current.measure((_x, _y, _width, _height, pageX, pageY) => {
-        setPosition({
-          x: pageX + itemWidth,
-          y: pageY,
-        });
-      });
-    }
+  const onShowActions = () => {
+    actionsModalRef.current?.present();
   };
+  const onHideActions = () => actionsModalRef.current?.dismiss();
 
   const onLongPress = () => {
-    if (!isAppChannel && !isIssue && msgActions.length > 0) {
-      updatePosition();
+    if (!isAppChannel && !isIssue) {
       Vibration.vibrate(200);
       setTimeout(() => onShowActions(), 10);
     }
@@ -59,15 +46,21 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     variant,
     isIssue,
     msgActions,
-    userId,
-    userName,
-    avatarVariant,
-    actionsLoading,
     connectedThread,
     msgType,
     text = '',
     msgTime,
+    reactions,
+    channelId,
+    subTagValue,
+    systemButtons,
   } = useGetMessageData(envelope);
+
+  const isOrderTag = isOrderSubTag(subTagValue || '');
+  const isPaymentTag = isPaymentSubTag(subTagValue || '');
+  const tagType = isOrderTag ? 'order' : isPaymentTag ? 'payment' : '';
+
+  const { more } = useGetTagActions({ channelId, tagType });
 
   if (deleted) return null;
 
@@ -76,55 +69,90 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }
 
   return (
-    <Pressable
-      ref={ref}
-      style={[
-        variant === 'sender'
-          ? conversationStyles.flexColumnAlEnd
-          : conversationStyles.flexColumnAlStart,
-        styles.root,
-      ]}
-      onLongPress={onLongPress}
-    >
-      <View
+    <>
+      <Pressable
         style={[
-          conversationStyles.flexRowAlEnd,
-          styles[`${variant}Root`],
-          showActions && styles.shadow,
+          variant === 'sender'
+            ? conversationStyles.flexColumnAlEnd
+            : conversationStyles.flexColumnAlStart,
+          styles.root,
         ]}
-        onLayout={(e) => {
-          setItemWidth(e.nativeEvent.layout.width);
-        }}
+        onLongPress={onLongPress}
       >
-        {isIssue && <View style={[styles.issueMarker]} />}
-        {!isIssue && variant === 'receiver' && (
-          <Avatar
-            id={userId}
-            title={userName}
-            variant={avatarVariant as AvatarVariant}
-            size="mini"
+        <View
+          style={[
+            conversationStyles.flexRowAlEnd,
+            styles[`${variant}Root`],
+            ...(systemButtons.length > 0
+              ? [
+                  styles.templateContainer,
+                  variant === 'receiver'
+                    ? { borderBottomLeftRadius: 0 }
+                    : { borderBottomRightRadius: 0 },
+                ]
+              : []),
+          ]}
+        >
+          {isIssue && <View style={[styles.issueMarker]} />}
+          <MessageTemplate
+            envelope={envelope}
+            onLongPress={onLongPress}
+            scrollToItem={scrollToItem}
+            navigateToIssueThread={(id) =>
+              navigateToIssueThread(connectedThread?.threadId || '')
+            }
+            onMoreActionsPress={() => tagActionsModalRef?.current?.present()}
           />
-        )}
-        <MessageTemplate
-          envelope={envelope}
-          onLongPress={onLongPress}
-          scrollToItem={scrollToItem}
-          navigateToIssueThread={(id) =>
-            navigateToIssueThread(connectedThread?.threadId || '')
-          }
-        />
-      </View>
+          <View style={[styles.systemButtonContainer]}>
+            {systemButtons.map(
+              (
+                { text, onPress, color = colors.white, disabled = false },
+                index
+              ) => {
+                return (
+                  <TouchableEvent
+                    key={index}
+                    style={[
+                      conversationStyles.flexRowAlCenterJcCenter,
+                      styles.systemButton,
+                    ]}
+                    eventType={
+                      text.toLowerCase().replace(/ /g, '_') as TrackEventType
+                    }
+                    onPress={onPress}
+                    disabled={disabled}
+                  >
+                    <Text
+                      style={[
+                        chatStyles.fontSemiBold14Highlight,
+                        { color: disabled ? theme.text.secondary : color },
+                      ]}
+                    >
+                      {text}
+                    </Text>
+                  </TouchableEvent>
+                );
+              }
+            )}
+          </View>
+        </View>
+        {reactions.length > 0 && <MessageReactions reactions={reactions} />}
+      </Pressable>
       {!isAppChannel && !isIssue && (
         <MessageActions
-          show={showActions || actionsLoading}
+          ref={actionsModalRef}
+          envelope={envelope}
           onClose={onHideActions}
-          posX={position.x}
-          posY={position.y}
           actions={msgActions}
           variant={variant}
         />
       )}
-    </Pressable>
+      <MoreActions
+        ref={tagActionsModalRef}
+        actions={more}
+        onClose={() => tagActionsModalRef?.current?.close()}
+      />
+    </>
   );
 };
 
@@ -132,6 +160,15 @@ export const styles = StyleSheet.create({
   root: {
     marginVertical: 4,
     gap: 2,
+    paddingHorizontal: 12,
+  },
+  templateContainer: {
+    backgroundColor: colors.catalinaBlue,
+    borderWidth: 1,
+    borderColor: colors.catalinaBlue,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    borderRadius: 12,
   },
   senderRoot: { justifyContent: 'flex-end' },
   receiverRoot: { justifyContent: 'flex-start' },
@@ -170,6 +207,16 @@ export const styles = StyleSheet.create({
     width: 250,
     flexDirection: 'row',
     justifyContent: 'space-between',
+  },
+  systemButtonContainer: {
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    gap: 8,
+  },
+  systemButton: {
+    padding: 12,
+    backgroundColor: colors.textHighlight,
+    borderRadius: 4,
   },
 });
 

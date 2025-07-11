@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  TouchableOpacity,
-  View,
-  TextStyle,
-  ViewStyle,
-} from 'react-native';
+import { TouchableOpacity, View, TextStyle, ViewStyle } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_WIDTH } from '../constants';
 import { Text } from '../common';

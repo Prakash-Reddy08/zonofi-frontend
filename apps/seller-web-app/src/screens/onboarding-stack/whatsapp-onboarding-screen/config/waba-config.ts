@@ -13,6 +13,10 @@ export const wabaConfig: Record<any, ColumnConfig> = {
   messageLimit: {
     name: 'Message Limit',
   },
+  qualityRating: {
+    name: 'Quality Rating',
+  },
+
   serviceProvider: {
     name: 'Service Provider',
   },
@@ -23,6 +27,6 @@ export const wabaConfig: Record<any, ColumnConfig> = {
   action: {
     name: 'Actions',
     alignment: 'flex-end',
-    isComponent: true
+    isComponent: true,
   },
 };

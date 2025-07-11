@@ -5,7 +5,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import Header from './header';
 import TeamDetails from './TeamDetails';
 
-
 const AddTeamInviteContainer = (props) => {
   const navigation = useNavigation();
   // const { sendTeamInvite, workspaceId } = props;

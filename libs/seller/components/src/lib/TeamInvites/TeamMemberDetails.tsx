@@ -131,6 +131,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         () => setEmailStatus({ message: '', isError: false }),
         15000
       );
+      //@ts-ignore
       setEmailTimeId(emailTimerId);
     }
   }, [emailStatus]);
@@ -141,6 +142,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         () => setPhoneStatus({ message: '', isError: false }),
         15000
       );
+      //@ts-ignore
       setPhoneTimeId(phoneTimerId);
     }
   }, [phoneStatus]);

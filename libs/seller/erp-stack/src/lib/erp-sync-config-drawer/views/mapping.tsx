@@ -6,10 +6,10 @@ import {
   Select,
   TextField,
 } from '@mui/material';
-import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ListData,
+  MasterEnum,
   codeToMaster,
   getWorkspace,
   getWorkspaceId,
@@ -23,12 +23,17 @@ import { camelCase, isEmpty, isUndefined, startCase } from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ERPDataSyncColumnMappingConfig } from '../hooks/mapping';
 import { useLocation } from 'react-router-dom';
+import { ColumnMappingDropDown, TextPair } from '../../helpers';
 
 interface MappingProps {
   onMappingComplete: () => any;
+  defaultSelectedMaster?: MasterEnum;
 }
 
-export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
+export const Mapping: React.FC<MappingProps> = ({
+  onMappingComplete,
+  defaultSelectedMaster,
+}) => {
   const location = useLocation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
@@ -62,6 +67,7 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
       let temp = { ...tempArr?.[selectedIndex] };
       temp = {
         ...temp,
+        error: false,
         selectedFileColumn: selectedValue,
       };
       tempArr[selectedIndex] = temp;
@@ -90,7 +96,13 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     //   });
     // }
   };
+  const filteredOptions = useMemo(() => {
+    const selectedValues = listData
+      .map((d) => d.selectedFileColumn?.value)
+      .filter((value) => value && value.trim() !== '');
 
+    return options.filter((option) => !selectedValues.includes(option.value));
+  }, [options, listData]);
   const getData = () => {
     return listData?.map((item, index) => {
       const firstText = item?.masterColumnLabel + (item?.required ? '*' : '');
@@ -106,13 +118,16 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
           // item?.selectedFileColumn?.value !== '+ Add Custom' ? (
           <div className="erp-mapping-input-container">
             <ColumnMappingDropDown
-              options={options}
+              options={filteredOptions}
               value={item?.selectedFileColumn}
               onChange={(e, selectedValue) => {
                 onSelectValue(index, selectedValue);
               }}
               itemIndex={index}
               error={item?.error}
+              errorMessage={
+                item?.error ? 'This is a required column' : undefined
+              }
             />
           </div>
         ),
@@ -144,7 +159,7 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
         //         style: {
         //           paddingLeft: 0,
         //           fontSize: 16,
-        //           fontFamily: 'Segoe-UI',
+        //           fontFamily: 'Segoe-UI-VF',
         //         },
         //       }}
         //     />
@@ -203,8 +218,10 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
 
     updateColumnMappingAPI({
       params: {
-        // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: selectedMaster.endsWith('Beat Plan')
+          ? codeToMaster['BeatPlan']
+          : // @ts-ignore
+            codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -217,16 +234,47 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
+    let master = selectedMaster?.split(' ')?.[0];
+    let beatType = null;
+    if (selectedMaster.endsWith('Beat Plan')) {
+      master = 'BeatPlan';
+      beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
+    }
+
     getErpColumnMappingRequest({
       params: {
         // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: codeToMaster[master],
         workspaceId,
+        ...(beatType ? { beatPlanType: beatType } : {}),
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
     });
   }, [selectedMaster]);
 
+  useEffect(() => {
+    if (defaultSelectedMaster) {
+      const master = () => {
+        switch (defaultSelectedMaster) {
+          case MasterEnum.CUSTOMER_MASTER:
+            return 'Customer Master';
+          case MasterEnum.PRODUCT_MASTER:
+            return 'Product Master';
+          case MasterEnum.INVOICE_INBOUND:
+            return 'Invoice Master';
+          case MasterEnum.LEDGER_DETAILS:
+            return 'Ledger Master';
+          case MasterEnum.PRICE_LIST:
+            return 'Price List';
+          case MasterEnum.CART_INBOUND:
+            return 'Order Master';
+          default:
+            return 'Customer Master';
+        }
+      };
+      setSelectedMaster(master());
+    }
+  }, [defaultSelectedMaster]);
   useEffect(() => {
     if (!getErpColumnMappingResponse) return;
 
@@ -373,6 +421,41 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
               <ListItemText
                 disableTypography
                 primary={'Price List'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'order'} value={'Order Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Order Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'cfa'} value={'Cfa Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Cfa Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'division'} value={'Division Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Division Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'customer beat plan'} value={'Customer Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Customer Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'route beat plan'} value={'Route Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Route Beat Plan'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>

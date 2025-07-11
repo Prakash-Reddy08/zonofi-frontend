@@ -1,0 +1,846 @@
+import React, { useEffect, useState } from 'react';
+import {
+  dispatch,
+  getSelectedErpType,
+  getSettingsPreference,
+  getWorkspace,
+  getWorkspaceId,
+  updatePreferences,
+  useAppSelector,
+  useErpFileUploadMutation,
+  useGetErpColumnMappingMutation,
+} from '@zonofi/sync-store';
+import './settings.scss';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import moment from 'moment';
+
+export const useSettings = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const getSettingsConfig = useAppSelector(getSettingsPreference);
+  const selectedErpType = useAppSelector(getSelectedErpType);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const companyCode = useAppSelector(getWorkspace)?.code; // Do not remove this line
+  const [loading, setLoading] = useState<boolean>(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
+  const [vouchersAlterId, setVouchersAlterId] = useState(null);
+  const [productHideAlterId, setProductHideAlterId] = useState(null);
+  const [voucherProductHideAlterId, setVoucherProductHideAlterId] =
+    useState(null);
+  const [customerHideAlterId, setCustomerHideAlterId] = useState(null);
+  const [voucherCustomerHideAlterId, setVoucherCustomerHideAlterId] =
+    useState(null);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const [isAllMapped, setIsAllMapped] = useState(false);
+  const [Mapped, setMapped] = useState(false);
+  const [salesOrderDate, setSalesOrderDate] = useState(null);
+
+  const [config, setConfig] = useState({
+    ipAddress: '',
+    port: '9000',
+    syncType: '',
+    frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
+    folderPath: '',
+    salesFolderPath: '',
+    invoicedFolderPath: '',
+    invoicedFolderPathCustom: '',
+    startDate: '',
+    customerStartDate: '',
+    productStartDate: '',
+    voucherProductStartDate: '',
+    voucherStartDate: '',
+    voucherCustomerStartDate: '',
+    salesOrderDate: '',
+    batchSize: '5000',
+    isProductMaster: false,
+    isVoucherProductMaster: false,
+    isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
+    isSyncVoucher: false,
+    isInvoicedDocuments: false,
+    isInvoicedDocumentCustom: false,
+    isSalesOrder: false,
+    isSyncCustomer: false,
+    isSyncProducts: false,
+    isSyncPriceList: false,
+    isSyncInvoices: false,
+    isSyncLedger: false,
+    isSyncCfa: false,
+    isSyncDivisions: false,
+    isAll: false,
+    latestAuditLogDate: null,
+    productAlterId: '0',
+    voucherProductAlterID: '0',
+    customerAlterId: '0',
+    voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
+    isTallyConnected: false,
+    companyName: '',
+    companyNamePrev: '',
+    totalBatches: '0',
+    uploadedBatches: '0',
+  });
+  const [isChanged, setChanged] = useState(false);
+  const [startDate, setStartDate] = useState<Date | null>(
+    config?.salesOrderDate ? new Date(config.salesOrderDate) : null
+  );
+  const [voucherStartDate, setVoucherStartDate] = useState<Date | null>(
+    config?.voucherStartDate ? new Date(config.voucherStartDate) : null
+  );
+  const [productStartDate, setProductStartDate] = useState<Date | null>(
+    config?.productStartDate ? new Date(config.productStartDate) : null
+  );
+  const [voucherProductStartDate, setVoucherProductStartDate] =
+    useState<Date | null>(
+      config?.voucherProductStartDate
+        ? new Date(config.voucherProductStartDate)
+        : null
+    );
+  const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
+    config?.customerStartDate ? new Date(config.customerStartDate) : null
+  );
+  const [voucherCustomerStartDate, setVoucherCustomerStartDate] =
+    useState<Date | null>(
+      config?.voucherCustomerStartDate
+        ? new Date(config.voucherCustomerStartDate)
+        : null
+    );
+
+  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
+  const [isProductMapped, setIsProductMapped] = useState(false);
+  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
+  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
+  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isCfaMapped, setIsCfaMapped] = useState(false);
+  const [isDivisionMapped, setIsDivisionMapped] = useState(false);
+
+  const getDataFromPrefAndUpdateStore = async () => {
+    //@ts-ignore
+    const pref = await window.electron.getPreferences();
+    const workspaceIdPref = workspaceId || pref?.userData?.workspaceId;
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+
+      setProductHideAlterId(
+        Number(
+          pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
+            pref?.settings?.companyGuidPrev
+          ]
+        ) || null
+      );
+
+      setVoucherProductHideAlterId(
+        Number(
+          pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
+            pref?.settings?.companyGuidPrev
+          ]
+        ) || null
+      );
+
+      setCustomerHideAlterId(
+        Number(
+          pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
+            pref?.settings?.companyGuidPrev
+          ]
+        ) || null
+      );
+      setVoucherCustomerHideAlterId(
+        Number(
+          pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
+            pref?.settings?.companyGuidPrev
+          ]
+        ) || null
+      );
+      setVouchersAlterId(
+        Number(
+          pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
+            pref?.settings?.companyGuidPrev
+          ]
+        ) || null
+      );
+
+      dispatch(
+        updatePreferences({
+          ipAddress: pref?.settings?.ipAddress,
+          port: pref?.settings?.port || '9000',
+          startDate: pref?.settings?.startDate,
+          customerStartDate: pref?.settings?.customerStartDate,
+          voucherCustomerStartDate: pref?.settings?.voucherCustomerStartDate,
+          productStartDate: pref?.settings?.productStartDate,
+          voucherProductStartDate: pref?.settings?.voucherProductStartDate,
+          voucherStartDate: pref?.settings?.voucherStartDate,
+          salesOrderDate: pref?.settings?.salesOrderDate,
+          folderPath: pref?.settings?.folderPath,
+          syncType: pref?.settings?.syncType,
+          frequency:
+            pref?.settings?.frequency ??
+            (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
+          batchSize: pref?.settings?.batchSize || '5000',
+          isProductMaster: pref?.settings?.isProductMaster,
+          isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
+          isCustomerMaster: pref?.settings?.isCustomerMaster,
+          isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
+          isSyncVoucher: pref?.settings?.isSyncVoucher,
+          isInvoicedDocuments: pref?.settings?.isInvoicedDocuments,
+          isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
+          isSalesOrder: pref?.settings?.isSalesOrder,
+          latestAuditLogDate: pref?.settings?.latestAuditLogDate,
+          totalBatches: pref?.settings?.totalBatches,
+          uploadedBatches: pref?.settings?.uploadedBatches,
+          salesFolderPath: pref?.settings?.salesFolderPath,
+          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
+          invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
+          isSyncCustomer: pref?.settings?.isSyncCustomer,
+          isSyncProducts: pref?.settings?.isSyncProducts,
+          isSyncPriceList: pref?.settings?.isSyncPriceList,
+          isSyncInvoices: pref?.settings?.isSyncInvoices,
+          isSyncLedger: pref?.settings?.isSyncLedger,
+          isSyncDivisions: pref?.settings?.isSyncDivisions,
+          isSyncCfa: pref?.settings?.isSyncCfa,
+          isAll: pref?.settings?.isAll,
+          isTallyConnected: pref?.settings?.isTallyConnected,
+          customerAlterId:
+            pref?.CUSTOMER_ALTERID?.[workspaceIdPref]?.[
+              pref?.settings?.companyGuidPrev
+            ],
+          productAlterId:
+            pref?.PRODUCT_ALTERID?.[workspaceIdPref]?.[
+              pref?.settings?.companyGuidPrev
+            ],
+          voucherProductAlterID:
+            pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref]?.[
+              pref?.settings?.companyGuidPrev
+            ],
+          voucherAlterId:
+            pref?.VOUCHERS_ALTERID?.[workspaceIdPref]?.[
+              pref?.settings?.companyGuidPrev
+            ],
+          voucherCustomerAlterId:
+            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref]?.[
+              pref?.settings?.companyGuidPrev
+            ],
+        })
+      );
+    });
+  };
+
+  const saveChangesNavigation = () => {
+    if (selectedErpType === 'TALLY') {
+      navigate('/home?screen=companies');
+    } else {
+      navigate('/home?screen=syncHistory');
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    let isSalesDateUpdated = false;
+    //@ts-ignore
+    const pref = await window.electron.getPreferences();
+    const workspaceIdPref = workspaceId || pref?.userData?.workspaceId;
+
+    try {
+      //@ts-ignore
+      if (window.electron?.getPreferences) {
+        //@ts-ignore
+        const pref = await window.electron.getPreferences();
+
+        if (config?.salesOrderDate !== pref?.settings?.salesOrderDate) {
+          isSalesDateUpdated = true;
+        }
+
+        //@ts-ignore
+        await window?.electron?.setPreferences({
+          ...pref,
+          PRODUCT_ALTERID: {
+            ...pref?.PRODUCT_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.PRODUCT_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.productAlterId,
+            },
+          },
+          TEMP_PRODUCT_ALTERID: {
+            ...pref?.TEMP_PRODUCT_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_PRODUCT_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.productAlterId,
+            },
+          },
+          VOUCHERS_PRODUCTS_ALTERID: {
+            ...pref?.VOUCHERS_PRODUCTS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherProductAlterID,
+            },
+          },
+          TEMP_VOUCHERS_PRODUCTS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherProductAlterID,
+            },
+          },
+          CUSTOMER_ALTERID: {
+            ...pref?.CUSTOMER_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.CUSTOMER_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.customerAlterId,
+            },
+          },
+          TEMP_CUSTOMER_ALTERID: {
+            ...pref?.TEMP_CUSTOMER_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_CUSTOMER_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.customerAlterId,
+            },
+          },
+          VOUCHERS_ALTERID: {
+            ...pref?.VOUCHERS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.VOUCHERS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherAlterId,
+            },
+          },
+          TEMP_VOUCHERS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_VOUCHERS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherAlterId,
+            },
+          },
+          VOUCHERS_CUSTOMERS_ALTERID: {
+            ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherCustomerAlterId,
+            },
+          },
+          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherCustomerAlterId,
+            },
+          },
+          settings: {
+            ...pref?.settings,
+            ipAddress: config?.ipAddress,
+            port: config?.port,
+            startDate: config?.startDate,
+            customerStartDate: config?.customerStartDate,
+            voucherCustomerStartDate: config?.voucherCustomerStartDate,
+            productStartDate: config?.productStartDate,
+            voucherProductStartDate: config?.voucherProductStartDate,
+            voucherStartDate: config?.voucherStartDate,
+            salesOrderDate: new Date(config.salesOrderDate).getTime(),
+            folderPath: config?.folderPath,
+            syncType: config?.syncType,
+            frequency: config?.frequency,
+            batchSize: config?.batchSize,
+            isProductMaster: config?.isProductMaster,
+            isVoucherProductMaster: config?.isVoucherProductMaster,
+            isCustomerMaster: config?.isCustomerMaster,
+            isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
+            isSyncVoucher: config?.isSyncVoucher,
+            isInvoicedDocuments: config?.isInvoicedDocuments,
+            isInvoicedDocumentCustom: config?.isInvoicedDocumentCustom,
+            isSalesOrder: config?.isSalesOrder,
+            latestAuditLogDate: isSalesDateUpdated
+              ? new Date(config?.salesOrderDate).getTime()
+              : config?.latestAuditLogDate,
+            totalBatches: config?.totalBatches,
+            uploadedBatches: config?.uploadedBatches,
+            salesFolderPath: config?.salesFolderPath,
+            invoicedFolderPath: config?.invoicedFolderPath,
+            invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
+            isSyncCustomer: config?.isSyncCustomer,
+            isSyncProducts: config?.isSyncProducts,
+            isSyncPriceList: config?.isSyncPriceList,
+            isSyncInvoices: config?.isSyncInvoices,
+            isSyncLedger: config?.isSyncLedger,
+            isSyncDivisions: config?.isSyncDivisions,
+            isSyncCfa: config?.isSyncCfa,
+            isAll: config?.isAll,
+            isTallyConnected: config?.isTallyConnected,
+          },
+        });
+      }
+
+      // @ts-ignore
+      window.electron.initializeAutomaticSync();
+
+      // Get preferences before using them
+      // @ts-ignore
+      const preferences = await window.electron?.getPreferences();
+
+      // Update alter ID handler to use preferences
+      // @ts-ignore
+      window.electron.setAlterId4({
+        workspaceId,
+        companyNamePrev: preferences?.settings?.companyNamePrev,
+      });
+
+      getDataFromPrefAndUpdateStore();
+      localStorage.setItem('settingsSaved', 'true');
+      setChanged(false);
+      saveChangesNavigation();
+      toast.success('Changes Saved Successfully.', {
+        position: 'top-right',
+        autoClose: 3000,
+      });
+    } catch (error) {
+      console.error('Error saving preferences:', error);
+    }
+  };
+
+  const onChangeVal = (name, value) => {
+    const temp = { ...config };
+    temp[name] = value;
+    setConfig({ ...temp });
+    setChanged(true);
+  };
+
+  const handleSelectFolder = async () => {
+    //@ts-ignore
+    window.electron
+      .selectFolder()
+      .then((response) => {
+        console.log('Raw API Response:', response);
+        if (response?.success) {
+          onChangeVal('folderPath', response?.folderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
+  const handleSalesSelectFolder = async () => {
+    //@ts-ignore
+    window.electron
+      .selectSalesFolder()
+      .then((response) => {
+        console.log('Raw API Response2:', response);
+        if (response?.success) {
+          onChangeVal('salesFolderPath', response?.salesFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
+  const handleInvoicedFolderChange = async () => {
+    //@ts-ignore
+    window.electron
+      .selectInvoicedFolder()
+      .then((response) => {
+        console.log('Raw API Response3:', response);
+        if (response?.success) {
+          onChangeVal('invoicedFolderPath', response?.invoicedFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
+  const handleInvoicedFolderChangeCustom = async () => {
+    //@ts-ignore
+    window.electron
+      .selectInvoicedFolderCustom()
+      .then((response) => {
+        console.log('Raw API Response3:', response);
+        if (response?.success) {
+          onChangeVal(
+            'invoicedFolderPathCustom',
+            response?.invoicedFolderPathCustom
+          );
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
+  const unmappedColumns: string[] = [
+    !isProductMapped && 'Products',
+    !isInvoiceMapped && 'Invoices',
+    !isPriceListMapped && 'Price List',
+    !isCustomerMapped && 'Customers',
+    !isLedgerMapped && 'Ledgers',
+    !isCfaMapped && 'CFA',
+    !isDivisionMapped && 'Divisions',
+  ].filter(Boolean) as string[];
+
+  const handleCheckConfiguration = () => {
+    const masters = [
+      'CUSTOMER_MASTER',
+      'PRODUCT_MASTER',
+      'LEDGER_DETAILS',
+      'INVOICE_INBOUND',
+      'PRICE_LIST',
+    ];
+
+    Promise.all(
+      masters.map((master) =>
+        erpColumnMapping({
+          params: {
+            master,
+            workspaceId,
+          },
+        }).unwrap()
+      )
+    )
+      .then((responses) => {
+        responses.forEach((response, index) => {
+          const master = masters[index];
+          const isMapped = response?.isMapped === true;
+
+          switch (master) {
+            case 'CUSTOMER_MASTER':
+              setIsCustomerMapped(isMapped);
+              break;
+            case 'PRODUCT_MASTER':
+              setIsProductMapped(isMapped);
+              break;
+            case 'LEDGER_DETAILS':
+              setIsLedgerMapped(isMapped);
+              break;
+            case 'INVOICE_INBOUND':
+              setIsInvoiceMapped(isMapped);
+              break;
+            case 'PRICE_LIST':
+              setIsPriceListMapped(isMapped);
+              break;
+            default:
+              break;
+          }
+        });
+
+        // Check if all masters are mapped
+        const allMapped = responses.every(
+          (response) => response?.isMapped === true
+        );
+        setIsAllMapped(allMapped);
+      })
+      .catch((error) => {
+        console.error('Error fetching column mappings:', error);
+      });
+  };
+
+  const handleGoToWebApp = () => {
+    const url =
+      process.env.NX_APP_ENV === 'PROD'
+        ? 'https://app-prod.zono.digital/'
+        : 'https://app-qa.zono.digital/';
+    window.open(url, '_blank');
+  };
+
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
+      //@ts-ignore
+      window.electron
+        .moveLocalFiles({
+          folderPath: config?.folderPath,
+        })
+        .then((response: { success: boolean; message: string }) => {
+          setIsSyncing(false);
+        })
+        .catch((err) => {
+          setIsSyncing(false);
+        });
+    }
+  }, [erpFileUploadAPIResponse]);
+
+  useEffect(() => {
+    setConfig({
+      ipAddress: getSettingsConfig?.ipAddress,
+      port: getSettingsConfig?.port || '9000',
+      startDate: getSettingsConfig?.startDate,
+      customerStartDate: getSettingsConfig?.customerStartDate,
+      voucherCustomerStartDate: getSettingsConfig?.voucherCustomerStartDate,
+      productStartDate: getSettingsConfig?.productStartDate,
+      voucherProductStartDate: getSettingsConfig?.voucherProductStartDate,
+      voucherStartDate: getSettingsConfig?.voucherStartDate,
+      salesOrderDate: getSettingsConfig?.salesOrderDate,
+      syncType: getSettingsConfig?.syncType,
+      frequency:
+        getSettingsConfig?.frequency ??
+        (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
+      folderPath: getSettingsConfig?.folderPath,
+      batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
+      isProductMaster: getSettingsConfig?.isProductMaster,
+      isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
+      isCustomerMaster: getSettingsConfig?.isCustomerMaster,
+      isVoucherCustomerMaster: getSettingsConfig?.isVoucherCustomerMaster,
+      isSyncVoucher: getSettingsConfig?.isSyncVoucher,
+      isInvoicedDocuments: getSettingsConfig?.isInvoicedDocuments,
+      isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
+      isSalesOrder: getSettingsConfig?.isSalesOrder,
+      latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
+      totalBatches: getSettingsConfig?.totalBatches,
+      uploadedBatches: getSettingsConfig?.uploadedBatches,
+      salesFolderPath: getSettingsConfig?.salesFolderPath,
+      invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
+      invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
+      isSyncCustomer: getSettingsConfig?.isSyncCustomer,
+      isSyncProducts: getSettingsConfig?.isSyncProducts,
+      isSyncPriceList: getSettingsConfig?.isSyncPriceList,
+      isSyncInvoices: getSettingsConfig?.isSyncInvoices,
+      isSyncLedger: getSettingsConfig?.isSyncLedger,
+      isSyncDivisions: getSettingsConfig?.isSyncDivisions,
+      isSyncCfa: getSettingsConfig?.isSyncCfa,
+      isAll: getSettingsConfig?.isAll,
+      customerAlterId: getSettingsConfig?.customerAlterId,
+      productAlterId: getSettingsConfig?.productAlterId,
+      voucherProductAlterID: getSettingsConfig?.voucherProductAlterID,
+      voucherAlterId: getSettingsConfig?.voucherAlterId,
+      voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
+      isTallyConnected: getSettingsConfig?.isTallyConnected,
+      companyName: getSettingsConfig?.companyName,
+      companyNamePrev: getSettingsConfig?.companyNamePrev,
+    });
+  }, [getSettingsConfig, location?.pathname]);
+
+  useEffect(() => {
+    const fetchMappings = async () => {
+      setLoading(true);
+      try {
+        const masters = [
+          'CUSTOMER_MASTER',
+          'PRODUCT_MASTER',
+          'LEDGER_DETAILS',
+          'INVOICE_INBOUND',
+          'PRICE_LIST',
+          'CFA_MASTER',
+          'DIVISION_MASTER',
+        ];
+
+        const responses = await Promise.all(
+          masters.map((master) =>
+            erpColumnMapping({
+              params: {
+                master,
+                workspaceId,
+              },
+            }).unwrap()
+          )
+        );
+
+        responses.forEach((response, index) => {
+          const master = masters[index];
+          const isMapped = response?.isMapped === true;
+
+          switch (master) {
+            case 'CUSTOMER_MASTER':
+              setIsCustomerMapped(isMapped);
+              break;
+            case 'PRODUCT_MASTER':
+              setIsProductMapped(isMapped);
+              break;
+            case 'LEDGER_DETAILS':
+              setIsLedgerMapped(isMapped);
+              break;
+            case 'INVOICE_INBOUND':
+              setIsInvoiceMapped(isMapped);
+              break;
+            case 'PRICE_LIST':
+              setIsPriceListMapped(isMapped);
+              break;
+            case 'CFA_MASTER':
+              setIsCfaMapped(isMapped);
+              break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
+              break;
+            default:
+              break;
+          }
+        });
+
+        const mappedMaster = responses.some(
+          (response) => response?.isMapped === true
+        );
+        setIsAllMapped(mappedMaster);
+        // handleCheckConfiguration();
+      } catch (error) {
+        console.error('Error fetching column mappings:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (workspaceId && selectedErpType === 'CUSTOM') {
+      fetchMappings();
+    }
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (isAllMapped) {
+      setMapped(true);
+      console.log(true);
+    } else {
+      setMapped(false);
+      console.log('falseeee');
+    }
+  }, [isAllMapped]);
+
+  useEffect(() => {
+    getDataFromPrefAndUpdateStore();
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (!config.isCustomerMaster) {
+      setConfig((prev) => ({
+        ...prev,
+        isVoucherCustomerMaster: false,
+      }));
+    }
+  }, [config?.isCustomerMaster]);
+
+  useEffect(() => {
+    if (!config.isProductMaster) {
+      setConfig((prev) => ({
+        ...prev,
+        isVoucherProductMaster: false,
+      }));
+    }
+  }, [config?.isProductMaster]);
+
+  useEffect(() => {
+    if (!config?.voucherCustomerStartDate) {
+      setConfig((prev) => ({
+        ...prev,
+        voucherCustomerStartDate: moment().format('YYYYMMDD'),
+      }));
+    }
+  }, [config?.voucherCustomerStartDate]);
+
+  useEffect(() => {
+    if (!config?.isSyncVoucher) {
+      setConfig((prev) => ({
+        ...prev,
+        isInvoicedDocuments: false,
+      }));
+    }
+  }, [config?.isSyncVoucher]);
+
+  useEffect(() => {
+    if (config?.productStartDate) {
+      setProductStartDate(moment(config.productStartDate).toDate());
+    }
+  }, [config?.productStartDate]);
+
+  useEffect(() => {
+    if (config?.voucherProductStartDate) {
+      setVoucherProductStartDate(
+        moment(config.voucherProductStartDate).toDate()
+      );
+    }
+  }, [config?.voucherProductStartDate]);
+
+  useEffect(() => {
+    if (config?.customerStartDate) {
+      setCustomerStartDate(moment(config.customerStartDate).toDate());
+    }
+  }, [config?.customerStartDate]);
+
+  useEffect(() => {
+    if (config?.voucherCustomerStartDate) {
+      setVoucherCustomerStartDate(
+        moment(config.voucherCustomerStartDate).toDate()
+      );
+    }
+  }, [config?.voucherCustomerStartDate]);
+
+  useEffect(() => {
+    if (config?.voucherStartDate) {
+      setVoucherStartDate(moment(config.voucherStartDate).toDate());
+    }
+  }, [config?.voucherStartDate]);
+
+  useEffect(() => {
+    if (config?.salesOrderDate) {
+      setSalesOrderDate(moment(config.salesOrderDate).toDate());
+    }
+  }, [config?.salesOrderDate]);
+
+  useEffect(() => {
+    if (config?.latestAuditLogDate) {
+      setSalesOrderDate(moment(config?.latestAuditLogDate).toDate());
+    }
+  }, [config?.latestAuditLogDate]);
+
+  return {
+    getSettingsConfig,
+    selectedErpType,
+    workspaceId,
+    companyCode,
+    erpFileUploadAPIResponse,
+    unmappedColumns,
+    loading,
+    isSyncing,
+    erpFileUploadAPI,
+    vouchersAlterId,
+    productHideAlterId,
+    voucherProductHideAlterId,
+    customerHideAlterId,
+    voucherCustomerHideAlterId,
+    erpColumnMapping,
+    isAllMapped,
+    Mapped,
+    config,
+    isChanged,
+    startDate,
+    voucherStartDate,
+    productStartDate,
+    voucherProductStartDate,
+    customerStartDate,
+    voucherCustomerStartDate,
+    isCustomerMapped,
+    isProductMapped,
+    isLedgerMapped,
+    isInvoiceMapped,
+    isPriceListMapped,
+    isCfaMapped,
+    isDivisionMapped,
+    getDataFromPrefAndUpdateStore,
+    saveChangesNavigation,
+    handleSubmit,
+    onChangeVal,
+    handleSelectFolder,
+    handleSalesSelectFolder,
+    handleInvoicedFolderChange,
+    handleInvoicedFolderChangeCustom,
+    handleCheckConfiguration,
+    handleGoToWebApp,
+    setConfig,
+    setMapped,
+    setIsCustomerMapped,
+    setIsProductMapped,
+    setIsLedgerMapped,
+    setIsInvoiceMapped,
+    setIsPriceListMapped,
+    setStartDate,
+    setVoucherStartDate,
+    setProductStartDate,
+    setVoucherProductStartDate,
+    setCustomerStartDate,
+    setVoucherCustomerStartDate,
+    setSalesOrderDate,
+  };
+};

@@ -54,17 +54,19 @@ const flowActionParameterSchema = z.object({
   flow_id: z.string(),
   flow_cta: z.string(),
   flow_action: z.string(),
-  flow_action_payload: z.object({
-    screen: z.string(),
-  }),
+  flow_action_payload: z
+    .object({
+      screen: z.string(),
+    })
+    .optional(),
 });
 
-const flowActionSchema = z.object({
+export const flowActionSchema = z.object({
   name: z.string(),
   parameters: flowActionParameterSchema,
 });
 
-const buttonsActionSchema = z.object({
+export const buttonsActionSchema = z.object({
   buttons: z.array(
     z.object({
       type: z.literal('reply'),
@@ -81,10 +83,10 @@ const rowSchema = z.object({
 
 const sectionSchema = z.object({
   rows: z.array(rowSchema),
-  title: z.string(),
+  title: z.string().optional(),
 });
 
-const listActionSchema = z.object({
+export const listActionSchema = z.object({
   button: z.string(),
   sections: z.array(sectionSchema),
 });
@@ -94,7 +96,7 @@ const parametersSchema = z.object({
   url: z.string(),
 });
 
-const ctaUrlSchema = z.object({
+export const ctaUrlSchema = z.object({
   name: z.string(),
   parameters: parametersSchema,
 });

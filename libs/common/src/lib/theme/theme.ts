@@ -36,7 +36,7 @@ const themeConfig: ThemeConfig = {
     chat: {
       message: {
         background: {
-          sender: colors.cerulean,
+          sender: colors.lavenderWeb,
           receiver: colors.white,
           failure: colors.msgFailure,
         },

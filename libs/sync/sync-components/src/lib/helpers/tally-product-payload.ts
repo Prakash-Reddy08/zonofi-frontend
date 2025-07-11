@@ -1,7 +1,8 @@
 // Gives all the alterIds within the given date range
 export const getTallyProductAlterIdsWithinDateRange = (
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ) => {
   return `
     <ENVELOPE>
@@ -17,6 +18,11 @@ export const getTallyProductAlterIdsWithinDateRange = (
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -33,7 +39,8 @@ export const getTallyProductAlterIdsWithinDateRange = (
 
 export const getTallyProductsWithinAlterIds = (
   alterId1: string,
-  alterId2: string
+  alterId2: string,
+  companyName?: string
 ) => {
   return `
     <ENVELOPE>
@@ -47,12 +54,17 @@ export const getTallyProductsWithinAlterIds = (
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                      ${
+                        companyName
+                          ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                          : ''
+                      }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
                         <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMSTOCKITEMCOL">
                             <TYPE>STOCKITEM</TYPE>
-                            <FETCH>NAME,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST</FETCH>
+                            <FETCH>NAME,PARENT,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST,DENOMINATOR,ADDITIONALUNITS,BASEUNITS</FETCH>
                             <FILTER>Masterfilter</FILTER>
                         </COLLECTION>
                         <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID &gt;= ${alterId1} &amp; $ALTERID &lt;= ${alterId2}
@@ -65,7 +77,10 @@ export const getTallyProductsWithinAlterIds = (
 };
 
 // Gives data > given alterId
-export const getTallyProductsWithAlterId = (alterId: string) => {
+export const getTallyProductsWithAlterId = (
+  alterId: string,
+  companyName: string
+) => {
   return `
     <ENVELOPE>
         <HEADER>
@@ -78,12 +93,17 @@ export const getTallyProductsWithAlterId = (alterId: string) => {
             <DESC>
                 <STATICVARIABLES>
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+                        ${
+                          companyName
+                            ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                            : ''
+                        }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
                         <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMSTOCKITEMCOL">
                             <TYPE>STOCKITEM</TYPE>
-                            <FETCH>NAME,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST</FETCH>
+                            <FETCH>NAME,PARENT,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST,STANDARDPRICELIST,STANDARDCOSTLIST,DENOMINATOR,ADDITIONALUNITS,BASEUNITS</FETCH>
                             <FILTER>Masterfilter</FILTER>
                         </COLLECTION>
                         <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID > ${alterId}</SYSTEM>
@@ -97,7 +117,8 @@ export const getTallyProductsWithAlterId = (alterId: string) => {
 // Gives data for given date range
 export const getTallyProductsWithDateRange = (
   fromDate: string,
-  toDate: string
+  toDate: string,
+  companyName?: string
 ) => {
   return `
     <ENVELOPE>
@@ -113,12 +134,17 @@ export const getTallyProductsWithDateRange = (
                     <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                     <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
                     <SVTODATE Type="DATE">${toDate}</SVTODATE>
+                    ${
+                      companyName
+                        ? `<SVCURRENTCOMPANY>${companyName}</SVCURRENTCOMPANY>`
+                        : ''
+                    }
                 </STATICVARIABLES>
                 <TDL>
                     <TDLMESSAGE>
                         <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMSTOCKITEMCOL">
                             <TYPE>STOCKITEM</TYPE>
-                            <FETCH>NAME,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST</FETCH>
+                            <FETCH>NAME,PARENT,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST,STANDARDPRICELIST,STANDARDCOSTLIST,DENOMINATOR,ADDITIONALUNITS,BASEUNITS</FETCH>
                         </COLLECTION>
                     </TDLMESSAGE>
                 </TDL>

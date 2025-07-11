@@ -1,8 +1,8 @@
 import moment from 'moment';
 import React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import {
   HeaderWithSub,

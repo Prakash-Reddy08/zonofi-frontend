@@ -3,7 +3,7 @@ import {
   ChannelTypeEnum,
   closeChatActionDrawer,
   dispatch,
-  getAllChannelsAndThreads,
+  getChannelById,
   getChatActionDrawer,
   getCurrentChannel,
   getCurrentChannelId,
@@ -29,7 +29,6 @@ import { Z_SVGS } from '../assets';
 import { sum } from 'lodash';
 import moment from 'moment';
 import { MessageType } from '@zonofi/common';
-import { PendingInvoiceList } from './pending-invoice-list';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -69,9 +68,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open } = actionDrawer;
   const channelId = useAppSelector(getCurrentChannelId);
-  const currentChannelRes = getAllChannelsAndThreads(store.getState())[
-    channelId
-  ];
+  const currentChannelRes = getChannelById(channelId)(store.getState());
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 

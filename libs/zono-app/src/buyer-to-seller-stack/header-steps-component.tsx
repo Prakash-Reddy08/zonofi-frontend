@@ -9,7 +9,7 @@ import {
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
-import { titleTruncate } from '@zonofi/common';
+import { isIos, titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
 
@@ -64,11 +64,15 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   return (
     <View
       style={[
-        globalStyles.mT28,
+        globalStyles.shadowEffect,
         {
           backgroundColor: colors['lightTheme'].white,
-          elevation: 5,
           zIndex: 99,
+          shadowOffset: {
+            width: 2,
+            height: 8,
+          },
+          shadowOpacity: 0.3,
         },
       ]}
     >
@@ -76,7 +80,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.mT20,
+          isIos() ? globalStyles.mT6 : globalStyles.mT14,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
@@ -107,7 +111,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           style={[
             globalStyles.flex1,
             globalStyles.mL14,
-            { alignItems: 'flex-start' },
+            globalStyles.alignSelfFlexStart,
           ]}
         >
           <Text
@@ -172,12 +176,7 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
           showSearchIcon
           iconColor={colors['lightTheme'].secondaryBlack}
           placeholderTextColor={colors['lightTheme'].textSecondary}
-          placeHolderStyle={[
-            globalStyles.ttHovesRegular16,
-            globalStyles.pH10,
-            globalStyles.height40,
-            globalStyles.pV0,
-          ]}
+          placeHolderStyle={[globalStyles.pH10, globalStyles.height40]}
           ICON_SIZE={16}
           autoFocus={autoFocus}
           onPress={() => {

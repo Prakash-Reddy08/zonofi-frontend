@@ -45,7 +45,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const onAddMember = () => {
     assignTeamMemberOrCustomer({
       workspaceId,
-      customerIds: [customerId],
+      customerIds: customerId ? [customerId] : [],
       teamMemberIds: [teamMemberId],
     });
     fetchAllList();
@@ -88,25 +88,27 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
         return (
           <span
             style={{
-              ...theme.fontConfig.semiBold,
+              ...theme.fontConfig.regular,
               fontSize: 16,
-              color: '#6BBE4D',
+              color: '#2ABB7F',
               alignItems: 'center',
               justifyContent: 'center',
               display: 'flex',
               gap: '4px',
             }}
           >
-            <img
+            {/* <img
               alt=""
               src={SHARED_SVGS.Verified}
               style={{ marginRight: 4, height: 16 }}
+            /> */}
+            <SHARED_SVGS.VerificationSuccess
+              style={{ marginRight: 4, marginTop: 2, height: 20 }}
             />
             Assigned
-            <img
-              src={SHARED_SVGS.DeleteIcon}
-              alt=""
-              style={{ marginLeft: 12, height: 20, cursor: 'pointer' }}
+            <SHARED_SVGS.DeleteIcon
+              color="#DD360C"
+              style={{ marginLeft: 8, height: 20, cursor: 'pointer' }}
               onClick={() => {
                 onRemoveMember();
               }}

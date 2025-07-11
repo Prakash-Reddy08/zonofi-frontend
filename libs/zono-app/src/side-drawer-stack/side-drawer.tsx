@@ -1,20 +1,28 @@
+import React from 'react';
+import {
+  LayoutChangeEvent,
+  Platform,
+  View,
+  TouchableOpacity,
+} from 'react-native';
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
   DrawerItem,
 } from '@react-navigation/drawer';
-import { LayoutChangeEvent, View } from 'react-native';
 import { Text, Avatar } from '../common';
 import {
+  DevicePlatform,
   dispatch,
   getUserData,
+  getUserId,
   getWorkspace,
   logOut,
   store,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetDocumentsQuery,
   useLogoutMutation,
+  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -26,14 +34,13 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
-import React from 'react';
-import { Divider } from 'react-native-paper';
-import { TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
-import { InviteUserType } from '../types';
+import { AppName, InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
+import { upperCase } from 'lodash';
 
 export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const {
@@ -42,13 +49,15 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     email,
     mobile,
   } = useAppSelector(getUserData);
-
   const workspace = getWorkspace(store.getState());
-  const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
-  const [height, setHeight] = React.useState(50);
+  const userId = useAppSelector(getUserId);
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
-  const [logout] = useLogoutMutation();
+  const [logoutApi] = useLogoutMutation();
+  const [updateFCMToken] = useUpdateFCMTokenMutation();
+
+  const [height, setHeight] = React.useState(50);
+  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
 
   const onLayoutChange = (event: LayoutChangeEvent) => {
     setHeight(event.nativeEvent.layout.height);
@@ -76,9 +85,26 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     return tag;
   }, [workspaceRoles, loggedInUserType]);
 
-  const onLogout = () => {
-    logout();
-    dispatch(logOut());
+  const handleLogout = async () => {
+    try {
+      await logoutApi().unwrap();
+      await updateFCMToken({
+        appName: AppName.SELLER,
+        devicePlatform: upperCase(Platform.OS) as DevicePlatform,
+        token: '',
+        userId: userId,
+        deviceId: '',
+        sellerWorkspaceId: workspace?.id,
+      }).unwrap();
+    } finally {
+      setTimeout(() => {
+        dispatch(logOut());
+        props.navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+          screen: ZONOAPPROUTES.LOGIN_SCREEN,
+        });
+        setIsLoggingOut(false);
+      }, 100);
+    }
   };
 
   const topItem = [
@@ -123,20 +149,13 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
-      onPress: onLogout,
+      onPress: () => {
+        setIsLoggingOut(true);
+        handleLogout();
+      },
       color: colors['lightTheme'].danger,
     },
   ];
-
-  React.useEffect(() => {
-    fetchProfilePic({
-      workspaceId: workspace.id,
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: workspace.id,
-      documentType: 'customer',
-    });
-  }, []);
 
   return (
     <DrawerContentScrollView
@@ -148,7 +167,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
           title={firstName}
-          profileUrl={profilePicRes?.data?.[0]?.url}
+          profileUrl={workspace?.profilePic}
           size={56}
         />
         <View style={[globalStyles.gap6, globalStyles.mL16]}>
@@ -180,10 +199,10 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                     globalStyles.pV2,
                     globalStyles.pH6,
                     globalStyles.mT2,
+                    globalStyles.alignSelfFlexStart,
                     {
-                      color: '#2ABB7F',
-                      backgroundColor: '#CDFAE4',
-                      alignSelf: 'flex-start',
+                      color: colors['lightTheme'].limeGreen,
+                      backgroundColor: colors['lightTheme'].roseQuartz,
                     },
                   ]}
                 >
@@ -207,7 +226,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
               globalStyles.ttHovesRegular12,
               globalStyles.lineHeight14,
               {
-                color: '#626F86',
+                color: colors['lightTheme'].darkGrey,
               },
             ]}
             selectable
@@ -219,7 +238,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
               globalStyles.ttHovesRegular12,
               globalStyles.lineHeight14,
               {
-                color: '#626F86',
+                color: colors['lightTheme'].darkGrey,
               },
             ]}
             selectable
@@ -255,7 +274,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
           {topItem.map((item, index) => (
             <DrawerItem
               key={index}
-              label={({ focused }) => (
+              label={() => (
                 <Text
                   style={[
                     globalStyles.ttHovesMedium18,
@@ -265,7 +284,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
                   {item.name}
                 </Text>
               )}
-              icon={({ focused }) => item.icon}
+              icon={() => item.icon}
               onPress={item.onPress}
             />
           ))}
@@ -274,29 +293,50 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
           {bottomItem.map((item, index) => (
             <DrawerItem
               key={index}
-              label={({ focused }) => (
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium18,
-                    { color: item?.color || '#626F86' },
-                  ]}
-                >
-                  {item.name}
-                </Text>
+              label={() => (
+                <View style={[globalStyles.flexRowAlCenter]}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium18,
+                      {
+                        color: item?.color || colors['lightTheme'].darkGrey,
+                        opacity: isLoggingOut ? 0.5 : 1,
+                      },
+                    ]}
+                  >
+                    {item.name}
+                  </Text>
+                  {isLoggingOut && (
+                    <ActivityIndicator
+                      size="small"
+                      color={item?.color || colors['lightTheme'].darkGrey}
+                      style={[
+                        globalStyles.posAbsolute,
+                        globalStyles.posTop0,
+                        globalStyles.posBottom0,
+                        globalStyles.posRight0,
+                        globalStyles.posLeft0,
+                      ]}
+                    />
+                  )}
+                </View>
               )}
-              icon={({ focused }) => item.icon}
+              icon={() => item.icon}
               onPress={item.onPress}
+              pressColor={colors['lightTheme'].white}
             />
           ))}
+
           <DrawerItem
             pressColor={colors['lightTheme'].white}
-            label={({ focused }) => (
+            label={() => (
               <Text
                 style={[
                   globalStyles.ttHovesRegular16,
                   globalStyles.lineHeight16,
                   globalStyles.mB18,
-                  { color: '#B3B9C4', letterSpacing: -0.14 },
+                  globalStyles.letterSpaceMinusZeroPointOneFour,
+                  { color: colors['lightTheme'].midGrey },
                 ]}
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
@@ -335,11 +375,7 @@ const BackButton = () => {
         type={'entypo'}
         color={colors['lightTheme'].white}
         size={18}
-        style={[
-          {
-            right: 30,
-          },
-        ]}
+        style={{ right: 30 }}
       />
     </View>
   );

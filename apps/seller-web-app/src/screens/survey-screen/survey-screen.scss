@@ -1,0 +1,40 @@
+.survey-screen {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 6px;
+  flex: 1;
+  overflow: hidden;
+  margin: 8px;
+
+  &-header {
+    padding: 0 20px;
+  }
+
+  &-table {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  &-kebab {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &-status-tag {
+    display: flex;
+    padding: 4px 6px;
+    border-radius: 4px;
+
+    &-active {
+      color: #135439;
+      background-color: #ccefe0;
+    }
+    &-inactive {
+      color: #631805;
+      background-color: #f7cfc5;
+    }
+  }
+}

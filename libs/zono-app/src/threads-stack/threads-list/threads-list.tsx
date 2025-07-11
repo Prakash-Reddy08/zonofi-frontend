@@ -1,191 +1,111 @@
-import { ChannelByFolder, ChannelDetails } from '@zonofi/seller-rtk-store';
-import React from 'react';
-import { Divider, EmptyStateView, SectionList, Text } from '../../common';
-import { colors, globalStyles } from '../../styles';
-import { ThreadItem } from './thread-item';
-import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
-import { ClosedThreadActionHeader } from './closed-thread-action-header';
-import {
-  ChannelCustomType,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
-import { FlashList } from '@shopify/flash-list/src';
-import { ThreadsListLoader } from './threads-list-loader';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { RefreshControl } from 'react-native';
-import { ThreadsScreenTabs } from '../../types';
-import { isNull } from 'lodash';
-import { RouteItem } from './route-item';
+import {
+  ChannelDetails,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { ThreadItem } from './thread-item';
+import { ClosedThreadActionHeader } from './closed-thread-action-header';
+import { ChannelCustomType } from '@zonofi/chats-common';
+import { ThreadsListLoader } from './list-common/threads-list-loader';
+import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
+import { useGetThreadsList } from '../../hooks';
+import { BottomNavigationStackParamList } from '../../navigation';
+import { LegendList } from '@legendapp/list';
+import { ItemSeparator } from './list-common/item-separator';
+import { ListEmptyComponent } from './list-common/list-empty-component';
+import { FooterLoader } from './list-common/footer-loader';
 
 export interface ThreadsSection {
   title: string;
   data: ChannelDetails[];
 }
 
-const THREADS_SCREEN_TABS_MAP = {
-  [ThreadsScreenTabs.Routes]: ChannelCustomType.CustomerThread,
-  [ThreadsScreenTabs.Customers]: ChannelCustomType.CustomerThread,
-  [ThreadsScreenTabs.Issues]: ChannelCustomType.IssueThread,
-  [ThreadsScreenTabs.Groups]: ChannelCustomType.GroupThread,
-};
-
 interface ThreadsListProps {
-  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[];
-  type: ThreadsScreenTabs | null;
-  isLoading: boolean;
-  filtersApplied: boolean;
-  onActiveCheckIn: () => void;
+  type: ChannelCustomType;
+  screen: MobileSiftScreen;
+  isArchive?: boolean;
 }
 
-function isChannelByFolderArray(
-  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
-): data is ChannelByFolder[] {
-  return (
-    Array.isArray(data) &&
-    data.every((item) => 'customers' in item && !isNaN(Number(item.customers)))
-  );
-}
-
-function isThreadsSectionArray(
-  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
-): data is ThreadsSection[] {
-  return (
-    Array.isArray(data) &&
-    data.every((item) => 'title' in item && 'data' in item)
-  );
-}
-
-const RenderTitle: React.FC<{ title: string }> = ({ title }) => {
-  return (
-    <Text
-      style={[
-        globalStyles.pV8,
-        globalStyles.pH20,
-        globalStyles.ttHovesDemiBold10,
-        globalStyles.lineHeight18,
-        globalStyles.letterSpaceOneAndtwoTenth,
-        {
-          color: colors['lightTheme'].primaryTextBlack,
-          backgroundColor: colors['lightTheme'].background,
-        },
-      ]}
-    >
-      {title.toUpperCase()}
-    </Text>
-  );
-};
-
-const ListEmptyComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
-  type,
-}) => {
-  return (
-    <EmptyStateView
-      icon={<SVGS.Threads />}
-      headerText={
-        type === ThreadsScreenTabs.Routes
-          ? Strings.NO_ROUTES_FOUND
-          : Strings.NO_THREADS_FOUND
-      }
-    />
-  );
-};
-
-const ListHeaderComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
-  type,
-}) => {
-  if (isNull(type) || type === ThreadsScreenTabs.Issues)
+const ListHeaderComponent: React.FC<{
+  type: ChannelCustomType;
+  isArchive: boolean;
+}> = ({ type, isArchive }) => {
+  if (type === ChannelCustomType.IssueThread && !isArchive)
     return <ClosedThreadActionHeader />;
   return null;
 };
 
-const ItemSeparatorComponent: React.FC = () => {
-  return <Divider style={[globalStyles.divider]} />;
-};
-
-export const ThreadsList: React.FC<ThreadsListProps> = ({
-  data,
+const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   type,
-  isLoading,
-  filtersApplied,
-  onActiveCheckIn,
+  screen,
+  isArchive = false,
 }) => {
-  const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
-    type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
-  );
-  const [refreshing, setRefreshing] = React.useState<boolean>(false);
+  const { params } =
+    useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
 
-  const onRefresh = React.useCallback(() => {
+  const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
+    useGetThreadsList({ screen });
+
+  const [refreshing, setRefreshing] = React.useState<boolean>(false);
+  const dataLength = useMemo(() => {
+    return threads.length;
+  }, [threads.length]);
+  const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
+
+  const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 1000);
   }, []);
 
+  const fetchData = ({ refresh }: { refresh: boolean }) => {
+    fetchThreadsList({
+      type: type,
+      refresh,
+      isClosedIssues: type === ChannelCustomType.IssueThread && isArchive,
+    });
+  };
+
   const onEndReached = () => {
-    if (type !== ThreadsScreenTabs.Routes && hasNextPage && !filtersApplied) {
-      fetchChannelMetadata();
+    if (dataLength !== 0) {
+      fetchData({ refresh: false });
     }
   };
 
-  React.useEffect(() => {
-    if (refreshing) fetchChannelMetadata(true);
-  }, [refreshing, fetchChannelMetadata]);
+  useFocusEffect(
+    useCallback(() => {
+      if (dataLength === 0) {
+        fetchData({ refresh: false });
+      }
+    }, [dataLength, type])
+  );
 
-  if (isLoading) return <ThreadsListLoader />;
+  useEffect(() => {
+    if (refreshing || params?.refetch) {
+      fetchData({ refresh: true });
+    }
+  }, [refreshing, params?.refetch, isFilterApplied, appliedFilters, type]);
 
-  if (isThreadsSectionArray(data))
-    return (
-      <SectionList<ChannelDetails>
-        estimatedItemSize={180}
-        contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
-        sections={data}
-        renderListItem={(item) => <ThreadItem key={item.id} data={item} />}
-        renderTitle={(title) => <RenderTitle title={title} />}
-        ItemSeparatorComponent={ItemSeparatorComponent}
-        ListEmptyComponent={<ListEmptyComponent type={type} />}
-        ListHeaderComponent={<ListHeaderComponent type={type} />}
-        onEndReachedThreshold={0.5}
-        onEndReached={onEndReached}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      />
-    );
-
-  if (isChannelByFolderArray(data))
-    return (
-      <FlashList
-        data={data}
-        estimatedItemSize={180}
-        contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <RouteItem key={item.channelId} data={item} />
-        )}
-        ItemSeparatorComponent={ItemSeparatorComponent}
-        ListEmptyComponent={<ListEmptyComponent type={type} />}
-        onEndReachedThreshold={0.5}
-        onEndReached={onEndReached}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      />
-    );
+  if (isLoadingThreads && threads.length === 0) return <ThreadsListLoader />;
 
   return (
-    <FlashList
-      data={data}
+    <LegendList
+      recycleItems
+      data={threads}
       estimatedItemSize={180}
-      contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
       showsVerticalScrollIndicator={false}
-      renderItem={({ item }) => (
-        <ThreadItem
-          key={item.id}
-          data={item}
-          onActiveCheckIn={onActiveCheckIn}
-        />
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }: { item: ChannelDetails }) => (
+        <ThreadItem key={item.id} data={item} />
       )}
-      ItemSeparatorComponent={ItemSeparatorComponent}
-      ListEmptyComponent={<ListEmptyComponent type={type} />}
-      ListHeaderComponent={<ListHeaderComponent type={type} />}
+      ItemSeparatorComponent={ItemSeparator}
+      ListEmptyComponent={<ListEmptyComponent />}
+      ListHeaderComponent={
+        <ListHeaderComponent type={type} isArchive={isArchive} />
+      }
+      ListFooterComponent={<FooterLoader isLoading={isLoadingThreads} />}
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
       refreshControl={
@@ -194,3 +114,5 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     />
   );
 };
+
+export const ThreadsList = memo(ThreadsListContainer);

@@ -123,7 +123,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           });
         } else {
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN,
             params: {
               navigationScreen: 'ledger',
@@ -212,10 +212,10 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             }
             return i;
           })
-          .map((val) => {
+          .map((val, index) => {
             const SVG = SVGS[val?.iconName];
             return (
-              <View>
+              <View key={index}>
                 <IconTextBox
                   Icon={<SVG width={68} height={64} />}
                   text={val.name}

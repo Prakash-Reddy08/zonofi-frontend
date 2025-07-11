@@ -18,7 +18,10 @@ interface OrderInfoCardProps {
   onPressTags: () => void;
 }
 
-export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({ data, onPressTags }) => {
+export const OrderInfoCard: React.FC<OrderInfoCardProps> = ({
+  data,
+  onPressTags,
+}) => {
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const infoLines = [

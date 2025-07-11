@@ -117,9 +117,18 @@ import {
   paymentReportConfig,
   chatActionCreateOrderConfig,
   PriceProductListConfig2,
+  sendInvoicedProductsConfig,
+  productCFATabConfig,
+  creditsConfig,
+  agentAudienceConfig,
+  agentKnowledgeConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
+import { bulkOrderListUploadConfig } from './configs/bulk-order-list-upload-config';
+import { CustomFieldsDrawerTableConfig } from './configs/custom-fields-drawer-table-config';
+import { DynamicSegmentsReportConfig } from './configs/reports/dynamic-segments-report-config';
+import { CustomerSegmentsReportConfig } from './configs/reports/customer-segments-report-config';
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -212,6 +221,7 @@ export const initialTableConfigState: TableConfig = {
     bulkDivisionUpload: bulkDivisionUploadConfig,
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
     bulkPriceListUpload: bulkPriceListUploadConfig,
+    bulkOrderUpload: bulkOrderListUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
     bulkInvoiceUpload: bulkInvoiceUploadConfig,
@@ -256,6 +266,14 @@ export const initialTableConfigState: TableConfig = {
     invoiceReport: InvoiceReportConfig,
     salesTeamCheckInReport: salesTeamCheckInReportConfig,
     paymentReport: paymentReportConfig,
+    sendInvoicedProducts: sendInvoicedProductsConfig,
+    productCFATableKey: productCFATabConfig,
+    credits: creditsConfig,
+    customFieldsDrawerTableConfig: CustomFieldsDrawerTableConfig,
+    dynamicSegmentsReportConfig: DynamicSegmentsReportConfig,
+    customerSegmentsReportConfig: CustomerSegmentsReportConfig,
+    agentAudienceConfig: agentAudienceConfig,
+    agentKnowledgeConfig: agentKnowledgeConfig,
   },
 };
 

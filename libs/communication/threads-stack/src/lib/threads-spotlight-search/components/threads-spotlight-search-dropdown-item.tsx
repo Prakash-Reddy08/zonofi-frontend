@@ -1,12 +1,15 @@
 import React, { forwardRef, useMemo } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { Avatar } from '../../avatar/avatar';
-import { SearchCustomerItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomerThreadItem,
+  SearchCustomerItem,
+} from '@zonofi/seller-rtk-store';
 
 interface ThreadsSpotlightSearchDropdownItemProps {
   index: number;
   isFocusedItem: boolean;
-  item: SearchCustomerItem;
+  item: CustomerThreadItem;
   handleMouseEnter: (index: number) => void;
   handleMouseHoverBtn: (index: number) => void;
   focusedBtnIndex: number;
@@ -39,8 +42,17 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
   ) => {
     const phoneNumber = (phone: string) => {
       if (phone && phone.charAt(0) === '0')
-        return '+' + phone.slice(1, phone.length - 1);
+        return '+' + phone.slice(1, phone.length);
     };
+
+    const toCamelCase = (str: string) => {
+      return str
+        .toLowerCase()
+        .split(' ')
+        .map((word, index) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    };
+
     const buttonsData = useMemo(() => {
       return [
         {
@@ -82,15 +94,15 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
           <div className="threads-spotlight-search-dropdown-item-with-avatar">
             <Avatar title={item.companyName} />
             <div className="threads-spotlight-search-dropdown-item-details-data">
-              <span className="primary-font-semibold comms-font-size-sub-heading">
-                {item.companyName}
+              <span className="primary-font-semibold comms-font-size-regular">
+                {toCamelCase(item.companyName)}
               </span>
               <span
-                className="primary-font-regular comms-font-size-regular"
+                className="primary-font-regular comms-font-size-small"
                 style={{ color: '#8C8C8C' }}
               >
-                {phoneNumber(item.phone)}・{item.firstName} {item.lastName}・
-                {item.spaceName} - {item.distributorCode}
+                {phoneNumber(item.phone)}
+                {item.name && `・${item.name}`}
               </span>
             </div>
           </div>

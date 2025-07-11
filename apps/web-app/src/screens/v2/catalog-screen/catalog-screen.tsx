@@ -1,19 +1,15 @@
 import React from 'react';
 import './catalog-screen.scss';
-
 import {
   CatalogHeader,
   CatalogList,
-  CatalogRecentPurchase,
-  CatalogRecentSearch,
-  Categories,
+  NestedCategories,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import { useLocation } from 'react-router-dom';
 import { isUndefined } from 'lodash';
 import { FallBackScreen } from '@zonofi/zono-money-whatsapp-stack';
-import { useScroll } from './hooks/useCatalogScreenScrollEffect';
 
 export const CatalogScreen: React.FC = () => {
   const location = useLocation();
@@ -28,25 +24,15 @@ export const CatalogScreen: React.FC = () => {
     setSearchKey,
     getName,
     categories,
-    setCategories,
-    selectedCategories,
     setSelectedCategories,
-    onClickCategory,
     productsList,
-    setProductsList,
     onScroll,
     pageNo,
     error,
     lastItemRef,
-    campaignId,
     getCampaignDetailsResponse,
-    addToCartAPIResponse,
-    editOrderResponse,
     listProductsAPIResponse,
     isCatalogueLoading,
-    pricelistDetailsAPIResponse,
-    showToastError,
-    setShowToastError,
     orderSummary,
     onSuccess,
     onIncrement,
@@ -54,7 +40,6 @@ export const CatalogScreen: React.FC = () => {
     onAddToCart,
     onDelete,
     onOpenMediaSearch,
-    noProductsFound,
     fromSource,
     backToCart,
     onChangeQuantity,
@@ -65,11 +50,8 @@ export const CatalogScreen: React.FC = () => {
     isEmpty,
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
-    isProductOrCampaignLoading,
     catalogueView,
   } = useCatalogScreen();
-
-  const { showCategory } = useScroll();
 
   return (
     <div className="catalog-screen-v2">
@@ -93,26 +75,13 @@ export const CatalogScreen: React.FC = () => {
           listView={listView}
           isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
           // headerRef={headerRef}
-          showCategory={showCategory}
+          showCategory={true}
         />
-        {searchKey?.length <= 0 && categories.length > 0 && (
-          <div
-            className={
-              showCategory
-                ? `category-container`
-                : `category-container-not-visible`
-            }
-          >
-            <Categories
-              categories={categories}
-              selectedCategories={selectedCategories}
-              setCategories={setCategories}
-              setSelectedCategories={setSelectedCategories}
-              onClickCategory={onClickCategory}
-              showCategory={showCategory}
-              showSearch={showSearch}
-            />
-          </div>
+        {categories && searchKey?.length <= 0 && (
+          <NestedCategories
+            categories={categories}
+            updateSelectedCategories={setSelectedCategories}
+          />
         )}
       </div>
       {error?.show && (
@@ -203,9 +172,11 @@ export const CatalogScreen: React.FC = () => {
           )}
         </>
       ) : (
-        <div className="catalog-screen-v2-loading">
-          <LoadingSpinner />
-        </div>
+        !error?.show && (
+          <div className="catalog-screen-v2-loading">
+            <LoadingSpinner />
+          </div>
+        )
       )}
       {/* main section end  */}
       {/* footer section start */}

@@ -27,6 +27,13 @@ import {
   UpdateErpSyncSettingsResponse,
   UpdateErpSyncSettingsRequest,
   GetErpSyncSettingResponse,
+  GetAppsListResponse,
+  UninstallAppResponse,
+  InstallAppResponse,
+  GetCredentialsResponse,
+  GenerateCredentialResponse,
+  ChangeApiKeyStatusResponse,
+  DeleteApiKeyResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -45,10 +52,12 @@ export const bulkImportApi = Api.injectEndpoints({
       BulkImportListRequest
     >({
       query(arg) {
+        const { body, ...rest } = arg;
         return {
           url: `mdm-integration/uploadbatch/history`,
           method: 'POST',
-          params: arg,
+          params: rest,
+          body,
         };
       },
     }),
@@ -123,6 +132,24 @@ export const bulkImportApi = Api.injectEndpoints({
               key: ListInputItemOptions.erpTransactionType,
             })
           );
+
+          const uploadStatus = response?.data?.upload_status?.map((item) => ({
+            id: item,
+            name: item,
+          }));
+
+          const taskStatus = mapDataToInputItems(
+            uploadStatus,
+            'id',
+            'name'
+          )?.filter((x: any) => x.value);
+
+          dispatch(
+            addListInputItems({
+              inputItems: taskStatus,
+              key: ListInputItemOptions.erpTaskStatus,
+            })
+          );
         });
       },
     }),
@@ -148,6 +175,7 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
           method: 'POST',
           params: args?.params,
+          body: args?.body,
         };
       },
     }),
@@ -238,6 +266,141 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    getAppsList: builder.query<
+      GetAppsListResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/erp-systems',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    installApp: builder.mutation<
+      InstallAppResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          appId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/install`,
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    uninstallApp: builder.mutation<
+      UninstallAppResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          appId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-systems/uninstall`,
+          method: 'DELETE',
+          body: arg?.body,
+        };
+      },
+    }),
+    getCredentials: builder.query<
+      GetCredentialsResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
+    generateCredentials: builder.mutation<
+      GenerateCredentialResponse,
+      {
+        body: {
+          workspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    changeApiKeyStatus: builder.mutation<
+      ChangeApiKeyStatusResponse,
+      {
+        body: {
+          sellerWorkspaceId: string;
+          clientId: string;
+          isActive: boolean;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: '/mdm-integration/v1/api/auth/credentials/status',
+          method: 'POST',
+          body: arg?.body,
+        };
+      },
+    }),
+    deleteApiKey: builder.mutation<
+      DeleteApiKeyResponse,
+      {
+        clientId: string;
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/v1/api/auth/credentials/${arg?.clientId}`,
+          method: 'DELETE',
+          params: arg?.params,
+        };
+      },
+    }),
+    updateProcessingStatus: builder.mutation<
+      any,
+      {
+        uploadBatchId: string;
+        params: {
+          entity: string;
+          selectAll: boolean;
+        };
+      }
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/uploadbatch/processing-status/${arg?.uploadBatchId}`,
+          method: 'PUT',
+          params: arg?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -254,4 +417,12 @@ export const {
   useGetErpColumnMappingMutation,
   useUpdateErpSyncSettingsMutation,
   useLazyGetErpSyncSettingsQuery,
+  useLazyGetAppsListQuery,
+  useInstallAppMutation,
+  useUninstallAppMutation,
+  useLazyGetCredentialsQuery,
+  useGenerateCredentialsMutation,
+  useChangeApiKeyStatusMutation,
+  useDeleteApiKeyMutation,
+  useUpdateProcessingStatusMutation,
 } = bulkImportApi;

@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  StatusBar,
-  View,
-  ScrollView,
-  Image,
-  Pressable,
-  Linking,
-} from 'react-native';
+import { View, ScrollView, Image, Pressable, Linking } from 'react-native';
 import {
   FeedsModal,
   OrdersAndDashboardInfo,
@@ -24,6 +17,7 @@ import {
   InviteUserType,
   Text,
   QuickLinksStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -192,13 +186,9 @@ export const PrincipalHomeScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
-      <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
@@ -351,6 +341,6 @@ export const PrincipalHomeScreen: React.FC<
           />
         </View>
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -17,15 +17,14 @@ import {
   CustomListInputItems,
 } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
   selectedTab: string;
-  tabs: {
-    tabName: string;
-    tabIcon: any;
-  }[];
   onAddCustomers: () => void;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
   setPageNo: React.Dispatch<React.SetStateAction<number>>;
@@ -46,12 +45,15 @@ interface CampaignCustomersProps {
   filterTab: number;
   setFilterTab: React.Dispatch<React.SetStateAction<number>>;
   isRefreshing: boolean;
+  isDownloadLoading: boolean;
+  downloadCampaignCustomer: () => void;
+  rowIndexToRowSpanCount: Map<number, number>;
+  rowToColIndexToRender: Map<number, number[]>;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setSelectedTab,
   selectedTab,
-  tabs,
   onAddCustomers,
   columns,
   pageNo,
@@ -72,52 +74,50 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   filterTab,
   setFilterTab,
   isRefreshing,
+  isDownloadLoading,
+  downloadCampaignCustomer,
+  rowIndexToRowSpanCount,
+  rowToColIndexToRender,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
 
-  const customHeading = () => {
-    return (
-      <div style={{ display: 'flex' }}>
-        {tabs.map((tab) => (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              ...globalStyles.pL16,
-            }}
-          >
-            <CustomSvg
-              svg={tab.tabIcon}
-              height={16}
-              width={16}
-              colors={{
-                fill: selectedTab === tab?.tabName ? '#32A7E8' : '#000000',
-              }}
-            />
-            <GetString
-              text={tab?.tabName}
-              fontStyle={'bold'}
-              fontColor={tab.tabName === selectedTab ? '#2C9AD9' : '#626F86'}
-              onClick={() => setSelectedTab(tab?.tabName)}
-              style={{
-                cursor: 'pointer',
-                padding: '15.4px 8px',
-                borderBottom:
-                  tab?.tabName === selectedTab ? '2px solid #2C9AD9' : '',
-              }}
-            />
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
+
+  const renderDownlodAction = () => {
+    return (
+      <button
+        className="download-button"
+        onClick={() => {
+          downloadCampaignCustomer();
+        }}
+        style={{
+          ...globalStyles.mR10,
+          ...globalStyles.mL2,
+        }}
+      >
+        <CustomSvg
+          svg={SHARED_SVGS.DownloadComponent}
+          height={16}
+          width={16}
+          colors={{
+            fill: '#fff',
+          }}
+        />
+        <GetString
+          text={isDownloadLoading ? 'Please Wait...' : 'Download'}
+          fontStyle={'semibold'}
+          fontColor={'#FFFFFF'}
+          fontSize="14px"
+        />
+      </button>
+    );
+  };
+
   return (
     <div className="view-customer-products-list">
       <CustomHeader
@@ -127,8 +127,14 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           'other',
           //@ts-ignore
           ...(isUserPermittedToEditCampaign ? ['add'] : []),
+          //@ts-ignore
+          'action',
         ]}
-        customHeading={customHeading()}
+        heading={{
+          text: 'Customers',
+          fontSize: 14,
+          styles: { marginLeft: 16 },
+        }}
         customHeight={60}
         pagination={{
           startRecord: startRecord,
@@ -150,6 +156,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           borderColor: '#32A7E8',
           placeholderText: 'Search by firm, contact name',
         }}
+        actionJsxElement={renderDownlodAction()}
         extraJSXElements={[
           <CustomFilters
             listInputItems={listInputItems}
@@ -203,6 +210,15 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           columns={columns}
           data={columnData || []}
           overrideCellWidth={true}
+          columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
+          rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+          rowToColIndexToRender={rowToColIndexToRender}
+          cellStyles={{
+            verticalAlign: 'top',
+            paddingTop: '12px',
+            borderBottom: '1px solid #F0F0F0',
+            backgroundColor: '#FCFCFC',
+          }}
         />
       )}
     </div>

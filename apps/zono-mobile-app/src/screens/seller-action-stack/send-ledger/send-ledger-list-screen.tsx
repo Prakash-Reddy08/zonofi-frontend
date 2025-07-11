@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -13,6 +13,7 @@ import {
   GradientButton,
   ZONOAPPROUTES,
   DatePickerModal,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
@@ -23,10 +24,12 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { usePublishMessage } from '@zonofi/chats-common';
 import uuid from 'react-native-uuid';
+import { isIos } from '@zonofi/common';
 
 export const SendLedgerScreen: React.FC<
   SellerActionStackNavProps<'SendLedgerScreen'>
@@ -34,14 +37,15 @@ export const SendLedgerScreen: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { publishBotMessage } = usePublishMessage();
+  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
 
   const [openDateRange, setOpenDateRange] = useState(false);
   const [dateRange, setDateRange] = useState<{
     startDate: string;
     endDate: string;
   }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').toString(),
+    startDate: moment().subtract(30, 'days').startOf('day').toDate().toString(),
+    endDate: moment().endOf('day').toDate().toString(),
   });
   const [loader, setLoader] = useState(false);
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
@@ -63,12 +67,27 @@ export const SendLedgerScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
+  useEffect(() => {
+    const summaryPayload = {
+      sellerWorkspaceId: workspaceId,
+      inviteId: channel?.customerId,
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      filter: JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] }),
+    };
+    fetchSummary(summaryPayload);
+  }, []);
+
   const onSendLedgerList = () => {
     if (!channel?.isLockedCustomer) {
       setLoader(true);
+      const summaryData = summaryResponse?.data?.customers[0];
       const sendLedgerRequestPayload = {
         startDate: moment(dateRange.startDate).format('DD-MM-YYYY'),
         endDate: moment(dateRange.endDate).format('DD-MM-YYYY'),
+        totalCredit: summaryData?.totalCredit,
+        totalDebit: summaryData?.totalDebit,
+        outStandingBalance: summaryData?.outStandingBalance,
         inviteId: channel?.customerId,
       };
       const body = {
@@ -119,9 +138,8 @@ export const SendLedgerScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -129,7 +147,7 @@ export const SendLedgerScreen: React.FC<
       <TopHeader
         headerText={Strings.SEND_LEDGER}
         onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
+        subHeaderText={`${Strings.THREADS} / ${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
       />
@@ -192,7 +210,7 @@ export const SendLedgerScreen: React.FC<
             },
           ]}
         >
-          {Strings.Transactions}
+          {Strings.TRANSACTIONS}
         </Text>
       </View>
 
@@ -210,7 +228,7 @@ export const SendLedgerScreen: React.FC<
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}
@@ -234,6 +252,6 @@ export const SendLedgerScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
       />
-    </View>
+    </ScreenWrapper>
   );
 };

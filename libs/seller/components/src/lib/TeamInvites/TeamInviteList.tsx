@@ -46,6 +46,8 @@ interface TeamInvitesListProps {
   fetchTeams: () => void;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
+  openAddActionModal: boolean;
+  setOpenAddActionModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 enum InviteStatus {
@@ -70,6 +72,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   fetchTeams,
   setToastMsg,
   toastMsg,
+  setOpenAddActionModal,
+  openAddActionModal,
 }) => {
   const navigate = useNavigate();
   const [selectedTab, setSelectedTab] = useState(0);
@@ -87,7 +91,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const [openAddActionModal, setOpenAddActionModal] = useState(false);
+
   const [warningMessage, setWarningMessage] = useState('');
   const userId = useAppSelector(getUserId);
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
@@ -135,10 +139,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     ) {
       setAssignedCustomerToTeamMember((prev) => ({
         ...prev,
-        customerList:
-          teamInvitesList.find(
-            (teamMember) => teamMember?.id === prev?.teamMemberId
-          )?.teamCustomers ?? [],
+        customerList: [],
       }));
     }
   }, [teamInvitesList]);
@@ -695,14 +696,14 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           ),
         customer: {
           text: 'Assign',
-          value: item?.teamCustomers?.length,
+          value: item?.teamCustomers,
           hide: item?.inviteType === 'teamowner',
           onPress: () => {
             setAssignedCustomerToTeamMember({
               teamMemberId: item.id,
-              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+              actionType: item?.teamCustomers ? 'Remove' : 'Assign',
               name: item?.name ?? '',
-              customerList: item?.teamCustomers ?? [],
+              customerList: [],
             });
             setOpenAddActionModal(true);
             dispatch(updateSearchActive(false));

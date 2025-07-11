@@ -13,16 +13,18 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { DownloadFileUrlData } from '../../hooks';
+import { isIos } from '@zonofi/common';
 
 interface OrderDownloadModalProps {
   orderId: string;
   refOrderNumber: string;
   customerId?: string;
+  poFileId: string;
 }
 
 export const OrderDownloadModal = forwardRef(
   (props: OrderDownloadModalProps, ref: Ref<BottomSheetModalMethods>) => {
-    const { orderId, refOrderNumber, customerId } = props;
+    const { orderId, refOrderNumber, customerId, poFileId } = props;
     const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -44,7 +46,7 @@ export const OrderDownloadModal = forwardRef(
       ({
         url: `order/download/${sellerWorkspaceId}?orderId=${id}&downloadContentType=PDF&customerId=${
           customerId || selectedPrincipal?.inviteId || ''
-        }&type=receipt`,
+        }&type=receipt&poFileId=${poFileId}`,
         filename: fileName,
         method: 'GET',
       } as DownloadFileUrlData);
@@ -66,7 +68,10 @@ export const OrderDownloadModal = forwardRef(
       >
         <BottomSheetView
           onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
+          style={[
+            globalStyles.flex1,
+            isIos() ? globalStyles.pB20 : globalStyles.pB10,
+          ]}
         >
           <DownloadView
             title={Strings.SAVE_X.replace('X', Strings.ORDER)}

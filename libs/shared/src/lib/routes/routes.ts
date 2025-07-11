@@ -14,6 +14,9 @@ export const USERS_LIST: any = {
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
   WABA_USERS: '/waba/users',
+  WABA_USERS_TEMPLATES: '/waba/users/templates',
+  WABA_USERS_MASTER_TEMPLATES: '/waba/users/master-templates',
+  WABA_USER_TEMPLATE_MANAGER: '/waba/users/template-manager',
 };
 
 export type allRoutesType = {
@@ -76,14 +79,9 @@ export type permissions =
   | 'po_write'
   | '';
 
-interface routesType {
-  path: string;
-  permissions?: permissions[];
-  isSellerRoute?: boolean;
-  method?: (principalName: string) => string;
-}
 export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
+  WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
@@ -93,15 +91,6 @@ export const ALL_ROUTES: any = {
   },
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
-  // REPORTS_PAGE: {
-  //   path: '/admin/reports',
-  //   permissions: ['outstanding_report_read'],
-  // },
-  SELECT_PRINCIPAL_PAGE: {
-    path: '/admin/principal/select-principal',
-    permissions: ['workspace_read'],
-    isSellerRoute: true,
-  },
   COMMERCE_BASE_ROUTE: {
     path: '/admin/principal/:principal',
     permissions: [],
@@ -145,31 +134,6 @@ export const ALL_ROUTES: any = {
   SALES_TEAM_SCREEN: {
     path: '/admin/team-members/details',
   },
-  HIERARCHY_CREATE: {
-    path: '/admin/hierarchy/create',
-    permissions: ['customer_hierarchy_write'],
-    isSellerPath: true,
-  },
-  HIERARCHY_LIST: {
-    path: '/admin/hierarchy/list',
-    permissions: ['customer_hierarchy_read'],
-    isSellerPath: true,
-  },
-  HIERARCHY_GROUP: {
-    path: '/admin/hierarchy/group',
-    permissions: ['customer_hierarchy_read'],
-    isSellerPath: true,
-  },
-  HIERARCHY_GROUP_CREATE: {
-    path: '/admin/hierarchy/creategroups',
-    permissions: ['customer_hierarchy_write'],
-    isSellerPath: true,
-  },
-  HIERARCHY_SEGMENTATION: {
-    path: '/admin/hierarchy/segmentation',
-    permissions: ['hierarchy_dimensions_write'],
-    isSellerPath: true,
-  },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
   IMPORTS: { path: '/admin/import', permissions: ['settings_write'] },
   BULK_IMPORTS: {
@@ -189,6 +153,18 @@ export const ALL_ROUTES: any = {
     path: '/admin/erp-upload/column-map',
     permissions: ['settings_read'],
   },
+  ERP_ORDER_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-order-upload/details',
+    permissions: ['order_read'],
+  },
+  ERP_PRODUCT_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-product-upload/details',
+    permissions: [],
+  },
+  ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-customer-upload/details',
+    permissions: [],
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
@@ -197,25 +173,20 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/credentials',
     permissions: ['workspace_write'],
   },
-  CONFIGURATIONS: {
-    path: '/admin/configurations',
-    permissions: ['workspace_write'],
-    isSellerPath: true,
-  },
-  PAYMENTS: {
-    path: '/admin/myAccount/payments',
-    permissions: ['payments_write'],
-  },
   NOTIFICATIONS: {
     path: '/admin/myAccount/notifications',
     permissions: ['workspace_read'],
   },
   BANK_DETAILS: {
     path: '/admin/myaccount/bankDetails',
-    permissions: ['workspace_write'],
+    permissions: [],
     isSellerPath: true,
   },
-
+  FILE_MANAGER: {
+    path: '/admin/filemanager',
+    permissions: [],
+    isSellerPath: true,
+  },
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
     permissions: ['payments_read'],
@@ -353,7 +324,22 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/order`,
     permissions: ['order_read'],
   },
-
+  ORDER_UPLOAD: {
+    path: '/admin/order/upload',
+    permissions: ['order_write'],
+  },
+  PRODUCTS_UPLOAD: {
+    path: '/admin/products/upload',
+    permissions: [],
+  },
+  CUSTOMERS_UPLOAD: {
+    path: '/admin/customers/upload',
+    permissions: [],
+  },
+  SYNC_CUSTOMERS: {
+    path: '/admin/customers/sync',
+    permissions: ['customer_read'],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 
@@ -394,6 +380,52 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/template',
     permissions: [],
   },
+  WHATSAPP_TEMPLATE_MANAGER: {
+    path: '/admin/whatsapp/template/template-manager', // Relative to parent route
+    permissions: [],
+  },
+  AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_TASKS: { path: '/admin/ai-agent/tasks', permissions: [] },
+  AI_AGENT_KNOWLEDGE: { path: '/admin/ai-agent/knowledge', permissions: [] },
+  AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
+  AI_AGENT_AUDIENCE: { path: '/admin/ai-agent/audience', permissions: [] },
+  AI_AGENT_SETTINGS: { path: '/admin/ai-agent/settings', permissions: [] },
+  MESSAGE_BOTS_SETTING: {
+    path: '/admin/bots/setting',
+    permissions: [],
+  },
+  CFA_LIST: {
+    path: '/admin/cfa',
+    permissions: ['cfa_read'],
+  },
+  DIVISIONS_LIST: {
+    path: '/admin/divisions',
+    permissions: ['division_read'],
+  },
+  CFA_BULK_FILE_UPLOAD: {
+    path: '/admin/cfa/bulk/upload',
+    permissions: [],
+  },
+  DIVISIONS_BULK_FILE_UPLOAD: {
+    path: '/admin/divisions/bulk/upload',
+    permissions: [],
+  },
+  SURVEYS_SCREEN: {
+    path: '/admin/forms',
+    permissions: [],
+  },
+  SURVEYS_DETAILS_SCREEN: {
+    path: '/admin/form/details',
+    permissions: [],
+  },
+  SURVEYS_CREATOR_SCREEN: {
+    path: '/admin/form/create',
+    permissions: [],
+  },
+  BEAT_UPLOAD_SCREEN: {
+    path: '/admin/beat/upload',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -424,11 +456,33 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName.split(' ').join('-')}/schemes`,
     permissions: ['promotion_read'],
   },
+  CREATE_SCHEME_VIEW: {
+    path: '/admin/principal/:principal/schemes/create',
+    method: (id: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?id=${id}`,
+    permissions: ['promotion_read'],
+  },
+  SCHEME_VIEW_DETAILS: {
+    path: '/admin/principal/:principal/schemes/create',
+    method: (id: string, principalName: string) =>
+      `/admin/principal/${principalName
+        .split(' ')
+        .join('-')}/schemes/create?schemeId=${id}`,
+    permissions: ['promotion_read'],
+  },
   ORDERS_LIST: {
     path: '/admin/principal/:principal/orders',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/orders`,
     permissions: ['order_read'],
+  },
+  SEGMENT_LIST: {
+    path: '/admin/principal/:principal/segements',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/segements`,
+    permissions: ['product_read'],
   },
 
   ORDERS_VIEW_DETAILS: {

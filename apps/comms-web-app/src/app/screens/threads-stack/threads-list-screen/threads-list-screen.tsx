@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -10,45 +10,50 @@ import {
   updateCurrentChannel,
   updateChatActionDrawer,
   MultiToastType,
+  useLazyGetConnectedUsersDataApiQuery,
+  getWorkspaceId,
+  getAllConnectedWabaAccounts,
+  isOpenDrawerProps,
   getCurrentChannel,
-  ChannelTypeEnum,
-  getCurrentChannelId,
-  getNotFoundChannelId,
-  getCustomerThreads,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
-import {
-  ChatActionViewInvoiceDrawer,
-  ChatActionViewIssueThreadDrawer,
-  ChatActionViewOrderDrawer,
-  ChatActionViewPaymentDrawer,
-  ViewWhatsappGroupMessagesDrawer,
-} from '@zonofi/communication-chats-stack';
 import { useSearchParams } from 'react-router-dom';
-import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
-import {
-  AddChannelMembers,
-  ChannelDetailsDrawerV2,
-} from '@zonofi/comms-channels-stack';
+
 import _ from 'lodash';
-import {
-  useGetPaginatedThreadsList,
-  ChannelCustomType,
-} from '@zonofi/chats-common';
+import { ThreadsRight } from './threads-right';
+import { IdentificationConfirmationModal } from '@zonofi/comms-threads-stack/identify-customer';
+import { CustomerAddDrawerV2 } from '@zonofi/commerce-customers-stack';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
-  const channel = useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const listRef = useRef<HTMLDivElement | null>(null);
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+  const [identifyModal, setIdentifyModal] = useState(false);
+  const [addCustomerModal, setAddCustomerModal] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'edit',
+  });
+
+  const onIdentifyPress = () => {
+    setIdentifyModal(true);
+  };
+
+  const onAddCustomer = () => {
+    setIdentifyModal(false);
+    setAddCustomerModal({ open: true, type: 'edit' });
+  };
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
@@ -68,41 +73,22 @@ export const ThreadsListScreen: React.FC = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
+  React.useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId });
+    }
+  }, []);
+
   useEffect(() => {
     if (paramChannelId) {
       dispatch(updateCurrentChannel(paramChannelId));
     }
   }, [paramChannelId]);
 
-  const {
-    fetchChannelMetadataByIds,
-    fetchChannelMetadataByUpdatedTimeGreaterThan,
-    fetchChannelMetadataByUpdatedTimeLessThan,
-  } = useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
-
-  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const isChannelFound = customerThreads?.find(
-    (thread) => thread.id === notFoundChannelId
-  );
-  useEffect(() => {
-    if (!isChannelFound) {
-      fetchChannelMetadataByIds([notFoundChannelId]);
-    }
-  }, [notFoundChannelId]);
-
-  useEffect(() => {
-    if (isChannelFound && notFoundChannelId) {
-      fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
-      fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
-    }
-  }, [customerThreads]);
-
   useEffect(() => {
     const handleResize = () => {
       setViewportWidth(window.innerWidth);
     };
-
     window.addEventListener('resize', handleResize);
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -111,10 +97,10 @@ export const ThreadsListScreen: React.FC = () => {
 
   return (
     <div className="threads-root">
-      {((viewportWidth <= 766 && _.isUndefined(channel)) ||
+      {((viewportWidth <= 766 && _.isUndefined(channelId)) ||
         viewportWidth > 766) && <ThreadsListLeftContainer />}
       {(viewportWidth > 766 ||
-        (!_.isEmpty(channel) &&
+        (!_.isEmpty(channelId) &&
           actionDrawer?.type === ChatActionType.NONE)) && (
         <div className={`threads-conversation-container`}>
           <ConversationView
@@ -122,6 +108,7 @@ export const ThreadsListScreen: React.FC = () => {
             isBackShow={viewportWidth <= 766}
             listRef={listRef}
             listRefGroupMessages={listRefGroupMessages}
+            onIdentifyPress={onIdentifyPress}
           />
         </div>
       )}
@@ -132,6 +119,7 @@ export const ThreadsListScreen: React.FC = () => {
         setDetailsDrawer={setDetailsDrawer}
         listRef={listRef}
         listRefGroupMessages={listRefGroupMessages}
+        onIdentifyPress={onIdentifyPress}
       />
 
       {actionToastData.visibility && (
@@ -148,169 +136,20 @@ export const ThreadsListScreen: React.FC = () => {
           ]}
         />
       )}
+      <IdentificationConfirmationModal
+        open={identifyModal}
+        onClose={() => setIdentifyModal(false)}
+        onAddCustomer={onAddCustomer}
+      />
+      <CustomerAddDrawerV2
+        getCustomers={() => {}}
+        isOpenDrawer={addCustomerModal}
+        setIsOpenDrawer={setAddCustomerModal}
+        customerDetailsResponse={channel?.customerInfo}
+        editOpenedFromList={false}
+        getCustomerDetailsIsLoading={false}
+        setIsOpenDeatilsDrawer={() => {}}
+      />
     </div>
-  );
-};
-
-const ThreadsRight: React.FC<{
-  viewportWidth: number;
-  setDetailsDrawer: (val: boolean) => void;
-  detailsDrawerState: boolean;
-  listRef: React.MutableRefObject<HTMLDivElement | null>;
-  listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
-}> = ({
-  viewportWidth,
-  setDetailsDrawer,
-  detailsDrawerState,
-  listRef,
-  listRefGroupMessages,
-}) => {
-  const [openModal, setOpenModal] = React.useState(false);
-  const [tabSelection, setTabSelection] = React.useState('');
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const channelType = currentChannel?.type;
-  const actionDrawer = useAppSelector(getChatActionDrawer);
-  const showOrderDrawer = useMemo(() => {
-    return (
-      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_ORDER
-    );
-  }, [actionDrawer]);
-
-  const showInvoiceDrawer = useMemo(() => {
-    return (
-      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_INVOICE
-    );
-  }, [actionDrawer]);
-
-  const showPaymentDrawer = useMemo(() => {
-    return (
-      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_PAYMENT
-    );
-  }, [actionDrawer]);
-
-  const showIssueThread = useMemo(() => {
-    return (
-      actionDrawer?.open &&
-      actionDrawer?.type === ChatActionType.VIEW_ISSUE_THREAD
-    );
-  }, [actionDrawer]);
-
-  const showWaGroupMessagesDrawer = useMemo(() => {
-    return (
-      actionDrawer?.open &&
-      actionDrawer?.type === ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES
-    );
-  }, [actionDrawer]);
-
-  useEffect(() => {
-    if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
-      if (viewportWidth > 766) {
-        setDetailsDrawer(true);
-      }
-    } else {
-      setDetailsDrawer(false);
-    }
-  }, [channelType]);
-
-  useEffect(() => {
-    dispatch(
-      updateChatActionDrawer({
-        open: true,
-        type: ChatActionType.DETAILS,
-        entityId: currentChannel?.customerId,
-        tab: 0,
-      })
-    );
-  }, [currentChannel?.customerId]);
-
-  return (
-    <React.Fragment>
-      {actionDrawer?.type === ChatActionType.VIEW_ORDER && (
-        <div
-          className={`threads-order-drawer ${
-            showOrderDrawer ? 'threads-order-drawer-open' : ''
-          } ${
-            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
-          }`}
-          style={{
-            minWidth: showOrderDrawer && viewportWidth > 766 ? 600 : undefined,
-          }}
-        >
-          <ChatActionViewOrderDrawer isWindowComponent={true} />
-        </div>
-      )}
-      {showIssueThread ? <ChatActionViewIssueThreadDrawer /> : null}
-      {showWaGroupMessagesDrawer ? (
-        <ViewWhatsappGroupMessagesDrawer
-          listRef={listRef}
-          listRefGroupMessages={listRefGroupMessages}
-        />
-      ) : null}
-
-      {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
-        <div
-          className={`threads-order-drawer ${
-            showInvoiceDrawer ? 'threads-order-drawer-open' : ''
-          } ${
-            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
-          }`}
-          style={{
-            minWidth:
-              showInvoiceDrawer && viewportWidth > 766 ? 600 : undefined,
-          }}
-        >
-          <ChatActionViewInvoiceDrawer isWindowComponent={true} />
-        </div>
-      )}
-
-      {actionDrawer?.type === ChatActionType.VIEW_PAYMENT && (
-        <div
-          className={`threads-order-drawer ${
-            showPaymentDrawer ? 'threads-order-drawer-open' : ''
-          }`}
-          style={{
-            minWidth:
-              showPaymentDrawer && viewportWidth > 766 ? 600 : undefined,
-          }}
-        >
-          <ChatActionViewPaymentDrawer isWindowComponent={true} />
-        </div>
-      )}
-
-      {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channelType === ChannelTypeEnum.CUSTOMERTHREAD && (
-          <ThreadDetailsScreen
-            onClose={setDetailsDrawer}
-            isBackShow={viewportWidth <= 766}
-          />
-        )}
-
-      {detailsDrawerState &&
-        actionDrawer.type === ChatActionType.DETAILS &&
-        channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (
-          <>
-            <AddChannelMembers
-              open={openModal}
-              onClose={() => {
-                setOpenModal(false);
-                setTabSelection('');
-              }}
-              isNewChannel={false}
-              tabSelection={tabSelection}
-              variant="thread"
-            />
-            <ChannelDetailsDrawerV2
-              openChannelDetails={detailsDrawerState && !openModal}
-              setOpenChannelDetails={() => setDetailsDrawer(false)}
-              //   onOpenAddChannelMembers={(val: string) => {
-              //     setTabSelection(val);
-              //     setOpenModal(true);
-              //   }}
-              screen="thread-issues"
-            />
-          </>
-        )}
-    </React.Fragment>
   );
 };

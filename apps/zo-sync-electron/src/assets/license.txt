@@ -1,0 +1,86 @@
+ZoSync End User License Agreement  
+
+Effective Date: May 27th, 2025 
+ Licensor: Zono Tradetech Pvt. Ltd. ("Zotok") 
+ Product: ZoSync Integration Software 
+ Version: v1.22 
+
+1. Agreement to Terms 
+
+This End User License Agreement (“Agreement”) is a binding agreement between you (“User,” “you”) and Zono Tradetech Pvt. Ltd. (“Zotok,” “we,” “us,” or “our”). This Agreement governs your use of ZoSync, a file-based integration utility that enables synchronization between your local ERP exports (e.g., from Tally or DMS systems) and the Zotok Platform. By installing or using ZoSync, you agree to the terms of this Agreement. 
+
+2. License Grant 
+
+Subject to your compliance with this Agreement, Zotok grants you a non-exclusive, non-transferable, revocable license to install and use ZoSync solely to: 
+
+Synchronize ERP data (in formats such as CSV, XLS, JSON) to the Zotok Platform via shared storage (Data Lake, FTP, or cloud folder) 
+
+Configure automated bidirectional file syncs 
+
+Enable AI-powered data mapping and reconciliation 
+ 
+
+3. Restrictions 
+
+You may not: 
+
+Reverse engineer, decompile, or modify the software; 
+
+Distribute, lease, or sublicense ZoSync 
+
+Use ZoSync in violation of applicable law or any third-party ERP terms (e.g., Tally licensing restrictions); 
+
+Attempt to access Zotok’s platform or internal services via methods not supported by ZoSync. 
+
+4. Ownership and Intellectual Property 
+
+ZoSync is the exclusive property of Zotok. All rights, title, and interest, including intellectual property, remain with Zotok. You are granted a license, not ownership. 
+
+ 
+
+5. Data Privacy and Security 
+
+ZoSync does not permanently store your ERP data. It facilitates temporary file-based transmission and mapping between your local systems and Zotok’s cloud platform. All data is processed securely, and usage is governed by Zotok’s Privacy Policy. By using ZoSync, you agree to this policy. 
+
+6. Third-Party Services 
+
+ZoSync may rely on or connect to third-party platforms (e.g., Tally, DMS, or storage providers). Zotok assumes no responsibility for third-party content or services and is not liable for any damages arising from such use. Accessing third-party platforms is entirely at your own risk, and this Agreement does not apply to them. 
+
+7. Updates and Support 
+
+Zotok may provide updates to enhance ZoSync’s compatibility, mapping, or integration features. These are governed by this Agreement. Support may be offered via email at support@zotok.ai. 
+
+8. Termination 
+
+This Agreement is effective until it is terminated. Zotok may terminate this Agreement at any time if you breach its terms. Upon termination, you must immediately uninstall and cease using ZoSync. 
+
+9. Dispute Resolution and Arbitration 
+
+9.1 Governing Law 
+
+This Agreement is governed by the laws of India. Disputes shall be resolved under the jurisdiction of the courts located in Hyderabad, Telangana. 
+
+9.2 Mandatory Arbitration 
+
+This Agreement contains a mandatory individual arbitration clause. All disputes must be resolved through binding arbitration. By accepting this Agreement, you waive the right to bring disputes to court. 
+ To opt out, send a written notice to support@zotok.ai within 30 days of acceptance. 
+
+9.3 Class Action Waiver 
+
+You agree not to bring any claim as a plaintiff or class member in any class, collective, or representative proceeding. You waive your right to a jury trial and to participate in class action to the fullest extent permitted by law. 
+
+10. Disclaimer of Warranties 
+
+ZoSync is provided “as-is” without warranties of any kind, express or implied. Zotok does not warrant uninterrupted or error-free operation, nor will data syncs be complete or timely. 
+
+11. Limitation of Liability 
+
+To the maximum extent permitted by law, Zotok is not liable for any indirect, incidental, or consequential damages, including data loss or system failures. Your sole remedy is to discontinue the use of ZoSync. 
+
+ 
+
+By installing or using ZoSync, you confirm that you have read, understood, and agree to be bound by this Agreement. 
+
+ 
+
+ 

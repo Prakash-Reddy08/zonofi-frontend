@@ -32,9 +32,6 @@ export const DownloadProductsDrawer: React.FC<DownloadProductsDrawerProps> = ({
       PaperProps={{
         sx: { width: '30%', overflowX: 'hidden', zIndex: 999999 },
       }}
-      style={{
-        backdropFilter: 'blur(8px)',
-      }}
     >
       <div
         style={{

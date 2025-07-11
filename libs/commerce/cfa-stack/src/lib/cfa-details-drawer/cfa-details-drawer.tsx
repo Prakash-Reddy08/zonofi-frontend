@@ -6,6 +6,7 @@ import {
   useAppSelector,
   useLazyGetCfaAndDivisionCustomersQuery,
   useLazyGetLocationDetailsByIdQuery,
+  CFAPriceList,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -30,7 +31,7 @@ export interface CfaDetailsDrawerProps {
   cfaCode: string;
 }
 
-const emptyState: CfaUpdateRequest = {
+const emptyState: CfaUpdateRequest & { priceLists: CFAPriceList[] } = {
   fulfillmentLocationCode: '',
   fulfillmentAddress: '',
   GSTNumber: '',
@@ -57,6 +58,8 @@ const emptyState: CfaUpdateRequest = {
   numberOfDivisions: 0,
   email: '',
   phone: '',
+  priceLists: [],
+  priceListCode: '',
 };
 
 export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
@@ -70,7 +73,9 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   const [selectedTab, setSelectedTab] = useState(0);
   const [fetch, response] = useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
-  const [details, setDetails] = useState<CfaUpdateRequest>(emptyState);
+  const [details, setDetails] = useState<
+    CfaUpdateRequest & { priceLists: CFAPriceList[] }
+  >(emptyState);
   const [fetchCfaAndDivisionCustomers, cfaAndDivisionCustomers] =
     useLazyGetCfaAndDivisionCustomersQuery();
   const [customerData, setCustomersData] = useState<CfaCustomerData[]>([]);
@@ -83,7 +88,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   useEffect(() => {
     if (!_.isEmpty(locationId)) {
       if (selectedTab === 0) {
-        fetch({cfaId:locationId, workspaceId: workspaceId});
+        fetch({ cfaId: locationId, workspaceId: workspaceId });
       } else if (selectedTab === 1) {
         fetchCfaAndDivisionCustomers({
           workspaceId: workspaceId,
@@ -121,8 +126,14 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         },
         numberOfCustomers: response?.data?.cfa?.numberOfCustomers ?? 0,
         numberOfDivisions: response?.data?.cfa?.numberOfDivisions ?? 0,
+        physicalAddress: response?.data?.cfa?.physicalAddress ?? {
+          address1: '',
+        },
         email: response?.data?.cfa?.email ?? '-',
         phone: response?.data?.cfa?.phone ?? '-',
+        priceListCode:
+          response?.data?.cfa?.priceLists?.find((x) => x?.isActive)?.code ?? '',
+        priceLists: response?.data?.cfa?.priceLists ?? [],
       });
     }
   }, [response]);

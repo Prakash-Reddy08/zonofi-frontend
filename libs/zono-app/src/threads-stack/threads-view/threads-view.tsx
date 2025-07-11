@@ -4,7 +4,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { InviteUserType } from '../../types';
-import { BuyerThreadsList } from './buyer-threads-list';
 import { SellerThreadsView } from './seller-threads-view';
 
 interface ThreadsViewProps {
@@ -14,13 +13,14 @@ interface ThreadsViewProps {
   onActiveCheckIn: () => void;
 }
 
-export const ThreadsView: React.FC<ThreadsViewProps> = (props) => {
+export const ThreadsView: React.FC<ThreadsViewProps> = React.memo((props) => {
   const loggedInUser = useGetLoggedInUserType();
+
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
 
   if (isDistributor) {
-    return <BuyerThreadsList />;
+    return null;
   }
 
   return <SellerThreadsView {...props} />;
-};
+});

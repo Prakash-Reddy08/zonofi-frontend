@@ -1,11 +1,16 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { View, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';
-import Popup from 'reactjs-popup';
-import { Checkbox, List, Searchbar } from 'react-native-paper';
 import { ColumnKey } from '@zonofi/seller-rtk-store';
-import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  CustomSvg,
+  Hoverable,
+  SHARED_SVGS,
+  ThemeContext,
+  Tooltip,
+  useOuterClick,
+} from '@zonofi/shared';
+import './column-filter.scss';
+import { ZoInputText } from '@zonofi/zo-components';
 
-/* eslint-disable-next-line */
 export interface ColumnFilterProps {
   columns: any[];
   setColumns?: (val: { key: ColumnKey; value: boolean }) => void;
@@ -15,184 +20,161 @@ export interface ColumnFilterProps {
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   columns,
   setColumns,
-  iconSize = 30,
+  iconSize = 24,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [initialColumns, setInitialColumns] = useState(columns);
-  const [filteredItems, setFilteredItems] = useState<any[]>([]);
+  const [filteredItems, setFilteredItems] = useState<any[]>(columns);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
+  const [open, setOpen] = useState(false);
 
-  const hanldeSearchInput = (val: any) => {
-    const filtered = columns.filter((item: any) =>
+  const handleSearchInput = (val: string) => {
+    const filtered = columns.filter((item) =>
       item.name.toLowerCase().includes(val.toLowerCase())
     );
-    setFilteredItems(filtered); // ts error needs to be taken care
+    setFilteredItems(filtered);
     setSearchInput(val);
   };
 
   const handleCheckBoxStatus = (itemId: ColumnKey) => {
-    setColumns && setColumns({ key: itemId, value: true });
+    setColumns?.({ key: itemId, value: true });
   };
 
   useEffect(() => {
     const filtered = initialColumns.filter((item: any) =>
       item.name.toLowerCase().includes(searchInput.toLowerCase())
     );
-    setFilteredItems(filtered); // ts error needs to be taken care
+    setFilteredItems(filtered);
   }, [initialColumns]);
 
   useEffect(() => {
     setInitialColumns(columns);
   }, [columns]);
 
+  const wrapperRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.column-filter-icon')) return;
+    setOpen(!open);
+    setHighlight(!open);
+  });
   return (
-    <Popup
-      position={'bottom right'}
-      onOpen={() => setHighlight(true)}
-      onClose={() => setHighlight(false)}
-      trigger={
-        <View
-          style={[
-            styles.icon,
+    <div className="column-filter-wrapper">
+      {/* <Tooltip title="Column Filter" arrow>
+        <div
+          className={`column-filter-icon`}
+          style={
             highlight
               ? theme.filterButton.selected
-              : theme.filterButton.unselected,
-          ]}
-        >
-          <Image
-            source={{ uri: SHARED_SVGS.CustomColumns }}
-            style={{ width: iconSize, height: iconSize }}
-          />
-        </View>
-      }
-    >
-      <div
-        style={{
-          ...styles.container,
-          backgroundColor: theme?.communication?.sideListBackground,
-          borderColor: theme.columnFilter.border,
-          maxHeight: '50vh',
-          overflowY: 'scroll',
-        }}
-      >
-        <List.Item
-          title={
-            <Text
-              style={[
-                { ...theme.fontConfig.semiBold },
-                {
-                  color: colors.manatee.color,
-                  fontSize: 13,
-                },
-              ]}
-            >
-              CUSTOM COLUMNS
-            </Text>
+              : theme.filterButton.unselected
           }
-        />
+          onClick={() => {
+            setOpen(!open);
+            setHighlight(!open);
+          }}
+        >
+          <img
+            src={SHARED_SVGS.CustomColumnsNew}
+            alt="columns"
+            width={iconSize}
+            height={iconSize}
+          />
+        </div>
+      </Tooltip> */}
+      <Hoverable>
+        {(isHovered) => (
+          <div
+            style={{
+              backgroundColor: isHovered ? '#EBF6FD' : 'transparent',
+              borderRadius: 4,
+              padding: 1,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            onClick={() => {
+              setOpen(!open);
+              setHighlight(!open);
+            }}
+          >
+            <Tooltip title="Column Filter" arrow>
+              <div
+                className="column-filter-icon"
+                style={{
+                  ...(highlight
+                    ? theme.filterButton.selected
+                    : theme.filterButton.unselected),
+                }}
+              >
+                <CustomSvg
+                  svg={SHARED_SVGS.CustomColumnsNew}
+                  colors={{ fill: open || isHovered ? '#32A7E8' : '#262626' }}
+                  height={20}
+                  width={20}
+                />
+              </div>
+            </Tooltip>
+          </div>
+        )}
+      </Hoverable>
 
-        <Searchbar
-          placeholder="Search"
-          onChangeText={(val) => {
-            hanldeSearchInput(val);
+      {open && (
+        <div
+          className="column-filter-popup"
+          style={{
+            backgroundColor: theme.communication.sideListBackground,
+            borderColor: theme.columnFilter.border,
           }}
-          value={searchInput}
-          style={[
-            styles.filterSearch,
-            {
-              backgroundColor: theme.dropDown.background,
-              borderColor: theme.columnFilter.border,
-            },
-          ]}
-          clearIcon={() => {
-            return null;
-          }}
-          iconColor={colors.manatee.color}
-          inputStyle={[
-            styles.filterSearchInputStyle,
-            { color: theme.text.primary },
-          ]}
-        />
-        {filteredItems &&
-          filteredItems.map((item: any) => {
-            const itemId = item.key;
-            return (
-              <List.Item
-                key={itemId}
-                title={
-                  <Text
-                    style={[
-                      {
-                        color: theme.text.primary,
-                        display: 'flex',
-                        alignItems: 'center',
-                      },
-                    ]}
-                    onPress={() => {
-                      handleCheckBoxStatus(itemId);
-                    }}
+          ref={wrapperRef}
+        >
+          <div
+            className="column-filter-header"
+            style={theme.fontConfig.semiBold}
+          >
+            CUSTOM COLUMNS
+          </div>
+          <ZoInputText
+            placeholder="Search"
+            inputFieldProps={{
+              value: searchInput,
+              onChange: (e) => handleSearchInput(e.target.value),
+              className: 'column-filter-search',
+            }}
+            name="search"
+            onBlur={() => {}}
+          />
+
+          <div className="column-filter-list">
+            {filteredItems.length === 0 ? (
+              <div className="empty-items">No items found</div>
+            ) : (
+              filteredItems.map((item) => {
+                const itemId = item.key;
+                return (
+                  <div
+                    key={itemId}
+                    className="column-filter-item"
+                    onClick={() => handleCheckBoxStatus(itemId)}
                   >
-                    {item.name}
-                  </Text>
-                }
-                left={() => (
-                  <Checkbox
-                    color={item.isDefault}
-                    status={item.isVisible ? 'checked' : 'unchecked'}
-                    onPress={() => {
-                      handleCheckBoxStatus(itemId);
-                    }}
-                  />
-                )}
-              />
-            );
-          })}
-      </div>
-    </Popup>
+                    <img
+                      src={
+                        item.isVisible
+                          ? SHARED_SVGS.CheckBoxBlueSVG
+                          : SHARED_SVGS.CheckBoxDefault
+                      }
+                      alt=""
+                    />
+                    <span className="primary-font-regular">{item.name}</span>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
-
-const styles = StyleSheet.create({
-  columnFilterButton: {
-    // borderRadius: 6,
-    // paddingVertical: 40,
-    // paddingHorizontal: 20,
-    // flexDirection: 'row',
-    // justifyContent: 'space-between',
-    // height: 42,
-    // width: 99,
-    // alignItems: 'center',
-  },
-  container: {
-    borderRadius: 6,
-    // paddingHorizontal: 10,
-    paddingBottom: 15,
-    // width: 250,
-    borderWidth: 1,
-  },
-  listItems: {
-    height: '100%',
-    // overflow: 'scroll',
-  },
-  filterSearch: {
-    width: '100%',
-    borderRadius: 0,
-    boxShadow: 'none',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderStyle: 'solid',
-  },
-  icon: {
-    borderRadius: 6,
-    borderWidth: 1,
-  },
-  filterSearchInputStyle: {},
-  // filterHeaderText: {
-  //   fontWeight: '800',
-  //   fontFamily: 'Fira Sans',
-  // }
-});
 
 export default ColumnFilter;

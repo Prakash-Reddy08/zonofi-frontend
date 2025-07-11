@@ -43,6 +43,14 @@ const colorsCommon = {
   veryPaleOrange: '#FEE2BE',
   paleSpringBud: '#E5F9B3',
   msgFailure: '#FDE0D9',
+  antiFlashWhite: '#F0F0F0',
+  mistGray: '#D9D9D9',
+  lavenderWeb: '#E6F0FF',
+  silverSand: '#BABCC8',
+  buttermilk: '#FFF5CC',
+  softCyan: '#C6F7FF',
+  catalinaBlue: '#002E73',
+  mountainMeadow: '##2ABB7F',
 };
 
 export const colors = {

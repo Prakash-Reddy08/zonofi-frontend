@@ -1,13 +1,14 @@
 import {
   ACTUAL_WIDTH,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
-  ZONOAPPROUTES,
+  TopHeader,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
+import { Linking, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 interface HelpCard {
@@ -49,35 +50,33 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
 }) => {
   const cardData = [
     {
-      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_PHONE_LINK),
+      onPress: () => Linking.openURL(Strings.SUPPORT_PHONE_LINK),
       Icon: <SVGS.CALL />,
       text: Strings.CALL_SUPPORT,
     },
     {
-      onPress: () => Linking.openURL(Strings.ZONO_SUPPORT_MAIL_LINK),
+      onPress: () => Linking.openURL(Strings.SUPPORT_MAIL_LINK),
       Icon: <SVGS.MAIL />,
       text: Strings.EMAIL_US,
     },
-    {
-      onPress: () => navigation.navigate(ZONOAPPROUTES.FAQ_SCREEN),
-      Icon: <SVGS.FAQ />,
-      text: Strings.FAQ,
-    },
   ];
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].tertiary }]}
     >
+      <TopHeader
+        headerText={Strings.HELP}
+        onGoBack={() => {
+          navigation.canGoBack() && navigation.goBack();
+        }}
+      />
       <View
         style={[
           globalStyles.m16,
           globalStyles.p16,
           globalStyles.borderRd6,
           { backgroundColor: colors['lightTheme'].secondary },
-          globalStyles.shadowGrey90Effect,
+          globalStyles.shadowEffect,
         ]}
       >
         <Text
@@ -111,6 +110,6 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
           ))}
         </View>
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

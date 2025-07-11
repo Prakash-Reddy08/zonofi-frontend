@@ -21,12 +21,12 @@ export const ActionItem: React.FC<MessageActionInterface> = ({
       style={[conversationStyles.flexRowAlCenter, styles.item]}
       onPress={onPress}
     >
-      {Icon && <Icon height={20} width={25} color={theme.text.primary} />}
-      <Text style={[chatStyles.fontSemiBold12Primary]}>{title}</Text>
+      {Icon && <Icon height={28} width={28} color={theme.text.primary} />}
+      <Text style={[chatStyles.fontRegular16Primary]}>{title}</Text>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
-  item: { gap: 2, paddingVertical: 2, paddingHorizontal: 4 },
+  item: { gap: 8, paddingVertical: 12, paddingHorizontal: 8 },
 });

@@ -1,4 +1,4 @@
-import { CategoryChildren } from '@zonofi/seller-rtk-store';
+import { Categories } from '@zonofi/seller-rtk-store';
 import { UploadFile } from '@zonofi/zono-app';
 
 export interface PhotoProps extends UploadFile {
@@ -7,8 +7,8 @@ export interface PhotoProps extends UploadFile {
   isSelected?: boolean;
 }
 
-export interface SelectCategoryItem extends Omit<CategoryChildren, 'children'> {
+export interface SelectCategoryItem extends Omit<Categories, 'children'> {
   isSelected?: boolean;
-  categoryHeirarchy: string;
+  categoryHeirarchy?: string;
   children: SelectCategoryItem[];
 }

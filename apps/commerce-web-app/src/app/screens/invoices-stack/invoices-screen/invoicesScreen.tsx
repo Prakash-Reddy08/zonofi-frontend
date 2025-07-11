@@ -1,23 +1,29 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, Platform } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   InvoicesList,
+  CustomerDetails_,
   InvoiceSummaryCardGroup,
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
   InvoiceDownloadAction,
+  InvoiceBulkActionsDropdown,
 } from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  CustomSvg,
+  EmptyViewNew,
+  Hoverable,
+  SHARED_PNGS,
+  SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+
 import {
   ListInputItemOptions,
   getSelectedFilterIds,
@@ -26,7 +32,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   Invoice,
-  PaymentInvoicesPayloadProps,
   updateSearchKey,
   useAppSelector,
   useLazyGetDaybookSummaryQuery,
@@ -35,26 +40,37 @@ import {
   getPrincipalWorkspaceDetails,
   useGetLoggedInUserType,
   InvoiceRequest,
-  TrackEventType,
-  useTrackEventMutation,
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  ColumnConfig,
+  updateChatActionDrawer,
+  MultiToastType,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  getActionToastData,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
-  SendPaymentRequest,
+  MultiToast,
 } from '@zonofi/seller-design-system';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
 import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
-import { MessagePayload, MessageType } from '@zonofi/common';
-import uuid from 'react-native-uuid';
+import { ChatActionType, MessageType } from '@zonofi/common';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { custom } from 'zod';
+import {
+  ChatActionViewInvoiceDrawer,
+  ChatActionSendPaymentRequest,
+  PaymentReminderDrawer,
+  SendInvoiceDrawer,
+} from '@zonofi/commerce-common';
+import { ZoButton, ZoToast } from '@zonofi/zo-components';
+import { Tooltip } from '@mui/material';
+import { principalInvoiceScreenConfig } from '../principalInvoiceConfig';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -63,7 +79,8 @@ interface searchInvoice {
 
 export const InvoicesScreen: React.FC = () => {
   const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage } = usePublishMessage();
+  const { publishMessage, publishBotMessage, publishToBotRes } =
+    usePublishMessage();
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchList, searchResponse] =
@@ -75,9 +92,10 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const [openPaymentReminderDrawer, setOpenPaymentReminderDrawer] =
+    useState<boolean>(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
-  const [trackEventAPI] = useTrackEventMutation();
   const { timetoken } = actionDrawer;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
@@ -97,6 +115,25 @@ export const InvoicesScreen: React.FC = () => {
       : 'customer';
 
   useEffect(() => {
+    if (publishToBotRes?.isSuccess) {
+      const numberOfInvoices = customerDetails?.invoices?.length ?? 0;
+      const numberOfCustomers = new Set(
+        customerDetails?.invoices?.map((x) => x.inviteId)
+      ).size;
+      console.log('numberOfInvoices: ', numberOfInvoices);
+      console.log('numberOfCustomers: ', numberOfCustomers, customerDetails);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Payment Request Sent',
+          description: `${numberOfInvoices} Invoices sent to ${numberOfCustomers} customers`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [publishToBotRes]);
+
+  useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
       setStartRecord(invoicesResponse?.data?.startRecord);
       setEndRecord(invoicesResponse?.data?.endRecord);
@@ -105,12 +142,14 @@ export const InvoicesScreen: React.FC = () => {
   }, [invoicesResponse]);
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('invoiceDate');
+  const actionToastData = useAppSelector(getActionToastData);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
   const [customerName, setCustomerName] = useState<string>('');
+  const [customerDetails, setCustomerDetails] = useState<CustomerDetails_>();
   const [paymentReqPayloadDetails, setPaymentReqPayloadDetails] = useState<{
     amount: number;
     inviteId: string;
@@ -124,6 +163,10 @@ export const InvoicesScreen: React.FC = () => {
     docNumber: '',
     invoiceDate: '',
   });
+  const [bulkInvoiceDownload, setBulkInvoiceDownload] =
+    useState<boolean>(false);
+  const [bulkSendPaymentRequest, setBulkPaymentRequest] =
+    useState<boolean>(false);
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -131,11 +174,28 @@ export const InvoicesScreen: React.FC = () => {
   });
   const [sortDirection, setSortDirection] = useState('DESC');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
-    { id: ''; docNumber: '' }[]
+    { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
+  const [multiSelection, setMultiSelection] = useState(false);
+  const [toast, setToast] = useState<{
+    toastMessage: string;
+    displayToast: boolean;
+  }>({
+    toastMessage: '',
+    displayToast: false,
+  });
+  const [openSendInvoiceDrawer, setOpenSendInvoiceDrawer] =
+    useState<boolean>(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
+
+  const showInvoiceDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_INVOICE
+    );
+  }, [actionDrawer]);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -151,7 +211,7 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const columnConfig = UseTableConfigSelector('Invoice');
+  const invoiceConfig = principalInvoiceScreenConfig;
   const columnKey =
     loggedInUserType === 'distributor'
       ? 'customerInvoice'
@@ -282,6 +342,32 @@ export const InvoicesScreen: React.FC = () => {
     }
   };
 
+  const removeCheckboxes = () => {
+    setBulkInvoiceDownload(false);
+    setBulkPaymentRequest(false);
+    setSelectedInvoiceIds([]);
+  };
+
+  const tempColumnConfig = useMemo(() => {
+    if (bulkInvoiceDownload || bulkSendPaymentRequest) {
+      const modifiedConfig: Record<any, ColumnConfig> = {
+        ...invoiceConfig,
+        invoiceNumberDate: {
+          ...invoiceConfig.invoiceNumberDate,
+          isCheckboxField: true,
+        },
+      };
+      return modifiedConfig;
+    } else {
+      return invoiceConfig;
+    }
+  }, [bulkInvoiceDownload, bulkSendPaymentRequest, invoiceConfig]);
+
+  const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
+    const { ...rest } = tempColumnConfig;
+    return rest;
+  }, [tempColumnConfig]);
+
   React.useEffect(() => {
     if (searchText?.length > 2) {
       setShowSearchCard(true);
@@ -301,6 +387,22 @@ export const InvoicesScreen: React.FC = () => {
   useEffect(() => {
     getInvoiceSummary();
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        console.log('Escape key clicked');
+        event.preventDefault();
+        removeCheckboxes();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscapeKey);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscapeKey);
+    };
+  }, []);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
@@ -338,8 +440,6 @@ export const InvoicesScreen: React.FC = () => {
     isBot?: boolean,
     onSuccess?: () => void
   ) => {
-    console.log('atleast i am here', type, data, text, isBot, onSuccess);
-
     try {
       const message: any = {
         ...data,
@@ -404,19 +504,7 @@ export const InvoicesScreen: React.FC = () => {
         </div>
       </div>
       {selectedTab === 0 ? (
-        <LinearGradient
-          colors={[
-            theme.linearGradient.primary,
-            theme.linearGradient.secondary,
-          ]}
-          start={{ y: 0.0, x: 0.0 }}
-          end={{ y: 1.0, x: 0.0 }}
-          style={{
-            width: '100%',
-            overflow: 'hidden',
-            height: '100%',
-          }}
-        >
+        <>
           <View
             style={[
               styles.summaryCard,
@@ -437,21 +525,17 @@ export const InvoicesScreen: React.FC = () => {
             </Text>
             <InvoiceSummaryCardGroup summaryData={summaryData} />
           </View>
-          <LinearGradient
-            colors={[
-              theme.table.linearGradient.primary,
-              theme.table.linearGradient.secondary,
-            ]}
-            start={{ y: 0.0, x: 0.0 }}
-            end={{ y: 1.0, x: 0.0 }}
+          <div
             style={{
-              height: '100%',
-              overflow: 'hidden',
-              marginHorizontal: 8,
+              padding: '4px 20px',
+              marginLeft: 8,
+              marginRight: 8,
+              backgroundColor: '#ffffff',
               borderRadius: 4,
+              zIndex: 999,
             }}
           >
-            <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
+            <div style={{ paddingRight: '12px', boxSizing: 'border-box' }}>
               <CustomHeader
                 left={[]}
                 right={[
@@ -460,6 +544,7 @@ export const InvoicesScreen: React.FC = () => {
                   'columns',
                   'calendar',
                   'other',
+                  'break',
                   'pagination',
                 ]}
                 filter={{
@@ -489,11 +574,12 @@ export const InvoicesScreen: React.FC = () => {
                   setPageSize: onSelectPage,
                 }}
                 search={{
-                  renderSearchCard: renderSearchCard,
+                  renderSearchCard: () => null,
                   handleKeyEnter: handleKeyEnter,
-                  showSearchCard: showSearchCard,
+                  showSearchCard: false,
                   searchData: searchResponse?.data?.invoices ?? [],
                   isLoading: searchResponse?.isLoading,
+                  showEnterIcon: true,
                   onCancelSearch: () => dispatch(updateSearchKey('')),
                   placeholderText: 'Search by customer name, Invoice Number',
                 }}
@@ -508,68 +594,246 @@ export const InvoicesScreen: React.FC = () => {
                     );
                   },
                 }}
+                extraJSXElements={[
+                  // <Tooltip title="Payment Reminder" arrow>
+                  //   <img
+                  //     src={SHARED_SVGS.ReminderIcon}
+                  //     alt=""
+                  //     onClick={() => {
+                  //       setOpenPaymentReminderDrawer(true);
+                  //     }}
+                  //     style={{
+                  //       padding: '0px 8px',
+                  //       width: '22px',
+                  //       height: '22px',
+                  //       cursor: 'pointer',
+                  //     }}
+                  //   />
+                  // </Tooltip>,
+                  <Hoverable key="reminder-hover">
+                    {(isHovered) => (
+                      <Tooltip title="Payment Reminder" arrow>
+                        <div
+                          onClick={() => setOpenPaymentReminderDrawer(true)}
+                          style={{
+                            backgroundColor: isHovered
+                              ? '#EBF6FD'
+                              : 'transparent',
+                            borderRadius: 4,
+                            padding: 5,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {/* <img
+                          src={SHARED_SVGS.ReminderIcon}
+                          alt="reminder"
+                          style={{
+                            width: '22px',
+                            height: '22px',
+                          }}
+                        /> */}
+                          <CustomSvg
+                            svg={SHARED_SVGS.ReminderIconNew}
+                            colors={{ fill: isHovered ? '#32A7E8' : '#262626' }}
+                            height={24}
+                            width={24}
+                          />
+                        </div>
+                      </Tooltip>
+                    )}
+                  </Hoverable>,
+                  <div
+                    style={{
+                      width: 2,
+                      height: 20,
+                      backgroundColor: theme.filter.divider,
+                      marginLeft: 8,
+                      marginRight: 8,
+                      display: 'inline-block',
+                    }}
+                  />,
+                  <InvoiceBulkActionsDropdown
+                    setBulkInvoiceDownload={setBulkInvoiceDownload}
+                    setBulkPaymentRequest={setBulkPaymentRequest}
+                  />,
+                ]}
               />
-              <AppliedSmartFilterView />
-            </View>
+            </div>
+            <AppliedSmartFilterView />
+          </div>
 
-            <View
-              style={{
-                borderRadius: 4,
-                zIndex: -2,
-                height: '79%',
-              }}
-            >
-              {invoicesResponse?.isFetching ||
-              searchEnterResponse?.isFetching ? (
-                <View
-                  // @ts-ignore
-                  style={{ height: '72vh' }}
-                >
-                  <TableSkeleton
-                    // columnCount={Object?.keys(columnConfig)?.length}
-                    columnCount={5}
-                  />
-                </View>
-              ) : listData?.length > 0 ? (
-                <InvoicesList
-                  invoicesList={listData ?? []}
-                  columnConfig={columnConfig}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  setSelectedIds={setSelectedInvoiceIds}
-                  selectedIds={selectedInvoiceIds}
-                  setSortBy={setSortBy}
-                  handleNavigate={navigateDetailPage}
-                  selectedInvoiceIds={selectedInvoiceIds}
-                  setCustomerName={setCustomerName}
-                  setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoSchemeIcon}
-                  header={'No invoices available.'}
-                  subHeader={''}
-                  minHeight={'75vh'}
-                />
-              )}
-            </View>
-
-            {selectedInvoiceIds?.length > 0 && (
-              <InvoiceDownloadAction
+          <div
+            style={{
+              marginLeft: 8,
+              marginRight: 8,
+              backgroundColor: '#ffffff',
+              borderRadius: 4,
+              overflow: 'hidden',
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            {invoicesResponse?.isUninitialized ||
+            invoicesResponse?.isFetching ||
+            searchEnterResponse?.isFetching ? (
+              <TableSkeleton columnCount={5} />
+            ) : listData?.length > 0 ? (
+              <InvoicesList
+                invoicesList={listData ?? []}
+                columnConfig={columnConfig}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                setSelectedIds={setSelectedInvoiceIds}
+                selectedIds={selectedInvoiceIds}
+                setSortBy={setSortBy}
+                handleNavigate={navigateDetailPage}
                 selectedInvoiceIds={selectedInvoiceIds}
-                isFooter={true}
+                setCustomerName={setCustomerName}
+                setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
+                bulkInvoiceDownload={bulkInvoiceDownload}
+                bulkSendPaymentRequest={bulkSendPaymentRequest}
+                setCustomerDetails={setCustomerDetails}
+                setMultiSelection={setMultiSelection}
+                openSendInvoiceDrawer={openSendInvoiceDrawer}
+                setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
+                setSelectedInvoiceId={setSelectedInvoiceId}
+              />
+            ) : appliedFilters &&
+              !isEmpty(
+                Object.entries(appliedFilters).filter(
+                  ([key]) => key !== 'sortField'
+                )
+              ) ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoFilteredResults}
+                heading={'No Filter Results Found'}
+                text={'Adjust the filters to view relevant invoice.'}
+                button={
+                  <ZoButton
+                    onClick={() => {
+                      dispatch(clearAppliedFilter());
+                    }}
+                    label={'Clear Filter'}
+                    className="clear-filter-btn primary-font-semibold"
+                  />
+                }
+              />
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any Invoices matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
+              />
+            ) : (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoInvoicesImage}
+                heading={'No Invoices Available'}
+                text={
+                  'No invoices available yet. This section will display uploaded invoices and their status for tracking collections and dues'
+                }
+                textContainerStyles={{
+                  width: '570px',
+                }}
               />
             )}
-          </LinearGradient>
-        </LinearGradient>
+            {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
+              <ChatActionSendPaymentRequest
+                onPublishMessage={onPublishMessage}
+                fromInvoices_={true}
+                customerDetails={customerDetails}
+                multiSelection={multiSelection}
+                publishToBotRes={publishToBotRes}
+              />
+            )}
+            <SendInvoiceDrawer
+              drawerOpen={openSendInvoiceDrawer}
+              onClose={() => setOpenSendInvoiceDrawer(false)}
+              selectedInvoiceId={selectedInvoiceId}
+              setToast={setToast}
+              toast={toast}
+            />
+            <ZoToast
+              toastMessage={toast.toastMessage}
+              displayToast={toast.displayToast}
+              startAdornment={<SHARED_SVGS.VerificationSuccess />}
+            />
+            {openPaymentReminderDrawer && (
+              <PaymentReminderDrawer
+                open={openPaymentReminderDrawer}
+                onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
+              />
+            )}
+          </div>
+          <InvoiceDownloadAction
+            selectedInvoiceIds={selectedInvoiceIds}
+            setSelectedInvoiceIds={setSelectedInvoiceIds}
+            isFooter={true}
+            onPublishMessage={onPublishMessage}
+            bulkInvoiceDownload={bulkInvoiceDownload}
+            bulkSendPaymentRequest={bulkSendPaymentRequest}
+            bulkSendPayment={() => {
+              const invoices = selectedInvoiceIds?.map((x) => ({
+                invoiceDate: x?.invoiceDate,
+                amount: Number(x?.amount),
+                inviteId: x?.inviteId,
+                invoiceId: x?.id,
+                docNumber: x?.docNumber,
+              }));
+              setCustomerDetails({
+                invoices,
+              });
+              setMultiSelection(true);
+
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.SEND_INVOICES,
+                })
+              );
+            }}
+            removeCheckboxes={removeCheckboxes}
+          />
+        </>
       ) : (
         <DispatchNoteScreen />
       )}
-      <SendPaymentRequest
-        customerName={customerName}
-        paymentReqPayloadDetails={paymentReqPayloadDetails}
-        onPublishMessage={onPublishMessage}
-      />
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+
+      {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
+        <div
+          className={`threads-order-drawer ${
+            showInvoiceDrawer ? 'threads-order-drawer-open' : ''
+          } ${
+            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
+          }`}
+        >
+          <ChatActionViewInvoiceDrawer isWindowComponent={false} />
+        </div>
+      )}
     </div>
   );
 };

@@ -10,7 +10,6 @@ interface PaymentEditFormProps {
   fieldPaymentModeMapping: Record<PaymentModeEnum, any>;
 }
 
-
 const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
   return (
     <img
@@ -26,7 +25,7 @@ const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
 export const PaymentEditForm: React.FC<PaymentEditFormProps> = ({
   paymentDetails,
   onChange,
-  fieldPaymentModeMapping
+  fieldPaymentModeMapping,
 }) => {
   console.log('paymentDetails after i upload', paymentDetails);
   return (
@@ -143,26 +142,28 @@ export const PaymentEditForm: React.FC<PaymentEditFormProps> = ({
           onBlur={() => {}}
         />
       </div> */}
-    { fieldPaymentModeMapping[paymentDetails?.paymentMode as PaymentModeEnum]?.map((item, index) => <div style={{ ...globalStyles.mB16 }}>
-        <ZoInputText
-          name={item.fieldName}
-          title={item.fieldName}
-          value={paymentDetails?.paymentMode}
-          inputFieldProps={{
-            name: item.fieldName,
-            //@ts-ignore
-            value: paymentDetails?.[item.fieldKey],
-            onChange: (e) => onChange(item.fieldKey, e.target.value),
-            type: 'text',
-          }}
-          placeholder="Enter"
-          required={true}
-          onFocus={() => {}}
+      {fieldPaymentModeMapping[
+        paymentDetails?.paymentMode as PaymentModeEnum
+      ]?.map((item, index) => (
+        <div style={{ ...globalStyles.mB16 }}>
+          <ZoInputText
+            name={item.fieldName}
+            title={item.fieldName}
+            value={paymentDetails?.paymentMode}
+            inputFieldProps={{
+              name: item.fieldName,
+              //@ts-ignore
+              value: paymentDetails?.[item.fieldKey],
+              onChange: (e) => onChange(item.fieldKey, e.target.value),
+              type: 'text',
+            }}
+            placeholder="Enter"
+            required={true}
+            onFocus={() => {}}
             onBlur={() => {}}
           />
         </div>
-      )}
+      ))}
     </div>
   );
 };
-

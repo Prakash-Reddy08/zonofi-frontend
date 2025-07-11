@@ -8,6 +8,11 @@ import {
   CreateConfigSettingsRequest,
   ConfigSchemaRequest,
   ConfigSchema,
+  TemplateFilterRequest,
+  consumptionReportRequest,
+  ConsumptionMetricResponse,
+  RefreshTemplateRequest,
+  RefreshTemplateResponse,
 } from './model';
 
 export const configApi = Api.injectEndpoints({
@@ -89,7 +94,20 @@ export const configApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
         return {
-          url: `hub/orgs/api/whatsapp-config/templates/list/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/orgs/api/templates/custom/list/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          body: payload,
+          method: 'POST',
+        };
+      },
+    }),
+    TemplatListRefresh: builder.mutation<
+      RefreshTemplateResponse,
+      RefreshTemplateRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId, payload } = arg;
+        return {
+          url: `hub/orgs/api/whatsapp-config/waba/refresh?sellerWorkspaceId=${sellerWorkspaceId}`,
           body: payload,
           method: 'POST',
         };
@@ -109,9 +127,19 @@ export const configApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
         return {
-          url: `hub/orgs/api/whatsapp-config/templates/delete/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          url: `hub/orgs/api/templates/custom/delete/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
           body: payload,
           method: 'POST',
+        };
+      },
+    }),
+    templateRefresh: builder.query<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `hub/orgs/api/templates/custom/refresh/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          body: body,
+          method: 'GET',
         };
       },
     }),
@@ -119,12 +147,36 @@ export const configApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
         return {
-          url: `hub/orgs/api/whatsapp-config/templates/custom/${sellerWorkspaceId}`,
+          url: `hub/orgs/api/templates/custom/${sellerWorkspaceId}`,
           params: {
             sellerWorkspaceId: sellerWorkspaceId,
           },
           body: payload,
           method: 'POST',
+        };
+      },
+    }),
+    getTemplateWithId: builder.query<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, templateId } = arg;
+        return {
+          url: `hub/orgs/api/templates/custom/waba-template/${templateId}`,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+          method: 'GET',
+        };
+      },
+    }),
+    getConsumptionReport: builder.query<
+      ConsumptionMetricResponse,
+      consumptionReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/reports/api/v1/consumption-report/${arg?.sellerWorkspaceId}`,
+          params: arg,
+          method: 'GET',
         };
       },
     }),
@@ -140,4 +192,8 @@ export const {
   useTemplateCustomMutation,
   useDeleteTemplateMutation,
   useSearchTemplateMutation,
+  useLazyTemplateRefreshQuery,
+  useLazyGetTemplateWithIdQuery,
+  useLazyGetConsumptionReportQuery,
+  useTemplatListRefreshMutation,
 } = configApi;

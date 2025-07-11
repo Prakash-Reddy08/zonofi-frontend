@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import { isArray } from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -8,15 +8,16 @@ import {
   CreateCustomerThreadResonse,
   CreateCustomerThreadRequest,
   CreateThread,
-  filterCustomerThreadResponse,
-  filterCustomerThreadRequest,
   IssueStatus,
-  GetThreadFiltersRequest,
-  GetThreadFiltersResponse,
-  ApplyThreadsFilterRequest,
-  ApplyThreadsFilterResponse,
+  ThreadFiltersRequest,
+  ThreadFilterResponse,
+  ThreadsListRequest,
+  ThreadsListResponse,
   AddMessageReactionResponse,
   AddMessageReactionRequest,
+  UpdateThreadLastVisitRequest,
+  ThreadLastVisitResponseData,
+  ThreadListChannel,
 } from './model';
 import {
   updateCurrentChannel,
@@ -25,8 +26,13 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
-import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
-import { getThreadFilterItems } from './helper';
+import {
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  SectionFilterKeys,
+  updateMobileFiltersByScreen,
+} from '../filter';
+import { getThreadFilterItems, handleStatusFilter } from './helper';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -43,7 +49,7 @@ export const threadApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             let thread: Thread;
-            if (_.isArray(data)) {
+            if (isArray(data)) {
               thread = data[0];
             } else {
               thread = data;
@@ -82,6 +88,7 @@ export const threadApi = Api.injectEndpoints({
           url: `hub/communication-v2/api/threads`,
           method: 'GET',
           params: arg,
+          cache: 'no-cache',
         };
       },
     }),
@@ -134,20 +141,6 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
-    filterCustomerThread: builder.mutation<
-      filterCustomerThreadResponse[],
-      filterCustomerThreadRequest
-    >({
-      query(arg) {
-        const { sellerWorkspaceId, inviteId, ...body } = arg;
-        return {
-          url: `hub/communication-v2/api/threads/list/${inviteId}`,
-          method: 'POST',
-          params: { sellerWorkspaceId },
-          body: body,
-        };
-      },
-    }),
     createThread: builder.mutation<Thread, CreateThread>({
       query(arg) {
         return {
@@ -184,19 +177,20 @@ export const threadApi = Api.injectEndpoints({
       },
     }),
     getThreadFilters: builder.mutation<
-      GetThreadFiltersResponse,
-      GetThreadFiltersRequest
+      ThreadFilterResponse,
+      ThreadFiltersRequest
     >({
       query(arg) {
+        const { workspaceId, body, params } = arg;
         return {
-          url: `hub/communication-v2/api/threads/filters/${arg?.workspaceId}`,
+          url: `hub/communication-v2/api/threads/filters/${workspaceId}`,
           method: 'POST',
-          body: arg?.body,
-          params: arg?.params,
+          body: body,
+          params: params,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        const channelType = request?.body?.channelType;
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        const channelType = request?.body?.filter?.channelType;
         const filterScreen =
           channelType === ChannelTypeEnum.ISSUETHREAD
             ? MobileSiftScreen.ISSUE_THREADS
@@ -204,7 +198,14 @@ export const threadApi = Api.injectEndpoints({
         queryFulfilled
           .then((response) => {
             const { data } = response;
-            const filter = getThreadFilterItems(data, filterScreen);
+            const appliedFilters = getMobileAppliedFilterByScreen(filterScreen)(
+              getState() as any
+            );
+            const filter = getThreadFilterItems(
+              data,
+              filterScreen,
+              appliedFilters
+            );
             dispatch(
               updateMobileFiltersByScreen({
                 screen: filterScreen,
@@ -225,18 +226,59 @@ export const threadApi = Api.injectEndpoints({
           });
       },
     }),
-
-    applyThreadsFilter: builder.mutation<
-      ApplyThreadsFilterResponse[],
-      ApplyThreadsFilterRequest
-    >({
+    getThreadsList: builder.mutation<ThreadsListResponse, ThreadsListRequest>({
       query(arg) {
+        const { workspaceId, sellerWorkspaceId, body } = arg;
         return {
-          url: `hub/communication-v2/api/threads/list/${arg?.workspaceId}`,
+          url: `hub/communication-v2/api/threads/list/${workspaceId}`,
           method: 'POST',
-          body: arg?.body,
-          params: arg?.params,
+          body: body,
+          params: { sellerWorkspaceId },
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        const channelType = request?.body?.filter?.channelType;
+        const appliedStatus = request?.body?.filter?.status;
+        const filterScreen =
+          channelType === ChannelTypeEnum.ISSUETHREAD
+            ? MobileSiftScreen.ISSUE_THREADS
+            : MobileSiftScreen.CUSTOMER_THREADS;
+        if (!isWeb())
+          queryFulfilled
+            .then((response) => {
+              const data = response.data;
+              if (data.statusFilter) {
+                const statusFilter = handleStatusFilter(
+                  data.statusFilter,
+                  appliedStatus
+                );
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    filter: {
+                      sectionFilter: {
+                        [SectionFilterKeys.Status]: {
+                          multiSelect: true,
+                          value: statusFilter,
+                        },
+                      },
+                    },
+                    screen: filterScreen,
+                  })
+                );
+              }
+            })
+            .catch((error) => {
+              console.log('thread list error', error);
+            });
+      },
+      transformResponse: (response: any) => {
+        if (isArray(response)) {
+          return {
+            channels: response as ThreadListChannel[],
+            statusFilter: {},
+          } as ThreadsListResponse;
+        }
+        return response as ThreadsListResponse;
       },
     }),
     addMessageReaction: builder.mutation<
@@ -252,6 +294,20 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    updateThreadLastVisitTime: builder.mutation<
+      ThreadLastVisitResponseData[],
+      UpdateThreadLastVisitRequest
+    >({
+      query(arg) {
+        const { channels, sellerWorkspaceId } = arg;
+        return {
+          url: `hub/communication-v2/api/visit/set`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: { channelIds: channels },
+        };
+      },
+    }),
   }),
 });
 
@@ -261,8 +317,8 @@ export const {
   useUpdateThreadStateMutation,
   useCreateCustomerThreadMutation,
   useCreateThreadMutation,
-  useFilterCustomerThreadMutation,
   useGetThreadFiltersMutation,
-  useApplyThreadsFilterMutation,
+  useGetThreadsListMutation,
   useAddMessageReactionMutation,
+  useUpdateThreadLastVisitTimeMutation,
 } = threadApi;

@@ -1,10 +1,25 @@
-import { Button, Skeleton } from '@mui/material';
+import { Button } from '@mui/material';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHeader } from '../hooks/useHeader';
-import { CampaignDetails, PublishStatus } from '@zonofi/seller-rtk-store';
+import {
+  CampaignDetails,
+  dispatch,
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  getIsTourActive,
+  getTourDataFromFirbase,
+  PublishStatus,
+  updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 interface CampaignDetailsHeaderProps {
   campaginDetails: {
@@ -21,6 +36,12 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   onRefresh,
 }) => {
   const navigate = useNavigate();
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
     useHeader({
       customerCount: campaginDetails?.data?.customerCount,
@@ -30,20 +51,16 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
         : false,
     });
 
-    
   return (
     <div className="campaign-detail-header">
-      <div
-        className="campaign-detail-header-back-btn"
-        
-      >
+      <div className="campaign-detail-header-back-btn">
         <img
           alt="back-btn"
-          src={SHARED_SVGS.BackArrowLT}
-          height={'16px'}
-          width={'16px'}
+          src={SHARED_SVGS.LeftArrowIcon}
+          height={'20px'}
+          width={'20px'}
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
-          className='campaign-detail-header-back-btn-img'
+          className="campaign-detail-header-back-btn-img"
         />
         <GetString
           text={'Detail View'}
@@ -93,8 +110,14 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
             height: '34px',
             padding: '6px 12px',
           }}
-          onClick={() => setOpenAction(!openAction)}
+          onClick={() => {
+            setOpenAction(!openAction);
+            isTourActive &&
+              activeTourStepIndex === 9 &&
+              dispatch(updateActiveTourTooltipIndex(activeTourStepIndex + 1));
+          }}
           endIcon={<img src={SHARED_SVGS.DownArrowBlue} />}
+          className="tour-campaign-action-button-selector"
         >
           <GetString
             text="Actions"
@@ -105,15 +128,37 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
         </Button>
         {openAction && (
           <div className="campaign-analytics-card-header-action-btn-option-list">
-            {actionButtonOptions.options.map((option) => (
+            {actionButtonOptions.options.map((option, index) => (
               <GetString
+                key={index}
                 text={option.text}
-                icon={option.icon}
+                Icon={option.icon}
                 onClick={() => {
                   option.onClick();
                   setOpenAction(false);
+                  if (isTourActive) {
+                    if (index === 0 && activeTourStepIndex === 10) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (item) => item?.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(updateShowChecklistCompletionModal(3));
+                    }
+                  } else {
+                    index === 0 &&
+                      updateTourItemsThroughNormalFlow(
+                        false,
+                        tourDataFromFirebase,
+                        9
+                      );
+                  }
                 }}
-                className="campaign-analytics-card-header-action-btn-option"
+                className={`campaign-analytics-card-header-action-btn-option ${
+                  index === 0 ? 'tour-campaign-publish-button' : ''
+                }`}
               />
             ))}
           </div>

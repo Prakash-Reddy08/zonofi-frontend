@@ -7,7 +7,6 @@ import {
   useGetMessageData,
   useGetTotalMessageCount,
   ChatSVGS,
-  ReactionList,
 } from '@zonofi/chats-common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
@@ -22,8 +21,7 @@ import { isUndefined } from 'lodash';
 import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 import { MessagesReactions } from '../messages-reactions/messages-reactions';
-
-const ACTION_ITEM_HEIGHT = 36;
+import Button from '@mui/material/Button';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -37,9 +35,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   listRefGroupMessages,
   showGroupMessages,
   key = '',
-  scrollToItemGroupMessage= () => {},
+  scrollToItemGroupMessage = () => {},
   focusedMessage = null,
-  setFocusedMessage
+  setFocusedMessage,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -62,22 +60,17 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     timetoken,
-    waGroup
+    waGroup,
+    reactions,
+    systemButtons = [],
   } = useGetMessageData(envelope);
 
-  showGroupMessages && console.log(envelope)
-
-  const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
-
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
-  const [reactionList, setReactionList] = useState<ReactionList[]>([]);
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
   const [reactionSelected, setReactionSelected] = useState<
     number | undefined
   >();
-
-  // console.log(msgActions);
 
   const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -136,30 +129,15 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             className="group-thread-message-avatar"
           />
         )}
-        <div
-          className={
-            'chat-flexColumnAl-end'
-            // ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
-            //   ? 'chat-flexRowAlStart'
-            //   : 'chat-flexRowAlEnd'
-          }
-        >
+        <div className={'chat-flexColumnAl-end'}>
           {!isAppChannel && !isIssue && (
             <MessageActions
-              posX={
-                (ref.current?.clientHeight || 250) +
-                (variant === 'receiver' ? 30 : 0)
-              }
               msgCardWidth={ref.current?.clientWidth || 0}
               actions={msgActions}
               variant={variant}
               actionsLoading={actionsLoading}
               emojiPickerShown={emojiPickerShown}
               setEmojiPickerShown={setEmojiPickerShown}
-              channelId={channelId}
-              msgId={msgId}
-              messageTimetoken={timetoken as string}
-              // setMessageReactions={setMessageReactionsShown}
               footerRef={footerRef}
               envelope={envelope}
               loadMoreActionsClicked={loadMoreActionsClicked}
@@ -171,7 +149,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               showGroupMessages={showGroupMessages}
             />
           )}
-          <div>
+
+          <div className={systemButtons.length > 0 ? 'template-container' : ''}>
             <MessageTemplate
               ref={ref}
               envelope={envelope}
@@ -184,6 +163,32 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               timetoken={timetoken}
               listRefGroupMessages={listRefGroupMessages}
             />
+            <div className="system-button-container">
+              {systemButtons.map(
+                (
+                  { text, onPress, color, isLoading = false, disabled = false },
+                  index
+                ) => {
+                  return (
+                    <Button
+                      variant="text"
+                      key={index}
+                      style={{
+                        color: disabled ? theme.text.secondary : color,
+                        cursor: disabled ? 'not-allowed' : 'pointer',
+                      }}
+                      onClick={onPress}
+                      className={`system-button comms-font-size-regular primary-font-semibold ${
+                        disabled ? 'disabled' : ''
+                      }`}
+                      disabled={disabled}
+                    >
+                      {isLoading ? 'Please Wait...' : text}
+                    </Button>
+                  );
+                }
+              )}
+            </div>
             {!isUndefined(connectedThread) && (
               <div
                 className={`view-thread view-thread-${variant}`}
@@ -224,24 +229,22 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             )}
           </div>
         </div>
-        {/* {messageReactionsShown && ( */}
-        <div
-          className="message-item-reactions-container"
-          style={
-            variant === 'receiver'
-              ? { left: '33px', paddingLeft: '12px' }
-              : { right: 0, paddingRight: '12px' }
-          }
-        >
-          <MessagesReactions
-            envelope={envelope}
-            reactionList={reactionList}
-            setReactionList={setReactionList}
-            onReactionSelectCallback={handleReactionInfo}
-            reactionSelected={reactionSelected}
-          />
-        </div>
-        {/* )} */}
+        {reactions.length > 0 && (
+          <div
+            className="message-item-reactions-container"
+            style={
+              variant === 'receiver'
+                ? { left: '33px', paddingLeft: '12px' }
+                : { right: 0, paddingRight: '12px' }
+            }
+          >
+            <MessagesReactions
+              reactions={reactions}
+              onReactionSelectCallback={handleReactionInfo}
+              reactionSelected={reactionSelected}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

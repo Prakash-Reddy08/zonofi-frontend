@@ -2,12 +2,19 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   CheckoutOrder,
+  Invoice,
+  OrderSourceFiles,
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
-import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
+import {
+  AuthErrorState,
+  CollectMediaItem,
+  DateRangeInString,
+  PaymentDetailsState,
+  RouteDataType,
+} from '../types';
 import { MessageEnvelope } from '@zonofi/common';
 
 /**
@@ -133,6 +140,12 @@ export type BottomNavigationStackParamList = {
   };
   ThreadsScreen: {
     bottomInsets: number;
+    refetch?: boolean;
+    newCustomer?: {
+      name: string;
+      address?: string;
+      routeName?: string;
+    };
   };
   MoreOptionsScreen: {
     bottomInsets: number;
@@ -282,7 +295,6 @@ export type QuickLinksStackParamList = {
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
-  FAQScreen: undefined;
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
@@ -293,6 +305,7 @@ export type QuickLinksStackParamList = {
   PaymentScreen: undefined;
   PaymentDetailsScreen: {
     id: string;
+    screen?: string;
   };
   AttendanceScreen: undefined;
   CustomerCheckinListScreen: undefined;
@@ -332,8 +345,11 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
  * @docsCategory StackParamList
  */
 export type CartStackParamList = {
-  CartScreen: undefined;
+  CartScreen: { isNewOrder?: boolean };
   CartSuccessScreen: { data: { order: CheckoutOrder; skuCount: number } };
+  MediaReferenceScreen: {
+    data?: OrderSourceFiles;
+  };
 };
 
 /**
@@ -381,6 +397,7 @@ export type OrderStackParamList = {
   OrderTagAssignScreen: {
     dateRange: DateRangeInString;
   };
+  CreateOrderFromThreadScreen: undefined;
 };
 
 /**
@@ -511,9 +528,13 @@ export type ThreadsStackParamList = {
   ConversationScreen: {
     // to identify issue thread
     id?: string;
+    fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   IssueThreadScreen: {
     id: string;
+    fromNotification?: boolean;
+    fromRoutes?: boolean;
   };
   ClosedThreadScreen: undefined;
   MediaScreen: undefined;
@@ -521,7 +542,7 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  MmemberViewInfoScreen: {
+  MemberViewInfoScreen: {
     data: RouteDataType;
   };
   MessageInfoScreen: {
@@ -529,6 +550,11 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    name: string;
+    newCustomer?: {
+      name: string;
+      address?: string;
+    };
   };
 };
 
@@ -562,6 +588,7 @@ export type ThreadsStackNavProps<T extends keyof ThreadsStackParamList> = {
 export type CustomerStackParamList = {
   SellerCustomerDetailScreen: undefined;
   CustomerFirmDetailsScreen: {
+    initialPage?: number;
     inviteId?: string;
   };
   CustomerSelectionScreen: {
@@ -569,6 +596,12 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
+  AddCustomerScreen: { route?: { id: string; name: string } };
+  AssignCfaScreen: undefined;
+  AssignDivisionScreen: { data: any };
+  AssignTeamMemberScreen: { inviteId: string };
+  SegmentsScreen: { screen: string };
+  AddressLocationScreen: undefined;
 };
 
 /**
@@ -607,38 +640,30 @@ export type SellerActionStackParamList = {
       name: string;
     };
   };
-  PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { data?: any };
-  PaymentFromInvoicesScreen: { data?: any[] };
+  PaymentRequestScreen: undefined;
   ListScreen: {
-    screenName: string;
-    type: string;
     isHideAddToCartOrOrder?: boolean;
   };
   PreviewScreen: {
     data: any[];
     channel: any;
     isHideAddToCartOrOrder?: boolean;
-    type?: string;
   };
-  ListSearchScreen: { type?: string; isHideAddToCartOrOrder?: boolean };
+  ListSearchScreen: { isHideAddToCartOrOrder?: boolean };
   OrderProcessScreen: {
     fileSource: string;
     contentType: string;
   };
-  PriceListScreen: undefined;
-  PriceListSearchScreen: undefined;
   SendLedgerScreen: undefined;
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
   CollectPaymentScreen: {
-    fileSource?: string;
-    contentType?: string;
+    paymentData?: PaymentDetailsState;
+    mediaData?: CollectMediaItem[];
+    invoiceData?: Invoice[];
+    isEditMode?: boolean;
     paymentId?: string;
-  };
-  PaymentConfirmationScreen: {
-    amount: string;
-    type: string;
+    customerId?: string;
   };
   AddProductScreen: {
     id?: number;
@@ -661,6 +686,14 @@ export type SellerActionStackParamList = {
     customerId: string;
     invoiceIds: string[];
   };
+  PendingInvoicesScreen: {
+    isEdit?: boolean;
+    paymentId?: string;
+    customerId?: string;
+  };
+  SendOrderReceiptScreen: undefined;
+  SendDispatchNoteScreen: undefined;
+  SendPaymentReceiptScreen: undefined;
 };
 
 /**
@@ -768,7 +801,7 @@ export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
  */
 export type SalesStackParamList = {
   ProductStockScreen: undefined;
-  CheckinScreen: undefined;
+  CheckinScreen: { isOpenChatAction?: boolean };
   ProductStockListScreen: undefined;
 };
 /**

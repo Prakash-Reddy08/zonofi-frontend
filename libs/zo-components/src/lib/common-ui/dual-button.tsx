@@ -1,13 +1,6 @@
 import { Button } from '@mui/material';
-import React, { useContext } from 'react';
-import {
-  Font,
-  SHARED_SVGS,
-  ThemeContext,
-  CustomSvg,
-  LoadingSpinner,
-} from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
+import React from 'react';
+import { SHARED_SVGS, CustomSvg, LoadingSpinner } from '@zonofi/shared';
 
 interface ButtonProps {
   /**
@@ -50,24 +43,26 @@ interface ButtonProps {
   font?: 'regular' | 'semibold' | 'bold';
   isLoading?: boolean;
   loadingText?: string;
+  showTick?: boolean;
+  isSendButton?: boolean;
+  showArrow?: boolean;
 }
 
 interface DualButtonProps {
   primary: ButtonProps;
   secondary?: ButtonProps;
-  showArrow?: boolean;
   buttonStyles?: React.CSSProperties;
+  customClassName?: string;
 }
 
 export const DualButton = (props: DualButtonProps) => {
   const { primary, secondary = null } = props;
-  const { theme } = useContext(ThemeContext);
   const font =
     primary.font === 'regular'
-      ? theme.fontConfig.regular
+      ? 'primary-font-regular'
       : primary.font === 'semibold'
-      ? theme.fontConfig.semiBold
-      : theme.fontConfig.bold;
+      ? 'primary-font-semibold'
+      : 'primary-font-bold';
   return (
     <div
       style={{
@@ -75,6 +70,7 @@ export const DualButton = (props: DualButtonProps) => {
         gap: '12px',
         ...(props?.buttonStyles ? props?.buttonStyles : {}),
       }}
+      className={props?.customClassName || ''}
     >
       {/* {primary.isLoading  && <LoadingSpinner size={'small'} /> } */}
       {/* uploading customers */}
@@ -82,8 +78,11 @@ export const DualButton = (props: DualButtonProps) => {
         onClick={() => {
           primary.onClick();
         }}
+        startIcon={
+          props?.primary?.showTick && <img src={SHARED_SVGS.TickDoneCheck} />
+        }
+        className={`${primary?.font ? font : 'primary-font-regular'}`}
         style={{
-          ...(primary.font ? font : theme.fontConfig.regular),
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
           padding: '8px 12px',
@@ -98,22 +97,30 @@ export const DualButton = (props: DualButtonProps) => {
         }}
         disabled={primary.disabled}
         endIcon={
-          props?.showArrow && (
+          props?.primary?.isSendButton ? (
             <div style={{ marginLeft: 4, marginTop: 3 }}>
               <CustomSvg
-                svg={SHARED_SVGS?.Right}
+                svg={SHARED_SVGS.SendArrowComponent}
                 colors={{
-                  fill: '#fff',
+                  fill: '#FFF',
                 }}
+                height={20}
+                width={20}
               />
             </div>
+          ) : (
+            props?.primary?.showArrow && (
+              <div style={{ marginLeft: 4, marginTop: 3 }}>
+                <img src={SHARED_SVGS.ArrowRightWhite} alt="" />
+              </div>
+            )
           )
         }
       >
         {primary.isLoading ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <LoadingSpinner size={'small'} />
-            <div style={{ ...theme.fontConfig.regular, fontSize: 14 }}>
+            <div style={{ fontSize: 14 }} className="primary-font-regular">
               {primary?.loadingText}
             </div>
           </div>
@@ -127,8 +134,8 @@ export const DualButton = (props: DualButtonProps) => {
       {secondary && (
         <Button
           onClick={() => secondary?.onClick()}
+          className={`${primary?.font ? font : 'primary-font-regular'}`}
           style={{
-            ...theme.fontConfig.regular,
             fontSize: secondary.fontSize || '14px',
             color: secondary.fontColor || 'white',
             padding: '8px 12px',

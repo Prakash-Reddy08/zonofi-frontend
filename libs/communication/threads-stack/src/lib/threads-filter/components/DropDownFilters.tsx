@@ -9,7 +9,7 @@ type Props = {
   statusesObj: any;
   localAppliedFilters: ThreadsFitlers;
   text: string;
-  onClickCheckboxTransaction:  (item: string, key: string,text:string) => void;
+  onClickCheckboxTransaction: (item: string, key: string, text: string) => void;
 };
 const keyToTitleMap: Record<string, string> = {
   campaign: 'Campaign',
@@ -28,7 +28,7 @@ export const DropDownFilter: FC<Props> = ({
   const result: JSX.Element[] = [];
 
   Object.keys(statusesObj).forEach((key) => {
-    const items = statusesObj[key];
+    const items = Object.keys(statusesObj[key]);
 
     if (items?.length > 0) {
       const body = items.map((item) => {
@@ -40,7 +40,7 @@ export const DropDownFilter: FC<Props> = ({
           <div
             key={item} // Provide a unique key for each item
             className="thread-filter-item"
-            onClick={() => onClickCheckboxTransaction(item, key,text)}
+            onClick={() => onClickCheckboxTransaction(item, key, text)}
           >
             <img
               alt="checkbox"
@@ -52,10 +52,14 @@ export const DropDownFilter: FC<Props> = ({
               }
             />
             <span
-              style={theme.fontConfig.regular}
+              style={{
+                ...theme.fontConfig.regular,
+                display: 'flex',
+                flexDirection: 'row',
+              }}
               className="comms-font-size-regular"
             >
-              {item}
+              {item} ({statusesObj[key][item]})
             </span>
           </div>
         );

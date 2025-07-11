@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import {
   useFocusEffect,
   useNavigation,
@@ -7,6 +7,7 @@ import {
 } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
+  clearMobileAppliedFiltersByScreen,
   dispatch,
   getMobileAppliedFilterByScreen,
   getMobileSearchByScreen,
@@ -19,12 +20,13 @@ import {
   SortDirection,
   store,
   updateMobileAppliedFiltersByScreen,
+  updateMobileFiltersByScreen,
   updateNotifyOrderStatus,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import _, { uniqBy } from 'lodash';
 import moment from 'moment';
 import { SVGS } from '../assets';
 import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
@@ -37,21 +39,28 @@ import {
 } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface OrdersViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
+  paddingBottom?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
+  isSelectable?: boolean;
+  onSelectionChange?: (selectedIds: string[], ordersData: OrderData[]) => void;
+  ignoreDraftFilter?: boolean;
 }
 
 export const OrdersView: React.FC<OrdersViewProps> = ({
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
+  paddingBottom = 20,
+  isSelectable = false,
+  onSelectionChange,
+  ignoreDraftFilter = false,
 }) => {
   const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -67,6 +76,24 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     useCallback(() => {
       return () => {
         dispatch(updateNotifyOrderStatus(''));
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.OrderStatus]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
+          })
+        );
       };
     }, [])
   );
@@ -89,7 +116,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.ORDERS];
   const pageSize = 20;
 
-  const [ordersData, setOrdersData] = useState<OrderData[]>();
+  const [ordersData, setOrdersData] = useState<OrderData[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const routes = useRoute();
 
   const customerId = React.useMemo(
@@ -113,7 +141,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const status =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
-
   const customerIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
@@ -124,6 +151,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
       Number
     ) || [];
+  const sourceFilter = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.OrderSource
+  )[0];
 
   const getOrders = React.useCallback(
     (searchKeyword?: string) => {
@@ -159,31 +190,52 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 .format(),
           filterModel: {
             cfaIds,
-            status,
+            status:
+              status && status.length > 0
+                ? status
+                : ignoreDraftFilter
+                ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
+                : [],
             divisionIds,
             customerIds,
             importSource,
             tagIds,
+            sourceFilter,
           },
           ...(searchKeyword ? { searchKeyword } : {}),
         },
       });
       setDatesChanged?.(false);
     },
-    [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]
+    [
+      appliedFilters,
+      pageNo,
+      dateRange?.startDate,
+      dateRange?.endDate,
+      customerId,
+      ignoreDraftFilter,
+    ]
   );
+
   useEffect(() => {
-    if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
-      if (pageNo === 1) {
-        setOrdersData(ordersResponse?.data?.order);
-      } else {
-        setOrdersData((prevData) => [
-          ...prevData,
-          ...(ordersResponse?.data?.order || []),
-        ]);
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      !ordersResponse.isLoading &&
+      ordersResponse?.data
+    ) {
+      let orders = (ordersResponse.data.order ?? []) as OrderData[];
+
+      if (ignoreDraftFilter) {
+        orders = orders.filter((order) => order.status !== 'AddingItems');
       }
+
+      setOrdersData((prevData) => {
+        const mergedOrders = pageNo === 1 ? orders : [...prevData, ...orders];
+        return uniqBy(mergedOrders, 'id');
+      });
     }
-  }, [ordersResponse, config]);
+  }, [ordersResponse, config, ignoreDraftFilter, pageNo]);
 
   useEffect(() => {
     paginate(ordersResponse, ordersResponse?.data?.order, () => {});
@@ -218,6 +270,11 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
       customerId: selectedPrincipal?.inviteId ?? '',
       startDate: moment(dateRange?.startDate).format().toString(),
       endDate: moment(dateRange?.endDate).format().toString(),
+      filterModel: {
+        status: ignoreDraftFilter
+          ? ['SubmittedByCustomer', 'Dispatched', 'Approved']
+          : ['SubmittedByCustomer', 'Dispatched', 'Approved', 'AddingItems'],
+      },
     })
       .unwrap()
       .then(() => {
@@ -251,18 +308,34 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const navigateToOrderDetails = useCallback(
     (orderId: string, customerId?: string) => {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          orderId,
-          customerId,
-          fromDaybook: true,
-        },
-      });
+      if (routes.name === ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM) {
+        setSelectedIds((prev) => {
+          if (prev.includes(orderId)) {
+            return prev.filter((id) => id !== orderId);
+          } else {
+            return [...prev, orderId];
+          }
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+          screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+          params: {
+            orderId,
+            customerId,
+            fromDaybook: true,
+          },
+        });
+      }
     },
     [navigation]
   );
+
+  useEffect(() => {
+    if (isSelectable && onSelectionChange && ordersData) {
+      onSelectionChange(selectedIds, ordersData);
+    }
+  }, [selectedIds, ordersData]);
 
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
@@ -271,19 +344,23 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           orderItem={item}
           onPress={navigateToOrderDetails}
           isLatest={false}
+          isSelectable={isSelectable}
+          selectedIds={selectedIds}
         />
       );
     },
-    [navigateToOrderDetails]
+    [selectedIds]
   );
 
   return pageNo === 1 && config?.loading ? (
-    <ListShimmerLoader
-      paddingTop={paddingTop}
-      height={ACTUAL_HEIGHT * 0.19}
-      width={ACTUAL_WIDTH * 0.94}
-      shimmerStyle={[globalStyles.mV6]}
-    />
+    <View style={[globalStyles.mT10]}>
+      <ListShimmerLoader
+        paddingTop={paddingTop}
+        height={ACTUAL_HEIGHT * 0.19}
+        width={ACTUAL_WIDTH * 0.94}
+        shimmerStyle={[globalStyles.mV6]}
+      />
+    </View>
   ) : (
     <React.Fragment>
       <FlashList
@@ -292,7 +369,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         contentContainerStyle={{
           paddingHorizontal: 12,
           paddingTop: paddingTop || 4,
-          paddingBottom: globalStyles.pB20.paddingBottom,
+          paddingBottom: paddingBottom,
           backgroundColor: colors['lightTheme'].background,
         }}
         showsVerticalScrollIndicator={false}
@@ -302,15 +379,26 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         ListEmptyComponent={() =>
           !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
           _.isEmpty(ordersResponse?.data?.order) && (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={Strings.NO_ORDERS_FOUND}
-            />
+            <View style={[globalStyles.flex1]}>
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_ORDERS_FOUND}
+              />
+            </View>
           )
+        }
+        ListFooterComponent={
+          config.paginatedLoading ? (
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].secondaryBlack}
+            />
+          ) : null
         }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
+        extraData={selectedIds}
       />
       <Toast />
     </React.Fragment>

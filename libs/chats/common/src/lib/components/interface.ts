@@ -1,4 +1,8 @@
 import { MessageEnvelope } from '@zonofi/common';
+import {
+  DocumentRequest,
+  RedingtonMediaRequest,
+} from '@zonofi/seller-rtk-store';
 
 // CONVERSATION
 export interface ConversationProps {
@@ -99,11 +103,16 @@ export interface MessageTemplateProps {
   listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
+export type GenerateLinkParams =
+  | Omit<DocumentRequest, 'workspaceId'>
+  | Omit<RedingtonMediaRequest, 'workspaceId'>
+  | undefined;
+
 export interface FileParams {
   link?: string;
   filename?: string;
-  fileName?: string;
   caption?: string;
+  generateLinkParams?: GenerateLinkParams;
 }
 
 export interface ImageViewProps extends FileParams {
@@ -120,15 +129,16 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  | 'updateTag';
-//   | 'edit'
-//   | 'star'
-//   | 'pin'
+  | 'modifyTag'
+  | 'addTag';
 
 export interface MessageActionProps {
-  actions: MessageActionInterface[];
-  posX: number;
+  actions: {
+    actionsSection1: MessageActionInterface[];
+    actionsSection2: MessageActionInterface[];
+  };
   variant: MessageVariant;
+  envelope: MessageEnvelope;
 }
 
 export type MessageActionsData = Record<
@@ -149,7 +159,7 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
-export interface MessageTagProps {
+export interface MessageLabelProps {
   text: string;
 }
 
@@ -160,4 +170,8 @@ export interface MessageBodyProps {
 export interface ChannelUpdateMessageProps {
   text: string;
   updateTime: string;
+}
+
+export interface MessageReactionProps {
+  reactions: ReactionList[];
 }

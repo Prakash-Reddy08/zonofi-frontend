@@ -10,8 +10,4 @@ export const bulkPriceListUploadConfig: Record<
   productName: { name: 'Product Name' },
   price: { name: 'Price' },
   priceWithMargin: { name: 'Price With Margin' },
-  customers: {
-    name: 'Customers',
-    isComponent: true,
-  },
 };

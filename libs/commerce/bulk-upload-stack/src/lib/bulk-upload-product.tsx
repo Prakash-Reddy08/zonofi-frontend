@@ -47,7 +47,6 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import {
   isArray,
   isEmpty,
@@ -160,6 +159,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       return {
         parentSku: item?.skuCode,
         name: item?.productName,
+        categoryCode: item?.categoryCode,
         productVariants: [
           {
             name: item?.productName,
@@ -706,6 +706,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         netWeight: item?.netWeight,
         volume: item?.volume,
         cfa: itemCfas,
+        categoryCode: item?.categoryCode,
         action: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
             <TouchableOpacity
@@ -997,16 +998,6 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
           </View>
         </View>
       )}
-      <ProductAddDrawer
-        isOpenDrawer={isOpenDrawer}
-        getProducts={() => {}}
-        productDetailsResponse={selectedProductToEdit}
-        productDetailsDivisionSummary={undefined}
-        productDetailsResponseIsLoading={false}
-        setIsOpenDrawer={setIsOpenDrawer}
-        handleEdit={handleEdit}
-        isBulkEdit={true}
-      />
     </>
   );
 };

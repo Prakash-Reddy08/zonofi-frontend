@@ -5,48 +5,21 @@ import { ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
-  flex1: {
-    flex: 1,
-  },
-  flex20Percent: {
-    flex: 0.2,
-  },
-  flex30Percent: {
-    flex: 0.3,
-  },
-  flex40Percent: {
-    flex: 0.4,
-  },
-  flex45Percent: {
-    flex: 0.45,
-  },
-  flex50Percent: {
-    flex: 0.5,
-  },
-  flex60Percent: {
-    flex: 0.6,
-  },
-  flex70Percent: {
-    flex: 0.7,
-  },
-  flex80Percent: {
-    flex: 0.8,
-  },
-  flex85Percent: {
-    flex: 0.85,
-  },
-  flex90Percent: {
-    flex: 0.9,
-  },
-  flex95Percent: {
-    flex: 0.95,
-  },
-  flexRow: {
-    flexDirection: 'row',
-  },
-  flexColumn: {
-    flexDirection: 'column',
-  },
+  flex0: { flex: 0 },
+  flex1: { flex: 1 },
+  flex20Percent: { flex: 0.2 },
+  flex30Percent: { flex: 0.3 },
+  flex40Percent: { flex: 0.4 },
+  flex45Percent: { flex: 0.45 },
+  flex50Percent: { flex: 0.5 },
+  flex60Percent: { flex: 0.6 },
+  flex70Percent: { flex: 0.7 },
+  flex80Percent: { flex: 0.8 },
+  flex85Percent: { flex: 0.85 },
+  flex90Percent: { flex: 0.9 },
+  flex95Percent: { flex: 0.95 },
+  flexRow: { flexDirection: 'row' },
+  flexColumn: { flexDirection: 'column' },
   flexColumnJcSpaceArnd: {
     flexDirection: 'column',
     justifyContent: 'space-around',
@@ -204,39 +177,24 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  flexWrap: {
-    flexWrap: 'wrap',
-  },
-  flexShrink1: {
-    flexShrink: 1,
-  },
-  alignSelfCenter: {
-    alignSelf: 'center',
-  },
-  alignSelfFlexStart: {
-    alignSelf: 'flex-start',
-  },
-  alignSelfFlexEnd: {
-    alignSelf: 'flex-end',
-  },
-  alignSelfStretch: {
-    alignSelf: 'stretch',
-  },
-  alignItemsCenter: {
-    alignItems: 'center',
-  },
-  justifyContentCenter: {
-    justifyContent: 'center',
-  },
-  justifyContentFlexEnd: {
-    justifyContent: 'flex-end',
-  },
-  justifyContentSpcbtwn: {
-    justifyContent: 'space-between',
-  },
+  flexWrap: { flexWrap: 'wrap' },
+  flexShrink1: { flexShrink: 1 },
+  flexGrow1: { flexGrow: 1 },
+  alignSelfCenter: { alignSelf: 'center' },
+  alignSelfFlexStart: { alignSelf: 'flex-start' },
+  alignSelfFlexEnd: { alignSelf: 'flex-end' },
+  alignSelfStretch: { alignSelf: 'stretch' },
+  alignItemsCenter: { alignItems: 'center' },
+  alignItemsFlexStart: { alignItems: 'flex-start' },
+  justifyContentCenter: { justifyContent: 'center' },
+  justifyContentFlexEnd: { justifyContent: 'flex-end' },
+  justifyContentSpcbtwn: { justifyContent: 'space-between' },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
+  },
+  mB0: {
+    marginBottom: 0,
   },
   mB2: {
     marginBottom: 2,
@@ -285,6 +243,9 @@ export const globalStyles = StyleSheet.create({
   },
   mB30: {
     marginBottom: 30,
+  },
+  mB36: {
+    marginBottom: 36,
   },
   mB40: {
     marginBottom: 40,
@@ -474,9 +435,8 @@ export const globalStyles = StyleSheet.create({
   mL16: { marginLeft: 16 },
   mL32: { marginLeft: 32 },
   mL2: { marginLeft: 2 },
-  mL40: {
-    marginLeft: 40,
-  },
+  mL40: { marginLeft: 40 },
+  mL45: { marginLeft: 45 },
   mL60: { marginLeft: 60 },
   mL80: { marginLeft: 80 },
   mT10: { marginTop: 10 },
@@ -580,6 +540,9 @@ export const globalStyles = StyleSheet.create({
   pR8: {
     paddingRight: 8,
   },
+  pR10: {
+    paddingRight: 10,
+  },
   pR12: {
     paddingRight: 12,
   },
@@ -619,8 +582,17 @@ export const globalStyles = StyleSheet.create({
   paddingHo25: {
     paddingHorizontal: 25,
   },
+  pH48: {
+    paddingHorizontal: 48,
+  },
   pT7: {
     paddingTop: 7,
+  },
+  pT32: {
+    paddingTop: 32,
+  },
+  pT36: {
+    paddingTop: 36,
   },
   pV0: {
     paddingVertical: 0,
@@ -736,11 +708,17 @@ export const globalStyles = StyleSheet.create({
   pV15: {
     paddingVertical: 15,
   },
+  pV19: {
+    paddingVertical: 19,
+  },
   pV30: {
     paddingVertical: 30,
   },
   pV31: {
     paddingVertical: 31,
+  },
+  pV32: {
+    paddingVertical: 32,
   },
   pV35: {
     paddingVertical: 35,
@@ -837,6 +815,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB40: {
     paddingBottom: 40,
+  },
+  pB45: {
+    paddingBottom: 45,
   },
   pB50: {
     paddingBottom: 50,
@@ -1136,6 +1117,11 @@ export const globalStyles = StyleSheet.create({
     fontSize: 8,
     ...fonts.ttHovesBold,
   },
+  textSecondaryGreyHmedium12: {
+    fontSize: 12,
+    color: colors['lightTheme'].textSecondaryGRey,
+    ...fonts.ttHovesMedium,
+  },
   textSecondaryGreyHmedium14: {
     fontSize: 14,
     color: colors['lightTheme'].textSecondaryGRey,
@@ -1161,8 +1147,16 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesRegular,
   },
+  ttHovesRegular17: {
+    fontSize: 17,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesRegular18: {
     fontSize: 18,
+    ...fonts.ttHovesRegular,
+  },
+  ttHovesRegular20: {
+    fontSize: 20,
     ...fonts.ttHovesRegular,
   },
   ttHovesMedium8: {
@@ -1215,6 +1209,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesDemiBold12: {
     fontSize: 12,
+    ...fonts.ttHovesDemiBold,
+  },
+  ttHovesDemiBold13: {
+    fontSize: 13,
     ...fonts.ttHovesDemiBold,
   },
   ttHovesDemiBold14: {
@@ -1323,6 +1321,9 @@ export const globalStyles = StyleSheet.create({
   posTop50: {
     top: 50,
   },
+  posTop60: {
+    top: 60,
+  },
   posLeft0: {
     left: 0,
   },
@@ -1407,8 +1408,14 @@ export const globalStyles = StyleSheet.create({
   width86: {
     width: '86%',
   },
+  width80: {
+    width: '80%',
+  },
   width90: {
     width: '90%',
+  },
+  width92per: {
+    width: '92%',
   },
   height100: {
     height: '100%',
@@ -1468,6 +1475,28 @@ export const globalStyles = StyleSheet.create({
     width: 36,
     height: 36,
   },
+  WH44: {
+    width: 44,
+    height: 44,
+  },
+  WH50: {
+    width: 50,
+    height: 50,
+  },
+  WH55: {
+    width: 55,
+    height: 55,
+  },
+  WH56: {
+    width: 56,
+    height: 56,
+  },
+  width55: {
+    width: 55,
+  },
+  height53: {
+    height: 53,
+  },
   height25: {
     height: 25,
   },
@@ -1488,6 +1517,12 @@ export const globalStyles = StyleSheet.create({
   },
   height50: {
     height: 50,
+  },
+  height55: {
+    height: 55,
+  },
+  height72: {
+    height: 72,
   },
   height47: {
     height: 47,
@@ -1534,65 +1569,28 @@ export const globalStyles = StyleSheet.create({
     shadowRadius: 20,
     backgroundColor: '#fff',
   },
-  shadowGreylightEffect: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 10.19,
-    elevation: 3,
-  },
   shadowEffect: {
-    shadowColor: colors['lightTheme'].black,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowGrey90Effect: {
+    elevation: 15,
     shadowColor: colors['lightTheme'].grey90Opacity,
     shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowGrey90EffectY2: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
+      width: 2,
       height: 2,
     },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowLight: {
-    shadowColor: colors['lightTheme'].grey50Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 15,
-    elevation: 5,
-    zIndex: 999,
+    shadowOpacity: 0.4,
+    shadowRadius: 5,
   },
   tooltip: {
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
   },
+  /* --- Text Decoration --- */
   textUnderline: { textDecorationLine: 'underline' },
+  textNone: { textDecorationLine: 'none' },
   /* --- Letter Spacing --- */
   letterSpaceOne: { letterSpacing: 1 },
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
+  letterSpaceMinusZeroPointOneFour: { letterSpacing: -0.14 },
+  letterSpaceMinusZeroPointOneTwo: { letterSpacing: -0.12 },
   /* --- Line Height --- */
   lineHeight12: { lineHeight: 12 },
   lineHeight14: { lineHeight: 14 },
@@ -1601,6 +1599,15 @@ export const globalStyles = StyleSheet.create({
   lineHeight20: { lineHeight: 20 },
   lineHeight22: { lineHeight: 22 },
   lineHeight24: { lineHeight: 24 },
+  /* --- Overflow --- */
+  overflowHidden: { overflow: 'hidden' },
+  overflowVisible: { overflow: 'visible' },
+  /* --- z-index --- */
+  zIndex9999: { zIndex: 9999 },
+  /* --- pointer event --- */
+  pointerEventNone: { pointerEvents: 'none' },
+  /* --- transform --- */
+  rotate45deg: { transform: [{ rotate: '45deg' }] },
   chatBox: {
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -1630,11 +1637,12 @@ export const globalStyles = StyleSheet.create({
   },
   centerItem: {
     flex: 1,
-    alignItems: 'center',
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: -1,
   },
   removeThreadButton: {
     width: 170,
@@ -1682,13 +1690,13 @@ export const globalStyles = StyleSheet.create({
     position: 'absolute',
     right: 0,
     borderWidth: 2,
-    borderColor: 'white',
+    borderColor: colors['lightTheme'].white,
     zIndex: 1000,
   },
   centerHeaderText: {
     flex: 1,
     alignItems: 'center',
-    marginRight: 45,
+    marginRight: 40,
   },
   bottomSheetIndicator: {
     backgroundColor: colors['lightTheme'].silverSand,
@@ -1707,5 +1715,8 @@ export const globalStyles = StyleSheet.create({
     height: 22,
     marginLeft: 1.5,
     marginTop: 1,
+  },
+  mtactualWidthHalf: {
+    marginTop: ACTUAL_WIDTH * 0.5,
   },
 });

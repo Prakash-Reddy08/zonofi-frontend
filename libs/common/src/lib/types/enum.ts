@@ -9,12 +9,17 @@ export enum PaymentStatusCode {
   Settlment_Initiated = 'SSI',
 }
 
+export enum DispatchStatus {
+  DELIVERED = 'Delivered',
+  DISPATCHED = 'Dispatched',
+}
+
 export enum DispatchNoteEnum {
-  E_WAY_BILL = 'E Way Bill',
-  LORRY_RECEIPT = 'Lorry Receipt',
-  COURIER_RECEIPT = 'Courier Receipt',
-  INVOICE = 'Invoice',
-  DELIVERY_CHALLAN = 'Delivery Challan',
+  INVOICE = 'invoice',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  E_WAY_BILL = 'e_way_bill',
+  DELIVERY_CHALLAN = 'delivery_challan',
 }
 
 export enum VisitLocationStatus {

@@ -18,11 +18,12 @@ import {
   FieldErrorStates,
   FieldErrorStateKeys,
   CfaData,
+  NewCustomerData,
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
 import moment from 'moment-timezone';
-import _ from 'lodash';
+import _, { isEmpty, isNull } from 'lodash';
 import { customersApi } from './api';
 import { LoaderStateKeys, LoaderStates } from '../division';
 
@@ -68,6 +69,9 @@ export interface CustomersState {
   selectedCfasDivision: CfaData[];
   showLoaderState: LoaderStates;
   hasDefaultCfas: boolean;
+  hasDefaultDivision: boolean;
+  newCustomerData: NewCustomerData;
+  currentAddress: string;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -115,6 +119,16 @@ export const initialCustomerState: CustomersState = {
     shippingLoader: false,
   },
   hasDefaultCfas: false,
+  hasDefaultDivision: false,
+  newCustomerData: {
+    companyName: null,
+    contactName: null,
+    mobile: null,
+    customerCode: null,
+    email: null,
+    address: null,
+  },
+  currentAddress: '',
 };
 
 export const customersSlice = createSlice({
@@ -373,9 +387,13 @@ export const customersSlice = createSlice({
     },
     updateSellerCustomerDetails(
       state,
-      action: PayloadAction<CustomerSearchResponse>
+      action: PayloadAction<CustomerSearchResponse | null>
     ) {
-      state.sellerCustomerDetail = action.payload;
+      if (!isNull(action.payload)) {
+        state.sellerCustomerDetail = action.payload;
+      } else {
+        state.sellerCustomerDetail = null;
+      }
     },
     updateErrorMessage(
       state,
@@ -400,11 +418,16 @@ export const customersSlice = createSlice({
         key?: LoaderStateKeys;
         value?: boolean;
         resetAll?: boolean;
+        showAll?: boolean;
       }>
     ) {
       if (action.payload.resetAll) {
         Object.keys(state.showLoaderState).forEach((key) => {
           state.showLoaderState[key as LoaderStateKeys] = false;
+        });
+      } else if (action.payload.showAll) {
+        Object.keys(state.showLoaderState).forEach((key) => {
+          state.showLoaderState[key as LoaderStateKeys] = true;
         });
       } else if (
         action.payload.key !== undefined &&
@@ -415,6 +438,33 @@ export const customersSlice = createSlice({
     },
     updateHasDefaultCfas(state, action: PayloadAction<boolean>) {
       state.hasDefaultCfas = action.payload;
+    },
+    updateHasDefaultdivision(state, action: PayloadAction<boolean>) {
+      state.hasDefaultDivision = action.payload;
+    },
+    updateNewCustomerData(
+      state,
+      action: PayloadAction<NewCustomerData | null>
+    ) {
+      if (!isNull(action.payload)) {
+        state.newCustomerData = action.payload;
+      } else {
+        state.newCustomerData = {
+          companyName: null,
+          contactName: null,
+          mobile: null,
+          customerCode: null,
+          email: null,
+          address: null,
+        };
+      }
+    },
+    updateCurrentAddress(state, action: PayloadAction<string>) {
+      if (!isEmpty(action.payload)) {
+        state.currentAddress = action.payload;
+      } else {
+        state.currentAddress = '';
+      }
     },
   },
   extraReducers: (builder) => {
@@ -463,6 +513,9 @@ export const {
   updateSelectedCfaDivisionDetails,
   updateShowLoaderState,
   updateHasDefaultCfas,
+  updateHasDefaultdivision,
+  updateNewCustomerData,
+  updateCurrentAddress,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -526,4 +579,19 @@ export const getCustomerLoaderState = createSelector(
 export const getCustomerHasDefaultCfas = createSelector(
   getCustomersSliceState,
   (state) => state.hasDefaultCfas
+);
+
+export const getCustomerHasDefaultDivision = createSelector(
+  getCustomersSliceState,
+  (state) => state.hasDefaultDivision
+);
+
+export const getNewCustomerData = createSelector(
+  getCustomersSliceState,
+  (state) => state.newCustomerData
+);
+
+export const getCurrentAddress = createSelector(
+  getCustomersSliceState,
+  (state) => state.currentAddress
 );

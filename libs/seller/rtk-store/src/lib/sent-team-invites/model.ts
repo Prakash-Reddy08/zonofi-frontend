@@ -73,37 +73,47 @@ export interface CreateTeamMemberDropDown {
 }
 
 export interface TeamMember {
-  endDate?: string;
-  startDate?: string;
-  workspaceRole?: any;
-  workspaceRoles?: WorkspaceRoleEntry[];
-  workspace?: any;
-  firstName: string;
-  lastName: string;
-  userType: UserType;
   mobile: string;
   name: string;
+  employeeCode: string;
   userId: string;
   userRole: string;
   id: string;
   inviteStatus: InviteStatus;
-  cityName?: any;
-  profilePic?: any;
-  address?: any;
-  email?: any;
+  cityName: string;
+  profilePic: any;
+  address: string;
+  email: string;
   inviteType: string;
-  customerGroups?: CustomerGroup[];
-  createdDate: Date;
-  updatedDate: Date;
-  employeeCode: string;
+  role: string;
   isActive: boolean;
-  senderWorkspace?: SenderWorkspace;
-  teamMemberRole: TeamMemberRole[];
-  role: 'MEMBER' | 'ADMIN' | null;
+  isArchive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  userType: UserType;
+  senderWorkspace: {
+    id: string;
+    spaceName: string;
+    userName: string;
+    profilePic: string;
+    companyName: string;
+  };
+  teamMemberRole: {
+    id: string;
+    title: string;
+    slug: string;
+  }[];
   cfas: Cfas[];
   divisions: Division_[];
-  assignedCustomers?: string;
-  teamCustomers?: AssignedCustomer[];
+  teamCustomers?: number;
+}
+
+export interface TeamMembersResponse {
+  data: TeamMember[];
+  page: number;
+  pageSize: number;
+  totalRecords: number;
+  totalPages: number;
 }
 
 export enum UserType {
@@ -411,11 +421,16 @@ interface Customer {
 }
 
 export interface TeamMembersRequest {
-  workspaceId: string;
+  sellerWorkspaceId?: string;
+  workspaceId?: string;
   includePendingInvites?: boolean;
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
   searchKey?: string;
+  page?: number;
+  pageSize?: number;
+  includeBeatPlanCount?: boolean;
+  userType?: string;
 }
 
 export interface teamsSearchResponse {
@@ -463,16 +478,16 @@ export interface GetTeamMemberDetailResponse {
 }
 
 export interface visitCfas {
-  id: string
-  isDefault: any
-  createdDate: string
-  updatedDate: string
-  supCode: any
-  isActive: boolean
-  startDate: any
-  endDate: any
-  workspaceId: string
-  fulfillmentLocationId: string
+  id: string;
+  isDefault: any;
+  createdDate: string;
+  updatedDate: string;
+  supCode: any;
+  isActive: boolean;
+  startDate: any;
+  endDate: any;
+  workspaceId: string;
+  fulfillmentLocationId: string;
   fulfillmentLocation: Cfa;
 }
 
@@ -529,3 +544,71 @@ export interface ActivityData {
   transaction_id?: string;
   paymentMode?: string;
 }
+
+export type AddPrincipalUserRequest = {
+  gstIn?: string;
+  companyName?: string;
+  spaceName: string;
+  mobile: string;
+  address?: {
+    address1: string;
+    address2?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+  };
+  firstName: string;
+  companyEmail?: string;
+  email: string;
+  businessCategory: string;
+  industry: string;
+  gstValidityEndDate?: string;
+  isTrialDataNeeded?: boolean;
+};
+
+export type AddPrincipalUserResponse = {
+  id: string;
+  spaceName: string;
+  code: string;
+  address: {
+    address1: string;
+    address2: string;
+    city: string;
+    state: string;
+    pincode: string;
+  };
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  timeZone: string;
+  isBuyer: boolean;
+  isSeller: boolean;
+  businessCategory: string;
+  industry: string;
+  defaultCurrencyCode: string;
+  isoLanguageCode: string;
+  isoCountryCode: string;
+  isSelfOnboarded: boolean;
+  businessDetails: {
+    id: string;
+    companyName: string;
+    companyEmail: string;
+    physicalAddress: {
+      address1: string;
+      address2: string;
+      city: string;
+      state: string;
+      pincode: string;
+    };
+    legalName: string;
+    workspaceId: string;
+    createdDate: string;
+    updatedDate: string;
+    isSandBox: boolean;
+    isAutoInvoiceComm: boolean;
+  };
+  mobile: string;
+  hostedPaymentPageId: string;
+  hostedPaymentPageUrl: string;
+  message: string;
+};

@@ -1,0 +1,73 @@
+.identify-customer {
+  &-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fcebe7;
+    padding: 8px 16px;
+
+    &__text {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    &__button {
+      background: none;
+      border: none;
+      color: #32a7e8;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 8px 24px;
+    }
+  }
+
+  &-btn {
+    margin: 4px 0;
+  }
+
+  &-modal {
+    &-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #262626;
+
+      &-phone-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      &-phone-icon {
+        height: 20px;
+        width: 20px;
+        border-radius: 20px;
+        background-color: #e4effe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    &-content {
+      display: flex;
+      gap: 20px;
+    }
+
+    &-option {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #fcfcfc;
+      border: 1px solid #f0f0f0;
+      border-radius: 6px;
+      padding: 12px 20px;
+      gap: 8px;
+      color: #000000;
+      text-align: center;
+    }
+  }
+}

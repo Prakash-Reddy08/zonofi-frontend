@@ -50,7 +50,7 @@ export const MultiToast = (
       };
 
       // Set the timeout for 3 seconds
-      setTimeout(myTimeoutFunction, 2000);
+      setTimeout(myTimeoutFunction, 7000);
     }
   }, [closeAfterTimeout]);
 

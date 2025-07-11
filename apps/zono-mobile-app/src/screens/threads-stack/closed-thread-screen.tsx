@@ -1,6 +1,9 @@
 import React from 'react';
-import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { View } from 'react-native';
+import {
+  ScreenWrapper,
+  ThreadsScreenTabs,
+  ThreadsStackNavProps,
+} from '@zonofi/zono-app';
 import {
   Strings,
   ThreadsList,
@@ -11,8 +14,10 @@ import {
 import {
   useAppSelector,
   getClosedIssueThreads,
+  MobileSiftScreen,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
+import { ChannelCustomType } from '@zonofi/chats-common';
 
 export const ClosedThreadScreen: React.FC<
   ThreadsStackNavProps<'ClosedThreadScreen'>
@@ -26,11 +31,8 @@ export const ClosedThreadScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.X_THREADS.replace('X', 'Closed')}
@@ -41,10 +43,10 @@ export const ClosedThreadScreen: React.FC<
       />
       <Divider style={globalStyles.divider} />
       <ThreadsList
-        data={closedIssueThreads}
-        type={'issuethread'}
-        isLoading={false}
+        type={ChannelCustomType.IssueThread}
+        screen={MobileSiftScreen.ISSUE_THREADS}
+        isArchive={true}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

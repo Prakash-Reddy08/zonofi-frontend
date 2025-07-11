@@ -1,6 +1,6 @@
 import {
   ChannelTypeEnum,
-  getAllChannelsAndThreads,
+  getChannelById,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { usePublishMessage } from './publish-message';
@@ -9,7 +9,7 @@ import { MessageEnvelope } from '@zonofi/common';
 
 export const useForwardMessage = (envelope: MessageEnvelope) => {
   const { channel = '' } = envelope || {};
-  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
+  const currentChannel = useAppSelector(getChannelById(channel));
   const { type: channelType } = currentChannel || {};
   const { publishMessage } = usePublishMessage();
   const message = updateMessageOnAction('forward', envelope);

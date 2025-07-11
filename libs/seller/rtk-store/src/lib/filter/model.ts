@@ -31,6 +31,7 @@ export enum ListInputItemOptions {
   paymentStatus = 'Payment Status',
   orderNumber = 'Order Number',
   cfaPrincipalCustomers = 'Customers  ',
+  segmentRoutes = 'Routes ',
   //  Bulk Import
   bulkImportTaskStatus = 'Task Status',
   bulkImportEntityType = 'Task Type',
@@ -80,14 +81,36 @@ export enum ListInputItemOptions {
   messageStatus = ' Status',
   customerSegments = 'Customer Segments',
   segment = 'segment',
+  segments = 'segments',
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
   promotionsbyType = 'By Type',
+  TemplateStatus = 'Template Status',
+  Language = 'Language',
+  TemplateCategory = 'Template Category',
+  sourceFilter = 'Order Source',
+  userType = 'User Type',
+  pinCode = 'Pin Code',
+  district = 'District',
+  salesmen = 'Salesmen',
+  fulfillments = 'Fulfillments',
+  formType = 'Type',
+  formStatus = 'Status',
+  formCustomers = 'Customer',
+  state = 'States',
+  pincode = 'Pin Code',
+  category = 'Categories',
+  division = 'Divisions',
+  refOrderNumber = 'Order Number',
 }
 
 export enum TreeInputItemOptions {
   threadRoutes = 'Routes',
   threadSegments = 'Segments',
+}
+
+export enum ListInputItemOptionsWithSearch {
+  customers = 'Customers',
 }
 
 export enum StringInputItemOptions {
@@ -125,8 +148,12 @@ export interface FilterInputs {
   calendarInputItem?: CalendarInputItem;
   sortField: SortField;
   treeInputItem?: TreeInputItem;
+  listInputItemWithSearch?: ListInputItemWithSearch;
 }
 
+export type ListInputItemWithSearch = {
+  [key in ListInputItemOptionsWithSearch]: InputItem[];
+};
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
 };
@@ -218,6 +245,8 @@ export enum EpochScreenType {
   REPORT = 'REPORT',
   ORDERLIST = 'ORDER LIST',
   INVOICELIST = 'INVOICE LIST',
+  SEGMENT_LIST = 'SEGMENT_LIST',
+  BEAT_PLANS = 'BEAT_PLANS',
   SALES_TEAM_ACTIVITY = 'SALES TEAM ACTIVITY',
   CAMPAIGN_DETAIL = 'CAMPAIGN DETAIL',
   CAMPAIGN_LIST = 'CAMPAIGN_LIST',
@@ -227,6 +256,9 @@ export enum EpochScreenType {
   CAMPAIGN_DAY_WISE = 'CAMPAIGN_DAY_WISE',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
+  CREATE_BEAT_PLAN = 'CREATE_BEAT_PLAN',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  CONSUMPTION_METRICS = 'CONSUMPTION_METRICS',
 }
 
 export interface Epoch {
@@ -250,8 +282,17 @@ export enum SiftScreenEnum {
   CAMPAIGN_LIST_SCREEN = 'CAMPAIGN_LIST_SCREEN',
   SEND_CAMPAIGN_SCREEN = 'SEND_CAMPAIGN_SCREEN',
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
+  SEGMENTS_SCREEN = 'SEGMENTS_SCREEN',
+  GROUPS_SCREEN = 'GROUPS_SCREEN',
+  SEGMENTS_DETAILS_SCREEN = 'SEGMENTS_DETAILS_SCREEN',
+  PRODUCTS_SCREEN = 'PRODUCTS_SCREEN',
+  DYNAMIC_SEGMENT_SCREEN = 'DYNAMIC_SEGMENT_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
+  DYNAMIC_SEGMENTS_REPORTS = 'DYNAMIC_SEGMENTS_REPORTS',
+  DYNAMIC_SEGMENTS_REPORTS_DETAILS = 'DYNAMIC_SEGMENTS_REPORTS_DETAILS',
+  BEAT_PLANS_SCREEN = 'BEAT_PLANS_SCREEN',
 }
 
 type SiftScreenValueType = {
@@ -289,6 +330,7 @@ export enum MobileSiftScreen {
   INVOICES = 'Invoices',
   PAYMENTS = 'Payments',
   CAMPAIGNS = 'Campaigns',
+  DISPATCH = 'Dispatch',
   LEDGER = 'Ledger',
   PRODUCTS = 'Products',
   SCHEMES = 'Schemes',
@@ -296,6 +338,7 @@ export enum MobileSiftScreen {
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
   CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
+  DAYBOOK = 'Daybook',
 }
 
 export enum BooleanFilterKeys {
@@ -311,6 +354,7 @@ export enum ListFilterKeys {
   OrderStatus = 'Order Status',
   OrderTags = 'Order Tags',
   ImportSource = 'Import Source',
+  OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
   CampaignStatus = 'By Status',
@@ -325,10 +369,14 @@ export enum ListFilterKeys {
   SchemeStatus = 'Scheme Status',
   CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
+  PaymentMode = 'Payment Mode',
+  PaymentType = 'Payment Type',
+  DispatchStatus = 'Dispatch Status',
 }
 
 export enum SectionFilterKeys {
   Status = 'Status',
+  Other = 'Other',
 }
 
 export enum TreeFilterKeys {
@@ -467,4 +515,5 @@ export interface Mappings<T> {
   filterKey: ListFilterKeys;
   multiSelect?: boolean;
   updateValues?: boolean;
+  appliedFilterIds?: string[];
 }

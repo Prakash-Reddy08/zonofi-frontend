@@ -15,6 +15,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Text } from './text';
+import { isIos } from '@zonofi/common';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
@@ -42,16 +43,16 @@ export interface ToastProps {
 
 export const Toast: React.FC<ToastProps> = ({
   position = {
-    top: 90,
+    top: isIos() ? 50 : 90,
   },
 }) => {
   const toast = useAppSelector(getToast);
   const { canDisplay, message } = toast;
-  const { backgroundColor, icon } = ToastVariantConfig[toast.type];
+  const { backgroundColor, icon } = ToastVariantConfig[toast?.type];
   const viewStyle = useAnimatedStyle(() => {
     return {
       opacity: withSpring(canDisplay ? 1 : 0),
-      zIndex: withSpring(canDisplay ? 9999 : 0),
+      zIndex: withSpring(canDisplay ? 999 : 0),
       pointerEvents: canDisplay ? 'auto' : 'none', // Disable touch interaction when hidden
     };
   });
@@ -59,7 +60,7 @@ export const Toast: React.FC<ToastProps> = ({
   useEffect(() => {
     const timer = setTimeout(() => {
       dispatch(hideToast());
-    }, 3000);
+    }, 4000);
 
     return () => {
       clearTimeout(timer);
@@ -80,7 +81,7 @@ export const Toast: React.FC<ToastProps> = ({
     <Animated.View
       style={[
         viewStyle,
-        globalStyles.shadowGreylightEffect,
+        globalStyles.shadowEffect,
         globalStyles.width100,
         globalStyles.p14,
         globalStyles.flexRowAlCenterJcSpaceBetn,

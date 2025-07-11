@@ -6,9 +6,8 @@ export const principalOrderConfig: Record<
 > = {
   orderNo: {
     name: 'Order No.',
-    isCheckboxField: true,
+    isCheckboxField: false,
     field: 'checkboxNavigate',
-    
   },
   orderDate: {
     name: 'Order Date',
@@ -23,7 +22,9 @@ export const principalOrderConfig: Record<
   },
   customerName: {
     name: 'Customer Name',
-    field: 'avatarNameStatus',
+    // field: 'avatarNameStatus',
+    field: 'component',
+    isComponent: true,
   },
   orderedValue: {
     name: 'Net Order Value',
@@ -36,10 +37,9 @@ export const principalOrderConfig: Record<
     sortField: 'orderSavings',
     alignment: 'flex-end',
   },
-  Ztag:{
-    name:"Tags",
-    alignment:'flex-start'
-
+  Ztag: {
+    name: 'Tags',
+    alignment: 'flex-start',
   },
   invoiceNo: {
     name: 'Invoice No.',

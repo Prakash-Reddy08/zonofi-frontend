@@ -2,15 +2,17 @@ import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
 import { isNull, isUndefined, startCase } from 'lodash';
 import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
-import { FileParams } from './interface';
+import { FileParams, GenerateLinkParams } from './interface';
 import { BannerTypeKeys } from '../types';
 
 type TemplateComponentsType =
+  | 'video'
   | 'image'
   | 'header'
   | 'body'
   | 'document'
   | 'banner'
+  | 'footer'
   | 'button';
 
 export type TemplateComponentsProps = Record<
@@ -33,7 +35,10 @@ export const useRenderComponent = (
     type: BannerTypeKeys;
     timetoken: string;
   } | null,
-  templateUI: TemplateComponentsProps
+  templateUI: TemplateComponentsProps,
+  generateFileUrlPayload?: (
+    mimeType: 'image' | 'document'
+  ) => GenerateLinkParams
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     const templateValues = Object.entries(template)?.[0];
@@ -49,22 +54,42 @@ export const useRenderComponent = (
       const imageParameters: FileParams[] = parameters
         .map(({ image }) => image)
         .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link));
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('image'),
+        }));
+      const videoParameters: FileParams[] = parameters
+        .map(({ video }) => video)
+        .filter((x) => !isUndefined(x))
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('document'),
+        }));
       const documentParameters: FileParams[] = parameters
         .map(({ document }) => document)
         .filter((x) => !isUndefined(x))
-        .filter(({ link }) => !isUndefined(link));
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('document'),
+        }));
 
       let templateType: TemplateComponentsType = 'body';
 
       switch (type) {
         case 'HEADER':
           if (imageParameters.length > 0) templateType = 'image';
+          else if (videoParameters.length > 0) templateType = 'video';
           else if (documentParameters.length > 0) templateType = 'document';
-          else if (textParameters.length > 0) templateType = 'header';
+          else templateType = 'header';
           break;
         case 'BODY':
           templateType = 'body';
+          break;
+        case 'FOOTER':
+          templateType = 'footer';
           break;
         case 'BUTTONS':
           templateType = 'button';
@@ -75,6 +100,7 @@ export const useRenderComponent = (
 
       const result = replacePlaceholders(text, textParameters);
       const element = templateUI[templateType](templateName, result, [
+        ...videoParameters,
         ...imageParameters,
         ...documentParameters,
       ]);

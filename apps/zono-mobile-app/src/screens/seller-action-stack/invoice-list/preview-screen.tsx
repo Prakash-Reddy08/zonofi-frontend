@@ -1,10 +1,9 @@
 import React, { FC, useEffect, useState } from 'react';
-import { FlatList, View, TouchableOpacity } from 'react-native';
+import { FlatList, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   GradientButton,
   InvoiceInfoCard,
-  ProductsInfoCard,
   Strings,
   TopHeader,
   ZONOAPPROUTES,
@@ -12,9 +11,11 @@ import {
   globalStyles,
   Text,
   useSendAction,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
+  Invoice,
   TrackEventType,
   dispatch,
   getAllSelectedItems,
@@ -25,131 +26,38 @@ import {
 import { Divider } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import { MessageType } from '@zonofi/common';
-
-interface RemoveButtonProps {
-  onRemove: (item: any) => void;
-  item: any;
-}
-
-const RemoveButton: FC<RemoveButtonProps> = ({ onRemove, item }) => (
-  <View style={[globalStyles.alignSelfFlexEnd, globalStyles.pT16]}>
-    <TouchableOpacity
-      activeOpacity={0.7}
-      hitSlop={{ top: 10, right: 10, left: 10, bottom: 10 }}
-      onPress={() => onRemove(item)}
-    >
-      <Text
-        style={[
-          globalStyles.ttHovesMedium16,
-          { color: colors['lightTheme'].red70Opacity },
-        ]}
-      >
-        {Strings.REMOVE}
-      </Text>
-    </TouchableOpacity>
-  </View>
-);
-
-interface ItemTypeConfig {
-  component: FC<any>;
-  messageType: MessageType;
-  trackEventType: TrackEventType;
-  transformData: (items: any[]) => any[];
-  singularLabel: string;
-  pluralLabel: string;
-  headerLabel: string;
-}
-
-const itemTypeConfigs: Record<string, ItemTypeConfig> = {
-  [Strings.INVOICE]: {
-    component: InvoiceInfoCard,
-    messageType: MessageType.INVOICE_LIST,
-    trackEventType: TrackEventType.SEND_INVOICES,
-    transformData: (items) =>
-      items.map(
-        ({ id, docNumber, dueDate, invoiceAmount, docs, invoiceDate }) => ({
-          id,
-          docNumber,
-          dueDate,
-          invoiceAmount,
-          docs,
-          invoiceDate,
-        })
-      ),
-    singularLabel: Strings.INVOICE,
-    pluralLabel: Strings.INVOICES,
-    headerLabel: Strings.SEND_INVOICE,
-  },
-  [Strings.PRICE]: {
-    component: ProductsInfoCard,
-    messageType: MessageType.PRICE_LIST,
-    trackEventType: TrackEventType.SEND_PRICE_ENQUIRY,
-    transformData: (items) =>
-      items.map(
-        ({
-          id,
-          isActive,
-          minOrderQty,
-          name,
-          PTR,
-          promotions,
-          sku,
-          taxCategory,
-        }) => ({
-          id,
-          isActive,
-          minOrderQty,
-          name,
-          price: PTR / 100,
-          promotions,
-          sku,
-          taxCategory: taxCategory['name'],
-        })
-      ),
-    singularLabel: Strings.PRODUCT,
-    pluralLabel: Strings.PRODUCTS,
-    headerLabel: Strings.SEND_PRICE,
-  },
-};
-
-const formatSubHeaderText = (type: string, channelName: string) => {
-  const { headerLabel } = itemTypeConfigs[type];
-  return `${headerLabel} / ${Strings.THREADS} / ${channelName}`;
-};
-
-const formatCountText = (type: string, count: number) => {
-  const { singularLabel, pluralLabel } = itemTypeConfigs[type];
-  return `${count} ${count > 1 ? pluralLabel : singularLabel} ${
-    Strings.SELELCTED
-  }`;
-};
+import { MessageType, isIos } from '@zonofi/common';
 
 export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   navigation,
   route,
 }) => {
-  const { data, channel, type, isHideAddToCartOrOrder } = route.params;
+  const { data, channel } = route.params;
   const { channelName, isLockedCustomer } = channel || {};
-  const [selectedItems, setSelectedItems] = useState<any[]>(data || []);
+  const [selectedItems, setSelectedItems] = useState<Invoice[]>(data || []);
   const loader = useAppSelector(getLoaderState);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
 
-  const {
-    component: ItemComponent,
-    messageType,
-    trackEventType,
-    transformData,
-  } = itemTypeConfigs[type as string];
+  const transformInvoiceData = (items: Invoice[]) =>
+    items.map(
+      ({ id, docNumber, dueDate, invoiceAmount, docs, invoiceDate }) => ({
+        id,
+        docNumber,
+        dueDate,
+        invoiceAmount,
+        docs,
+        invoiceDate,
+      })
+    );
 
-  const messageData = transformData(selectedItems);
+  const messageData = transformInvoiceData(selectedItems);
 
   const { handleSentPress } = useSendAction({
     allSelectedItems,
     navigation,
     successScreen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    trackeventType: trackEventType,
-    messageType: messageType,
+    trackeventType: TrackEventType.SEND_INVOICES,
+    messageType: MessageType.INVOICE_LIST,
     messageData: messageData,
   });
 
@@ -157,7 +65,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     setSelectedItems(data);
   }, [data]);
 
-  const handleRemove = (item: any) => {
+  const handleRemove = (item: Invoice) => {
     setSelectedItems((prevItems) =>
       prevItems.filter((itemData) => itemData.id !== item.id)
     );
@@ -174,22 +82,31 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
     );
   };
 
-  const renderItem = ({ item }: { item: any }) => (
-    <ItemComponent
-      key={item.id}
-      item={item}
-      screen="preview"
-      requiredSecondSection={
-        <RemoveButton onRemove={handleRemove} item={item} />
-      }
-      isHideAddToCartOrOrder={isHideAddToCartOrOrder}
-    />
+  const formatSubHeaderText = (channelName: string) => {
+    return `${Strings.SEND_INVOICE} / ${Strings.THREADS} / ${channelName}`;
+  };
+
+  const formatCountText = (count: number) => {
+    return `${count} ${count > 1 ? Strings.INVOICES : Strings.INVOICE} ${
+      Strings.SELECTED
+    }`;
+  };
+
+  const renderItem = ({ item }: { item: Invoice }) => (
+    <View style={[globalStyles.mB12]}>
+      <InvoiceInfoCard
+        item={item}
+        screen="preview"
+        needDelete={true}
+        onDeletePress={handleRemove}
+        onDeleteLoading={false}
+      />
+    </View>
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -197,7 +114,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
       <TopHeader
         headerText={Strings.PREVIEW}
         onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={formatSubHeaderText(type as string, channelName || '')}
+        subHeaderText={formatSubHeaderText(channelName || '')}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         truncateText={false}
       />
@@ -216,7 +133,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
             { color: colors['lightTheme'].black },
           ]}
         >
-          {formatCountText(type as string, selectedItems.length)}
+          {formatCountText(selectedItems.length)}
         </Text>
       </View>
 
@@ -233,7 +150,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom10,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
           globalStyles.posLeft10,
           globalStyles.posRight10,
         ]}
@@ -241,13 +158,13 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
         <GradientButton
           onPress={isLockedCustomer ? showLockedCustomerMsg : handleSentPress}
           text={`${Strings.SEND} ${selectedItems.length} ${
-            itemTypeConfigs[type as string]?.singularLabel
-          }${selectedItems.length > 1 ? 's' : ''}`}
+            selectedItems.length > 1 ? Strings.INVOICES : Strings.INVOICE
+          }`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isEmpty(selectedItems)}
           isLoading={loader}
         />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

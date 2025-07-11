@@ -1,6 +1,8 @@
+import React, { PropsWithChildren } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import {
   RecentSearchTypes,
@@ -12,10 +14,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SearchEmptyView } from './search-empty-view';
-import React, { PropsWithChildren } from 'react';
 import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import { Text } from './text';
 import { SearchType } from '../types';
 import { ImageSearchLoader } from './image-search-loader';
@@ -81,6 +81,7 @@ export const SearchView = <T,>({
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.pL16,
                 globalStyles.pR8,
+                globalStyles.mT10,
               ]}
             >
               <Text
@@ -179,7 +180,7 @@ export const SearchView = <T,>({
           ) : (
             <ActivityIndicator
               color={colors?.lightTheme?.black}
-              size={'large'}
+              size={'small'}
               style={[
                 {
                   ...globalStyles?.height32,
@@ -206,8 +207,9 @@ export const SearchView = <T,>({
             ListFooterComponent={
               isPaginatedLoading ? (
                 <ActivityIndicator
-                  size={'large'}
+                  size={'small'}
                   color={colors['lightTheme'].secondaryBlack}
+                  style={[globalStyles.mT5]}
                 />
               ) : null
             }
@@ -215,6 +217,7 @@ export const SearchView = <T,>({
               !(isLoading && searchType === SearchType.IMAGE) && {
                 paddingHorizontal: 16,
                 paddingTop: 6,
+                paddingBottom: 30,
               }
             }
             extraData={extraData}

@@ -69,6 +69,22 @@ export interface BulkImportDataResponse {
   dateFilter?: string[];
 }
 
+export interface BeatPlanSchedules {
+  id: string;
+  customerName: string;
+  customerId?: boolean;
+  routeName: any;
+  routeId: any;
+  scheduledDate: string;
+  createdAt: string;
+  updatedAt: string;
+  beatPlanId: string;
+  upload_status: any;
+  toBeProcessed: boolean;
+  mdmerror?: BulkImportDataMdmerror;
+  scheduleStatus?: string;
+}
+
 export interface BulkImportDataRecord {
   id: string;
   name: string;
@@ -80,7 +96,7 @@ export interface BulkImportDataRecord {
   customFields: string;
   divisionCFACodes: string;
   collections: string;
-  entityObj: string;
+  // entityObj: string;
   createdAt: string;
   updatedAt: string;
   uploadBatchId: string;
@@ -256,6 +272,20 @@ export interface BulkImportDataRecord {
     customerId: string;
     customerName: string;
   }[];
+  priceListCode: string;
+  tag?: string;
+  totalOrderValue?: number;
+  order_date?: string;
+  supplierName?: string;
+  fulfillmentLocationCode?: string;
+  email?: string;
+  cityName?: string;
+  postalCode?: string;
+  beatPlanSchedules?: BeatPlanSchedules[];
+  teamMemberName?: string;
+  teamMemberId?: string;
+  beatType?: string;
+  headDivisionCode?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -298,6 +328,10 @@ export interface BulkImportListRequest {
   companyCode: string;
   pageNo: number;
   pageSize: number;
+  body?: {
+    entity?: string;
+    includeCustomerCount?: boolean;
+  };
 }
 
 export interface BulkImportListResponse {
@@ -354,6 +388,7 @@ export interface ErpFileUploadResponse {
   createdAt: string;
   updatedAt: string;
   mastersWithNoColumnMapping: string[];
+  columnMappingDetails: ColumnMappingDetails;
 }
 
 export interface ErpFileUploadRequest {
@@ -362,6 +397,7 @@ export interface ErpFileUploadRequest {
     syncType: string;
     erpSystemCode: 'CUSTOM' | 'TALLY';
     companyCode: string;
+    isBulkUpload?: boolean;
   };
   body: FormData;
 }
@@ -372,9 +408,14 @@ export interface ListErpUploadsRequest {
     pageSize: number;
     pageNo: number;
   };
+  body?: {
+    entity?: string;
+    includeCustomerCount?: true;
+  };
 }
 
 export interface ListErpUploadsResponse {
+  dateFilter: string[];
   startRecord: number;
   endRecord: number;
   totalRecords: number;
@@ -394,6 +435,23 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  customerCount?: number;
+
+  filePath: string;
+  uploadBatches: ListErpUploadsResponseUploadBatch[];
+}
+
+export interface ListErpUploadsResponseUploadBatch {
+  id: string;
+  totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: string;
+  entity: string;
+  toBeProcessed: number;
+  msgsAheadInQueue: number;
 }
 
 export interface ColumnMappingDetails {
@@ -411,6 +469,10 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
   EMPTY = '',
+  EXTRACTED = 'EXTRACTED',
+  TRANSFORMED = 'TRANSFORMED',
+  ANALYSED = 'ANALYSED',
+  NO_DATA_FOUND = 'NO_DATA_FOUND',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -437,7 +499,7 @@ export interface ErpUploadBatchDetailsResponseRecord {
   successfulRecords: number;
   status: string;
   entity: string;
-  entityObj: ErpUploadBatchDetailsEntityObj;
+  // entityObj: ErpUploadBatchDetailsEntityObj;
   companyCode: string;
   workspaceId: string;
   reprocessCount: number;
@@ -538,6 +600,14 @@ export type BulkRecordMappingStatus =
   | 'MAPPING_NOT_FOUND'
   | 'NEW';
 
+export enum BulkRecordMappingStatusEnum {
+  EXISTING = 'EXISTING',
+  MAPPED_PARTIALLY = 'MAPPED_PARTIALLY',
+  MAPPING_FOUND = 'MAPPING_FOUND',
+  MAPPING_NOT_FOUND = 'MAPPING_NOT_FOUND',
+  MANUALLY_MAPPED = 'MANUALLY_MAPPED',
+  NEW = 'NEW',
+}
 export const BulkRecordMappingStatusTextEnum: Record<
   BulkRecordMappingStatus,
   string
@@ -566,6 +636,7 @@ export interface ERPUploadBatchUpdateRequest {
     mapping_criteria?: any;
     mapping_selected?: any;
     toBeProcessed: boolean;
+    beatPlanSchedules?: Partial<BeatPlanSchedules>[];
   }[];
   params: {
     isConfirmed: boolean;
@@ -787,6 +858,7 @@ export interface GetErpColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    beatPlanType?: string;
   };
 }
 
@@ -838,6 +910,7 @@ export interface UpdateColumnMappingRequest {
     erpSyncBatchId?: string;
     workspaceId: string;
     master: string;
+    tempColumnMapping?: boolean;
   };
 }
 
@@ -847,6 +920,10 @@ export const codeToMaster = {
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
+  Order: 'CART_INBOUND',
+  Cfa: 'CFA_MASTER',
+  BeatPlan: 'BEATPLAN_MASTER',
+  Division: 'DIVISION_MASTER',
 };
 
 export const mastersToCode = {
@@ -855,6 +932,9 @@ export const mastersToCode = {
   INVOICE_INBOUND: 'Invoice',
   LEDGER_DETAILS: 'Ledger',
   PRICE_LIST: 'PriceList',
+  CFA_MASTER: 'Cfa',
+  BEATPLAN_MASTER: 'BeatPlan',
+  DIVISION_MASTER: 'Division',
 };
 
 export interface ListData {
@@ -898,7 +978,8 @@ export interface UpdateErpSyncSettingsRequest {
       port: number;
       filesPath: string;
     };
-    priceLevel: string;
+    priceLevel?: string;
+    includeProductCategories?: boolean;
   };
 }
 
@@ -918,4 +999,140 @@ export interface GetErpSyncSettingResponse {
   };
   priceLevel: string;
   erpSystemCode: string;
+  includeProductCategories: boolean;
+}
+
+export enum AppListCodes {
+  ZOHO = 'ZOHO',
+  CUSTOM = 'CUSTOM',
+  ZOSYNC = 'ZOSYNC',
+  TALLY = 'TALLY',
+  SHOPIFY = 'SHOPIFY',
+  ODOO = 'ODOO',
+  RAZORPAY = 'RAZORPAY',
+  GOOGLESHEETS = 'GOOGLESHEETS',
+  ZOTOKAPIS = 'ZOTOKAPIS',
+}
+
+export interface GetAppsListResponse {
+  apps: AppTabList[];
+}
+
+export interface AppTabList {
+  id: string;
+  subscriptionId?: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes?: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy?: string;
+  isSubscribed: boolean;
+}
+
+export interface UninstallAppResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
+
+export interface InstallAppResponse {
+  id: string;
+  subscriptionId: string;
+  name: string;
+  code: string;
+  subtitle: string;
+  logo: string;
+  description: string;
+  landingPage: any;
+  attributes: any;
+  isPlatform: boolean;
+  erpSystemStatus: string;
+  erpSystemSubscriptionStatus: string;
+  createdBy: string;
+  isSubscribed: boolean;
+}
+
+export interface GetCredentialsResponse {
+  records: {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    clientId: string;
+    userId: string;
+    teamMember?: {
+      employeeName: string;
+      employeeCode: string;
+    };
+    attributes?: {
+      download?: {
+        link: string;
+        version: string;
+      }[];
+    };
+    isActive: boolean;
+  }[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface GenerateCredentialResponse {
+  clientId: string;
+  clientSecret: string;
+  workspaceId: string;
+}
+
+export interface ChangeApiKeyStatusResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
+}
+
+export interface DeleteApiKeyResponse {
+  statusCode: number;
+  timestamp: string;
+  path: string;
+  message: {
+    message: string;
+    error: string;
+    statusCode: number;
+  };
+}
+
+export enum MasterEnum {
+  'BATCH_MASTER' = 'BATCH_MASTER',
+  'CFA_MASTER' = 'CFA_MASTER',
+  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
+  'DIVISION_MASTER' = 'DIVISION_MASTER',
+  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
+  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
+  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
+  'ORDER_INBOUND' = 'ORDER_INBOUND',
+  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
+  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
+  'PRICE_LIST' = 'PRICE_LIST',
+  'CART_INBOUND' = 'CART_INBOUND',
+  'BEATPLAN_MASTER' = 'BEATPLAN_MASTER',
 }

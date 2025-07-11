@@ -1,11 +1,11 @@
 import React, { useContext } from 'react';
 import { CustomHeader, Z_SVGS } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
-import { ColumnMappingDropDown, TextPair } from '@zonofi/seller-components';
 import { ERPGridView } from './grid-view';
 import { ListData } from '@zonofi/seller-rtk-store';
 import { LinearProgress } from '@mui/material';
 import './column-mapping.scss';
+import { ColumnMappingDropDown, TextPair } from '../helpers';
 
 interface ColumnMappingProps {
   onSubmit: () => any;

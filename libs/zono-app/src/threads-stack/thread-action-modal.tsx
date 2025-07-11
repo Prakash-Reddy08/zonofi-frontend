@@ -1,5 +1,6 @@
 import React, { Ref } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { ColorValue, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -10,6 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
 import { Strings } from '../constants';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { isIos } from '@zonofi/common';
 
 interface ThreadActionModalProps {
   onBackdropPress: () => void;
@@ -21,7 +23,8 @@ interface ThreadActionModalProps {
     icon: React.ReactNode;
     text: string;
     onPress: () => void;
-    evenType?: TrackEventType;
+    eventType?: TrackEventType;
+    titleColor?: ColorValue;
   }[];
 }
 
@@ -53,38 +56,42 @@ export const ThreadActionModal = React.forwardRef(
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].background,
         }}
-        handleIndicatorStyle={{
-          display: 'none',
-        }}
         onBackdropPress={onBackdropPress}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
           style={[
             globalStyles.flex1,
+            isIos() && globalStyles.pB20,
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View style={[globalStyles.pH12, globalStyles.mB16]}>
-            <TouchableOpacity activeOpacity={0.7} onPress={onLeftTextPress}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH12,
+              globalStyles.mB20,
+              globalStyles.mT4,
+            ]}
+          >
+            <TouchableOpacity
+              onPress={onLeftTextPress}
+              hitSlop={globalStyles.hitSlopStyle}
+              style={[globalStyles.alignSelfFlexStart, globalStyles.p6]}
+            >
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold16,
-                  globalStyles.alignSelfFlexStart,
-                  globalStyles.pH10,
-                  {
-                    color: colors['lightTheme'].brandiesBlue,
-                  },
+                  { color: colors['lightTheme'].brandiesBlue },
                 ]}
               >
                 {leftTopText}
               </Text>
             </TouchableOpacity>
-            <View style={[globalStyles.centerItem]}>
+            <View style={globalStyles.centerItem}>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold18,
-                  globalStyles.textAlignCenter,
                   { color: colors['lightTheme'].primaryTextBlack },
                 ]}
               >
@@ -99,9 +106,7 @@ export const ThreadActionModal = React.forwardRef(
               globalStyles.borderRd12,
               globalStyles.mH20,
               globalStyles.mB20,
-              {
-                backgroundColor: colors['lightTheme'].white,
-              },
+              { backgroundColor: colors['lightTheme'].white },
             ]}
           >
             {threadActionData.map((item, index) => (
@@ -123,7 +128,7 @@ export const ThreadActionModal = React.forwardRef(
                 ) : (
                   <TouchableEvent
                     onPress={item?.onPress}
-                    eventType={item?.evenType}
+                    eventType={item?.eventType}
                     style={[
                       globalStyles.p16,
                       globalStyles.flexRow,
@@ -135,7 +140,11 @@ export const ThreadActionModal = React.forwardRef(
                     <Text
                       style={[
                         globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].primaryTextBlack },
+                        {
+                          color:
+                            item.titleColor ||
+                            colors['lightTheme'].primaryTextBlack,
+                        },
                       ]}
                     >
                       {item?.text}

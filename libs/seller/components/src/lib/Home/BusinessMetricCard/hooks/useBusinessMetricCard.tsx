@@ -27,10 +27,7 @@ export const useBusinessMetricCard = ({
     const dayOfWeek = date.getDay();
     const weekdayName = weekDaysShort[dayOfWeek];
 
-    const name =
-      selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
-        ? weekdayName
-        : `${moment(prevDate, 'DD-MM-YYYY').format('DD-MMM')}`;
+    const name = `${moment(prevDate, 'DD-MM-YYYY').format('DD-MMM')}`;
     const updateCurValue =
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.currValue) / 100
@@ -48,6 +45,8 @@ export const useBusinessMetricCard = ({
           ).format('DD,MMM')}`;
     const tooltipValueFor =
       type === BusinessMetricsEnum.TOTAL_REVENUE
+        ? 'Revenue'
+        : type === BusinessMetricsEnum.TOTAL_INVOICE_AMOUNT
         ? 'Revenue'
         : type === BusinessMetricsEnum.NO_OF_INVOICES_SENT
         ? 'Invoices'

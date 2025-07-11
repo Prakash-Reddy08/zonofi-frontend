@@ -51,7 +51,6 @@ import ZonoLogoLatest from './svgs/ZonoLogo.svg';
 import ZonoLogoWithTitle from './svgs/ZonoLogoWithTitle.svg';
 import ShareLedger from './svgs/share_ledger.svg';
 import SharePayment from './svgs/payment-link.svg';
-import { HomeIcon, ChannelIcon, ZonoMoneyIcon } from './icons';
 import User from './svgs/user-icon.svg';
 import Shop from './svgs/shop.svg';
 import Verified from './svgs/verified.svg';
@@ -119,6 +118,9 @@ import EmptySearch from './svgs/empty-search.svg';
 import EmptyCart from './svgs/empty-cart.svg';
 import CloseIconBlack from './svgs/close-icon-black.svg';
 import VideoPlayIcon from './svgs/video-play.svg';
+import ESBG from './svgs/es-bg.svg';
+import ESBG1 from './pngs/es_bg.png';
+import Whatsapp3D from './pngs/whatsapp3d.png';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -234,6 +236,7 @@ export const SVGS = {
   ViewToggleDisabled,
   CloseIconBlack,
   VideoPlayIcon,
+  ESBG,
 };
 
 export const PNGS = {
@@ -243,10 +246,6 @@ export const PNGS = {
   Offer4: Offer4,
   Gpay: Gpay,
   Kyc: Kyc,
-};
-
-export const ICONS = {
-  Home: HomeIcon,
-  Channels: ChannelIcon,
-  ZonoMoney: ZonoMoneyIcon,
+  ESBG1: ESBG1,
+  Whatsapp3D: Whatsapp3D,
 };

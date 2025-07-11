@@ -1,5 +1,5 @@
 import { ScrollView, View } from 'react-native';
-import { ThreadsStackNavProps } from '@zonofi/zono-app';
+import { ScreenWrapper, ThreadsStackNavProps } from '@zonofi/zono-app';
 import {
   DownloadItem,
   EmptyStateView,
@@ -131,11 +131,8 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
     ),
   }));
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.MEDIA}
@@ -187,7 +184,7 @@ export const MediaScreen: React.FC<ThreadsStackNavProps<'MediaScreen'>> = ({
         onClose={onCloseZoomModal}
         url={selectedImageUrl}
       />
-    </View>
+    </ScreenWrapper>
   );
 };
 interface TabViewProps {
@@ -250,7 +247,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    borderBottomColor: colors['lightTheme'].transparent,
   },
   bubbleContainer: {
     backgroundColor: colors['lightTheme'].cherryRed,

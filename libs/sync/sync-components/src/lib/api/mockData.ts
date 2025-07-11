@@ -1,4 +1,4 @@
- export const mockData = `<ENVELOPE>
+export const mockData = `<ENVELOPE>
 <HEADER>
   <VERSION>1</VERSION>
   <STATUS>1</STATUS>

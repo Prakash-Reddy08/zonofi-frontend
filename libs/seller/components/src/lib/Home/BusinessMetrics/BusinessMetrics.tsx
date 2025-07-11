@@ -32,6 +32,9 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     setAppliedFiltersData,
     onToggleFilter,
     isFilterOptionsLoading,
+    dropDownOptions,
+    onToggleTransactionType,
+    transactionType,
   } = useBusinessMetrics({
     selectedDate,
     compare,
@@ -47,34 +50,36 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           Business Summary
         </div>
         <div className="metrics-filters">
-          <div className="week-selection-filter">
-            <div className="week-selection-check" />
-            <div
-              className="week-selection-text seller-font-size-regular"
-              style={theme.fontConfig.regular}
-            >
-              Current Value
-              {/* {selectedDate.label === DateFilter.TODAY ||
-              selectedDate.label === DateFilter.YESTERDAY
-                ? 'Today'
-                : `This ${getSelection()}`} */}
-            </div>
-          </div>
-          {compare && (
+          <div className="week-selection-labels">
             <div className="week-selection-filter">
-              <div className="week-selection-uncheck" />
+              <div className="week-selection-check" />
               <div
                 className="week-selection-text seller-font-size-regular"
                 style={theme.fontConfig.regular}
               >
-                Previous Value
+                Current Value
                 {/* {selectedDate.label === DateFilter.TODAY ||
+              selectedDate.label === DateFilter.YESTERDAY
+                ? 'Today'
+                : `This ${getSelection()}`} */}
+              </div>
+            </div>
+            {compare && (
+              <div className="week-selection-filter">
+                <div className="week-selection-uncheck" />
+                <div
+                  className="week-selection-text seller-font-size-regular"
+                  style={theme.fontConfig.regular}
+                >
+                  Previous Value
+                  {/* {selectedDate.label === DateFilter.TODAY ||
                 selectedDate.label === DateFilter.YESTERDAY
                   ? 'Yesterday'
                   : `Last ${getSelection()}`} */}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
           <div
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
@@ -82,7 +87,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             onClick={onToggleFilter}
           >
             <CustomSvg
-              svg={SHARED_SVGS.FilterNew}
+              svg={SHARED_SVGS.FilterIcon}
               colors={{
                 fill: '#6A6A6A',
               }}
@@ -117,6 +122,9 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
               selectedDate={selectedDate}
               compare={compare}
               showHr={index === businesMetricsData?.length - 1 ? false : true}
+              onChangeDropdownValue={onToggleTransactionType}
+              dropdownOptions={dropDownOptions}
+              selectedDropdownValue={transactionType}
             />
             {businesMetricsData?.length !== index + 1 && (
               <div className="bussiness-metric-card-divider" />

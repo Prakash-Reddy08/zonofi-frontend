@@ -8,8 +8,14 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import '../campaign-detail.scss';
-import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import {
+  ChartSkeleton,
+  EmptyViewNew,
+  SHARED_PNGS,
+  globalStyles,
+} from '@zonofi/shared';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
 
 interface RevenueBreakdownProps {
   data: {
@@ -17,24 +23,27 @@ interface RevenueBreakdownProps {
     value: number;
   }[];
   isDataLoading: boolean;
+  totalOrderValue: number;
 }
 
-const COLORS = ["#4682B4","#1E90FF", "#5F9EA0"];
+const COLORS = ['#4682B4', '#1E90FF', '#5F9EA0'];
 
 export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
   data,
   isDataLoading,
+  totalOrderValue,
 }) => {
   const [activeIndex, setActiveIndex] = useState(-1);
+  const totalValue = totalOrderValue;
   const renderCustomLabel = ({ cx, cy }: any) => (
     <>
       <text
         x={cx}
         y={cy - 10}
         textAnchor="middle"
-        fontSize={16}
+        fontSize={12}
         fill="#8C8C8C"
-        fontFamily="Segoe-UI"
+        fontFamily="Segoe-UI-VF"
       >
         Total Revenue
       </text>
@@ -42,7 +51,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
         x={cx}
         y={cy + 15}
         textAnchor="middle"
-        fontSize={18}
+        fontSize={16}
         fill="#333"
         fontFamily="Segoe-UI-SemiBold"
       >
@@ -50,8 +59,6 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
       </text>
     </>
   );
-
-  const totalValue = data.reduce((acc, item) => acc + item.value, 0);
 
   const renderLegend = (props: any) => {
     const { payload } = props;
@@ -89,7 +96,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
               <span
                 style={{ fontSize: 14, color: '#333', fontFamily: 'Segoe-UI' }}
               >
-                {getFormattedAmount(data[index].value) }
+                {getFormattedAmount(data[index].value)}
               </span>
             </div>
           </div>
@@ -165,7 +172,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
           dy={18}
           textAnchor={textAnchor}
           fill="#333"
-          fontFamily="Segoe-UI"
+          fontFamily="Segoe-UI-VF"
         >
           {payload.name}
         </text>
@@ -180,15 +187,15 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
       <ChartSkeleton />
     </div>
   ) : isDataEmpty ? (
-    <div
-      style={{
-        height: '100%',
-        width: '100%',
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexColAlCenterJcCenter,
-      }}
-    >
-      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+    <div>
+      <EmptyViewNew
+        imageUrl={SHARED_PNGS.NoRevenueBreakdown}
+        heading="No Revenue Breakdown Available"
+        text="View how total revenue is split across Campaign Orders, Self-Service Orders, and Field Force Orders. Understand which channel drives the most business"
+        textContainerStyles={{
+          width: '400px',
+        }}
+      />
     </div>
   ) : (
     <div style={{ width: '100%', height: 280, marginTop: 10 }}>

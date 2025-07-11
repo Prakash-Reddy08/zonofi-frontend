@@ -1,0 +1,18 @@
+.Toastify__toast-container {
+  .transaction {
+    border-left: 4px solid #ffab00;
+  }
+  .customer_thread {
+    border-left: 4px solid #2abb7f;
+  }
+  .reminder {
+    border-left: 4px solid #8c3cff;
+  }
+  .wapp_groups_synced {
+    border-left: 4px solid #8c3cff;
+  }
+}
+
+:root {
+  --toastify-toast-width: 450px;
+}

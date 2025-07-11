@@ -1,13 +1,21 @@
-import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
+import {
+  BrowserWindow,
+  shell,
+  screen,
+  ipcMain,
+  Menu,
+  dialog,
+  app as ElectronApp,
+} from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
+import * as moment from 'moment-timezone';
 import axios from 'axios';
 import {
   existsSync,
   mkdirSync,
-  readFile,
   readFileSync,
   readdirSync,
   renameSync,
@@ -17,8 +25,9 @@ import * as path from 'path';
 import * as xml2js from 'xml2js';
 import * as XLSX from 'xlsx';
 import * as fs from 'fs';
-import cron, { ScheduledTask } from 'node-cron';
+import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
+import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -97,6 +106,15 @@ export default class App {
         nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
+
+    // const userDataPath = ElectronApp.getPath('userData');
+    // const fileName =
+    //   process.env[`NX_APP_ENV`] === 'PROD'
+    //     ? 'preferences-prod.json'
+    //     : 'preferences.json';
+    // const preferencesFile = path.join(userDataPath, fileName);
+    // JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
     // Create a custom menu
     const menuTemplate: Electron.MenuItemConstructorOptions[] = [
       {
@@ -119,6 +137,48 @@ export default class App {
             },
           },
           { role: 'reload' }, // Adds a reload option
+          { type: 'separator' },
+          {
+            label: 'Preferences',
+            accelerator: 'CmdOrCtrl+,',
+            click: () => {
+              try {
+                console.log('Preferences menu item clicked!');
+                const userDataPath = App.application.getPath('userData');
+                const fileName = 'preferences.json';
+                const preferencesFile = path.join(userDataPath, fileName);
+                console.log('Opening preferences file:', preferencesFile);
+                shell.openPath(preferencesFile);
+              } catch (error) {
+                console.error('Error opening preferences file:', error);
+                dialog.showMessageBox(App.mainWindow, {
+                  type: 'error',
+                  title: 'Error Opening Preferences',
+                  message: `Could not open preferences file: ${error.message}`,
+                });
+              }
+            },
+          },
+          {
+            label: 'Log',
+            accelerator: 'CmdOrCtrl+L',
+            click: () => {
+              try {
+                console.log('Log menu item clicked!');
+                const userDataPath = App.application.getPath('userData');
+                const logFile = path.join(userDataPath, 'app.log');
+                console.log('Opening log file:', logFile);
+                shell.openPath(logFile);
+              } catch (error) {
+                console.error('Error opening log file:', error);
+                dialog.showMessageBox(App.mainWindow, {
+                  type: 'error',
+                  title: 'Error Opening Log',
+                  message: `Could not open log file: ${error.message}`,
+                });
+              }
+            },
+          },
         ],
       },
       {
@@ -139,8 +199,12 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    // Menu.setApplicationMenu(menu);
+    Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
+
+    // Debug: Log menu creation
+    console.log('Menu created and set:', menu);
+    console.log('Platform:', process.platform);
 
     App.mainWindow.center();
 
@@ -178,6 +242,11 @@ export default class App {
         })
       );
     }
+
+    // Install Redux DevTools
+    installExtension(REDUX_DEVTOOLS)
+      .then((name) => console.log(`Added Extension: ${name}`))
+      .catch((err) => console.log('An error occurred: ', err));
   }
 
   static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
@@ -360,8 +429,6 @@ export default class App {
                 result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
                   ?.VOUCHER;
 
-              // console.log('vouchers: ', vouchers);
-
               if (vouchers) {
                 // Extract all ALTERID values
                 const alterIds = vouchers.map((voucher) => {
@@ -375,21 +442,34 @@ export default class App {
                 console.log('Highest ALTERID:', maxAlterId);
 
                 const savedPreferences = loadPreferences();
-                console.log('configssss', savedPreferences);
+                const currentCompany = savedPreferences?.settings?.companyName;
+                const currentCompanyGuid =
+                  savedPreferences?.settings?.companyGuid;
 
-                if (
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
-                  !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
-                  savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] <
-                    maxAlterId
-                ) {
-                  savePreferences({
-                    ...savedPreferences,
-                    TEMP_VOUCHERS_ALTERID: {
-                      ...savedPreferences.TEMP_VOUCHERS_ALTERID,
-                      [workspaceId]: maxAlterId,
-                    },
-                  });
+                if (currentCompanyGuid) {
+                  if (
+                    !savedPreferences?.TEMP_VOUCHERS_ALTERID ||
+                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId] ||
+                    !savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                      currentCompanyGuid
+                    ] ||
+                    savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId][
+                      currentCompanyGuid
+                    ] < maxAlterId
+                  ) {
+                    savePreferences({
+                      ...savedPreferences,
+                      TEMP_VOUCHERS_ALTERID: {
+                        ...savedPreferences.TEMP_VOUCHERS_ALTERID,
+                        [workspaceId]: {
+                          ...(savedPreferences.TEMP_VOUCHERS_ALTERID?.[
+                            workspaceId
+                          ] || {}),
+                          [currentCompanyGuid]: maxAlterId,
+                        },
+                      },
+                    });
+                  }
                 }
               }
             });
@@ -404,18 +484,43 @@ export default class App {
       }
     );
 
-    const getLatestAlterIdAndUpdate = (
+    ipcMain.handle(
+      'getTrailBalance',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling trail balance');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching trail balance data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
-      workspaceId: string
+      workspaceId: string,
+      companyNamePrev?: string
     ) => {
       parser.parseString(data, (err, result) => {
         if (err) {
           console.error('Error parsing XML:', err);
           return;
         }
-
-        // console.log('result: ', result);
 
         const ledgerItems =
           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
@@ -426,6 +531,67 @@ export default class App {
             return parseInt(item?.ALTERID?.[0]?._, 10);
           });
 
+          console.log('Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('customerAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+
+          // Only proceed if we have a current company GUID
+          if (currentCompanyGuid) {
+            // Update workspace-based alter ID with nested company structure
+            if (
+              !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
+              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
+              !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] ||
+              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] < latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
+                TEMP_CUSTOMER_ALTERID: {
+                  ...savedPreferences.TEMP_CUSTOMER_ALTERID,
+                  [workspaceId]: {
+                    ...(savedPreferences.TEMP_CUSTOMER_ALTERID?.[workspaceId] ||
+                      {}),
+                    [currentCompanyGuid]: latestAlterId,
+                  },
+                },
+              });
+            }
+          }
+        }
+      });
+    };
+
+    const getLatestAlterIdAndUpdateProduct = (
+      type: string,
+      data: any,
+      workspaceId: string,
+      companyNamePrev?: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        const stockItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (stockItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = stockItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
           console.log('Product - Customer ALTERID Values:', alterIds);
 
           // Find the highest ALTERID
@@ -433,20 +599,96 @@ export default class App {
           console.log('productAlterid', latestAlterId);
 
           const savedPreferences = loadPreferences();
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
 
-          if (
-            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
-            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
-              latestAlterId
-          ) {
-            savePreferences({
-              ...savedPreferences,
-              TEMP_PRODUCT_CUSTOMER_ALTERID: {
-                ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
-                [workspaceId]: latestAlterId,
-              },
-            });
+          // Only proceed if we have a current company GUID
+          if (currentCompanyGuid) {
+            // Update workspace-based alter ID with nested company structure
+            if (
+              !savedPreferences?.TEMP_PRODUCT_ALTERID ||
+              !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
+              !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] ||
+              savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] < latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
+                TEMP_PRODUCT_ALTERID: {
+                  ...savedPreferences.TEMP_PRODUCT_ALTERID,
+                  [workspaceId]: {
+                    ...(savedPreferences.TEMP_PRODUCT_ALTERID?.[workspaceId] ||
+                      {}),
+                    [currentCompanyGuid]: latestAlterId,
+                  },
+                },
+              });
+            }
+          }
+        }
+      });
+    };
+
+    const getLatestAlterIdAndUpdateVoucherProduct = (
+      type: string,
+      data: any,
+      workspaceId: string,
+      companyNamePrev?: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        const stockItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (stockItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = stockItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Voucher Product ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('voucherProductAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+
+          // Only proceed if we have a current company GUID
+          if (currentCompanyGuid) {
+            // Update workspace-based alter ID with nested company structure
+            if (
+              !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID ||
+              !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId] ||
+              !savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] ||
+              savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] < latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
+                TEMP_VOUCHERS_PRODUCTS_ALTERID: {
+                  ...savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+                  [workspaceId]: {
+                    ...(savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[
+                      workspaceId
+                    ] || {}),
+                    [currentCompanyGuid]: latestAlterId,
+                  },
+                },
+              });
+            }
           }
         }
       });
@@ -465,9 +707,15 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          const savedPreferences = loadPreferences();
 
           if (response?.data) {
-            getLatestAlterIdAndUpdate('LEDGER', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateCustomer(
+              'LEDGER',
+              response?.data,
+              workspaceId,
+              savedPreferences?.settings?.companyNamePrev
+            );
             return response?.data;
           }
 
@@ -492,9 +740,15 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          const savedPreferences = loadPreferences();
 
           if (response?.data) {
-            getLatestAlterIdAndUpdate('STOCKITEM', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateProduct(
+              'STOCKITEM',
+              response?.data,
+              workspaceId,
+              savedPreferences?.settings?.companyNamePrev
+            );
             return response?.data;
           }
 
@@ -506,15 +760,126 @@ export default class App {
       }
     );
 
-    ipcMain.handle('sync-data', async () => {
-      try {
-        console.log('SyncData triggered');
-        return { success: true };
-      } catch (error) {
-        console.error('Error during sync:', error);
-        return { success: false, error: error.message };
+    ipcMain.handle(
+      'getVoucherStockItems',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          const response = await axios.post(hostname, xmlReqData);
+          const savedPreferences = loadPreferences();
+          getLatestAlterIdAndUpdateVoucherProduct(
+            'STOCKITEM',
+            response?.data,
+            workspaceId,
+            savedPreferences?.settings?.companyNamePrev
+          );
+          return response.data;
+        } catch (error) {
+          console.error('Error in getVoucherStockItems:', error);
+          throw error;
+        }
       }
-    });
+    );
+
+    const getLatestAlterIdAndUpdateVoucherCustomers = (
+      type: string,
+      data: any,
+      workspaceId: string,
+      companyNamePrev?: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        const ledgerItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (ledgerItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = ledgerItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Voucher Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('voucherCustomerAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+          const currentCompany = savedPreferences?.settings?.companyName;
+          const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+
+          // Only proceed if we have a current company GUID
+          if (currentCompanyGuid) {
+            // Update workspace-based alter ID with nested company structure
+            if (
+              !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
+              !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
+              !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] ||
+              savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
+                currentCompanyGuid
+              ] < latestAlterId
+            ) {
+              savePreferences({
+                ...savedPreferences,
+                TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+                  ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
+                  [workspaceId]: {
+                    ...(savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[
+                      workspaceId
+                    ] || {}),
+                    [currentCompanyGuid]: latestAlterId,
+                  },
+                },
+              });
+            }
+          }
+        }
+      });
+    };
+
+    ipcMain.handle(
+      'getTallyVoucherCustomers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling getTallyVoucherCustomers');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+          const savedPreferences = loadPreferences();
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdateVoucherCustomers(
+              'LEDGER',
+              response?.data,
+              workspaceId,
+              savedPreferences?.settings?.companyNamePrev
+            );
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error(
+            'Error fetching voucher customer data from Tally:',
+            error
+          );
+          return error;
+        }
+      }
+    );
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -608,6 +973,7 @@ export default class App {
               'Content-Type': 'application/xml',
             },
           });
+          console.log('Order response1: ', response.data);
 
           if (response?.data) {
             return response?.data;
@@ -684,34 +1050,188 @@ export default class App {
 
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastFolderPath = savedPreferences?.settings?.folderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
+        defaultPath: lastFolderPath || app.getPath('documents'),
       });
 
       if (result.canceled) {
         return { success: false, folderPath: null };
       }
+
+      lastFolderPath = result.filePaths[0];
       return { success: true, folderPath: result.filePaths[0] };
     });
 
     ipcMain.handle('selectSalesFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
+        defaultPath: lastSalesFolderPath || app.getPath('desktop'),
       });
-      console.log('reached');
 
       if (result.canceled) {
-        return { success: false, folderPath: null };
+        return { success: false, salesFolderPath: null };
       }
+
+      lastSalesFolderPath = result.filePaths[0];
       return { success: true, salesFolderPath: result.filePaths[0] };
     });
 
-    ipcMain.handle('getLocalFiles', async (event, { folderPath, mappedMasters }) => {
-      console.log('folderPath: ', folderPath, mappedMasters);
+    ipcMain.handle('selectInvoicedFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastInvoicedFolderPath =
+        savedPreferences?.settings?.invoicedFolderPath;
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+        defaultPath: lastInvoicedFolderPath || app.getPath('desktop'),
+      });
+
+      if (result.canceled) {
+        return { success: false, invoicedFolderPath: null };
+      }
+
+      lastInvoicedFolderPath = result.filePaths[0];
+      return { success: true, invoicedFolderPath: result.filePaths[0] };
+    });
+
+    ipcMain.handle('selectInvoicedFolderCustom', async () => {
+      const savedPreferences = loadPreferences();
+      let lastInvoicedFolderPathCustom =
+        savedPreferences?.settings?.invoicedFolderPathCustom;
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+        defaultPath: lastInvoicedFolderPathCustom || app.getPath('desktop'),
+      });
+
+      if (result.canceled) {
+        return { success: false, invoicedFolderPathCustom: null };
+      }
+
+      lastInvoicedFolderPathCustom = result.filePaths[0];
+      return { success: true, invoicedFolderPathCustom: result.filePaths[0] };
+    });
+
+    ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
+      const savedPreferences = loadPreferences();
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+
+      const processFilesInFolder = async (finalFolderPath) => {
+        if (!fs.existsSync(finalFolderPath)) {
+          return {
+            success: false,
+            message: `No invoice files found to sync`,
+            files: null,
+          };
+        }
+
+        try {
+          const allFiles = readdirSync(finalFolderPath);
+          const validFiles = [];
+
+          for (const file of allFiles) {
+            const extension = file.split('.').pop()?.toLowerCase();
+            if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extension)) continue;
+
+            validFiles.push(file);
+          }
+
+          console.log('Filtered files: ', validFiles);
+
+          if (validFiles.length === 0) {
+            return {
+              success: false,
+              message: 'No invoice files found to sync.',
+              files: null,
+            };
+          }
+
+          const processedFiles = await Promise.all(
+            validFiles.map(async (file) => {
+              const fullPath = path.join(finalFolderPath, file);
+              try {
+                const blob = await convertToBlob(fullPath);
+                const base64Content = await blobToBase64(blob);
+
+                const ext = path.extname(file).toLowerCase();
+                const fileType =
+                  {
+                    '.pdf': 'application/pdf',
+                    '.jpg': 'image/jpeg',
+                    '.jpeg': 'image/jpeg',
+                    '.png': 'image/png',
+                  }[ext] || 'application/octet-stream';
+
+                return {
+                  fileName: file,
+                  base64Content,
+                  fileType,
+                };
+              } catch (error) {
+                console.error('Error processing file:', file, error);
+                return null;
+              }
+            })
+          );
+
+          return {
+            success: true,
+            message: 'Files processed and uploaded successfully.',
+            files: processedFiles.filter((f) => f !== null),
+          };
+        } catch (error) {
+          console.error('Error reading folder:', error);
+          return {
+            success: false,
+            message: `An error occurred: ${error.message}`,
+            files: null,
+          };
+        }
+      };
+
+      if (savedPreferences?.userData?.selectedErpType === 'TALLY') {
+        if (!companyGuidPrev) {
+          return {
+            success: false,
+            message: 'No files found',
+            files: null,
+          };
+        }
+
+        let finalFolderPath = folderPath;
+        if (!folderPath.includes(companyGuidPrev)) {
+          finalFolderPath = path.join(folderPath, companyGuidPrev);
+        }
+
+        console.log('Final folderPath (TALLY): ', finalFolderPath);
+
+        return await processFilesInFolder(finalFolderPath);
+      }
+
+      if (savedPreferences?.userData?.selectedErpType === 'CUSTOM') {
+        const finalCustomFolderPath = folderPath;
+
+        console.log('Final folderPath (CUSTOM): ', finalCustomFolderPath);
+
+        return await processFilesInFolder(finalCustomFolderPath);
+      }
+
+      return {
+        success: false,
+        message: 'Unsupported ERP type',
+        files: null,
+      };
+    });
+
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];
-    
+
         const savedPreferences = loadPreferences();
         const {
           isSyncCustomer,
@@ -719,51 +1239,48 @@ export default class App {
           isSyncPriceList,
           isSyncInvoices,
           isSyncLedger,
-          isAll,
+          isSyncCfa,
+          isSyncDivisions,
         } = savedPreferences?.settings || {};
-    
+
         const masterSyncMap = {
           CUSTOMER_MASTER: isSyncCustomer,
           PRODUCT_MASTER: isSyncProducts,
           PRICE_LIST: isSyncPriceList,
           INVOICE_INBOUND: isSyncInvoices,
           LEDGER_DETAILS: isSyncLedger,
+          CFA_MASTER: isSyncCfa,
+          DIVISION_MASTER: isSyncDivisions,
         };
-    
+
         for (const file of allFiles) {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
-    
+
           const isCustomerFile = /customer/i.test(file);
           const isProductFile = /product/i.test(file);
           const isPriceListFile = /pricelist/i.test(file);
           const isInvoiceFile = /invoice/i.test(file);
           const isLedgerFile = /ledger/i.test(file);
-    
-          let shouldIncludeFile = isAll;
-    
-          if (!isAll) {
-            shouldIncludeFile = mappedMasters.some((master) => {
-              return (
-                masterSyncMap[master] && 
-                (
-                  (master === 'CUSTOMER_MASTER' && isCustomerFile) ||
-                  (master === 'PRODUCT_MASTER' && isProductFile) ||
-                  (master === 'PRICE_LIST' && isPriceListFile) ||
-                  (master === 'INVOICE_INBOUND' && isInvoiceFile) ||
-                  (master === 'LEDGER_DETAILS' && isLedgerFile)
-                )
-              );
-            });
-          }
-    
+          const isCfaFile = /cfa/i.test(file);
+          const isDivisionFile = /division/i.test(file);
+
+          const shouldIncludeFile =
+            (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
+            (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
+            (masterSyncMap['PRICE_LIST'] && isPriceListFile) ||
+            (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
+            (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile) ||
+            (masterSyncMap['CFA_MASTER'] && isCfaFile) ||
+            (masterSyncMap['DIVISION_MASTER'] && isDivisionFile);
+
           if (!shouldIncludeFile) continue;
-    
+
           validFiles.push(file);
         }
-    
+
         console.log('Filtered files: ', validFiles);
-    
+
         if (validFiles.length === 0) {
           return {
             success: false,
@@ -771,31 +1288,17 @@ export default class App {
             files: null,
           };
         }
-    
-        const backupFolder = path.join(folderPath, 'backup');
-        if (!existsSync(backupFolder)) {
-          mkdirSync(backupFolder);
-        }
-    
+
         const temp = await Promise.all(
           validFiles.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
             console.log('Processing file: ', file);
-    
-            const newPath = path.join(backupFolder, file);
-    
+
             try {
-              renameSync(uploadedFile, newPath);
-              console.log(`Moved file: ${file} → ${newPath}`);
-            } catch (error) {
-              console.error(`Error moving file ${file}:`, error);
-            }
-    
-            try {
-              const blob = await convertToBlob(newPath);
+              const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob);
               console.log('Blob: ', blob);
-    
+
               const ext = path.extname(file);
               const fileType =
                 ext === '.csv'
@@ -803,7 +1306,7 @@ export default class App {
                   : ext === '.xls' || ext === '.xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-    
+
               return {
                 fileName: file,
                 base64Content,
@@ -815,7 +1318,7 @@ export default class App {
             }
           })
         );
-    
+
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -830,9 +1333,6 @@ export default class App {
         };
       }
     });
-    
-    
-    
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
@@ -843,6 +1343,8 @@ export default class App {
           isSyncPriceList: savedPreferences?.settings?.isSyncPriceList,
           isSyncInvoices: savedPreferences?.settings?.isSyncInvoices,
           isSyncLedger: savedPreferences?.settings?.isSyncLedger,
+          isSyncCfa: savedPreferences?.settings?.isSyncCfa,
+          isSyncDivisions: savedPreferences?.settings?.isSyncDivisions,
           isAll: savedPreferences?.settings?.isAll,
         };
 
@@ -859,18 +1361,23 @@ export default class App {
         }
 
         if (!filters.isAll) {
+          const keywordsMap = {
+            isSyncCustomer: ['customer', 'customers'],
+            isSyncProducts: ['product', 'products'],
+            isSyncPriceList: ['pricelist', 'pricelists'],
+            isSyncInvoices: ['invoice', 'invoices'],
+            isSyncLedger: ['ledger', 'ledgers'],
+            isSyncCfa: ['cfa', 'cfas'],
+            isSyncDivisions: ['division', 'divisions'],
+          };
+
           files = files.filter((file) => {
-            return (
-              (filters.isSyncCustomer &&
-                file.toLowerCase().includes('customer')) ||
-              (filters.isSyncProducts &&
-                file.toLowerCase().includes('products')) ||
-              (filters.isSyncPriceList &&
-                file.toLowerCase().includes('pricelist')) ||
-              (filters.isSyncInvoices &&
-                file.toLowerCase().includes('invoice')) ||
-              (filters.isSyncLedger && file.toLowerCase().includes('ledger'))
-            );
+            return Object.entries(keywordsMap).some(([filterKey, keywords]) => {
+              return (
+                filters[filterKey] &&
+                keywords.some((kw) => file.toLowerCase().includes(kw))
+              );
+            });
           });
         }
 
@@ -909,13 +1416,90 @@ export default class App {
             /_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}$/,
             ''
           );
+          console.log('baseName', baseName);
 
           const newFileName = `${baseName}_${timestamp}${ext}`;
           const newPath = path.join(backupFolder, newFileName);
+          console.log('newFileName', newFileName);
 
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} → ${newFileName}`);
+            console.log(`Hellloooooo file: ${file} → ${newFileName}`);
+          } catch (error) {
+            console.error(`Error moving file ${file}:`, error);
+          }
+        }
+
+        return {
+          success: true,
+          message: 'Files processed and moved successfully.',
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+        };
+      }
+    });
+
+    ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
+      try {
+        const savedPreferences = loadPreferences();
+        const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+        const erpSystemCode = savedPreferences?.userData?.selectedErpType;
+
+        let finalFolderPath = folderPath;
+
+        if (erpSystemCode === 'TALLY') {
+          if (!companyGuidPrev) {
+            return {
+              success: false,
+              message: '',
+            };
+          }
+
+          if (!folderPath.includes(companyGuidPrev)) {
+            finalFolderPath = path.join(folderPath, companyGuidPrev);
+          }
+        }
+
+        console.log('Final folderPath for moving files:', finalFolderPath);
+
+        if (!existsSync(finalFolderPath)) {
+          return {
+            success: false,
+            message: 'Folder path does not exist.',
+          };
+        }
+
+        const files = readdirSync(finalFolderPath).filter((file) =>
+          ['pdf', 'jpg', 'jpeg', 'png'].some((ext) =>
+            file.toLowerCase().endsWith(ext)
+          )
+        );
+
+        if (files.length === 0) {
+          return {
+            success: false,
+            message:
+              'No supported files (pdf, jpg, jpeg, png) found in the selected folder.',
+          };
+        }
+
+        const backupFolder = path.join(finalFolderPath, 'backup');
+        if (!existsSync(backupFolder)) {
+          mkdirSync(backupFolder);
+        }
+
+        for (const file of files) {
+          const filePath = path.join(finalFolderPath, file);
+          const newPath = path.join(backupFolder, file);
+
+          try {
+            renameSync(filePath, newPath);
+            console.log(`Moved file: ${file} → backup folder`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -944,10 +1528,154 @@ export default class App {
     // Load preferences
     function loadPreferences() {
       try {
-        return JSON.parse(readFileSync(preferencesFile, 'utf8'));
+        const preferences = JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
+        const migratedPreferences = checkAndMigrateAlterIds(preferences);
+
+        if (migratedPreferences !== preferences) {
+          savePreferences(migratedPreferences);
+        }
+
+        return migratedPreferences;
       } catch (error) {
-        return {}; // Return default preferences if file does not exist
+        return {};
       }
+    }
+
+    function checkAndMigrateAlterIds(preferences) {
+      if (!preferences) return preferences;
+
+      const workspaceId = preferences?.userData?.workspaceId;
+      const lastSyncedCompanyGuid = preferences?.settings?.companyGuidPrev;
+
+      console.log('Running alter ID migration check on app startup...');
+      console.log(`Migration check - workspaceId: ${workspaceId}`);
+      console.log(
+        `Migration check - lastSyncedCompanyGuid: ${lastSyncedCompanyGuid}`
+      );
+
+      if (!workspaceId || !lastSyncedCompanyGuid) {
+        console.log(
+          'No workspace ID or last synced company GUID found, skipping alter ID migration'
+        );
+        return preferences;
+      }
+
+      const alterIdKeys = [
+        'TEMP_PRODUCT_ALTERID',
+        'PRODUCT_ALTERID',
+        'TEMP_CUSTOMER_ALTERID',
+        'CUSTOMER_ALTERID',
+        'TEMP_VOUCHERS_ALTERID',
+        'VOUCHERS_ALTERID',
+        'TEMP_VOUCHERS_PRODUCTS_ALTERID',
+        'VOUCHERS_PRODUCTS_ALTERID',
+        'TEMP_VOUCHERS_CUSTOMERS_ALTERID',
+        'VOUCHERS_CUSTOMERS_ALTERID',
+      ];
+
+      let hasChanges = false;
+      const migratedPreferences = { ...preferences };
+
+      alterIdKeys.forEach((key) => {
+        const alterIdData = preferences[key];
+
+        if (alterIdData && typeof alterIdData === 'object') {
+          if (alterIdData[workspaceId]) {
+            // If value after workspaceId is a string or number, it's old format
+            if (
+              typeof alterIdData[workspaceId] === 'string' ||
+              typeof alterIdData[workspaceId] === 'number'
+            ) {
+              console.log(`Migrating ${key} from old format to new format`);
+              console.log(`Old format:`, alterIdData);
+
+              const alterIdValue = alterIdData[workspaceId];
+
+              migratedPreferences[key] = {
+                [workspaceId]: {
+                  [lastSyncedCompanyGuid]: alterIdValue,
+                },
+              };
+
+              console.log(`New format:`, migratedPreferences[key]);
+              hasChanges = true;
+            }
+            // If value after workspaceId is an object, it's already in new format
+          } else {
+            // Check if there are any other workspaceIds in the alter ID data
+            const existingWorkspaceIds = Object.keys(alterIdData);
+            if (existingWorkspaceIds.length > 0) {
+              // Check if any of the existing workspaceIds have old format data
+              let needsMigration = false;
+              const oldFormatData = {};
+
+              existingWorkspaceIds.forEach((existingWorkspaceId) => {
+                const value = alterIdData[existingWorkspaceId];
+                if (typeof value === 'string' || typeof value === 'number') {
+                  // This is old format data that needs migration
+                  oldFormatData[existingWorkspaceId] = value;
+                  needsMigration = true;
+                }
+              });
+
+              if (needsMigration) {
+                console.log(
+                  `Migrating ${key} from old format to new format using current workspaceId`
+                );
+                console.log(`Old format data:`, oldFormatData);
+
+                // Convert old format data to new format using CURRENT workspaceId
+                const newFormatData = {};
+
+                // Use current workspaceId as the first layer
+                newFormatData[workspaceId] = {};
+
+                // Convert all old format values to new format under current workspaceId
+                Object.keys(oldFormatData).forEach((existingWorkspaceId) => {
+                  newFormatData[workspaceId][lastSyncedCompanyGuid] =
+                    oldFormatData[existingWorkspaceId];
+                });
+
+                // Preserve any existing new format data for the current workspaceId
+                if (
+                  alterIdData[workspaceId] &&
+                  typeof alterIdData[workspaceId] === 'object'
+                ) {
+                  newFormatData[workspaceId] = {
+                    ...newFormatData[workspaceId],
+                    ...alterIdData[workspaceId],
+                  };
+                }
+
+                migratedPreferences[key] = newFormatData;
+                console.log(`New format:`, migratedPreferences[key]);
+                hasChanges = true;
+              } else {
+                console.log(
+                  `${key} does not have workspaceId ${workspaceId}, but all data is already in new format`
+                );
+              }
+            } else {
+              console.log(`${key} is empty object, skipping migration`);
+            }
+          }
+        } else {
+          console.log(
+            `${key} is not an object or is null/undefined, skipping migration`
+          );
+        }
+      });
+
+      if (hasChanges) {
+        console.log('Alter ID migration completed successfully');
+      } else {
+        console.log(
+          'No migration needed - all alter IDs are already in correct format'
+        );
+      }
+
+      return migratedPreferences;
     }
 
     // Save preferences
@@ -961,107 +1689,562 @@ export default class App {
     ipcMain.handle('getPreferences', () => loadPreferences());
     ipcMain.handle('setPreferences', (event, preferences) => {
       savePreferences(preferences);
-      initializeSyncJob();
-      initializeSyncNowJob();
       return true;
     });
 
-    ipcMain.handle('setAlterId1', (event, { workspaceId }) => {
-      console.log('called setAlterId');
+    ipcMain.handle('initializeAutomaticSync', () => {
+      initializeSyncJob();
+      initializeSyncNowJob();
+      initializeTallySalesOrderSync();
+      initializeCustomSalesOrderSync();
+      return true;
+    });
+
+    ipcMain.handle('setAlterId1', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId1 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log(
+        'TEMP_PRODUCT_ALTERID:',
+        savedPreferences?.TEMP_PRODUCT_ALTERID
+      );
+
+      if (savedPreferences?.TEMP_PRODUCT_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
+
+        const companyAlterId =
+          savedPreferences.TEMP_PRODUCT_ALTERID[workspaceId][companyGuidPrev];
+
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
+
+          savePreferences({
+            ...savedPreferences,
+            PRODUCT_ALTERID: {
+              ...savedPreferences.PRODUCT_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.PRODUCT_ALTERID?.[workspaceId] || {}),
+                [companyGuidPrev]: companyAlterId,
+              },
+            },
+          });
+
+          console.log('Successfully saved PRODUCT_ALTERID');
+        } else {
+          console.log(
+            'No company-specific alter ID found for:',
+            companyGuidPrev
+          );
+        }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
+      }
+    });
+    ipcMain.handle('setAlterId2', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId2 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company GUID:', currentCompanyGuid);
+      console.log('Previous company GUID:', companyGuidPrev);
+      console.log(
+        'TEMP_VOUCHERS_ALTERID:',
+        savedPreferences?.TEMP_VOUCHERS_ALTERID
+      );
+
+      if (savedPreferences?.TEMP_VOUCHERS_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
+
+        const companyAlterId =
+          savedPreferences.TEMP_VOUCHERS_ALTERID[workspaceId][companyGuidPrev];
+
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
+
+          savePreferences({
+            ...savedPreferences,
+            VOUCHERS_ALTERID: {
+              ...savedPreferences.VOUCHERS_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.VOUCHERS_ALTERID?.[workspaceId] || {}),
+                [companyGuidPrev]: companyAlterId,
+              },
+            },
+          });
+
+          console.log('Successfully saved VOUCHERS_ALTERID');
+        } else {
+          console.log(
+            'No company-specific alter ID found for:',
+            companyGuidPrev
+          );
+        }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
+      }
+    });
+
+    ipcMain.handle('setAlterId3', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId3 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log('Current company GUID:', currentCompanyGuid);
+      console.log('Previous company GUID:', companyGuidPrev);
+      console.log(
+        'TEMP_CUSTOMER_ALTERID:',
+        savedPreferences?.TEMP_CUSTOMER_ALTERID
+      );
+
+      if (savedPreferences?.TEMP_CUSTOMER_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
+
+        const companyAlterId =
+          savedPreferences.TEMP_CUSTOMER_ALTERID[workspaceId][companyGuidPrev];
+
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
+
+          savePreferences({
+            ...savedPreferences,
+            CUSTOMER_ALTERID: {
+              ...savedPreferences.CUSTOMER_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.CUSTOMER_ALTERID?.[workspaceId] || {}),
+                [companyGuidPrev]: companyAlterId,
+              },
+            },
+          });
+
+          console.log('Successfully saved CUSTOMER_ALTERID');
+        } else {
+          console.log(
+            'No company-specific alter ID found for:',
+            companyGuidPrev
+          );
+        }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
+      }
+    });
+
+    ipcMain.handle('setAlterId4', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId4 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log(
+        'TEMP_VOUCHERS_PRODUCTS_ALTERID:',
+        savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID
+      );
+
+      if (savedPreferences?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
+
+        const companyAlterId =
+          savedPreferences.TEMP_VOUCHERS_PRODUCTS_ALTERID[workspaceId][
+            companyGuidPrev
+          ];
+
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
+
+          savePreferences({
+            ...savedPreferences,
+            VOUCHERS_PRODUCTS_ALTERID: {
+              ...savedPreferences.VOUCHERS_PRODUCTS_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.VOUCHERS_PRODUCTS_ALTERID?.[workspaceId] ||
+                  {}),
+                [companyGuidPrev]: companyAlterId,
+              },
+            },
+          });
+
+          console.log('Successfully saved VOUCHERS_PRODUCTS_ALTERID');
+        } else {
+          console.log(
+            'No company-specific alter ID found for:',
+            companyGuidPrev
+          );
+        }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
+      }
+    });
+
+    ipcMain.handle('setAlterId5', (event, { workspaceId, companyNamePrev }) => {
+      console.log('called setAlterId5 with:', {
+        workspaceId,
+        companyNamePrev,
+      });
+      const savedPreferences = loadPreferences();
+      const currentCompany = savedPreferences?.settings?.companyName;
+      const currentCompanyGuid = savedPreferences?.settings?.companyGuid;
+      const companyGuidPrev = savedPreferences?.settings?.companyGuidPrev;
+
+      console.log('Current company:', currentCompany);
+      console.log('Previous sync company:', companyNamePrev);
+      console.log(
+        'TEMP_VOUCHERS_CUSTOMERS_ALTERID:',
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
+      );
+
+      if (savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) {
+        console.log('Found temporary alter ID for workspace:', workspaceId);
+
+        const companyAlterId =
+          savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId][
+            companyGuidPrev
+          ];
+
+        if (companyAlterId) {
+          console.log('Found company-specific alter ID:', companyAlterId);
+
+          savePreferences({
+            ...savedPreferences,
+            VOUCHERS_CUSTOMERS_ALTERID: {
+              ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
+              [workspaceId]: {
+                ...(savedPreferences.VOUCHERS_CUSTOMERS_ALTERID?.[
+                  workspaceId
+                ] || {}),
+                [companyGuidPrev]: companyAlterId,
+              },
+            },
+          });
+
+          console.log('Successfully saved VOUCHERS_CUSTOMERS_ALTERID');
+        } else {
+          console.log(
+            'No company-specific alter ID found for:',
+            companyGuidPrev
+          );
+        }
+      } else {
+        console.log('No temporary alter ID found for workspace:', workspaceId);
+      }
+    });
+
+    ipcMain.handle('setDate', () => {
+      console.log('called setDate');
       const savedPreferences = loadPreferences();
 
       console.log('savedPreferences: ', savedPreferences);
 
-      if (
-        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID &&
-        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId]
-      ) {
-        console.log(
-          'savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID: ',
-          savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID
-        );
-        savePreferences({
-          ...savedPreferences,
-          PRODUCT_CUSTOMER_ALTERID: {
-            ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
-            [workspaceId]:
-              savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId],
-          },
-        });
-      }
-    });
-    ipcMain.handle('setAlterId2', (event, { workspaceId }) => {
-      console.log('called setAlterId');
-      const savedPreferences = loadPreferences();
-      if (
-        savedPreferences?.TEMP_VOUCHERS_ALTERID &&
-        savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId]
-      ) {
-        console.log(
-          'savedPreferences?.TEMP_VOUCHERS_ALTERID: ',
-          savedPreferences?.TEMP_VOUCHERS_ALTERID
-        );
-        savePreferences({
-          ...savedPreferences,
-          VOUCHERS_ALTERID: {
-            ...savedPreferences.VOUCHERS_ALTERID,
-            [workspaceId]: savedPreferences?.TEMP_VOUCHERS_ALTERID[workspaceId],
-          },
-        });
-      }
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherCustomerStartDate: new Date()
+            .toISOString()
+            .split('T')[0]
+            .replace(/-/g, ''),
+        },
+      });
     });
 
-    let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow: ScheduledTask | null = null;
-    // const savedPreferencesconfig = loadPreferences();
-    // console.log('Configssss:', savedPreferencesconfig);
-    // console.log('freq', savedPreferencesconfig.settings.frequency);
+    ipcMain.handle('setDateVoucherProduct', () => {
+      console.log('called setDateVoucherProduct');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherProductStartDate: new Date()
+            .toISOString()
+            .split('T')[0]
+            .replace(/-/g, ''),
+        },
+      });
+    });
+
+    ipcMain.handle('logCompany', (event, checkCompanyName) => {
+      console.log('Changed company Name', checkCompanyName);
+    });
+
+    function getCurrentISTTime(): string {
+      return moment().tz('Asia/Kolkata').format('YYYY-MM-DD HH:mm:ss');
+    }
+
+    let currentCronJob: CronJob | null = null;
+    let currentCronJobSyncNow: CronJob | null = null;
+    let currentCronJobTallySalesOrder: CronJob | null = null;
+    let currentCronJobCustomSalesOrder: CronJob | null = null;
+    let executionCount = 0;
+    let isCronRunning = false;
 
     function initializeSyncJob() {
-      const savedPreferencesconfig = loadPreferences();
-      console.log('Configsed:', savedPreferencesconfig);
+      try {
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
+        console.log('Sync job triggered');
+        console.log('Current cron job:', currentCronJob);
 
-      if (
-        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesconfig.userData.selectedErpType === 'TALLY' &&
-        savedPreferencesconfig.settings.frequency > 0
-      ) {
-        initializeCronJobs(savedPreferencesconfig.settings.frequency);
-      } else {
+        if (
+          savedPreferencesConfig?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig?.userData?.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig?.settings?.frequency > 0
+        ) {
+          const frequency = savedPreferencesConfig.settings.frequency;
+          initializeCronJobs(frequency, frequency);
+        } else {
+          if (currentCronJob) {
+            console.log('Clearing existing cron job for Tally');
+            currentCronJob.stop();
+            currentCronJob = null;
+            isCronRunning = false;
+          }
+        }
+
+        console.log(
+          'Updated cron job:',
+          currentCronJob,
+          '| Is Running:',
+          isCronRunning
+        );
+      } catch (error) {
+        console.error('Error in initializeSyncJob:', error);
+      }
+    }
+
+    function initializeCronJobs(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      try {
+        const cronExpression = `0 */${frequencyInHours} * * *`;
+
+        console.log(
+          `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
+        );
+
         if (currentCronJob) {
-          console.log('Clearing existing cron job for Tally');
+          console.log('Stopping existing cron job before scheduling a new one');
           currentCronJob.stop();
           currentCronJob = null;
+          isCronRunning = false;
+        }
+
+        currentCronJob = new CronJob(cronExpression, () => {
+          try {
+            executionCount++;
+            const nowIST = new Date().toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+            });
+
+            console.log(
+              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
+            );
+            console.log(
+              `Cron job triggered every ${frequencyInHours} hr for Tally`
+            );
+
+            isCronRunning = true;
+            notifyRendererToSyncData();
+          } catch (error) {
+            console.error('Error in cron job execution:', error);
+            isCronRunning = false;
+          }
+        });
+
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`
+        );
+        currentCronJob.start();
+        isCronRunning = true;
+      } catch (error) {
+        console.error('Error while initializing cron job:', error);
+      }
+    }
+
+    // Function to check if the cron job is running
+    function isCronJobActive() {
+      return isCronRunning;
+    }
+    console.log('Cron job active status:', isCronJobActive());
+
+    function notifyRendererToSyncData() {
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-data', false);
+          console.log('sync-data event sent to renderer');
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-data event:', error);
+      }
+    }
+
+    function initializeTallySalesOrderSync() {
+      try {
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
+        console.log('Sync job triggered at:', getCurrentISTTime());
+
+        if (
+          savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig.settings.frequency > 0 &&
+          savedPreferencesConfig.settings.isSalesOrder === true
+        ) {
+          const frequency = savedPreferencesConfig.settings.frequency;
+          setupTallySalesOrderCronJob(frequency, frequency);
+        } else {
+          if (currentCronJobTallySalesOrder) {
+            console.log('Clearing existing cron job for Tally Sales Order');
+            currentCronJobTallySalesOrder.stop();
+            currentCronJobTallySalesOrder = null;
+          }
+        }
+      } catch (error) {
+        console.error('Error in initializeTallySalesOrderSync:', error);
+      }
+    }
+    function setupTallySalesOrderCronJob(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      try {
+        const cronExpression = `0 */${frequencyInHours} * * *`;
+
+        if (currentCronJobTallySalesOrder) {
+          console.log(
+            'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+          );
+          currentCronJobTallySalesOrder.stop();
+          currentCronJobTallySalesOrder = null;
+        }
+
+        currentCronJobTallySalesOrder = new CronJob(
+          cronExpression,
+          () => {
+            console.log(
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} hr for Tally Sales Order`
+            );
+            triggerTallySalesOrderSync();
+          },
+          null,
+          true
+        );
+
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression} for Tally Sales Order`
+        );
+      } catch (error) {
+        console.error(
+          'Error while setting up cron job for Tally Sales Order:',
+          error
+        );
+      }
+    }
+
+    function triggerTallySalesOrderSync() {
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-tallySalesOrder', {
+            message: 'Sync sales order event triggered!',
+          });
+          console.log('Sync event sent to renderer at:', getCurrentISTTime());
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-tallySalesOrder event:', error);
+      }
+    }
+
+    function initializeCustomSalesOrderSync() {
+      const savedPreferencesConfig = loadPreferences();
+
+      if (
+        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesConfig.userData.selectedErpType === 'CUSTOM' &&
+        savedPreferencesConfig.settings.frequency > 0 &&
+        savedPreferencesConfig.settings.isSalesOrder === true
+      ) {
+        const frequency = savedPreferencesConfig.settings.frequency;
+        setupCustomSalesOrderCronJob(frequency, frequency);
+      } else {
+        if (currentCronJobCustomSalesOrder) {
+          console.log('Clearing existing cron job for Custom Sales Order');
+          currentCronJobCustomSalesOrder.stop();
+          currentCronJobCustomSalesOrder = null;
         }
       }
     }
 
-    function initializeCronJobs(frequencyInMinutes: number) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    function setupCustomSalesOrderCronJob(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
-      if (currentCronJob) {
-        console.log('Stopping existing cron job before scheduling a new one');
-        currentCronJob.stop();
-        currentCronJob = null;
+      if (currentCronJobCustomSalesOrder) {
+        console.log(
+          'Stopping existing cron job before scheduling a new one for Custom Sales Order'
+        );
+        currentCronJobCustomSalesOrder.stop();
+        currentCronJobCustomSalesOrder = null;
       }
 
-      currentCronJob = cron.schedule(cronExpression, () => {
-        console.log(
-          `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
-        );
-        notifyRendererToSyncData();
-      });
+      currentCronJobCustomSalesOrder = new CronJob(
+        cronExpression,
+        () => {
+          console.log(
+            `Cron job triggered every ${frequencyInHours} hr for Custom Sales Order`
+          );
+          triggerCustomSalesOrderSync();
+        },
+        null,
+        true
+      );
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally`
+        `Scheduled new cron job with cron expression: ${cronExpression} for Custom Sales Order`
       );
     }
 
-    function notifyRendererToSyncData() {
+    function triggerCustomSalesOrderSync() {
       const mainWindow = App.mainWindow;
       if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send('sync-data', {
-          message: 'Sync data event triggered!',
+        mainWindow.webContents.send('sync-customSalesOrder', {
+          message: 'Sync sales order event triggered!',
         });
       } else {
         console.error('Main window not found!');
@@ -1078,7 +2261,8 @@ export default class App {
         savedPreferencesconfig.settings.frequency > 0 &&
         savedPreferencesconfig.settings.folderPath
       ) {
-        initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
+        const frequency = savedPreferencesconfig.settings.frequency;
+        initializeCronJobsSyncNow(frequency, frequency);
       } else {
         if (currentCronJobSyncNow) {
           console.log('Clearing existing cron job for Custom');
@@ -1088,78 +2272,72 @@ export default class App {
       }
     }
 
-    function initializeCronJobsSyncNow(frequencyInMinutes: number) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    function initializeCronJobsSyncNow(frequencyInMinutes, frequencyInHours) {
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobSyncNow) {
         console.log(
-          'Stopping existing cron job before scheduling a new one for custom'
+          'Stopping existing cron job before scheduling a new one for Custom'
         );
         currentCronJobSyncNow.stop();
         currentCronJobSyncNow = null;
       }
 
-      currentCronJobSyncNow = cron.schedule(cronExpression, () => {
-        console.log(
-          `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
-        );
-        notifyRendererToSyncNow();
-      });
+      currentCronJobSyncNow = new CronJob(
+        cronExpression,
+        () => {
+          console.log(
+            `Cron job triggered every ${frequencyInHours} hr for Custom`
+          );
+          notifyRendererToSyncNow();
+        },
+        null,
+        true
+      );
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Custom`
+        `Scheduled new cron job with cron expression: ${cronExpression} for Custom`
       );
     }
 
     function notifyRendererToSyncNow() {
-      const mainWindow = App.mainWindow;
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send('sync-now', {
-          message: 'Sync data event triggered!',
-        });
-      } else {
-        console.error('Main window not found!');
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-now', {
+            message: 'Sync now event triggered!',
+          });
+          console.log('Sync now event sent to renderer');
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-now event:', error);
       }
     }
 
-    ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
-      const savedPreferencesconfig = loadPreferences();
-      console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath = savedPreferencesconfig?.settings?.salesFolderPath;
-      const latestAuditLogDate = savedPreferencesconfig?.settings?.latestAuditLogDate;
-      console.log('SalesselectedFolderPath', selectedFolderPath);
-
-      if (!selectedFolderPath) {
-        return { success: false, error: 'No folder selected' };
-      }
-
+    ipcMain.handle('get-metadata', async (_, erpSystemCode) => {
       try {
-        const salesOrderFolderPath = path.join(
-          selectedFolderPath,
-          'Sales Order'
+        console.log('Fetching metadata for:', erpSystemCode);
+
+        if (!erpSystemCode) return [];
+
+        const userDataPath = app.getPath('userData');
+        const metaDataPath = path.join(
+          userDataPath,
+          `salesOrderHistory${erpSystemCode}`,
+          'metaData.json'
         );
 
-        if (!fs.existsSync(salesOrderFolderPath)) {
-          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
-        }
+        if (!fs.existsSync(metaDataPath)) return [];
 
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        const csvContent = XLSX.utils.sheet_to_csv(worksheet);
-
-        const timestamp = latestAuditLogDate ? latestAuditLogDate.replace(/[:]/g, '-') : '';
-        console.log('timestamp',timestamp);
-        const temp = timestamp ? `SalesOrders_${timestamp}.csv` : `SalesOrders.csv`;
-        const filePath = path.join(
-          salesOrderFolderPath,
-          temp
-        );
-
-        fs.writeFileSync(filePath, csvContent, 'utf8');
-
-        return { success: true, filePath };
+        const metaData = JSON.parse(fs.readFileSync(metaDataPath, 'utf-8'));
+        return metaData
+          .map((entry) => entry.timestamp)
+          .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
       } catch (error) {
-        console.error('Error saving CSV file:', error);
-        return { success: false, error: error.message };
+        console.error('Error reading metadata:', error);
+        return [];
       }
     });
   }

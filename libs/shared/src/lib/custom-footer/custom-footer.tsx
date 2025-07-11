@@ -9,6 +9,7 @@ export interface CustomFooterProps {
   top?: DimensionValue;
   width?: DimensionValue;
   customStyles?: React.CSSProperties;
+  customInnerStyles?: React.CSSProperties;
   footerWidth?: string;
   marginLeft?: string;
   marginRight?: string;
@@ -21,10 +22,11 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   top,
   width,
   customStyles,
+  customInnerStyles,
   footerWidth,
   marginLeft,
   marginRight,
-  position
+  position,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,8 +36,8 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
       style={{
         zIndex: 999999,
         top,
-       ...( position ?  {position} : {position: 'absolute'}),
-        bottom: 8,
+        ...(position ? { position } : { position: 'static' }),
+        bottom: 0,
         width: width ? width : '100%',
         justifyContent: 'center',
         alignItems: 'center',
@@ -48,12 +50,12 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           width: footerWidth ?? '98%',
           height: 60,
           borderRadius: 4,
-          backgroundColor:"#132C45",
+          backgroundColor: '#132C45',
           justifyContent: 'space-between',
           paddingHorizontal: 10,
           flexDirection: 'row',
           alignItems: 'center',
-         
+
           borderColor: '#D9D9D9',
           borderWidth: 1,
           shadowColor: '#000000',
@@ -66,6 +68,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           elevation: 2,
           marginLeft: marginLeft ?? 'auto',
           marginRight: marginRight ?? 'auto',
+          ...customInnerStyles,
         }}
       >
         {left}

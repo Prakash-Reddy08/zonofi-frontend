@@ -10,9 +10,10 @@ import {
   ZONOAPPROUTES,
   Text,
   BottomNavigationStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import { StatusBar, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   TabView,
   SceneMap,
@@ -55,7 +56,7 @@ export const OffersScreen: React.FC<
   });
 
   return (
-    <>
+    <ScreenWrapper>
       <TopHeader
         headerText={Strings.OFFERS}
         subHeaderText={`${
@@ -70,10 +71,6 @@ export const OffersScreen: React.FC<
             screen: ZONOAPPROUTES.FEEDS_SCREEN,
           });
         }}
-      />
-      <StatusBar
-        translucent
-        backgroundColor={colors['lightTheme'].transparent}
       />
       <View
         style={[
@@ -100,7 +97,7 @@ export const OffersScreen: React.FC<
         entityTypes={[EntityType.Order, EntityType.Claim]}
         navigation={navigation}
       />
-    </>
+    </ScreenWrapper>
   );
 };
 

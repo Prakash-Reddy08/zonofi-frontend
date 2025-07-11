@@ -55,7 +55,7 @@ interface ProductsListProps {
       onClick: () => void;
     }>
   >;
-  setRemovalSuccess: React.Dispatch<React.SetStateAction<boolean>>
+  setRemovalSuccess: React.Dispatch<React.SetStateAction<boolean>>;
   campaignId: string;
 }
 
@@ -79,7 +79,6 @@ export const useProductsList = (props: ProductsListProps) => {
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
 
   const skuCode =
     appliedFilters?.stringInputItem &&
@@ -200,12 +199,10 @@ export const useProductsList = (props: ProductsListProps) => {
       getProductList();
       setRemovalSuccess(true);
       setTimeout(() => {
-          setRemovalSuccess(false);
+        setRemovalSuccess(false);
       }, 3000);
-
     }
   }, [removeProductFromCampaignResponse]);
-
 
   const renderItems = (
     itemsList: CategoryFilterItem[],
@@ -387,7 +384,7 @@ export const useProductsList = (props: ProductsListProps) => {
                 alt=""
               />
             </div>
-          )
+          ),
         },
 
         categories: (
@@ -428,14 +425,7 @@ export const useProductsList = (props: ProductsListProps) => {
               });
             }}
           >
-            <CustomSvg
-              svg={SHARED_SVGS?.DeleteIconComponent}
-              colors={{
-                fill: '#DD360C',
-              }}
-              height={20}
-              width={20}
-            />
+            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
           </div>
         ),
       };
@@ -481,6 +471,7 @@ export const useProductsList = (props: ProductsListProps) => {
     isError: campaignProductsResponse?.isError,
     onCancelSearch: () => dispatch(updateSearchKey('')),
     handleKeyEnter,
+    productsList: campaignProductsResponse?.data?.data?.products,
     productIds:
       campaignProductsResponse?.data?.data?.products?.map((x) =>
         x?.productVariants?.[0]?.id?.toString()

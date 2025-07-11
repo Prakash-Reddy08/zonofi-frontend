@@ -13,13 +13,34 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   CreateProductRequest,
-  useGetProductsDetailsMutation,
   useGetProductsListMutation,
+  updateShowChecklistCompletionModal,
+  getTourDataFromFirbase,
+  getIsTourActive,
+  getActiveChecklistItemIndex,
+  getActiveTourTooltipIndex,
+  updateActiveTourTooltipIndex,
+  ProductVariants,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
+import { Spinner } from '@zonofi/commerce-common';
+import form from 'libs/seller/components/src/lib/FirmDetails/form';
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
+}
 
 interface ProductAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -31,6 +52,7 @@ interface ProductAddDrawerV2Props {
   selectedId: number;
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
+  productId?: number;
 }
 
 // Add interface for complete form data
@@ -44,17 +66,30 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   selectedId,
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
+  productId,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [openAddDrawer, setOpenAddDrawer] = useState(false);
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const isTourActive = useAppSelector(getIsTourActive);
+
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    msg: '',
+    title: '',
+  });
   // Add form state at drawer level
   const [formData, setFormData] = useState<CompleteProductFormData>({
     // Basic details
@@ -97,10 +132,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     grossWeight: '',
     netWeight: '',
     volume: '',
+    facets: [],
+
+    additionalUOM: '',
+    weightUOM: '',
   });
 
   React.useEffect(() => {
-    if (!isOpenDrawer?.open) {
+    if (isOpenDrawer?.open) {
+      setOpenAddDrawer(isOpenDrawer?.open);
+    }
+  }, [isOpenDrawer?.open]);
+
+  React.useEffect(() => {
+    if (openAddDrawer) {
       setFormData({
         // Basic details
         title: '',
@@ -143,6 +188,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         grossWeight: '',
         netWeight: '',
         volume: '',
+        facets: [],
+        additionalUOM: '',
+        weightUOM: '',
       });
     }
   }, [isOpenDrawer]);
@@ -162,10 +210,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
       return;
     }
-
+    const updatedFacets = (formData?.facets || [])?.map((facet) => ({
+      name: facet?.name,
+      facetCode: `${facet?.name}Facet`,
+      facetValues: [
+        {
+          facetValue: facet?.value,
+          facetValueCode: facet?.value,
+        },
+      ],
+      facetValueCode: `${facet?.name}Value`,
+    }));
     try {
       // Create product variant with all fields
-      const productVariant = {
+      let productVariant: ProductVariants = {
         name: formData?.title,
         sku: formData?.sku,
         sortOrder: Number(formData?.sortOrder) || 0,
@@ -183,9 +241,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         volume: Number(formData?.volume),
         warrentyInformation: '', // Add if needed
         condition: formData?.conditions,
-        facets: [],
+        facets: updatedFacets as any,
         MRP: Number(formData?.mrp) * 100,
-      
+
         price: Number(formData?.price) * 100,
         PTR: Number(formData?.ptr) * 100,
         upcCode: formData?.upc,
@@ -202,10 +260,15 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
         quantity: Number(formData?.boxQty),
-        id: undefined,
+        additionalUOM: formData?.additionalUOM,
+        weightUOM: formData?.weightUOM,
       };
+
       if (isOpenDrawer?.type === 'edit') {
-        productVariant.id = selectedId;
+        productVariant = {
+          ...productVariant,
+          id: selectedId,
+        };
       }
 
       const divisionCFACodes = formData.cfas?.map((cfa) => ({
@@ -216,8 +279,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       // Create main product payload
       const createBody: CreateProductRequest = {
-        parentSku: formData?.sku,
-        name: formData?.title,
+        parentSku:
+          formData?.parentSku ||
+          productDetailsResponse?.[0]?.parentSku ||
+          formData?.sku,
+        name: productVariant?.name,
         productVariants: [productVariant],
         customFields: {},
         productAttributes: [
@@ -230,15 +296,32 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       };
 
       // Create product
-      await createProduct({
-        workspaceId: selectedPrincipal?.sellerId,
-        //@ts-ignore
-        body: createBody,
-      })
-        .unwrap()
-        .then((res) => {
-          console.log(res, 'res');
-        });
+      if (isOpenDrawer?.type === 'edit') {
+        await createProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          body: {
+            ...createBody,
+            ...(formData?.parentSku === productDetailsResponse?.[0]?.parentSku
+              ? {
+                  id: productId || productDetailsResponse?.[0]?.id,
+                }
+              : {}),
+          },
+        })
+          .unwrap()
+          .then((res) => {
+            console.log(res, 'res');
+          });
+      } else {
+        await createProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          body: createBody,
+        })
+          .unwrap()
+          .then((res) => {
+            console.log(res, 'res');
+          });
+      }
 
       dispatch(
         showToast({
@@ -248,38 +331,71 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           responseStatus: 'Success',
         })
       );
-
+      setOpenAddDrawer(false);
       onCloseAddProductDrawer(true);
     } catch (error: any) {
-      dispatch(
-        showToast({
-          message: error?.data?.message || 'Failed to create product',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      setToastMsg({
+        title: 'Error',
+        toastType: ToastType.ERROR,
+        msg:
+          (createProductResponse?.error as any)?.data?.message ??
+          'Product with SKU already exists',
+        toast: true,
+      });
     }
   };
 
   React.useEffect(() => {
     if (createProductResponse?.isSuccess) {
+      if (isTourActive) {
+        const checklistItemId = tourDataFromFirebase?.find(
+          (tour) => tour.order === activeChecklistItemIndex
+        )?.id;
+        console.log('checklistItemId', checklistItemId);
+        checklistItemId && updateTourProgress(checklistItemId);
+        isOpenDrawer.type !== 'edit' &&
+          dispatch(updateShowChecklistCompletionModal(2));
+      } else {
+        isOpenDrawer.type !== 'edit' &&
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 6);
+      }
       createProductResponse?.data &&
         assignCategoriesToProduct({
           workspaceId,
           sellerWorkspaceId: selectedPrincipal.sellerId || workspaceId,
-          productVariantIds: createProductResponse?.data?.productVariantId
-            ? [createProductResponse?.data?.productVariantId]
+          productIds: createProductResponse?.data?.productVariantId
+            ? [createProductResponse?.data?.product]
             : [],
           categoryIds: formData?.categories.map((item) => Number(item)),
         });
 
       if (isOpenDrawer?.type === 'edit') {
-        setIsOpenDeatilsDrawer(true);
+        if (isTourActive) {
+          const checklistItemId = tourDataFromFirebase?.find(
+            (tour) => tour.order === activeChecklistItemIndex
+          )?.id;
+          console.log('checklistItemId', checklistItemId);
+          if (activeTourTooltipIndex === 4) {
+            checklistItemId && updateTourProgress(checklistItemId);
+            dispatch(updateActiveTourTooltipIndex(7));
+          }
+        } else {
+          updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 5);
+          setIsOpenDeatilsDrawer(true);
+        }
         getProducts();
       }
+    } else if (createProductResponse?.isError) {
+      setToastMsg({
+        title: 'Error',
+        toastType: ToastType.ERROR,
+        msg:
+          (createProductResponse?.error as any)?.data?.message ??
+          'Product with SKU already exists',
+        toast: true,
+      });
     }
-  }, [createProductResponse?.isSuccess]);
+  }, [createProductResponse]);
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -313,88 +429,102 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     }
   }, [selectedId, workspaceId, customerId, getProducts]);
 
-  const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
-  console.log('productDetails', productDetails);
   // Add useEffect to set form data when productDetails is available
   React.useEffect(() => {
-    if (productDetails && isOpenDrawer?.type === 'edit') {
-      setFormData({
-        // Basic details
-        title: productDetails.name || '',
-        description: productDetails.shortDescription || '',
-        price: productDetails.price
-          ? (productDetails.price / 100).toString()
-          : '',
-        sku: productDetails.sku || '',
-        ptr: productDetails.PTR
-          ? (productDetails.PTR / 100).toString()
-          : '', 
+    if (data && isOpenDrawer?.type === 'edit') {
+      const productDetails = data?.products?.[0]?.productVariants?.[0] ?? null;
+      console.log('productDetails', productDetails);
+      if (productDetails) {
+        setFormData({
+          // Basic details
+          parentSku: data?.products?.[0]?.parentSku,
+          facets:
+            productDetails?.facets?.map((i) => {
+              return {
+                name: i?.name || 'NA',
+                value: i?.values?.[0]?.facetValue || 'NA',
+              };
+            }) || [],
+          title: productDetails.name || '',
+          description: productDetails.shortDescription || '',
+          price: productDetails.price
+            ? (productDetails.price / 100).toString()
+            : '',
+          sku: productDetails.sku || '',
+          ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
 
-        categories:
-          productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
-          [],
-        cfas:
-          data?.cfaSummary?.map((cfa) => ({
-            cfaCode: cfa.cfaCode,
-            id: cfa.cfaId,
-            supplierName: cfa.supplierName,
-            minOrderQty: cfa.minOrderQty,
-          })) || [],
-        // Organize product
-        hsn: productDetails.hsnCode || '',
-        upc: productDetails.upcCode || '',
-        headDivision: productDetails.division?.[0]?.headDivision
-          ? {
-              value: productDetails.division[0].headDivision?.code || '',
-              label: productDetails.division[0].headDivision?.name || '',
-            }
-          : { value: '', label: '' },
-        division: productDetails.division?.[0]?.divisionCode
-          ? productDetails?.division[0]?.divisionCode
-          : '',
+          categories:
+            productDetails.categories?.map((cat) =>
+              cat.categoryId.toString()
+            ) || [],
+          cfas:
+            data?.cfaSummary?.map((cfa) => ({
+              cfaCode: cfa.cfaCode,
+              id: cfa.cfaId,
+              supplierName: cfa.supplierName,
+              minOrderQty: cfa.minOrderQty,
+            })) || [],
+          // Organize product
+          hsn: productDetails.hsnCode || '',
+          upc: productDetails.upcCode || '',
+          headDivision: productDetails.division?.[0]?.headDivision
+            ? {
+                value: productDetails.division[0].headDivision?.code || '',
+                label: productDetails.division[0].headDivision?.name || '',
+              }
+            : { value: '', label: '' },
+          division: productDetails.division?.[0]?.divisionCode
+            ? productDetails?.division[0]?.divisionCode
+            : '',
 
-        // Pricing and tax
-        mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
-        tax: productDetails.taxCategory
-          ? {
-              value: productDetails.taxCategory.id?.toString() || '',
-              label: productDetails.taxCategory.name || '',
-            }
-          : { value: '', label: '' },
-        taxCategory: productDetails.taxCategory?.name || '',
+          // Pricing and tax
+          mrp: productDetails.MRP ? (productDetails.MRP / 100).toString() : '',
+          tax: productDetails.taxCategory
+            ? {
+                value: productDetails.taxCategory.id?.toString() || '',
+                label: productDetails.taxCategory.name || '',
+              }
+            : { value: '', label: '' },
+          taxCategory: productDetails.taxCategory?.name || '',
 
-        // Base unit and pack size
-        baseUom: productDetails.baseUom || '',
-        packSize: productDetails.packSize?.toString() || '',
-        boxQty: productDetails.quantity?.toString() || '',
-        uom: productDetails.erpUOM
-          ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
-          : { value: '', label: '' },
+          // Base unit and pack size
+          baseUom: productDetails.baseUom || '',
+          packSize: productDetails.packSize?.toString() || '',
+          boxQty: productDetails.quantity?.toString() || '',
+          uom: productDetails.erpUOM
+            ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
+            : { value: '', label: '' },
 
-        // Product attributes
-        sortOrder: productDetails.sortOrder?.toString() || '',
-        shelfLife: productDetails.minRemShelfLife?.toString() || '',
-        maxOrderQty: productDetails.maxOrderQty?.toString() || '',
-        qtyMultiplier: productDetails.qtyMultiplier?.toString() || '',
-        expiryDate: productDetails.expiryDate || '',
-        expiryBeforeAfter: productDetails.bestBeforeOrAfter
-          ? {
-              value: productDetails.bestBeforeOrAfter,
-              label: productDetails.bestBeforeOrAfter,
-            }
-          : { value: '', label: '' },
-        period: productDetails.bestAfter
-          ? { value: productDetails.bestAfter, label: productDetails.bestAfter }
-          : { value: '', label: '' },
-        conditions: productDetails.condition || '',
+          // Product attributes
+          sortOrder: productDetails.sortOrder?.toString() || '',
+          shelfLife: productDetails.minRemShelfLife?.toString() || '',
+          maxOrderQty: productDetails.maxOrderQty?.toString() || '',
+          qtyMultiplier: productDetails.qtyMultiplier?.toString() || '',
+          expiryDate: productDetails.expiryDate || '',
+          expiryBeforeAfter: productDetails.bestBeforeOrAfter
+            ? {
+                value: productDetails.bestBeforeOrAfter,
+                label: productDetails.bestBeforeOrAfter,
+              }
+            : { value: '', label: '' },
+          period: productDetails.bestAfter
+            ? {
+                value: productDetails.bestAfter,
+                label: productDetails.bestAfter,
+              }
+            : { value: '', label: '' },
+          conditions: productDetails.condition || '',
 
-        // Shipping and size
-        grossWeight: productDetails.grossWeight?.toString() || '',
-        netWeight: productDetails.netWeight?.toString() || '',
-        volume: productDetails.volume?.toString() || '',
-      });
+          // Shipping and size
+          grossWeight: productDetails.grossWeight?.toString() || '',
+          netWeight: productDetails.netWeight?.toString() || '',
+          volume: productDetails.volume?.toString() || '',
+          weightUOM: productDetails.weightUOM?.toString() || '',
+          additionalUOM: productDetails.additionalUOM?.toString() || '',
+        });
+      }
     }
-  }, [productDetails]);
+  }, [data]);
 
   React.useEffect(() => {
     console.log(formData, 'formData');
@@ -402,8 +532,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
   return (
     <Drawer
-      open={isOpenDrawer?.open}
-      onClose={() => onCloseAddProductDrawer(false)}
+      open={openAddDrawer}
+      onClose={() => {
+        onCloseAddProductDrawer(false);
+        setOpenAddDrawer(false);
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -415,20 +548,51 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         },
       }}
     >
-      <ProductForm
-        formData={formData}
-        setFormData={setFormData}
-        onSubmit={handleCreateProduct}
-        isLoading={createProductResponse.isLoading}
-        onCancel={() => {
-          onCloseAddProductDrawer(false);
-          isOpenDrawer?.type === 'edit' &&
-            !editOpenedFromList &&
-            setIsOpenDeatilsDrawer(true);
-        }}
-        existingProduct={productDetailsResponse?.[0]}
-        isLoadingProduct={productDetailsResponseIsLoading}
-        isEdit={isOpenDrawer?.type === 'edit'}
+      {productDetailsResponseIsLoading ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '100%',
+            width: '100%',
+          }}
+        >
+          <Spinner color="var(--secondary-green-p-g6)" size="medium" />
+        </div>
+      ) : (
+        <ProductForm
+          formData={formData}
+          setFormData={setFormData}
+          onSubmit={handleCreateProduct}
+          isLoading={createProductResponse.isLoading}
+          onCancel={() => {
+            setOpenAddDrawer(false);
+            onCloseAddProductDrawer(false);
+            isOpenDrawer?.type === 'edit' &&
+              !editOpenedFromList &&
+              setIsOpenDeatilsDrawer(true);
+          }}
+          existingProduct={productDetailsResponse?.[0]}
+          isLoadingProduct={productDetailsResponseIsLoading}
+          isEdit={isOpenDrawer?.type === 'edit'}
+        />
+      )}
+      <Toast
+        open={toastMsg ? toastMsg.toast : false}
+        setToast={() =>
+          setToastMsg({
+            toast: false,
+            toastType: ToastType.WARNING,
+            title: '',
+            msg: '',
+            extraComponents: null,
+          })
+        }
+        title={toastMsg ? toastMsg?.title : ''}
+        description={toastMsg ? toastMsg?.msg : ''}
+        toastType={toastMsg?.toastType}
       />
     </Drawer>
   );

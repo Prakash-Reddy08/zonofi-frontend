@@ -61,6 +61,7 @@ const defaultProductVariant = {
   bestAfter: '',
   quantity: 0,
   assets: [],
+  id: 0,
 };
 
 const defaultProductBody = {
@@ -76,11 +77,7 @@ const defaultProductBody = {
   ],
   categories: [],
   divisionCFACodes: [],
-  // divisionCFACodes: [
-  //   {
-  //     divisionCode: 'Division 69',
-  //   },
-  // ],
+  id: 0,
 };
 
 export const useAddProductAction = () => {
@@ -252,7 +249,7 @@ export const useAddProductAction = () => {
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Failed to upload file(s)',
+          message: Strings.FAILED_TO_UPLOAD,
           responseStatus: 'Warning',
           type: ErrorVariants.WARNING,
         })
@@ -302,7 +299,10 @@ export const useAddProductAction = () => {
               },
             });
           } else {
-            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            });
           }
         }
       }, 2000);
@@ -323,7 +323,10 @@ export const useAddProductAction = () => {
               },
             });
           } else {
-            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            });
           }
         }
       }, 2000);
@@ -381,7 +384,8 @@ export const useAddProductAction = () => {
     setIsLoading(true);
 
     if (isProductDetail) {
-      defaultProductVariant.id = Number(product?.id);
+      defaultProductVariant.id = Number(product?.pvId);
+      defaultProductBody.id = Number(product?.id);
     }
 
     defaultProductVariant.sku = product.sku;
@@ -440,7 +444,6 @@ export const useAddProductAction = () => {
           console.log('s3 response');
           createProduct({
             workspaceId: sellerWorkspaceId || workspaceId || '',
-            // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
             body: {
               ...defaultProductBody,
               productVariants: [defaultProductVariant],
@@ -453,7 +456,6 @@ export const useAddProductAction = () => {
     } else {
       createProduct({
         workspaceId: sellerWorkspaceId || workspaceId || '',
-        // workspaceId: '6f3c81f1-13a3-4e0f-bfde-a2b71f2636bf',
         body: {
           ...defaultProductBody,
           productVariants: [defaultProductVariant],

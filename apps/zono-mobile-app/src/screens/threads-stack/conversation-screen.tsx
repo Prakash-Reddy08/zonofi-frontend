@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
-  updateLastVisitTimetoken,
   useCreateIssueThread,
+  useGetChannelDetails,
   useGetCurrentChannelData,
+  useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
@@ -18,25 +19,24 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  useLazyGetVisitsQuery,
-  getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
   getActiveVisitCustomer,
+  getFieldAutomationConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
+  colors,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
+  ScreenWrapper,
   Strings,
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
@@ -46,7 +46,11 @@ export const ConversationScreen: React.FC<
 > = ({ navigation, route }) => {
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
-  const pubnub = usePubNub();
+  const { updateLastVisit } = useUpdateLastVisitedTime();
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: () => {},
+    onError: () => {},
+  });
 
   // Hooks
   const {
@@ -62,7 +66,6 @@ export const ConversationScreen: React.FC<
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
@@ -76,9 +79,10 @@ export const ConversationScreen: React.FC<
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
-  const isCustomerCheckedIn =
+  const isCheckedIn =
     !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   // Derived State
@@ -99,13 +103,16 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onCheckInOrOut = () => {
-    ref.current?.onCheckInOrOut();
-  };
+  const onCheckInOrOut = React.useCallback(
+    (fromBack?: boolean, isDirect?: boolean) => {
+      ref.current?.onCheckInOrOut(fromBack, isDirect);
+    },
+    []
+  );
 
   const onGoBack = React.useCallback(() => {
-    if (isSales && isCustomerThread && isCustomerCheckedIn) {
-      onCheckInOrOut();
+    if (isSales && isCustomerThread && isCheckedIn) {
+      onCheckInOrOut(true);
       return true;
     } else {
       if (prevChannelIdRef.current) {
@@ -126,16 +133,23 @@ export const ConversationScreen: React.FC<
         );
       }
       dispatch(closeChatActionDrawer());
-      updateLastVisitTimetoken(pubnub, channelId);
+      updateLastVisit({ channelId, isCustomerThread });
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
-      navigation.canGoBack() && navigation.goBack();
+      if (route.params?.fromRoutes) {
+        navigation.goBack();
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        });
+      }
       return true;
     }
   }, [
     channelId,
-    isCustomerCheckedIn,
+    isCheckedIn,
     isCustomerThread,
     isDistributor,
     isSales,
@@ -171,6 +185,22 @@ export const ConversationScreen: React.FC<
     customerDetails?.spaceName,
   ]);
 
+  const checkCheckinForAction = useCallback(
+    (action: () => void) => {
+      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
+        onCheckInOrOut();
+        const checkInTimeout = setTimeout(() => {
+          if (isCheckedIn) action();
+        }, 400);
+
+        return () => clearTimeout(checkInTimeout);
+      }
+
+      action();
+    },
+    [disableRetailingWithoutCheckIn, isCheckedIn, isSales, onCheckInOrOut]
+  );
+
   const handleChatAction = useCallback(() => {
     switch (actionType) {
       case ChatActionType.VIEW_ORDER:
@@ -195,20 +225,10 @@ export const ConversationScreen: React.FC<
           params: { id: entityId },
         });
         break;
-      case ChatActionType.SEND_PRICE_LIST:
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.PRICE_LIST_SCREEN,
-        });
-        break;
       case ChatActionType.SEND_INVOICES:
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
           screen: ZONOAPPROUTES.LIST_SCREEN,
-          params: {
-            screenName: ZONOAPPROUTES.CONVERSATION_SCREEN,
-            type: Strings.INVOICE,
-          },
         });
         break;
       case ChatActionType.SEND_PAYMENT_REQUEST:
@@ -218,7 +238,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_ORDERS:
-        ref?.current?.onCreateOrder();
+        checkCheckinForAction(() => ref?.current?.onCreateOrder());
         break;
       case ChatActionType.SEND_LEDGER:
         //@ts-ignore
@@ -232,8 +252,14 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
-      case ChatActionType.COLLECT_PAYMENT:
-        ref?.current?.onCollectPayment();
+
+      case ChatActionType.UPLOAD_PAYMENT:
+        checkCheckinForAction(() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          });
+        });
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -272,12 +298,12 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
-      case ChatActionType.ACCEPT_PAYMENT:
+      case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
           params: {
-            paymentId: entityId,
+            id: entityId,
           },
         });
         break;
@@ -291,16 +317,46 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.SEND_ORDER_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+        });
+        break;
+      case ChatActionType.SEND_PAYMENT_RECEIPT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_PAYMENT_RECEIPT_SCREEN,
+        });
+        break;
+      case ChatActionType.SEND_DISPATCH_NOTES:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_DISPATCH_NOTE_SCREEN,
+        });
+        break;
       default:
         break;
     }
-    dispatch(closeChatActionDrawer());
+    setTimeout(() => {
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.UPLOAD_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
+    }, 400);
   }, [
     actionType,
-    customerId,
-    entityId,
-    navigation,
     onUpdateSelectedPrincipal,
+    entityId,
+    customerId,
+    disableRetailingWithoutCheckIn,
+    isCheckedIn,
     msgEnvolope,
     suggestions,
   ]);
@@ -328,17 +384,22 @@ export const ConversationScreen: React.FC<
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
         break;
+      case 'modify_tags':
+        ref?.current?.onModifyTags();
+        break;
       default:
         break;
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useEffect(() => {
-    if (open) {
-      handleChatAction();
-    }
-    handleMessageAction();
-  }, [open, handleChatAction, handleMessageAction]);
+  useFocusEffect(
+    useCallback(() => {
+      if (open) {
+        handleChatAction();
+      }
+      handleMessageAction();
+    }, [open, handleChatAction, handleMessageAction])
+  );
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
@@ -354,17 +415,11 @@ export const ConversationScreen: React.FC<
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
-  const getVisits = useCallback(() => {
-    if (isCustomerThread && isSales) {
-      fetchVisits({
-        sellerWorkspaceId,
-        isSeller: false,
-        startDate: moment().format('YYYY-MM-DD').toString(),
-        endDate: moment().format('YYYY-MM-DD').toString(),
-        teamMemberId: teamMemberId,
-      });
+  useEffect(() => {
+    if (route.params?.fromNotification) {
+      getChannelDetails(String(route.params?.id));
     }
-  }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
+  }, [route.params]);
 
   useFocusEffect(
     useCallback(() => {
@@ -381,12 +436,11 @@ export const ConversationScreen: React.FC<
     getCart();
   }, [getCart]);
 
-  useEffect(() => {
-    getVisits();
-  }, [getVisits]);
-
   return (
-    <>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
+    >
       <Conversation
         onGoBack={onGoBack}
         onOpenDetails={() => {
@@ -408,6 +462,6 @@ export const ConversationScreen: React.FC<
         envelope={envelope as MessageEnvelope}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
-    </>
+    </ScreenWrapper>
   );
 };

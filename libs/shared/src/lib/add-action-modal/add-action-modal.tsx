@@ -24,8 +24,14 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
       open={isOpen}
       onClose={onClose}
       anchor="right"
+      ModalProps={{
+        keepMounted: true,
+        disablePortal: false,
+        hideBackdrop: false,
+        style: { zIndex: 13000 },
+      }}
       PaperProps={{
-        sx: { width: '70%', overflowX: 'hidden', zIndex: 999999 },
+        sx: { width: '60%', overflowX: 'hidden', zIndex: 13001 },
       }}
     >
       <div
@@ -33,8 +39,8 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
           ...globalStyles.displayFlex,
           ...globalStyles.flex1,
           ...globalStyles.flexColumn,
-          ...globalStyles.p32,
-          background: theme.primary,
+          padding: '0px',
+          background: '#ECF0F4',
           overflowY: 'hidden',
         }}
       >

@@ -1,4 +1,8 @@
-import { Environment } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Environment,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
@@ -41,13 +45,16 @@ import {
   useLazyGetConfigDetailsQuery,
   CatalogueView,
   getUserId,
+  getSearchActive,
+  ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
+  useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -60,6 +67,17 @@ interface TostMsg {
 }
 
 export const useProductScreen = ({ extraComponents }) => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = Number(searchParams.get('tab'));
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.PRODUCT_LIST);
+
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -79,6 +97,10 @@ export const useProductScreen = ({ extraComponents }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
+  const searchActive = useAppSelector(getSearchActive);
+
+  const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
+    useState(false);
   const salesView = selectedPrincipal?.type === 'S';
   const userType = useGetLoggedInUserType();
   const cfaView = selectedPrincipal.isCfa || userType === 'sales';
@@ -87,12 +109,11 @@ export const useProductScreen = ({ extraComponents }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
   const [popup, setPopup] = useState(false);
+  const [popupEmpty, setPopupEmpty] = useState(false);
   const accessToken = useAppSelector(getToken);
   const userId = useAppSelector(getUserId);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
@@ -101,6 +122,7 @@ export const useProductScreen = ({ extraComponents }) => {
     type: 'new',
   });
   const [selectedId, setSelectedId] = useState(0);
+  const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
@@ -137,6 +159,14 @@ export const useProductScreen = ({ extraComponents }) => {
   ];
   const productsConfig = UseTableConfigSelector('Products');
   const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
+
+  const { pageSize } = useMemo(() => {
+    const { pageNo, pageSize } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+    };
+  }, [userViewPreference]);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
 
@@ -206,14 +236,27 @@ export const useProductScreen = ({ extraComponents }) => {
       productsResponse?.isUninitialized ||
       productsResponse?.isLoading ||
       getConfigAPIResponse?.isFetching ||
-      getConfigAPIResponse?.isLoading
+      getConfigAPIResponse?.isLoading ||
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
     );
   }, [
     productsResponse,
     productsResponse,
     getConfigAPIResponse,
     getConfigAPIResponse,
+    getUserViewPreferenceResponse,
   ]);
+
+  const getProductStatus = useMemo(() => {
+    if (enableProducts) return 'Enable Products';
+    if (disableProducts) return 'Disable Products';
+    if (categoryActionType === 'assign' && categoryEdit)
+      return 'Assign Category';
+    if (categoryActionType === 'remove' && categoryEdit)
+      return 'Remove Category';
+    return '';
+  }, [enableProducts, disableProducts, categoryActionType, categoryEdit]);
 
   console.log(
     'isLoading: ',
@@ -226,9 +269,8 @@ export const useProductScreen = ({ extraComponents }) => {
   );
 
   const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
+    // dispatch(updatePaginationKey(pageSize));
+    updatePreferences({ pageSize, pageNo: 1 });
   };
 
   const postAddToCartItems = () => {
@@ -279,6 +321,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -300,6 +343,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -337,7 +381,7 @@ export const useProductScreen = ({ extraComponents }) => {
       let selectedSchemes: any[] = [];
 
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === "CFAs");
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find(
         (x) => x[0] === 'Collections'
@@ -436,6 +480,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
+        groupByProduct: true,
       },
     };
     if (eventType === 'searchTerm') {
@@ -449,9 +494,13 @@ export const useProductScreen = ({ extraComponents }) => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
+  const goToUploadProductHistory = () => {
+    return navigateFunctions.navigateToUploadProductsHistory();
+  };
+
   const handleKeyEnter = () => {
     setShowSearchCard(false);
-    dispatch(updateSearchActive(false));
+    // dispatch(updateSearchActive(false));
     getProductSearch('keyEnter');
   };
 
@@ -509,6 +558,7 @@ export const useProductScreen = ({ extraComponents }) => {
       },
     });
     setPopup(false);
+    setPopupEmpty(false);
   };
 
   const onDownloadClick = () => {
@@ -538,12 +588,13 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickEdit = (selectedProductId: number) => {
+  const onClickEdit = (selectedProductId: number, productId?: number) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
     setSelectedId(selectedProductId);
+    setSelectedProductId(productId);
     setEditOpenedFromList(true);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
@@ -562,7 +613,10 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickDisableEnable = (selectedProductVariantId: number) => {
+  const onClickDisableEnable = (
+    selectedProductVariantId: number,
+    selectedProductId?: number
+  ) => {
     const selectedProduct = productsResponse?.data?.products?.find(
       (product) => {
         return (
@@ -574,8 +628,9 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        parentSku: selectedProduct?.parentSku,
         name: selectedProduct?.productVariants?.[0]?.name,
+        id: selectedProductId,
         productVariants: [
           {
             ...selectedProduct?.productVariants?.[0],
@@ -609,7 +664,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProducts[0]?.productVariants[0]?.sku,
+        parentSku: selectedProducts[0]?.parentSku,
         name: selectedProducts[0]?.productVariants[0]?.name,
         productVariants: selectedProductVariants,
         customFields: {},
@@ -617,9 +672,10 @@ export const useProductScreen = ({ extraComponents }) => {
       },
     });
   };
-  const onOpenDrawer = (id: number) => {
+  const onOpenDrawer = (id: number, productId?: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
+    setSelectedProductId(productId);
   };
 
   const onCloseDrawer = () => {
@@ -631,9 +687,11 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', , 'other', 'break', 'pagination']
-      : ['search', 'filter', 'download', 'other', 'break', 'pagination'];
-
+      ? ['search', 'filter', 'other', 'break', 'pagination']
+      : ['search', 'filter', 'break', 'other', 'break', 'pagination'];
+  const onViewUploadStatus = () => {
+    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+  };
   // on component unmount
   useEffect(() => {
     return () => {
@@ -765,15 +823,22 @@ export const useProductScreen = ({ extraComponents }) => {
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
+    getPreferences();
   }, []);
 
   useEffect(() => {
     console.log(selectedPrincipal?.sellerId, 'selectedPrincipal?.sellerId');
-
+    if (
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
+    ) {
+      return;
+    }
     if (selectedTab === 0 && _.isEmpty(searchKey)) {
       getProducts();
     }
   }, [
+    getUserViewPreferenceResponse,
     selectedPrincipal.sellerId,
     pageNo,
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -786,9 +851,27 @@ export const useProductScreen = ({ extraComponents }) => {
   ]);
 
   useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    } else {
+      setSelectedTab(0);
+    }
+  }, [tab]);
+
+  useEffect(() => {
     setSelectedRows([]);
   }, [pageNo]);
 
+  useEffect(() => {
+    if (selectedTab === 0 && !_.isEmpty(searchKey) && !showSearchCard) {
+      getProducts();
+    }
+  }, [searchKey, pageNo, showSearchCard, pageSize]);
+  //   useEffect(() => {
+  //     if (!searchActive) {
+  //       updatePreferences({ pageNo: 1 });
+  //     }
+  //   }, [searchActive]);
   useEffect(() => {
     setResponse(productsResponse);
 
@@ -809,6 +892,10 @@ export const useProductScreen = ({ extraComponents }) => {
     setSelectedIds(tempSelectedIds);
     setSelectedRows(tempSelectedRows);
   }, [productsResponse, orderLines]);
+
+  useEffect(() => {
+    (window as any).setIsProductDetailsDrawerOpen = setIsOpenDeatilsDrawer;
+  }, []);
 
   useEffect(() => {
     if (selectedTab === 0 && searchKey) {
@@ -846,12 +933,12 @@ export const useProductScreen = ({ extraComponents }) => {
     }
   }, [searchKey]);
 
-  useEffect(() => {
-    setPageNo(1);
-  }, [appliedFilters, pageSize]);
+  //   useEffect(() => {
+  //     setPageNo(1);
+  //   }, [appliedFilters, pageSize]);
 
   useEffect(() => {
-    setPageNo(1);
+    // setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
@@ -884,6 +971,11 @@ export const useProductScreen = ({ extraComponents }) => {
     if (isNumber(location.state?.selectedTab)) {
       setSelectedTab(location.state?.selectedTab);
     }
+    if (location.state) {
+      setShowBulkUploadSuccessModal(
+        location.state.showBulkUploadSuccessModal || false
+      );
+    }
   }, [location.state]);
 
   useEffect(() => {
@@ -905,6 +997,7 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [enableProducts, disableProducts]);
 
   return {
+    searchKey,
     selectedTab,
     setSelectedTab,
     tabs,
@@ -912,7 +1005,6 @@ export const useProductScreen = ({ extraComponents }) => {
     loggedInUserType,
     headerRight,
     activeResponse,
-    setPageNo,
     pageNo,
     pageSize,
     onSelectPage,
@@ -949,6 +1041,7 @@ export const useProductScreen = ({ extraComponents }) => {
     isOpenDeatilsDrawer,
     onCloseDrawer,
     selectedId,
+    selectedProductId,
     isOpenDrawer,
     setIsOpenDrawer,
     productDetailsAPIResponse,
@@ -960,6 +1053,8 @@ export const useProductScreen = ({ extraComponents }) => {
     setIsOpenDeatilsDrawer,
     popup,
     setPopup,
+    popupEmpty,
+    setPopupEmpty,
     goToUploadProduct,
     setCategoryActionType,
     downloadProductList,
@@ -973,5 +1068,12 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProductResponse,
     showToastMessage,
     setShowToastMessage,
+    getProductStatus,
+    setSelectedProductId,
+    goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
+    updatePreferences,
   };
 };

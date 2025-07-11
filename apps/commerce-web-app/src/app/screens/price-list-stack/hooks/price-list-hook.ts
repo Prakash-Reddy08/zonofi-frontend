@@ -27,6 +27,7 @@ import {
   StringInputItemOptions,
   getConfigByTableKey,
   ModifiedList,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -176,7 +177,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
-
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
   const columns = useReactTableCell(
     columnConfig,
@@ -193,6 +194,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       value: string,
       productItem: ColumnData
     ) => {
+      if (!value || productItem?.[field] === value) return;
       const newData = allInputData.map((item) =>
         item?.id === id ? { ...item, [field]: value } : item
       );
@@ -216,7 +218,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             ...item,
             ...productItem,
             [field]: item?.[field],
-            
           }))[0] || null;
 
       let modifiedArr = [...modifiedData];
@@ -393,6 +394,12 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     });
   };
 
+  useEffect(() => {
+    console.log('isSearchFocused', isSearchFocused);
+    if (isSearchFocused) {
+      setActiveInputType(undefined);
+    }
+  }, [isSearchFocused]);
   useEffect(() => {
     if (createPriceListres.isSuccess) {
       setOpenSuccessModal(true);
@@ -1025,5 +1032,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     modifiedRows,
     selectedId,
     isOpenDetailsDrawer,
+    setIsSearchFocused,
+    isSearchFocused,
   };
 };

@@ -27,7 +27,6 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
-  TableKey,
 } from '@zonofi/seller-rtk-store';
 import {
   highlight,
@@ -37,7 +36,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
-  Environment,
+  SHARED_PNGS,
+  EmptyViewNew,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -111,14 +111,14 @@ export const OrderScreen: React.FC = () => {
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
 
-  
- 
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+
   const [fetchPo, responsePo] = useListPoOrdersMutation();
   const [fetchPoSearch, poOrderSearchResponse] = useListPoOrdersMutation();
   const [fetchPoEnter, poOrderEnterResponse] = useListPoOrdersMutation();
   const [selectedOrderIds, setSelectedOrderIds] = useState<
-  { id: ''; refOrderNumber: '' }[]
->([]);
+    { id: ''; refOrderNumber: '' }[]
+  >([]);
 
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortDirection, setSortDirection] = useState('DESC');
@@ -143,7 +143,28 @@ export const OrderScreen: React.FC = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
-
+  const modifiedOrderColumnConfig: any = () => {
+    let updatedOrderColumnConfig = { ...orderColumnConfig };
+    console.log('showCheckboxes', showCheckboxes);
+    if (showCheckboxes) {
+      updatedOrderColumnConfig = {
+        ...updatedOrderColumnConfig,
+        orderNo: {
+          ...updatedOrderColumnConfig.orderNo,
+          isCheckboxField: true,
+        },
+      };
+    } else {
+      updatedOrderColumnConfig = {
+        ...updatedOrderColumnConfig,
+        orderNo: {
+          ...updatedOrderColumnConfig.orderNo,
+          isCheckboxField: false,
+        },
+      };
+    }
+    return updatedOrderColumnConfig;
+  };
   const handleNavigate = (
     id: number,
     customerId?: string,
@@ -666,6 +687,9 @@ export const OrderScreen: React.FC = () => {
       ? 'cfa'
       : 'customer';
 
+  // const showAssignTag =
+  // selectedTab === 0 && loggedInUserType === 'distributor';
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
@@ -762,9 +786,12 @@ export const OrderScreen: React.FC = () => {
                   : 'Search by PO Number',
             }}
             extraJSXElements={
-             
               isUserPermittedToCreateOrder
-                ? [<CreateOrderDropdown />]
+                ? [
+                    <CreateOrderDropdown
+                      setHandleCheckBox={setShowCheckboxes}
+                    />,
+                  ]
                 : null
             }
           />
@@ -772,7 +799,10 @@ export const OrderScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
-            response?.isLoading || ordersEnterlistResponse?.isLoading ? (
+            response?.isUninitialized ||
+            response?.isLoading ||
+            ordersEnterlistResponse?.isUninitialized ||
+            ordersEnterlistResponse?.isLoading ? (
               <View
                 // @ts-ignore
                 style={{ height: '72vh' }}
@@ -791,20 +821,31 @@ export const OrderScreen: React.FC = () => {
                 selectedIds={selectedOrderIds}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
-                columnConfig={orderColumnConfig}
+                columnConfig={modifiedOrderColumnConfig}
                 handleNavigate={handleNavigate}
+                // showCheckboxes={showAssignTag}
+              />
+            ) : isSearchShow ? (
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Search Results Found'}
+                text={
+                  'We couldn’t find any orders matching your search. Try a different keyword.'
+                }
+                textContainerStyles={{
+                  width: '320px',
+                }}
               />
             ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  isSearchShow
-                    ? 'No matching orders for the applied filter.'
-                    : filterEmpty
-                    ? 'Sorry, we couldn’t find any orders.'
-                    : 'No matching orders for the applied filter.'
+              <EmptyViewNew
+                imageUrl={SHARED_PNGS.NoSearchResultsImage}
+                heading={'No Orders Available'}
+                text={
+                  'No customer orders have been recorded yet. Order details will appear here to help you track value, volume, and fulfillment status.'
                 }
-                subHeader={''}
+                textContainerStyles={{
+                  width: '570px',
+                }}
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (

@@ -1,15 +1,15 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isUndefined } from 'lodash';
 import { RootState } from '../root';
-import { Location } from '../cfa';
 
 export interface sellerActionState {
-  allSelectedItem: Location[];
+  allSelectedItem: any[];
   loader: boolean;
   extraData: {
     originalMode: string;
     paymentType: string;
   };
+  paymentModeData: string;
 }
 
 export const initialSellerActionState: sellerActionState = {
@@ -19,6 +19,7 @@ export const initialSellerActionState: sellerActionState = {
     originalMode: '',
     paymentType: '',
   },
+  paymentModeData: '',
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'sellerAction';
@@ -28,20 +29,25 @@ export const sellerActionSlice = createSlice({
   initialState: initialSellerActionState,
   reducers: {
     updateAllSelectedItem(state, action: PayloadAction<any>) {
-      if (!isEmpty(action.payload)) {
+      if (Array.isArray(action.payload)) {
+        // Handle bulk update
+        state.allSelectedItem = action.payload;
+      } else if (!isEmpty(action.payload)) {
+        // Handle single item update
         const item = action.payload;
         const itemExists = state.allSelectedItem.some(
-          (existingItem: { id: any }) => existingItem.id === item.id
+          (existingItem: { id: any }) => existingItem?.id === item?.id
         );
 
         if (itemExists) {
           state.allSelectedItem = state.allSelectedItem.filter(
-            (existingItem: { id: any }) => existingItem.id !== item.id
+            (existingItem: { id: any }) => existingItem?.id !== item?.id
           );
         } else {
           state.allSelectedItem.push(item);
         }
       } else {
+        // Handle empty payload (clear)
         state.allSelectedItem = [];
       }
     },
@@ -62,13 +68,20 @@ export const sellerActionSlice = createSlice({
         state.extraData.paymentType = '';
       }
     },
+    updatePaymentModeData(state, action: PayloadAction<string>) {
+      state.paymentModeData = action.payload;
+    },
   },
 });
 
 export const sellerActionReducer = sellerActionSlice.reducer;
 
-export const { updateAllSelectedItem, updateLoaderState, updateExtraData } =
-  sellerActionSlice.actions;
+export const {
+  updateAllSelectedItem,
+  updateLoaderState,
+  updateExtraData,
+  updatePaymentModeData,
+} = sellerActionSlice.actions;
 
 const getsellerActionState = (rootState: RootState): sellerActionState =>
   rootState[SELLER_ACTION_FEATURE_KEY];
@@ -91,4 +104,9 @@ export const getOriginalMode = createSelector(
 export const getPaymentType = createSelector(
   getsellerActionState,
   (state) => state.extraData.paymentType
+);
+
+export const getPaymentModeData = createSelector(
+  getsellerActionState,
+  (state) => state.paymentModeData
 );

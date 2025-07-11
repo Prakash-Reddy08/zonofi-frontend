@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import {ProductQuantityInfo} from './product-quantity-info'
+import { ProductQuantityInfo } from './product-quantity-info';
 
 describe('ProductQuantityInfo', () => {
   it('should render successfully', () => {

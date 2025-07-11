@@ -7,44 +7,42 @@ import {
   FileParams,
   MessageTemplateProps,
   MessageVariant,
-  OrderSubTag,
-  PaymentSubTag,
-  SupportSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
   useRenderComponent,
-  MessageTagKeyProps,
+  MessageTagData,
+  isOrderSubTag,
+  isPaymentSubTag,
+  isSupportSubTag,
+  getMessageTagColor,
+  useGetTagActions,
+  TemplateButtonTypeEnum,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
-import {
-  Button,
-  MenuItem,
-  Popper,
-  MenuList,
-  ClickAwayListener,
-  Paper,
-  Grow,
-} from '@mui/material';
+import { Button } from '@mui/material';
 import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
-  getCurrentChannel,
-  getWaGroupMessagesInfo,
-  getWaGroupMessagesLoading,
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
+import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
-import Popup from 'reactjs-popup';
+import { camelCase, startCase } from 'lodash';
+import { ActionsOptionsPopover } from './actions-options-popover';
+import { VideoView } from './video-view';
+import LaunchIcon from '@mui/icons-material/Launch';
+import ReplyIcon from '@mui/icons-material/Reply';
+import ListIcon from '@mui/icons-material/List';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -54,31 +52,22 @@ const MessageTemplateView = forwardRef(
       customStyles,
       key = '',
       showGroupMessages = false,
-      focusedMessage = null,
-      setFocusedMessage,
       scrollToItemGroupMessage = () => {},
-      timetoken = '',
-      listRefGroupMessages,
     } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
 
-    showGroupMessages &&
-      console.log('Envelope inside group Messages : ', envelope);
-
     const {
       variant,
       userName,
       userNameColor,
-      seen,
-      delivered,
       msgTime,
       buttons,
       template,
       isForwarded,
       repliedForMessage,
-      tag,
+      label,
       msgId,
       actionButton,
       connectedThread,
@@ -88,30 +77,29 @@ const MessageTemplateView = forwardRef(
       waConfigName,
       waGroup,
       handleGetWaGroupMessages,
-      waGroupMessages,
       repliedForMessageData,
-      waConfig,
+      tagValue,
+      subTagValue,
+      channelId,
+      msgType,
+      timetoken,
+      generateFileUrlPayload,
+      text,
+      customerId,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
       template,
       bannerData,
-      TemplateComponents(variant)
+      TemplateComponents(variant),
+      generateFileUrlPayload
     );
-    const currentChannel = useAppSelector(getCurrentChannel);
-    const { customerId = '' } = currentChannel || {};
-    const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
+
+    console.log(timetoken, template);
+
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
-    const isWaGroupMessagesLoading = useAppSelector(getWaGroupMessagesLoading);
 
-    const getMessageIdForTimestamp = (timestamp: string | number) => {
-      const msg = waGroupMessagesInfo?.messages?.find(
-        (msg) => msg.timestamp === timestamp
-      );
-      return msg ? msg.id?.split('_')[2] : '';
-    };
-
-    const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
+    const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
       () => {
         if (!envelope?.actions?.tags) {
           return { tag: 'business', sub_tag: 'unknown' }; // Default fallback
@@ -132,7 +120,7 @@ const MessageTemplateView = forwardRef(
         }
 
         try {
-          return JSON.parse(latestTagEntry.key) as MessageTagKeyProps;
+          return JSON.parse(latestTagEntry.key) as MessageTagData;
         } catch (error) {
           console.warn('Error parsing tag key:', latestTagEntry.key, error);
           return { tag: 'business', sub_tag: 'unknown' }; // Fallback on parse error
@@ -140,187 +128,34 @@ const MessageTemplateView = forwardRef(
       }
     ); // Default fallback;
 
-    const actionPress = (type: ChatActionType) => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type,
-          customerId,
-        })
-      );
-    };
+    const isOrderTag = isOrderSubTag(subTagValue || '');
+    const isPaymentTag = isPaymentSubTag(subTagValue || '');
+    const isSupportTag = isSupportSubTag(subTagValue || '');
+    const displayText = startCase(camelCase(tagValue || ''));
+    const tagActions = useGetTagActions({
+      channelId: channelId || '',
+      tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
+      actionEvents: {
+        createOrder: () => {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_ORDER,
+              customerId,
+              orderText: text,
+            })
+          );
+        },
+      },
+    });
 
-    const paymentActions = [
-      {
-        text: 'Upload Payment',
-        icon: (
-          <img
-            src={SHARED_SVGS.FileUpload}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.UPLOAD_PAYMENT);
-        },
-      },
-      {
-        text: 'Send Payment Request',
-        icon: (
-          <img
-            src={SHARED_SVGS.SendArrowBlack}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_PAYMENT_REQUEST);
-        },
-      },
-    ];
-
-    const orderActions = [
-      {
-        text: 'Create Order',
-        icon: (
-          <img
-            src={SHARED_SVGS.EditPencilIcon}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_ORDER);
-        },
-      },
-      {
-        text: 'Send Order',
-        icon: (
-          <img
-            src={SHARED_SVGS.SendArrowBlack}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_ORDER_RECEIPT);
-        },
-      },
-    ];
-
-    const orderExtraActions = [
-      {
-        text: 'Send Campaign',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_CAMPAIGNS);
-        },
-      },
-      {
-        text: 'Send Template',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_TEMPLATE);
-        },
-      },
-      {
-        text: 'Send Invoice',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_INVOICES);
-        },
-      },
-      {
-        text: 'Upload Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Send Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Send Payment Receipt',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
-        },
-      },
-    ];
-
-    const paymentExtraActions = [
-      {
-        text: 'Send Invoice',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_INVOICES);
-        },
-      },
-      {
-        text: 'Upload Invoice',
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_INVOICE);
-        },
-      },
-      {
-        text: 'Send Ledger',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_LEDGER);
-        },
-      },
-      {
-        text: 'Send Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Upload Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Send Payment Receipt',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
-        },
-      },
-    ];
-
-    const isOrderTag = Object.values(OrderSubTag).includes(
-      messageTag?.sub_tag as OrderSubTag
-    );
-    const isPaymentTag = Object.values(PaymentSubTag).includes(
-      messageTag?.sub_tag as PaymentSubTag
-    );
-
-    const isSupportTag = Object.values(SupportSubTag).includes(
-      messageTag?.sub_tag as SupportSubTag
-    );
-
-    console.log(waGroupMessages, 'waGroupMessagesData');
-
-    const formatTagText = (text: string) => {
-      return text
-        .split('_')
-        .map(
-          (word) =>
-            word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
-        )
-        .join(' ');
-    };
-
-    //@ts-ignore
-    const tagData = tagDataMap[messageTag?.tag];
-    const displayText = isOrderTag
-      ? formatTagText(messageTag?.tag || '')
-      : isPaymentTag
-      ? formatTagText(messageTag?.tag || '')
-      : isSupportTag
-      ? formatTagText(messageTag?.tag || '')
-      : tagData?.displayText || 'Unknown';
-    const backgroundColor = '#8C8C8C';
+    const whatsappPhoneNo = envelope?.message?.waConfig?.whatsappPhoneNo;
 
     return (
       <div
         ref={ref}
-        className={`message-template ${variant} ${envelope?.message?.type} ${
-          connectedThread && 'have-reply'
+        className={`message-template ${variant} ${msgType} ${
+          connectedThread ? 'have-reply' : ''
         }`}
         style={{
           ...(customStyles || {}),
@@ -355,15 +190,10 @@ const MessageTemplateView = forwardRef(
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   width: '100%',
-                  // padding: '4px 12px',
                 }}
               >
                 <div
-                  style={{
-                    color: userNameColor,
-                    // padding: '4px 0px',
-                    // marginRight: '16px',
-                  }}
+                  style={{ color: userNameColor }}
                   className="comms-font-size-small"
                 >
                   {userName}
@@ -373,10 +203,7 @@ const MessageTemplateView = forwardRef(
                     className="user-name-number comms-font-size-mini"
                     style={{ color: '#B0B0B0' }}
                   >
-                    {`+${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
-                      0,
-                      2
-                    )} ${envelope?.message?.waConfig?.whatsappPhoneNo?.slice(
+                    {`+${whatsappPhoneNo?.slice(0, 2)} ${whatsappPhoneNo?.slice(
                       2
                     )}`}
                   </div>
@@ -398,10 +225,7 @@ const MessageTemplateView = forwardRef(
               )}
             {messageTag?.tag && (
               <div className="message-tags primary-font-semibold">
-                {messageTag?.tag !== 'personal' && (
-                  // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
-                  //   <div>Bye </div>
-                  // </Popup>
+                {tagValue && (
                   <ApplyTagPopover
                     envelope={envelope}
                     selectedTag={selectedTag}
@@ -409,7 +233,7 @@ const MessageTemplateView = forwardRef(
                     trigger={
                       <div
                         style={{
-                          backgroundColor: backgroundColor,
+                          backgroundColor: getMessageTagColor(tagValue),
                           color: 'white',
                           padding: '2px 4px',
                           gap: 2,
@@ -422,25 +246,14 @@ const MessageTemplateView = forwardRef(
                         <img
                           src={SHARED_SVGS.TagWhiteIcon}
                           style={{ width: 10, height: 10 }}
+                          alt=""
                         />
                         <span>{displayText}</span>
                       </div>
                     }
                   />
                 )}
-                {messageTag?.sub_tag &&
-                  messageTag?.sub_tag !== 'unknown' &&
-                  messageTag?.sub_tag !== 'null' && (
-                    <MessageTagNew tagKey={messageTag?.sub_tag} />
-                  )}
-                {/* {(messageTag?.tag !== 'personal' ||
-                  messageTag?.sub_tag !== 'null') && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                  />
-                )} */}
+                {subTagValue && <MessageTag tagKey={subTagValue} />}
               </div>
             )}
           </div>
@@ -468,7 +281,7 @@ const MessageTemplateView = forwardRef(
             showGroupMessages={showGroupMessages}
           />
         )}
-        <MessageTag text={tag} />
+        <MessageLabel text={label} />
         {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
@@ -478,27 +291,10 @@ const MessageTemplateView = forwardRef(
             lineHeight: '16px',
           }}
         >
-          {variant === 'sender' && (
-            <span style={{ gap: '2px' }}>
-              <ChatSVGS.Eye
-                height={6}
-                width={12}
-                color={theme.text.secondary}
-              />
-              {`${seen}/${delivered}`}
-              <Icon
-                name="dot-single"
-                type="entypo"
-                size={12}
-                color={theme.text.secondary}
-              />
-            </span>
-          )}
           {msgTime}
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
             envelope?.message?.type === 'text' && (
               <>
-                {' '}
                 <div
                   style={{
                     height: 10,
@@ -517,10 +313,11 @@ const MessageTemplateView = forwardRef(
             (
               {
                 text,
-                onPress,
-                color = theme.text.highlight,
+                color,
                 isLoading = false,
                 disabled = false,
+                navigateTo,
+                type,
               },
               index
             ) => {
@@ -529,13 +326,24 @@ const MessageTemplateView = forwardRef(
                   variant="text"
                   key={index}
                   style={{
-                    ...chatStyles.fontSemiBold14Highlight,
                     color: disabled ? theme.text.secondary : color,
-                    cursor: disabled ? 'not-allowed' : 'pointer',
                   }}
-                  onClick={onPress}
-                  className="comms-font-size-regular"
+                  onClick={() => {
+                    if (navigateTo) window.open(navigateTo, '_target');
+                  }}
+                  className={`template-button comms-font-size-regular primary-font-semibold ${
+                    disabled ? 'disabled' : ''
+                  }`}
                   disabled={disabled}
+                  startIcon={
+                    type === TemplateButtonTypeEnum.QUICK_REPLY ? (
+                      <ReplyIcon fontSize="small" />
+                    ) : type === TemplateButtonTypeEnum.URL ? (
+                      <LaunchIcon fontSize="small" />
+                    ) : type === TemplateButtonTypeEnum.INTERACTIVE ? (
+                      <ListIcon fontSize="small" />
+                    ) : null
+                  }
                 >
                   {isLoading ? 'Please Wait...' : text}
                 </Button>
@@ -547,44 +355,22 @@ const MessageTemplateView = forwardRef(
           messageTag?.sub_tag !== 'null' &&
           messageTag?.sub_tag &&
           !isSupportTag && (
-            <>
-              {/* {' '}
-              <div
-                className="message-footer-divider"
-                style={{
-                  width: '100%',
-                  height: 1,
-                  backgroundColor: '#E5E5E5',
-                  // margin: '8px 0',
-                }}
-              /> */}
-              <span
-                style={{ display: 'flex', padding: 6, alignItems: 'center' }}
-              >
-                {isOrderTag &&
-                  orderActions.map((action) => (
-                    <ActionButtonOnMessage
-                      icon={action.icon}
-                      text={action.text}
-                      onPress={action.onPress}
+            <span style={{ display: 'flex', padding: 6, alignItems: 'center' }}>
+              {tagActions.quick.map(({ icon, title, onPress }) => (
+                <ActionButtonOnMessage
+                  icon={
+                    <img
+                      src={ChatSVGS?.[icon] || ''}
+                      style={{ width: 10, height: 10, marginRight: 4 }}
+                      alt=""
                     />
-                  ))}
-                {isPaymentTag &&
-                  paymentActions.map((action) => (
-                    <ActionButtonOnMessage
-                      icon={action.icon}
-                      text={action.text}
-                      onPress={action.onPress}
-                    />
-                  ))}
-                <ActionsOptionsPopover
-                  paymentExtraActions={paymentExtraActions}
-                  orderExtraActions={orderExtraActions}
-                  isPaymentTag={isPaymentTag}
-                  isOrderTag={isOrderTag}
+                  }
+                  text={title}
+                  onPress={onPress}
                 />
-              </span>
-            </>
+              ))}
+              <ActionsOptionsPopover actions={tagActions.more} />
+            </span>
           )}
         {actionButton && (
           <div
@@ -616,7 +402,11 @@ const MessageTemplateView = forwardRef(
         )}
         {variant === 'sender' && failedToSend && (
           <div className="chat-flexRowAlCenter message-failure">
-            <img src={ChatSVGS.WarningRed} className="message-failure-icon" />
+            <img
+              src={ChatSVGS.WarningRed}
+              className="message-failure-icon"
+              alt="message-failure"
+            />
             <span
               className="comms-font-size-small message-failure-text"
               style={theme.fontConfig.regular}
@@ -657,20 +447,13 @@ const MessageTemplateView = forwardRef(
               }
 
               if (
-                !chatActionDrawer.msgId || 
-                (chatActionDrawer.msgId &&
-                chatActionDrawer.msgId !== dataKey)
+                !chatActionDrawer.msgId ||
+                (chatActionDrawer.msgId && chatActionDrawer.msgId !== dataKey)
               ) {
                 const res = await handleGetWaGroupMessages();
                 console.log(res);
               }
-              // if (listRefGroupMessages?.current) {
               scrollToItemGroupMessage(dataKey);
-              // } else {
-              // console.log(
-              //   'listRefGroupMessages is still undefined after timeout'
-              // );
-              // }
             }}
           >
             <span className="group-info-icon">
@@ -709,15 +492,7 @@ const TemplateComponents = (
     </div>
   ),
   image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div
-      onClick={() => {
-        console.log(
-          `templateType: <image>, fileinfo: ${file?.map(
-            ({ link, filename, caption }, index) => [link, filename, caption]
-          )}`
-        );
-      }}
-    >
+    <div>
       {text.length > 0 && (
         <div
           className={`message-header message-header-${variant} comms-font-size-regular`}
@@ -726,28 +501,39 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename, caption }, index) => (
+      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
         <ImageView
           key={index}
           link={link}
           filename={filename}
           templateName={templateName}
           caption={caption}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </div>
   ),
+  video: (_: string, text: string, file?: FileParams[]) => {
+    return (
+      <div>
+        {text.length > 0 && (
+          <div
+            className={`message-header message-header-${variant} comms-font-size-regular`}
+            style={theme.fontConfig.semiBold}
+          >
+            {text}
+          </div>
+        )}
+        {file?.map(({ link }, index) => (
+          <VideoView key={index} link={link} />
+        ))}
+      </div>
+    );
+  },
   body: (_: string, text: string) => <MessageBody text={text} />,
+  footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div
-      onClick={() => {
-        console.log(
-          `templateType: <document>, fileinfo: ${file?.map(
-            ({ link, filename, caption }, index) => [link, filename, caption]
-          )}`
-        );
-      }}
-    >
+    <div>
       {text.length > 0 && (
         <div
           className="message-header comms-font-size-medium"
@@ -756,11 +542,11 @@ const TemplateComponents = (
           {text}
         </div>
       )}
-      {file?.map(({ link, filename }, index) => (
+      {file?.map(({ filename, generateLinkParams }, index) => (
         <DocumentView
           key={index}
-          link={link}
           filename={filename || templateName}
+          generateLinkParams={generateLinkParams}
         />
       ))}
     </div>
@@ -773,88 +559,9 @@ const TemplateComponents = (
 
 export const MessageTemplate = React.memo(MessageTemplateView);
 
-const tagDataMap = {
-  business: {
-    backgroundColor: '#8C8C8C',
-    displayText: 'Business',
-  },
-  personal: {
-    backgroundColor: '#8C8C8C',
-    displayText: 'Personal',
-  },
-  urgent: {
-    backgroundColor: '#8C8C8C',
-    displayText: 'Urgent',
-  },
-  order: {
-    backgroundColor: '#DD360C',
-    displayText: 'Order',
-  },
-  payment: {
-    backgroundColor: '#2ABB7F',
-    displayText: 'Payment',
-  },
-};
-
-const MessageTagNew: React.FC<any> = ({ tagKey }) => {
-  const { theme } = React.useContext(ThemeContext);
-
-  if (!tagKey) return null;
-
-  const isOrderTag = Object.values(OrderSubTag).includes(tagKey as OrderSubTag);
-  const isPaymentTag = Object.values(PaymentSubTag).includes(
-    tagKey as PaymentSubTag
-  );
-  const isSupportTag = Object.values(SupportSubTag).includes(
-    tagKey as SupportSubTag
-  );
-
-  const formatTagText = (text: string) => {
-    return text
-      .split('_')
-      .map(
-        (word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
-      )
-      .join(' ');
-  };
-
-  //@ts-ignore
-  const tagData = tagDataMap[tagKey];
-  const displayText = isOrderTag
-    ? formatTagText(tagKey)
-    : isPaymentTag
-    ? formatTagText(tagKey)
-    : isSupportTag
-    ? formatTagText(tagKey)
-    : tagData?.displayText || 'Unknown';
-  const backgroundColor = isOrderTag
-    ? '#DD360C'
-    : isPaymentTag
-    ? '#2ABB7F'
-    : tagData?.backgroundColor || '#8C8C8C';
-
-  return (
-    <div
-      style={{
-        backgroundColor: backgroundColor,
-        color: 'white',
-        ...theme.fontConfig.semiBold,
-        // padding: '2px 4px',
-        gap: 2,
-        borderRadius: 4,
-        display: 'flex',
-        alignItems: 'center',
-        // marginLeft: 4,
-      }}
-      className="comms-font-size-mini thread-tag"
-    >
-      <img src={SHARED_SVGS.TagWhiteIcon} style={{ width: 10, height: 10 }} />
-      <span>{displayText}</span>
-    </div>
-  );
-};
-
-const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
+const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
+  displayName,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   return (
@@ -869,11 +576,14 @@ const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
         display: 'flex',
         alignItems: 'center',
         maxWidth: 150,
-        // marginLeft: 4,
       }}
       className="comms-font-size-mini thread-tag"
     >
-      <img src={SHARED_SVGS.LeftDown} style={{ width: 10, height: 10 }} />
+      <img
+        src={SHARED_SVGS.LeftDown}
+        style={{ width: 10, height: 10 }}
+        alt=""
+      />
       <span
         style={{
           textOverflow: 'ellipsis',
@@ -881,14 +591,17 @@ const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
           whiteSpace: 'nowrap',
         }}
       >
-        {' '}
         {displayName}
       </span>
     </div>
   );
 };
 
-const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
+const ActionButtonOnMessage: React.FC<{
+  text: string;
+  onPress: () => void;
+  icon: JSX.Element;
+}> = ({ text, onPress, icon }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <span
@@ -909,147 +622,5 @@ const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
     >
       {icon} {text}
     </span>
-  );
-};
-
-const ActionsOptionsPopover: React.FC<any> = ({
-  paymentExtraActions,
-  orderExtraActions,
-  isPaymentTag,
-  isOrderTag,
-}) => {
-  const [open, setOpen] = React.useState(false);
-  const anchorRef = React.useRef<HTMLButtonElement>(null);
-
-  const handleToggle = () => {
-    setOpen((prevOpen) => !prevOpen);
-  };
-
-  const handleClose = (event: Event | React.SyntheticEvent) => {
-    if (
-      anchorRef.current &&
-      anchorRef.current.contains(event.target as HTMLElement)
-    ) {
-      return;
-    }
-    setOpen(false);
-  };
-
-  const handleListKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      setOpen(false);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
-    }
-  };
-
-  return (
-    <div>
-      <Button
-        ref={anchorRef}
-        onClick={handleToggle}
-        sx={
-          open
-            ? {
-                '&.MuiButton-root:hover': {
-                  background: '#DCF0FB 0% 0% no-repeat padding-box',
-                },
-                background: '#DCF0FB 0% 0% no-repeat padding-box',
-                padding: '0px 0px',
-
-                minWidth: '32px',
-              }
-            : {
-                '&.MuiButton-root:hover': {
-                  background: '#DCF0FB 0% 0% no-repeat padding-box',
-                },
-                padding: '0px 0px',
-                minWidth: '32px',
-              }
-        }
-        style={{
-          minWidth: 'unset',
-          padding: '4px 8px',
-          border: '0px solid #D9D9D9',
-          borderRadius: 4,
-          color: '#000000',
-          textTransform: 'none',
-          fontSize: 10,
-        }}
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.KebabMenuIcon2}
-          height={20}
-          width={20}
-          colors={{
-            fill: open ? '#1976d2' : '#454545',
-          }}
-        />
-      </Button>
-      <Popper
-        open={open}
-        anchorEl={anchorRef.current}
-        role={undefined}
-        placement="bottom-start"
-        transition
-        disablePortal
-        sx={{ zIndex: 9999999 }}
-      >
-        {({ TransitionProps, placement }) => (
-          <Grow
-            {...TransitionProps}
-            style={{
-              transformOrigin:
-                placement === 'bottom-start' ? 'left top' : 'left bottom',
-            }}
-          >
-            <Paper>
-              <ClickAwayListener onClickAway={handleClose}>
-                <MenuList
-                  autoFocusItem={open}
-                  id="composition-menu"
-                  aria-labelledby="composition-button"
-                  onKeyDown={handleListKeyDown}
-                >
-                  {isPaymentTag &&
-                    paymentExtraActions.length > 0 &&
-                    paymentExtraActions.map((action) => (
-                      <MenuItem
-                        onClick={action.onPress}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        {action.text}
-                      </MenuItem>
-                    ))}
-                  {isOrderTag &&
-                    orderExtraActions.length > 0 &&
-                    orderExtraActions.map((action) => (
-                      <MenuItem
-                        onClick={action.onPress}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        {action.text}
-                      </MenuItem>
-                    ))}
-                </MenuList>
-              </ClickAwayListener>
-            </Paper>
-          </Grow>
-        )}
-      </Popper>
-    </div>
   );
 };

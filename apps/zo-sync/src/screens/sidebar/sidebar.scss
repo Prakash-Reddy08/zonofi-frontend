@@ -13,7 +13,7 @@
     margin: 0 0 40px;
     border-bottom: 1px solid #1d5f84;
   }
-  
+
   .sidebat_top_sec ul {
     padding: 0;
     margin: 0;
@@ -22,7 +22,7 @@
     justify-content: center;
     gap: 12px;
   }
-  
+
   .sidebat_top_sec ul li {
     color: #fff;
     list-style: none;
@@ -30,15 +30,15 @@
     align-items: center;
     margin-right: 70px;
   }
-  
+
   .sidebat_top_sec ul li:first-child {
     margin-right: auto;
   }
-  
+
   .sidebat_top_sec ul li span {
     display: flex;
   }
-  
+
   .sidebar_userDetails {
     padding: 0 0 16px;
     margin: 0 auto;
@@ -154,6 +154,11 @@
         background-repeat: no-repeat;
         background-position: 16px;
       }
+      li.salesOrders a {
+        background-image: url(../../assets/svg/salesOrder.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
       li:hover {
         opacity: 100%;
       }
@@ -231,6 +236,7 @@
     align-items: center;
     color: #fff;
     opacity: 60%;
+    flex-direction: column;
     p {
       font-size: 16px;
       color: #fff;
@@ -252,5 +258,4 @@
   //   font-weight: bold;
   //   margin-right: 10px;
   // }
-  
 }

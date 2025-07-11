@@ -9,6 +9,7 @@ import { Synchistory } from '../sync-history/sync-history';
 import { Invoices } from '../invoices/invoices';
 import { Ledger } from '../ledgers/ledger';
 import { PriceList } from '../pricelist/pricelist';
+import { SalesOrder } from '../sales-order/salesOrder';
 import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
 
 import { Vouchers } from '../vouchers/vouchers';
@@ -16,14 +17,14 @@ import { SettingInstructions } from '../setting-instructions/setting-instruction
 import './home.scss';
 
 export const Home: React.FC = () => {
-  const [currScreen, setCurrScreen] = useState<string>('settings');
+  const [currScreen, setCurrScreen] = useState<string>('companies');
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const erpSystemCode = params.get('screen') || 'settings';
+    const erpSystemCode = params.get('screen') || 'companies';
     setCurrScreen(erpSystemCode);
   }, [location]);
 
@@ -35,8 +36,6 @@ export const Home: React.FC = () => {
   const renderScreen = () => {
     if (erpSystemCode === 'CUSTOM') {
       switch (currScreen) {
-        case 'companies':
-          return <Companies />;
         case 'syncHistory':
           return <Synchistory />;
         case 'products':
@@ -53,6 +52,8 @@ export const Home: React.FC = () => {
           return <Ledger />;
         case 'pricelist':
           return <PriceList />;
+        case 'salesOrders':
+          return <SalesOrder />;
         default:
           return <SettingInstructions />;
       }
@@ -77,6 +78,8 @@ export const Home: React.FC = () => {
         return <Ledger />;
       case 'pricelist':
         return <PriceList />;
+      case 'salesOrders':
+        return <SalesOrder />;
       default:
         return <Settings />;
     }
