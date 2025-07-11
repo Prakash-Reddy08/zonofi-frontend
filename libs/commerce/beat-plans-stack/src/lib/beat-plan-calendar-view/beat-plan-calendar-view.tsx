@@ -3,7 +3,7 @@ import React from 'react';
 import { GetString, ZoSelect } from '@zonofi/zo-components';
 import { useBeatPlanCalendar } from './hooks/use-beat-plan-calendar';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
-import { Popover, Divider, List, ListItem } from '@mui/material';
+import { Popover, Divider, List, ListItem, ListSubheader } from '@mui/material';
 
 import { BeatPlanHeaderTools } from '../beat-plan-header-tools/beat-plan-header-tools';
 
@@ -15,6 +15,7 @@ import {
   TeamMember,
   CustomerGroupListItem,
   BeatPlanViewType,
+  FolderItem,
 } from '@zonofi/seller-rtk-store';
 import {
   AvatarNew,
@@ -22,7 +23,10 @@ import {
   SHARED_SVGS,
   globalStyles,
 } from '@zonofi/shared';
+import TimeLine from './timeline';
 import moment from 'moment';
+import _ from 'lodash';
+import MultiRouteSelect from '../multi-root-select/multi-route-select';
 
 export interface ListItemOptions {
   id: string;
@@ -46,7 +50,7 @@ interface BeatPlanCalendarViewProps {
     endDate?: string
   ) => void;
   teamMemberData: TeamMember[];
-  routesData: CustomerGroupListItem[];
+  routesData: FolderItem[];
   beatPlanViewType: BeatPlanViewType;
   setBeatPlanViewType: React.Dispatch<React.SetStateAction<BeatPlanViewType>>;
 }
@@ -82,6 +86,22 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setHoveredEvents,
     hoveredDate,
     setHoveredDate,
+    getVisitData,
+    VisitsRes,
+    modifyLocation,
+    setModifyLocation,
+    userClockInData,
+    selectedDate,
+    updatedLatLng,
+    setUpdatedLatLng,
+    setUpdateCustomer,
+    updateLoaction,
+    selectedId,
+    setSelectedId,
+    selectedRouteIds,
+    setSelectedRouteIds,
+    selectedFolderId,
+    setSelectedFolderId,
   } = useBeatPlanCalendar({
     eventsByRoute,
     eventsByMember,
@@ -91,12 +111,25 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     onFetchByMember,
   });
 
+  const activityData = {
+    modifyLocation,
+    setModifyLocation,
+    userClockInData,
+    selectedDate,
+    updatedLatLng,
+    setUpdatedLatLng,
+    setUpdateCustomer,
+    updateLoaction,
+    VisitsRes,
+    setSelectedId,
+  };
+
   const badgeBorderColor =
     sortBy === BeatPlanTypeEnum.Routes ? '#002E73' : '#734D00';
   const badgeBgColor =
     sortBy === BeatPlanTypeEnum.Routes ? '#EBF6FD' : '#FFF7E6';
 
-  const selectedRoute = routesData?.find((y) => y.id === selectedData?.id);
+  // const selectedRoute = routesData?.find((y) => y.id === selectedData?.id);
 
   return (
     <div className="beatplan-calendar">
@@ -130,60 +163,13 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           </div>
           <div className="filters">
             <span className="filter-label">Filter by:</span>
-            <div className="filter-group">
-              <ZoSelect
-                options={routeOptions}
-                value={selectedData?.value ?? ''}
-                onSelectValue={(val) => {
-                  const id = routesList?.find((x) => x?.value === val)?.id;
-                  onSelectRoute(id || '', val);
-                }}
-                startAdornment={
-                  <div
-                    style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
-                    }}
-                  >
-                    <CustomSvg
-                      svg={SHARED_SVGS.GroupTabIconComponent}
-                      colors={{
-                        fill: '#262626',
-                      }}
-                    />
-                    <div
-                      style={{
-                        height: 16,
-                        width: 1,
-                        backgroundColor: '#D9D9D9',
-                        marginLeft: 8,
-                      }}
-                    />
-                  </div>
-                }
-                fontSize={14}
-                customInputStyle={{
-                  border: 'none',
-                  boxShadow: 'none',
-                  height: '36px',
-                  borderRadius: '0px',
-                  //@ts-ignore
-                  '& .MuiOutlinedInput-notchedOutline': {
-                    border: 0,
-                    height: '36px',
-                  },
-                  //@ts-ignore
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    border: 'none',
-                  },
-                }}
-                isSearch
-                customMenuStyles={{ maxHeight: '400px' }}
-                selectInputStyle={{ fontSize: '14px' }}
-                placeholder={'Select Route'}
-                singleSelect
-              />
-            </div>
+            <MultiRouteSelect
+              options={routesData}
+              selectedRouteIds={selectedRouteIds}
+              setSelectedRouteIds={setSelectedRouteIds}
+              selectedFolderId={selectedFolderId}
+              setSelectedFolderId={setSelectedFolderId}
+            />
           </div>
         </div>
         <BeatPlanHeaderTools
@@ -254,9 +240,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
       </div>
 
       {/* Hover Popover */}
-
-      {hoveredEvents?.length > 0}
-
+      {/* 
       <Popover
         open={Boolean(anchorEl)}
         anchorEl={anchorEl}
@@ -396,25 +380,11 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           )}
 
           <Divider />
-
-          {sortBy === BeatPlanTypeEnum.Routes ? (
             <GetString
               text={`Team Member(${hoveredEvents?.length})`}
               fontColor="#262626"
               fontStyle="semibold"
             />
-          ) : (
-            <GetString
-              text={
-                hoveredEvents?.[0]?.resource?.isCutomersIncludes
-                  ? 'Customers for the day'
-                  : 'Routes for the day'
-              }
-              fontColor="#262626"
-              fontStyle="semibold"
-            />
-          )}
-
           <List className="popover-list">
             {hoveredEvents.map((ev) => {
               const { member, route } = ev.resource;
@@ -561,7 +531,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
             })}
           </List>
         </div>
-      </Popover>
+      </Popover> */}
     </div>
   );
 };
