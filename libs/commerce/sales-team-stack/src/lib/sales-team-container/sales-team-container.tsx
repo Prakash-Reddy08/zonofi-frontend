@@ -3,6 +3,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   SHARED_SVGS,
+  TableSkeleton,
   ToastNew,
   WarningModal,
 } from '@zonofi/shared';
@@ -30,6 +31,7 @@ export const SalesTeamContainer: React.FC = () => {
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
     actionToastData,
+    fetchTeamMembersApi,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -202,6 +204,7 @@ export const SalesTeamContainer: React.FC = () => {
           text: 'Last Updated at 7th July, 2025 05:14:17 AM',
           fontSize: 14,
         }}
+        refreshOnClickEvent={fetchTeamMembersApi}
         extraJSXElements={[
           <AddMemberDropDown
             openMemberDrawer={openMemberDrawer}
@@ -209,21 +212,27 @@ export const SalesTeamContainer: React.FC = () => {
           />,
         ]}
       />
-      <div className="sales-team-container-table">
-        <AllInclusiveTable
-          columns={columns}
-          data={getColumnData() || []}
-          overrideCellWidth={true}
-          headerPaddingLeft={28}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-          wrapperClassName={
-            'fixActionColumn product-data-table tour-campaign-data-table'
-          }
-        />
-      </div>
+      {fetchTeamMembersResponse?.isLoading ? (
+        <div className="sales-team-loader-container">
+          <TableSkeleton columnCount={4} />
+        </div>
+      ) : (
+        <div className="sales-team-container-table">
+          <AllInclusiveTable
+            columns={columns}
+            data={getColumnData() || []}
+            overrideCellWidth={true}
+            headerPaddingLeft={28}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+            wrapperClassName={
+              'fixActionColumn product-data-table tour-campaign-data-table'
+            }
+          />
+        </div>
+      )}
       <AddSalesTeamDrawer
         openMemberDrawer={openMemberDrawer}
         addSalesTeamDetails={addSalesTeamDetails}

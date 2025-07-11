@@ -112,5 +112,6 @@ export const useSalesTeamContainer = () => {
     addSalesTeamDetails,
     updateTeamMemberAccessFn,
     actionToastData,
+    fetchTeamMembersApi,
   };
 };
