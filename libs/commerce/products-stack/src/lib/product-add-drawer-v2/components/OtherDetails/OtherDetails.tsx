@@ -989,7 +989,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 </Select> */}
               <ZoSelect
                 title="Base UoM"
-                value={formData.baseUom || 'Select UoM'}
+                value={formData.baseUom || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
                   label: `${option.label} (${option.value})`,
@@ -1052,7 +1052,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <ZoSelect
                 title="Weight UoM"
-                value={formData.weightUOM || 'Select UoM'}
+                value={formData.weightUOM || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
                   label: `${option.label} (${option.value})`,
@@ -1064,7 +1064,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div className="form-field">
               <ZoSelect
                 title="Additional UoM"
-                value={formData.additionalUOM || 'Select UoM'}
+                value={formData.additionalUOM || ''}
                 options={uomOptions.map((option) => ({
                   value: option.value,
                   label: `${option.label} (${option.value})`,
@@ -1086,7 +1086,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onChange={(e) => handleInputChange('boxQty', e.target.value)}
                 /> */}
               <ZoInputText
-                title="Box Quantity"
+                title="CaseSize"
                 placeholder="Ex: 1"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
