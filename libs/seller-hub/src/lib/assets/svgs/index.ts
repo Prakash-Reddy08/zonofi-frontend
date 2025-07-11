@@ -64,6 +64,8 @@ import DiscountRedIcon from './discount-red-icon.svg';
 import PdfIcon from './pdf.svg';
 import Products from './products.svg';
 import TemplatePreviewImage from './template-preview-image.svg';
+import Checked from './white-check.svg';
+import CopyIcon from './copy-icon.svg';
 
 export const SVGS = {
   DiscountRedIcon,
@@ -132,4 +134,6 @@ export const SVGS = {
   PdfIcon,
   Products,
   TemplatePreviewImage,
+  Checked,
+  CopyIcon,
 };

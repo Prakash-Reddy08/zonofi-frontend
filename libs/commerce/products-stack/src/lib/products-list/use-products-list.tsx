@@ -525,7 +525,7 @@ export const useProductsList = ({
 
   console.log('enableDisable', enableProducts, disableProducts, categoryEdit);
   const getProductRowCellDataMap = (productsResponse: Product[]) => {
-    const rows: { type: string; parentSku?: string }[] = [];
+    const rows: { type: string; parentSku?: string; productId?: number }[] = [];
 
     productsResponse?.forEach((product) => {
       const parentSku = product.parentSku;
@@ -533,6 +533,7 @@ export const useProductsList = ({
       rows.push({
         type: 'parent',
         parentSku: parentSku,
+        productId: product?.id,
       });
 
       // Add variant rows

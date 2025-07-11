@@ -43,6 +43,7 @@ export interface ProductsListProps {
   disableProducts?: boolean;
   setIsOpenDetailsDrawer?: (value: boolean) => void;
   productsResponse?: Product[];
+  onClickParentSKU?: (productId: number) => void;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -69,6 +70,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   disableProducts,
   setIsOpenDetailsDrawer,
   productsResponse,
+  onClickParentSKU,
 }) => {
   const { columns, tableParams, getRowCellDataMap, getProductRowCellDataMap } =
     useProductsList({
@@ -102,6 +104,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <ProductsTable
         columns={columns}
         data={getProductRowCellDataMap(productsResponse ?? [])}
+        onClickParentSKU={onClickParentSKU}
       />
     );
   }

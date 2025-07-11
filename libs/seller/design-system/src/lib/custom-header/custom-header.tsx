@@ -185,6 +185,7 @@ export interface CustomHeaderProps {
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
   customHeaderStyles?: StyleProp<ViewStyle>;
+  refreshOnClickEvent?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -220,6 +221,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   onAddAction,
   actionJsxElement,
   customHeaderStyles,
+  refreshOnClickEvent,
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -518,6 +520,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 onPress={() => {
                   dispatch(clearAppliedFilter());
                   dispatch(updateRefreshTemplateList(true));
+                  refreshOnClickEvent && refreshOnClickEvent();
                 }}
               >
                 {/* <Image

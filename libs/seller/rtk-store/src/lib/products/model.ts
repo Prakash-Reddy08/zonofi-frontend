@@ -327,6 +327,7 @@ export interface ProductsRequestBody {
   pincode?: string[];
   priceListId?: string;
   groupByProduct?: boolean;
+  productIds?: number[];
 }
 
 interface ProductsRequestParams {
