@@ -17,7 +17,7 @@ interface LatLngData {
 
 export interface UseActivityTabState {
   modifyLocation?: string;
-  selectedDate: ?any;
+  selectedDate?: any;
   userClockInData?: ClockInRecord[];
   updateCustomer: string;
   VisitsRes: VisitsV2Res[];
