@@ -184,7 +184,7 @@ export const useProductDetails = () => {
         },
       });
     }
-  }, [productId, activeProductVariantId]);
+  }, [productId]);
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
