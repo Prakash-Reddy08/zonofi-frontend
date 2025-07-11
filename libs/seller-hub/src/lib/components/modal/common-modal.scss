@@ -19,7 +19,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  border-radius: 20px;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
   background-color: var(--white);
   z-index: 99;
   transform: translateY(100%);
