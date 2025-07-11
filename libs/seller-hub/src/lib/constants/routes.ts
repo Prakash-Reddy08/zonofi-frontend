@@ -12,6 +12,8 @@ export const SELLER_WEBAPP_ROUTES = {
   CREATE_INVOICE_SUCCESS: '/success',
   ADD_PRODUCT: '/product/add',
   PRODUCT_AVAILABILITY: '/product/availability',
+  VIEW_SELECTED: '/product/view-selected',
+  SELECT_TEMPLATE: '/product/template',
   PRICING: '/pricing',
   CUSTOMER_PRICING: '/pricing/customer-pricing',
   CFA_PRICING: '/pricing/cfa-pricing',

@@ -1,15 +1,18 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
 import {
   getWorkspaceId,
   useAppSelector,
   useGetWeeklySalesReportMutation,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
     useGetWeeklySalesReportMutation();
+  const [date, setDate] = useState(new Date());
+
   const data = useMemo(
     () => getWeeklySalesReportAPIResponse?.data,
     [getWeeklySalesReportAPIResponse]
@@ -235,13 +238,16 @@ export const useWeeklySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: '2025-07',
+        month: moment(date).format('YYYY-MM'),
         routeId: 'R002',
         dynamicSegmentId: 'S002',
       },
     });
-  }, []);
+  }, [date]);
   return {
     option,
+    date,
+    setDate,
+    getWeeklySalesReportAPIResponse,
   };
 };
