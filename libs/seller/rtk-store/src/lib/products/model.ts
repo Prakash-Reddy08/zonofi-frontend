@@ -254,7 +254,7 @@ export interface ProductVariants {
   isLocked?: boolean;
   redirectUrl?: string;
   stockQuantity?: string;
-
+  caseSize?: number;
   additionalUOM?: string;
   weightUOM?: string;
   popularity?: number;
