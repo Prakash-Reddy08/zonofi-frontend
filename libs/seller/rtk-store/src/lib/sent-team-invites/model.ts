@@ -430,7 +430,7 @@ export interface TeamMembersRequest {
   page?: number;
   pageSize?: number;
   includeBeatPlanCount?: boolean;
-  userType?: string;
+  userType?: string[];
 }
 
 export interface teamsSearchResponse {
