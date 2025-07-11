@@ -87,31 +87,31 @@ export const useAgentSetupScreen = () => {
         },
         onStepClick: () => onStepClick(2),
       },
-      {
-        stepNo: 3,
-        totalTasks: 4,
-        completedTasks: 0,
-        heading: 'Provide Access to WhatsApp API’s',
-        description:
-          'Enable WhatsApp Business integration to provide 24/7 automated customer service',
-        btnText:
-          agentDataFromFirebase?.find(
-            (i): i is AgentFlowStep => 'order' in i && i?.order === 3
-          )?.status === 'completed'
-            ? 'Completed'
-            : 'Setup Access',
-        isSelected: selectedStep === 3,
-        isCompleted: !!(
-          agentDataFromFirebase?.find(
-            (i): i is AgentFlowStep => 'order' in i && i?.order === 3
-          )?.status === 'completed'
-        ),
-        image: PNGS.Whatsapp,
-        onBtnClick: () => {
-          navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
-        },
-        onStepClick: () => onStepClick(3),
-      },
+      // {
+      //   stepNo: 3,
+      //   totalTasks: 4,
+      //   completedTasks: 0,
+      //   heading: 'Provide Access to WhatsApp API’s',
+      //   description:
+      //     'Enable WhatsApp Business integration to provide 24/7 automated customer service',
+      //   btnText:
+      //     agentDataFromFirebase?.find(
+      //       (i): i is AgentFlowStep => 'order' in i && i?.order === 3
+      //     )?.status === 'completed'
+      //       ? 'Completed'
+      //       : 'Setup Access',
+      //   isSelected: selectedStep === 3,
+      //   isCompleted: !!(
+      //     agentDataFromFirebase?.find(
+      //       (i): i is AgentFlowStep => 'order' in i && i?.order === 3
+      //     )?.status === 'completed'
+      //   ),
+      //   image: PNGS.Whatsapp,
+      //   onBtnClick: () => {
+      //     navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
+      //   },
+      //   onStepClick: () => onStepClick(3),
+      // },
       // {
       //   stepNo: 4,
       //   totalTasks: 4,

@@ -271,8 +271,8 @@ export interface ThreadFilterResponse {
   divisions?: ThreadFilterDivision[];
   statusFilter?: ThreadStatusFilter;
   status?: ThreadFilterStatus;
-  routes?: any;
-  customerSegment?: any;
+  routes?: GroupData;
+  customerSegment?: GroupData;
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
@@ -281,31 +281,19 @@ export interface ThreadFilterResponse {
   type?: Record<string, number>;
 }
 
+export type GroupData = Record<string, GroupDataNode>;
+
+interface GroupDataNode {
+  count: number;
+  children: {
+    [key: string]: GroupDataNode;
+  };
+}
+
 interface ThreadFilterCustomer {
   inviteId: string;
   distributorCode: string;
   name: string;
-}
-
-export interface ThreadFilterChannels {
-  folders: ThreadFilterFolder[];
-  rootChannels: ThreadFilterChannel[];
-}
-
-export interface ThreadFilterFolder {
-  id: string;
-  name: string;
-  colorCode: string;
-  shadeVariation: string;
-  channels: ThreadFilterChannel[];
-  subFolders: ThreadFilterFolder[];
-}
-
-export interface ThreadFilterChannel {
-  id: string;
-  channelName: string;
-  type: string;
-  folderId: string;
 }
 
 interface ThreadFilterStatus {

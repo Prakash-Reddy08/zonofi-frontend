@@ -17,6 +17,7 @@ import {
   MobileSiftScreen,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
+import { ChannelCustomType } from '@zonofi/chats-common';
 
 export const ClosedThreadScreen: React.FC<
   ThreadsStackNavProps<'ClosedThreadScreen'>
@@ -42,9 +43,7 @@ export const ClosedThreadScreen: React.FC<
       />
       <Divider style={globalStyles.divider} />
       <ThreadsList
-        type={ThreadsScreenTabs.Issues}
-        onActiveCheckIn={() => {}}
-        currentTab={ThreadsScreenTabs.Issues}
+        type={ChannelCustomType.IssueThread}
         screen={MobileSiftScreen.ISSUE_THREADS}
         isArchive={true}
       />

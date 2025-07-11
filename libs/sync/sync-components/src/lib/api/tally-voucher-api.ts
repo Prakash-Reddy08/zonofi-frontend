@@ -25,6 +25,13 @@ const hasVoucher = (response: string) =>
     response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
   );
 
+const hasLedger = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
+  /<LEDGERNAME\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+  );
+
 interface TallyVoucherAPIProps {
   VOUCHERS_ALTERID: string;
   hostname: string;
@@ -173,7 +180,8 @@ export const TallyVoucherAPI = async ({
             xmlReqData: getTallyVouchersWithinAlterIds(
               ranges[i]?.start?.toString(),
               ranges[i]?.end?.toString(),
-              voucherTypeNames
+              voucherTypeNames,
+              companyName || preferences?.settings?.companyNamePrev
             ),
             workspaceId,
             companyName: companyName || preferences?.settings?.companyNamePrev,
@@ -363,7 +371,8 @@ export const TallyVoucherAPI = async ({
               xmlReqData: getTallyVouchersWithinAlterIds(
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
-                voucherTypeNames
+                voucherTypeNames,
+                companyName || preferences?.settings?.companyNamePrev
               ),
               workspaceId,
               companyName: companyName || pref?.settings?.companyNamePrev,
@@ -530,22 +539,26 @@ export const TallyVoucherAPI = async ({
       );
       console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
 
-      const modifiedTrialBalanceResponse = addTrialBalanceTags(
-        trialBalanceResponse,
-        trialBalanceDate
-      );
-      console.log(
-        'Modified trial balance response with tags:',
-        modifiedTrialBalanceResponse
-      );
+      if (hasLedger(trialBalanceResponse)) {
+        const modifiedTrialBalanceResponse = addTrialBalanceTags(
+          trialBalanceResponse,
+          trialBalanceDate
+        );
+        console.log(
+          'Modified trial balance response with tags:',
+          modifiedTrialBalanceResponse
+        );
 
-      const combinedResponse = combineCustomerGroupsAndTrialBalance(
-        customerGroupsResponse,
-        modifiedTrialBalanceResponse
-      );
-      console.log('Combined response:', combinedResponse);
+        const combinedResponse = combineCustomerGroupsAndTrialBalance(
+          customerGroupsResponse,
+          modifiedTrialBalanceResponse
+        );
+        console.log('Combined response:', combinedResponse);
 
-      await uploadVoucherDataCallback(combinedResponse);
+        await uploadVoucherDataCallback(combinedResponse);
+      } else {
+        console.log('Empty trial balance response...');
+      }
     }
   } else {
     console.log(

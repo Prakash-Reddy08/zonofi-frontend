@@ -6,8 +6,11 @@ import {
   ValidationResult,
 } from '../interface';
 import {
+  dispatch,
   getWorkspaceId,
+  MultiToastType,
   Roles,
+  updateActionToastData,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -101,6 +104,17 @@ export const useAddSalesTeamDrawer = (
       },
       ...(findRoleId && { roleIds: [findRoleId?.id] }),
     });
+    dispatch(
+      updateActionToastData({
+        visibility: true,
+        title: 'Member Created',
+        description: 'The sale team Member has been successfully created',
+        type: MultiToastType.SUCCESS,
+      })
+    );
+  };
+  const updateTeamMemberDataValidation = () => {
+    setTeamMemberDataValidation(ValidationTeamMemberVAlidationInitialState);
   };
 
   const submitForm = () => {
@@ -209,5 +223,6 @@ export const useAddSalesTeamDrawer = (
     updateSalesTeamDetails,
     teamMemberDataValidation,
     submitForm,
+    updateTeamMemberDataValidation,
   };
 };

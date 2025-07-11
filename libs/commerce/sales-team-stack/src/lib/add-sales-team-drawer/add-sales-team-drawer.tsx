@@ -28,6 +28,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
     teamMemberOptions,
     updateSalesTeamDetails,
     teamMemberDataValidation,
+    updateTeamMemberDataValidation,
     submitForm,
   } = useAddSalesTeamDrawer(
     setOpen,
@@ -39,6 +40,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       open={openMemberDrawer?.open}
       onClose={() => {
         setOpen();
+        updateTeamMemberDataValidation();
       }}
       anchor="right"
       PaperProps={{
@@ -62,6 +64,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       />
       <AddSalesMemberDetails
         addSalesTeamDetails={addSalesTeamDetails}
+        openMemberDrawer={openMemberDrawer}
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
       />
