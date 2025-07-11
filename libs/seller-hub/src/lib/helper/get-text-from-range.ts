@@ -1,6 +1,7 @@
-import { DateRangeKeys, DateRangeState } from '@zonofi/zono-money-store';
+import { DateRangeState } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { DATE_RANGE_FILTERS } from '../components/filter/date-range-filters';
+import { DateRangeKeys } from '../types';
 
 export const defaultDateRangeValue = {
   key: 'selection',

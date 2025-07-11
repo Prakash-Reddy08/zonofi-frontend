@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity } from '../../common';
-import { DateRangeItem, DateRangeKeys } from '@zonofi/zono-money-store';
+import { DateRangeState } from '@zonofi/zono-money-store';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { DATE_RANGE_FILTERS } from './date-range-filters';
@@ -8,11 +8,12 @@ import { CommonModal } from '../modal';
 import { DateRangeSelector } from '../date-range';
 import moment from 'moment';
 import { useCustomDateRange } from '../../hooks';
+import { DateRangeKeys } from '../../types';
 
 interface DateFilterItemProps {
-  data: DateRangeItem;
-  dateRangeSelection: DateRangeItem | null;
-  setDateRangeSelection: (val: DateRangeItem | null) => void;
+  data: DateRangeState;
+  dateRangeSelection: DateRangeState | null;
+  setDateRangeSelection: (val: DateRangeState | null) => void;
 }
 
 export const DateFilterItem: React.FC<DateFilterItemProps> = ({
@@ -22,11 +23,11 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
 }) => {
   const { showCalender, setShowCalender, dateRangeFromUrl, handleSelect } =
     useCustomDateRange(
-      dateRangeSelection as DateRangeItem,
+      dateRangeSelection as DateRangeState,
       setDateRangeSelection
     );
 
-  const [selectedRange, setSelectedRange] = useState<DateRangeItem>({
+  const [selectedRange, setSelectedRange] = useState<DateRangeState>({
     startDate: data?.startDate,
     endDate: data?.endDate,
   });
@@ -136,7 +137,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
           showDivider
           bottomButton={'Apply'}
           onBottomAction={() => {
-            setSelectedRange(dateRangeSelection as DateRangeItem);
+            setSelectedRange(dateRangeSelection as DateRangeState);
             setShowCalender(false);
           }}
         />
