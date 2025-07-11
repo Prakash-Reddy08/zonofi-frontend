@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import './beat-plan-screen.scss';
 import { useBeatPlan } from './hooks/use-beat-plan-screen';
 import {
   BeatPlanCalendarView,
   BeatPlanHeaderTools,
+  MultiRouteSelect,
 } from '@zonofi/beat-plans-stack';
 import {
   BeatPlanViewType,
   SiftScreenEnum,
   dispatch,
   updateActionToastDataVisibility,
+  updateColumnToggleState,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -24,6 +26,8 @@ import {
   WarningModal,
   ToastNew,
   CFA_COMMERCE_APP_ROUTES,
+  ChipsListItem,
+  Chips,
 } from '@zonofi/shared';
 import {
   AppliedSiftFilterView,
@@ -36,6 +40,7 @@ import { Button } from '@mui/material';
 import { GetString, KebabMenu } from '@zonofi/zo-components';
 import { titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
+import moment from 'moment';
 
 export const BeatPlanScreen: React.FC = () => {
   const {
@@ -77,6 +82,11 @@ export const BeatPlanScreen: React.FC = () => {
     navigate,
     searchText,
     dispalySearchResult,
+    selectedRouteIds,
+    setSelectedRouteIds,
+    selectedFolderId,
+    setSelectedFolderId,
+    additionalColumns,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -84,176 +94,199 @@ export const BeatPlanScreen: React.FC = () => {
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        {['Periodic', 'Non Periodic']?.map((option) => (
-          <div
-            className={`beat-plan-periodic-button primary-font-regular ${
-              (option === 'Periodic' && isPeriodic) ||
-              (option === 'Non Periodic' && !isPeriodic)
-                ? 'beat-plan-periodic-button-selected'
-                : 'beat-plan-periodic-button-default'
-            }`}
-            onClick={() => {
-              if (option === 'Non Periodic') {
-                setIsPeriodic(false);
-              } else {
-                setIsPeriodic(true);
-              }
-            }}
+        <div className="beat-plan-date-nav">
+          <button
+            className="beat-plan-date-nav-arrow"
+            onClick={prevMonth}
+            style={{ marginRight: -3 }}
           >
-            {option}
-          </div>
-        ))}
-        {isPeriodic && (
-          <>
-            <div
-              style={{
-                height: 24,
-                width: 1,
-                ...globalStyles.mL12,
-                ...globalStyles.mR12,
-                backgroundColor: '#BFBFBF',
-              }}
-            />
-            <div className="beat-plan-date-nav">
-              <button
-                className="beat-plan-date-nav-arrow"
-                onClick={prevMonth}
-                style={{ marginRight: -3 }}
-              >
-                <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
-              </button>
+            <ArrowBackIos fontSize="small" sx={{ width: 16, height: 16 }} />
+          </button>
 
-              <span className="beat-plan-date-month-year primary-font-regular">
-                {currentMonth.format('MMMM YYYY')}
-              </span>
+          <span className="beat-plan-date-month-year primary-font-regular">
+            {currentMonth.format('MMMM YYYY')}
+          </span>
 
-              <button className="beat-plan-date-nav-arrow" onClick={nextMonth}>
-                <ArrowForwardIos
-                  fontSize="small"
-                  sx={{ width: 16, height: 16 }}
-                />
-              </button>
-            </div>
-          </>
-        )}
+          <button className="beat-plan-date-nav-arrow" onClick={nextMonth}>
+            <ArrowForwardIos fontSize="small" sx={{ width: 16, height: 16 }} />
+          </button>
+        </div>
+        <div
+          style={{
+            height: 24,
+            width: 1,
+            ...globalStyles.mL12,
+            ...globalStyles.mR12,
+            backgroundColor: '#BFBFBF',
+          }}
+        />
+
+        <MultiRouteSelect
+          options={routesData}
+          showRoutes={true}
+          selectedRouteIds={selectedRouteIds}
+          setSelectedRouteIds={setSelectedRouteIds}
+          selectedFolderId={selectedFolderId}
+          setSelectedFolderId={setSelectedFolderId}
+        />
       </div>
     );
   };
 
+  const COLORS = [
+    '#B784FF', // purple
+    '#008069', // teal
+    '#FFD93D', // yellow
+    '#FF6B6B', // red
+    '#4ECDC4', // mint
+    '#FFA500', // orange
+    '#6A5ACD', // slate
+  ];
+
+  const teamColors = useMemo(() => {
+    const data = beatPlansListViewData?.data || [];
+    const uniqueNames = Array.from(
+      new Set(data.map((item) => item.teamMemberName || '<Unknown>'))
+    );
+    return uniqueNames.reduce<Record<string, string>>((map, name, idx) => {
+      map[name] = COLORS[idx % COLORS.length];
+      return map;
+    }, {});
+  }, [beatPlansListViewData]);
+
   const getColumnData = () => {
-    return beatPlansListViewData?.data?.map((item, index) => ({
-      teamMembers: (
-        <div
-          style={{
-            ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenter,
-            cursor: 'pointer',
-          }}
-        >
-          <Avatar cfa size={32} title={item?.employeeName ?? 'N/A'} />
+    return beatPlansListViewData?.data?.map((item, index) => {
+      const dynamicSegments: ChipsListItem[] =
+        item?.customerGroupSegments && item?.customerGroupSegments.length > 0
+          ? item.customerGroupSegments.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.name,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+
+      const tmName = item.teamMemberName || '<Not-Available>';
+      const tmColor = teamColors[tmName] || '#000';
+
+      return {
+        date: item?.scheduleDate
+          ? moment(item?.scheduleDate).format('DD/MM/YYYY')
+          : '-',
+        route: item?.customerGroupRoutes?.[0]?.name ?? '-',
+        customer: (
           <div
             style={{
               ...globalStyles.displayFlex,
-              ...globalStyles.flexColumn,
-              ...globalStyles.mL8,
+              ...globalStyles.flexRowAlCenter,
+              cursor: 'pointer',
             }}
           >
-            <Hoverable>
-              {(hovered) => (
+            <Avatar cfa size={32} title={item?.customerName ?? 'N/A'} />
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+                ...globalStyles.mL8,
+              }}
+            >
+              <GetString
+                text={
+                  item?.customerName && !_.isEmpty(item?.customerName)
+                    ? titleTruncate(item?.customerName, 35)
+                    : '<Not-Available>'
+                }
+                fontSize="14px"
+              />
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.alignItemsCenter,
+                }}
+              >
                 <GetString
-                  onClick={() => {
-                    navigateToBeatPlanDetails(item?.id);
-                  }}
-                  text={
-                    item?.employeeName && !_.isEmpty(item?.employeeName)
-                      ? titleTruncate(item?.employeeName, 35)
-                      : '<Not-Available>'
-                  }
-                  fontSize="14px"
-                  style={{
-                    cursor: 'pointer',
-                    ...(hovered
-                      ? {
-                          color: '#32A7E8',
-                          textDecoration: 'underline',
-                          textDecorationColor: '#32A7E8',
-                        }
-                      : {}),
-                  }}
+                  text={item?.customerCompanyName ?? '<Not-Available>'}
+                  fontColor="#8C8C8C"
+                  fontSize="12px"
                 />
-              )}
-            </Hoverable>
+                <GetString
+                  text={`• ${item?.customerPhone ?? ''}`}
+                  fontSize="12px"
+                  style={{ ...globalStyles.mL4 }}
+                  fontColor="#8C8C8C"
+                />
+              </div>
+            </div>
+          </div>
+        ),
+        dynamicSegment: <Chips tags={dynamicSegments} />,
+        segment: '',
+        teamMembers: (
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ color: tmColor }}>
+              <SHARED_SVGS.AvatarNew />
+            </div>
 
             <div
               style={{
                 ...globalStyles.displayFlex,
-                ...globalStyles.alignItemsCenter,
+                ...globalStyles.flexColumn,
+                ...globalStyles.mL8,
               }}
             >
               <GetString
-                text={item?.employeeName ?? '<Not-Available>'}
-                fontColor="#8C8C8C"
-                fontSize="12px"
+                text={
+                  item?.teamMemberName && !_.isEmpty(item?.teamMemberName)
+                    ? titleTruncate(item?.teamMemberName, 35)
+                    : '<Not-Available>'
+                }
+                fontSize="14px"
               />
-              <GetString
-                text={`• ${item?.userType ?? ''}`}
-                fontSize="12px"
-                style={{ ...globalStyles.mL4 }}
-                fontColor="#8C8C8C"
-              />
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.alignItemsCenter,
+                }}
+              >
+                <GetString
+                  text={item?.teamMemberPhone ?? '<Not-Available>'}
+                  fontColor="#8C8C8C"
+                  fontSize="12px"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      ),
-      frequency: item?.frequency,
-      dateRange: getRange({
-        startDate: item?.startDate,
-        endDate: item?.endDate,
-      }),
-      routes: item?.routeCount ?? '-',
-      customers: item?.customerCount ?? '-',
-
-      actions: (
-        <KebabMenu
-          options={[
-            {
-              icon: SHARED_SVGS.EditIcon,
-              text: 'Edit',
-              onClick: () => {
-                navigateToBeatPlanDetails(item?.id);
-              },
-              fontColor: 'black',
-            },
-            {
-              icon: SHARED_SVGS?.TrashIcon,
-              size: 16,
-              text: 'Delete',
-              onClick: () => {
-                setWarningModal({
-                  open: true,
-                  heading: `Delete Beat Plan`,
-                  description: `Are you sure you want to delete ${item?.employeeName} beat plan?`,
-                  onClick: () => {
-                    onDeleteBeatPlan(item?.id);
-                  },
-                  varient: 'delete',
-                });
-              },
-              fontColor: '#DD360C',
-            },
-          ]}
-          styles={{ width: '104px' }}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-        />
-      ),
-    }));
+        ),
+        actualVisitDate: '',
+        status: (
+          <GetString
+            text={item?.scheduleStatus}
+            fontSize="12px"
+            style={{
+              backgroundColor: '#CCEFE0',
+              margin: '4px 8px',
+              borderRadius: '4px',
+            }}
+          />
+        ),
+        reason: '-',
+        orders: '-',
+        payments: '-',
+      };
+    });
   };
 
   return (
@@ -283,13 +316,7 @@ export const BeatPlanScreen: React.FC = () => {
           >
             <CustomHeader
               left={['other']}
-              right={[
-                'search',
-                'break',
-                'pagination',
-                'break',
-                'customComponent',
-              ]}
+              right={['search', 'break', 'break', 'customComponent', 'columns']}
               pagination={{
                 startRecord: startRecord,
                 endRecord: endRecord,
@@ -320,6 +347,17 @@ export const BeatPlanScreen: React.FC = () => {
                 isLoading: false,
                 showEnterIcon: true,
                 placeholderText: 'Search by Segment Name',
+              }}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  // dispatch(
+                  //   updateColumnToggleState({
+                  //     key: `${loginType}Invoice`,
+                  //     toggleColumn: val.key,
+                  //   })
+                  // );
+                },
               }}
               SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}
               extraJSXElements={[renderHeaderLeftContent()]}
