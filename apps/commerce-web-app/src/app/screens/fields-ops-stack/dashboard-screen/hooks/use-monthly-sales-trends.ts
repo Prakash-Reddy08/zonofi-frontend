@@ -5,7 +5,8 @@ import {
   useGetMonthlySalesReportMutation,
 } from '@zonofi/seller-rtk-store';
 import { EChartsOption } from 'echarts';
-import React, { useEffect } from 'react';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
 
 const colorPalettes = [
   {
@@ -164,6 +165,8 @@ export const useMonthlySalesTrends = () => {
 
   const [getMonthlySalesReportAPI, getMonthlySalesReportAPIResponse] =
     useGetMonthlySalesReportMutation();
+  const [date, setDate] = useState(new Date());
+
   const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
     if (!data) return [];
     const routes = data.route.route;
@@ -421,10 +424,10 @@ export const useMonthlySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: '2025-07',
+        month: moment(date).format('yyyy-mm'),
         routeId: 'TEL-001',
       },
     });
-  }, []);
-  return { option };
+  }, [date]);
+  return { option, date, setDate, getMonthlySalesReportAPIResponse };
 };
