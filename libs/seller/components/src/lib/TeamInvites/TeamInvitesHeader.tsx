@@ -394,7 +394,9 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         phone: `091${teamDetails?.mobileNumber}`,
         userType:
           teamDetails?.type === 'Member (Default)'
-            ? 'Member'
+            ? 'M'
+            : teamDetails?.type === 'Member'
+            ? 'M'
             : teamDetails?.type,
         roleIds: roles,
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
