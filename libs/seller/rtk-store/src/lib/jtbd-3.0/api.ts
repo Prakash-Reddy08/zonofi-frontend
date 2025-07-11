@@ -1,4 +1,5 @@
 import { Api } from '../api/root-api';
+import { useAppSelector } from '../root';
 import {
   FetchEventRequest,
   FetchEventResponse,
@@ -9,6 +10,7 @@ import {
   UpsertEventRequest,
   UpsertEventResponse,
 } from './model';
+import { getJTBDEvents, updateFetchEventsResponse } from './slice';
 
 export const JTBDApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -20,6 +22,11 @@ export const JTBDApi = Api.injectEndpoints({
           body: args.body,
           params: args.params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(updateFetchEventsResponse(response.data));
+        });
       },
     }),
     mixpanelEvent: builder.mutation<
@@ -56,6 +63,18 @@ export const JTBDApi = Api.injectEndpoints({
           body: args.body,
           params: args.params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            JTBDApi.endpoints.fetchEvents.initiate({
+              params: request.params,
+              body: {
+                events: (getState() as any)?.jtbd?.jtbdEvents ?? [],
+              },
+            })
+          );
+        });
       },
     }),
   }),

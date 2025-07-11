@@ -26,6 +26,7 @@ import { MessageItem } from '../message-item';
 import {
   getChatActionDrawer,
   getCurrentChannelId,
+  getIsJTBDTourActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -66,6 +67,7 @@ export const MessageList: React.FC<MessageListProps> = ({
   } = useMessageListCore({ channelId, listRefGroupMessages });
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
+  const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
   const allMessages: (string | MessageEnvelope)[] = useMemo(() => {
     if (showGroupMessages) {
       const gMsgs = groupMessagesByDay(messages);
@@ -258,6 +260,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     if (prevChannelId !== channelId) scrollToBottom();
     if (!scrolledBottom) return;
     if (hasNewMessages) scrollToBottom();
+    if (isJtbdTourActive) scrollToBottom();
   }, [
     channelId,
     goToBottom,
@@ -265,6 +268,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     prevChannelId,
     scrollToBottom,
     scrolledBottom,
+    isJtbdTourActive,
   ]);
 
   useEffect(() => {
