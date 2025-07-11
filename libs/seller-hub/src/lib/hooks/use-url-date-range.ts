@@ -17,7 +17,7 @@ export const useUrlDateRange = () => {
     getDateFromParams('startDate') || defaultDateRangeValue.startDate;
   const endDate = getDateFromParams('endDate') || defaultDateRangeValue.endDate;
 
-  const dateRangeSelection: DateRangeState = {
+  const dateRangeFromUrl: DateRangeState = {
     key: 'selection',
     startDate,
     endDate,
@@ -37,5 +37,5 @@ export const useUrlDateRange = () => {
     navigate(`${location.pathname}?${newParams.toString()}`, { replace: true });
   };
 
-  return { dateRangeSelection, updateRange, resetRange };
+  return { dateRangeFromUrl, updateRange, resetRange };
 };

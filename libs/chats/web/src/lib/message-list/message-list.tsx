@@ -48,7 +48,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     scrolledBottom,
     setScrolledBottom,
     setScrolledBottomGroup,
-    scrolledBottomGroup,
     unreadMessages,
     groupedMessages,
     initMessagesLoaded,
@@ -56,14 +55,12 @@ export const MessageList: React.FC<MessageListProps> = ({
     fetchGroupMessagesHistory,
     fetchingGroupMessages,
     setScrolledTop,
-    scrolledTop,
     fetchingMessages,
     hasNewMessages,
     goToBottom,
     getWaGroupMessages,
     getWaGroupMessagesResponse,
     toBottom,
-    timestamp,
   } = useMessageListCore({ channelId, listRefGroupMessages });
 
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
@@ -88,16 +85,6 @@ export const MessageList: React.FC<MessageListProps> = ({
 
   showGroupMessages && console.log(allMessages);
 
-  channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
-    console.log(
-      'channelId i want to know',
-      channelId,
-      groupedMessages,
-      allMessages
-    );
-
-  // const listRef = useRef<HTMLDivElement>(null);
-  // const listRefGroupMessages = useRef<HTMLDivElement>(null);
   const lastItemRef = useRef<HTMLDivElement>(null);
   const lastGroupMessageItemRef = useRef<HTMLDivElement>(null);
   const firstGroupMessageItemRef = useRef<HTMLDivElement>(null);
@@ -129,7 +116,6 @@ export const MessageList: React.FC<MessageListProps> = ({
       if (item && ref?.current) {
         const parent = ref.current;
 
-        // if (showGroupMessages) {
         // New behavior: Scroll item to center
         const parentHeight = parent.clientHeight;
         const itemTop = item.offsetTop;
@@ -140,10 +126,8 @@ export const MessageList: React.FC<MessageListProps> = ({
           top: scrollPosition,
           behavior: 'smooth',
         });
-        // } else {
         // Original behavior: Just bring item into view
         item.scrollIntoView({ behavior: 'smooth' });
-        // }
       } else {
         console.warn('Message element not found in DOM, skipping scroll');
       }
@@ -152,10 +136,6 @@ export const MessageList: React.FC<MessageListProps> = ({
   );
 
   const scrollToItemGroupMessage = useCallback((dataKey: string | null) => {
-    console.log(
-      'scrollToItemGroupMessage is called with listRef : ',
-      listRefGroupMessages
-    );
     if (listRefGroupMessages && listRefGroupMessages?.current) {
       const messageElement = listRefGroupMessages?.current?.querySelector(
         `[data-key="${dataKey}"]`
@@ -239,8 +219,6 @@ export const MessageList: React.FC<MessageListProps> = ({
         setLoadMoreGroupMessages(false);
       }
     }
-
-    console.log(scrolledTop, scrolledBottomGroup, loadMoreGroupMessages);
   };
 
   const scrollToBottom = useCallback(() => {
@@ -272,10 +250,6 @@ export const MessageList: React.FC<MessageListProps> = ({
   ]);
 
   useEffect(() => {
-    console.log('useEffect triggered:', {
-      loadMoreGroupMessages,
-      fetchingGroupMessages,
-    });
     if (loadMoreGroupMessages && !fetchingGroupMessages) {
       (async () => {
         fetchGroupMessagesHistory();
@@ -283,6 +257,28 @@ export const MessageList: React.FC<MessageListProps> = ({
       })();
     }
   }, [loadMoreGroupMessages, fetchingGroupMessages]);
+
+  // Only trigger auto-load if handleScroll cannot trigger (i.e., no scroll possible)
+  useEffect(() => {
+    if (
+      !showGroupMessages &&
+      listRef?.current &&
+      !fetchingMessages &&
+      !loadMore
+    ) {
+      const { scrollHeight, clientHeight } = listRef.current;
+      // If not scrollable, and the lastItemRef is also in view (handleScroll cannot trigger)
+      const lastItemVisible =
+        lastItemRef?.current && elementInViewport(lastItemRef.current);
+      if (
+        scrollHeight <= clientHeight &&
+        allMessages.length > 0 &&
+        lastItemVisible
+      ) {
+        setLoadMore(true);
+      }
+    }
+  }, [messages, showGroupMessages, fetchingMessages, loadMore]);
 
   return (
     <div className="pn-msg-list">
@@ -320,9 +316,6 @@ export const MessageList: React.FC<MessageListProps> = ({
             />
           )}
           {allMessages.map((item) => {
-            showGroupMessages && console.log(item);
-            channelId === '8958cc11-a8fc-4b5d-8b8a-f5a2cb4a82d4' &&
-              console.log(item, 'item is rendering');
             if (typeof item === 'string') {
               return (
                 <div

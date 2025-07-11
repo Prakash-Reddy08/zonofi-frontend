@@ -45,6 +45,7 @@ interface GroupsSideBarProps {
       varient: string;
     }>
   >;
+  lastPath: string;
 }
 
 export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
@@ -58,6 +59,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
   setSelectedMember,
   selectedMember,
   setWarningModal,
+  lastPath,
 }) => {
   const {
     foldersData,
@@ -70,7 +72,7 @@ export const GroupsSideBar: React.FC<GroupsSideBarProps> = ({
     onDeleteGroup,
     searchText,
     setSearchText,
-  } = useGroupsSideBar({ createGroupResponse, setWarningModal });
+  } = useGroupsSideBar({ createGroupResponse, setWarningModal, lastPath });
 
   const options = {
     foldersData,

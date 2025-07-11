@@ -9,8 +9,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 
+type Product = ProductVariants | SchemeProduct;
+
 interface ProductTitleWithImageProps {
-  product?: ProductVariants | SchemeProduct;
+  product?: Product;
   onClick: () => any;
   noAction?: boolean;
   filter?: any;
@@ -46,7 +48,8 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             (product &&
               ('assets' in product
                 ? product?.assets?.[0]?.redirectUrl
-                : product?.assetUrl)) ||
+                : //@ts-ignore
+                  product?.assetUrl)) ||
             ''
           }
           filter={filter}

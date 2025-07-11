@@ -651,7 +651,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     >
       <View
         style={{
-          paddingVertical: 8,
           paddingLeft: 0,
           paddingRight: 12,
         }}
@@ -720,7 +719,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
       >
         {categoriesResponse?.isLoading ||
         categoriesResponse?.isUninitialized ? (
-          <View style={{ height: '83%' }}>
+          <View style={{ display: 'flex', flex: 1 }}>
             <TableSkeleton columnCount={5} />
           </View>
         ) : isListEmpty() ? (

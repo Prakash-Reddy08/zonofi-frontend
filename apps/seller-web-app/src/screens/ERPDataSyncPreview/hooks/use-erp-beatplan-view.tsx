@@ -136,15 +136,6 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
       const { checkBox, ...rest } = ERPDataSyncBeatPlanConfig;
       temp = rest;
     }
-    if (
-      erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED &&
-      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
-      erpBatchStatus !== BulkImportStatus.PROCESSING
-    ) {
-      const { taskStatus, reason, ...rest } = temp;
-      return rest;
-    }
     return temp;
   }, [erpBatchStatus, isBatchEditable]);
 
@@ -154,7 +145,7 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
       setColumnsToBeRendered([3, 4, 5, 6, 7, 8, 9]);
     } else {
       setColumnIndicesAllowedToBeSpanned([1, 2, 3]);
-      setColumnsToBeRendered([0, 4, 5, 6, 7, 8]);
+      setColumnsToBeRendered([0, 4, 5, 6, 7, 8, 9, 10]);
     }
   }, [isBatchEditable]);
   const columns = useReactTableCell(

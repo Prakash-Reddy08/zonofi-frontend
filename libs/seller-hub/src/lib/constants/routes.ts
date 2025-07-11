@@ -1,18 +1,24 @@
 export const SELLER_WEBAPP_ROUTES = {
+  SURVEY_FORM: '/form',
+  ERROR_SCREEN: '/error-screen',
   CUSTOMERS_LIST: '/active-customers',
   CUSTOMER_DETAILS: '/active-customer/details',
   ORDERS_LIST: '/orders',
-  READY_TO_DISPATCH: '/ready-to-dispatch',
-  CREATE_INVOICE_SUCCESS: '/success',
   ACCEPT_ORDERS_LIST: '/orders/submitted',
   DRAFT_ORDERS_LIST: '/orders/draft',
   FULFILLED_ORDERS_LIST: '/orders/accepted',
   ORDER_DETAILS: '/order/details',
-  SURVEY_FORM: '/form',
-  ERROR_SCREEN: '/error-screen',
-  ADD_PRODUCT: '/add-product',
+  READY_TO_DISPATCH: '/order/dispatch',
+  CREATE_INVOICE_SUCCESS: '/success',
+  ADD_PRODUCT: '/product/add',
   PRODUCT_AVAILABILITY: '/product/availability',
+  SHARE_PRODUCTS: '/product/share',
   PRICING: '/pricing',
   CUSTOMER_PRICING: '/pricing/customer-pricing',
   CFA_PRICING: '/pricing/cfa-pricing',
+};
+
+export const SELLER_WEBAPP_SHARE_ROUTES = {
+  VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected}`,
+  SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template}`,
 };

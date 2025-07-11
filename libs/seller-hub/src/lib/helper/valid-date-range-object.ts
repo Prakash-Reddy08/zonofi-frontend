@@ -31,3 +31,11 @@ export function isThisWeek(startDate: string, endDate: string): boolean {
 
   return start.isSame(weekStart, 'day') && end.isSame(weekEnd, 'day');
 }
+
+export function isYesterday(startDate: string, endDate: string): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const yesterday = moment().subtract(1, 'day').startOf('day');
+
+  return start.isSame(yesterday) && end.isSame(yesterday);
+}

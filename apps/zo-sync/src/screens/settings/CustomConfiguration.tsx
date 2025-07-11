@@ -121,11 +121,11 @@ const CustomConfiguration: React.FC<Props> = ({
       name: 'CFA',
       isMapped: isCfaMapped,
     },
-    // {
-    //   icon: ZO_SYNC_PNGS.divisionIcon,
-    //   name: 'Divisions',
-    //   isMapped: isDivisionMapped,
-    // },
+    {
+      icon: ZO_SYNC_PNGS.divisionIcon,
+      name: 'Divisions',
+      isMapped: isDivisionMapped,
+    },
   ];
 
   const [openSalesOrder, setOpenSalesOrder] = useState(false);
@@ -320,7 +320,7 @@ const CustomConfiguration: React.FC<Props> = ({
                     />
                     CFA
                   </label>
-                  {/* <label>
+                  <label>
                     <input
                       type="checkbox"
                       checked={config.isSyncDivisions}
@@ -329,7 +329,7 @@ const CustomConfiguration: React.FC<Props> = ({
                       }
                     />
                     Divisions
-                  </label> */}
+                  </label>
                 </div>
               </div>
             </div>

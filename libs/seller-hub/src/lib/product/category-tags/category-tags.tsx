@@ -29,7 +29,7 @@ export const CategoryTags: React.FC<CategoryTagsProps> = ({ categories }) => {
             key={category.categoryId}
             tagName={category.categoryName}
             needTagIcon={false}
-            variant={colorIndex}
+            variant={colorIndex + 1}
           />
         );
       })}

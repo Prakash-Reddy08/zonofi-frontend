@@ -110,9 +110,9 @@ const CustomInstruction = () => {
             case 'CFA_MASTER':
               setIsCfaMapped(isMapped);
               break;
-            // case 'DIVISION_MASTER':
-            //   setIsDivisionMapped(isMapped);
-            //   break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
+              break;
             default:
               break;
           }

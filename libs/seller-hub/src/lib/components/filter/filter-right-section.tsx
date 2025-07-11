@@ -1,0 +1,113 @@
+import React, { ReactNode, useMemo } from 'react';
+import { View } from '../../common';
+import { isEmpty } from 'lodash';
+import { SortItem } from './sort-item';
+import { ListFilterItem } from './list-filter-item';
+import {
+  DateRangeState,
+  FilterRoute,
+  FiltersPayload,
+  ListFilterKey,
+  ListFiltersMap,
+  SortDirection,
+  SortOption,
+  SortOptionsMap,
+} from '@zonofi/zono-money-store';
+import { DateFilterItem } from './date-filter-item';
+import { useUrlDateRange } from '../../hooks';
+import { showDateFilter } from '../../helper';
+
+interface FilterRightSectionProps {
+  currentIndex: number;
+  filters: FiltersPayload;
+  onUpdateFilter: (filter: FiltersPayload) => void;
+  dateRangeSelection?: DateRangeState | null;
+  setDateRangeSelection?: (val: DateRangeState | null) => void;
+  route?: FilterRoute;
+}
+
+export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
+  currentIndex,
+  filters,
+  onUpdateFilter,
+  dateRangeSelection,
+  setDateRangeSelection,
+  route,
+}) => {
+  const { sortOptions = {}, listFilter = {} } = filters;
+  const { dateRangeFromUrl } = useUrlDateRange();
+
+  const onSortItemPress = (itemId: string, direction: SortDirection) => {
+    const updatedSort = Object.fromEntries(
+      Object.entries(sortOptions).map(([key, sortValue]) => {
+        if (itemId === key) {
+          return [key, { ...sortValue, selected: direction } as SortOption];
+        } else return [key, { ...sortValue, selected: false } as SortOption];
+      })
+    ) as SortOptionsMap;
+    onUpdateFilter({ sortOptions: updatedSort });
+  };
+
+  const onFilterItemPress = (filterKey: ListFilterKey, itemId: string) => {
+    const filters = { ...(listFilter?.[filterKey] || {}) };
+    if (filters) {
+      const { multiSelect = false, values = [] } = filters;
+      const updatedData = values.map((x) => {
+        if (x.id === itemId) {
+          return { ...x, selected: !x.selected };
+        } else {
+          if (multiSelect) return x;
+          else return { ...x, selected: false };
+        }
+      });
+      filters.values = updatedData;
+    }
+    const updatedFilters: Partial<ListFiltersMap> = {
+      ...listFilter,
+      [filterKey]: filters,
+    };
+    onUpdateFilter({ listFilter: updatedFilters });
+  };
+
+  const pages: ReactNode[] = useMemo(() => {
+    const filterPages: ReactNode[] = [];
+
+    if (!isEmpty(sortOptions)) {
+      filterPages.push(
+        <SortItem sortOptions={sortOptions} onItemPress={onSortItemPress} />
+      );
+    }
+
+    Object.entries(listFilter).forEach(([filterKey, data]) => {
+      filterPages.push(
+        <ListFilterItem
+          filterKey={filterKey as ListFilterKey}
+          data={data}
+          onItemPress={(id) =>
+            onFilterItemPress(filterKey as ListFilterKey, id)
+          }
+        />
+      );
+    });
+
+    if (
+      showDateFilter(route as FilterRoute) &&
+      dateRangeFromUrl?.startDate &&
+      dateRangeFromUrl?.endDate
+    ) {
+      filterPages.push(
+        <DateFilterItem
+          data={dateRangeFromUrl as DateRangeState}
+          dateRangeSelection={dateRangeSelection as DateRangeState}
+          setDateRangeSelection={
+            setDateRangeSelection as (val: DateRangeState | null) => void
+          }
+        />
+      );
+    }
+
+    return filterPages;
+  }, [listFilter, sortOptions, dateRangeFromUrl]);
+
+  return <View className="filter-modal-right-box">{pages[currentIndex]}</View>;
+};

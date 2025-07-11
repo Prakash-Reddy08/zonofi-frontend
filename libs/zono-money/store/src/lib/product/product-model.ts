@@ -37,6 +37,8 @@ export interface ProductsRequestBody {
   sortBy?: string;
   customerId?: string;
   productVariantIds?: number[];
+  groupByProduct?: boolean;
+  schemeType?: string[];
 }
 
 export interface CategoryFilterItem {
@@ -388,6 +390,8 @@ export enum ProductCardVariant {
   ORDER_REPLACE = 'order-replace',
   STOCK = 'stock',
   EDIT_PRICE = 'edit-price',
+  SHARE_PRODUCT = 'share-product',
+  VIEW_PRODUCT = 'view-product',
 }
 
 export interface CreateProductResponse {
@@ -509,4 +513,13 @@ interface Categories {
 interface ProductAttribute {
   baseUom: string;
   packSize: number;
+}
+
+export interface BulkProductUpdateRequest {
+  sellerWorkspaceId: string;
+  items: Omit<CreateProductRequest, 'workspaceId'>[];
+}
+
+export enum SelectedTemplateType {
+  PARENT_PRODUCT_CATALOGUE = 'parent_product_catalouge',
 }

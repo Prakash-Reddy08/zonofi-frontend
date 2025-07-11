@@ -14,8 +14,7 @@ export const useActiveCustomersList = () => {
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
-  const { dateRangeSelection: appliedDateRange, updateRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [getActiveCustomersApi, activeCustomersApiResponse] =

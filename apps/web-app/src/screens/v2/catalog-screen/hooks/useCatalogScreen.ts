@@ -310,6 +310,7 @@ export const useCatalogScreen = () => {
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
         productVariantIds: pvIdsPayload,
+        groupByProduct: true,
         ...(searchKey?.length === 0
           ? {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),

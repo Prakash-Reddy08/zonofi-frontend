@@ -280,9 +280,11 @@ export const useOrderDetailsApi = ({
   }, [checkoutApiResponse]);
 
   useEffect(() => {
-    processOrderPatchResponse(addDiscountApiResponse, () => {
-      PODetailsApiCall();
-    });
+    processOrderPatchResponse(
+      addDiscountApiResponse,
+      () => PODetailsApiCall(),
+      'Discount Applied Successfully'
+    );
   }, [addDiscountApiResponse]);
 
   const onReplacePress = (lineItem: POLine, type: ProductCardVariant) => {

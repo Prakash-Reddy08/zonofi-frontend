@@ -65,6 +65,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
 
   const [beatPlanType, setBeatPlanType] = useState<string>('');
 
@@ -92,7 +93,7 @@ export const useBeatPlanRouteContainerHook = () => {
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListInputItem[]>([]);
-  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedDateRange = useAppSelector(

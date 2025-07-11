@@ -4,8 +4,11 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
 interface AddMemberDropDownProps {
-  openMemberDrawer: boolean;
-  setOpenMemberDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openMemberDrawer: {
+    open: boolean;
+    drawer: string;
+  };
+  setOpenMemberDrawer: React.Dispatch<React.SetStateAction<any>>;
 }
 
 export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
@@ -20,7 +23,10 @@ export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
         onClick={() => {
           // setPopup(!popup);
           //   goToCreateSegment();
-          setOpenMemberDrawer(true);
+          setOpenMemberDrawer({
+            open: true,
+            drawer: 'new',
+          });
         }}
       >
         <Button
