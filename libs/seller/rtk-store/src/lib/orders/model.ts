@@ -2356,3 +2356,10 @@ export interface CreateTagResponse {
   isArchived: boolean;
   id: number;
 }
+
+export interface CreateTrailOrderRequest {
+  customerId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface CreateTrailOrderResponse {}

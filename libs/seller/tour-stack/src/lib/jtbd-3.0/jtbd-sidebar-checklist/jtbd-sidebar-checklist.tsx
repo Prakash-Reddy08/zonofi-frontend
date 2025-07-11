@@ -1,5 +1,5 @@
 import React from 'react';
-import './sidebar-checklist.scss';
+import './jtbd-sidebar-checklist.scss';
 import { CustomSvg, SHARED_SVGS, SpotlightCard } from '@zonofi/shared';
 import { Accordion, AccordionDetails, AccordionSummary } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -10,7 +10,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
-interface ChecklistProps {
+interface JTBDSidebarChecklistProps {
   checklistData: JTBDGroupData;
   expandedIndexes: Set<number>;
   handleChange: (
@@ -19,7 +19,7 @@ interface ChecklistProps {
   handleItemClick: (item: JTBDItemData) => void;
 }
 
-export const SidebarCheckList: React.FC<ChecklistProps> = ({
+export const JTBDSidebarCheckList: React.FC<JTBDSidebarChecklistProps> = ({
   checklistData,
   expandedIndexes,
   handleChange,
