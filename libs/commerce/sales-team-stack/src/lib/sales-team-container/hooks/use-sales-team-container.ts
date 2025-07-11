@@ -55,7 +55,7 @@ export const useSalesTeamContainer = () => {
       includeTeamCustomersMapping: true,
       includePendingInvites: true,
       includeBeatPlanCount: true,
-      userType: 'Sales',
+      userType: ['Sales'],
       includeInactive: true,
     });
   };
