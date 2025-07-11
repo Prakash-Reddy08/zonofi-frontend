@@ -1572,6 +1572,7 @@ export interface WeeklySalesReportResponse {
     route: string;
     dynamicSegmentId: string;
     dynamicSegment: string;
+    totalSalesValue: string;
   }[];
 }
 export interface MonthlySalesReportRequest {
@@ -1596,12 +1597,26 @@ export interface MonthlySalesReportRoute {
 export interface MonthlySalesReportMetrics {
   totalSales: string;
   totalSalesPercentInc: string;
+  totalSalesValue: string;
+  totalSalesValuePercentInc: string;
+  totalFieldSales: string;
+  totalFieldSalesPercentInc: string;
+  totalFieldSalesValue: string;
+  totalFieldSalesValuePercentInc: string;
+  totalInvoices: string;
+  totalInvoicesPercentInc: string;
+  totalInvoiceValue: string;
+  totalInvoiceValuePercentInc: string;
   meetingsPlanned: string;
   meetingsPlannedPercentInc: string;
   meetingsAchieved: string;
   meetingsAchievedPercentInc: string;
-  totalFieldSales: string;
-  totalFieldSalesPercentInc: string;
-  totalInvoiceValue: string;
-  totalInvoiceValuePercentInc: string;
+  prevTotalSales: string;
+  prevTotalSalesValue: string;
+  prevTotalFieldSales: string;
+  prevTotalFieldSalesValue: string;
+  prevTotalInvoices: string;
+  prevTotalInvoiceValue: string;
+  prevMeetingsPlanned: string;
+  prevMeetingsAchieved: string;
 }

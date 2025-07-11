@@ -25,3 +25,24 @@
   align-items: center;
   justify-content: center;
 }
+
+.monthly-sales-trends-metric-chips {
+  display: flex;
+  margin: auto;
+  gap: 8px;
+}
+.monthly-sales-trends-metric-chip {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  padding: 4px 8px;
+  border-radius: 50px;
+  background-color: #fff;
+  color: #000000;
+  font-size: 14px;
+  &.selected {
+    border: 1px solid #32a7e8;
+    background-color: #ceeaf9;
+  }
+}

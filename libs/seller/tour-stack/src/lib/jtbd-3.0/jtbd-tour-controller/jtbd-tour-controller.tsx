@@ -9,6 +9,7 @@ export const JTBDTourController: React.FC = () => {
   const {
     currentTooltipId,
     currentTooltipIndex,
+    holdTourRun,
     isJtbdTourActive,
     joyrideRef,
     setHoldTourRun,
@@ -18,10 +19,10 @@ export const JTBDTourController: React.FC = () => {
   return (
     <Joyride
       ref={joyrideRef}
-      key={currentTooltipId}
+      key={`${currentTooltipId}-${currentTooltipIndex}`}
       steps={steps}
       tooltipComponent={JTBDTourTooltip}
-      run={isJtbdTourActive}
+      run={isJtbdTourActive && !holdTourRun && !!currentTooltipId}
       stepIndex={currentTooltipIndex}
       continuous
       disableScrolling

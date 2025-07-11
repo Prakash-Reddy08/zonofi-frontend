@@ -607,6 +607,9 @@ import CaptureOrdersImage from './pngs/capture-orders-image.png';
 import IntegrateFieldImage from './pngs/integrate-field-image.png';
 import LetAIHandleImage from './pngs/letAI-handle-image.png';
 import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
+import ProductsTooltipImage from './pngs/products-tooltip-image.png';
+import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
+import { ReactComponent as AvatarNew } from './svgs/avatar-new.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -720,6 +723,8 @@ export const SHARED_PNGS = {
   LetAIHandleImage,
   SmartCampaignsImage,
   CaptureOrdersImage,
+  ProductsTooltipImage,
+  WelcomeScreenMask,
 };
 
 export const SHARED_SVGS = {
@@ -1221,6 +1226,7 @@ export const SHARED_SVGS = {
   GreenCheckIcon,
   DeleteNewIcon: DeleteNewIconComponent,
   BulbWithSettings,
+  AvatarNew,
 };
 
 export * from './svgs/sidebar-icons';

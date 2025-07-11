@@ -16,3 +16,12 @@ export type ValidationRule = (
   value: string,
   error?: string
 ) => ValidationResult;
+
+export enum DateRangeKeys {
+  Today = 'Today',
+  Yesterday = 'Yesterday',
+  ThisWeek = 'This Week',
+  LastWeek = 'Last Week',
+  ThisMonth = 'This Month',
+  Last3Months = 'Last 3 Months',
+}

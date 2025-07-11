@@ -2,10 +2,13 @@
 import { useState, useMemo, useEffect } from 'react';
 import moment, { Moment } from 'moment';
 import {
+  ClockInRecord,
   VisitResponse,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
+  useCustomerLocationUpdateMutation,
+  useLazyClockInHistoryQuery,
   useLazyGetWebVisitsQuery,
   type GetBeatPlanByRouteResponse,
   type GetBeatPlanByTeamMemberResponse,
@@ -14,6 +17,8 @@ import type { option } from '@zonofi/zo-components';
 import type { ListItemOptions } from '../beat-plan-calendar-view';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { VisitLocationStatus } from '@zonofi/common';
+import { useGoogleAddress } from './useGoogleAddress';
+import _ from 'lodash';
 
 export interface SimpleEvent {
   id: string;
@@ -56,22 +61,54 @@ export function useBeatPlanCalendar({
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
     BeatPlanTypeEnum.Routes
   );
+  const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
+  const [modifyLocation, setModifyLocation] = useState('');
   const [selectedData, setSelectedData] = useState<ListItemOptions>({
     id: '',
     value: '',
     label: '',
   });
+  const [selectedId, setSelectedId] = useState('');
 
   const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
+  const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
   const workSpace = useAppSelector(getWorkspace);
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [hoveredEvents, setHoveredEvents] = useState<SimpleEvent[]>([]);
   const [hoveredDate, setHoveredDate] = useState<string>('');
 
+  const [selectedRouteIds, setSelectedRouteIds] = useState<string[] | null>(
+    null
+  );
+  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+
+  const { getLocation } = useGoogleAddress();
+
   const [userVisitActivity, setUserVisitActivity] = useState<{
     [date: string]: VisitResponse[];
   }>({});
+  const [updateLatLng] = useCustomerLocationUpdateMutation();
+  const [updateCustomer, setUpdateCustomer] = useState('');
+  const [updateCustomerLatLng, setUpdateCustomerLatLng] = useState<{
+    lat: number;
+    lng: number;
+  }>({
+    lat: null,
+    lng: null,
+  });
+
+  const [updatedLatLng, setUpdatedLatLng] = useState<{
+    id: string;
+    name: string;
+    latLng: { lat: number; lng: number };
+  }>({
+    name: '',
+    id: '',
+    latLng: { lat: null, lng: null },
+  });
+
+  const [location, setLocation] = useState<string | null>(null);
 
   const [latLngData, setLatLngData] = useState<
     {
@@ -93,6 +130,9 @@ export function useBeatPlanCalendar({
   const prevMonth = () =>
     setCurrentMonth((m) => m.clone().subtract(1, 'month'));
   const nextMonth = () => setCurrentMonth((m) => m.clone().add(1, 'month'));
+
+  //selected date
+  const selectedDate = hoveredEvents?.[0]?.date;
 
   // Calendar grid data
   const daysOfWeek = moment.weekdays();
@@ -137,6 +177,12 @@ export function useBeatPlanCalendar({
   };
 
   useEffect(() => {
+    if (userColckInRes.isSuccess) {
+      setUserColckinData(userColckInRes?.data?.records);
+    }
+  }, [userColckInRes]);
+
+  useEffect(() => {
     if (currentMonth && selectedData?.id) {
       if (sortBy === BeatPlanTypeEnum.Routes) {
         onFetchByRoute(selectedData?.id, monthStart, monthEnd);
@@ -145,6 +191,20 @@ export function useBeatPlanCalendar({
       }
     }
   }, [currentMonth, sortBy, selectedData?.id]);
+
+  useEffect(() => {
+    getUserColckIn({
+      sellerWorkspaceId: workSpace.id,
+      teamMemberId: '',
+      startDate: moment(hoveredEvents?.[0]?.date)
+        ?.format('YYYY-MM-DD')
+        ?.toString(),
+      endDate: moment(hoveredEvents?.[0]?.date)
+        ?.add(1, 'day')
+        ?.format('YYYY-MM-DD')
+        .toString(),
+    });
+  }, [hoveredEvents]);
 
   useEffect(() => {
     if (routesList) {
@@ -202,6 +262,7 @@ export function useBeatPlanCalendar({
         ?.format('YYYY-MM-DD')
         ?.toString(),
       endDate: moment(hoveredEvents?.[0]?.date)
+        ?.add(1, 'day')
         ?.format('YYYY-MM-DD')
         .toString(),
 
@@ -209,9 +270,63 @@ export function useBeatPlanCalendar({
     });
   };
 
+  const getVisitData = (userDate: string) => {
+    return userVisitActivity[userDate];
+  };
+
+  const updateLoaction = (visitId: string) => {
+    if (!_.isEmpty(updateCustomer)) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updateCustomerLatLng.lat,
+          lng: updateCustomerLatLng.lng,
+          physicalAddress: location ?? '',
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
+    }
+
+    if (
+      updatedLatLng.latLng.lat !== null &&
+      updatedLatLng.latLng.lng !== null
+    ) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updatedLatLng.latLng.lat,
+          lng: updatedLatLng.latLng.lng,
+          physicalAddress: updatedLatLng.name,
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
+    }
+  };
+
   useEffect(() => {
     getUserActivity();
   }, [hoveredEvents]);
+
+  useEffect(() => {
+    const data = useActivityRes?.data
+      ?.map((x) => x?.visits)
+      .flat()
+      ?.filter((visit) => visit.id === updateCustomer)
+      .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
+    data && setUpdateCustomerLatLng(data);
+    const fetchLocation = async () => {
+      if (data?.lat && data?.lng) {
+        const loc = await getLocation(Number(data?.lat), Number(data?.lng));
+        setLocation(loc);
+      }
+    };
+
+    fetchLocation();
+  }, [updateCustomer]);
 
   return {
     currentMonth,
@@ -232,5 +347,21 @@ export function useBeatPlanCalendar({
     setHoveredEvents,
     hoveredDate,
     setHoveredDate,
+    getVisitData,
+    VisitsRes: useActivityRes?.data,
+    modifyLocation,
+    setModifyLocation,
+    userClockInData,
+    selectedId,
+    setSelectedId,
+    selectedDate,
+    updatedLatLng,
+    setUpdatedLatLng,
+    setUpdateCustomer,
+    updateLoaction,
+    selectedRouteIds,
+    setSelectedRouteIds,
+    selectedFolderId,
+    setSelectedFolderId,
   };
 }

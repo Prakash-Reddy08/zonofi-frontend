@@ -4,6 +4,8 @@ import { isEmpty } from 'lodash';
 import { SortItem } from './sort-item';
 import { ListFilterItem } from './list-filter-item';
 import {
+  DateRangeState,
+  FilterRoute,
   FiltersPayload,
   ListFilterKey,
   ListFiltersMap,
@@ -11,19 +13,29 @@ import {
   SortOption,
   SortOptionsMap,
 } from '@zonofi/zono-money-store';
+import { DateFilterItem } from './date-filter-item';
+import { useUrlDateRange } from '../../hooks';
+import { showDateFilter } from '../../helper';
 
 interface FilterRightSectionProps {
   currentIndex: number;
   filters: FiltersPayload;
   onUpdateFilter: (filter: FiltersPayload) => void;
+  dateRangeSelection?: DateRangeState | null;
+  setDateRangeSelection?: (val: DateRangeState | null) => void;
+  route?: FilterRoute;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   currentIndex,
   filters,
   onUpdateFilter,
+  dateRangeSelection,
+  setDateRangeSelection,
+  route,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
+  const { dateRangeFromUrl } = useUrlDateRange();
 
   const onSortItemPress = (itemId: string, direction: SortDirection) => {
     const updatedSort = Object.fromEntries(
@@ -78,8 +90,24 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
       );
     });
 
+    if (
+      showDateFilter(route as FilterRoute) &&
+      dateRangeFromUrl?.startDate &&
+      dateRangeFromUrl?.endDate
+    ) {
+      filterPages.push(
+        <DateFilterItem
+          data={dateRangeFromUrl as DateRangeState}
+          dateRangeSelection={dateRangeSelection as DateRangeState}
+          setDateRangeSelection={
+            setDateRangeSelection as (val: DateRangeState | null) => void
+          }
+        />
+      );
+    }
+
     return filterPages;
-  }, [listFilter, sortOptions]);
+  }, [listFilter, sortOptions, dateRangeFromUrl]);
 
   return <View className="filter-modal-right-box">{pages[currentIndex]}</View>;
 };
