@@ -475,7 +475,7 @@ export const useProductsList = ({
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
-  const getProductListActions = (product: any) => {
+  const getProductListActions = (product: ProductVariants) => {
     return [
       {
         icon: SHARED_SVGS.EditIcon,
@@ -516,7 +516,7 @@ export const useProductsList = ({
         size: 24,
         onClick: () => {
           onClickDisableEnable &&
-            onClickDisableEnable(product?.id, product?.productId);
+            onClickDisableEnable(product?.productVariantId, product?.productId);
         },
         fontColor: product?.enabled ? '#DD360C' : 'black',
       },
