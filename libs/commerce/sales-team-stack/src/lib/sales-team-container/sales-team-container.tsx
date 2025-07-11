@@ -3,6 +3,7 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   SHARED_SVGS,
+  TableSkeleton,
   ToastNew,
   WarningModal,
 } from '@zonofi/shared';
@@ -30,6 +31,7 @@ export const SalesTeamContainer: React.FC = () => {
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
     actionToastData,
+    fetchTeamMembersApi,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
@@ -53,7 +55,10 @@ export const SalesTeamContainer: React.FC = () => {
               </span>
               <div className="sales-team-container-list-right-below">
                 <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                  +91 {eachSales?.mobile.slice(3)}
+                  {`+91 ${eachSales?.mobile
+                    .replace(/^0/, '')
+                    .slice(2)
+                    .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
                 </span>
                 <span className="sales-team-container-list-right-below-code primary-font-regular">
                   • Code:{eachSales?.employeeCode}
@@ -89,7 +94,9 @@ export const SalesTeamContainer: React.FC = () => {
             </span>
           ) : (
             <span className="sales-team-beat-plan primary-font-semibold">
-              +Assign
+              {eachSales?.beatPlansCount > 0
+                ? eachSales?.beatPlansCount
+                : '+Assign'}
             </span>
           ),
         action: (
@@ -197,6 +204,7 @@ export const SalesTeamContainer: React.FC = () => {
           text: 'Last Updated at 7th July, 2025 05:14:17 AM',
           fontSize: 14,
         }}
+        refreshOnClickEvent={fetchTeamMembersApi}
         extraJSXElements={[
           <AddMemberDropDown
             openMemberDrawer={openMemberDrawer}
@@ -204,21 +212,27 @@ export const SalesTeamContainer: React.FC = () => {
           />,
         ]}
       />
-      <div className="sales-team-container-table">
-        <AllInclusiveTable
-          columns={columns}
-          data={getColumnData() || []}
-          overrideCellWidth={true}
-          headerPaddingLeft={28}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-          wrapperClassName={
-            'fixActionColumn product-data-table tour-campaign-data-table'
-          }
-        />
-      </div>
+      {fetchTeamMembersResponse?.isLoading ? (
+        <div className="sales-team-loader-container">
+          <TableSkeleton columnCount={4} />
+        </div>
+      ) : (
+        <div className="sales-team-container-table">
+          <AllInclusiveTable
+            columns={columns}
+            data={getColumnData() || []}
+            overrideCellWidth={true}
+            headerPaddingLeft={28}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+            wrapperClassName={
+              'fixActionColumn product-data-table tour-campaign-data-table'
+            }
+          />
+        </div>
+      )}
       <AddSalesTeamDrawer
         openMemberDrawer={openMemberDrawer}
         addSalesTeamDetails={addSalesTeamDetails}

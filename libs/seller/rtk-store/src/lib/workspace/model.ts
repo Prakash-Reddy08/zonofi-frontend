@@ -17,6 +17,7 @@ export interface Workspace {
   isoLanguageCode: string;
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
+  industry?: string;
   workspaceMembers: WorkspaceMember[];
   client: Client[];
   principal: Principal[];
