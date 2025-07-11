@@ -61,14 +61,6 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     onUpdateFilter({ listFilter: updatedFilters });
   };
 
-  const onDateItemPress = (id: string, dates?: DateRangeItem) => {
-    if (id === 'Custom') {
-      // onClose?.();
-    } else {
-      // onUpdateFilter?.({ dateRange: dates });
-    }
-  };
-
   const pages: ReactNode[] = useMemo(() => {
     const filterPages: ReactNode[] = [];
 
@@ -92,10 +84,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
 
     if (dateRangeFromUrl?.startDate && dateRangeFromUrl?.endDate) {
       filterPages.push(
-        <DateFilterItem
-          data={dateRangeFromUrl as DateRangeItem}
-          onItemPress={onDateItemPress}
-        />
+        <DateFilterItem data={dateRangeFromUrl as DateRangeItem} />
       );
     }
 
