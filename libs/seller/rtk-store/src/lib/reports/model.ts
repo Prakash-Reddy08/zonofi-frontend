@@ -1572,6 +1572,7 @@ export interface WeeklySalesReportResponse {
     route: string;
     dynamicSegmentId: string;
     dynamicSegment: string;
+    totalSalesValue: string;
   }[];
 }
 export interface MonthlySalesReportRequest {

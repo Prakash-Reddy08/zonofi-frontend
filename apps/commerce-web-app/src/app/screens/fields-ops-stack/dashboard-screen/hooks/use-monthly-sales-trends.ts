@@ -1,12 +1,22 @@
 import {
+  MonthlySalesReportMetrics,
   MonthlySalesReportResponse,
   getWorkspaceId,
   useAppSelector,
   useGetMonthlySalesReportMutation,
+  useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { EChartsOption } from 'echarts';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
+
+enum MetricsEnum {
+  TOTAL_SALES = 'TOTAL_SALES',
+  MEETINGS_PLANED = 'MEETINGS_PLANED',
+  MEETINGS_ACHIEVED = 'MEETINGS_ACHIEVED',
+  TOTAL_FIELD_SALES = 'TOTAL_FIELD_SALES',
+  TOTAL_INVOICE_VALUE = 'TOTAL_INVOICE_VALUE',
+}
 
 const colorPalettes = [
   {
@@ -160,15 +170,102 @@ const colorPalettes = [
     ],
   },
 ];
+
 export const useMonthlySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getMonthlySalesReportAPI, getMonthlySalesReportAPIResponse] =
     useGetMonthlySalesReportMutation();
   const [date, setDate] = useState(new Date());
+  const [metricChips, setMetricChips] = useState<
+    {
+      id: MetricsEnum;
+      name: string;
+      isSelected: boolean;
+    }[]
+  >([
+    {
+      id: MetricsEnum.TOTAL_SALES,
+      name: 'Total Sales',
+      isSelected: true,
+    },
+    {
+      id: MetricsEnum.MEETINGS_PLANED,
+      name: 'Meetings Planned',
+      isSelected: false,
+    },
+    {
+      id: MetricsEnum.MEETINGS_ACHIEVED,
+      name: 'Meetings Achieved',
+      isSelected: false,
+    },
+    {
+      id: MetricsEnum.TOTAL_FIELD_SALES,
+      name: 'Total Field Sales',
+      isSelected: false,
+    },
+    {
+      id: MetricsEnum.TOTAL_INVOICE_VALUE,
+      name: 'Total Invoice Value',
+      isSelected: false,
+    },
+  ]);
+
+  const selectedMetric = metricChips.find((chip) => chip.isSelected);
+
+  const getMetricValue = (
+    metrics: MonthlySalesReportMetrics,
+    metricType: MetricsEnum
+  ) => {
+    switch (metricType) {
+      case MetricsEnum.TOTAL_SALES:
+        return {
+          value: metrics.totalSales,
+          percentInc: metrics.totalSalesPercentInc,
+          label: 'Total Sales',
+          isLakhs: true,
+        };
+      case MetricsEnum.MEETINGS_PLANED:
+        return {
+          value: metrics.meetingsPlanned,
+          percentInc: metrics.meetingsPlannedPercentInc,
+          label: 'Meetings Planned',
+          isLakhs: false,
+        };
+      case MetricsEnum.MEETINGS_ACHIEVED:
+        return {
+          value: metrics.meetingsAchieved,
+          percentInc: metrics.meetingsAchievedPercentInc,
+          label: 'Meetings Achieved',
+          isLakhs: false,
+        };
+      case MetricsEnum.TOTAL_FIELD_SALES:
+        return {
+          value: metrics.totalFieldSales,
+          percentInc: metrics.totalFieldSalesPercentInc,
+          label: 'Total Field Sales',
+          isLakhs: true,
+        };
+      case MetricsEnum.TOTAL_INVOICE_VALUE:
+        return {
+          value: metrics.totalInvoiceValue,
+          percentInc: metrics.totalInvoiceValuePercentInc,
+          label: 'Total Invoice Value',
+          isLakhs: true,
+        };
+      default:
+        return {
+          value: metrics.totalSales,
+          percentInc: metrics.totalSalesPercentInc,
+          label: 'Total Sales',
+          isLakhs: true,
+        };
+    }
+  };
 
   const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
-    if (!data) return [];
+    if (!data || !selectedMetric) return [];
+
     const routes = data.route.route;
     const treemapData = [];
     const othersGroup = [];
@@ -182,18 +279,26 @@ export const useMonthlySalesTrends = () => {
         const currentPalette =
           colorPalettes[parentIndex % colorPalettes.length];
 
-        const children = route.route.map((child, childIndex: number) => ({
-          name: child.name,
-          value: toLakhs(child.metrics.totalSales),
-          percentInc: child.metrics.totalSalesPercentInc,
-          metrics: child.metrics,
-          itemStyle: {
-            color:
-              currentPalette.children[
-                childIndex % currentPalette.children.length
-              ],
-          },
-        }));
+        const children = route.route.map((child, childIndex: number) => {
+          const metricData = getMetricValue(child.metrics, selectedMetric.id);
+          const displayValue = metricData.isLakhs
+            ? toLakhs(metricData.value)
+            : parseFloat(metricData.value || '0');
+
+          return {
+            name: child.name,
+            value: displayValue,
+            percentInc: metricData.percentInc,
+            metrics: child.metrics,
+            metricType: selectedMetric.id,
+            itemStyle: {
+              color:
+                currentPalette.children[
+                  childIndex % currentPalette.children.length
+                ],
+            },
+          };
+        });
 
         const totalValue = children.reduce(
           (sum: number, child) => sum + child.value,
@@ -211,11 +316,17 @@ export const useMonthlySalesTrends = () => {
 
         parentIndex++;
       } else {
+        const metricData = getMetricValue(route.metrics, selectedMetric.id);
+        const displayValue = metricData.isLakhs
+          ? toLakhs(metricData.value)
+          : parseFloat(metricData.value || '0');
+
         othersGroup.push({
           name: route.name,
-          value: toLakhs(route.metrics.totalSales),
+          value: displayValue,
           metrics: route.metrics,
-          percentInc: route.metrics.totalSalesPercentInc,
+          percentInc: metricData.percentInc,
+          metricType: selectedMetric.id,
           itemStyle: {
             color: '#E0E0E0',
           },
@@ -247,6 +358,7 @@ export const useMonthlySalesTrends = () => {
 
     return treemapData;
   };
+
   const treemapData = transformDataForTreemap(
     getMonthlySalesReportAPIResponse?.data
   );
@@ -262,14 +374,62 @@ export const useMonthlySalesTrends = () => {
       formatter: function (params: any) {
         const data = params.data;
         const metrics = data?.metrics;
-        if (!metrics) return '';
+        if (!metrics || !selectedMetric) return '';
 
         const toLakhs = (num: string) =>
           '₹' + ((parseFloat(num) || 0) / 100000).toFixed(2) + ' Lakhs';
 
-        const percentInc = parseFloat(metrics.meetingsPlannedPercentInc || 0);
+        const primaryMetricData = getMetricValue(metrics, selectedMetric.id);
+        const percentInc = parseFloat(primaryMetricData.percentInc || '0');
         const percentColor = percentInc >= 0 ? '#2ABB7F' : '#F44336';
         const arrow = percentInc >= 0 ? '↑' : '↓';
+
+        const primaryValue = primaryMetricData.isLakhs
+          ? toLakhs(primaryMetricData.value)
+          : primaryMetricData.value;
+
+        let detailsHtml = '';
+
+        if (selectedMetric.id !== MetricsEnum.MEETINGS_PLANED) {
+          detailsHtml += `
+            <div style="margin: 4px 0;">
+              <strong>${metrics.meetingsPlanned}</strong> <span style="color: #888; font-size: 12px;">Meetings Planned</span>
+            </div>`;
+        }
+
+        if (selectedMetric.id !== MetricsEnum.MEETINGS_ACHIEVED) {
+          detailsHtml += `
+            <div style="margin: 4px 0;">
+              <strong>${metrics.meetingsAchieved}</strong> <span style="color: #888; font-size: 12px;">Meetings Achieved</span>
+            </div>`;
+        }
+
+        if (selectedMetric.id !== MetricsEnum.TOTAL_SALES) {
+          detailsHtml += `
+            <div style="margin: 4px 0;">
+              <strong>${toLakhs(
+                metrics.totalSales
+              )}</strong> <span style="color: #888; font-size: 12px;">Total Sales</span>
+            </div>`;
+        }
+
+        if (selectedMetric.id !== MetricsEnum.TOTAL_FIELD_SALES) {
+          detailsHtml += `
+            <div style="margin: 4px 0;">
+              <strong>${toLakhs(
+                metrics.totalFieldSales
+              )}</strong> <span style="color: #888; font-size: 12px;">Total Field Sales</span>
+            </div>`;
+        }
+
+        if (selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE) {
+          detailsHtml += `
+            <div style="margin: 4px 0;">
+              <strong>${toLakhs(
+                metrics.totalInvoiceValue
+              )}</strong> <span style="color: #888; font-size: 12px;">Total Invoice Value</span>
+            </div>`;
+        }
 
         return `
       <div style="font-family: 'Segoe UI', sans-serif; width: 250px; border-radius: 10px; overflow: hidden;">
@@ -283,34 +443,15 @@ export const useMonthlySalesTrends = () => {
         </div>
         <div style="padding: 12px; font-size: 13px; color: #444;">
           <div style="margin-bottom: 8px;">
-            <strong style="font-size: 20px; color: #222;">${
-              metrics.meetingsPlanned
-            }</strong>
+            <strong style="font-size: 20px; color: #222;">${primaryValue}</strong>
             <span style="color: ${percentColor}; font-weight: 600; margin-left: 6px;">${arrow} ${
-          metrics.meetingsPlannedPercentInc
+          primaryMetricData.percentInc || '0'
         }%</span>
-            <div style="color: #888; font-size: 12px;">Meetings Planned</div>
+            <div style="color: #888; font-size: 12px;">${
+              primaryMetricData.label
+            }</div>
           </div>
-          <div style="margin: 4px 0;">
-            <strong>${
-              metrics.meetingsAchieved
-            }</strong> <span style="color: #888; font-size: 12px;">Meetings Achieved</span>
-          </div>
-          <div style="margin: 4px 0;">
-            <strong>${toLakhs(
-              metrics.totalSales
-            )}</strong> <span style="color: #888; font-size: 12px;">Total Sales</span>
-          </div>
-          <div style="margin: 4px 0;">
-            <strong>${toLakhs(
-              metrics.totalFieldSales
-            )}</strong> <span style="color: #888; font-size: 12px;">Total Field Sales</span>
-          </div>
-          <div style="margin: 4px 0;">
-            <strong>${toLakhs(
-              metrics.totalInvoiceValue
-            )}</strong> <span style="color: #888; font-size: 12px;">Total Invoice Value</span>
-          </div>
+          ${detailsHtml}
         </div>
       </div>
     `;
@@ -329,10 +470,6 @@ export const useMonthlySalesTrends = () => {
           fontSize: 14,
           fontWeight: 'bold',
         },
-        // upperLabel: {
-        //   show: true,
-        //   align: 'center',
-        // },
         levels: [
           {
             itemStyle: {
@@ -384,7 +521,14 @@ export const useMonthlySalesTrends = () => {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);
                 const percentSymbol = percent >= 0 ? '+' : '';
-                return `{valueStyle|${data.value}L}\n{nameStyle|${data.name}}\n{percentStyle|${percentSymbol}${data.percentInc}%}`;
+                const suffix =
+                  selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
+                  selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
+                  selectedMetric?.id === MetricsEnum.TOTAL_INVOICE_VALUE
+                    ? 'L'
+                    : '';
+
+                return `{valueStyle|${data.value}${suffix}}\n{nameStyle|${data.name}}\n{percentStyle|${percentSymbol}${data.percentInc}%}`;
               },
               rich: {
                 valueStyle: {
@@ -429,5 +573,13 @@ export const useMonthlySalesTrends = () => {
       },
     });
   }, [date]);
-  return { option, date, setDate, getMonthlySalesReportAPIResponse };
+
+  return {
+    option,
+    date,
+    setDate,
+    getMonthlySalesReportAPIResponse,
+    metricChips,
+    setMetricChips,
+  };
 };
