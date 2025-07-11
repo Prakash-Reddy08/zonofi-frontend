@@ -5,6 +5,7 @@ import { useMonthlySalesTrends } from '../../hooks/use-monthly-sales-trends';
 import 'react-datepicker/dist/react-datepicker.css';
 import { YearAndMonthPicker } from './year-month-picker';
 import { Skeleton } from '@mui/material';
+import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
 export const MonthlySalesTrends = () => {
   const {
     option,
@@ -13,6 +14,9 @@ export const MonthlySalesTrends = () => {
     getMonthlySalesReportAPIResponse,
     metricChips,
     setMetricChips,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
   } = useMonthlySalesTrends();
 
   return (
@@ -22,10 +26,17 @@ export const MonthlySalesTrends = () => {
           Monthly Sales Trends
         </div>
         <div className="monthly-sales-trends-header-right">
+          <MultiRouteSelect
+            options={allRoutesResponse?.data?.folders || []}
+            selectedFolderId={selectedFolderId}
+            showRoutes={false}
+            setSelectedFolderId={setSelectedFolderId}
+          />
           <YearAndMonthPicker date={date} setDate={setDate} />
         </div>
       </div>
-      {getMonthlySalesReportAPIResponse.isLoading ? (
+      {getMonthlySalesReportAPIResponse.isLoading ||
+      allRoutesResponse.isLoading ? (
         <Skeleton
           animation="wave"
           variant="text"

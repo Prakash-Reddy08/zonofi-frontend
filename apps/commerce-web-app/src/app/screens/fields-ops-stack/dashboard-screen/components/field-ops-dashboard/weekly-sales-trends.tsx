@@ -5,6 +5,7 @@ import { useWeeklySalesTrends } from '../../hooks/use-weekly-sales-trends';
 import { YearAndMonthPicker } from './year-month-picker';
 import { Skeleton } from '@mui/material';
 import { SearchableDropdown } from '@zonofi/shared';
+import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
 export const WeeklySalesTrends: React.FC = () => {
   const {
     option,
@@ -14,6 +15,9 @@ export const WeeklySalesTrends: React.FC = () => {
     fetchSegmentsData,
     selectedSegment,
     setSelectedSegment,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
   } = useWeeklySalesTrends();
 
   return (
@@ -23,6 +27,12 @@ export const WeeklySalesTrends: React.FC = () => {
           Weekly Sales Trends
         </div>
         <div className="weekly-sales-trends-header-right">
+          <MultiRouteSelect
+            options={allRoutesResponse?.data?.folders || []}
+            selectedFolderId={selectedFolderId}
+            showRoutes={false}
+            setSelectedFolderId={setSelectedFolderId}
+          />
           <SearchableDropdown
             fetchOptions={fetchSegmentsData}
             onChange={(selected) => {
@@ -40,7 +50,8 @@ export const WeeklySalesTrends: React.FC = () => {
           <YearAndMonthPicker date={date} setDate={setDate} />
         </div>
       </div>
-      {getWeeklySalesReportAPIResponse.isLoading ? (
+      {getWeeklySalesReportAPIResponse.isLoading ||
+      allRoutesResponse.isLoading ? (
         <Skeleton
           animation="wave"
           variant="text"

@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetWeeklySalesReportMutation,
+  useLazyGetAllGroupsQuery,
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -18,7 +19,10 @@ export const useWeeklySalesTrends = () => {
   });
   const [getSegmentsAPI] = useLazyGetAllSegmentsQuery();
   const [date, setDate] = useState(new Date());
-
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+    undefined
+  );
   const data = useMemo(
     () => getWeeklySalesReportAPIResponse?.data,
     [getWeeklySalesReportAPIResponse]
@@ -253,19 +257,31 @@ export const useWeeklySalesTrends = () => {
   };
 
   useEffect(() => {
+    if (allRoutesResponse.isLoading) return;
     getWeeklySalesReportAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
         month: moment(date).format('YYYY-MM'),
-        routeId: 'R002',
-        // dynamicSegmentId: 'S002',
+        routeId: selectedFolderId,
         dynamicSegmentId:
           selectedSegment.id === 'all' ? '' : selectedSegment.id,
       },
     });
-  }, [date, selectedSegment]);
+  }, [date, selectedSegment, selectedFolderId, allRoutesResponse]);
+
+  useEffect(() => {
+    getAllRoutes({
+      sellerWorkspaceId: workspaceId,
+      customerGroupType: 'ROUTE',
+    });
+  }, []);
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess) {
+      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+    }
+  }, [allRoutesResponse]);
   return {
     option,
     date,
@@ -274,5 +290,8 @@ export const useWeeklySalesTrends = () => {
     fetchSegmentsData,
     selectedSegment,
     setSelectedSegment,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
   };
 };

@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetMonthlySalesReportMutation,
+  useLazyGetAllGroupsQuery,
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { EChartsOption } from 'echarts';
@@ -177,6 +178,10 @@ export const useMonthlySalesTrends = () => {
   const [getMonthlySalesReportAPI, getMonthlySalesReportAPIResponse] =
     useGetMonthlySalesReportMutation();
   const [date, setDate] = useState(new Date());
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+    undefined
+  );
   const [metricChips, setMetricChips] = useState<
     {
       id: MetricsEnum;
@@ -563,17 +568,29 @@ export const useMonthlySalesTrends = () => {
   };
 
   useEffect(() => {
+    if (allRoutesResponse.isLoading) return;
     getMonthlySalesReportAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
         month: moment(date).format('YYYY-MM'),
-        routeId: 'TEL-001',
+        routeId: selectedFolderId,
       },
     });
-  }, [date]);
+  }, [date, selectedFolderId, allRoutesResponse]);
 
+  useEffect(() => {
+    getAllRoutes({
+      sellerWorkspaceId: workspaceId,
+      customerGroupType: 'ROUTE',
+    });
+  }, []);
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess) {
+      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+    }
+  }, [allRoutesResponse]);
   return {
     option,
     date,
@@ -581,5 +598,8 @@ export const useMonthlySalesTrends = () => {
     getMonthlySalesReportAPIResponse,
     metricChips,
     setMetricChips,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
   };
 };
