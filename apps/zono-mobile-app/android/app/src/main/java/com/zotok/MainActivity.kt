@@ -22,6 +22,7 @@ class MainActivity : ReactActivity() {
       private const val TAG = "MAIN_ACTIVITY"
       private var sharedFileInfo: WritableNativeMap? = null
 
+      @JvmStatic
       fun getInitialIntent(): WritableNativeMap? {
           val result = sharedFileInfo
           sharedFileInfo = null // Clear after retrieval

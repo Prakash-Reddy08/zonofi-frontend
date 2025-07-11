@@ -17,7 +17,6 @@ import com.bugsnag.android.Bugsnag
 class MainApplication : Application(), ReactApplication {
 
     private val mReactNativeHost: ReactNativeHost = object : DefaultReactNativeHost(this) {
-
         override fun getPackages(): List<ReactPackage> {
             val packages = PackageList(this).packages
             packages.add(ShareIntentPackage())
@@ -26,26 +25,23 @@ class MainApplication : Application(), ReactApplication {
         }
 
         override fun getJSMainModuleName(): String = "src/main"
-
         override fun getUseDeveloperSupport(): Boolean = BuildConfig.DEBUG
-
         override val isNewArchEnabled: Boolean = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
         override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
     }
 
-  override val reactHost: ReactHost
-    get() = getDefaultReactHost(applicationContext, reactNativeHost)
+    override val reactNativeHost: ReactNativeHost
+        get() = mReactNativeHost
 
-  override fun onCreate() {
-    super.onCreate()
-    SoLoader.init(this, OpenSourceMergedSoMapping)
-    Bugsnag.start(this)
+    override fun onCreate() {
+        super.onCreate()
+        SoLoader.init(this, OpenSourceMergedSoMapping)
+        Bugsnag.start(this)
 
-    if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
-      // If you opted-in for the New Architecture, we load the native entry point for this app.
-      load()
+        if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
+            load()
+        }
+
+        UltimateConfigModule.setBuildConfig(BuildConfig::class.java)
     }
-    UltimateConfigModule.setBuildConfig(BuildConfig::class.java)
-
-  }
 }
