@@ -595,6 +595,7 @@ import IntegrateFieldImage from './pngs/integrate-field-image.png';
 import LetAIHandleImage from './pngs/letAI-handle-image.png';
 import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
 import ProductsTooltipImage from './pngs/products-tooltip-image.png';
+import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -709,6 +710,7 @@ export const SHARED_PNGS = {
   SmartCampaignsImage,
   CaptureOrdersImage,
   ProductsTooltipImage,
+  WelcomeScreenMask,
 };
 
 export const SHARED_SVGS = {
