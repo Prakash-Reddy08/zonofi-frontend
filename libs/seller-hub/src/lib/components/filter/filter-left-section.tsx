@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { TouchableOpacity, View, Text } from '../../common';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { FiltersPayload, ListFilterKey } from '@zonofi/zono-money-store';
 import { countSelectedListFilter, hasSelectedSort } from './helpers';
+import { useUrlDateRange } from '../../hooks';
 
 interface FilterLeftSectionProps {
   currentIndex: number;
@@ -16,9 +17,21 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   filters,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
-  const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
+  const { dateRangeFromUrl = {} } = useUrlDateRange();
 
-  const allFilters = useMemo(() => Object.keys(listFilter), [listFilter]);
+  const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
+  const hasDateRangeFilter = useMemo(
+    () => !isUndefined(dateRangeFromUrl),
+    [dateRangeFromUrl]
+  );
+
+  const allFilters = useMemo(() => {
+    const filters = [...Object.keys(listFilter)];
+    if (hasDateRangeFilter) {
+      filters.push('Date Range');
+    }
+    return filters;
+  }, [hasDateRangeFilter, listFilter]);
 
   return (
     <View className="filter-modal-left-box">
