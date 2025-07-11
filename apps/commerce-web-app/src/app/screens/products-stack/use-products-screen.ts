@@ -47,6 +47,7 @@ import {
   getUserId,
   getSearchActive,
   ScreenNameEnums,
+  isOpenDrawerParentProps,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
@@ -54,7 +55,7 @@ import {
   useGetIsUserPermitted,
   useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -68,6 +69,8 @@ interface TostMsg {
 
 export const useProductScreen = ({ extraComponents }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = Number(searchParams.get('tab'));
   const {
     userViewPreference,
     updatePreferences,
@@ -119,6 +122,11 @@ export const useProductScreen = ({ extraComponents }) => {
     open: false,
     type: 'new',
   });
+  const [isOpenParentDrawer, setIsOpenParentDrawer] =
+    useState<isOpenDrawerParentProps>({
+      open: false,
+      productId: undefined,
+    });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -256,15 +264,12 @@ export const useProductScreen = ({ extraComponents }) => {
     return '';
   }, [enableProducts, disableProducts, categoryActionType, categoryEdit]);
 
-  console.log(
-    'isLoading: ',
-    isLoading,
-    productsResponse?.isLoading,
-    productSearchResponse?.isLoading,
-    // productDetailsAPIResponse?.isLoading,
-    getConfigAPIResponse?.isFetching,
-    getConfigAPIResponse?.isLoading
-  );
+  const onClickParentSKU = (productId: number) => {
+    setIsOpenParentDrawer({
+      open: true,
+      productId: productId,
+    });
+  };
 
   const onSelectPage = (pageSize: number) => {
     // dispatch(updatePaginationKey(pageSize));
@@ -849,6 +854,14 @@ export const useProductScreen = ({ extraComponents }) => {
   ]);
 
   useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    } else {
+      setSelectedTab(0);
+    }
+  }, [tab]);
+
+  useEffect(() => {
     setSelectedRows([]);
   }, [pageNo]);
 
@@ -1065,5 +1078,8 @@ export const useProductScreen = ({ extraComponents }) => {
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
     updatePreferences,
+    isOpenParentDrawer,
+    setIsOpenParentDrawer,
+    onClickParentSKU,
   };
 };

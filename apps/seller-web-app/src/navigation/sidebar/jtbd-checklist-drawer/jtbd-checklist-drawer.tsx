@@ -3,7 +3,10 @@ import './jtbd-checklist-drawer.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { useJTBDChecklistDrawer } from '../helpers/use-jtbd-checklist-drawer';
-import { JTBDSidebarHeader, SidebarCheckList } from '@zonofi/seller-tour-stack';
+import {
+  JTBDSidebarHeader,
+  JTBDSidebarCheckList,
+} from '@zonofi/seller-tour-stack';
 
 export const JTBDChecklistDrawer: React.FC = () => {
   const {
@@ -13,7 +16,6 @@ export const JTBDChecklistDrawer: React.FC = () => {
     handleClose,
     handleItemClick,
     jtbdData,
-    selectedEvent,
   } = useJTBDChecklistDrawer();
 
   return (
@@ -25,12 +27,11 @@ export const JTBDChecklistDrawer: React.FC = () => {
       <div className="jtbd-checklist-drawer-content">
         <div className="jtbd-checklist-drawer-steps primary-font-semibold">
           {jtbdData?.groups?.map((item) => (
-            <SidebarCheckList
+            <JTBDSidebarCheckList
               checklistData={item}
               expandedIndexes={expandedIndexes}
               handleChange={handleChange}
               handleItemClick={handleItemClick}
-              selectedEvent={selectedEvent}
             />
           ))}
         </div>

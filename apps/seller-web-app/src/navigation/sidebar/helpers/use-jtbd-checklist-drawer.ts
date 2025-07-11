@@ -1,14 +1,16 @@
 import {
   dispatch,
-  getActiveModuleIndex,
+  getFetchEventsResponse,
   getJTBDDataFromFirebase,
-  getWorkspaceId,
   JTBDItemData,
   JTBDTourData,
-  updateIsTourActive,
+  updateCurrentJTBDEvent,
+  updateCurrentStepId,
+  updateCurrentTooltipId,
+  updateCurrentTooltipIndex,
+  updateIsJTBDTourActive,
+  updateJTBDEvents,
   useAppSelector,
-  useFetchEventsMutation,
-  useUpsertEventMutation,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
@@ -16,33 +18,23 @@ import { useNavigate } from 'react-router-dom';
 
 export const useJTBDChecklistDrawer = () => {
   const navigate = useNavigate();
-  const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
-  const activeModuleIndex = useAppSelector(getActiveModuleIndex);
+  const fetchEventsRes = useAppSelector(getFetchEventsResponse);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
     new Set()
   );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
-  const [selectedEvent, setSelectedEvent] = useState<string>('');
-  const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
-  const [upsertEventReq, upsertEventRes] = useUpsertEventMutation();
 
   const fetchEventsData = (jtbdData: JTBDTourData) => {
     const events = jtbdData?.groups?.flatMap((group) =>
       group?.items?.map((item) => item?.event)
     );
-    fetchEventsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        events: events,
-      },
-    });
+    dispatch(updateJTBDEvents(events));
   };
 
   const goToHome = () => {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
+    dispatch(updateIsJTBDTourActive(false));
+    navigate(ALL_ROUTES.WELCOME_PAGE.path);
   };
 
   const handleChange = (order: number) => (event: React.SyntheticEvent) => {
@@ -58,25 +50,20 @@ export const useJTBDChecklistDrawer = () => {
   };
 
   const handleClose = () => {
-    dispatch(updateIsTourActive(false));
+    dispatch(updateIsJTBDTourActive(false));
   };
 
   const handleItemClick = (item: JTBDItemData) => {
-    upsertEventReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        event: item?.event,
-      },
-    });
-    setSelectedEvent(item?.event);
+    dispatch(updateCurrentTooltipId(''));
     navigate(item?.navigateUrl);
-  };
+    dispatch(updateCurrentJTBDEvent(item?.event));
 
-  // useEffect(() => {
-  //   setExpanded(activeModuleIndex);
-  // }, [activeModuleIndex]);
+    setTimeout(() => {
+      dispatch(updateCurrentTooltipIndex(0));
+      dispatch(updateCurrentStepId(item?.stepId));
+      dispatch(updateCurrentTooltipId(item?.tooltipConfig));
+    }, 300);
+  };
 
   useEffect(() => {
     if (jtbdData?.groups?.length) {
@@ -98,6 +85,8 @@ export const useJTBDChecklistDrawer = () => {
                 title: item?.title,
                 event: item?.event,
                 order: item?.order,
+                stepId: item?.stepId,
+                tooltipConfig: item?.tooltipConfig,
                 navigateUrl: item?.navigateUrl,
               };
             }),
@@ -105,42 +94,29 @@ export const useJTBDChecklistDrawer = () => {
         }),
       };
       setJtbdData(jtbdData);
-      setSelectedEvent(jtbdData?.groups?.[0].items?.[0].event);
 
       fetchEventsData(jtbdData);
     }
   }, [jtbdDataFromFirebase]);
 
   useEffect(() => {
-    if (fetchEventsRes?.isSuccess && fetchEventsRes?.data) {
-      const eventSet = new Set(fetchEventsRes?.data?.map((res) => res.event));
+    const eventSet = new Set(fetchEventsRes?.map((res) => res.event));
 
-      setJtbdData((prev) => {
-        if (!prev) return prev;
+    setJtbdData((prev) => {
+      if (!prev) return prev;
 
-        return {
-          ...prev,
-          groups: prev.groups.map((group) => ({
-            ...group,
-            items: group.items.map((item) => ({
-              ...item,
-              isCompleted: eventSet.has(item.event),
-            })),
+      return {
+        ...prev,
+        groups: prev.groups.map((group) => ({
+          ...group,
+          items: group.items.map((item) => ({
+            ...item,
+            isCompleted: eventSet.has(item.event),
           })),
-        };
-      });
-    }
+        })),
+      };
+    });
   }, [fetchEventsRes]);
-
-  useEffect(() => {
-    if (upsertEventRes?.isSuccess) {
-      fetchEventsData(jtbdData);
-    }
-  }, [upsertEventRes]);
-
-  useEffect(() => {
-    console.log('test: jtbdData: ', jtbdData);
-  }, [jtbdData]);
 
   return {
     expandedIndexes,
@@ -149,6 +125,5 @@ export const useJTBDChecklistDrawer = () => {
     handleClose,
     handleItemClick,
     jtbdData,
-    selectedEvent,
   };
 };

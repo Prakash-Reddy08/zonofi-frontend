@@ -1,5 +1,5 @@
 import { Drawer } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React from 'react';
 import { PaymentReminders } from './payment-reminders';
 import './payment-reminder-drawer.scss';
@@ -61,12 +61,11 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
             </span>
           </div>
           <div className="payment-reminder-drawer-header-right">
-            <div
-              className="payment-reminder-drawer-header-right-close"
-              onClick={onClose}
-            >
-              <img src={SHARED_SVGS.closeBlackIcon} alt="" />
-            </div>
+            <Tooltip title="Close" arrow>
+              <button className="close-button" onClick={onClose}>
+                <img src={SHARED_SVGS.CloseIconNew} />
+              </button>
+            </Tooltip>
           </div>
         </div>
         <div className="payment-reminder-drawer-body">
@@ -88,7 +87,7 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
           <ZoButton
             onClick={onClose}
             label={'Cancel'}
-            startIcon={<img src={SHARED_SVGS.CloseRed} />}
+            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             className="payment-reminder-drawer-footer-cancel"
           />
           <ZoButton

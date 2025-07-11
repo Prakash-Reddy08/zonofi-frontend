@@ -29,6 +29,7 @@ import {
   MobileSearch,
   ListInputItemOptionsWithSearch,
   CalendarInputItem,
+  AppliedFiltersData,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -727,12 +728,16 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{
         screen: MobileSiftScreen;
+        customHandler?: AppliedFiltersData;
       }>
     ) {
-      const { screen } = action.payload;
+      const { screen, customHandler } = action.payload;
       const filters = { ...state.mobileFilters[screen]?.filters };
       const appliedFilters = applySelectedFilters(filters);
-      state.appliedMobileFilters[screen] = appliedFilters;
+      state.appliedMobileFilters[screen] = {
+        ...appliedFilters,
+        ...customHandler,
+      };
     },
     clearMobileAppliedFiltersByScreen(
       state,

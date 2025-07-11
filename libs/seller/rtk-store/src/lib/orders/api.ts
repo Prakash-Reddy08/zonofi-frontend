@@ -54,6 +54,8 @@ import {
   GetCartRequest,
   CreateTagRequest,
   CreateTagResponse,
+  CreateTrailOrderResponse,
+  CreateTrailOrderRequest,
 } from './model';
 import {
   addListInputItems,
@@ -1390,6 +1392,18 @@ export const ordersApi = Api.injectEndpoints({
           });
       },
     }),
+    createTrailOrder: builder.mutation<
+      CreateTrailOrderResponse,
+      CreateTrailOrderRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/commerce-v2/orders/trial/additemtoactiveorder/${args.sellerWorkspaceId}?sellerWorkspaceId=${args.sellerWorkspaceId}`,
+          method: 'POST',
+          body: { ...args },
+        };
+      },
+    }),
   }),
 });
 
@@ -1439,4 +1453,5 @@ export const {
   useApplyTagMutation,
   useCancelOrderMutation,
   useLazyGetCartQuery,
+  useCreateTrailOrderMutation,
 } = ordersApi;

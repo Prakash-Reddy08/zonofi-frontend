@@ -98,35 +98,18 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
 
   return (
     <div className="profile-options">
-      <PopoverItem
-        anchorEl={anchorEl.help}
-        trigger={
-          <Tooltip title="Help">
-            <Z_SVGS.Help
-              color="#DCDFE4"
-              height={'24px'}
-              width={'24px'}
-              cursor="pointer"
-            />
-          </Tooltip>
-        }
-        handleOpen={(e) => handleOpen(e, 'help')}
-        handleClose={() => handleClose('help')}
+      <div
+        onClick={() => {
+          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+        }}
       >
-        <div className="help-content">
-          <span className="heading-text primary-font-semibold">
-            Contact us:
-          </span>
-          <div className="content-row">
-            <span className="content-text">{`Email: ${Strings.ZONO_DIGITAL_EMAIL}`}</span>
-            <Copy text={Strings.ZONO_DIGITAL_EMAIL} />
-          </div>
-          <div className="content-row">
-            <span className="content-text">{`Phone: ${Strings.ZONO_DIGITAL_CONTACT}`}</span>
-            <Copy text={Strings.ZONO_DIGITAL_CONTACT} />
-          </div>
-        </div>
-      </PopoverItem>
+        <Z_SVGS.Help
+          color="#DCDFE4"
+          height={'24px'}
+          width={'24px'}
+          cursor="pointer"
+        />
+      </div>
       {!['super-admin', 'support'].includes(loggedInUserType) && (
         <Tooltip title="Feeds">
           <img

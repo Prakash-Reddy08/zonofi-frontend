@@ -71,6 +71,22 @@ export const TallyCustomerAPI = async ({
     });
     console.log('customersResponse', customersResponse);
   } else {
+    const getCustomerGroupsRequestPayload = tallyCustomersGroupRequestPayload(
+      companyName || pref?.settings?.companyNamePrev
+    );
+    console.log(
+      'Request Payload Customers Group: ',
+      getCustomerGroupsRequestPayload
+    );
+    //@ts-ignore
+    customerGroupsResponse = await window.electron.getCustomerGroups({
+      hostname,
+      xmlReqData: getCustomerGroupsRequestPayload,
+    });
+    console.log('customerGroupsResponse', customerGroupsResponse);
+    groupNames = await extractGroupNames(customerGroupsResponse);
+    console.log('groupNames', groupNames);
+
     console.log(
       'Request Payload Customers(Ledger): ',
       getTallyCustomerWithDateRange(

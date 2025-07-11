@@ -185,6 +185,7 @@ export interface CustomHeaderProps {
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
   customHeaderStyles?: StyleProp<ViewStyle>;
+  refreshOnClickEvent?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -220,6 +221,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   onAddAction,
   actionJsxElement,
   customHeaderStyles,
+  refreshOnClickEvent,
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -399,7 +401,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search">
+              <Tooltip title="Search" arrow>
                 <TouchableOpacity
                   style={[
                     {
@@ -447,10 +449,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: filter ? (
         <Hoverable>
           {(hovered) => (
-            <Tooltip title="Filter">
+            <Tooltip title="Filter" arrow>
               <View
                 style={{
-                  paddingHorizontal: 8,
+                  paddingHorizontal: 4,
                 }}
               >
                 {![
@@ -518,6 +520,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 onPress={() => {
                   dispatch(clearAppliedFilter());
                   dispatch(updateRefreshTemplateList(true));
+                  refreshOnClickEvent && refreshOnClickEvent();
                 }}
               >
                 {/* <Image
@@ -554,20 +557,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'columns',
       content: columnsFilter ? (
-        <View
-          style={[
-            {
-              backgroundColor: iconViewColor,
-              borderColor: iconViewColor,
-            },
-          ]}
+        <div
+          style={{
+            backgroundColor: iconViewColor,
+            borderColor: iconViewColor,
+            zIndex: 100,
+          }}
         >
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
             iconSize={20}
           />
-        </View>
+        </div>
       ) : null,
     },
     {
@@ -728,11 +730,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'calendar',
       content: calendar ? (
-        <CalendarComponent
-          iconViewColor={iconViewColor}
-          calendar={calendar}
-          iconSize={iconSize}
-        />
+        <div style={{ paddingRight: 4, paddingLeft: 4 }}>
+          <CalendarComponent
+            iconViewColor={iconViewColor}
+            calendar={calendar}
+            iconSize={iconSize}
+          />
+        </div>
       ) : null,
     },
     {

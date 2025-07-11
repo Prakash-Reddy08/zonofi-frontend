@@ -39,6 +39,13 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
 } from './order-model';
+import {
+  FilterRoute,
+  FilterValue,
+  ListFilterKey,
+  ListFiltersMap,
+  updateFiltersByRoute,
+} from '../filter';
 
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
@@ -65,6 +72,49 @@ export const OrderApi = zonoApi.injectEndpoints({
         method: 'POST',
         body: args,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const cfaValues: FilterValue[] = (data.fulfillments || []).map(
+            (item) => ({
+              id: item?.cfaIds,
+              label: item?.cfaName,
+              selected: false,
+            })
+          );
+
+          const tagValues: FilterValue[] = (data.tags || []).map((item) => ({
+            id: item.tagId,
+            label: item.tagName,
+            selected: false,
+          }));
+
+          const listFilter: Partial<ListFiltersMap> = {};
+          if (cfaValues.length > 0) {
+            listFilter[ListFilterKey.Cfa] = {
+              multiSelect: true,
+              values: cfaValues,
+            };
+          }
+          if (tagValues.length > 0) {
+            listFilter[ListFilterKey.OrderTags] = {
+              multiSelect: true,
+              values: tagValues,
+            };
+          }
+
+          dispatch(
+            updateFiltersByRoute({
+              route: FilterRoute.Order,
+              filter: {
+                listFilter,
+              },
+            })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
     }),
     getOrderDetails: builder.mutation<
       OrderDetailsResponse,

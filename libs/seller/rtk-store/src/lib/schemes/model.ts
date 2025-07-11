@@ -336,3 +336,9 @@ export interface CreateSchemeInitialState {
   customers: CustomerSchemeSummary[];
   stateCodes: any[];
 }
+
+export interface CreateTrailSchemeRequest {
+  workspaceId: string;
+}
+
+export interface CreateTrailSchemeResponse {}

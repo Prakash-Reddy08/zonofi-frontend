@@ -4,11 +4,17 @@ import {
   OrderProductActionType,
   ProductList,
   getTitleByVariant,
+  FilterButton,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
+import {
+  useAppSelector,
+  getOrderDetails,
+  FilterRoute,
+} from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -28,6 +34,11 @@ export const AddProductScreen: React.FC = () => {
     onSearchCancel,
     searchKey,
     onScroll,
+    isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   } = useProductByCustomerList();
 
   return (
@@ -37,6 +48,22 @@ export const AddProductScreen: React.FC = () => {
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
         leftIcon: <CrossIcon color="#ffffff" />,
+        showSearch,
+        placeholderText: 'Search for Product',
+        onSearchLeft: () => {
+          setShowSearch(false);
+          onSearchCancel();
+        },
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
+          },
+        ],
       }}
     >
       <ProductList
@@ -46,10 +73,8 @@ export const AddProductScreen: React.FC = () => {
         onScroll={onScroll}
         isPageLoading={isPageLoading}
         variant={orderInfo?.variantType}
-        searchPlaceholder={'Search for Product'}
         total={total}
         searchKey={searchKey}
-        onSearchCancel={onSearchCancel}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         onAddProductPress={onAddProductPress}
@@ -57,6 +82,9 @@ export const AddProductScreen: React.FC = () => {
           onProductRemoveAndUpdate(item, type as OrderProductActionType)
         }
         onReplaceProductPress={onReplaceProductPress}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
       />
     </ScreenWrapper>
   );

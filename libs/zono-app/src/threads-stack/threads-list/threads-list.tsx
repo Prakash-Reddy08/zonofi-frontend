@@ -6,7 +6,6 @@ import {
   MobileSiftScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { colors } from '../../styles';
 import { ThreadItem } from './thread-item';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
 import { ChannelCustomType } from '@zonofi/chats-common';

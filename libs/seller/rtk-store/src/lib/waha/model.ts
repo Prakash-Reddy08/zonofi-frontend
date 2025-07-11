@@ -10,6 +10,7 @@ export interface CreateLinkApiRequest {
     projectId?: string;
     password?: string;
     email?: string;
+    wabaId?: string;
     disableMessageEventWebhooks?: boolean;
   };
   params: {

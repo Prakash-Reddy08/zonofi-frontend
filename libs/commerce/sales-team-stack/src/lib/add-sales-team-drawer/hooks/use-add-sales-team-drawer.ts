@@ -1,21 +1,178 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { SalesTeamDetailsList } from '../interface';
+import {
+  SalesTeamDetailsList,
+  TeamMemberDataValidationType,
+  ValidationResult,
+} from '../interface';
+import {
+  dispatch,
+  getWorkspaceId,
+  MultiToastType,
+  Roles,
+  updateActionToastData,
+  useAppSelector,
+  useLazyGetRolesAndPermissionsQuery,
+  useUpdateTeamMemberInviteMutation,
+} from '@zonofi/seller-rtk-store';
 
-export const useAddSalesTeamDrawer = () => {
-  const [addSalesTeamDetails, setAddSalesTeamDetails] =
-    useState<SalesTeamDetailsList>({
-      name: '',
-      mobileNo: '',
-      email: '',
-      EmpCode: '',
-      role: '',
+const validationResultInitialState: ValidationResult = {
+  error: false,
+  message: '',
+};
+const ValidationTeamMemberVAlidationInitialState: TeamMemberDataValidationType =
+  {
+    name: validationResultInitialState,
+    mobile: validationResultInitialState,
+    email: validationResultInitialState,
+    code: validationResultInitialState,
+    role: validationResultInitialState,
+  };
+
+export const useAddSalesTeamDrawer = (
+  setOpen,
+  addSalesTeamDetails: SalesTeamDetailsList,
+  setAddSalesTeamDetails: (addSalesTeamDetails: SalesTeamDetailsList) => void
+) => {
+  const [teamMemberDataValidation, setTeamMemberDataValidation] =
+    useState<TeamMemberDataValidationType>(
+      ValidationTeamMemberVAlidationInitialState
+    );
+  const [rolesList, setRolesList] = useState<Roles[]>([]);
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchRole, fetchRoleResponse] = useLazyGetRolesAndPermissionsQuery();
+
+  const [createTeamMember, createTeamMemberResponse] =
+    useUpdateTeamMemberInviteMutation();
+
+  useEffect(() => {
+    fetchRole({ isSeller: true });
+  }, []);
+
+  useEffect(() => {
+    if (fetchRoleResponse?.isSuccess) {
+      setRolesList(fetchRoleResponse?.data?.roles ?? []);
+    }
+  }, [fetchRoleResponse]);
+
+  const validationRules: Record<string, (value, state) => ValidationResult> = {
+    name: (val) => ({
+      error: val.length === 0,
+      message: 'Member Name Required',
+    }),
+    mobile: (val) => ({
+      error: val.length < 10,
+      message: 'Invalid Phone Number',
+    }),
+    email: (val) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+
+    code: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+    role: (val) => ({
+      error: val.length === 0,
+      message: 'Member Code Required',
+    }),
+  };
+
+  const handleCreateTeamMember = () => {
+    const findRoleId = rolesList?.find(
+      (eachRole) => eachRole?.title === addSalesTeamDetails?.role
+    );
+    createTeamMember({
+      workspaceId: workspaceId,
+      userType: 'Sales',
+      phone:
+        addSalesTeamDetails?.mobile?.length < 11
+          ? `091${addSalesTeamDetails?.mobile}`
+          : addSalesTeamDetails?.mobile,
+      ...(addSalesTeamDetails?.email
+        ? { email: addSalesTeamDetails?.email }
+        : {}),
+
+      teamMemberDetails: {
+        employeeName: addSalesTeamDetails?.name,
+        employeeCode: addSalesTeamDetails?.code,
+      },
+      ...(findRoleId && { roleIds: [findRoleId?.id] }),
     });
+  };
+  const updateTeamMemberDataValidation = () => {
+    setTeamMemberDataValidation(ValidationTeamMemberVAlidationInitialState);
+  };
+
+  const submitForm = () => {
+    let hasErrors = false;
+    const newValidationState: TeamMemberDataValidationType = {
+      ...teamMemberDataValidation,
+    };
+
+    Object.keys(addSalesTeamDetails).forEach((key) => {
+      if (validationRules[key]) {
+        const value = addSalesTeamDetails[key as keyof SalesTeamDetailsList];
+        const validationResult = validationRules[key](
+          value,
+          teamMemberDataValidation
+        );
+        newValidationState[key as keyof TeamMemberDataValidationType] =
+          validationResult;
+        if (validationResult.error) {
+          hasErrors = true;
+        }
+      }
+    });
+
+    setTeamMemberDataValidation(newValidationState);
+    console.log('hasErrors: ', hasErrors);
+
+    if (!hasErrors) {
+      handleCreateTeamMember();
+    }
+  };
+
+  useEffect(() => {
+    if (createTeamMemberResponse?.isSuccess) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Member Created',
+          description: 'The sale team Member has been successfully created',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createTeamMemberResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Creation Failed',
+          description:
+            'There was an issue creating the sales team member. Please try again.',
+          type: MultiToastType.ERROR,
+        })
+      );
+    }
+    setOpen(false);
+  }, [createTeamMemberResponse]);
 
   const updateSalesTeamDetails = (name: string, value: string) => {
-    setAddSalesTeamDetails((prev) => {
-      return { ...prev, [name]: value };
-    });
+    const validationResult = validationRules[name]?.(
+      value,
+      teamMemberDataValidation
+    ) || { error: false, message: '' };
+    setTeamMemberDataValidation((prev) => ({
+      ...prev,
+      [name]: validationResult,
+    }));
+
+    setAddSalesTeamDetails({ ...addSalesTeamDetails, [name]: value });
   };
 
   const teamMemberOptions = [
@@ -74,5 +231,8 @@ export const useAddSalesTeamDrawer = () => {
     teamMemberOptions,
     addSalesTeamDetails,
     updateSalesTeamDetails,
+    teamMemberDataValidation,
+    submitForm,
+    updateTeamMemberDataValidation,
   };
 };

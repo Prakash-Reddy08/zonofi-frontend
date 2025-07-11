@@ -1,8 +1,15 @@
 import React from 'react';
-import { CommonButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  CommonButton,
+  FilterButton,
+  ProductList,
+  SuccessModal,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
-import { ProductCardVariant } from '@zonofi/zono-money-store';
+import { FilterRoute, ProductCardVariant } from '@zonofi/zono-money-store';
 import './general-pricing-screen.scss';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const GeneralPricingScreen: React.FC = () => {
   const {
@@ -20,11 +27,36 @@ export const GeneralPricingScreen: React.FC = () => {
     onUpdatePrice,
     updatedProducts,
     updateLoading,
+    successState,
+    setSuccessState,
+    isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   } = useProductList();
 
   return (
     <BaseLayout
-      headerProps={{ title: 'Global Product Prices' }}
+      headerProps={{
+        title: 'Global Product Prices',
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
+          },
+        ],
+        showSearch,
+        placeholderText: 'Search for Product',
+        onSearchLeft: () => {
+          setShowSearch(false);
+          onSearchCancel();
+        },
+      }}
       screenProps={{ onScroll }}
     >
       <ProductList
@@ -34,14 +66,15 @@ export const GeneralPricingScreen: React.FC = () => {
         pageNo={pageNo}
         isPageLoading={isPageLoading}
         variant={ProductCardVariant.EDIT_PRICE}
-        searchPlaceholder={'Search for Product'}
         total={total}
         searchKey={searchKey}
-        onSearchCancel={onSearchCancel}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <div className="save-prices-btn">
@@ -53,6 +86,12 @@ export const GeneralPricingScreen: React.FC = () => {
           />
         </div>
       )}
+      <SuccessModal
+        open={successState}
+        onClose={() => setSuccessState(false)}
+        message={'Pricing Updated Successfully!'}
+        description={'Pricing for your products had been updated successfully'}
+      />
     </BaseLayout>
   );
 };

@@ -263,10 +263,24 @@ export const useSettings = () => {
               [pref?.settings?.companyGuidPrev]: config.productAlterId,
             },
           },
+          TEMP_PRODUCT_ALTERID: {
+            ...pref?.TEMP_PRODUCT_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_PRODUCT_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.productAlterId,
+            },
+          },
           VOUCHERS_PRODUCTS_ALTERID: {
             ...pref?.VOUCHERS_PRODUCTS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherProductAlterID,
+            },
+          },
+          TEMP_VOUCHERS_PRODUCTS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_VOUCHERS_PRODUCTS_ALTERID?.[workspaceIdPref],
               [pref?.settings?.companyGuidPrev]: config.voucherProductAlterID,
             },
           },
@@ -277,6 +291,13 @@ export const useSettings = () => {
               [pref?.settings?.companyGuidPrev]: config.customerAlterId,
             },
           },
+          TEMP_CUSTOMER_ALTERID: {
+            ...pref?.TEMP_CUSTOMER_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_CUSTOMER_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.customerAlterId,
+            },
+          },
           VOUCHERS_ALTERID: {
             ...pref?.VOUCHERS_ALTERID,
             [workspaceIdPref]: {
@@ -284,10 +305,24 @@ export const useSettings = () => {
               [pref?.settings?.companyGuidPrev]: config.voucherAlterId,
             },
           },
+          TEMP_VOUCHERS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_VOUCHERS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherAlterId,
+            },
+          },
           VOUCHERS_CUSTOMERS_ALTERID: {
             ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
             [workspaceIdPref]: {
               ...pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
+              [pref?.settings?.companyGuidPrev]: config.voucherCustomerAlterId,
+            },
+          },
+          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceIdPref]: {
+              ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID?.[workspaceIdPref],
               [pref?.settings?.companyGuidPrev]: config.voucherCustomerAlterId,
             },
           },
@@ -447,7 +482,7 @@ export const useSettings = () => {
     !isCustomerMapped && 'Customers',
     !isLedgerMapped && 'Ledgers',
     !isCfaMapped && 'CFA',
-    // !isDivisionMapped && 'Divisions',
+    !isDivisionMapped && 'Divisions',
   ].filter(Boolean) as string[];
 
   const handleCheckConfiguration = () => {
@@ -507,7 +542,11 @@ export const useSettings = () => {
   };
 
   const handleGoToWebApp = () => {
-    window.open('https://app-prod.zono.digital/', '_blank');
+    const url =
+      process.env.NX_APP_ENV === 'PROD'
+        ? 'https://app-prod.zono.digital/'
+        : 'https://app-qa.zono.digital/';
+    window.open(url, '_blank');
   };
 
   useEffect(() => {
@@ -587,6 +626,8 @@ export const useSettings = () => {
           'LEDGER_DETAILS',
           'INVOICE_INBOUND',
           'PRICE_LIST',
+          'CFA_MASTER',
+          'DIVISION_MASTER',
         ];
 
         const responses = await Promise.all(
@@ -619,6 +660,12 @@ export const useSettings = () => {
               break;
             case 'PRICE_LIST':
               setIsPriceListMapped(isMapped);
+              break;
+            case 'CFA_MASTER':
+              setIsCfaMapped(isMapped);
+              break;
+            case 'DIVISION_MASTER':
+              setIsDivisionMapped(isMapped);
               break;
             default:
               break;

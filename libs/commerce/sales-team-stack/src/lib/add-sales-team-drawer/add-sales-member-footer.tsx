@@ -2,7 +2,15 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 
-export const AddSalesMemberFooter: React.FC = () => {
+interface AddSalesMemberFooterProps {
+  submitForm: () => void;
+  setOpen: () => void;
+}
+
+export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
+  submitForm,
+  setOpen,
+}) => {
   return (
     <div
       className="form-actions"
@@ -34,7 +42,9 @@ export const AddSalesMemberFooter: React.FC = () => {
           shape="squared"
           startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
           // endIcon={<ArrowForwardIcon />}
-          onClick={() => {}}
+          onClick={() => {
+            setOpen();
+          }}
           //     if (isTourActive) {
           //       if (currentTourStepIndex === 4) {
           //         dispatch(updateActiveTourTooltipIndex(6));
@@ -68,7 +78,7 @@ export const AddSalesMemberFooter: React.FC = () => {
           //   isLoading={isLoading}
           // disabled={isLoading || isLoadingProduct}
           onClick={() => {
-            // submitForm(formData);
+            submitForm();
           }}
         />
         {/* {[4, 9].includes(currentTourStepIndex) && isTourActive && (

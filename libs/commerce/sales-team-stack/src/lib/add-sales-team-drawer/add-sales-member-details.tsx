@@ -1,16 +1,26 @@
 import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import './add-sales-team-drawer.scss';
-import { SalesTeamDetailsList } from './interface';
+import {
+  SalesTeamDetailsList,
+  TeamMemberDataValidationType,
+} from './interface';
 
 interface AddSalesMemberDetailsProps {
   addSalesTeamDetails: SalesTeamDetailsList;
   updateSalesTeamDetails: (key: string, value: string) => void;
+  teamMemberDataValidation: TeamMemberDataValidationType;
+  openMemberDrawer: {
+    open: boolean;
+    drawer: string;
+  };
 }
 
 export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
   addSalesTeamDetails,
   updateSalesTeamDetails,
+  teamMemberDataValidation,
+  openMemberDrawer,
 }) => {
   return (
     <div className="add-sales-member-details-container">
@@ -28,6 +38,18 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         onBlur={() => {}}
         required={true}
         value={addSalesTeamDetails?.name}
+        showIcon={teamMemberDataValidation['name'].error}
+        error={teamMemberDataValidation['name'].error}
+        helperText={
+          teamMemberDataValidation['name']?.error
+            ? teamMemberDataValidation['name']?.message
+            : ''
+        }
+        helperTextProps={{
+          style: {
+            color: 'red',
+          },
+        }}
         inputFieldProps={{
           name: 'Full Name',
           value: addSalesTeamDetails?.name,
@@ -43,45 +65,48 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
           <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
         }
         required={true}
+        showIcon={teamMemberDataValidation['mobile'].error}
+        error={teamMemberDataValidation['mobile'].error}
+        helperText={
+          teamMemberDataValidation['mobile']?.error
+            ? teamMemberDataValidation['mobile']?.message
+            : ''
+        }
+        value={addSalesTeamDetails?.mobile}
+        helperTextProps={{
+          style: {
+            color: 'red',
+          },
+        }}
         placeholder="Enter Mobile Number"
         disabled={false}
         inputFieldProps={{
-          name: 'mobileNo',
+          name: 'mobile',
 
           onChange: (e: { target: { value: string } }) => {
             const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
             if (value.length <= 10) {
               // Allow only up to 10 digits
-              updateSalesTeamDetails('mobileNo', value);
+              updateSalesTeamDetails('mobile', value);
             }
           },
           maxLength: 10,
         }}
         endAdornment={
           <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-            {addSalesTeamDetails.mobileNo?.length || 0}/10
+            {addSalesTeamDetails.mobile?.length || 0}/10
           </span>
         }
-        // onFocus={() => setIsFocused(true)}
-        // onBlur={() => setIsFocused(false)}
         name="mobile2"
         onBlur={() => {}}
       />
+
       <ZoInputText
         title="Email"
         name={''}
         onBlur={() => {}}
         required={false}
         placeholder="Enter Email id"
-        // onFocus={() => setIsFocused(true)}
-        // onBlur={() => setIsFocused(false)}
-        // showIcon={customerDetailsValidation['email'].error}
-        // error={customerDetailsValidation['email'].error}
-        // helperText={
-        //   customerDetailsValidation['email']?.error
-        //     ? customerDetailsValidation['email']?.message
-        //     : ''
-        // }
         helperTextProps={{
           style: {
             color: 'red',
@@ -89,7 +114,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         inputFieldProps={{
           name: 'email',
-          // value: formData.email,
+          value: addSalesTeamDetails.email,
           onChange: (e: { target: { value: string } }) => {
             updateSalesTeamDetails('email', e.target.value);
           },
@@ -98,14 +123,14 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
       <ZoInputText
         title="Employee Code"
         placeholder="Enter"
-        // disabled={isEdit}
-        // showIcon={customerDetailsValidation['code'].error}
-        // error={customerDetailsValidation['code'].error}
-        // helperText={
-        //   customerDetailsValidation['code']?.error
-        //     ? customerDetailsValidation['code']?.message
-        //     : ''
-        // }
+        disabled={openMemberDrawer?.drawer === 'edit'}
+        showIcon={teamMemberDataValidation['code'].error}
+        error={teamMemberDataValidation['code'].error}
+        helperText={
+          teamMemberDataValidation['code']?.error
+            ? teamMemberDataValidation['code']?.message
+            : ''
+        }
         helperTextProps={{
           style: {
             color: 'red',
@@ -113,13 +138,11 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         inputFieldProps={{
           name: 'code',
-          // value: formData.code,
+          value: addSalesTeamDetails?.code,
           onChange: (e: { target: { value: string } }) =>
             updateSalesTeamDetails('code', e.target.value),
           maxLength: 10,
-          style: {
-            textTransform: 'uppercase',
-          },
+          className: 'zo-uppercase-input',
         }}
         required={true}
         name="code"

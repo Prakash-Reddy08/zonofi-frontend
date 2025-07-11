@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
@@ -13,6 +13,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
+import moment from 'moment';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   open = false,
@@ -67,9 +68,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         <div className="side-drawer-divider" />
         <div className="side-drawer-list">
           {items.map(({ icon, label, route, children = [], isExpanded }) => (
-            <>
+            <Fragment key={label}>
               <div
-                key={label}
                 className="side-drawer-list-item font-semibold"
                 onMouseEnter={(e) =>
                   (e.currentTarget.style.background = 'rgba(255,255,255,0.1)')
@@ -109,6 +109,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                 <div className="side-drawer-list-child">
                   {children.map(({ label, route: childRoute }) => (
                     <div
+                      key={label}
                       className="side-drawer-list-child-item font-regular"
                       style={
                         childRoute === currentPath
@@ -127,7 +128,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
                   ))}
                 </div>
               )}
-            </>
+            </Fragment>
           ))}
         </div>
       </div>
@@ -158,11 +159,15 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
 
 interface DrawerItems {
   label: string;
+  fullMatch?: boolean;
   icon?: string;
   route?: string;
   isExpanded?: boolean;
   children?: Omit<DrawerItems, 'children' | 'isExpanded'>[];
 }
+
+const today = moment().format('DD-MM-YYYY');
+const week = moment().subtract(7, 'days').format('DD-MM-YYYY');
 
 const DRAWER_ITEMS: DrawerItems[] = [
   {
@@ -184,6 +189,16 @@ const DRAWER_ITEMS: DrawerItems[] = [
         route: SELLER_WEBAPP_ROUTES.FULFILLED_ORDERS_LIST,
       },
       { label: 'Search Orders', route: SELLER_WEBAPP_ROUTES.ORDERS_LIST },
+      {
+        label: `Today's Orders`,
+        route: `${SELLER_WEBAPP_ROUTES.ORDERS_LIST}?startDate=${today}&endDate=${today}`,
+        fullMatch: true,
+      },
+      {
+        label: `This Week's Orders`,
+        route: `${SELLER_WEBAPP_ROUTES.ORDERS_LIST}?startDate=${week}&endDate=${today}`,
+        fullMatch: true,
+      },
     ],
   },
   {
