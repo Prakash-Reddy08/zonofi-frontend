@@ -75,17 +75,13 @@ export type RouteFilterState = {
   };
 };
 
-export interface AppliedDateRange extends DateRangeItem {
-  isDefault: boolean;
-}
-
 export interface AppliedFilters {
   sortOptions?: {
     field: string;
     direction: SortDirection;
   };
   listFilter?: Partial<Record<ListFilterKey, string[]>>;
-  dateRange?: AppliedDateRange;
+  dateRange?: DateRangeItem;
 }
 
 export type AppliedFilterState = {

@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   AppliedFilters,
   AppliedFilterState,
+  DateRangeItem,
   FilterRoute,
   FiltersPayload,
   ListFilterKey,
@@ -93,6 +94,8 @@ export const filtersSlice = createSlice({
             }
           );
           applied.listFilter = appliedList;
+        } else if (typeKey === 'dateRange') {
+          applied.dateRange = { ...(value as DateRangeItem) };
         }
       });
       state.appliedFilters = { ...state.appliedFilters, [route]: applied };
