@@ -220,7 +220,7 @@ export const useMonthlySalesTrends = () => {
     switch (metricType) {
       case MetricsEnum.TOTAL_SALES:
         return {
-          value: metrics.totalSales,
+          value: metrics.totalSalesValue,
           percentInc: metrics.totalSalesPercentInc,
           label: 'Total Sales',
           isLakhs: true,
@@ -241,7 +241,7 @@ export const useMonthlySalesTrends = () => {
         };
       case MetricsEnum.TOTAL_FIELD_SALES:
         return {
-          value: metrics.totalFieldSales,
+          value: metrics.totalFieldSalesValue,
           percentInc: metrics.totalFieldSalesPercentInc,
           label: 'Total Field Sales',
           isLakhs: true,
@@ -255,7 +255,7 @@ export const useMonthlySalesTrends = () => {
         };
       default:
         return {
-          value: metrics.totalSales,
+          value: metrics.totalSalesValue,
           percentInc: metrics.totalSalesPercentInc,
           label: 'Total Sales',
           isLakhs: true,

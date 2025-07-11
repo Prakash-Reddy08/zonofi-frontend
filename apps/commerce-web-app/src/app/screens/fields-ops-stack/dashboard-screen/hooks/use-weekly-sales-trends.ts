@@ -261,7 +261,8 @@ export const useWeeklySalesTrends = () => {
         month: moment(date).format('YYYY-MM'),
         routeId: 'R002',
         // dynamicSegmentId: 'S002',
-        dynamicSegmentId: selectedSegment.id,
+        dynamicSegmentId:
+          selectedSegment.id === 'all' ? '' : selectedSegment.id,
       },
     });
   }, [date, selectedSegment]);
