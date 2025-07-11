@@ -331,6 +331,10 @@ export const useCatalogScreen = () => {
       getCampaignDetailsResponse?.isSuccess &&
       getCampaignDetailsResponse?.data?.data?.type
     ) {
+      let pvIdsPayload = [];
+      if (searchKey?.length === 0) {
+        pvIdsPayload = pvIds?.map(Number);
+      }
       getCampaignProductsAPI({
         campaignId,
         customerId,
@@ -340,6 +344,7 @@ export const useCatalogScreen = () => {
         campaignType: getCampaignDetailsResponse?.data?.data?.type,
         pageNo,
         pageSize: 20,
+        productVariantIds: pvIdsPayload,
         includeCategoryTreeList: true,
         ...(searchKey?.length === 0
           ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
