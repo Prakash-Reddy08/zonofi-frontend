@@ -53,7 +53,10 @@ export const SalesTeamContainer: React.FC = () => {
               </span>
               <div className="sales-team-container-list-right-below">
                 <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                  +91 {eachSales?.mobile.slice(3)}
+                  {`+91 ${eachSales?.mobile
+                    .replace(/^0/, '')
+                    .slice(2)
+                    .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
                 </span>
                 <span className="sales-team-container-list-right-below-code primary-font-regular">
                   • Code:{eachSales?.employeeCode}
@@ -89,7 +92,9 @@ export const SalesTeamContainer: React.FC = () => {
             </span>
           ) : (
             <span className="sales-team-beat-plan primary-font-semibold">
-              +Assign
+              {eachSales?.beatPlansCount > 0
+                ? eachSales?.beatPlansCount
+                : '+Assign'}
             </span>
           ),
         action: (
