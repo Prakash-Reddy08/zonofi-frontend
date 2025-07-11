@@ -1,7 +1,6 @@
 import { DateRangeKeys, DateRangeState } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { DATE_RANGE_FILTERS } from '../components';
-import { formatToDDMMYYYY } from './valid-date-range-object';
 
 export const defaultDateRangeValue = {
   key: 'selection',
@@ -10,23 +9,26 @@ export const defaultDateRangeValue = {
 };
 
 export const getTextFromRange = (range: DateRangeState): string => {
-  const startDate =
-    typeof range.startDate === 'string'
-      ? range.startDate
-      : formatToDDMMYYYY(range.startDate as Date);
-
-  const endDate =
-    typeof range.endDate === 'string'
-      ? range.endDate
-      : formatToDDMMYYYY(range.endDate as Date);
+  const startDate = range?.startDate
+    ? moment(range?.startDate).startOf('day')
+    : moment(defaultDateRangeValue.startDate);
+  const endDate = range?.endDate
+    ? moment(range?.endDate).endOf('day')
+    : moment(defaultDateRangeValue.endDate);
 
   for (const key in DATE_RANGE_FILTERS) {
     const predefined = DATE_RANGE_FILTERS[key as DateRangeKeys];
+    console.log('predefined=-=->', predefined);
 
-    if (predefined.startDate === startDate && predefined.endDate === endDate) {
+    const predefinedStart = moment(predefined.startDate).startOf('day');
+    const predefinedEnd = moment(predefined.endDate).endOf('day');
+
+    if (predefinedStart.isSame(startDate) && predefinedEnd.isSame(endDate)) {
+      console.log('i am here=-=->', key);
+
       return key;
     }
   }
 
-  return 'Custom';
+  return `${startDate.format('DD-MM-YYYY')} - ${endDate.format('DD-MM-YYYY')}`;
 };

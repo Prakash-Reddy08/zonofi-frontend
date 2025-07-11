@@ -1,8 +1,6 @@
 import React, { useMemo } from 'react';
 import './order-list-screen.scss';
 import {
-  CommonModal,
-  DateRangeSelector,
   View,
   Text,
   OrderCard,
@@ -12,28 +10,27 @@ import {
   useOrderList,
   ChipFilters,
   SearchByCriteria,
-  useUrlDateRange,
   FilterModal,
   DateRangeFilter,
   searchCriterias,
   OrderSearchResult,
   ListSkeleton,
   FilterButton,
+  useDateRange,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
-import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
+import {
+  DateRangeItem,
+  FilterRoute,
+  getAppliedFilters,
+  OrderDataResponse,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
-import moment from 'moment';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
   const {
-    showCalender,
-    setShowCalender,
-    dateRangeSelection,
-    setDateRangeSelection,
-    handleSelect,
-    applyNewDateRange,
     ordersData,
     pageNo,
     lastItemRef,
@@ -64,29 +61,36 @@ export const OrderListScreen: React.FC = () => {
     isLoading,
   } = useOrderList();
 
-  const { dateRangeSelection: appliedDateRange, resetRange } =
-    useUrlDateRange();
+  // const {
+  //   setDateRangeSelection,
+  //   applyNewDateRange,
+  //   dateRangeSelection: appliedDateRange,
+  // } = useDateRange(FilterRoute.Order);
+  const appliedDateRange = useAppSelector(
+    getAppliedFilters(FilterRoute.Order)
+  )?.dateRange;
 
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' && searchResult
       ? searchResult
       : ordersData;
 
-  const chips = useMemo(
-    () => [
-      {
-        items: [
-          { id: '', value: getTextFromRange(appliedDateRange), selected: true },
-        ],
-        onItemPress: () => {},
-      },
-      {
-        items: statusFilters,
-        onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
-      },
-    ],
-    [appliedDateRange, statusFilters]
-  );
+  const chips = [
+    {
+      items: [
+        {
+          id: '',
+          value: getTextFromRange(appliedDateRange as DateRangeItem),
+          selected: true,
+        },
+      ],
+      onItemPress: () => {},
+    },
+    {
+      items: statusFilters,
+      onItemPress: ({ id }: { id: string }) => updateStatusFilter(id),
+    },
+  ];
 
   return (
     <>
@@ -105,14 +109,13 @@ export const OrderListScreen: React.FC = () => {
             {
               icon: (
                 <DateRangeFilter
-                  dateRange={appliedDateRange}
-                  setDateRange={(datesRange) => {
-                    setDateRangeSelection(datesRange);
-                    applyNewDateRange(datesRange);
-                  }}
+                  // dateRange={appliedDateRange}
+                  // setDateRange={(datesRange) => {
+                  //   setDateRangeSelection(datesRange);
+                  //   applyNewDateRange(datesRange);
+                  // }}
                   handleCustomRange={() => {
                     setShowFilter(true);
-                    // setShowCalender(true);
                   }}
                 />
               ),
@@ -198,36 +201,6 @@ export const OrderListScreen: React.FC = () => {
         onClose={() => setShowFilter(false)}
         open={showFilter}
       />
-
-      {showCalender && (
-        <CommonModal
-          title={'Date Selection'}
-          leftText={'Close'}
-          onLeftAction={() => setShowCalender(false)}
-          rightText={'Reset'}
-          isVisible={showCalender}
-          onRightAction={() => {
-            resetRange();
-            setDateRangeSelection(null);
-            setShowCalender(false);
-          }}
-          children={
-            <DateRangeSelector
-              dateState={[
-                {
-                  key: 'selection',
-                  startDate: moment(dateRangeSelection.startDate).toDate(),
-                  endDate: moment(dateRangeSelection.endDate).toDate(),
-                },
-              ]}
-              onDateChange={handleSelect}
-            />
-          }
-          showDivider
-          bottomButton={'Apply'}
-          onBottomAction={applyNewDateRange}
-        />
-      )}
     </>
   );
 };

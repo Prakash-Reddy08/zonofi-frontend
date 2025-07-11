@@ -1,24 +1,36 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { View, Text, TouchableOpacity } from '../../common';
-import { DateRangeItem, DateRangeKeys } from '@zonofi/zono-money-store';
+import {
+  DateRangeItem,
+  DateRangeKeys,
+  FilterRoute,
+} from '@zonofi/zono-money-store';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
 import RadioButtonCheckedOutlinedIcon from '@mui/icons-material/RadioButtonCheckedOutlined';
 import { DATE_RANGE_FILTERS } from './date-range-filters';
 import { getTextFromRange } from '../../helper';
+import { CommonModal } from '../modal';
+import { useDateRange } from '../../hooks';
+import { DateRangeSelector } from '../date-range';
+import moment from 'moment';
 
 interface DateFilterItemProps {
   data: DateRangeItem;
-  onItemPress: (
-    id: string,
-    dates: { startDate: string; endDate: string }
-  ) => void;
+  onItemPress: (id: string, dates?: DateRangeItem) => void;
 }
 
 export const DateFilterItem: React.FC<DateFilterItemProps> = ({
   data,
   onItemPress,
 }) => {
-  const [showCalender, setShowCalender] = useState(false);
+  const {
+    showCalender,
+    setShowCalender,
+    dateRangeSelection,
+    handleSelect,
+    applyNewDateRange,
+    resetAndClose,
+  } = useDateRange(FilterRoute.Order);
 
   const displayItems = useMemo(() => {
     const items = Object.entries(DATE_RANGE_FILTERS).map(
@@ -43,7 +55,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
         setShowCalender(true);
       } else {
         const { startDate, endDate } = DATE_RANGE_FILTERS[id as DateRangeKeys];
-        onItemPress(getTextFromRange({ startDate, endDate }), {
+        onItemPress?.(getTextFromRange({ startDate, endDate }), {
           startDate,
           endDate,
         });
@@ -84,6 +96,35 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
           })}
         </View>
       </View>
+
+      {showCalender && (
+        <CommonModal
+          title={'Date Selection'}
+          leftText={'Close'}
+          onLeftAction={() => setShowCalender(false)}
+          rightText={'Reset'}
+          isVisible={showCalender}
+          onRightAction={resetAndClose}
+          children={
+            <DateRangeSelector
+              dateState={[
+                {
+                  key: 'selection',
+                  startDate: moment(dateRangeSelection.startDate).toDate(),
+                  endDate: moment(dateRangeSelection.endDate).toDate(),
+                },
+              ]}
+              onDateChange={handleSelect}
+            />
+          }
+          showDivider
+          bottomButton={'Apply'}
+          onBottomAction={() => {
+            applyNewDateRange(dateRangeSelection);
+            // onItemPress?.('Custom');
+          }}
+        />
+      )}
     </View>
   );
 };

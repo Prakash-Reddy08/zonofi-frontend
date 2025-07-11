@@ -1,38 +1,29 @@
-import { DateRangeKeys } from '@zonofi/zono-money-store';
-import { formatDate, formatToDDMMYYYY, getDate } from '../../helper';
+import { DateRangeItem, DateRangeKeys } from '@zonofi/zono-money-store';
+import moment from 'moment';
 
-export const DATE_RANGE_FILTERS: Record<
-  DateRangeKeys,
-  { startDate: string; endDate: string }
-> = {
+export const DATE_RANGE_FILTERS: Record<DateRangeKeys, DateRangeItem> = {
   [DateRangeKeys.Today]: {
-    startDate: formatToDDMMYYYY(formatDate(getDate())),
-    endDate: formatToDDMMYYYY(formatDate(getDate())),
+    startDate: moment().startOf('day').toDate(),
+    endDate: moment().endOf('day').toDate(),
   },
   [DateRangeKeys.Yesterday]: {
-    startDate: formatToDDMMYYYY(formatDate(getDate(1))),
-    endDate: formatToDDMMYYYY(formatDate(getDate(1))),
+    startDate: moment().subtract(1, 'day').startOf('day').toDate(),
+    endDate: moment().subtract(1, 'day').endOf('day').toDate(),
   },
   [DateRangeKeys.ThisWeek]: {
-    startDate: formatToDDMMYYYY(formatDate(getDate(new Date().getDay()))),
-    endDate: formatToDDMMYYYY(formatDate(getDate(-1))),
+    startDate: moment().startOf('week').toDate(),
+    endDate: moment().endOf('day').toDate(),
   },
   [DateRangeKeys.LastWeek]: {
-    startDate: formatToDDMMYYYY(formatDate(getDate(new Date().getDay() + 7))),
-    endDate: formatToDDMMYYYY(formatDate(getDate(new Date().getDay() + 1))),
+    startDate: moment().subtract(1, 'week').startOf('week').toDate(),
+    endDate: moment().subtract(1, 'week').endOf('week').toDate(),
   },
   [DateRangeKeys.ThisMonth]: {
-    startDate: formatToDDMMYYYY(
-      formatDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1))
-    ),
-    endDate: formatToDDMMYYYY(formatDate(getDate())),
+    startDate: moment().startOf('month').toDate(),
+    endDate: moment().endOf('day').toDate(),
   },
   [DateRangeKeys.Last3Months]: {
-    startDate: formatToDDMMYYYY(
-      formatDate(
-        new Date(new Date().getFullYear(), new Date().getMonth() - 3, 1)
-      )
-    ),
-    endDate: formatToDDMMYYYY(formatDate(getDate())),
+    startDate: moment().subtract(3, 'months').startOf('month').toDate(),
+    endDate: moment().endOf('day').toDate(),
   },
 };

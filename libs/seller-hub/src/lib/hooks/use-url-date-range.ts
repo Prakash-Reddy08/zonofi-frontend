@@ -24,6 +24,7 @@ export const useUrlDateRange = () => {
   };
 
   const updateRange = (newRange: DateRangeState) => {
+    console.log('updateRange=-=->', newRange);
     const newParams = new URLSearchParams(location.search);
     newParams.set('startDate', moment(newRange.startDate).format('DD-MM-YYYY'));
     newParams.set('endDate', moment(newRange.endDate).format('DD-MM-YYYY'));

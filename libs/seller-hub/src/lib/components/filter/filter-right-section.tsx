@@ -18,12 +18,14 @@ interface FilterRightSectionProps {
   currentIndex: number;
   filters: FiltersPayload;
   onUpdateFilter: (filter: FiltersPayload) => void;
+  onClose?: () => void;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   currentIndex,
   filters,
   onUpdateFilter,
+  onClose,
 }) => {
   const { sortOptions = {}, listFilter = {}, dateRange = {} } = filters;
 
@@ -59,11 +61,12 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
     onUpdateFilter({ listFilter: updatedFilters });
   };
 
-  const onDateItemPress = (
-    id: string,
-    dates: { startDate: string; endDate: string }
-  ) => {
-    onUpdateFilter({ dateRange: dates });
+  const onDateItemPress = (id: string, dates?: DateRangeItem) => {
+    if (id === 'Custom') {
+      onClose?.();
+    } else {
+      onUpdateFilter?.({ dateRange: dates });
+    }
   };
 
   const pages: ReactNode[] = useMemo(() => {

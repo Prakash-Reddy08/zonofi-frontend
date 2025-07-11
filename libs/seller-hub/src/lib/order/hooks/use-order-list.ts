@@ -9,7 +9,6 @@ import {
   dispatch,
   updateOrderStatus,
   useOrdersFiltersMutation,
-  DateRangeState,
   OrderSearchParameter,
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
@@ -22,7 +21,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { getOrderStatus } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
-import { usePaginatedList, useUrlDateRange } from '../../hooks';
+import { usePaginatedList } from '../../hooks';
 import { SVGS } from '../../assets';
 import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
@@ -40,6 +39,8 @@ export const useOrderList = () => {
     shallowEqual
   );
 
+  console.log('appliedFilters--->', appliedFilters);
+
   const [getCustomerSearchApi, customerSearchApiResponse] =
     useLazyGetCustomerListSearchQuery();
   const [fetchOrdersApi, ordersApiResponse] = useListOrdersMutation();
@@ -49,9 +50,6 @@ export const useOrderList = () => {
     useLazyGetTeamSearchQuery();
   const [fetchProductSearchApi, productSearchApiResponse] =
     useGetProductsMutation();
-
-  const { dateRangeSelection: appliedDateRange, updateRange } =
-    useUrlDateRange();
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
   const [showFilter, setShowFilter] = useState(false);
@@ -66,9 +64,6 @@ export const useOrderList = () => {
     value: '',
     updateSearchValue: '',
   });
-  const [dateRangeSelection, setDateRangeSelection] =
-    useState<DateRangeState | null>(null);
-  const [showCalender, setShowCalender] = useState(false);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
@@ -100,21 +95,6 @@ export const useOrderList = () => {
     const status = statusMap[lastPath as string]?.[0];
     if (status) updateStatusFilter(statusMap[lastPath as string]?.[0]);
   }, [lastPath]);
-
-  const handleSelect = (ranges: any) => {
-    const newRange: DateRangeState = {
-      key: 'selection',
-      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-    };
-    setDateRangeSelection(newRange);
-  };
-
-  const applyNewDateRange = (dateRange?: DateRangeState) => {
-    updateRange(dateRange ?? (dateRangeSelection as DateRangeState));
-    setShowCalender(false);
-    resetAll();
-  };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
@@ -235,6 +215,7 @@ export const useOrderList = () => {
   const fetchOrders = useCallback(
     ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
       const { parameterId, updateSearchValue } = searchParameter;
+      console.log('appliedFilters-=-=-=-=<>>', appliedFilters);
       fetchOrdersApi({
         params: { workspaceId: sellerWorkspaceId },
         body: {
@@ -248,10 +229,10 @@ export const useOrderList = () => {
           sortDirection:
             appliedFilters?.sortOptions?.direction ?? SortDirection.DESCENDING,
           includeInvoice: true,
-          startDate: moment(appliedDateRange?.startDate)
+          startDate: moment(appliedFilters?.dateRange?.startDate)
             .startOf('day')
             .format(),
-          endDate: moment(appliedDateRange?.endDate)
+          endDate: moment(appliedFilters?.dateRange?.endDate)
             .add(1, 'days')
             .startOf('day')
             .format(),
@@ -276,14 +257,13 @@ export const useOrderList = () => {
         },
       });
     },
-    [appliedDateRange, statusFilter]
+    [appliedFilters?.dateRange, statusFilter]
   );
 
   const {
     data: ordersData,
     pageNo,
     lastItemRef,
-    resetAll,
     isPageLoading,
     onScroll,
   } = usePaginatedList<OrderDataResponse>({
@@ -292,11 +272,9 @@ export const useOrderList = () => {
     isLoading: ordersApiResponse.isLoading,
     uniqueKey: 'id',
     dependencies: [
-      appliedDateRange?.startDate.toString(),
-      appliedDateRange?.endDate.toString(),
       statusFilter,
       searchParameter?.updateSearchValue,
-      appliedFilters,
+      appliedFilters?.dateRange,
     ],
     isError: ordersApiResponse.isError,
   });
@@ -312,17 +290,15 @@ export const useOrderList = () => {
     fetchOrdersFilter({
       workspaceId: sellerWorkspaceId,
       customerId: '',
-      startDate: moment(appliedDateRange?.startDate).startOf('day').format(),
-      endDate: moment(appliedDateRange?.endDate)
+      startDate: moment(appliedFilters?.dateRange?.startDate)
+        .startOf('day')
+        .format(),
+      endDate: moment(appliedFilters?.dateRange?.endDate)
         .add(1, 'days')
         .startOf('day')
         .format(),
     });
-  }, [
-    JSON.stringify(appliedDateRange?.startDate),
-    JSON.stringify(appliedDateRange?.endDate),
-    lastPath,
-  ]);
+  }, [appliedFilters?.dateRange, lastPath]);
 
   useEffect(() => {
     if (
@@ -333,7 +309,7 @@ export const useOrderList = () => {
       fetchSearchListApi({
         paramId: searchParameter.parameterId,
         value: searchKey,
-        appliedDateRange: appliedDateRange,
+        appliedDateRange: appliedFilters?.dateRange,
       });
     }
   }, [searchKey]);
@@ -345,12 +321,6 @@ export const useOrderList = () => {
   }, [searchResult, searchKey]);
 
   return {
-    showCalender,
-    setShowCalender,
-    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
-    setDateRangeSelection,
-    handleSelect,
-    applyNewDateRange,
     ordersData,
     pageNo,
     lastItemRef,

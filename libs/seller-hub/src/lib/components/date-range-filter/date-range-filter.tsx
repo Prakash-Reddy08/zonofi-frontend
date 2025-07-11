@@ -1,21 +1,33 @@
 import React from 'react';
 import './date-range-filter.scss';
-import { DateRangeState } from '@zonofi/zono-money-store';
+import {
+  applyFiltersByRoute,
+  DateRangeState,
+  dispatch,
+  FilterRoute,
+} from '@zonofi/zono-money-store';
 import { isToday, isYesterday } from '../../helper';
 import { SVGS } from '../../assets';
 import moment from 'moment';
+import { useDateRange } from '../../hooks';
 
 interface DateRangeFilterProps {
-  dateRange: DateRangeState;
-  setDateRange: (val: DateRangeState) => void;
+  // dateRange: DateRangeState;
+  // setDateRange: (val: DateRangeState) => void;
   handleCustomRange: () => void;
 }
 
 export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
-  dateRange,
-  setDateRange,
+  // dateRange,
+  // setDateRange,
   handleCustomRange,
 }) => {
+  const {
+    setDateRangeSelection,
+    applyNewDateRange,
+    dateRangeSelection: dateRange,
+  } = useDateRange(FilterRoute.Order);
+
   const todayRange = isToday(
     dateRange.startDate.toString(),
     dateRange.endDate.toString()
@@ -31,10 +43,11 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       isIcon: false,
       isSelected: todayRange,
       onPress: () => {
-        setDateRange({
+        applyNewDateRange({
           startDate: moment().startOf('day').toDate(),
           endDate: moment().endOf('day').toDate(),
         });
+        dispatch(applyFiltersByRoute({ route: FilterRoute.Order }));
       },
     },
     {
@@ -43,10 +56,11 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
       isIcon: false,
       isSelected: yesterdayRange,
       onPress: () => {
-        setDateRange({
+        applyNewDateRange({
           startDate: moment().subtract(1, 'day').startOf('day').toDate(),
           endDate: moment().subtract(1, 'day').endOf('day').toDate(),
         });
+        dispatch(applyFiltersByRoute({ route: FilterRoute.Order }));
       },
     },
     {

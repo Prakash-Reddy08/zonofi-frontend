@@ -84,6 +84,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               currentIndex={currentIndex}
               filters={filters}
               onUpdateFilter={onUpdateFilter}
+              onClose={onClose}
             />
           </View>
         </View>
