@@ -6,13 +6,23 @@
         "runtime": "automatic"
       }
     ],
-    ["@babel/preset-env", { "useBuiltIns": "entry" }],
+    [
+      "@babel/preset-env",
+      {
+        "useBuiltIns": "entry"
+      }
+    ],
     "@babel/preset-react",
     "@babel/preset-flow",
     "@babel/preset-typescript"
   ],
   "plugins": [
-    ["react-native-web", { "commonjs": true }],
+    [
+      "react-native-web",
+      {
+        "commonjs": true
+      }
+    ],
     [
       "module-resolver",
       {

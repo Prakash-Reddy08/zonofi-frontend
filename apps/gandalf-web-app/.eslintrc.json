@@ -1,6 +1,10 @@
 {
   "extends": ["plugin:@nx/react", "../../.eslintrc.json"],
-  "ignorePatterns": ["!**/*"],
+  "ignorePatterns": [
+    "!**/*",
+    "**/vite.config.*.timestamp*",
+    "**/vitest.config.*.timestamp*"
+  ],
   "overrides": [
     {
       "files": ["*.ts", "*.tsx", "*.js", "*.jsx"],
@@ -18,7 +22,11 @@
   "rules": {
     "max-lines": [
       "error",
-      { "max": 250, "skipBlankLines": true, "skipComments": true }
+      {
+        "max": 250,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
     ]
   }
 }
