@@ -16,7 +16,7 @@ import { configSlice } from '../config';
 import { tripSlice } from '../trip';
 import { tourSlice } from '../tour';
 import { store as signupStore } from './signupStore';
-import createDebugger from 'redux-flipper';
+// import createDebugger from 'redux-flipper';
 import { jtbdTourSlice } from '../jtbd-3.0';
 
 // ✅ Redux Persist Config
@@ -66,9 +66,9 @@ const checkVersionMiddleware = (store: any) => (next: any) => (action: any) => {
 // ✅ Middleware Setup
 const middlewares: Middleware[] = [Api.middleware, checkVersionMiddleware];
 
-if (__DEV__) {
-  middlewares.push(createDebugger()); // ✅ Add redux-flipper middleware for Flipper debugging
-}
+// if (__DEV__) {
+//   middlewares.push(createDebugger()); // ✅ Add redux-flipper middleware for Flipper debugging
+// }
 
 // ✅ Configure Redux Store
 const reduxStore = configureStore({

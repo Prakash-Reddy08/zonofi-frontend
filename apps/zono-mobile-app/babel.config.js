@@ -1,13 +1,11 @@
 module.exports = function (api) {
   api.cache(true);
 
-  const isBuildOrStorybook =
-    process.env.NX_TASK_TARGET_TARGET === 'build' ||
-    process.env.NX_TASK_TARGET_TARGET?.includes('storybook');
+  const isBuild = process.env.NX_TASK_TARGET_TARGET === 'build';
 
   return {
     presets: [
-      isBuildOrStorybook
+      isBuild
         ? ['@nx/react/babel', { runtime: 'automatic' }]
         : ['module:@react-native/babel-preset', { useTransformReactJSX: true }],
     ],

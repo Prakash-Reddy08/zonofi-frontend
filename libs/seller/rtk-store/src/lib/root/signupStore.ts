@@ -5,9 +5,6 @@ import { Api } from '../api/signup-root-api';
 import appReducer from './signupReducer';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const createDebugger = require('redux-flipper').default;
-
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
@@ -27,9 +24,6 @@ const rootReducer = (state: any, action: any) => {
 const pReducer = persistReducer(persistConfig, rootReducer);
 
 const middlewares: Middleware[] = [Api.middleware];
-if (__DEV__) {
-  middlewares.push(createDebugger());
-}
 
 const reduxStore = configureStore({
   reducer: pReducer,

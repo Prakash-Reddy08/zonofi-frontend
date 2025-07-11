@@ -56,7 +56,6 @@
     "@rneui/base": "*",
     "@rneui/themed": "*",
     "react-native-pager-view": "*",
-    "react-native-flipper-performance-plugin": "*",
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "@react-native/metro-config": "*",
@@ -78,7 +77,6 @@
     "moment-timezone": "*",
     "react-native-uuid": "*",
     "pubnub-react": "*",
-    "redux-flipper": "*",
     "react-native-shadow-2": "*",
     "zod": "*",
     "react-content-loader": "*",
@@ -96,6 +94,9 @@
     "rn-emoji-keyboard": "*",
     "react-native-element-dropdown": "*",
     "@legendapp/list": "*",
-    "dayjs": "*"
-  }
+    "dayjs": "*",
+    "react-native-flipper-performance-plugin": "*",
+    "redux-flipper": "*"
+  },
+  "devDependencies": {}
 }
