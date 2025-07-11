@@ -238,7 +238,7 @@ export const useWeeklySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: moment(date).format('yyyy-mm'),
+        month: moment(date).format('YYYY-MM'),
         routeId: 'R002',
         dynamicSegmentId: 'S002',
       },

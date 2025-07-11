@@ -424,7 +424,7 @@ export const useMonthlySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: moment(date).format('yyyy-mm'),
+        month: moment(date).format('YYYY-MM'),
         routeId: 'TEL-001',
       },
     });
