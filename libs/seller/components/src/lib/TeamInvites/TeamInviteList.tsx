@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from 'react';
+import React, { useContext, useState, useRef, useCallback } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
 import {
   ThemeContext,
@@ -32,6 +32,7 @@ import {
   updateSearchActive,
   dispatch,
   updateSearchKey,
+  useLazyGetTeamMemberCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
@@ -39,6 +40,7 @@ import WarningModal from '../Settings/warningModal';
 import { getTag } from '../MyAccount/selectDropDown';
 import { titleTruncate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
+import { connectFirestoreEmulator } from 'firebase/firestore';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -97,6 +99,16 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  const [teamMemberDetails, setTeamMemberDetails] = useState({
+    teamMemberId: '',
+    actionType: '',
+    name: '',
+    customerList: [],
+  });
+
+  const [fetchAssignedCustomers, fetchAssignedCustomerResponse] =
+    useLazyGetTeamMemberCustomersQuery();
 
   /* ... assigned customers to a team member related prps START ...*/
   const [assignedCustomerToTeamMember, setAssignedCustomerToTeamMember] =
@@ -210,6 +222,27 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         return '';
     }
   };
+
+  const teamMemberAssignFn = useCallback((id) => {
+    fetchAssignedCustomers({
+      params: {
+        teamMemberId: id,
+        includePendingInvites: true,
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (fetchAssignedCustomerResponse?.isSuccess) {
+      setAssignedCustomerToTeamMember({
+        teamMemberId: teamMemberDetails?.teamMemberId,
+        actionType: teamMemberDetails?.actionType ? 'Remove' : 'Assign',
+        name: teamMemberDetails?.name ?? '',
+        customerList: fetchAssignedCustomerResponse?.data?.data,
+      });
+    }
+  }, [fetchAssignedCustomerResponse]);
 
   const updateTeamMember = (
     actionType: ActionType,
@@ -699,7 +732,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           value: item?.teamCustomers,
           hide: item?.inviteType === 'teamowner',
           onPress: () => {
-            setAssignedCustomerToTeamMember({
+            teamMemberAssignFn(item.id);
+            setTeamMemberDetails({
               teamMemberId: item.id,
               actionType: item?.teamCustomers ? 'Remove' : 'Assign',
               name: item?.name ?? '',
@@ -812,7 +846,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       />
       <AddActionModal
         isOpen={openAddActionModal}
-        onClose={() => setOpenAddActionModal(false)}
+        onClose={() => {
+          setOpenAddActionModal(false);
+          setAssignedCustomerToTeamMember((prev) => ({
+            ...prev,
+            customerList: [],
+          }));
+        }}
         headerText={'Manage customers'}
         subHeader={<AddActionSubHeader />}
       >
