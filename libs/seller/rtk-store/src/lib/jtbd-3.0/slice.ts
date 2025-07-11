@@ -1,35 +1,44 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { JTBDTourData } from './model';
+import { FetchEventResponse, JTBDTourData } from './model';
 
 export const JTBD_FEATURE_KEY = 'jtbd';
 
 interface JTBDTourState {
+  currentJtbdEvent: string;
   currentModuleId: string;
   currentStepId: string;
   currentTooltipId: string;
   currentTooltipIndex: number;
   currentTourId: string;
+  fetchEventsResponse: FetchEventResponse;
   isJTBDTourActive: boolean;
   isSchemesEmpty: boolean;
   jtbdDataFromFirebase: JTBDTourData[];
+  jtbdEvents: string[];
 }
 
 export const initialJTBDTourState: JTBDTourState = {
+  currentJtbdEvent: '',
   currentModuleId: '',
   currentStepId: '',
   currentTooltipId: '',
   currentTooltipIndex: 0,
   currentTourId: '',
+  fetchEventsResponse: [],
   isJTBDTourActive: false,
   isSchemesEmpty: false,
   jtbdDataFromFirebase: [],
+  jtbdEvents: [],
 };
 
 export const jtbdTourSlice = createSlice({
   name: JTBD_FEATURE_KEY,
   initialState: initialJTBDTourState,
   reducers: {
+    updateCurrentJTBDEvent(state, action: PayloadAction<string>) {
+      state.currentJtbdEvent = action.payload;
+    },
     updateCurrentModuleId(state, action: PayloadAction<string>) {
       state.currentModuleId = action.payload;
     },
@@ -45,6 +54,12 @@ export const jtbdTourSlice = createSlice({
     updateCurrentTourId(state, action: PayloadAction<string>) {
       state.currentTourId = action.payload;
     },
+    updateFetchEventsResponse(
+      state,
+      action: PayloadAction<FetchEventResponse>
+    ) {
+      state.fetchEventsResponse = action.payload;
+    },
     updateIsJTBDTourActive(state, action: PayloadAction<boolean>) {
       state.isJTBDTourActive = action.payload;
     },
@@ -54,22 +69,33 @@ export const jtbdTourSlice = createSlice({
     updateJTBDDataFromFirebase(state, action: PayloadAction<JTBDTourData[]>) {
       state.jtbdDataFromFirebase = action.payload;
     },
+    updateJTBDEvents(state, action: PayloadAction<string[]>) {
+      state.jtbdEvents = action.payload;
+    },
   },
 });
 
 export const {
+  updateCurrentJTBDEvent,
   updateCurrentModuleId,
   updateCurrentStepId,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
+  updateFetchEventsResponse,
   updateIsJTBDTourActive,
   updateIsSchemesEmpty,
   updateJTBDDataFromFirebase,
+  updateJTBDEvents,
 } = jtbdTourSlice.actions;
 
 export const getJTBDTourSliceState = (rootState: RootState): JTBDTourState =>
   rootState[JTBD_FEATURE_KEY];
+
+export const getCurrentJTBDEvent = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.currentJtbdEvent
+);
 
 export const getCurrentModuleId = createSelector(
   getJTBDTourSliceState,
@@ -96,6 +122,11 @@ export const getCurrentTourId = createSelector(
   (state) => state.currentTourId
 );
 
+export const getFetchEventsResponse = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.fetchEventsResponse
+);
+
 export const getIsJTBDTourActive = createSelector(
   getJTBDTourSliceState,
   (state) => state.isJTBDTourActive
@@ -109,4 +140,9 @@ export const getIsSchemesEmpty = createSelector(
 export const getJTBDDataFromFirebase = createSelector(
   getJTBDTourSliceState,
   (state) => state.jtbdDataFromFirebase
+);
+
+export const getJTBDEvents = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.jtbdEvents
 );
