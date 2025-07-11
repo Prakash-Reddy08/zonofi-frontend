@@ -14,6 +14,6 @@ interface ProductFacetDetails {
   }[];
 }
 
-interface ProductFacetMap {
+export interface ProductFacetMap {
   [key: string]: ProductFacetDetails;
 }

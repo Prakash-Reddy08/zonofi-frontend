@@ -1,4 +1,5 @@
 import React from 'react';
+import { ProductFacetMap } from '../interface';
 
 interface ProductDetailsParentFacetsProps {
   facets: ProductFacetMap;

@@ -5,6 +5,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
 import { useEffect, useMemo, useState } from 'react';
+import { ProductFacetMap } from './interface';
 
 interface Props {
   productId: number;
