@@ -228,6 +228,10 @@ export const useMonthlySalesTrends = () => {
           value: metrics.totalSalesValue,
           percentInc: metrics.totalSalesPercentInc,
           label: 'Total Sales',
+          volumeLabel: 'Total Order',
+          volume: metrics.totalSales,
+          prevValue: metrics.prevTotalSalesValue,
+          prevVolume: metrics.prevTotalSales,
           isLakhs: true,
         };
       case MetricsEnum.MEETINGS_PLANED:
@@ -236,6 +240,7 @@ export const useMonthlySalesTrends = () => {
           percentInc: metrics.meetingsPlannedPercentInc,
           label: 'Meetings Planned',
           isLakhs: false,
+          prevValue: metrics.prevMeetingsPlanned,
         };
       case MetricsEnum.MEETINGS_ACHIEVED:
         return {
@@ -243,26 +248,39 @@ export const useMonthlySalesTrends = () => {
           percentInc: metrics.meetingsAchievedPercentInc,
           label: 'Meetings Achieved',
           isLakhs: false,
+          prevValue: metrics.prevMeetingsAchieved,
         };
       case MetricsEnum.TOTAL_FIELD_SALES:
         return {
           value: metrics.totalFieldSalesValue,
           percentInc: metrics.totalFieldSalesPercentInc,
+          volumeLabel: 'Field Orders',
+          volume: metrics.totalFieldSales,
           label: 'Total Field Sales',
           isLakhs: true,
+          prevValue: metrics.prevTotalFieldSalesValue,
+          prevVolume: metrics.prevTotalFieldSales,
         };
       case MetricsEnum.TOTAL_INVOICE_VALUE:
         return {
           value: metrics.totalInvoiceValue,
           percentInc: metrics.totalInvoiceValuePercentInc,
           label: 'Total Invoice Value',
+          volumeLabel: 'Invoice Orders',
+          volume: metrics.totalInvoices,
           isLakhs: true,
+          prevValue: metrics.prevTotalInvoiceValue,
+          prevVolume: metrics.prevTotalInvoices,
         };
       default:
         return {
           value: metrics.totalSalesValue,
           percentInc: metrics.totalSalesPercentInc,
           label: 'Total Sales',
+          volumeLabel: 'Total Order',
+          volume: metrics.totalSales,
+          prevValue: metrics.prevTotalSalesValue,
+          prevVolume: metrics.prevTotalSales,
           isLakhs: true,
         };
     }
@@ -382,7 +400,7 @@ export const useMonthlySalesTrends = () => {
         if (!metrics || !selectedMetric) return '';
 
         const toLakhs = (num: string) =>
-          '₹' + ((parseFloat(num) || 0) / 100000).toFixed(2) + ' Lakhs';
+          '₹' + ((parseFloat(num) || 0) / 100000).toFixed(2) + 'L';
 
         const primaryMetricData = getMetricValue(metrics, selectedMetric.id);
         const percentInc = parseFloat(primaryMetricData.percentInc || '0');
@@ -394,7 +412,32 @@ export const useMonthlySalesTrends = () => {
           : primaryMetricData.value;
 
         let detailsHtml = '';
-
+        const generateHeaderSection = () => {
+          const heading = `<div style="margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+            <div style="font-size: 20px; color: #262626;" class="primary-font-bold">${primaryValue}</div>
+            <div style="color: #888; font-size: 12px;">${
+              primaryMetricData.label
+            }</div>
+            </div>
+            <div style="display:flex; align-items:flex-end; flex-direction:column;">
+            <div style="font-size: 20px; color: #262626;" class="primary-font-bold">${
+              primaryMetricData.volume
+            }</div>
+            <div style="color: #888; font-size: 12px;">${
+              primaryMetricData.volumeLabel
+            }</div>
+            </div>
+          </div>
+            <div style="color: ${percentColor}; font-size:16px;" class="primary-font-semibold">${arrow} ${
+            primaryMetricData.percentInc || '0'
+          }% <span style="font-size:12px; color:#595959;" class="primary-font-regular">${toLakhs(
+            primaryMetricData.prevValue
+          )} (${primaryMetricData.prevVolume}) Last Month</span></div>
+          <div style="width: 100%; height: 1px; background: #ccc; margin-top:10px; margin-bottom:10px;"></div>
+          `;
+          return heading;
+        };
         if (selectedMetric.id !== MetricsEnum.MEETINGS_PLANED) {
           detailsHtml += `
             <div style="margin: 4px 0;">
@@ -437,7 +480,7 @@ export const useMonthlySalesTrends = () => {
         }
 
         return `
-      <div style="font-family: 'Segoe UI', sans-serif; width: 250px; border-radius: 10px; overflow: hidden;">
+      <div style="font-family: 'Segoe UI', sans-serif; width: max-content; min-width:250px; border-radius: 10px; overflow: hidden;">
         <div style="background: ${
           data?.itemStyle?.color || '#E6F5ED'
         }; padding: 8px 12px; font-weight: bold; font-size: 16px; color: #222;">
@@ -447,15 +490,7 @@ export const useMonthlySalesTrends = () => {
           }</span>
         </div>
         <div style="padding: 12px; font-size: 13px; color: #444;">
-          <div style="margin-bottom: 8px;">
-            <strong style="font-size: 20px; color: #222;">${primaryValue}</strong>
-            <span style="color: ${percentColor}; font-weight: 600; margin-left: 6px;">${arrow} ${
-          primaryMetricData.percentInc || '0'
-        }%</span>
-            <div style="color: #888; font-size: 12px;">${
-              primaryMetricData.label
-            }</div>
-          </div>
+          ${generateHeaderSection()}
           ${detailsHtml}
         </div>
       </div>
