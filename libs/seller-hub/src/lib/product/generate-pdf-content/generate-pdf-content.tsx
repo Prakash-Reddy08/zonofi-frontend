@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './generate-pdf-content.scss';
 import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
-import { CommonModal } from '../../components';
-import { ShareOptions } from '../share-options';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
@@ -14,32 +12,47 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   generatePdfApiResponse,
   onClose,
 }) => {
-  const [showShare, setShowShare] = useState<boolean>(false);
+  const handleShare = async () => {
+    const pdfUrl = await generatePdfApiResponse?.data;
+    const response = await fetch(pdfUrl);
+    const blob = await response.blob();
+    const file = new File([blob], 'product_cataloge.pdf', {
+      type: 'application/pdf',
+    });
+    if (navigator?.canShare() && navigator?.canShare({ files: [file] })) {
+      navigator.share({
+        title: 'Product Catalogue',
+        files: [file],
+      });
+    }
+    onClose();
+  };
+
   return (
-    <>
-      <View className="generate-pdf-content">
-        {generatePdfApiResponse?.isLoading && (
-          <View className="generate-pdf-content-loading-container">
-            <View className="generate-pdf-content-loading-container-image">
-              <img
-                src={PNGS.LoadingSandTimer}
-                alt="generating-pdf-loading-indicator"
-                width={197}
-                height={197}
-              />
-            </View>
-            <View className="generate-pdf-content-loading-container-info">
-              <Text className="generate-pdf-content-loading-container-info-title font-semibold">
-                PDF in Generating...
-              </Text>
-              <Text className="generate-pdf-content-loading-container-info-description font-semibold">
-                Pdf is generating please wait for sometime...
-              </Text>
-            </View>
+    <View className="generate-pdf-content">
+      {!generatePdfApiResponse?.isSuccess && (
+        <View className="generate-pdf-content-loading-container">
+          <View className="generate-pdf-content-loading-container-image">
+            <img
+              src={PNGS.LoadingSandTimer}
+              alt="generating-pdf-loading-indicator"
+              width={197}
+              height={197}
+            />
           </View>
-        )}
-        {true /*!generatePdfApiResponse?.isLoading &&
-          generatePdfApiResponse?.isSuccess*/ && (
+          <View className="generate-pdf-content-loading-container-info">
+            <Text className="generate-pdf-content-loading-container-info-title font-semibold">
+              PDF in Generating...
+            </Text>
+            <Text className="generate-pdf-content-loading-container-info-description font-semibold">
+              Pdf is generating please wait for sometime...
+            </Text>
+          </View>
+        </View>
+      )}
+      {!generatePdfApiResponse?.isLoading &&
+        generatePdfApiResponse?.isSuccess &&
+        generatePdfApiResponse?.data && (
           <View className="generate-pdf-content-success-container">
             <View className="generate-pdf-content-success-container-image">
               <img
@@ -60,14 +73,14 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
             <View className="generate-pdf-content-success-container-link">
               <View className="generate-pdf-content-success-container-link-container font-regular">
                 <Text className="generate-pdf-content-success-container-link-container-link">
-                  {generatePdfApiResponse?.data?.link || 'https://example.com'}
+                  {generatePdfApiResponse?.data}
                 </Text>
                 <View
                   className="generate-pdf-content-success-container-link-container-image"
                   onPress={() =>
                     navigator.clipboard.writeText(
                       generatePdfApiResponse?.data?.link ||
-                        'https://example.com'
+                        generatePdfApiResponse?.data
                     )
                   }
                 >
@@ -78,46 +91,19 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                     height={20}
                   />
                 </View>
-                <View className="generate-pdf-content-success-container-link-container-divider" />
-                <View
-                  className="generate-pdf-content-success-container-link-container-image"
-                  onPress={async () => {
-                    const shareOptions: ShareData = {
-                      title: 'ProductCatalogue',
-                      url: 'https://bkacontent.com/wp-content/uploads/2016/06/Depositphotos_31146757_l-2015.webp',
-                    };
-                    try {
-                      alert(`can share : ${navigator.canShare(shareOptions)}`);
-                      const shareResponse = await navigator.share(shareOptions);
-                      alert(`received response : ${shareResponse}`);
-                    } catch (e) {
-                      alert(`error : ${e}`);
-                    }
-                  }}
-                >
-                  <img
-                    src={SVGS.Share}
-                    alt="share link button"
-                    width={20}
-                    height={20}
-                  />
-                </View>
               </View>
-              <View className="generate-pdf-content-success-container-link-download font-semibold">
+              <View className="generate-pdf-content-success-container-link-btn font-semibold">
                 Download
+              </View>
+              <View
+                className="generate-pdf-content-success-container-link-btn font-semibold"
+                onPress={handleShare}
+              >
+                Share
               </View>
             </View>
           </View>
         )}
-      </View>
-      <CommonModal
-        isVisible={showShare}
-        onClose={() => setShowShare(false)}
-        modalContainerStyles={{
-          borderRadius: 0,
-        }}
-        children={<ShareOptions whatsAppLink="" />}
-      />
-    </>
+    </View>
   );
 };
