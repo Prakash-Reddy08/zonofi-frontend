@@ -1,4 +1,5 @@
 import { User } from '../auth/model';
+import { YourIndustry } from '../../../../../gandalf/components/src/your-industry/your-industry';
 
 export interface Workspace {
   id: string;
@@ -17,6 +18,7 @@ export interface Workspace {
   isoLanguageCode: string;
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
+  industry?: string;
   workspaceMembers: WorkspaceMember[];
   client: Client[];
   principal: Principal[];
