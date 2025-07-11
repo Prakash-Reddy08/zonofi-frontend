@@ -81,7 +81,19 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 <View className="generate-pdf-content-success-container-link-container-divider" />
                 <View
                   className="generate-pdf-content-success-container-link-container-image"
-                  onPress={onClose}
+                  onPress={async () => {
+                    const shareOptions: ShareData = {
+                      title: 'ProductCatalogue',
+                      url: 'https://bkacontent.com/wp-content/uploads/2016/06/Depositphotos_31146757_l-2015.webp',
+                    };
+                    try {
+                      alert(`can share : ${navigator.canShare(shareOptions)}`);
+                      const shareResponse = await navigator.share(shareOptions);
+                      alert(`received response : ${shareResponse}`);
+                    } catch (e) {
+                      alert(`error : ${e}`);
+                    }
+                  }}
                 >
                   <img
                     src={SVGS.Share}
