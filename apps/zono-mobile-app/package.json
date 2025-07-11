@@ -94,9 +94,7 @@
     "rn-emoji-keyboard": "*",
     "react-native-element-dropdown": "*",
     "@legendapp/list": "*",
-    "dayjs": "*",
-    "react-native-flipper-performance-plugin": "*",
-    "redux-flipper": "*"
+    "dayjs": "*"
   },
   "devDependencies": {}
 }
