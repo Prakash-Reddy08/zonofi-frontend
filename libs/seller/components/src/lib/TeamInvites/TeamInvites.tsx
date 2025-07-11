@@ -58,6 +58,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       includeInactive: true,
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
     });
   };
 
