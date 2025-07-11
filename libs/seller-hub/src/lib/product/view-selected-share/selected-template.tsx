@@ -9,11 +9,13 @@ interface SelectedTemplateProps {
   selectedTemplate: SelectedTemplateType;
   onSelectTemplate: (template: SelectedTemplateType) => void;
   onGeneratePDF: () => void;
+  generatePdfResponse: any;
 }
 export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
   selectedTemplate,
   onSelectTemplate,
   onGeneratePDF,
+  generatePdfResponse,
 }) => {
   return (
     <View className="select-template-screen">
@@ -29,7 +31,7 @@ export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
                   <View className="select-template-screen-content-item-template-header-title-text font-semibold">
                     {template?.title}
                   </View>
-                  <View className="select-template-screen-content-item-template-header-title-sub-text">
+                  <View className="select-template-screen-content-item-template-header-title-sub-text font-regular">
                     {template?.description}
                   </View>
                 </View>

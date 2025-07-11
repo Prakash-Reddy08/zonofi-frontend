@@ -521,5 +521,13 @@ export interface BulkProductUpdateRequest {
 }
 
 export enum SelectedTemplateType {
-  PARENT_PRODUCT_CATALOGUE = 'parent_product_catalouge',
+  PARENT_PRODUCT_CATALOGUE = 'parent_product_catalogue',
+}
+
+export type GenerateProductCatalogPDFResponse = string;
+export interface GenerateProductCatalogPDFRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: { templateName: SelectedTemplateType; productVariantIds: string[] };
 }
