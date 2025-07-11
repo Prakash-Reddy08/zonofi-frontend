@@ -546,6 +546,7 @@ export const ProductsScreen: React.FC = () => {
             setIsOpenParentDrawer({ open: false, productId: undefined })
           }
           productId={isOpenParentDrawer?.productId}
+          onSelectVariant={onOpenDrawer}
         />
       )}
       {isOpenDrawer.open && (

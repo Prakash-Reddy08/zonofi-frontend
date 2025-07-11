@@ -34,8 +34,22 @@
 
   &-info {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    gap: 8px;
+
+    &-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      span:first-child {
+        color: #595959;
+      }
+
+      &-sku {
+        display: flex;
+        gap: 5px;
+      }
+    }
   }
 
   &-container {
@@ -119,6 +133,7 @@
         padding: 8px 10px;
         border: 1px solid #b9b9b9;
         border-radius: 8px;
+        cursor: pointer;
 
         &-active {
           border: 1px solid #32a7e8;

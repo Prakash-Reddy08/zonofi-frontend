@@ -10,26 +10,6 @@ interface Props {
   productId: number;
 }
 
-interface ProductFacetDetails {
-  facetName: string;
-  facetCode: string;
-  facetValues: {
-    createdAt?: string;
-    updatedAt?: string;
-    code: string;
-    id: number;
-    productVariantsCount?: number;
-    name: string;
-    facetValue?: string;
-    facetValueCode?: string;
-    isActive: boolean;
-  }[];
-}
-
-interface ProductFacetMap {
-  [key: string]: ProductFacetDetails;
-}
-
 export const useProductDetailsParentDrawer = ({ productId }: Props) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
