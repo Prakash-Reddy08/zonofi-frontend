@@ -66,7 +66,6 @@ export interface DateRangeItem {
 export interface FiltersPayload {
   sortOptions?: SortOptionsMap;
   listFilter?: Partial<ListFiltersMap>;
-  dateRange?: DateRangeItem;
 }
 
 export type RouteFilterState = {
@@ -82,7 +81,6 @@ export interface AppliedFilters {
     direction: SortDirection;
   };
   listFilter?: Partial<Record<ListFilterKey, string[]>>;
-  dateRange?: DateRangeItem;
 }
 
 export type AppliedFilterState = {

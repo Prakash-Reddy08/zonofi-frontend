@@ -9,12 +9,13 @@ import { CommonButton } from '../button';
 import {
   applyFiltersByRoute,
   clearAppliedFilters,
+  DateRangeItem,
   dispatch,
   FilterRoute,
 } from '@zonofi/zono-money-store';
 import { FilterLeftSection } from './filter-left-section';
 import { FilterRightSection } from './filter-right-section';
-import { useInitializeFilters } from '../../hooks';
+import { useInitializeFilters, useUrlDateRange } from '../../hooks';
 
 interface FilterModalInterface {
   onClose: () => void;
@@ -28,11 +29,14 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
   route,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [dateRangeSelection, setDateRangeSelection] =
+    useState<DateRangeItem | null>(null);
 
   const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters(
     route,
     open
   );
+  const { updateRange } = useUrlDateRange();
 
   return (
     <SwipeableDrawer
@@ -84,6 +88,8 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               currentIndex={currentIndex}
               filters={filters}
               onUpdateFilter={onUpdateFilter}
+              dateRangeSelection={dateRangeSelection}
+              setDateRangeSelection={setDateRangeSelection}
             />
           </View>
         </View>
@@ -91,6 +97,12 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
           <CommonButton
             text="Apply Filter"
             onPress={() => {
+              if (
+                dateRangeSelection?.startDate &&
+                dateRangeSelection?.endDate
+              ) {
+                updateRange(dateRangeSelection);
+              }
               dispatch(applyFiltersByRoute({ route }));
               onClose();
             }}

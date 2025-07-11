@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity } from '../../common';
 import { DateRangeItem, DateRangeKeys } from '@zonofi/zono-money-store';
 import RadioButtonUncheckedOutlinedIcon from '@mui/icons-material/RadioButtonUncheckedOutlined';
@@ -11,40 +11,66 @@ import { useCustomDateRange } from '../../hooks';
 
 interface DateFilterItemProps {
   data: DateRangeItem;
+  dateRangeSelection: DateRangeItem | null;
+  setDateRangeSelection: (val: DateRangeItem | null) => void;
 }
 
-export const DateFilterItem: React.FC<DateFilterItemProps> = ({ data }) => {
-  const {
-    showCalender,
-    setShowCalender,
-    dateRangeSelection,
-    handleSelect,
-    applyNewDateRange,
-    resetAndClose,
-  } = useCustomDateRange();
+export const DateFilterItem: React.FC<DateFilterItemProps> = ({
+  data,
+  setDateRangeSelection,
+  dateRangeSelection,
+}) => {
+  const { showCalender, setShowCalender, dateRangeFromUrl, handleSelect } =
+    useCustomDateRange(
+      dateRangeSelection as DateRangeItem,
+      setDateRangeSelection
+    );
+
+  const [selectedRange, setSelectedRange] = useState<DateRangeItem>({
+    startDate: data?.startDate,
+    endDate: data?.endDate,
+  });
 
   const displayItems = useMemo(() => {
     const items = Object.entries(DATE_RANGE_FILTERS).map(
-      ([key, { startDate, endDate }]) => ({
-        id: key,
-        value: key,
-        selected: startDate === data?.startDate && endDate === data?.endDate,
-      })
+      ([key, { startDate, endDate }]) => {
+        const isStartSame = moment(startDate).isSame(
+          selectedRange?.startDate,
+          'day'
+        );
+        const isEndSame = moment(endDate).isSame(selectedRange?.endDate, 'day');
+
+        return {
+          id: key,
+          value: key,
+          selected: isStartSame && isEndSame,
+        };
+      }
     );
+
     const custom = {
       id: 'Custom',
       value: 'Custom',
       selected: items.every((item) => !item.selected),
     };
+
     items.push(custom);
     return items;
-  }, [data?.startDate, data?.endDate]);
+  }, [selectedRange]);
 
   const onPress = (id: string) => {
     if (id === 'Custom') {
+      setDateRangeSelection(null);
       setShowCalender(true);
     } else {
       const { startDate, endDate } = DATE_RANGE_FILTERS[id as DateRangeKeys];
+      const normalizedRange = {
+        startDate: moment(startDate).startOf('day').toDate(),
+        endDate: moment(endDate).endOf('day').toDate(),
+      };
+
+      setSelectedRange(normalizedRange);
+      setDateRangeSelection(normalizedRange);
     }
   };
 
@@ -61,7 +87,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({ data }) => {
               <TouchableOpacity
                 key={id}
                 className="filter-modal__sort-option-view"
-                onPress={() => onPress?.(id)}
+                onPress={() => onPress(id)}
               >
                 {selected ? (
                   <RadioButtonCheckedOutlinedIcon className="filter-radio-checked" />
@@ -88,14 +114,20 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({ data }) => {
           onLeftAction={() => setShowCalender(false)}
           rightText={'Reset'}
           isVisible={showCalender}
-          onRightAction={resetAndClose}
+          onRightAction={() => {
+            setShowCalender(false), setDateRangeSelection(null);
+          }}
           children={
             <DateRangeSelector
               dateState={[
                 {
                   key: 'selection',
-                  startDate: moment(dateRangeSelection.startDate).toDate(),
-                  endDate: moment(dateRangeSelection.endDate).toDate(),
+                  startDate: moment(
+                    dateRangeSelection?.startDate ?? dateRangeFromUrl?.startDate
+                  ).toDate(),
+                  endDate: moment(
+                    dateRangeSelection?.endDate ?? dateRangeFromUrl?.endDate
+                  ).toDate(),
                 },
               ]}
               onDateChange={handleSelect}
@@ -103,7 +135,10 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({ data }) => {
           }
           showDivider
           bottomButton={'Apply'}
-          onBottomAction={applyNewDateRange}
+          onBottomAction={() => {
+            setDateRangeSelection(selectedRange);
+            setShowCalender(false);
+          }}
         />
       )}
     </View>

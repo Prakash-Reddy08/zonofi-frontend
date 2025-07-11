@@ -19,12 +19,16 @@ interface FilterRightSectionProps {
   currentIndex: number;
   filters: FiltersPayload;
   onUpdateFilter: (filter: FiltersPayload) => void;
+  dateRangeSelection?: DateRangeItem | null;
+  setDateRangeSelection?: (val: DateRangeItem | null) => void;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   currentIndex,
   filters,
   onUpdateFilter,
+  dateRangeSelection,
+  setDateRangeSelection,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
   const { dateRangeFromUrl } = useUrlDateRange();
@@ -84,7 +88,13 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
 
     if (dateRangeFromUrl?.startDate && dateRangeFromUrl?.endDate) {
       filterPages.push(
-        <DateFilterItem data={dateRangeFromUrl as DateRangeItem} />
+        <DateFilterItem
+          data={dateRangeFromUrl as DateRangeItem}
+          dateRangeSelection={dateRangeSelection as DateRangeItem}
+          setDateRangeSelection={
+            setDateRangeSelection as (val: DateRangeItem | null) => void
+          }
+        />
       );
     }
 
