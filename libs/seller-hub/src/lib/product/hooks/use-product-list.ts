@@ -34,6 +34,7 @@ export const useProductList = () => {
     shallowEqual
   );
 
+  const [sharing, setSharing] = useState<boolean>(false);
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -48,6 +49,9 @@ export const useProductList = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
 
+  const [selectedProducts, setSelectedProducts] = useState<Set<number>>(
+    new Set()
+  );
   const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
     fetchProductsRef.current?.(params);
   };
@@ -82,6 +86,18 @@ export const useProductList = () => {
   }, [productsResponse?.data?.products]);
 
   const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+
+  const onSelectProduct = (productId: number) => {
+    setSelectedProducts((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(productId)) {
+        newSet.delete(productId);
+      } else {
+        newSet.add(productId);
+      }
+      return newSet;
+    });
+  };
 
   useEffect(() => {
     fetchProductsRef.current = debounce(
@@ -249,5 +265,10 @@ export const useProductList = () => {
     showFilter,
     setShowSearch,
     showSearch,
+    selectedProducts,
+    onSelectProduct: onSelectProduct,
+    setSelectedProducts,
+    sharing,
+    setSharing,
   };
 };

@@ -24,6 +24,8 @@ import {
   ReadyToDispatchScreen,
   CreateInvoiceSucessScreen,
   CustomerPricingScreen,
+  ViewSelectedProductsScreen,
+  SelectTemplateScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -196,6 +198,14 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
             element={<ProductAvailablityScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.VIEW_SELECTED}
+            element={<ViewSelectedProductsScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.SELECT_TEMPLATE}
+            element={<SelectTemplateScreen />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.PRICING}

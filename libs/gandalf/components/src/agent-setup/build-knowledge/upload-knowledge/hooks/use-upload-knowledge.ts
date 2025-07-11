@@ -13,6 +13,7 @@ import {
   useEmbedFileMutation,
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
 import { useEffect, useRef, useState, useCallback } from 'react';
@@ -41,6 +42,7 @@ export const useUploadKnowledge = ({
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [fileActionReq, fileActionRes] = useUpdateZoFileObjectsMutation();
 
+  const workspaceData = useAppSelector(getWorkspace);
   const performAction = useCallback((action: string, suffix: string) => {
     fileActionReq({
       params: {
@@ -215,11 +217,26 @@ export const useUploadKnowledge = ({
 
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
-      setKnowledgeFiles(
-        fetchFilesRes?.data?.data?.files?.filter(
-          (item) => item?.name !== 'readMe.txt'
-        )
+      const filteredFiles = fetchFilesRes?.data?.data?.files?.filter(
+        (item) => item?.name !== 'readMe.txt'
       );
+
+      if (filteredFiles && filteredFiles.length === 0) {
+        // Add hardcoded file when no files are present
+        const industryFile = {
+          name: `${workspaceData?.industry}.docx`,
+          url: `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${workspaceData?.industry}.docx`,
+          size: 0, // Default size since we don't know the actual size
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          isUploaded: true,
+          id: `${workspaceData?.industry}-doc`,
+          isDir: false,
+          documentType: 'knowledge',
+        };
+        setKnowledgeFiles([industryFile]);
+      } else {
+        setKnowledgeFiles(filteredFiles);
+      }
     }
   }, [fetchFilesRes]);
 

@@ -3,7 +3,7 @@ import CalenderIconBlack from './calendarIcon.svg';
 import DrawerIcon from './drawer-icon.svg';
 import CircleSelected from './circle-selected.svg';
 import CircleUnselected from './circle-unselected.svg';
-import ArrowLeft from './arrow-left.svg';
+import ArrowLeft from './arrow_left.svg';
 import ExcludeIcon from './exclude-icon.svg';
 import BackArrow from './back-arrow.svg';
 import CodeIcon from './code-icon.svg';
@@ -61,6 +61,9 @@ import DefaultProduct from './default-product.svg';
 import CameraIcon from './camera.svg';
 import PhotosIcon from './photos.svg';
 import DiscountRedIcon from './discount-red-icon.svg';
+import PdfIcon from './pdf.svg';
+import Products from './products.svg';
+import TemplatePreviewImage from './template-preview-image.svg';
 
 export const SVGS = {
   DiscountRedIcon,
@@ -126,4 +129,7 @@ export const SVGS = {
   DefaultProduct,
   CameraIcon,
   PhotosIcon,
+  PdfIcon,
+  Products,
+  TemplatePreviewImage,
 };
