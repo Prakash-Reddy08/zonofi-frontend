@@ -1,20 +1,27 @@
 import React, { useMemo } from 'react';
 import { TouchableOpacity, View, Text } from '../../common';
 import { isEmpty, isUndefined } from 'lodash';
-import { FiltersPayload, ListFilterKey } from '@zonofi/zono-money-store';
+import {
+  FilterRoute,
+  FiltersPayload,
+  ListFilterKey,
+} from '@zonofi/zono-money-store';
 import { countSelectedListFilter, hasSelectedSort } from './helpers';
 import { useUrlDateRange } from '../../hooks';
+import { showDateFilter } from '../../helper';
 
 interface FilterLeftSectionProps {
   currentIndex: number;
   setCurrentIndex: (val: number) => void;
   filters: FiltersPayload;
+  route?: FilterRoute;
 }
 
 export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   currentIndex,
   setCurrentIndex,
   filters,
+  route,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
   const { dateRangeFromUrl = {} } = useUrlDateRange();
@@ -27,7 +34,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
 
   const allFilters = useMemo(() => {
     const filters = [...Object.keys(listFilter)];
-    if (hasDateRangeFilter) {
+    if (hasDateRangeFilter && showDateFilter(route as FilterRoute)) {
       filters.push('Date Range');
     }
     return filters;
@@ -58,7 +65,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
       )}
       <View className="filter-modal-left-box-selected">
         <Text className="filter-modal-left-box--filter-text font-semibold">
-          FILTER
+          {'FILTER'}
         </Text>
       </View>
       {allFilters.map((item, index) => {

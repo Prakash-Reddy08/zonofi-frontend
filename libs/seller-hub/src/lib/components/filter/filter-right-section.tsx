@@ -4,7 +4,8 @@ import { isEmpty } from 'lodash';
 import { SortItem } from './sort-item';
 import { ListFilterItem } from './list-filter-item';
 import {
-  DateRangeItem,
+  DateRangeState,
+  FilterRoute,
   FiltersPayload,
   ListFilterKey,
   ListFiltersMap,
@@ -14,13 +15,15 @@ import {
 } from '@zonofi/zono-money-store';
 import { DateFilterItem } from './date-filter-item';
 import { useUrlDateRange } from '../../hooks';
+import { showDateFilter } from '../../helper';
 
 interface FilterRightSectionProps {
   currentIndex: number;
   filters: FiltersPayload;
   onUpdateFilter: (filter: FiltersPayload) => void;
-  dateRangeSelection?: DateRangeItem | null;
-  setDateRangeSelection?: (val: DateRangeItem | null) => void;
+  dateRangeSelection?: DateRangeState | null;
+  setDateRangeSelection?: (val: DateRangeState | null) => void;
+  route?: FilterRoute;
 }
 
 export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
@@ -29,6 +32,7 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
   onUpdateFilter,
   dateRangeSelection,
   setDateRangeSelection,
+  route,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
   const { dateRangeFromUrl } = useUrlDateRange();
@@ -86,13 +90,17 @@ export const FilterRightSection: React.FC<FilterRightSectionProps> = ({
       );
     });
 
-    if (dateRangeFromUrl?.startDate && dateRangeFromUrl?.endDate) {
+    if (
+      showDateFilter(route as FilterRoute) &&
+      dateRangeFromUrl?.startDate &&
+      dateRangeFromUrl?.endDate
+    ) {
       filterPages.push(
         <DateFilterItem
-          data={dateRangeFromUrl as DateRangeItem}
-          dateRangeSelection={dateRangeSelection as DateRangeItem}
+          data={dateRangeFromUrl as DateRangeState}
+          dateRangeSelection={dateRangeSelection as DateRangeState}
           setDateRangeSelection={
-            setDateRangeSelection as (val: DateRangeItem | null) => void
+            setDateRangeSelection as (val: DateRangeState | null) => void
           }
         />
       );

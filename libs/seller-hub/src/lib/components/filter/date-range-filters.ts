@@ -1,7 +1,8 @@
-import { DateRangeItem, DateRangeKeys } from '@zonofi/zono-money-store';
+import { DateRangeState } from '@zonofi/zono-money-store';
 import moment from 'moment';
+import { DateRangeKeys } from '../../types';
 
-export const DATE_RANGE_FILTERS: Record<DateRangeKeys, DateRangeItem> = {
+export const DATE_RANGE_FILTERS: Record<DateRangeKeys, DateRangeState> = {
   [DateRangeKeys.Today]: {
     startDate: moment().startOf('day').toDate(),
     endDate: moment().endOf('day').toDate(),

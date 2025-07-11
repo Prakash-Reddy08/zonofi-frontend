@@ -9,7 +9,7 @@ import { CommonButton } from '../button';
 import {
   applyFiltersByRoute,
   clearAppliedFilters,
-  DateRangeItem,
+  DateRangeState,
   dispatch,
   FilterRoute,
 } from '@zonofi/zono-money-store';
@@ -30,7 +30,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
 }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [dateRangeSelection, setDateRangeSelection] =
-    useState<DateRangeItem | null>(null);
+    useState<DateRangeState | null>(null);
 
   const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters(
     route,
@@ -77,6 +77,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               currentIndex={currentIndex}
               setCurrentIndex={setCurrentIndex}
               filters={filters}
+              route={route}
             />
             {/* Divider */}
             <View className="filter-modal-left-box-divider" />
@@ -88,6 +89,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               onUpdateFilter={onUpdateFilter}
               dateRangeSelection={dateRangeSelection}
               setDateRangeSelection={setDateRangeSelection}
+              route={route}
             />
           </View>
         </View>

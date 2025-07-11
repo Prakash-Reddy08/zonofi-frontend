@@ -1,11 +1,11 @@
 import { useState, useCallback } from 'react';
 import moment from 'moment';
-import { DateRangeItem, FilterRoute } from '@zonofi/zono-money-store';
+import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
 import { useUrlDateRange } from './use-url-date-range';
 
 export const useCustomDateRange = (
-  dateRangeSelection: DateRangeItem,
-  setDateRangeSelection: (val: DateRangeItem | null) => void,
+  dateRangeSelection?: DateRangeState,
+  setDateRangeSelection?: (val: DateRangeState | null) => void,
   route?: FilterRoute
 ) => {
   const { dateRangeFromUrl, updateRange } = useUrlDateRange();
@@ -13,16 +13,16 @@ export const useCustomDateRange = (
   const [showCalender, setShowCalender] = useState(false);
 
   const handleSelect = useCallback((ranges: any) => {
-    const newRange: DateRangeItem = {
+    const newRange: DateRangeState = {
       key: 'selection',
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
     };
-    setDateRangeSelection(newRange as DateRangeItem);
+    setDateRangeSelection?.(newRange as DateRangeState);
   }, []);
 
-  const applyNewDateRange = (dateRange?: DateRangeItem) => {
-    updateRange(dateRange ?? (dateRangeSelection as DateRangeItem));
+  const applyNewDateRange = (dateRange?: DateRangeState) => {
+    updateRange(dateRange ?? (dateRangeSelection as DateRangeState));
     setShowCalender(false);
   };
 
