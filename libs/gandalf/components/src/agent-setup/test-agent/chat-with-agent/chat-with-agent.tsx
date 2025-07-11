@@ -36,7 +36,7 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
   const playgroundUrl = getConfigValue('PLAYGROUND_URL');
   const src = useMemo(
     () =>
-      `${playgroundUrl}/?workspaceId=${workspaceId}&token=${token}&isTesting=${true}`,
+      `${playgroundUrl}/?workspaceId=${workspaceId}&token=${token}&isTesting=true`,
     [workspaceId, token]
   );
 
@@ -71,6 +71,15 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
       const { type } = data || {};
 
       if (origin === playgroundUrl) {
+        console.log(event);
+        if (data.data.action === 'upgradeKnowledge') {
+          upgradeKnowledgeClick();
+        }
+
+        if (data.data.action === 'thumbsUp') {
+          onGoodClick();
+        }
+
         if (type === 'agentResponse') {
           console.log('event received');
           setShowPerfomanceDialogue(true);
@@ -106,20 +115,20 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
         <ZoButton
           onClick={onContinueClick}
           label={'Continue'}
-          disabled={eventCounter < 5 && goodResCounter < 3}
+          disabled={goodResCounter < 1}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="chat-with-agent-footer-continue"
         />
       </div>
-      {showPerfomanceDialogue && (
+      {/* {showPerfomanceDialogue && (
         <AgentPerformance onGoodClick={onGoodClick} onPoorClick={onPoorClick} />
-      )}
-      {trainBetterDialogue && (
+      )} */}
+      {/* {trainBetterDialogue && (
         <TrainBetter
           upgradeKnowledgeClick={upgradeKnowledgeClick}
           closeDialogueClick={closeTrainBetterDialogue}
         />
-      )}
+      )} */}
     </div>
   );
 };

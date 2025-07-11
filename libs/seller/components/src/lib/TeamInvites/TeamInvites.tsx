@@ -58,6 +58,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       includeInactive: true,
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
+      includeCfaAndDivisions: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
     });
   };
 
@@ -131,6 +133,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         includeInactive: true,
         includePendingInvites: true,
         includeTeamCustomersMapping: true,
+        includeCfaAndDivisions: true,
         searchKey: searchKey,
       });
     }, 1000),

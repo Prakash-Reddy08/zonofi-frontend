@@ -429,8 +429,9 @@ export interface TeamMembersRequest {
   searchKey?: string;
   page?: number;
   pageSize?: number;
+  includeCfaAndDivisions?: boolean;
   includeBeatPlanCount?: boolean;
-  userType?: string;
+  userType?: string[];
 }
 
 export interface teamsSearchResponse {
