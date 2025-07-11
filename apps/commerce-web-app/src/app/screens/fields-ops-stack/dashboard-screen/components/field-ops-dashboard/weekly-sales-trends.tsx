@@ -4,9 +4,17 @@ import './weekly-sales-trends.scss';
 import { useWeeklySalesTrends } from '../../hooks/use-weekly-sales-trends';
 import { YearAndMonthPicker } from './year-month-picker';
 import { Skeleton } from '@mui/material';
+import { SearchableDropdown } from '@zonofi/shared';
 export const WeeklySalesTrends: React.FC = () => {
-  const { option, date, setDate, getWeeklySalesReportAPIResponse } =
-    useWeeklySalesTrends();
+  const {
+    option,
+    date,
+    setDate,
+    getWeeklySalesReportAPIResponse,
+    fetchSegmentsData,
+    selectedSegment,
+    setSelectedSegment,
+  } = useWeeklySalesTrends();
 
   return (
     <div className="weekly-sales-trends">
@@ -14,7 +22,21 @@ export const WeeklySalesTrends: React.FC = () => {
         <div className="weekly-sales-trends-header-title primary-font-semibold">
           Weekly Sales Trends
         </div>
-        <div className="monthly-sales-trends-header-right">
+        <div className="weekly-sales-trends-header-right">
+          <SearchableDropdown
+            fetchOptions={fetchSegmentsData}
+            onChange={(selected) => {
+              setSelectedSegment({
+                id: selected.id,
+                name: selected.title,
+              });
+            }}
+            value={{
+              id: selectedSegment?.id,
+              title: selectedSegment?.name,
+            }}
+            placeholder="All Segments"
+          />
           <YearAndMonthPicker date={date} setDate={setDate} />
         </div>
       </div>

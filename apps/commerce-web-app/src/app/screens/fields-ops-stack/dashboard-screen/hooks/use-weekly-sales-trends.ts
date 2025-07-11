@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetWeeklySalesReportMutation,
+  useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -11,6 +12,11 @@ export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
     useGetWeeklySalesReportMutation();
+  const [selectedSegment, setSelectedSegment] = useState({
+    id: 'all',
+    name: 'All Segments',
+  });
+  const [getSegmentsAPI] = useLazyGetAllSegmentsQuery();
   const [date, setDate] = useState(new Date());
 
   const data = useMemo(
@@ -24,7 +30,21 @@ export const useWeeklySalesTrends = () => {
 
   const toLakhs = (value: string) =>
     Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
+  const fetchSegmentsData = async (search: string) => {
+    const response = await getSegmentsAPI({
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+      ...(search.length > 0 ? { searchKey: search } : {}),
+    }).unwrap();
 
+    const data = (response?.segments || []).map((segment) => ({
+      id: segment.id,
+      title: segment.name,
+    }));
+    data.unshift({ id: 'all', title: 'All Segments' });
+    return data;
+  };
   const option: EChartsOption = {
     tooltip: {
       trigger: 'axis',
@@ -74,7 +94,7 @@ export const useWeeklySalesTrends = () => {
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
               <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">₹${toLakhs(
-                safe(weekData.totalSales)
+                safe(weekData.totalSalesValue)
               )} Lakhs</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -196,7 +216,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Sales',
         type: 'line',
-        data: data?.week.map((w) => toLakhs(w.totalSales)) || [],
+        data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
         smooth: true,
         symbol: 'diamond',
         symbolSize: 8,
@@ -240,14 +260,19 @@ export const useWeeklySalesTrends = () => {
       body: {
         month: moment(date).format('YYYY-MM'),
         routeId: 'R002',
-        dynamicSegmentId: 'S002',
+        // dynamicSegmentId: 'S002',
+        dynamicSegmentId:
+          selectedSegment.id === 'all' ? '' : selectedSegment.id,
       },
     });
-  }, [date]);
+  }, [date, selectedSegment]);
   return {
     option,
     date,
     setDate,
     getWeeklySalesReportAPIResponse,
+    fetchSegmentsData,
+    selectedSegment,
+    setSelectedSegment,
   };
 };
