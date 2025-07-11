@@ -60,9 +60,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               {'Filter'}
             </Text>
             <TouchableOpacity
-              onPress={() => {
-                dispatch(clearAppliedFilters({ route }));
-              }}
+              onPress={() => dispatch(clearAppliedFilters({ route }))}
             >
               <Text className="filter-modal__heading-subtext font-semibold">
                 {'Clear All'}

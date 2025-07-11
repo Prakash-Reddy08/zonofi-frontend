@@ -111,7 +111,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
         <CommonModal
           title={'Date Selection'}
           leftText={'Close'}
-          onLeftAction={() => setShowCalender(false)}
+          onClose={() => setShowCalender(false)}
           rightText={'Reset'}
           isVisible={showCalender}
           onRightAction={() => {
@@ -136,7 +136,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
           showDivider
           bottomButton={'Apply'}
           onBottomAction={() => {
-            setDateRangeSelection(selectedRange);
+            setSelectedRange(dateRangeSelection as DateRangeItem);
             setShowCalender(false);
           }}
         />
