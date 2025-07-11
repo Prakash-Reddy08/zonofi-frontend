@@ -601,6 +601,12 @@ import WelcomeCard1 from './pngs/welcome-card-1.png';
 import BulbWithSettings from './svgs/bulb-with-settings.svg';
 import WelcomeLayer1 from './pngs/welcome-layer-1.png';
 import WelcomeLayer2 from './pngs/welcome-layer-2.png';
+import WelcomeScreenImage from './pngs/welcome-screen-image.png';
+import AutomateBusinessImage from './pngs/automate-business-image.png';
+import CaptureOrdersImage from './pngs/capture-orders-image.png';
+import IntegrateFieldImage from './pngs/integrate-field-image.png';
+import LetAIHandleImage from './pngs/letAI-handle-image.png';
+import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -708,6 +714,12 @@ export const SHARED_PNGS = {
   WelcomeCard1,
   WelcomeLayer1,
   WelcomeLayer2,
+  WelcomeScreenImage,
+  AutomateBusinessImage,
+  IntegrateFieldImage,
+  LetAIHandleImage,
+  SmartCampaignsImage,
+  CaptureOrdersImage,
 };
 
 export const SHARED_SVGS = {
