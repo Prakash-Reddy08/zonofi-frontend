@@ -11,7 +11,8 @@ import {
 export const ProductsTable: React.FC<{
   columns: ColumnDef<ProductVariants, any>[];
   data: any[];
-}> = ({ columns, data }) => {
+  onClickParentSKU?: (productId: number) => void;
+}> = ({ columns, data, onClickParentSKU }) => {
   const table = useReactTable({
     data: data,
     columns: columns,
@@ -73,6 +74,10 @@ export const ProductsTable: React.FC<{
                             ? 'products-table-container-hide-parent'
                             : ''
                         }
+                        onClick={() =>
+                          onClickParentSKU &&
+                          onClickParentSKU(subRow?.original?.productId)
+                        }
                       >
                         <td
                           colSpan={columns.length}
@@ -81,6 +86,8 @@ export const ProductsTable: React.FC<{
                           {subRow?.original?.parentSku
                             ? `SKU: ${subRow?.original?.parentSku}`
                             : ''}
+                          {' - '}
+                          <span className="products-table-link">Preview</span>
                         </td>
                       </tr>
                     );
