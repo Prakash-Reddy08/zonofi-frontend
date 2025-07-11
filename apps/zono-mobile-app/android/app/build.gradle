@@ -87,13 +87,14 @@ android {
     def googleMapsApiKey = project.config.get("GOOGLE_MAP_API_KEY")
     def bugsnagApiKey = project.config.get("BUGSNAG_API_KEY")
 
-    namespace "com.zonomobileapp"
+    namespace "com.zotok"
     defaultConfig {
-        applicationId "com.zonomobileapp"
+        applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 7
         versionName "qa-2.4.1"
+        resValue "string", "build_config_package", "com.zotok"
         manifestPlaceholders = [
             APP_NAME: appName,
             APP_LINK: appLink,

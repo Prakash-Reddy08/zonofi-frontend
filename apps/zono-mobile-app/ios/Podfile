@@ -46,7 +46,7 @@ if linkage != nil
   $RNFirebaseAsStaticFramework = true
 end
 
-target 'ZonoMobileApp' do
+target 'ZoTok' do
   config = use_native_modules!
 
   use_react_native!(
@@ -55,7 +55,7 @@ target 'ZonoMobileApp' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  target 'ZonoMobileAppTests' do
+  target 'ZoTokTests' do
     inherit! :complete
     # Pods for testing
   end

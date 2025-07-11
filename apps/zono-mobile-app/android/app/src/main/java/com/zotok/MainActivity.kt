@@ -1,4 +1,4 @@
-package com.zonomobileapp
+package com.zotok
 
 import android.content.ContentResolver
 import android.content.Intent
@@ -29,7 +29,7 @@ class MainActivity : ReactActivity() {
       }
   }
 
-  override fun getMainComponentName(): String = "ZonoMobileApp"
+  override fun getMainComponentName(): String = "ZoTok"
 
   override fun createReactActivityDelegate(): ReactActivityDelegate =
     DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)

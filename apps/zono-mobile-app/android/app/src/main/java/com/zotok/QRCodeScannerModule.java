@@ -1,4 +1,4 @@
-package com.zonomobileapp;
+package com.zotok;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;

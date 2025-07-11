@@ -1,4 +1,4 @@
-package com.zonomobileapp;
+package com.zotok;
 
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
