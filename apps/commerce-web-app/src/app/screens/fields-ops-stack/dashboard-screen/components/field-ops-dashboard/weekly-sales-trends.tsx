@@ -2,15 +2,13 @@ import React from 'react';
 import ReactECharts from 'echarts-for-react';
 import './weekly-sales-trends.scss';
 import { useWeeklySalesTrends } from '../../hooks/use-weekly-sales-trends';
-import { YearAndMonthPicker } from './year-month-picker';
 import { Skeleton } from '@mui/material';
 import { SearchableDropdown } from '@zonofi/shared';
 import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
+import { YearMonthDropdown } from './year-month-dropdown';
 export const WeeklySalesTrends: React.FC = () => {
   const {
     option,
-    date,
-    setDate,
     getWeeklySalesReportAPIResponse,
     fetchSegmentsData,
     selectedSegment,
@@ -18,6 +16,8 @@ export const WeeklySalesTrends: React.FC = () => {
     allRoutesResponse,
     selectedFolderId,
     setSelectedFolderId,
+    yearAndMonth,
+    setYearAndMonth,
   } = useWeeklySalesTrends();
 
   return (
@@ -47,7 +47,16 @@ export const WeeklySalesTrends: React.FC = () => {
             }}
             placeholder="All Segments"
           />
-          <YearAndMonthPicker date={date} setDate={setDate} />
+          <YearMonthDropdown
+            year={yearAndMonth.year}
+            month={yearAndMonth.month}
+            handleChange={(year, month) => {
+              setYearAndMonth({
+                month,
+                year,
+              });
+            }}
+          />
         </div>
       </div>
       {getWeeklySalesReportAPIResponse.isLoading ||

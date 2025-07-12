@@ -172,12 +172,21 @@ const colorPalettes = [
   },
 ];
 
+const currentDate = new Date();
+const currentYear = currentDate.getFullYear();
+const currentMonth = currentDate.getMonth();
 export const useMonthlySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getMonthlySalesReportAPI, getMonthlySalesReportAPIResponse] =
     useGetMonthlySalesReportMutation();
-  const [date, setDate] = useState(new Date());
+  const [yearAndMonth, setYearAndMonth] = useState<{
+    year: number;
+    month: number;
+  }>({
+    year: currentYear,
+    month: currentMonth,
+  });
   const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
   const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
     undefined
@@ -633,11 +642,11 @@ export const useMonthlySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: moment(date).format('YYYY-MM'),
+        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
         routeId: selectedFolderId,
       },
     });
-  }, [date, selectedFolderId, allRoutesResponse]);
+  }, [yearAndMonth, selectedFolderId, allRoutesResponse]);
 
   useEffect(() => {
     getAllRoutes({
@@ -652,8 +661,8 @@ export const useMonthlySalesTrends = () => {
   }, [allRoutesResponse]);
   return {
     option,
-    date,
-    setDate,
+    yearAndMonth,
+    setYearAndMonth,
     getMonthlySalesReportAPIResponse,
     metricChips,
     setMetricChips,
