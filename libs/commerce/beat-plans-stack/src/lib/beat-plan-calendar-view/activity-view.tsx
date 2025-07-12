@@ -6,6 +6,7 @@ import { isEmpty } from 'lodash';
 import { GetString } from '@zonofi/zo-components';
 import { UseActivityTabState, UseGoogleMapState } from './modal';
 import { List, ListSubheader } from '@mui/material';
+import './activity-view.scss';
 import _ from 'lodash';
 
 interface ActivityViewProps {
@@ -18,9 +19,9 @@ export const ActivityView = (props: ActivityViewProps) => {
   const { selectedDate, VisitsRes } = activityData;
 
   return (
-    <div className="sales-detail-screen-activity-view">
-      <div className="sales-detail-screen-activity-header">
-        <div className="sales-detail-screen-date-activity">
+    <div className="activity-view-activity-view">
+      <div className="activity-view-activity-header">
+        <div className="activity-view-date-activity">
           <GetString
             text={`${moment(selectedDate).format('DD MMM YYYY')}`}
             fontColor="#414854"
@@ -30,7 +31,7 @@ export const ActivityView = (props: ActivityViewProps) => {
         </div>
       </div>
       <List
-        className="sales-detail-screen-timeline-wrapper"
+        className="activity-view-timeline-wrapper"
         sx={{
           position: 'relative',
           overflow: 'scroll',
@@ -68,7 +69,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                     />
                   </div>
                 </ListSubheader>
-                <div className="sales-detail-screen-timeline">
+                <div className="activity-view-timeline">
                   <TimeLine
                     mapData={mapData}
                     activityData={activityData}

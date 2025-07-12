@@ -65,11 +65,7 @@ export function useBeatPlanCalendar({
   );
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
   const [modifyLocation, setModifyLocation] = useState('');
-  const [selectedData, setSelectedData] = useState<ListItemOptions>({
-    id: '',
-    value: '',
-    label: '',
-  });
+
   const [selectedId, setSelectedId] = useState('');
 
   const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
@@ -84,6 +80,7 @@ export function useBeatPlanCalendar({
     null
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [isOpenActivities, setIsOpenActivities] = useState(false);
 
   const { getLocation } = useGoogleAddress();
 
@@ -175,7 +172,6 @@ export function useBeatPlanCalendar({
   }, [userColckInRes]);
 
   useEffect(() => {
-    console.log('triggered', selectedFolderId, selectedRouteIds);
     if (currentMonth || selectedFolderId || selectedRouteIds) {
       onFetchByRoute(selectedRouteIds, selectedFolderId, monthStart, monthEnd);
     }
@@ -194,12 +190,6 @@ export function useBeatPlanCalendar({
         .toString(),
     });
   }, [hoveredEvents]);
-
-  useEffect(() => {
-    if (routesList) {
-      setSelectedData(routesList?.[0]);
-    }
-  }, [routesList]);
 
   const getLocationStatus = (locationStatus: any) => {
     switch (locationStatus) {
@@ -254,8 +244,6 @@ export function useBeatPlanCalendar({
         ?.add(1, 'day')
         ?.format('YYYY-MM-DD')
         .toString(),
-
-      // teamMemberId: params?.get('id'),
     });
   };
 
@@ -297,10 +285,6 @@ export function useBeatPlanCalendar({
   };
 
   useEffect(() => {
-    getUserActivity();
-  }, [hoveredEvents]);
-
-  useEffect(() => {
     const data = useActivityRes?.data
       ?.map((x) => x?.visits)
       .flat()
@@ -326,8 +310,6 @@ export function useBeatPlanCalendar({
     nextMonth,
     sortBy,
     setSortBy,
-    selectedData,
-    setSelectedData,
     routeOptions,
     anchorEl,
     setAnchorEl,
@@ -336,7 +318,7 @@ export function useBeatPlanCalendar({
     hoveredDate,
     setHoveredDate,
     getVisitData,
-    VisitsRes: useActivityRes?.data,
+    VisitsRes: useActivityRes?.data ?? [],
     modifyLocation,
     setModifyLocation,
     userClockInData,
@@ -345,11 +327,15 @@ export function useBeatPlanCalendar({
     selectedDate,
     updatedLatLng,
     setUpdatedLatLng,
+    updateCustomer,
     setUpdateCustomer,
     updateLoaction,
     selectedRouteIds,
     setSelectedRouteIds,
     selectedFolderId,
     setSelectedFolderId,
+    isOpenActivities,
+    setIsOpenActivities,
+    getUserActivity,
   };
 }
