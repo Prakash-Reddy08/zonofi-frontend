@@ -16,6 +16,7 @@ import {
   CustomerGroupListItem,
   BeatPlanViewType,
   FolderItem,
+  BeatPlanCalenderItem,
 } from '@zonofi/seller-rtk-store';
 import {
   AvatarNew,
@@ -26,7 +27,7 @@ import {
 import TimeLine from './timeline';
 import moment from 'moment';
 import _ from 'lodash';
-import MultiRouteSelect from '../multi-root-select/multi-route-select';
+import { MultiRouteSelect } from '../multi-root-select/multi-route-select';
 
 export interface ListItemOptions {
   id: string;
@@ -35,21 +36,14 @@ export interface ListItemOptions {
 }
 
 interface BeatPlanCalendarViewProps {
-  eventsByRoute: GetBeatPlanByRouteResponse;
-  eventsByMember: GetBeatPlanByTeamMemberResponse;
-  teamMembersList: ListItemOptions[];
+  eventsByRoute: BeatPlanCalenderItem[];
   routesList: ListItemOptions[];
   onFetchByRoute: (
-    routeId: string,
+    routeIds: string[] | null,
+    folderIds: string | null,
     startDate?: string,
     endDate?: string
   ) => void;
-  onFetchByMember: (
-    teamMemberId: string,
-    startDate?: string,
-    endDate?: string
-  ) => void;
-  teamMemberData: TeamMember[];
   routesData: FolderItem[];
   beatPlanViewType: BeatPlanViewType;
   setBeatPlanViewType: React.Dispatch<React.SetStateAction<BeatPlanViewType>>;
@@ -57,12 +51,8 @@ interface BeatPlanCalendarViewProps {
 
 export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   eventsByRoute,
-  eventsByMember,
-  teamMembersList,
   routesList,
   onFetchByRoute,
-  onFetchByMember,
-  teamMemberData,
   routesData,
   beatPlanViewType,
   setBeatPlanViewType,
@@ -79,7 +69,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     selectedData,
     setSelectedData,
     routeOptions,
-    onSelectRoute,
     anchorEl,
     setAnchorEl,
     hoveredEvents,
@@ -104,11 +93,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setSelectedFolderId,
   } = useBeatPlanCalendar({
     eventsByRoute,
-    eventsByMember,
-    teamMembersList,
     routesList,
     onFetchByRoute,
-    onFetchByMember,
   });
 
   const activityData = {
@@ -124,10 +110,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setSelectedId,
   };
 
-  const badgeBorderColor =
-    sortBy === BeatPlanTypeEnum.Routes ? '#002E73' : '#734D00';
-  const badgeBgColor =
-    sortBy === BeatPlanTypeEnum.Routes ? '#EBF6FD' : '#FFF7E6';
+  const badgeBorderColor = '#002E73';
+  const badgeBgColor = '#EBF6FD';
 
   // const selectedRoute = routesData?.find((y) => y.id === selectedData?.id);
 
@@ -215,16 +199,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                   key={ev.id}
                   className="badge"
                   style={{
-                    borderColor:
-                      sortBy === BeatPlanTypeEnum.TeamMembers &&
-                      ev.resource?.isCutomersIncludes
-                        ? '#002E73'
-                        : badgeBorderColor,
-                    backgroundColor:
-                      sortBy === BeatPlanTypeEnum.TeamMembers &&
-                      ev.resource?.isCutomersIncludes
-                        ? '#EBF6FD'
-                        : badgeBgColor,
+                    borderColor: badgeBorderColor,
+                    backgroundColor: badgeBgColor,
                   }}
                 >
                   <GetString text={ev.title} fontSize="12px" />

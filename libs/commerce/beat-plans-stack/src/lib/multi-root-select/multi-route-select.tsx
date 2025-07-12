@@ -214,7 +214,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
                       pl: (level + 1) * 2,
                       cursor: isDisabled ? 'default' : 'pointer',
                       opacity: isDisabled ? 0.5 : 1,
-                      height: '48px',
+                      height: '52px',
                     }}
                   >
                     <ListItemIcon sx={{ mr: '12px', minWidth: 'unset' }}>

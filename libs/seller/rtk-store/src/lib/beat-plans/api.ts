@@ -22,6 +22,7 @@ import {
   GetBeatBlanByIdRequest,
   GetBeatPlansResponse,
   GetBeatPlansRequest,
+  GetBeatPlanCalenderResponse,
 } from './model';
 
 export const beatPlansApi = Api.injectEndpoints({
@@ -55,6 +56,21 @@ export const beatPlansApi = Api.injectEndpoints({
     }),
 
     getBeatPlans: builder.mutation<GetBeatPlansResponse, GetBeatPlansRequest>({
+      query(arg) {
+        const { body, ...otherPramas } = arg;
+        return {
+          url: `/hub/orgs/api/beat-plan/calendar/data`,
+          method: 'POST',
+          params: otherPramas,
+          body,
+        };
+      },
+    }),
+
+    getCalenderBeatPlans: builder.mutation<
+      GetBeatPlanCalenderResponse,
+      GetBeatPlansRequest
+    >({
       query(arg) {
         const { body, ...otherPramas } = arg;
         return {
@@ -188,4 +204,5 @@ export const {
   useUpdateBeatPlanMutation,
   useLazyGetBeatBlanByIdQuery,
   useGetBeatPlansMutation,
+  useGetCalenderBeatPlansMutation,
 } = beatPlansApi;

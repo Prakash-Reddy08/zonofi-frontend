@@ -585,3 +585,37 @@ export interface GetBeatPlansRequest {
     isSendListView: boolean;
   };
 }
+
+export interface BeatPlanCalenderTeamMember {
+  teamMemberId: string;
+  teamMemberName: string;
+  teamMemberPhone: string;
+  teamMemberEmail: string;
+  teamMemberEmployeeCode: string;
+  teamMemberDesignation: string;
+  teamMemberHQCode: string;
+  Routes: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: string;
+    emojiId: string;
+  }[];
+  customers: {
+    id: string;
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+    customerGroupData: any[];
+  };
+}
+
+export interface BeatPlanCalenderItem {
+  date: string;
+  teamMemberData: BeatPlanCalenderTeamMember[];
+}
+
+export interface GetBeatPlanCalenderResponse {
+  data: BeatPlanCalenderItem[];
+}
