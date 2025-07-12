@@ -4,6 +4,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetMonthlySalesReportMutation,
+  useLazyGetAllGroupsQuery,
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { EChartsOption } from 'echarts';
@@ -171,12 +172,25 @@ const colorPalettes = [
   },
 ];
 
+const currentDate = new Date();
+const currentYear = currentDate.getFullYear();
+const currentMonth = currentDate.getMonth();
 export const useMonthlySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [getMonthlySalesReportAPI, getMonthlySalesReportAPIResponse] =
     useGetMonthlySalesReportMutation();
-  const [date, setDate] = useState(new Date());
+  const [yearAndMonth, setYearAndMonth] = useState<{
+    year: number;
+    month: number;
+  }>({
+    year: currentYear,
+    month: currentMonth,
+  });
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+    undefined
+  );
   const [metricChips, setMetricChips] = useState<
     {
       id: MetricsEnum;
@@ -223,6 +237,10 @@ export const useMonthlySalesTrends = () => {
           value: metrics.totalSalesValue,
           percentInc: metrics.totalSalesPercentInc,
           label: 'Total Sales',
+          volumeLabel: 'Total Order',
+          volume: metrics.totalSales,
+          prevValue: metrics.prevTotalSalesValue,
+          prevVolume: metrics.prevTotalSales,
           isLakhs: true,
         };
       case MetricsEnum.MEETINGS_PLANED:
@@ -230,34 +248,54 @@ export const useMonthlySalesTrends = () => {
           value: metrics.meetingsPlanned,
           percentInc: metrics.meetingsPlannedPercentInc,
           label: 'Meetings Planned',
+          volumeLabel: 'Meetings Achieved',
+          volume: metrics.meetingsAchieved,
           isLakhs: false,
+          prevValue: metrics.prevMeetingsPlanned,
+          prevVolume: metrics.prevMeetingsAchieved,
         };
       case MetricsEnum.MEETINGS_ACHIEVED:
         return {
           value: metrics.meetingsAchieved,
           percentInc: metrics.meetingsAchievedPercentInc,
           label: 'Meetings Achieved',
+          volumeLabel: 'Meetings Planned',
+          volume: metrics.meetingsPlanned,
           isLakhs: false,
+          prevValue: metrics.prevMeetingsAchieved,
+          prevVolume: metrics.prevMeetingsPlanned,
         };
       case MetricsEnum.TOTAL_FIELD_SALES:
         return {
           value: metrics.totalFieldSalesValue,
           percentInc: metrics.totalFieldSalesPercentInc,
+          volumeLabel: 'Field Orders',
+          volume: metrics.totalFieldSales,
           label: 'Total Field Sales',
           isLakhs: true,
+          prevValue: metrics.prevTotalFieldSalesValue,
+          prevVolume: metrics.prevTotalFieldSales,
         };
       case MetricsEnum.TOTAL_INVOICE_VALUE:
         return {
           value: metrics.totalInvoiceValue,
           percentInc: metrics.totalInvoiceValuePercentInc,
           label: 'Total Invoice Value',
+          volumeLabel: 'Invoice Orders',
+          volume: metrics.totalInvoices,
           isLakhs: true,
+          prevValue: metrics.prevTotalInvoiceValue,
+          prevVolume: metrics.prevTotalInvoices,
         };
       default:
         return {
           value: metrics.totalSalesValue,
           percentInc: metrics.totalSalesPercentInc,
           label: 'Total Sales',
+          volumeLabel: 'Total Order',
+          volume: metrics.totalSales,
+          prevValue: metrics.prevTotalSalesValue,
+          prevVolume: metrics.prevTotalSales,
           isLakhs: true,
         };
     }
@@ -377,84 +415,119 @@ export const useMonthlySalesTrends = () => {
         if (!metrics || !selectedMetric) return '';
 
         const toLakhs = (num: string) =>
-          '₹' + ((parseFloat(num) || 0) / 100000).toFixed(2) + ' Lakhs';
+          '₹' + ((parseFloat(num) || 0) / 100000).toFixed(2) + 'L';
 
         const primaryMetricData = getMetricValue(metrics, selectedMetric.id);
         const percentInc = parseFloat(primaryMetricData.percentInc || '0');
-        const percentColor = percentInc >= 0 ? '#2ABB7F' : '#F44336';
+        const percentColor = percentInc >= 0 ? 'positive' : 'negative';
         const arrow = percentInc >= 0 ? '↑' : '↓';
 
         const primaryValue = primaryMetricData.isLakhs
           ? toLakhs(primaryMetricData.value)
           : primaryMetricData.value;
 
+        const isMeetingsMetrics = [
+          MetricsEnum.MEETINGS_PLANED,
+          MetricsEnum.MEETINGS_ACHIEVED,
+        ].includes(selectedMetric.id);
+
+        const generateHeaderSection = () => {
+          return `
+      <div class="monthly-sales-trends-tooltip-header">
+        <div>
+          <div class="monthly-sales-trends-primary-value">${primaryValue}</div>
+          <div class="monthly-sales-trends-metric-label">${
+            primaryMetricData.label
+          }</div>
+        </div>
+        <div class="monthly-sales-trends-secondary-column">
+          <div class="monthly-sales-trends-primary-value">${
+            primaryMetricData.volume
+          }</div>
+          <div class="monthly-sales-trends-metric-label">${
+            primaryMetricData.volumeLabel
+          }</div>
+        </div>
+      </div>
+      <div class="monthly-sales-trends-change-percent ${percentColor}">
+        ${arrow} ${primaryMetricData.percentInc || '0'}% 
+        <span class="monthly-sales-trends-prev-month">
+          ${
+            isMeetingsMetrics
+              ? primaryMetricData.prevValue
+              : toLakhs(primaryMetricData.prevValue)
+          } (${primaryMetricData.prevVolume}) Last Month
+        </span>
+      </div>
+      <div class="monthly-sales-trends-divider"></div>
+    `;
+        };
+
         let detailsHtml = '';
 
-        if (selectedMetric.id !== MetricsEnum.MEETINGS_PLANED) {
+        if (!isMeetingsMetrics) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${metrics.meetingsPlanned}</strong> <span style="color: #888; font-size: 12px;">Meetings Planned</span>
-            </div>`;
-        }
-
-        if (selectedMetric.id !== MetricsEnum.MEETINGS_ACHIEVED) {
-          detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${metrics.meetingsAchieved}</strong> <span style="color: #888; font-size: 12px;">Meetings Achieved</span>
-            </div>`;
+      <div class="monthly-sales-trends-metric-row"><span>Meetings Planned</span><span>${metrics.meetingsPlanned}</span></div>
+      <div class="monthly-sales-trends-metric-row"><span>Meetings Achieved</span><span>${metrics.meetingsAchieved}</span></div>
+      <div class="monthly-sales-trends-divider"></div>
+    `;
         }
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_SALES) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${toLakhs(
-                metrics.totalSales
-              )}</strong> <span style="color: #888; font-size: 12px;">Total Sales</span>
-            </div>`;
+      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${toLakhs(
+        metrics.totalSalesValue
+      )}</span></div>
+      <div class="monthly-sales-trends-metric-row"><span>Total Orders</span><span>${
+        metrics.totalSales
+      }</span></div>
+      <div class="monthly-sales-trends-divider"></div>
+    `;
         }
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_FIELD_SALES) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${toLakhs(
-                metrics.totalFieldSales
-              )}</strong> <span style="color: #888; font-size: 12px;">Total Field Sales</span>
-            </div>`;
+      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${toLakhs(
+        metrics.totalFieldSalesValue
+      )}</span></div>
+      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Orders</span><span>${
+        metrics.totalFieldSales
+      }</span></div>
+      ${
+        selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE
+          ? `<div class="monthly-sales-trends-divider"></div>`
+          : ''
+      }
+    `;
         }
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${toLakhs(
-                metrics.totalInvoiceValue
-              )}</strong> <span style="color: #888; font-size: 12px;">Total Invoice Value</span>
-            </div>`;
+      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${toLakhs(
+        metrics.totalInvoiceValue
+      )}</span></div>
+      <div class="monthly-sales-trends-metric-row"><span>Total Invoiced Orders</span><span>${
+        metrics.totalInvoices
+      }</span></div>
+    `;
         }
 
         return `
-      <div style="font-family: 'Segoe UI', sans-serif; width: 250px; border-radius: 10px; overflow: hidden;">
-        <div style="background: ${
-          data?.itemStyle?.color || '#E6F5ED'
-        }; padding: 8px 12px; font-weight: bold; font-size: 16px; color: #222;">
-          ${data.name}
-          <span style="float: right; font-size: 12px; font-weight: normal; color: #555;">${
-            params.treePathInfo[1]?.name || ''
-          }</span>
-        </div>
-        <div style="padding: 12px; font-size: 13px; color: #444;">
-          <div style="margin-bottom: 8px;">
-            <strong style="font-size: 20px; color: #222;">${primaryValue}</strong>
-            <span style="color: ${percentColor}; font-weight: 600; margin-left: 6px;">${arrow} ${
-          primaryMetricData.percentInc || '0'
-        }%</span>
-            <div style="color: #888; font-size: 12px;">${
-              primaryMetricData.label
-            }</div>
-          </div>
-          ${detailsHtml}
-        </div>
+    <div class="monthly-sales-trends-tooltip-wrapper">
+      <div class="monthly-sales-trends-tooltip-header-bar" style="background:${
+        data?.itemStyle?.color || '#E6F5ED'
+      }">
+        ${data.name}
+        <span class="monthly-sales-trends-tooltip-subtitle">${
+          params.treePathInfo[1]?.name || ''
+        }</span>
       </div>
-    `;
+      <div class="monthly-sales-trends-tooltip-body">
+        ${generateHeaderSection()}
+        ${detailsHtml}
+      </div>
+    </div>
+  `;
       },
     },
     series: [
@@ -563,23 +636,38 @@ export const useMonthlySalesTrends = () => {
   };
 
   useEffect(() => {
+    if (allRoutesResponse.isLoading) return;
     getMonthlySalesReportAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: moment(date).format('YYYY-MM'),
-        routeId: 'TEL-001',
+        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
+        routeId: selectedFolderId,
       },
     });
-  }, [date]);
+  }, [yearAndMonth, selectedFolderId, allRoutesResponse]);
 
+  useEffect(() => {
+    getAllRoutes({
+      sellerWorkspaceId: workspaceId,
+      customerGroupType: 'ROUTE',
+    });
+  }, []);
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess) {
+      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+    }
+  }, [allRoutesResponse]);
   return {
     option,
-    date,
-    setDate,
+    yearAndMonth,
+    setYearAndMonth,
     getMonthlySalesReportAPIResponse,
     metricChips,
     setMetricChips,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
   };
 };
