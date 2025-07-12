@@ -89,6 +89,22 @@
     flex-direction: column;
     background-color: #fff;
   }
+  &-timeline-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 16px;
+    background-color: #F5F5F5;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  &-timeline-container {
+    border: 1px solid #D9D9D9;
+    border-radius: 8px; 
+    margin: 12px;
+    padding-top: 12px;
+  }
+
 
   &-timeline {
     display: flex;
