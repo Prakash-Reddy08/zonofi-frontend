@@ -21,6 +21,7 @@ import {
   MultiToastType,
   updateSearchActive,
   useGetBeatPlansMutation,
+  useGetCalenderBeatPlansMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -43,7 +44,7 @@ export interface ListItemOptions {
 export const useBeatPlan = () => {
   const [getBeatPlans, beatPlansResponse] = useGetBeatPlansMutation();
   const [getBeatPlanByRoute, beatPlanByRouteRes] =
-    useLazyGetBeatPlanByRouteQuery();
+    useGetCalenderBeatPlansMutation();
   const [getBeatPlanByTeamMember, beatPlanByTeamMemberRes] =
     useLazyGetBeatPlanByTeamMemberQuery();
   const searchText = useAppSelector(getSearchKey);
@@ -178,14 +179,8 @@ export const useBeatPlan = () => {
   }, []);
 
   useEffect(() => {
-    if (!getUserViewPreferenceResponse.isFetching) {
-      fetchBeatPlanFilter();
-    }
-  }, [getUserViewPreferenceResponse, dateRange, currentMonth]);
-
-  useEffect(() => {
-    onSelectPage(10);
-  }, [isPeriodic]);
+    fetchBeatPlanFilter();
+  }, [dateRange, currentMonth, selectedRouteIds, selectedFolderId]);
 
   useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
@@ -203,39 +198,25 @@ export const useBeatPlan = () => {
   }, [allRoutesResponse]);
 
   const fetchBeatPlanByRoute = (
-    routeId: string,
+    routeIds: string[] | null,
+    folderIds: string | null,
     startDate?: string,
     endDate?: string
   ) => {
     getBeatPlanByRoute({
-      routeId: routeId,
       sellerWorkspaceId: workspaceId,
-      startDate: startDate ?? monthStart,
-      endDate: endDate ?? monthEnd,
-    });
-  };
-
-  const fetchBeatPlanByTeamMember = (
-    teamMemberId: string,
-    startDate?: string,
-    endDate?: string
-  ) => {
-    getBeatPlanByTeamMember({
-      teamMemberId: teamMemberId,
-      sellerWorkspaceId: workspaceId,
-      startDate: startDate ?? monthStart,
-      endDate: endDate ?? monthEnd,
+      body: {
+        startDate: startDate,
+        endDate: endDate,
+        isSendListView: false,
+        ...(!_.isNull(routeIds) ? { customerGroupRouteIds: routeIds } : {}),
+        ...(!_.isNull(folderIds) ? { folderId: folderIds } : {}),
+      },
     });
   };
 
   useEffect(() => {
     if (routesList?.length > 0) {
-      getBeatPlanByRoute({
-        routeId: routesList?.[0]?.id,
-        sellerWorkspaceId: workspaceId,
-        startDate: monthStart,
-        endDate: monthEnd,
-      });
     }
   }, [routesList]);
 
@@ -252,15 +233,9 @@ export const useBeatPlan = () => {
   };
 
   const beatPlanByRoute = {
-    isLoading: beatPlanByRouteRes?.isLoading || beatPlanByRouteRes?.isFetching,
+    isLoading: beatPlanByRouteRes?.isLoading,
     isFailure: beatPlanByRouteRes?.isError,
-    data: beatPlanByRouteRes?.data,
-  };
-
-  const beatPlanByTeamMember = {
-    isLoading: beatPlanByTeamMemberRes?.isSuccess,
-    isFailure: beatPlanByTeamMemberRes?.isError,
-    data: beatPlanByTeamMemberRes?.data,
+    data: beatPlanByRouteRes?.data?.data,
   };
 
   const beatPlansListViewData = {
@@ -340,10 +315,6 @@ export const useBeatPlan = () => {
     }
   }, [deleteBeatPlanRes]);
 
-  useEffect(() => {
-    fetchBeatPlanFilter();
-  }, [selectedRouteIds, selectedFolderId]);
-
   const additionalColumns = Object.keys(beatPlanListViewConfig)
     .filter((key) => beatPlanListViewConfig[key].isAdditional)
     .map((filteredKey) => ({
@@ -355,7 +326,6 @@ export const useBeatPlan = () => {
     teamMembersList,
     routesList,
     beatPlanByRoute,
-    beatPlanByTeamMember,
     pageSize,
     onSelectPage,
     pageNo,
@@ -365,7 +335,6 @@ export const useBeatPlan = () => {
     beatPlansListViewData,
     totalCount,
     fetchBeatPlanByRoute,
-    fetchBeatPlanByTeamMember,
     updatePreferences,
     startRecord,
     endRecord,

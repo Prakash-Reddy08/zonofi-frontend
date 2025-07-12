@@ -2,6 +2,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import moment, { Moment } from 'moment';
 import {
+  BeatPlanCalenderItem,
+  BeatPlanCalenderTeamMember,
   ClockInRecord,
   VisitResponse,
   getWorkspace,
@@ -24,7 +26,16 @@ export interface SimpleEvent {
   id: string;
   date: string;
   title: string;
-  resource: any;
+  resource: {
+    route: {
+      id: string;
+      name: string;
+      description: string;
+      customerGroupType: string;
+      emojiId: string;
+    }[];
+    member: BeatPlanCalenderTeamMember;
+  };
 }
 
 export enum BeatPlanTypeEnum {
@@ -33,17 +44,11 @@ export enum BeatPlanTypeEnum {
 }
 
 interface UseHookProps {
-  eventsByRoute: GetBeatPlanByRouteResponse;
-  eventsByMember: GetBeatPlanByTeamMemberResponse;
-  teamMembersList: ListItemOptions[];
+  eventsByRoute: BeatPlanCalenderItem[];
   routesList: ListItemOptions[];
   onFetchByRoute: (
-    routeId: string,
-    startDate?: string,
-    endDate?: string
-  ) => void;
-  onFetchByMember: (
-    teamMemberId: string,
+    routeIds: string[] | null,
+    folderIds: string | null,
     startDate?: string,
     endDate?: string
   ) => void;
@@ -51,11 +56,8 @@ interface UseHookProps {
 
 export function useBeatPlanCalendar({
   eventsByRoute,
-  eventsByMember,
-  teamMembersList,
   routesList,
   onFetchByRoute,
-  onFetchByMember,
 }: UseHookProps) {
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
@@ -145,36 +147,26 @@ export function useBeatPlanCalendar({
   // Events grouped by date
   const groupedEvents = useMemo(() => {
     const map: Record<string, SimpleEvent[]> = {};
-    eventsByRoute?.dates?.forEach((d) =>
-      d?.teamMembers?.forEach((m) => {
-        const date = d?.scheduleDate;
+
+    eventsByRoute?.forEach((d) =>
+      d?.teamMemberData?.forEach((m) => {
+        const date = d?.date;
         map[date] = map[date] || [];
         map[date].push({
-          id: m.id,
+          id: m.teamMemberId,
           date,
-          title: m.employeeName,
-          resource: { route: eventsByRoute.route, member: m },
+          title: m.teamMemberName,
+          resource: { route: m?.Routes, member: m },
         });
       })
     );
     return map;
-  }, [sortBy, eventsByRoute, eventsByMember]);
-
-  // Dropdown options
+  }, [eventsByRoute]);
 
   const routeOptions = routesList?.map((o) => ({
     label: o?.value,
     value: o?.value,
   }));
-
-  const onSelectRoute = (id: string, val: string) => {
-    setSelectedData({
-      id: id,
-      value: val,
-      label: val,
-    });
-    onFetchByRoute(id);
-  };
 
   useEffect(() => {
     if (userColckInRes.isSuccess) {
@@ -183,14 +175,11 @@ export function useBeatPlanCalendar({
   }, [userColckInRes]);
 
   useEffect(() => {
-    if (currentMonth && selectedData?.id) {
-      if (sortBy === BeatPlanTypeEnum.Routes) {
-        onFetchByRoute(selectedData?.id, monthStart, monthEnd);
-      } else {
-        onFetchByMember(selectedData?.id, monthStart, monthEnd);
-      }
+    console.log('triggered', selectedFolderId, selectedRouteIds);
+    if (currentMonth || selectedFolderId || selectedRouteIds) {
+      onFetchByRoute(selectedRouteIds, selectedFolderId, monthStart, monthEnd);
     }
-  }, [currentMonth, sortBy, selectedData?.id]);
+  }, [currentMonth, selectedFolderId, selectedRouteIds]);
 
   useEffect(() => {
     getUserColckIn({
@@ -340,7 +329,6 @@ export function useBeatPlanCalendar({
     selectedData,
     setSelectedData,
     routeOptions,
-    onSelectRoute,
     anchorEl,
     setAnchorEl,
     hoveredEvents,
