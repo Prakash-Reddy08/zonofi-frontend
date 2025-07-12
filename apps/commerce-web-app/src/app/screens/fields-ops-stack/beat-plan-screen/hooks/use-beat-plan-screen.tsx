@@ -189,8 +189,8 @@ export const useBeatPlan = () => {
       const routesData = allRoutes?.map((eachRoute) => {
         return {
           id: eachRoute?.id,
-          value: eachRoute?.name,
-          label: eachRoute?.emojiId,
+          value: eachRoute?.customerCount?.toString(),
+          label: eachRoute?.name,
         };
       });
       setRoutesList(routesData);
@@ -214,11 +214,6 @@ export const useBeatPlan = () => {
       },
     });
   };
-
-  useEffect(() => {
-    if (routesList?.length > 0) {
-    }
-  }, [routesList]);
 
   useEffect(() => {
     if (beatPlansResponse?.data && beatPlansResponse?.isSuccess) {

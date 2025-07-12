@@ -608,7 +608,7 @@ export interface BeatPlanCalenderTeamMember {
     email: string;
     address: string;
     customerGroupData: any[];
-  };
+  }[];
 }
 
 export interface BeatPlanCalenderItem {
