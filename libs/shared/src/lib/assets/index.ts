@@ -126,6 +126,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
+import ArrowPointer from './svgs/arrow-pointer.svg';
 
 import AdminIcon from './svgs/AdminIcon.svg';
 import MemberIcon from './svgs/MemberIcon.svg';
@@ -829,6 +830,7 @@ export const SHARED_SVGS = {
   ConnectLoading,
   dynamicSegment,
   // DownloadOutlineIcon,
+  ArrowPointer,
   KebabMenu: KebabMenu,
   KebabMenuComp,
   CampaignIcon: CampaignIcon,

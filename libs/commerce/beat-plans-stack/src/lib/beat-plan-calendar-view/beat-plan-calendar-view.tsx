@@ -28,6 +28,8 @@ import TimeLine from './timeline';
 import moment from 'moment';
 import _ from 'lodash';
 import { MultiRouteSelect } from '../multi-root-select/multi-route-select';
+import ActivityView from './activity-view';
+import { useGoogleMap } from './hooks/useGoogleMap';
 
 export interface ListItemOptions {
   id: string;
@@ -87,6 +89,10 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setSelectedRouteIds,
     selectedFolderId,
     setSelectedFolderId,
+    isOpenActivities,
+    setIsOpenActivities,
+    getUserActivity,
+    updateCustomer,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
@@ -101,10 +107,12 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     updatedLatLng,
     setUpdatedLatLng,
     setUpdateCustomer,
+    updateCustomer,
     updateLoaction,
     VisitsRes,
     setSelectedId,
   };
+  const mapData = useGoogleMap();
 
   const badgeBorderColor = '#002E73';
   const badgeBgColor = '#EBF6FD';
@@ -238,39 +246,58 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           <div
             style={{
               ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlFlexStart,
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
               ...globalStyles.mB4,
             }}
           >
             <div
               style={{
-                backgroundColor: '#FFD1DC',
-                padding: 10,
-                borderRadius: 24,
-                ...globalStyles.mR12,
-                ...globalStyles.mT4,
-              }}
-            >
-              <img src={SHARED_SVGS.CalendarIcon} alt="" />
-            </div>
-            <div
-              style={{
                 ...globalStyles.displayFlex,
-                ...globalStyles.flexColumn,
+                ...globalStyles.flexRowAlCenter,
               }}
             >
-              <GetString
-                text={moment(hoveredEvents?.[0]?.date).format(
-                  'dddd, DD MMM YYYY'
-                )}
-                fontColor="#595959"
-              />
-              <GetString
-                text={`Route: blaw blaw`}
-                fontColor="#595959"
-                fontSize="12px"
-              />
+              <div
+                style={{
+                  backgroundColor: '#FFD1DC',
+                  padding: 10,
+                  borderRadius: 24,
+                  minWidth: 16,
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlCenterJcCenter,
+                  ...globalStyles.mR12,
+                  ...globalStyles.mT4,
+                }}
+              >
+                <img src={SHARED_SVGS.CalendarIcon} alt="" />
+              </div>
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                }}
+              >
+                <GetString
+                  text={moment(hoveredEvents?.[0]?.date).format(
+                    'dddd, DD MMM YYYY'
+                  )}
+                  fontColor="#595959"
+                />
+                <GetString
+                  text={`Route: blaw blaw`}
+                  fontColor="#595959"
+                  fontSize="12px"
+                />
+              </div>
             </div>
+            <img
+              src={SHARED_SVGS.ArrowPointer}
+              alt=""
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                getUserActivity();
+                setIsOpenActivities(true);
+              }}
+            />
           </div>
 
           <Divider />
@@ -364,6 +391,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           })}
         </div>
       </Popover>
+      {isOpenActivities && (
+        <ActivityView activityData={activityData} mapData={mapData} />
+      )}
     </div>
   );
 };
