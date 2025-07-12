@@ -239,16 +239,22 @@ export const useMonthlySalesTrends = () => {
           value: metrics.meetingsPlanned,
           percentInc: metrics.meetingsPlannedPercentInc,
           label: 'Meetings Planned',
+          volumeLabel: 'Meetings Achieved',
+          volume: metrics.meetingsAchieved,
           isLakhs: false,
           prevValue: metrics.prevMeetingsPlanned,
+          prevVolume: metrics.prevMeetingsAchieved,
         };
       case MetricsEnum.MEETINGS_ACHIEVED:
         return {
           value: metrics.meetingsAchieved,
           percentInc: metrics.meetingsAchievedPercentInc,
           label: 'Meetings Achieved',
+          volumeLabel: 'Meetings Planned',
+          volume: metrics.meetingsPlanned,
           isLakhs: false,
           prevValue: metrics.prevMeetingsAchieved,
+          prevVolume: metrics.prevMeetingsPlanned,
         };
       case MetricsEnum.TOTAL_FIELD_SALES:
         return {
@@ -412,6 +418,10 @@ export const useMonthlySalesTrends = () => {
           : primaryMetricData.value;
 
         let detailsHtml = '';
+        const isMeetingsMetrics = [
+          MetricsEnum.MEETINGS_PLANED,
+          MetricsEnum.MEETINGS_ACHIEVED,
+        ].includes(selectedMetric.id);
         const generateHeaderSection = () => {
           const heading = `<div style="margin-bottom: 8px; display:flex; align-items:center; justify-content:space-between;">
             <div>
@@ -431,52 +441,76 @@ export const useMonthlySalesTrends = () => {
           </div>
             <div style="color: ${percentColor}; font-size:16px;" class="primary-font-semibold">${arrow} ${
             primaryMetricData.percentInc || '0'
-          }% <span style="font-size:12px; color:#595959;" class="primary-font-regular">${toLakhs(
-            primaryMetricData.prevValue
-          )} (${primaryMetricData.prevVolume}) Last Month</span></div>
+          }% <span style="font-size:12px; color:#595959;" class="primary-font-regular">${
+            isMeetingsMetrics
+              ? primaryMetricData.prevValue
+              : toLakhs(primaryMetricData.prevValue)
+          } (${primaryMetricData.prevVolume}) Last Month</span></div>
           <div style="width: 100%; height: 1px; background: #ccc; margin-top:10px; margin-bottom:10px;"></div>
           `;
           return heading;
         };
-        if (selectedMetric.id !== MetricsEnum.MEETINGS_PLANED) {
+        if (!isMeetingsMetrics) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${metrics.meetingsPlanned}</strong> <span style="color: #888; font-size: 12px;">Meetings Planned</span>
-            </div>`;
-        }
-
-        if (selectedMetric.id !== MetricsEnum.MEETINGS_ACHIEVED) {
-          detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${metrics.meetingsAchieved}</strong> <span style="color: #888; font-size: 12px;">Meetings Achieved</span>
-            </div>`;
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Meetings Planned</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${metrics.meetingsPlanned}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Meetings Achieved</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${metrics.meetingsAchieved}</span>
+            </div>
+            <div style="width: 100%; height: 1px; background: #ccc; margin-top:10px; margin-bottom:10px;"></div>
+            `;
         }
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_SALES) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${toLakhs(
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Total Sales</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${toLakhs(
+                metrics.totalSalesValue
+              )}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Total Orders</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${
                 metrics.totalSales
-              )}</strong> <span style="color: #888; font-size: 12px;">Total Sales</span>
-            </div>`;
+              }</span>
+            </div>
+            <div style="width: 100%; height: 1px; background: #ccc; margin-top:10px; margin-bottom:10px;"></div>
+            `;
         }
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_FIELD_SALES) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${toLakhs(
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Total Field Sales Value</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${toLakhs(
+                metrics.totalFieldSalesValue
+              )}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Total Field Sales Orders</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${
                 metrics.totalFieldSales
-              )}</strong> <span style="color: #888; font-size: 12px;">Total Field Sales</span>
-            </div>`;
+              }</span>
+            </div>
+            ${
+              selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE
+                ? `<div style="width: 100%; height: 1px; background: #ccc; margin-top:10px; margin-bottom:10px;"></div>`
+                : ''
+            }
+            `;
         }
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE) {
           detailsHtml += `
-            <div style="margin: 4px 0;">
-              <strong>${toLakhs(
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Total Invoice Value</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${toLakhs(
                 metrics.totalInvoiceValue
-              )}</strong> <span style="color: #888; font-size: 12px;">Total Invoice Value</span>
-            </div>`;
+              )}</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span style="color: #595959; font-size: 14px;" class="primary-font-regular">Total Invoiced Orders</span> <span style="color:#262626; font-size:14px;" class="primary-font-semibold">${
+                metrics.totalInvoices
+              }</span>
+            </div>
+            `;
         }
 
         return `
@@ -610,7 +644,7 @@ export const useMonthlySalesTrends = () => {
       },
       body: {
         month: moment(date).format('YYYY-MM'),
-        routeId: selectedFolderId,
+        routeId: 'R002',
       },
     });
   }, [date, selectedFolderId, allRoutesResponse]);
