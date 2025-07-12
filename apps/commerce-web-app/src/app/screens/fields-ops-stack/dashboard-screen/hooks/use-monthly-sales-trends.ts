@@ -644,7 +644,7 @@ export const useMonthlySalesTrends = () => {
       },
       body: {
         month: moment(date).format('YYYY-MM'),
-        routeId: 'R002',
+        routeId: selectedFolderId,
       },
     });
   }, [date, selectedFolderId, allRoutesResponse]);
