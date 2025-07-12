@@ -43,32 +43,6 @@ export const ActivityView = (props: ActivityViewProps) => {
           VisitsRes?.map((data) => (
             <li>
               <ul>
-                <ListSubheader className="user-activity-list-sub-header">
-                  <div className="visited-card-date">
-                    <div
-                      style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                      data-date={moment(data?.tripData?.date).format(
-                        'DD MMM YYYY'
-                      )}
-                    />
-
-                    <GetString
-                      text={moment(data?.tripData?.date).format('DD MMM YYYY')}
-                      fontColor="#808285"
-                      fontStyle="semibold"
-                      style={{
-                        whiteSpace: 'nowrap',
-                        padding: '4px 12px',
-                        backgroundColor: '#FFFFFF',
-                        borderRadius: '24px',
-                      }}
-                    />
-
-                    <div
-                      style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                    />
-                  </div>
-                </ListSubheader>
                 <div className="beat-plans-calender-timeline">
                   <TimeLine
                     mapData={mapData}
