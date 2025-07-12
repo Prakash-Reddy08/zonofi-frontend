@@ -2,6 +2,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import moment, { Moment } from 'moment';
 import {
+  BeatPlanCalenderItem,
+  BeatPlanCalenderTeamMember,
   ClockInRecord,
   VisitResponse,
   getWorkspace,
@@ -24,7 +26,16 @@ export interface SimpleEvent {
   id: string;
   date: string;
   title: string;
-  resource: any;
+  resource: {
+    route: {
+      id: string;
+      name: string;
+      description: string;
+      customerGroupType: string;
+      emojiId: string;
+    }[];
+    member: BeatPlanCalenderTeamMember;
+  };
 }
 
 export enum BeatPlanTypeEnum {
@@ -33,17 +44,11 @@ export enum BeatPlanTypeEnum {
 }
 
 interface UseHookProps {
-  eventsByRoute: GetBeatPlanByRouteResponse;
-  eventsByMember: GetBeatPlanByTeamMemberResponse;
-  teamMembersList: ListItemOptions[];
+  eventsByRoute: BeatPlanCalenderItem[];
   routesList: ListItemOptions[];
   onFetchByRoute: (
-    routeId: string,
-    startDate?: string,
-    endDate?: string
-  ) => void;
-  onFetchByMember: (
-    teamMemberId: string,
+    routeIds: string[] | null,
+    folderIds: string | null,
     startDate?: string,
     endDate?: string
   ) => void;
@@ -51,11 +56,8 @@ interface UseHookProps {
 
 export function useBeatPlanCalendar({
   eventsByRoute,
-  eventsByMember,
-  teamMembersList,
   routesList,
   onFetchByRoute,
-  onFetchByMember,
 }: UseHookProps) {
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
@@ -63,11 +65,7 @@ export function useBeatPlanCalendar({
   );
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
   const [modifyLocation, setModifyLocation] = useState('');
-  const [selectedData, setSelectedData] = useState<ListItemOptions>({
-    id: '',
-    value: '',
-    label: '',
-  });
+
   const [selectedId, setSelectedId] = useState('');
 
   const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
@@ -82,6 +80,7 @@ export function useBeatPlanCalendar({
     null
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [isOpenActivities, setIsOpenActivities] = useState(false);
 
   const { getLocation } = useGoogleAddress();
 
@@ -145,36 +144,26 @@ export function useBeatPlanCalendar({
   // Events grouped by date
   const groupedEvents = useMemo(() => {
     const map: Record<string, SimpleEvent[]> = {};
-    eventsByRoute?.dates?.forEach((d) =>
-      d?.teamMembers?.forEach((m) => {
-        const date = d?.scheduleDate;
+
+    eventsByRoute?.forEach((d) =>
+      d?.teamMemberData?.forEach((m) => {
+        const date = d?.date;
         map[date] = map[date] || [];
         map[date].push({
-          id: m.id,
+          id: m.teamMemberId,
           date,
-          title: m.employeeName,
-          resource: { route: eventsByRoute.route, member: m },
+          title: m.teamMemberName,
+          resource: { route: m?.Routes, member: m },
         });
       })
     );
     return map;
-  }, [sortBy, eventsByRoute, eventsByMember]);
-
-  // Dropdown options
+  }, [eventsByRoute]);
 
   const routeOptions = routesList?.map((o) => ({
     label: o?.value,
     value: o?.value,
   }));
-
-  const onSelectRoute = (id: string, val: string) => {
-    setSelectedData({
-      id: id,
-      value: val,
-      label: val,
-    });
-    onFetchByRoute(id);
-  };
 
   useEffect(() => {
     if (userColckInRes.isSuccess) {
@@ -183,14 +172,10 @@ export function useBeatPlanCalendar({
   }, [userColckInRes]);
 
   useEffect(() => {
-    if (currentMonth && selectedData?.id) {
-      if (sortBy === BeatPlanTypeEnum.Routes) {
-        onFetchByRoute(selectedData?.id, monthStart, monthEnd);
-      } else {
-        onFetchByMember(selectedData?.id, monthStart, monthEnd);
-      }
+    if (currentMonth || selectedFolderId || selectedRouteIds) {
+      onFetchByRoute(selectedRouteIds, selectedFolderId, monthStart, monthEnd);
     }
-  }, [currentMonth, sortBy, selectedData?.id]);
+  }, [currentMonth, selectedFolderId, selectedRouteIds]);
 
   useEffect(() => {
     getUserColckIn({
@@ -205,12 +190,6 @@ export function useBeatPlanCalendar({
         .toString(),
     });
   }, [hoveredEvents]);
-
-  useEffect(() => {
-    if (routesList) {
-      setSelectedData(routesList?.[0]);
-    }
-  }, [routesList]);
 
   const getLocationStatus = (locationStatus: any) => {
     switch (locationStatus) {
@@ -265,8 +244,6 @@ export function useBeatPlanCalendar({
         ?.add(1, 'day')
         ?.format('YYYY-MM-DD')
         .toString(),
-
-      // teamMemberId: params?.get('id'),
     });
   };
 
@@ -308,10 +285,6 @@ export function useBeatPlanCalendar({
   };
 
   useEffect(() => {
-    getUserActivity();
-  }, [hoveredEvents]);
-
-  useEffect(() => {
     const data = useActivityRes?.data
       ?.map((x) => x?.visits)
       .flat()
@@ -337,10 +310,7 @@ export function useBeatPlanCalendar({
     nextMonth,
     sortBy,
     setSortBy,
-    selectedData,
-    setSelectedData,
     routeOptions,
-    onSelectRoute,
     anchorEl,
     setAnchorEl,
     hoveredEvents,
@@ -348,7 +318,7 @@ export function useBeatPlanCalendar({
     hoveredDate,
     setHoveredDate,
     getVisitData,
-    VisitsRes: useActivityRes?.data,
+    VisitsRes: useActivityRes?.data ?? [],
     modifyLocation,
     setModifyLocation,
     userClockInData,
@@ -357,11 +327,15 @@ export function useBeatPlanCalendar({
     selectedDate,
     updatedLatLng,
     setUpdatedLatLng,
+    updateCustomer,
     setUpdateCustomer,
     updateLoaction,
     selectedRouteIds,
     setSelectedRouteIds,
     selectedFolderId,
     setSelectedFolderId,
+    isOpenActivities,
+    setIsOpenActivities,
+    getUserActivity,
   };
 }

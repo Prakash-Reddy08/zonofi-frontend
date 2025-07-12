@@ -47,7 +47,6 @@ export const BeatPlanScreen: React.FC = () => {
     teamMembersList,
     routesList,
     beatPlanByRoute,
-    beatPlanByTeamMember,
     pageSize,
     onSelectPage,
     pageNo,
@@ -57,7 +56,6 @@ export const BeatPlanScreen: React.FC = () => {
     beatPlansListViewData,
     totalCount,
     fetchBeatPlanByRoute,
-    fetchBeatPlanByTeamMember,
     teamMemberData,
     routesData,
     startRecord,
@@ -296,13 +294,9 @@ export const BeatPlanScreen: React.FC = () => {
         {beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW ? (
           <BeatPlanCalendarView
             eventsByRoute={beatPlanByRoute?.data}
-            eventsByMember={beatPlanByTeamMember?.data}
-            teamMembersList={teamMembersList}
             routesList={routesList}
             onFetchByRoute={fetchBeatPlanByRoute}
-            onFetchByMember={fetchBeatPlanByTeamMember}
             routesData={routesData}
-            teamMemberData={teamMemberData}
             beatPlanViewType={beatPlanViewType}
             setBeatPlanViewType={setBeatPlanViewType}
           />
