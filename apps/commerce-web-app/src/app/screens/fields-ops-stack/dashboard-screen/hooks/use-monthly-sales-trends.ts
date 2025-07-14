@@ -546,10 +546,11 @@ export const useMonthlySalesTrends = () => {
         levels: [
           {
             itemStyle: {
-              borderColor: 'transparent',
-              borderWidth: 0,
-              gapWidth: 0,
-              borderRadius: 0,
+              borderColor: '#fff',
+              borderWidth: 0.3,
+              gapWidth: 2.5,
+              borderRadius: 4,
+              borderJoin: 'round',
             },
           },
           {
@@ -589,7 +590,7 @@ export const useMonthlySalesTrends = () => {
               color: '#262626',
               align: 'center',
               verticalAlign: 'middle',
-              position: ['50%', '50%'],
+              //   position: ['50%', '50%'],
               formatter: function (params: any) {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);
@@ -642,8 +643,12 @@ export const useMonthlySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
-        routeId: selectedFolderId,
+        month: `${yearAndMonth.year}-${
+          yearAndMonth.month < 9
+            ? '0' + (yearAndMonth.month + 1)
+            : yearAndMonth.month + 1
+        }`,
+        routeId: 'TEL-001',
       },
     });
   }, [yearAndMonth, selectedFolderId, allRoutesResponse]);
