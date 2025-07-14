@@ -120,6 +120,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     isNoRecords,
     getCampaignFrequencyText,
     actionToastData,
+    isSendCampaignLoading,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -168,6 +169,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
+          isSendCampaignLoading={isSendCampaignLoading}
         />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <Templates
