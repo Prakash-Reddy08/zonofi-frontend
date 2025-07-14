@@ -648,7 +648,7 @@ export const useMonthlySalesTrends = () => {
             ? '0' + (yearAndMonth.month + 1)
             : yearAndMonth.month + 1
         }`,
-        routeId: 'TEL-001',
+        routeId: selectedFolderId,
       },
     });
   }, [yearAndMonth, selectedFolderId, allRoutesResponse]);
