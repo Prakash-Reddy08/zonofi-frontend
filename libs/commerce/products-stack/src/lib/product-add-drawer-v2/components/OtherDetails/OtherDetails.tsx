@@ -1086,7 +1086,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onChange={(e) => handleInputChange('boxQty', e.target.value)}
                 /> */}
               <ZoInputText
-                title="CaseSize"
+                title="Case Size"
                 placeholder="Ex: 1"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
