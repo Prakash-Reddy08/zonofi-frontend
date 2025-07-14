@@ -9,6 +9,7 @@ import {
   ListFilterKey,
   ProductVariant,
   showToast,
+  updateSelectedProducts,
   useAppSelector,
   useBulkUpdateProductsMutation,
   useCreateUpdateProductMutation,
@@ -215,6 +216,23 @@ export const useProductList = () => {
         },
       ],
     }));
+    const selectedProductVariantIds = products?.map(
+      (product) => product?.productVariants?.[0]?.id
+    );
+    const selectedProducts = productsData
+      ?.filter((product) => selectedProductVariantIds?.includes(product?.id))
+      ?.map((x) => {
+        return {
+          ...x,
+          price:
+            products?.find(
+              (product) =>
+                product?.productVariants?.[0]?.id === x?.productVariantId
+            )?.productVariants?.[0]?.price || x?.price,
+        };
+      });
+    console.log('selected products with updated price : ', selectedProducts);
+    dispatch(updateSelectedProducts(selectedProducts));
     buldUpdateProduct({ sellerWorkspaceId, items: products });
   };
 
@@ -246,6 +264,10 @@ export const useProductList = () => {
       );
     }
   }, [bulkUpdateProductResponse]);
+
+  useEffect(() => {
+    dispatch(updateSelectedProducts([]));
+  }, []);
 
   return {
     productsData,

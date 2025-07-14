@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './generate-pdf-content.scss';
 import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
+import { CommonButton } from '../../components';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
@@ -150,23 +151,25 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                   />
                 </View>
               </View>
-              <View
-                className="generate-pdf-content-success-container-link-btn font-semibold"
+              <CommonButton
+                onPress={handleShare}
+                buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
+                text="Share"
+                textStyle="primary-txt"
+                startIcon={SVGS.Share}
+              />
+              <CommonButton
                 onPress={() =>
                   handleDownloadPdf(
                     generatePdfApiResponse?.data,
                     'product_catalogue.pdf'
                   )
                 }
-              >
-                {downloading ? 'Downloading...' : 'Download'}
-              </View>
-              <View
-                className="generate-pdf-content-success-container-link-btn font-semibold"
-                onPress={handleShare}
-              >
-                Share
-              </View>
+                buttonStyle="generate-pdf-content-success-container-link-btn secondary-bg font-semibold"
+                text="Download"
+                textStyle="secondary-txt"
+                startIcon={SVGS.Download}
+              />
             </View>
           </View>
         )}

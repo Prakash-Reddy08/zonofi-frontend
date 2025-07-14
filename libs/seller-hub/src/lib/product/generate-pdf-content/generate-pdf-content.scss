@@ -142,8 +142,8 @@
         box-sizing: border-box;
         background-color: #000000;
         border-radius: 12px;
-        font-size: 16px;
-        line-height: 22px;
+        font-size: 16px !important;
+        line-height: 22px !important;
         color: #ffffff;
         transition: transform 0.1s ease-in-out;
         transform: scale(1);

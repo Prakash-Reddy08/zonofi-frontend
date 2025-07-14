@@ -3,13 +3,22 @@ import {
   CommonButton,
   FilterButton,
   ProductList,
+  SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
   useProductList,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
-import { FilterRoute, ProductCardVariant } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  FilterRoute,
+  ProductCardVariant,
+  updateSelectedProducts,
+} from '@zonofi/zono-money-store';
 import './general-pricing-screen.scss';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
+import { useNavigate } from 'react-router-dom';
 
 export const GeneralPricingScreen: React.FC = () => {
   const {
@@ -34,7 +43,12 @@ export const GeneralPricingScreen: React.FC = () => {
     showFilter,
     setShowSearch,
     showSearch,
+    sharing,
+    setSharing,
+    setSelectedProducts,
   } = useProductList();
+
+  const navigate = useNavigate();
 
   return (
     <BaseLayout
@@ -49,7 +63,23 @@ export const GeneralPricingScreen: React.FC = () => {
             icon: <FilterButton route={FilterRoute.Product} />,
             onPress: () => setShowFilter(true),
           },
+          ...(!sharing
+            ? [
+                {
+                  icon: <ShareIcon color="#ffffff" />,
+                  onPress: () => setSharing((prev) => !prev),
+                },
+              ]
+            : []),
         ],
+        ...(sharing && {
+          leftIcon: <BackArrow color="#ffffff" />,
+          onLeftPress: () => {
+            setSharing(false);
+            setSelectedProducts(new Set());
+            dispatch(updateSelectedProducts([]));
+          },
+        }),
         showSearch,
         placeholderText: 'Search for Product',
         onSearchLeft: () => {
@@ -65,7 +95,11 @@ export const GeneralPricingScreen: React.FC = () => {
         lastItemRef={lastItemRef}
         pageNo={pageNo}
         isPageLoading={isPageLoading}
-        variant={ProductCardVariant.EDIT_PRICE}
+        variant={
+          sharing
+            ? ProductCardVariant.SHARE_PRODUCT
+            : ProductCardVariant.EDIT_PRICE
+        }
         total={total}
         searchKey={searchKey}
         categoryTree={categoryTree}
@@ -88,6 +122,9 @@ export const GeneralPricingScreen: React.FC = () => {
       )}
       <SuccessModal
         open={successState}
+        onShare={() =>
+          navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS)
+        }
         onClose={() => setSuccessState(false)}
         message={'Pricing Updated Successfully!'}
         description={'Pricing for your products had been updated successfully'}
