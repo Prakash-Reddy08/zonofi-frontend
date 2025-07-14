@@ -130,6 +130,7 @@ export const useProductScreen = ({ extraComponents }) => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedVariantsIds, setSelectedVariantsIds] = useState<number[]>([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
@@ -1082,5 +1083,7 @@ export const useProductScreen = ({ extraComponents }) => {
     isOpenParentDrawer,
     setIsOpenParentDrawer,
     onClickParentSKU,
+    selectedVariantsIds,
+    setSelectedVariantsIds,
   };
 };
