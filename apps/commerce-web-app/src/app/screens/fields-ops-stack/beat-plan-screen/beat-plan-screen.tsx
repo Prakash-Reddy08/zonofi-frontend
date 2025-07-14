@@ -317,9 +317,10 @@ export const BeatPlanScreen: React.FC = () => {
                 right={[
                   'search',
                   'break',
+                  'pagination',
                   'break',
-                  'customComponent',
                   'columns',
+                  'customComponent',
                 ]}
                 pagination={{
                   startRecord: startRecord,
