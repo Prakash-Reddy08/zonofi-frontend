@@ -27,6 +27,7 @@ import {
   CustomerPricingScreen,
   ViewSelectedProductsScreen,
   SelectTemplateScreen,
+  ProductShareScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -203,6 +204,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS}
             element={<ViewSelectedProductsScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY}
+            element={<ProductShareScreen />}
           />
           <Route
             path={SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE}

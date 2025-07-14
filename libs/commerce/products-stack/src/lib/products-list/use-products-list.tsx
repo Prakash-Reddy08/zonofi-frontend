@@ -74,6 +74,8 @@ interface UseProductsListProps {
   disableProducts: any;
   setIsOpenDetailsDrawer: any;
   productsResponse: any;
+  selectedVariantsIds?: number[];
+  setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
 }
 
 export const useProductsList = ({
@@ -100,6 +102,8 @@ export const useProductsList = ({
   disableProducts,
   setIsOpenDetailsDrawer,
   productsResponse,
+  selectedVariantsIds,
+  setSelectedVariantIds,
 }: UseProductsListProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -613,8 +617,15 @@ export const useProductsList = ({
                           setSelectedIds(
                             selectedIds.filter((x) => x !== product.id)
                           );
+                          setSelectedVariantIds?.((prev) =>
+                            prev.filter((x) => x !== variant.productVariantId)
+                          );
                           setSelectedRows(
-                            selectedRows.filter((x) => x?.id !== product.id)
+                            selectedRows.filter(
+                              (x) =>
+                                x?.id !== product.id ||
+                                x?.id !== variant.productVariantId
+                            )
                           );
                         } else if (
                           selectedIds?.includes(variant?.productVariantId)
@@ -635,6 +646,12 @@ export const useProductsList = ({
                           if (categoryEdit) {
                             if (index !== 0) return;
                             setSelectedIds([...selectedIds, product.id]);
+                            if (variant.productVariantId) {
+                              setSelectedVariantIds?.((prev) => [
+                                ...prev,
+                                variant.productVariantId!,
+                              ]);
+                            }
                           } else {
                             setSelectedIds([
                               ...selectedIds,

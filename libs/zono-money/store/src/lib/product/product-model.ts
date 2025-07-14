@@ -522,6 +522,8 @@ export interface BulkProductUpdateRequest {
 
 export enum SelectedTemplateType {
   PARENT_PRODUCT_CATALOGUE = 'parent_product_catalogue',
+  PRODUCT_CATALOGUE = 'product_catalogue',
+  CATALOGUE_LIST_VIEW = 'catalogue_List_View',
 }
 
 export type GenerateProductCatalogPDFResponse = string;

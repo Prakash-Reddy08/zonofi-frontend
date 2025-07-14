@@ -107,11 +107,11 @@ export const useJTBDChecklistDrawer = () => {
 
       return {
         ...prev,
-        groups: prev.groups.map((group) => ({
+        groups: prev?.groups?.map((group) => ({
           ...group,
-          items: group.items.map((item) => ({
+          items: group?.items?.map((item) => ({
             ...item,
-            isCompleted: eventSet.has(item.event),
+            isCompleted: eventSet?.has(item?.event),
           })),
         })),
       };

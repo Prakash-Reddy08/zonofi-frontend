@@ -16,12 +16,18 @@ import {
 } from '@zonofi/zono-money-store';
 import { debounce, isNil } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SortDirection } from '../../constants';
+import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
 import { shallowEqual } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
 export const useProductList = () => {
+  const location = useLocation();
+  const path = location.pathname;
+
+  console.log('path : ', path);
+
   const searchKey = useAppSelector(getSearchKey);
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
@@ -34,7 +40,9 @@ export const useProductList = () => {
     shallowEqual
   );
 
-  const [sharing, setSharing] = useState<boolean>(false);
+  const [sharing, setSharing] = useState<boolean>(
+    path === SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY ? true : false
+  );
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]

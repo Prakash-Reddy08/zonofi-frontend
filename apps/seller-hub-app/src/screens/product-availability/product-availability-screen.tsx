@@ -53,7 +53,7 @@ export const ProductAvailablityScreen: React.FC = () => {
             ? [
                 {
                   icon: <ShareIcon color="#ffffff" />,
-                  onPress: () => setSharing(true),
+                  onPress: () => setSharing((prev) => !prev),
                 },
               ]
             : []),

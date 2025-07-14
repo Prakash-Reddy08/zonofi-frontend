@@ -38,7 +38,7 @@ import { COMMS_SVGS } from '../../../assets';
 import './chat-action-create-invoice-drawer.scss';
 import _, { isUndefined } from 'lodash';
 import { UploadToS3, FileUploadOutput, ChatActionType } from '@zonofi/common';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { Toast } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 import DispatchDetails from '../create-dispatch-note/components/form-section/dispatch-details';
@@ -201,7 +201,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
       const activity = {
         type: 'upload',
         intent: 'invoice',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,

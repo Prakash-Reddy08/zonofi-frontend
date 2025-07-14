@@ -272,7 +272,11 @@ export const useWeeklySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
+        month: `${yearAndMonth.year}-${
+          yearAndMonth.month < 9
+            ? '0' + (yearAndMonth.month + 1)
+            : yearAndMonth.month + 1
+        }`,
         routeId: selectedFolderId,
         dynamicSegmentId:
           selectedSegment.id === 'all' ? '' : selectedSegment.id,

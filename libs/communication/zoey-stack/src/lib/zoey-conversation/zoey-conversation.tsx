@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ZoeyEmptyChat, ZoeyMessageBubble } from '../zoey-components';
 import { usePubNub } from 'pubnub-react';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import './zoey-conversation.scss';
 import {
   TrackEventType,
@@ -81,7 +81,7 @@ export const ZoeyConversation: React.FC = () => {
     onSuccess?: () => void
   ) => {
     try {
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
 
       const message: MessagePayload = {
         cId: channelId,
