@@ -340,6 +340,8 @@ interface CustomerSchedulePagination {
   hasPreviousPage: boolean;
   startIndex: number;
   endIndex: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface CustomerScheduleData {
@@ -569,6 +571,8 @@ export interface GetBeatPlansResponse {
     totalPages: number;
     hasNextPage: boolean;
     hasPreviousPage: boolean;
+    startRecord: number;
+    endRecord: number;
   };
 }
 
@@ -577,6 +581,8 @@ export interface GetBeatPlansRequest {
   body: {
     startDate: string;
     endDate: string;
+    pageNo?: number;
+    pageSize?: number;
     folderId?: string;
     customerGroupRouteIds?: string[];
     customerIds?: string[];

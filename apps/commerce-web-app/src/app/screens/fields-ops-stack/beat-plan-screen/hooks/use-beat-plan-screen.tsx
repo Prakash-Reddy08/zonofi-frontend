@@ -45,8 +45,6 @@ export const useBeatPlan = () => {
   const [getBeatPlans, beatPlansResponse] = useGetBeatPlansMutation();
   const [getBeatPlanByRoute, beatPlanByRouteRes] =
     useGetCalenderBeatPlansMutation();
-  const [getBeatPlanByTeamMember, beatPlanByTeamMemberRes] =
-    useLazyGetBeatPlanByTeamMemberQuery();
   const searchText = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMemberResponse] =
@@ -154,6 +152,8 @@ export const useBeatPlan = () => {
       body: {
         startDate: monthStart,
         endDate: monthEnd,
+        pageNo: pageNo,
+        pageSize: pageSize,
         isSendListView: true,
         ...(!_.isNull(selectedRouteIds)
           ? { customerGroupRouteIds: selectedRouteIds }
@@ -180,7 +180,14 @@ export const useBeatPlan = () => {
 
   useEffect(() => {
     fetchBeatPlanFilter();
-  }, [dateRange, currentMonth, selectedRouteIds, selectedFolderId]);
+  }, [
+    dateRange,
+    currentMonth,
+    selectedRouteIds,
+    selectedFolderId,
+    pageNo,
+    pageSize,
+  ]);
 
   useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
@@ -218,8 +225,8 @@ export const useBeatPlan = () => {
   useEffect(() => {
     if (beatPlansResponse?.data && beatPlansResponse?.isSuccess) {
       setTotalCount(beatPlansResponse?.data?.pagination?.totalItems);
-      // setStartRecord(beatPlansResponse?.data?.pagination?. startRecord);
-      // setEndRecord(beatPlansResponse?.data?.endRecord);
+      setStartRecord(beatPlansResponse?.data?.pagination?.startRecord);
+      setEndRecord(beatPlansResponse?.data?.pagination?.endRecord);
     }
   }, [beatPlansResponse]);
 
