@@ -9,16 +9,21 @@ import { Text } from '../../../common';
 interface RouteItemProps {
   routeName: string;
   id: string;
+  scheduleId: string;
 }
 
-export const RouteItem: React.FC<RouteItemProps> = ({ id, routeName }) => {
+export const RouteItem: React.FC<RouteItemProps> = ({
+  id,
+  routeName,
+  scheduleId,
+}) => {
   const navigation = useNavigation();
 
   const onPress = () => {
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.ROUTE_CUSTOMERS_SCREEN,
-      params: { id, name: routeName },
+      params: { id, name: routeName, scheduleId },
     });
   };
 
