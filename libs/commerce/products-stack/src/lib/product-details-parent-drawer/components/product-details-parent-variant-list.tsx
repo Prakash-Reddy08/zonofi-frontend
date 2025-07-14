@@ -1,5 +1,6 @@
 import { getFormattedAmount } from '@zonofi/common';
 import { Product } from '@zonofi/seller-rtk-store';
+import { getTagItem } from '@zonofi/shared';
 import React from 'react';
 
 export const ProductDetailsParentVariantList: React.FC<{
@@ -9,7 +10,7 @@ export const ProductDetailsParentVariantList: React.FC<{
   return (
     <>
       <span className="primary-font-semibold seller-font-size-regular">
-        {productDetails?.productVariants?.length} Variant(s)
+        {productDetails?.productVariants?.length} VARIANT(S)
       </span>
       {productDetails?.productVariants?.map((variant) => {
         return (
@@ -26,7 +27,13 @@ export const ProductDetailsParentVariantList: React.FC<{
             <span className="product-details-parent-drawer-variant-price primary-font-semibold">
               Price: {getFormattedAmount(variant?.price / 100)}
             </span>
-            <div className="product-details-parent-drawer-variant-categories"></div>
+            <div className="product-details-parent-drawer-variant-categories">
+              {variant?.categories?.map(
+                (item: any) =>
+                  item &&
+                  getTagItem(item['categoryName'], 20, false, false, () => null)
+              )}
+            </div>
           </div>
         );
       })}
