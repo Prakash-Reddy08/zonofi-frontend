@@ -213,7 +213,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     if (campaignData?.productView === 'CUSTOM') {
       switch (campaignData?.headerDetails?.campaignHeaderFormat) {
         case 'IMAGE':
-          return ['image/jpeg', 'image/png', 'image/webp'];
+          return ['image/jpeg', 'image/png'];
         case 'VIDEO':
           return ['video/mp4'];
         case 'DOCUMENT':
@@ -228,7 +228,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           return [];
       }
     } else {
-      return ['image/jpeg', 'image/png', 'image/webp'];
+      return ['image/jpeg', 'image/png'];
     }
   };
 
@@ -245,7 +245,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   };
 
   React.useEffect(() => {
+    if (!uploadedFileDetails) return;
     if (uploadedFileDetails) {
+      const { name, type } = uploadedFileDetails;
+      const ext = name.split('.').pop()?.toLowerCase();
+
       const fileSize = getFileSize(uploadedFileDetails.size);
       const videoValidation =
         campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' &&
@@ -263,6 +267,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
           ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
           : Strings.DOC_SIZE_EXCEEDED_ERROR;
+
+      console.log(uploadedFileDetails?.type, 'check47');
       if (
         (videoValidation || imageValidation || docformatValidation) &&
         fileSize.unit === 'mb'
@@ -270,7 +276,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         setFileUploaded(true);
         setError(errorMsg);
       } else if (
-        !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
+        !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes()) ||
+        (type === 'image/jpeg' && ext === 'jpg')
       ) {
         setFileUploaded(true);
         setError(Strings.INVALID_FILE_FORMAT_ERROR);
@@ -371,26 +378,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           };
         }) ?? [];
 
-      const messages = campaignBody?.example?.body_text?.[0]
-        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-            id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : CampaignMessage.CUSTOM_MESSAGE,
-            value: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : '',
-            msgId: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : `customTemplate${index}`,
-            isActive: false,
-          }))
-        : [];
+      const messages = (bodyTextValues ?? []).map((value, index) => {
+        const key = value.replace(/^{{|}}$/g, '');
+
+        const isPredefined = Object.values(CampaignMessage).includes(
+          key as CampaignMessage
+        );
+
+        return {
+          id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+          value: isPredefined ? key : value,
+          msgId: `customTemplate${index}`,
+          isActive: false,
+        };
+      });
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)
@@ -899,8 +900,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       dispatch(
         updateActionToastData({
           visibility: true,
-          //@ts-ignore
-          title: createCampaignResponse?.error?.data?.message ?? '',
+          title:
+            //@ts-ignore
+            createCampaignResponse?.error?.data?.message ??
+            'Failed to Send Campaign',
           description: '',
           type: MultiToastType.ERROR,
         })
@@ -993,6 +996,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   };
 
+  const isSendCampaignLoading = createCampaignResponse?.isLoading;
+
   return {
     steps,
     currentStep,
@@ -1047,5 +1052,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     isNoRecords,
     getCampaignFrequencyText,
     actionToastData,
+    isSendCampaignLoading,
   };
 };

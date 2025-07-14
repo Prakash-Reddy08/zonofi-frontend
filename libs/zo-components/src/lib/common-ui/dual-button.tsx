@@ -1,6 +1,7 @@
 import { Button } from '@mui/material';
 import React from 'react';
 import { SHARED_SVGS, CustomSvg, LoadingSpinner } from '@zonofi/shared';
+import { TailSpin } from 'react-loader-spinner';
 
 interface ButtonProps {
   /**
@@ -119,7 +120,14 @@ export const DualButton = (props: DualButtonProps) => {
       >
         {primary.isLoading ? (
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <LoadingSpinner size={'small'} />
+            <TailSpin
+              height={25}
+              color="#fff"
+              width={25}
+              wrapperStyle={{
+                padding: '8px',
+              }}
+            />
             <div style={{ fontSize: 14 }} className="primary-font-regular">
               {primary?.loadingText}
             </div>
