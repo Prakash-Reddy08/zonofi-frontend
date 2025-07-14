@@ -14,9 +14,15 @@ export const ProductDetailsParentFacets: React.FC<
       {Object.keys(facets)?.map((facet: string, i: number) => {
         return (
           <div className="product-details-parent-drawer-facets-facet" key={i}>
-            <span className="product-details-parent-drawer-facets-facet-name ">
-              {`${facets?.[facet]?.facetName || `{NA}`}`}:
-            </span>
+            <div className="product-details-parent-drawer-facets-facet-name ">
+              <span>{`${facets?.[facet]?.facetName || `{NA}`}`}: </span>
+              <span className="primary-font-semibold">
+                {
+                  facets?.[facet]?.facetValues?.find((i) => i?.isActive)
+                    ?.facetValue
+                }
+              </span>
+            </div>
             <div className="product-details-parent-drawer-facets-facet-list">
               {facets?.[facet]?.facetValues?.map((fValue, index) => {
                 return (

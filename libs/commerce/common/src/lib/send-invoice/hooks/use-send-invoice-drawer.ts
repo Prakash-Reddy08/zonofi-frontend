@@ -12,7 +12,7 @@ import {
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { useEffect, useMemo, useState } from 'react';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { LineItems, SendInvoice } from '../common/interface';
 
 enum DownloadType {
@@ -82,7 +82,7 @@ export const useSendInvoiceDrawer = ({
   const [sendInvoiceReq, sendInvoiceRes] = useSendInvoiceMutation();
 
   const sendInvoiceClick = () => {
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const inviteIds = [];
     inviteIds.push(invoice?.inviteId);
     const newData = [];

@@ -46,7 +46,7 @@ import {
   useUploadOrgsWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -932,7 +932,7 @@ export const useChatActionCreateCampaign = () => {
         products: products,
       },
     };
-    const conversation = { id: uuid.v4() };
+    const conversation = { id: uuidv4() };
     const activity = {
       prefilledVariables,
       intent: 'campaign',
