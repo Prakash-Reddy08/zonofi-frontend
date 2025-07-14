@@ -23,6 +23,7 @@ export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
           <View
             className="select-template-screen-content-item"
             key={template?.template}
+            onPress={() => onSelectTemplate(template?.template)}
           >
             <View className="select-template-screen-content-item-template">
               <View className="select-template-screen-content-item-template-header">
