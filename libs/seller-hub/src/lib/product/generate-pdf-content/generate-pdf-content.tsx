@@ -14,6 +14,7 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   onClose,
 }) => {
   const [downloading, setIsDownloading] = useState<boolean>(false);
+  const [copied, setCopied] = useState<boolean>(false);
   const handleShare = async () => {
     const pdfUrl = generatePdfApiResponse?.data;
     try {
@@ -139,16 +140,27 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 </Text>
                 <View
                   className="generate-pdf-content-success-container-link-container-image"
-                  onPress={() =>
-                    navigator.clipboard.writeText(generatePdfApiResponse?.data)
-                  }
+                  onPress={() => {
+                    navigator.clipboard.writeText(generatePdfApiResponse?.data);
+                    setCopied(true);
+                    setTimeout(() => {
+                      setCopied(false);
+                    }, 2000);
+                  }}
                 >
-                  <img
-                    src={SVGS.CopyIcon}
-                    alt="copy link button"
-                    width={20}
-                    height={20}
-                  />
+                  {!copied && (
+                    <img
+                      src={SVGS.CopyIcon}
+                      alt="copy link button"
+                      width={20}
+                      height={20}
+                    />
+                  )}
+                  {copied && (
+                    <Text className="generate-pdf-content-success-container-link-container-text font-regular">
+                      Copied!
+                    </Text>
+                  )}
                 </View>
               </View>
               <CommonButton
@@ -169,6 +181,7 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 text="Download"
                 textStyle="secondary-txt"
                 startIcon={SVGS.Download}
+                loading={downloading}
               />
             </View>
           </View>
