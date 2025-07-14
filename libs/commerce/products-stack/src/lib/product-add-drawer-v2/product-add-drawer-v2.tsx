@@ -490,7 +490,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           // Base unit and pack size
           baseUom: productDetails.baseUom || '',
           packSize: productDetails.packSize?.toString() || '',
-          boxQty: productDetails.quantity?.toString() || '',
+          boxQty: productDetails.caseSize?.toString() || '',
           uom: productDetails.erpUOM
             ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
             : { value: '', label: '' },

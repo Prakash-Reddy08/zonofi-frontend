@@ -581,7 +581,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           <View style={styles.container3}>
             {isUserAllowedToUpdateTeamMember &&
             item?.userId !== userId &&
-            item?.inviteType !== 'teamowner' ? (
+            item?.inviteType !== 'teamowner' &&
+            key !== 'name' ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
