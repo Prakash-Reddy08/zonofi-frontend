@@ -12,7 +12,7 @@ interface AddSalesMemberDetailsProps {
   teamMemberDataValidation: TeamMemberDataValidationType;
   openMemberDrawer: {
     open: boolean;
-    drawer: string;
+    drawer: 'new' | 'edit';
   };
 }
 
