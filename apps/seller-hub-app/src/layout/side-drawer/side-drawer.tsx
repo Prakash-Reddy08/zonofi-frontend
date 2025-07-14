@@ -6,7 +6,10 @@ import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
-import { SELLER_WEBAPP_ROUTES } from '@zonofi/seller-hub';
+import {
+  SELLER_WEBAPP_ROUTES,
+  SELLER_WEBAPP_SHARE_ROUTES,
+} from '@zonofi/seller-hub';
 import { useLocation, useNavigate } from 'react-router-dom';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
@@ -213,6 +216,10 @@ const DRAWER_ITEMS: DrawerItems[] = [
       {
         label: 'Global Product Prices',
         route: SELLER_WEBAPP_ROUTES.PRICING,
+      },
+      {
+        label: 'Share Availability',
+        route: SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY,
       },
     ],
   },

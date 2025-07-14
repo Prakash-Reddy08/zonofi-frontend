@@ -3,17 +3,18 @@ import { Text, View } from '../../common';
 import { templates } from '../../constants';
 import { CustomRadio } from '../../components';
 import { SelectedTemplateType } from '@zonofi/zono-money-store';
-import { SVGS } from '../../assets';
 
 interface SelectedTemplateProps {
   selectedTemplate: SelectedTemplateType;
   onSelectTemplate: (template: SelectedTemplateType) => void;
   onGeneratePDF: () => void;
+  generatePdfResponse: any;
 }
 export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
   selectedTemplate,
   onSelectTemplate,
   onGeneratePDF,
+  generatePdfResponse,
 }) => {
   return (
     <View className="select-template-screen">
@@ -29,7 +30,7 @@ export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
                   <View className="select-template-screen-content-item-template-header-title-text font-semibold">
                     {template?.title}
                   </View>
-                  <View className="select-template-screen-content-item-template-header-title-sub-text">
+                  <View className="select-template-screen-content-item-template-header-title-sub-text font-regular">
                     {template?.description}
                   </View>
                 </View>
@@ -37,17 +38,23 @@ export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
                   <CustomRadio
                     checked={
                       selectedTemplate ===
-                      SelectedTemplateType.PARENT_PRODUCT_CATALOGUE
+                      (template?.template as SelectedTemplateType)
                     }
                     onSelect={() => onSelectTemplate(template?.template)}
                   />
                 </View>
               </View>
-              <View className="select-template-screen-content-item-template-image">
+              <View
+                className={`select-template-screen-content-item-template-image ${
+                  template?.fixedSize ? 'fixed-background-size' : ''
+                }`}
+              >
                 <img
-                  src={SVGS.TemplatePreviewImage}
+                  src={template?.image}
                   alt="template-preview"
-                  className="select-template-screen-content-item-template-image-svg"
+                  className={`select-template-screen-content-item-template-image-svg ${
+                    template?.fixedSize ? 'fixed-size' : ''
+                  }`}
                 />
               </View>
             </View>

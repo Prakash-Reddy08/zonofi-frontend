@@ -13,6 +13,7 @@ import { Avatar } from '../avatar';
 import './message-item.scss';
 import {
   ChatActionType,
+  colors,
   displayDateTime,
   MessageType,
   theme,
@@ -150,7 +151,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             />
           )}
 
-          <div className={systemButtons.length > 0 ? 'template-container' : ''}>
+          <div
+            className={
+              systemButtons.length > 0 ? `template-container ${variant}` : ''
+            }
+          >
             <MessageTemplate
               ref={ref}
               envelope={envelope}
@@ -166,7 +171,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             <div className="system-button-container">
               {systemButtons.map(
                 (
-                  { text, onPress, color, isLoading = false, disabled = false },
+                  { text, onPress, isLoading = false, disabled = false },
                   index
                 ) => {
                   return (
@@ -174,7 +179,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
                       variant="text"
                       key={index}
                       style={{
-                        color: disabled ? theme.text.secondary : color,
+                        color: disabled ? theme.text.secondary : colors.white,
                         cursor: disabled ? 'not-allowed' : 'pointer',
                       }}
                       onClick={onPress}

@@ -139,6 +139,8 @@ export const ProductsScreen: React.FC = () => {
     isOpenParentDrawer,
     setIsOpenParentDrawer,
     onClickParentSKU,
+    selectedVariantsIds,
+    setSelectedVariantsIds,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -368,6 +370,8 @@ export const ProductsScreen: React.FC = () => {
               categoryEdit={categoryEdit}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
+              setSelectedVariantIds={setSelectedVariantsIds}
+              selectedVariantsIds={selectedVariantsIds}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
               setSortBy={setSortBy}
@@ -446,14 +450,18 @@ export const ProductsScreen: React.FC = () => {
         ) : null}
         {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
           <ProductCategoryMap
-            selectedIds={selectedIds}
+            selectedIds={selectedVariantsIds}
             setSelectedIds={setSelectedIds}
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
             setToastMsg={setToastMsg}
             categoryActionType={categoryActionType}
             selectedCategories={productsData
-              ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+              ?.filter(
+                (x) =>
+                  selectedIds?.includes(x?.productVariantId) ||
+                  selectedIds?.includes(x?.productId)
+              )
               ?.map((y) => y?.categories)
               ?.flat()}
           />

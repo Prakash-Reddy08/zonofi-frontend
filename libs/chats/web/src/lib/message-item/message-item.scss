@@ -5,9 +5,7 @@
   &-reactions-container {
     display: flex;
     gap: 2px;
-    // padding-right: 12px;
     position: absolute;
-    // right: 0;
     bottom: -26px;
   }
 
@@ -41,13 +39,20 @@
     .template-container {
       background: #002e73;
       border: 1px solid #002e73;
-      border-radius: 8px 8px 0 8px;
+
+      &.sender {
+        border-radius: 8px 8px 0px 8px;
+      }
+
+      &.receiver {
+        border-radius: 8px 8px 8px 0px;
+      }
 
       .system-button-container {
-        padding: 8px 4px;
+        padding: 6px 4px;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
 
         button.system-button {
           border: none;

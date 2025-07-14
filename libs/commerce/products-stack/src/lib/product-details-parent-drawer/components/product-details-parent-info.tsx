@@ -2,7 +2,7 @@ import { SVGS, getTag } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import { Facet, ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
-import { ProductImage, Tag } from '@zonofi/shared';
+import { ProductImage, Tag, getTagItem } from '@zonofi/shared';
 import { isString } from 'lodash';
 import React from 'react';
 
@@ -79,6 +79,13 @@ export const ProductDetailsParentInfo: React.FC<{
               i < (product?.facets || [])?.length - 1 ? '• ' : ''
             }`;
           })}
+        </span>
+        <span>
+          {product?.categories?.map(
+            (item: any) =>
+              item &&
+              getTagItem(item['categoryName'], 20, false, false, () => null)
+          )}
         </span>
         <span className="primary-font-semibold">
           {getFormattedAmount(product?.price / 100)}

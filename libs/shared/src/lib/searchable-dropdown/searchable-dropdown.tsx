@@ -109,6 +109,7 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
           width={16}
           height={16}
           alt=""
+          onClick={() => setIsOpen((prev) => !prev)}
         />
       </div>
 

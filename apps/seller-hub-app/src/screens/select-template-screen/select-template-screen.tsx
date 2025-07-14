@@ -19,6 +19,7 @@ export const SelectTemplateScreen = () => {
     onGeneratePDF,
     showPDFDrawer,
     setShowPDFDrawer,
+    generatePDFResponse,
   } = useSelectTemplate();
 
   return (
@@ -37,6 +38,7 @@ export const SelectTemplateScreen = () => {
           selectedTemplate={selectedTemplate}
           onSelectTemplate={handleSelectTemplate}
           onGeneratePDF={onGeneratePDF}
+          generatePdfResponse={generatePDFResponse}
         />
       </BaseLayout>
       {showPDFDrawer && (
@@ -47,7 +49,7 @@ export const SelectTemplateScreen = () => {
           onClose={() => setShowPDFDrawer(false)}
           children={
             <GeneratePDFContent
-              generatePdfApiResponse={null}
+              generatePdfApiResponse={generatePDFResponse}
               onClose={() => setShowPDFDrawer(false)}
             />
           }

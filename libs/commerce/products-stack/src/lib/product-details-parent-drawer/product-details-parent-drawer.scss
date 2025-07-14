@@ -117,6 +117,15 @@
     flex-direction: column;
     gap: 5px;
 
+    &-name {
+      display: flex;
+      gap: 5px;
+
+      span:first-child {
+        color: #595959;
+      }
+    }
+
     &-list {
       display: flex;
       overflow: auto;
