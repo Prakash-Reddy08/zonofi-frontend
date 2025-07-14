@@ -200,7 +200,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
                     key={group.id}
                     selected={selected}
                     disabled={isDisabled}
-                    onClick={() => {
+                    onClick={(e) => {
                       if (isDisabled) return;
                       setSelectedFolderId?.(null);
                       setSelectedRouteIds?.((prev) => {
@@ -209,6 +209,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
                           ? next.filter((i) => i !== group.id)
                           : [...next, group.id];
                       });
+                      toggleDropdown(e);
                     }}
                     sx={{
                       pl: (level + 1) * 2,
