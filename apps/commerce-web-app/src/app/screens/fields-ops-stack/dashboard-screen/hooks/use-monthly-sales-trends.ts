@@ -448,7 +448,10 @@ export const useMonthlySalesTrends = () => {
                     ? 'L'
                     : '';
 
-                return `{valueStyle|${data.value}${suffix}}\n{nameStyle|${data.name}}\n{percentStyle|${percentSymbol}${data.percentInc}%}`;
+                const percentStyle =
+                  percent >= 0 ? 'percentPositive' : 'percentNegative';
+
+                return `{valueStyle|${data.value}${suffix}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
               },
               rich: {
                 valueStyle: {
@@ -464,10 +467,19 @@ export const useMonthlySalesTrends = () => {
                   padding: [2, 0],
                   fontFamily: 'Segoe-UI-VF',
                 },
-                percentStyle: {
+                percentPositive: {
                   fontSize: 12,
                   fontWeight: 600,
                   color: '#2ABB7F',
+                  backgroundColor: '#fff',
+                  borderRadius: 2,
+                  padding: [2, 4],
+                  fontFamily: 'Segoe-UI-VF',
+                },
+                percentNegative: {
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: '#F44336',
                   backgroundColor: '#fff',
                   borderRadius: 2,
                   padding: [2, 4],
