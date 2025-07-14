@@ -95,6 +95,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setIsOpenActivities,
     getUserActivity,
     updateCustomer,
+    selectedTeamMembers,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
@@ -314,6 +315,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     onClick={() => {
                       getUserActivity();
                       setIsOpenActivities(true);
+                      setAnchorEl(null);
                     }}
                   />
                 </div>
@@ -420,7 +422,15 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
       </div>
 
       {isOpenActivities && (
-        <ActivityView activityData={activityData} mapData={mapData} />
+        <ActivityView
+          activityData={activityData}
+          mapData={mapData}
+          getUserActivity={getUserActivity}
+          selectedTeamMembers={selectedTeamMembers}
+          closeActivities={() => {
+            setIsOpenActivities(false);
+          }}
+        />
       )}
     </div>
   );
