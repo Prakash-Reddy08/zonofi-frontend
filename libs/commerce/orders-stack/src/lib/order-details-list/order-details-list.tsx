@@ -8,7 +8,7 @@ import {
   CustomSvg,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { Image, View, Text } from 'react-native';
+import { Image, View, Text, TouchableOpacity } from 'react-native';
 import {
   BeforeConfirmedOrderStatuses,
   EditLineData,
@@ -22,7 +22,6 @@ import {
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import {
