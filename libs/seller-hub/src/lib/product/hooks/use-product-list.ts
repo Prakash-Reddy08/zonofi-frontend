@@ -269,6 +269,10 @@ export const useProductList = () => {
     dispatch(updateSelectedProducts([]));
   }, []);
 
+  useEffect(() => {
+    console.log('category tree : ', categoryTree);
+  }, [categoryTree]);
+
   return {
     productsData,
     total: totalRef.current ?? 0,
