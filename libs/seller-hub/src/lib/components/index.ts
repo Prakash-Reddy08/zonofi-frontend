@@ -23,3 +23,4 @@ export * from './product-image';
 export * from './success-modal';
 export * from './date-range-filter';
 export * from './list-skeleton';
+export * from './custom-radio';

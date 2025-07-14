@@ -1,14 +1,3 @@
-export const CFA_ROUTES = {
-  // HOME
-  HOME_PAGE: '/admin/home',
-  // REPORTS
-  REPORTS_PAGE: { path: '/admin/reports', permissions: '' },
-
-  LEDGERS_LIST: '/catalog/ledgers',
-
-  INVOICES_LIST: 'admin/invoices',
-};
-
 export const CFA_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   LEDGERS_LIST: '/admin/ledgers/customers/:id',

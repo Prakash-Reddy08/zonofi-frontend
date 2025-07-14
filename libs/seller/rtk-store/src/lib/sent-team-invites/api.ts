@@ -35,12 +35,25 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       TeamMembersResponse,
       TeamMembersRequest
     >({
-      query: (args) => ({
-        url: `hub/orgs/api/team/list`,
-        params: { sellerWorkspaceId: args.workspaceId, ...args },
-        method: 'GET',
-        cache: 'no-cache',
-      }),
+      query: (args) => {
+        const { userType, workspaceId, ...rest } = args;
+        const params = new URLSearchParams();
+
+        if (workspaceId) params.append('sellerWorkspaceId', workspaceId);
+        Object.entries(rest).forEach(([key, value]) => {
+          if (typeof value !== 'undefined') {
+            params.append(key, String(value));
+          }
+        });
+
+        userType?.forEach((type) => params.append('userType', type));
+
+        return {
+          url: `hub/orgs/api/team/list?${params.toString()}`,
+          method: 'GET',
+          cache: 'no-cache',
+        };
+      },
       providesTags: ['TeamInvites', 'teamMemberList'],
 
       async onQueryStarted(request, { dispatch, queryFulfilled }) {

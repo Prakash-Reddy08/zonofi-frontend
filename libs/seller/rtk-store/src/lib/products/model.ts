@@ -254,7 +254,7 @@ export interface ProductVariants {
   isLocked?: boolean;
   redirectUrl?: string;
   stockQuantity?: string;
-
+  caseSize?: number;
   additionalUOM?: string;
   weightUOM?: string;
   popularity?: number;
@@ -327,6 +327,7 @@ export interface ProductsRequestBody {
   pincode?: string[];
   priceListId?: string;
   groupByProduct?: boolean;
+  productIds?: number[];
 }
 
 interface ProductsRequestParams {

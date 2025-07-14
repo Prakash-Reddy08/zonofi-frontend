@@ -259,7 +259,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         manufacturingDate: '', // Add if needed
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
-        quantity: Number(formData?.boxQty),
+        caseSize: Number(formData?.boxQty),
         additionalUOM: formData?.additionalUOM,
         weightUOM: formData?.weightUOM,
       };

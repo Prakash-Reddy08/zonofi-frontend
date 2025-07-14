@@ -461,12 +461,12 @@ export interface GetBeatPlanScheduleItem {
     name: string;
     description: string;
     workspaceId: string;
-    customerGroupType: string;
+    customerGroupType: CustomerGroupType;
     parentId: string;
     emojiId: string;
   };
   routes?: {
-    customerGroupType: string;
+    customerGroupType: CustomerGroupType;
     emojiId: string;
     id: string;
     name: string;
@@ -517,4 +517,105 @@ export interface GetBeatBlanByIdResponse {
 export interface GetBeatBlanByIdRequest {
   beatPlanId: string;
   sellerWorkspaceId: string;
+}
+
+export interface BeatPlanItem {
+  id: string;
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: string;
+  scheduleStatus: string;
+  visitOrder: number;
+  notes: null;
+  scheduleTime: null;
+  customerId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  customerCompanyName: string;
+  customerPhysicalAddress: null;
+  customerCode: null;
+  customerGstin: null;
+  customerIsActive: boolean;
+  teamMemberId: string;
+  teamMemberName: string;
+  teamMemberPhone: string;
+  teamMemberEmail: string;
+  teamMemberEmployeeCode: string;
+  teamMemberDesignation: null;
+  teamMemberHQCode: null;
+  customerGroupRoutes: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: CustomerGroupType;
+    emojiId: string;
+  }[];
+  customerGroupSegments: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: CustomerGroupType;
+    emojiId: string;
+  }[];
+}
+
+export interface GetBeatPlansResponse {
+  data: BeatPlanItem[];
+  pagination: {
+    currentPage: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
+}
+
+export interface GetBeatPlansRequest {
+  sellerWorkspaceId: string;
+  body: {
+    startDate: string;
+    endDate: string;
+    folderId?: string;
+    customerGroupRouteIds?: string[];
+    customerIds?: string[];
+    teamMemberIds?: string[];
+    customerGroupSegmentIds?: string[];
+    isSendListView: boolean;
+  };
+}
+
+export interface BeatPlanCalenderTeamMember {
+  teamMemberId: string;
+  teamMemberName: string;
+  teamMemberPhone: string;
+  teamMemberEmail: string;
+  teamMemberEmployeeCode: string;
+  teamMemberDesignation: string;
+  teamMemberHQCode: string;
+  Routes: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: string;
+    emojiId: string;
+  }[];
+  customers: {
+    id: string;
+    name: string;
+    phone: string;
+    email: string;
+    address: string;
+    customerGroupData: any[];
+  }[];
+}
+
+export interface BeatPlanCalenderItem {
+  date: string;
+  teamMemberData: BeatPlanCalenderTeamMember[];
+}
+
+export interface GetBeatPlanCalenderResponse {
+  data: BeatPlanCalenderItem[];
 }

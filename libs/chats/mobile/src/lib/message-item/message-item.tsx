@@ -104,36 +104,31 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             onMoreActionsPress={() => tagActionsModalRef?.current?.present()}
           />
           <View style={[styles.systemButtonContainer]}>
-            {systemButtons.map(
-              (
-                { text, onPress, color = colors.white, disabled = false },
-                index
-              ) => {
-                return (
-                  <TouchableEvent
-                    key={index}
+            {systemButtons.map(({ text, onPress, disabled = false }, index) => {
+              return (
+                <TouchableEvent
+                  key={index}
+                  style={[
+                    conversationStyles.flexRowAlCenterJcCenter,
+                    styles.systemButton,
+                  ]}
+                  eventType={
+                    text.toLowerCase().replace(/ /g, '_') as TrackEventType
+                  }
+                  onPress={onPress}
+                  disabled={disabled}
+                >
+                  <Text
                     style={[
-                      conversationStyles.flexRowAlCenterJcCenter,
-                      styles.systemButton,
+                      chatStyles.fontSemiBold14Highlight,
+                      { color: disabled ? theme.text.secondary : colors.white },
                     ]}
-                    eventType={
-                      text.toLowerCase().replace(/ /g, '_') as TrackEventType
-                    }
-                    onPress={onPress}
-                    disabled={disabled}
                   >
-                    <Text
-                      style={[
-                        chatStyles.fontSemiBold14Highlight,
-                        { color: disabled ? theme.text.secondary : color },
-                      ]}
-                    >
-                      {text}
-                    </Text>
-                  </TouchableEvent>
-                );
-              }
-            )}
+                    {text}
+                  </Text>
+                </TouchableEvent>
+              );
+            })}
           </View>
         </View>
         {reactions.length > 0 && <MessageReactions reactions={reactions} />}

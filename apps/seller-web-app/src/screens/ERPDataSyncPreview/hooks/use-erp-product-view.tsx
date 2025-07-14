@@ -476,7 +476,7 @@ export const useErpProductView = (
         productName: getProductDetails(item, isMapped, mappedTo),
         sku: (
           <TextPair
-            firstText={item?.parentSku}
+            firstText={item?.productVariants_sku}
             secondText={isMapped ? mappedTo?.sku : 'N/A'}
           />
         ),

@@ -3,9 +3,12 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   SHARED_SVGS,
+  TableSkeleton,
   ToastNew,
   WarningModal,
 } from '@zonofi/shared';
+
+import { TeamRole, RoleStyles } from './config/sales-team-enum';
 import { useSalesTeamContainer } from './hooks/use-sales-team-container';
 import { AvatarSizeVariants, KebabMenu, ZoAvatar } from '@zonofi/zo-components';
 import './sales-team-container.scss';
@@ -30,126 +33,153 @@ export const SalesTeamContainer: React.FC = () => {
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
     actionToastData,
+    fetchTeamMembersApi,
   } = useSalesTeamContainer();
 
   const getColumnData = () => {
     return fetchTeamMembersResponse?.data?.data?.map(
-      (eachSales: any, index) => ({
-        sNo: (pageNo - 1) * pageSize + index + 1,
-        teamMember: (
-          <div className="sales-team-container-list">
-            <ZoAvatar
-              title={
-                typeof eachSales?.name === 'string'
-                  ? eachSales?.name
-                  : 'Default Title'
-              }
-              shape="round"
-              variant={AvatarSizeVariants.LARGE}
-            />
-            <div className="sales-team-container-list-right">
-              <span className="sales-team-container-list-right-name primary-font-regular">
-                {eachSales?.name}
-              </span>
-              <div className="sales-team-container-list-right-below">
-                <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                  +91 {eachSales?.mobile.slice(3)}
+      (eachSales: any, index) => {
+        const roleTitleRaw = eachSales?.teamMemberRole?.[0]?.title ?? '-';
+
+        const isValidRole = (Object.values(TeamRole) as string[]).includes(
+          roleTitleRaw
+        );
+
+        const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
+
+        const roleColorClass = roleTitle
+          ? RoleStyles[roleTitle]
+          : {
+              backgroundColor: '#e5e7eb', // gray-200
+            };
+
+        return {
+          sNo: (pageNo - 1) * pageSize + index + 1,
+          teamMember: (
+            <div className="sales-team-container-list">
+              <ZoAvatar
+                title={
+                  typeof eachSales?.name === 'string'
+                    ? eachSales?.name
+                    : 'Default Title'
+                }
+                shape="round"
+                variant={AvatarSizeVariants.LARGE}
+              />
+              <div className="sales-team-container-list-right">
+                <span className="sales-team-container-list-right-name primary-font-regular">
+                  {eachSales?.name}
                 </span>
-                <span className="sales-team-container-list-right-below-code primary-font-regular">
-                  • Code:{eachSales?.employeeCode}
-                </span>
+                <div className="sales-team-container-list-right-below">
+                  <span className="sales-team-container-list-right-below-mobile primary-font-regular">
+                    {`+91 ${eachSales?.mobile
+                      .replace(/^0/, '')
+                      .slice(2)
+                      .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
+                  </span>
+                  <span className="sales-team-container-list-right-below-code primary-font-regular">
+                    • Code:{eachSales?.employeeCode}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        ),
-        role: (
-          <span className="sales-team-text primary-font-regular">
-            {eachSales?.teamMemberRole[0]?.title ?? '-'}
-          </span>
-        ),
-        plannedMeeting: (
-          <span className="sales-team-text primary-font-regular">
-            {eachSales?.plannedMeeting ?? '-'}
-          </span>
-        ),
-        achievedMeeting: (
-          <span className="sales-team-text primary-font-regular">
-            {eachSales?.acheivedMeeting ?? '-'}
-          </span>
-        ),
-        totalSales: (
-          <span className="sales-team-text primary-font-regular">
-            {eachSales?.TotalSales ?? '-'}
-          </span>
-        ),
-        beatPlan:
-          eachSales?.beatPlanning ?? 0 > 0 ? (
-            <span className="sales-team-beat-plan primary-font-semibold">
-              {eachSales?.beatPlanning ?? '-'}
-            </span>
-          ) : (
-            <span className="sales-team-beat-plan primary-font-semibold">
-              +Assign
+          ),
+          role: (
+            <span
+              className="sales-team-role primary-font-regular"
+              style={roleColorClass}
+            >
+              {eachSales?.teamMemberRole[0]?.title ?? '-'}
             </span>
           ),
-        action: (
-          <KebabMenu
-            options={[
-              {
-                icon: SHARED_SVGS.EditIcon,
-                text: 'Edit',
-                onClick: () => {
-                  setAddSalesTeamDetails((prev) => ({
-                    ...prev,
-                    name: eachSales?.name ?? '',
-                    mobile: eachSales?.mobile.slice(3) ?? '',
-                    email: eachSales?.email ?? '',
-                    code: eachSales?.employeeCode ?? '',
-                    role: eachSales?.teamMemberRole[0]?.title ?? '',
-                  }));
-                  setOpenMemberDrawer({
-                    open: true,
-                    drawer: 'edit',
-                  });
+          plannedMeeting: (
+            <span className="sales-team-text primary-font-regular">
+              {eachSales?.plannedMeeting ?? '-'}
+            </span>
+          ),
+          achievedMeeting: (
+            <span className="sales-team-text primary-font-regular">
+              {eachSales?.acheivedMeeting ?? '-'}
+            </span>
+          ),
+          totalSales: (
+            <span className="sales-team-text primary-font-regular">
+              {eachSales?.TotalSales ?? '-'}
+            </span>
+          ),
+          beatPlan:
+            eachSales?.beatPlanning ?? 0 > 0 ? (
+              <span className="sales-team-beat-plan primary-font-semibold">
+                {eachSales?.beatPlanning ?? '-'}
+              </span>
+            ) : (
+              <span className="sales-team-beat-plan primary-font-semibold">
+                {eachSales?.beatPlansCount > 0
+                  ? eachSales?.beatPlansCount
+                  : '+Assign'}
+              </span>
+            ),
+          action: (
+            <KebabMenu
+              options={[
+                {
+                  icon: SHARED_SVGS.EditIcon,
+                  text: 'Edit',
+                  onClick: () => {
+                    setAddSalesTeamDetails((prev) => ({
+                      ...prev,
+                      name: eachSales?.name ?? '',
+                      mobile: eachSales?.mobile.slice(3) ?? '',
+                      email: eachSales?.email ?? '',
+                      code: eachSales?.employeeCode ?? '',
+                      role: eachSales?.teamMemberRole[0]?.title ?? '',
+                    }));
+                    setOpenMemberDrawer({
+                      open: true,
+                      drawer: 'edit',
+                    });
+                  },
+                  fontColor: 'black',
+                  className: 'kebab-menu-each-option',
                 },
-                fontColor: 'black',
-                className: 'kebab-menu-each-option',
-              },
-              {
-                icon: SHARED_SVGS.SuspendAccessIcon,
-                text: 'Suspend Access',
-                onClick: () => {
-                  updateTeamMemberAccessFn(
-                    eachSales?.employeeCode,
-                    eachSales?.isActive
-                  );
+                {
+                  icon: eachSales?.isActive
+                    ? SHARED_SVGS.SuspendAccessIcon
+                    : SHARED_SVGS?.GreenCheckIcon,
+                  text: eachSales?.isActive ? 'Suspend Access' : 'Re-Active',
+                  onClick: () => {
+                    updateTeamMemberAccessFn(
+                      eachSales?.employeeCode,
+                      eachSales?.isActive
+                    );
+                  },
+                  fontColor: eachSales?.isActive ? '#DD360C' : '#07bc0c',
                 },
-                fontColor: '#DD360C',
-              },
-              {
-                icon: SHARED_SVGS.DeleteIcon,
-                text: 'Delete',
-                onClick: () => {
-                  updateTeamMemberAccessFn(
-                    eachSales?.employeeCode,
-                    eachSales?.isActive,
-                    'delete'
-                  );
+                {
+                  icon: SHARED_SVGS.DeleteIcon,
+                  text: 'Delete',
+                  onClick: () => {
+                    updateTeamMemberAccessFn(
+                      eachSales?.employeeCode,
+                      eachSales?.isActive,
+                      'delete'
+                    );
+                  },
+                  fontColor: '#DD360C',
                 },
-                fontColor: '#DD360C',
-              },
-            ]}
-            anchorOrigin={{
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-            transformOrigin={{
-              vertical: 'top',
-              horizontal: 'right',
-            }}
-          />
-        ),
-      })
+              ]}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+              }}
+            />
+          ),
+        };
+      }
     );
   };
   return (
@@ -195,6 +225,7 @@ export const SalesTeamContainer: React.FC = () => {
           text: 'Last Updated at 7th July, 2025 05:14:17 AM',
           fontSize: 14,
         }}
+        refreshOnClickEvent={fetchTeamMembersApi}
         extraJSXElements={[
           <AddMemberDropDown
             openMemberDrawer={openMemberDrawer}
@@ -202,21 +233,27 @@ export const SalesTeamContainer: React.FC = () => {
           />,
         ]}
       />
-      <div className="sales-team-container-table">
-        <AllInclusiveTable
-          columns={columns}
-          data={getColumnData() || []}
-          overrideCellWidth={true}
-          headerPaddingLeft={28}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-          wrapperClassName={
-            'fixActionColumn product-data-table tour-campaign-data-table'
-          }
-        />
-      </div>
+      {fetchTeamMembersResponse?.isLoading ? (
+        <div className="sales-team-loader-container">
+          <TableSkeleton columnCount={4} />
+        </div>
+      ) : (
+        <div className="sales-team-container-table">
+          <AllInclusiveTable
+            columns={columns}
+            data={getColumnData() || []}
+            overrideCellWidth={true}
+            headerPaddingLeft={28}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+            wrapperClassName={
+              'fixActionColumn product-data-table tour-campaign-data-table'
+            }
+          />
+        </div>
+      )}
       <AddSalesTeamDrawer
         openMemberDrawer={openMemberDrawer}
         addSalesTeamDetails={addSalesTeamDetails}

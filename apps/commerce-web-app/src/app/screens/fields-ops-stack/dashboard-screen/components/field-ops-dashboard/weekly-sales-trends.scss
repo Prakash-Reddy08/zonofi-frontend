@@ -7,9 +7,24 @@
   flex-direction: column;
   gap: 32px;
   &-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     &-title {
       font-size: 16px;
       color: #000000;
     }
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
   }
+}
+
+.weekly-sales-empty-view {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }

@@ -49,6 +49,7 @@ export const useAssignMember = (inviteId: string) => {
       searchKey: searchedKey,
       page: pageNo,
       pageSize: 20,
+      userType: ['TeamOwner', 'CFA', 'M'],
     })
       .unwrap()
       .finally(() => setLoading(false));

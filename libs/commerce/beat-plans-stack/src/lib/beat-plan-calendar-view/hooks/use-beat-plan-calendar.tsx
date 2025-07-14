@@ -2,10 +2,15 @@
 import { useState, useMemo, useEffect } from 'react';
 import moment, { Moment } from 'moment';
 import {
+  BeatPlanCalenderItem,
+  BeatPlanCalenderTeamMember,
+  ClockInRecord,
   VisitResponse,
   getWorkspace,
   getWorkspaceId,
   useAppSelector,
+  useCustomerLocationUpdateMutation,
+  useLazyClockInHistoryQuery,
   useLazyGetWebVisitsQuery,
   type GetBeatPlanByRouteResponse,
   type GetBeatPlanByTeamMemberResponse,
@@ -14,12 +19,23 @@ import type { option } from '@zonofi/zo-components';
 import type { ListItemOptions } from '../beat-plan-calendar-view';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { VisitLocationStatus } from '@zonofi/common';
+import { useGoogleAddress } from './useGoogleAddress';
+import _ from 'lodash';
 
 export interface SimpleEvent {
   id: string;
   date: string;
   title: string;
-  resource: any;
+  resource: {
+    route: {
+      id: string;
+      name: string;
+      description: string;
+      customerGroupType: string;
+      emojiId: string;
+    }[];
+    member: BeatPlanCalenderTeamMember;
+  };
 }
 
 export enum BeatPlanTypeEnum {
@@ -28,17 +44,11 @@ export enum BeatPlanTypeEnum {
 }
 
 interface UseHookProps {
-  eventsByRoute: GetBeatPlanByRouteResponse;
-  eventsByMember: GetBeatPlanByTeamMemberResponse;
-  teamMembersList: ListItemOptions[];
+  eventsByRoute: BeatPlanCalenderItem[];
   routesList: ListItemOptions[];
   onFetchByRoute: (
-    routeId: string,
-    startDate?: string,
-    endDate?: string
-  ) => void;
-  onFetchByMember: (
-    teamMemberId: string,
+    routeIds: string[] | null,
+    folderIds: string | null,
     startDate?: string,
     endDate?: string
   ) => void;
@@ -46,32 +56,58 @@ interface UseHookProps {
 
 export function useBeatPlanCalendar({
   eventsByRoute,
-  eventsByMember,
-  teamMembersList,
   routesList,
   onFetchByRoute,
-  onFetchByMember,
 }: UseHookProps) {
   const [currentMonth, setCurrentMonth] = useState<Moment>(moment());
   const [sortBy, setSortBy] = useState<BeatPlanTypeEnum>(
     BeatPlanTypeEnum.Routes
   );
-  const [selectedData, setSelectedData] = useState<ListItemOptions>({
-    id: '',
-    value: '',
-    label: '',
-  });
+  const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
+  const [modifyLocation, setModifyLocation] = useState('');
+
+  const [selectedId, setSelectedId] = useState('');
 
   const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
+  const [userClockInData, setUserColckinData] = useState<ClockInRecord[]>([]);
   const workSpace = useAppSelector(getWorkspace);
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [hoveredEvents, setHoveredEvents] = useState<SimpleEvent[]>([]);
   const [hoveredDate, setHoveredDate] = useState<string>('');
 
+  const [selectedRouteIds, setSelectedRouteIds] = useState<string[] | null>(
+    null
+  );
+  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  const [isOpenActivities, setIsOpenActivities] = useState(false);
+
+  const { getLocation } = useGoogleAddress();
+
   const [userVisitActivity, setUserVisitActivity] = useState<{
     [date: string]: VisitResponse[];
   }>({});
+  const [updateLatLng] = useCustomerLocationUpdateMutation();
+  const [updateCustomer, setUpdateCustomer] = useState('');
+  const [updateCustomerLatLng, setUpdateCustomerLatLng] = useState<{
+    lat: number;
+    lng: number;
+  }>({
+    lat: null,
+    lng: null,
+  });
+
+  const [updatedLatLng, setUpdatedLatLng] = useState<{
+    id: string;
+    name: string;
+    latLng: { lat: number; lng: number };
+  }>({
+    name: '',
+    id: '',
+    latLng: { lat: null, lng: null },
+  });
+
+  const [location, setLocation] = useState<string | null>(null);
 
   const [latLngData, setLatLngData] = useState<
     {
@@ -94,6 +130,9 @@ export function useBeatPlanCalendar({
     setCurrentMonth((m) => m.clone().subtract(1, 'month'));
   const nextMonth = () => setCurrentMonth((m) => m.clone().add(1, 'month'));
 
+  //selected date
+  const selectedDate = hoveredEvents?.[0]?.date;
+
   // Calendar grid data
   const daysOfWeek = moment.weekdays();
   const startDay = currentMonth.clone().startOf('month').weekday();
@@ -105,52 +144,52 @@ export function useBeatPlanCalendar({
   // Events grouped by date
   const groupedEvents = useMemo(() => {
     const map: Record<string, SimpleEvent[]> = {};
-    eventsByRoute?.dates?.forEach((d) =>
-      d?.teamMembers?.forEach((m) => {
-        const date = d?.scheduleDate;
+
+    eventsByRoute?.forEach((d) =>
+      d?.teamMemberData?.forEach((m) => {
+        const date = d?.date;
         map[date] = map[date] || [];
         map[date].push({
-          id: m.id,
+          id: m.teamMemberId,
           date,
-          title: m.employeeName,
-          resource: { route: eventsByRoute.route, member: m },
+          title: m.teamMemberName,
+          resource: { route: m?.Routes, member: m },
         });
       })
     );
     return map;
-  }, [sortBy, eventsByRoute, eventsByMember]);
-
-  // Dropdown options
+  }, [eventsByRoute]);
 
   const routeOptions = routesList?.map((o) => ({
     label: o?.value,
     value: o?.value,
   }));
 
-  const onSelectRoute = (id: string, val: string) => {
-    setSelectedData({
-      id: id,
-      value: val,
-      label: val,
+  useEffect(() => {
+    if (userColckInRes.isSuccess) {
+      setUserColckinData(userColckInRes?.data?.records);
+    }
+  }, [userColckInRes]);
+
+  useEffect(() => {
+    if (currentMonth || selectedFolderId || selectedRouteIds) {
+      onFetchByRoute(selectedRouteIds, selectedFolderId, monthStart, monthEnd);
+    }
+  }, [currentMonth, selectedFolderId, selectedRouteIds]);
+
+  useEffect(() => {
+    getUserColckIn({
+      sellerWorkspaceId: workSpace.id,
+      teamMemberId: '',
+      startDate: moment(hoveredEvents?.[0]?.date)
+        ?.format('YYYY-MM-DD')
+        ?.toString(),
+      endDate: moment(hoveredEvents?.[0]?.date)
+        ?.add(1, 'day')
+        ?.format('YYYY-MM-DD')
+        .toString(),
     });
-    onFetchByRoute(id);
-  };
-
-  useEffect(() => {
-    if (currentMonth && selectedData?.id) {
-      if (sortBy === BeatPlanTypeEnum.Routes) {
-        onFetchByRoute(selectedData?.id, monthStart, monthEnd);
-      } else {
-        onFetchByMember(selectedData?.id, monthStart, monthEnd);
-      }
-    }
-  }, [currentMonth, sortBy, selectedData?.id]);
-
-  useEffect(() => {
-    if (routesList) {
-      setSelectedData(routesList?.[0]);
-    }
-  }, [routesList]);
+  }, [hoveredEvents]);
 
   const getLocationStatus = (locationStatus: any) => {
     switch (locationStatus) {
@@ -202,16 +241,65 @@ export function useBeatPlanCalendar({
         ?.format('YYYY-MM-DD')
         ?.toString(),
       endDate: moment(hoveredEvents?.[0]?.date)
+        ?.add(1, 'day')
         ?.format('YYYY-MM-DD')
         .toString(),
-
-      // teamMemberId: params?.get('id'),
     });
   };
 
+  const getVisitData = (userDate: string) => {
+    return userVisitActivity[userDate];
+  };
+
+  const updateLoaction = (visitId: string) => {
+    if (!_.isEmpty(updateCustomer)) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updateCustomerLatLng.lat,
+          lng: updateCustomerLatLng.lng,
+          physicalAddress: location ?? '',
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
+    }
+
+    if (
+      updatedLatLng.latLng.lat !== null &&
+      updatedLatLng.latLng.lng !== null
+    ) {
+      updateLatLng({
+        visitId: visitId,
+        sellerWorkspaceId: workSpace.id,
+        body: {
+          lat: updatedLatLng.latLng.lat,
+          lng: updatedLatLng.latLng.lng,
+          physicalAddress: updatedLatLng.name,
+        },
+      });
+      setModifyLocation('');
+      getUserActivity();
+    }
+  };
+
   useEffect(() => {
-    getUserActivity();
-  }, [hoveredEvents]);
+    const data = useActivityRes?.data
+      ?.map((x) => x?.visits)
+      .flat()
+      ?.filter((visit) => visit.id === updateCustomer)
+      .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
+    data && setUpdateCustomerLatLng(data);
+    const fetchLocation = async () => {
+      if (data?.lat && data?.lng) {
+        const loc = await getLocation(Number(data?.lat), Number(data?.lng));
+        setLocation(loc);
+      }
+    };
+
+    fetchLocation();
+  }, [updateCustomer]);
 
   return {
     currentMonth,
@@ -222,15 +310,32 @@ export function useBeatPlanCalendar({
     nextMonth,
     sortBy,
     setSortBy,
-    selectedData,
-    setSelectedData,
     routeOptions,
-    onSelectRoute,
     anchorEl,
     setAnchorEl,
     hoveredEvents,
     setHoveredEvents,
     hoveredDate,
     setHoveredDate,
+    getVisitData,
+    VisitsRes: useActivityRes?.data ?? [],
+    modifyLocation,
+    setModifyLocation,
+    userClockInData,
+    selectedId,
+    setSelectedId,
+    selectedDate,
+    updatedLatLng,
+    setUpdatedLatLng,
+    updateCustomer,
+    setUpdateCustomer,
+    updateLoaction,
+    selectedRouteIds,
+    setSelectedRouteIds,
+    selectedFolderId,
+    setSelectedFolderId,
+    isOpenActivities,
+    setIsOpenActivities,
+    getUserActivity,
   };
 }

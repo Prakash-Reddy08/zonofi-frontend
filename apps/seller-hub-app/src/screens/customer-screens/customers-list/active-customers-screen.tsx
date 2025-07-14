@@ -57,8 +57,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
   });
 
-  const { dateRangeSelection: appliedDateRange, resetRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
 
   return (
     <>

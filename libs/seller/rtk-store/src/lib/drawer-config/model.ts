@@ -63,3 +63,7 @@ export interface isOpenDrawerProps {
   type: 'edit' | 'details' | 'new';
   productName?: string;
 }
+export interface isOpenDrawerParentProps {
+  open: boolean;
+  productId: number;
+}

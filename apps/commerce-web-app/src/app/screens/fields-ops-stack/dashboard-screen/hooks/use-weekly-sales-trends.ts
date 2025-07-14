@@ -1,82 +1,64 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { EChartsOption } from 'echarts';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useGetWeeklySalesReportMutation,
+  useLazyGetAllGroupsQuery,
+  useLazyGetAllSegmentsQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
-const data = {
-  week: [
-    {
-      name: 'Week1',
-      startDate: '2025-06-01',
-      endDate: '2025-06-07',
-      totalSales: '1500000',
-      meetingsPlanned: '500',
-      meetingsAchieved: '420',
-      totalFieldSales: '1200000',
-      totalInvoiceValue: '1000000',
-    },
-    {
-      name: 'Week2',
-      startDate: '2025-06-08',
-      endDate: '2025-06-14',
-      totalSales: '2500000',
-      meetingsPlanned: '600',
-      meetingsAchieved: '480',
-      totalFieldSales: '2200000',
-      totalInvoiceValue: '1900000',
-    },
-    {
-      name: 'Week3',
-      startDate: '2025-06-15',
-      endDate: '2025-06-21',
-      totalSales: '2900000',
-      meetingsPlanned: '450',
-      meetingsAchieved: '300',
-      totalFieldSales: '200000',
-      totalInvoiceValue: '200000',
-    },
-    {
-      name: 'Week4',
-      startDate: '2025-06-22',
-      endDate: '2025-06-28',
-      totalSales: '3000000',
-      meetingsPlanned: '250',
-      meetingsAchieved: '330',
-      totalFieldSales: '400000',
-      totalInvoiceValue: '400000',
-    },
-    {
-      name: 'Week5',
-      startDate: '2025-06-22',
-      endDate: '2025-06-28',
-      totalSales: '5000000',
-      meetingsPlanned: '50',
-      meetingsAchieved: '30',
-      totalFieldSales: '700000',
-      totalInvoiceValue: '100000',
-    },
-  ],
-};
-
+const currentDate = new Date();
+const currentYear = currentDate.getFullYear();
+const currentMonth = currentDate.getMonth();
 export const useWeeklySalesTrends = () => {
-  const weeks = data.week.map((w) => w.name);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
+    useGetWeeklySalesReportMutation();
+  const [selectedSegment, setSelectedSegment] = useState({
+    id: 'all',
+    name: 'All Segments',
+  });
+  const [getSegmentsAPI] = useLazyGetAllSegmentsQuery();
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+    undefined
+  );
+  const [yearAndMonth, setYearAndMonth] = useState<{
+    year: number;
+    month: number;
+  }>({
+    year: currentYear,
+    month: currentMonth,
+  });
+  const data = useMemo(
+    () => getWeeklySalesReportAPIResponse?.data,
+    [getWeeklySalesReportAPIResponse]
+  );
+  const weeks = useMemo(
+    () => getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || [],
+    [getWeeklySalesReportAPIResponse]
+  );
 
   const toLakhs = (value: string) =>
     Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
-  const hasValidData = Array.isArray(data.week) && data.week.length > 0;
+  const fetchSegmentsData = async (search: string) => {
+    const response = await getSegmentsAPI({
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+      ...(search.length > 0 ? { searchKey: search } : {}),
+    }).unwrap();
 
+    const data = (response?.segments || []).map((segment) => ({
+      id: segment.id,
+      title: segment.name,
+    }));
+    data.unshift({ id: 'all', title: 'All Segments' });
+    return data;
+  };
   const option: EChartsOption = {
-    graphic: !hasValidData
-      ? {
-          type: 'text',
-          left: 'center',
-          top: 'middle',
-          style: {
-            text: 'No Data Found',
-            fontSize: 20,
-            fontWeight: 'bold',
-            fill: '#999',
-          },
-        }
-      : undefined,
     tooltip: {
       trigger: 'axis',
       backgroundColor: '#fff',
@@ -92,7 +74,7 @@ export const useWeeklySalesTrends = () => {
         if (!params || params.length === 0) return '';
 
         const dataIndex = params[0].dataIndex;
-        const weekData = data.week[dataIndex];
+        const weekData = data?.week[dataIndex];
 
         if (!weekData) return '';
 
@@ -125,7 +107,7 @@ export const useWeeklySalesTrends = () => {
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
               <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">₹${toLakhs(
-                safe(weekData.totalSales)
+                safe(weekData.totalSalesValue)
               )} Lakhs</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -186,9 +168,10 @@ export const useWeeklySalesTrends = () => {
         nameLocation: 'middle',
         nameRotate: 90,
         nameTextStyle: {
-          fontSize: 12,
+          fontSize: 14,
           padding: [0, 0, 20, 10],
           fontWeight: 600,
+          fontFamily: 'Segoe-UI-VF',
           color: '#000',
         },
         axisLabel: {
@@ -203,10 +186,11 @@ export const useWeeklySalesTrends = () => {
         nameLocation: 'middle',
         nameRotate: 270,
         nameTextStyle: {
-          fontSize: 12,
+          fontSize: 14,
           padding: [0, 10, 20, 0],
           fontWeight: 600,
           color: '#000',
+          fontFamily: 'Segoe-UI-VF',
         },
         position: 'right',
         axisLabel: {
@@ -219,7 +203,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Meetings Planned',
         type: 'line',
-        data: data.week.map((w) => Number(w.meetingsPlanned)),
+        data: data?.week.map((w) => Number(w.meetingsPlanned)) || [],
         smooth: true,
         lineStyle: {
           type: 'dashed',
@@ -233,7 +217,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Meetings Achieved',
         type: 'line',
-        data: data.week.map((w) => Number(w.meetingsAchieved)),
+        data: data?.week.map((w) => Number(w.meetingsAchieved)) || [],
         smooth: true,
         symbol: 'triangle',
         symbolSize: 8,
@@ -245,7 +229,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Sales',
         type: 'line',
-        data: data.week.map((w) => toLakhs(w.totalSales)),
+        data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
         smooth: true,
         symbol: 'diamond',
         symbolSize: 8,
@@ -257,7 +241,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Field Sales',
         type: 'line',
-        data: data.week.map((w) => toLakhs(w.totalFieldSales)),
+        data: data?.week.map((w) => toLakhs(w.totalFieldSales)) || [],
         smooth: true,
         symbol: 'square',
         symbolSize: 8,
@@ -269,7 +253,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Invoice Value',
         type: 'line',
-        data: data.week.map((w) => toLakhs(w.totalInvoiceValue)),
+        data: data?.week.map((w) => toLakhs(w.totalInvoiceValue)) || [],
         smooth: true,
         symbol: 'circle',
         symbolSize: 8,
@@ -281,7 +265,42 @@ export const useWeeklySalesTrends = () => {
     ],
   };
 
+  useEffect(() => {
+    if (allRoutesResponse.isLoading) return;
+    getWeeklySalesReportAPI({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
+        routeId: selectedFolderId,
+        dynamicSegmentId:
+          selectedSegment.id === 'all' ? '' : selectedSegment.id,
+      },
+    });
+  }, [yearAndMonth, selectedSegment, selectedFolderId, allRoutesResponse]);
+
+  useEffect(() => {
+    getAllRoutes({
+      sellerWorkspaceId: workspaceId,
+      customerGroupType: 'ROUTE',
+    });
+  }, []);
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess) {
+      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+    }
+  }, [allRoutesResponse]);
   return {
     option,
+    getWeeklySalesReportAPIResponse,
+    fetchSegmentsData,
+    selectedSegment,
+    setSelectedSegment,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
+    yearAndMonth,
+    setYearAndMonth,
   };
 };

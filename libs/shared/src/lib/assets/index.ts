@@ -126,6 +126,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
+import ArrowPointer from './svgs/arrow-pointer.svg';
 
 import AdminIcon from './svgs/AdminIcon.svg';
 import MemberIcon from './svgs/MemberIcon.svg';
@@ -503,12 +504,14 @@ import customersPng from './pngs/customers.png';
 import locationPng from './pngs/location.png';
 import CrossIconCircleRed from './svgs/cross-icon-circle-red.svg';
 import SuccessTickIcon from './svgs/success-tick-icon.svg';
+import GreenCheckIcon from './svgs/Check.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
 import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
 import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
 import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
+
 import { ReactComponent as OnBoardingpopuptopIcon } from './svgs/onBoardingpopuptopIcon.svg';
 import { ReactComponent as GrowRevenuWhatsAppIcon } from './svgs/GrowRevenuWhatsAppIcon.svg';
 import { ReactComponent as IncreaseGrowthIcon } from './svgs/IncreaseGrowthIcon.svg';
@@ -599,6 +602,15 @@ import WelcomeCard1 from './pngs/welcome-card-1.png';
 import BulbWithSettings from './svgs/bulb-with-settings.svg';
 import WelcomeLayer1 from './pngs/welcome-layer-1.png';
 import WelcomeLayer2 from './pngs/welcome-layer-2.png';
+import WelcomeScreenImage from './pngs/welcome-screen-image.png';
+import AutomateBusinessImage from './pngs/automate-business-image.png';
+import CaptureOrdersImage from './pngs/capture-orders-image.png';
+import IntegrateFieldImage from './pngs/integrate-field-image.png';
+import LetAIHandleImage from './pngs/letAI-handle-image.png';
+import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
+import ProductsTooltipImage from './pngs/products-tooltip-image.png';
+import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
+import { ReactComponent as AvatarNew } from './svgs/avatar-new.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -706,6 +718,14 @@ export const SHARED_PNGS = {
   WelcomeCard1,
   WelcomeLayer1,
   WelcomeLayer2,
+  WelcomeScreenImage,
+  AutomateBusinessImage,
+  IntegrateFieldImage,
+  LetAIHandleImage,
+  SmartCampaignsImage,
+  CaptureOrdersImage,
+  ProductsTooltipImage,
+  WelcomeScreenMask,
 };
 
 export const SHARED_SVGS = {
@@ -810,6 +830,7 @@ export const SHARED_SVGS = {
   ConnectLoading,
   dynamicSegment,
   // DownloadOutlineIcon,
+  ArrowPointer,
   KebabMenu: KebabMenu,
   KebabMenuComp,
   CampaignIcon: CampaignIcon,
@@ -1204,8 +1225,10 @@ export const SHARED_SVGS = {
   TickDoneCheckGreen,
   FolderIcon,
   PdfIcon,
+  GreenCheckIcon,
   DeleteNewIcon: DeleteNewIconComponent,
   BulbWithSettings,
+  AvatarNew,
 };
 
 export * from './svgs/sidebar-icons';
