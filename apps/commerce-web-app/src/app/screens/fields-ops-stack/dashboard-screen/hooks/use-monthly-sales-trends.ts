@@ -5,12 +5,10 @@ import {
   useAppSelector,
   useGetMonthlySalesReportMutation,
   useLazyGetAllGroupsQuery,
-  useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { EChartsOption } from 'echarts';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-
+import colorPalettes from '../utils/color-palettes';
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -18,159 +16,6 @@ enum MetricsEnum {
   TOTAL_FIELD_SALES = 'TOTAL_FIELD_SALES',
   TOTAL_INVOICE_VALUE = 'TOTAL_INVOICE_VALUE',
 }
-
-const colorPalettes = [
-  {
-    // Green Palette
-    main: '#4CAF50',
-    children: [
-      '#66BB6A',
-      '#81C784',
-      '#A5D6A7',
-      '#C8E6C9',
-      '#E8F5E8',
-      '#388E3C',
-      '#2E7D32',
-      '#1B5E20',
-      '#43A047',
-    ],
-  },
-  {
-    // Blue Palette
-    main: '#2196F3',
-    children: [
-      '#42A5F5',
-      '#64B5F6',
-      '#90CAF9',
-      '#BBDEFB',
-      '#E3F2FD',
-      '#1976D2',
-      '#1565C0',
-      '#0D47A1',
-      '#1E88E5',
-    ],
-  },
-  {
-    // Orange Palette
-    main: '#FF9800',
-    children: [
-      '#FFA726',
-      '#FFB74D',
-      '#FFCC80',
-      '#FFE0B2',
-      '#FFF3E0',
-      '#F57C00',
-      '#EF6C00',
-      '#E65100',
-      '#FB8C00',
-    ],
-  },
-  {
-    // Red Palette
-    main: '#F44336',
-    children: [
-      '#EF5350',
-      '#E57373',
-      '#EF9A9A',
-      '#FFCDD2',
-      '#FFEBEE',
-      '#D32F2F',
-      '#C62828',
-      '#B71C1C',
-      '#E53935',
-    ],
-  },
-  {
-    // Teal Palette
-    main: '#009688',
-    children: [
-      '#26A69A',
-      '#4DB6AC',
-      '#80CBC4',
-      '#B2DFDB',
-      '#E0F2F1',
-      '#00796B',
-      '#00695C',
-      '#004D40',
-      '#00897B',
-    ],
-  },
-  {
-    // Indigo Palette
-    main: '#3F51B5',
-    children: [
-      '#5C6BC0',
-      '#7986CB',
-      '#9FA8DA',
-      '#C5CAE9',
-      '#E8EAF6',
-      '#303F9F',
-      '#283593',
-      '#1A237E',
-      '#3949AB',
-    ],
-  },
-  {
-    // Pink Palette
-    main: '#E91E63',
-    children: [
-      '#EC407A',
-      '#F06292',
-      '#F48FB1',
-      '#F8BBD9',
-      '#FCE4EC',
-      '#C2185B',
-      '#AD1457',
-      '#880E4F',
-      '#D81B60',
-    ],
-  },
-  {
-    // Brown Palette
-    main: '#795548',
-    children: [
-      '#8D6E63',
-      '#A1887F',
-      '#BCAAA4',
-      '#D7CCC8',
-      '#EFEBE9',
-      '#5D4037',
-      '#4E342E',
-      '#3E2723',
-      '#6D4C41',
-    ],
-  },
-  {
-    // Cyan Palette
-    main: '#00BCD4',
-    children: [
-      '#26C6DA',
-      '#4DD0E1',
-      '#80DEEA',
-      '#B2EBF2',
-      '#E0F7FA',
-      '#0097A7',
-      '#00838F',
-      '#006064',
-      '#00ACC1',
-    ],
-  },
-  {
-    // Purple Palette
-    main: '#9C27B0',
-    children: [
-      '#AB47BC',
-      '#BA68C8',
-      '#CE93D8',
-      '#E1BEE7',
-      '#F3E5F5',
-      '#7B1FA2',
-      '#6A1B9A',
-      '#4A148C',
-      '#8E24AA',
-    ],
-  },
-];
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
@@ -348,6 +193,7 @@ export const useMonthlySalesTrends = () => {
           value: totalValue,
           itemStyle: {
             color: currentPalette.main,
+            borderColor: currentPalette.main,
           },
           children: children,
         });
@@ -388,7 +234,7 @@ export const useMonthlySalesTrends = () => {
         name: 'Others',
         value: totalOthersValue,
         itemStyle: {
-          color: othersPalette.main,
+          borderColor: othersPalette.main,
         },
         children: othersGroup,
       });
@@ -546,15 +392,16 @@ export const useMonthlySalesTrends = () => {
         levels: [
           {
             itemStyle: {
-              borderColor: 'transparent',
-              borderWidth: 0,
-              gapWidth: 0,
-              borderRadius: 0,
+              borderColor: '#fff',
+              borderWidth: 0.3,
+              gapWidth: 2.5,
+              borderRadius: 4,
+              borderJoin: 'round',
             },
           },
           {
             itemStyle: {
-              borderColor: '#EAF8F2',
+              //   borderColor: '#EAF8F2',
               borderWidth: 0.6,
               gapWidth: 2,
               borderRadius: 4,
@@ -589,7 +436,7 @@ export const useMonthlySalesTrends = () => {
               color: '#262626',
               align: 'center',
               verticalAlign: 'middle',
-              position: ['50%', '50%'],
+              //   position: ['50%', '50%'],
               formatter: function (params: any) {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);
@@ -642,7 +489,11 @@ export const useMonthlySalesTrends = () => {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
+        month: `${yearAndMonth.year}-${
+          yearAndMonth.month < 9
+            ? '0' + (yearAndMonth.month + 1)
+            : yearAndMonth.month + 1
+        }`,
         routeId: selectedFolderId,
       },
     });
