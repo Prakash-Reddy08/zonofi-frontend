@@ -65,4 +65,4 @@ if (!__DEV__) {
   }
 }
 
-AppRegistry.registerComponent('Zotok', () => App);
+AppRegistry.registerComponent('ZoTok', () => App);
