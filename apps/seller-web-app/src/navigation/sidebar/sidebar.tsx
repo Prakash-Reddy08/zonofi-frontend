@@ -60,7 +60,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && !isJtbdTourActive && (
+      {selectedKey !== 'home' && !isJtbdTourActive && !isTourActive && (
         <SidebarSecondary selectedKey={selectedKey} />
       )}
     </div>

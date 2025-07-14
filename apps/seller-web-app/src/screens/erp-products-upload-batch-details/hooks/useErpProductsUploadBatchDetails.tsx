@@ -361,7 +361,7 @@ export const useErpProductsUploadBatchDetails = () => {
           update: renderCheckbox(item, false),
           sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
           productName: item.name || '-',
-          sku: item?.parentSku,
+          sku: item?.productVariants_sku,
           description: item?.description || '-',
           mappingStatus: (
             <MappingStatusTag

@@ -5,6 +5,7 @@ import './welcome-screen.scss';
 import {
   dispatch,
   getWorkspace,
+  updateCurrentTooltipIndex,
   updateCurrentTourId,
   updateIsJTBDTourActive,
   updateIsTourActive,
@@ -23,9 +24,21 @@ interface WelcomeHighlight {
 
 export const WelcomeScreen = () => {
   const navigate = useNavigate();
-  const workspace = useAppSelector(getWorkspace);
 
   const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
+    {
+      heading: 'Launch Smart Campaigns with AI Conversations',
+      description:
+        'Send bulk messages, do follow-ups and reply queries with Order Now button on WhatsApp.',
+      imageClass: 'card3-image',
+      imageUrl: SHARED_PNGS.SmartCampaignsImage,
+      btnText: 'View',
+      onBtnClick: () => {
+        dispatch(updateCurrentTourId('user_tour'));
+        dispatch(updateIsTourActive(true));
+        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+      },
+    },
     {
       heading: 'Capture Orders Directly from Your Whatsapp Store',
       description:
@@ -35,31 +48,10 @@ export const WelcomeScreen = () => {
       btnText: 'View',
       onBtnClick: () => {
         dispatch(updateCurrentTourId('order_management'));
+        dispatch(updateCurrentTooltipIndex(0));
         dispatch(updateIsJTBDTourActive(true));
         navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
       },
-    },
-    {
-      heading: 'Integrate Field & Operations Teams ',
-      description:
-        'View and Manage all business chats on WhatsApp - distributors, sales teams, operations - in one virtual Dashboard.',
-      imageClass: 'card2-image',
-      imageUrl: SHARED_PNGS.IntegrateFieldImage,
-      btnText: 'View',
-      onBtnClick: () => {
-        dispatch(updateCurrentTourId('user_tour'));
-        dispatch(updateIsTourActive(true));
-        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
-      },
-    },
-    {
-      heading: 'Launch Smart Campaigns with AI Conversations',
-      description:
-        'Send bulk messages, do follow-ups and reply queries with Order Now button on WhatsApp.',
-      imageClass: 'card3-image',
-      imageUrl: SHARED_PNGS.SmartCampaignsImage,
-      btnText: 'View',
-      onBtnClick: () => {},
     },
     {
       heading: 'Automate Business Communication',
@@ -71,9 +63,18 @@ export const WelcomeScreen = () => {
       onBtnClick: () => {},
     },
     {
+      heading: 'Integrate Field & Operations Teams ',
+      description:
+        'View and Manage all business chats on WhatsApp - distributors, sales teams, operations - in one virtual Dashboard.',
+      imageClass: 'card2-image',
+      imageUrl: SHARED_PNGS.IntegrateFieldImage,
+      btnText: 'View',
+      onBtnClick: () => {},
+    },
+    {
       heading: 'Let AI Handle Customer Queries',
       description:
-        'Answer product queries (specs / availability / price / schemes) and get orders.',
+        'Answer product queries (specs/ availability/ price/ schemes) and get orders.',
       imageClass: 'card5-image',
       imageUrl: SHARED_PNGS.LetAIHandleImage,
       btnText: 'View',
@@ -88,38 +89,25 @@ export const WelcomeScreen = () => {
         e.stopPropagation();
       }}
     >
-      <img
-        src={SHARED_PNGS.WelcomeLayer1}
-        alt=""
-        className="welcome-screen-container-background layer-1"
-      />
-      <img
-        src={SHARED_PNGS.WelcomeLayer2}
-        alt=""
-        className="welcome-screen-container-background layer-2"
-      />
       <div className="welcome-screen-container-content">
-        <div className="welcome-screen-container-header">
+        <div
+          className="welcome-screen-container-header"
+          style={{
+            background: `url(${SHARED_PNGS.WelcomeScreenMask})`,
+          }}
+        >
           <div className="welcome-screen-container-header-left">
             <div className="welcome-screen-container-header-left-text">
+              <span className="modal-guidance primary-font-bold">
+                User Guidance
+              </span>
               <span className="modal-heading primary-font-bold">
                 Increase Sales Reach by 5-15% using GenAI on WhatsApp
               </span>
               <span className="modal-description primary-font-semibold">
-                Show complete catalogs with photos and capture
-                handwritten/text/voice/cart orders synced with Tally/ERP.
+                Get Started with any one of the following to enable GenAI for
+                your business.
               </span>
-            </div>
-            <div className="welcome-screen-container-header-left-button">
-              <ZoButton
-                className="header-button"
-                label={'View'}
-                onClick={() => {
-                  dispatch(updateCurrentTourId('order_management'));
-                  dispatch(updateIsJTBDTourActive(true));
-                  navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
-                }}
-              />
             </div>
           </div>
           <div className="welcome-screen-container-header-right">

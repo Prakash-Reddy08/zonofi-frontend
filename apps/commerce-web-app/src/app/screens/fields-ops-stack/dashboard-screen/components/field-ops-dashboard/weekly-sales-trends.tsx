@@ -2,11 +2,23 @@ import React from 'react';
 import ReactECharts from 'echarts-for-react';
 import './weekly-sales-trends.scss';
 import { useWeeklySalesTrends } from '../../hooks/use-weekly-sales-trends';
-import { YearAndMonthPicker } from './year-month-picker';
 import { Skeleton } from '@mui/material';
+import { SearchableDropdown } from '@zonofi/shared';
+import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
+import { YearMonthDropdown } from './year-month-dropdown';
 export const WeeklySalesTrends: React.FC = () => {
-  const { option, date, setDate, getWeeklySalesReportAPIResponse } =
-    useWeeklySalesTrends();
+  const {
+    option,
+    getWeeklySalesReportAPIResponse,
+    fetchSegmentsData,
+    selectedSegment,
+    setSelectedSegment,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
+    yearAndMonth,
+    setYearAndMonth,
+  } = useWeeklySalesTrends();
 
   return (
     <div className="weekly-sales-trends">
@@ -14,11 +26,41 @@ export const WeeklySalesTrends: React.FC = () => {
         <div className="weekly-sales-trends-header-title primary-font-semibold">
           Weekly Sales Trends
         </div>
-        <div className="monthly-sales-trends-header-right">
-          <YearAndMonthPicker date={date} setDate={setDate} />
+        <div className="weekly-sales-trends-header-right">
+          <MultiRouteSelect
+            options={allRoutesResponse?.data?.folders || []}
+            selectedFolderId={selectedFolderId}
+            showRoutes={false}
+            setSelectedFolderId={setSelectedFolderId}
+          />
+          <SearchableDropdown
+            fetchOptions={fetchSegmentsData}
+            onChange={(selected) => {
+              setSelectedSegment({
+                id: selected.id,
+                name: selected.title,
+              });
+            }}
+            value={{
+              id: selectedSegment?.id,
+              title: selectedSegment?.name,
+            }}
+            placeholder="All Segments"
+          />
+          <YearMonthDropdown
+            year={yearAndMonth.year}
+            month={yearAndMonth.month}
+            handleChange={(year, month) => {
+              setYearAndMonth({
+                month,
+                year,
+              });
+            }}
+          />
         </div>
       </div>
-      {getWeeklySalesReportAPIResponse.isLoading ? (
+      {getWeeklySalesReportAPIResponse.isLoading ||
+      allRoutesResponse.isLoading ? (
         <Skeleton
           animation="wave"
           variant="text"

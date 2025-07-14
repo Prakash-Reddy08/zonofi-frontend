@@ -42,6 +42,7 @@ import {
   ProductAddDrawerV2,
   CreateProductDropdown,
   ProductSearchCard,
+  ProductDetailsParentDrawer,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -135,6 +136,9 @@ export const ProductsScreen: React.FC = () => {
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
     updatePreferences,
+    isOpenParentDrawer,
+    setIsOpenParentDrawer,
+    onClickParentSKU,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -377,6 +381,7 @@ export const ProductsScreen: React.FC = () => {
               disableProducts={disableProducts}
               setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
               productsResponse={productsResponse?.data?.products ?? []}
+              onClickParentSKU={onClickParentSKU}
             />
           ) : appliedFilters &&
             !isEmpty(
@@ -534,6 +539,16 @@ export const ProductsScreen: React.FC = () => {
         }}
         productId={selectedProductId}
       />
+      {isOpenParentDrawer.open && (
+        <ProductDetailsParentDrawer
+          open={isOpenParentDrawer?.open}
+          closeDrawer={() =>
+            setIsOpenParentDrawer({ open: false, productId: undefined })
+          }
+          productId={isOpenParentDrawer?.productId}
+          onSelectVariant={onOpenDrawer}
+        />
+      )}
       {isOpenDrawer.open && (
         <ProductAddDrawerV2
           setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}

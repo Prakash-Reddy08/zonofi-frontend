@@ -192,44 +192,32 @@ export const uomOptions = [
   { label: 'CAN', value: 'CAN' },
   { label: 'CBM', value: 'CBM' },
   { label: 'CCM', value: 'CCM' },
-  { label: 'CSE', value: 'CSE' }, // From old list (not in baseUom)
   { label: 'CMS', value: 'CMS' },
-  { label: 'CM', value: 'CM' }, // From old list (maps to CMS)
   { label: 'CTN', value: 'CTN' },
-  { label: 'CRT', value: 'CRT' },
   { label: 'DOZ', value: 'DOZ' },
   { label: 'DRM', value: 'DRM' },
-  { label: 'DZ', value: 'DZ' }, // From old list (maps to DOZ)
   { label: 'GGK', value: 'GGK' },
-  { label: 'GM', value: 'GM' }, // From old list (maps to GMS)
   { label: 'GMS', value: 'GMS' },
   { label: 'GRS', value: 'GRS' },
   { label: 'GYD', value: 'GYD' },
-  { label: 'KG', value: 'KG' }, // From old list (maps to KGS)
   { label: 'KGS', value: 'KGS' },
   { label: 'KLR', value: 'KLR' },
   { label: 'KME', value: 'KME' },
   { label: 'LTR', value: 'LTR' },
   { label: 'MLT', value: 'MLT' },
-  { label: 'M', value: 'M' }, // From old list (maps to MTR)
   { label: 'MTR', value: 'MTR' },
   { label: 'MTS', value: 'MTS' },
   { label: 'NOS', value: 'NOS' },
   { label: 'OTH', value: 'OTH' },
   { label: 'PAC', value: 'PAC' },
-  { label: 'PCK', value: 'PCK' },
-  { label: 'PC', value: 'PC' }, // From old list (maps to PCS)
   { label: 'PCS', value: 'PCS' },
-  { label: 'PH', value: 'PH' }, // From old list (not in baseUom)
   { label: 'PRS', value: 'PRS' },
-  { label: 'PU', value: 'PU' }, // From old list (not in baseUom)
   { label: 'QTL', value: 'QTL' },
   { label: 'ROL', value: 'ROL' },
   { label: 'SET', value: 'SET' },
   { label: 'SQF', value: 'SQF' },
   { label: 'SQM', value: 'SQM' },
   { label: 'SQY', value: 'SQY' },
-  { label: 'STR', value: 'STR' }, // From old list (not in baseUom)
   { label: 'TBS', value: 'TBS' },
   { label: 'TGM', value: 'TGM' },
   { label: 'THD', value: 'THD' },
@@ -237,8 +225,8 @@ export const uomOptions = [
   { label: 'TUB', value: 'TUB' },
   { label: 'UGS', value: 'UGS' },
   { label: 'UNT', value: 'UNT' },
-  { label: 'VLS', value: 'VLS' }, // From old list (not in baseUom)
   { label: 'YDS', value: 'YDS' },
+  { label: 'PCK', value: 'PCK' },
 ];
 
 export enum Environment {

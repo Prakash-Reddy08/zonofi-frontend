@@ -3,11 +3,21 @@ import ReactECharts from 'echarts-for-react';
 import './monthly-sales-trends.scss';
 import { useMonthlySalesTrends } from '../../hooks/use-monthly-sales-trends';
 import 'react-datepicker/dist/react-datepicker.css';
-import { YearAndMonthPicker } from './year-month-picker';
 import { Skeleton } from '@mui/material';
+import { MultiRouteSelect } from '@zonofi/beat-plans-stack';
+import { YearMonthDropdown } from './year-month-dropdown';
 export const MonthlySalesTrends = () => {
-  const { option, date, setDate, getMonthlySalesReportAPIResponse } =
-    useMonthlySalesTrends();
+  const {
+    option,
+    getMonthlySalesReportAPIResponse,
+    metricChips,
+    setMetricChips,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
+    yearAndMonth,
+    setYearAndMonth,
+  } = useMonthlySalesTrends();
 
   return (
     <div className="monthly-sales-trends">
@@ -16,10 +26,26 @@ export const MonthlySalesTrends = () => {
           Monthly Sales Trends
         </div>
         <div className="monthly-sales-trends-header-right">
-          <YearAndMonthPicker date={date} setDate={setDate} />
+          <MultiRouteSelect
+            options={allRoutesResponse?.data?.folders || []}
+            selectedFolderId={selectedFolderId}
+            showRoutes={false}
+            setSelectedFolderId={setSelectedFolderId}
+          />
+          <YearMonthDropdown
+            year={yearAndMonth.year}
+            month={yearAndMonth.month}
+            handleChange={(year, month) => {
+              setYearAndMonth({
+                month,
+                year,
+              });
+            }}
+          />
         </div>
       </div>
-      {getMonthlySalesReportAPIResponse.isLoading ? (
+      {getMonthlySalesReportAPIResponse.isLoading ||
+      allRoutesResponse.isLoading ? (
         <Skeleton
           animation="wave"
           variant="text"
@@ -33,6 +59,36 @@ export const MonthlySalesTrends = () => {
       ) : (
         <ReactECharts option={option} style={{ minHeight: '500px' }} />
       )}
+      <div className="monthly-sales-trends-metric-chips">
+        {metricChips.map((chip) => {
+          return (
+            <div
+              className={`monthly-sales-trends-metric-chip primary-font-regular ${
+                chip.isSelected ? 'selected' : ''
+              }`}
+              onClick={() => {
+                setMetricChips((prev) => {
+                  return prev.map((i) => {
+                    if (i.id === chip.id) {
+                      return {
+                        ...i,
+                        isSelected: true,
+                      };
+                    } else {
+                      return {
+                        ...i,
+                        isSelected: false,
+                      };
+                    }
+                  });
+                });
+              }}
+            >
+              {chip.name}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

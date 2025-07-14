@@ -4,15 +4,34 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetWeeklySalesReportMutation,
+  useLazyGetAllGroupsQuery,
+  useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
+const currentDate = new Date();
+const currentYear = currentDate.getFullYear();
+const currentMonth = currentDate.getMonth();
 export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
     useGetWeeklySalesReportMutation();
-  const [date, setDate] = useState(new Date());
-
+  const [selectedSegment, setSelectedSegment] = useState({
+    id: 'all',
+    name: 'All Segments',
+  });
+  const [getSegmentsAPI] = useLazyGetAllSegmentsQuery();
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+    undefined
+  );
+  const [yearAndMonth, setYearAndMonth] = useState<{
+    year: number;
+    month: number;
+  }>({
+    year: currentYear,
+    month: currentMonth,
+  });
   const data = useMemo(
     () => getWeeklySalesReportAPIResponse?.data,
     [getWeeklySalesReportAPIResponse]
@@ -24,7 +43,21 @@ export const useWeeklySalesTrends = () => {
 
   const toLakhs = (value: string) =>
     Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
+  const fetchSegmentsData = async (search: string) => {
+    const response = await getSegmentsAPI({
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+      ...(search.length > 0 ? { searchKey: search } : {}),
+    }).unwrap();
 
+    const data = (response?.segments || []).map((segment) => ({
+      id: segment.id,
+      title: segment.name,
+    }));
+    data.unshift({ id: 'all', title: 'All Segments' });
+    return data;
+  };
   const option: EChartsOption = {
     tooltip: {
       trigger: 'axis',
@@ -74,7 +107,7 @@ export const useWeeklySalesTrends = () => {
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
               <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">₹${toLakhs(
-                safe(weekData.totalSales)
+                safe(weekData.totalSalesValue)
               )} Lakhs</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -196,7 +229,7 @@ export const useWeeklySalesTrends = () => {
       {
         name: 'Total Sales',
         type: 'line',
-        data: data?.week.map((w) => toLakhs(w.totalSales)) || [],
+        data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
         smooth: true,
         symbol: 'diamond',
         symbolSize: 8,
@@ -233,21 +266,41 @@ export const useWeeklySalesTrends = () => {
   };
 
   useEffect(() => {
+    if (allRoutesResponse.isLoading) return;
     getWeeklySalesReportAPI({
       params: {
         sellerWorkspaceId: workspaceId,
       },
       body: {
-        month: moment(date).format('YYYY-MM'),
-        routeId: 'R002',
-        dynamicSegmentId: 'S002',
+        month: `${yearAndMonth.year}-${yearAndMonth.month}`,
+        routeId: selectedFolderId,
+        dynamicSegmentId:
+          selectedSegment.id === 'all' ? '' : selectedSegment.id,
       },
     });
-  }, [date]);
+  }, [yearAndMonth, selectedSegment, selectedFolderId, allRoutesResponse]);
+
+  useEffect(() => {
+    getAllRoutes({
+      sellerWorkspaceId: workspaceId,
+      customerGroupType: 'ROUTE',
+    });
+  }, []);
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess) {
+      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+    }
+  }, [allRoutesResponse]);
   return {
     option,
-    date,
-    setDate,
     getWeeklySalesReportAPIResponse,
+    fetchSegmentsData,
+    selectedSegment,
+    setSelectedSegment,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
+    yearAndMonth,
+    setYearAndMonth,
   };
 };

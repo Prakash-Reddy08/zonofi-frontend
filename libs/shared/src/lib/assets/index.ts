@@ -126,6 +126,7 @@ import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
 import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
+import ArrowPointer from './svgs/arrow-pointer.svg';
 
 import AdminIcon from './svgs/AdminIcon.svg';
 import MemberIcon from './svgs/MemberIcon.svg';
@@ -607,6 +608,9 @@ import CaptureOrdersImage from './pngs/capture-orders-image.png';
 import IntegrateFieldImage from './pngs/integrate-field-image.png';
 import LetAIHandleImage from './pngs/letAI-handle-image.png';
 import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
+import ProductsTooltipImage from './pngs/products-tooltip-image.png';
+import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
+import { ReactComponent as AvatarNew } from './svgs/avatar-new.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -720,6 +724,8 @@ export const SHARED_PNGS = {
   LetAIHandleImage,
   SmartCampaignsImage,
   CaptureOrdersImage,
+  ProductsTooltipImage,
+  WelcomeScreenMask,
 };
 
 export const SHARED_SVGS = {
@@ -824,6 +830,7 @@ export const SHARED_SVGS = {
   ConnectLoading,
   dynamicSegment,
   // DownloadOutlineIcon,
+  ArrowPointer,
   KebabMenu: KebabMenu,
   KebabMenuComp,
   CampaignIcon: CampaignIcon,
@@ -1221,6 +1228,7 @@ export const SHARED_SVGS = {
   GreenCheckIcon,
   DeleteNewIcon: DeleteNewIconComponent,
   BulbWithSettings,
+  AvatarNew,
 };
 
 export * from './svgs/sidebar-icons';

@@ -12,9 +12,13 @@ export const SELLER_WEBAPP_ROUTES = {
   CREATE_INVOICE_SUCCESS: '/success',
   ADD_PRODUCT: '/product/add',
   PRODUCT_AVAILABILITY: '/product/availability',
-  VIEW_SELECTED: '/product/view-selected',
-  SELECT_TEMPLATE: '/product/template',
+  SHARE_PRODUCTS: '/product/share',
   PRICING: '/pricing',
   CUSTOMER_PRICING: '/pricing/customer-pricing',
   CFA_PRICING: '/pricing/cfa-pricing',
+};
+
+export const SELLER_WEBAPP_SHARE_ROUTES = {
+  VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected}`,
+  SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template}`,
 };

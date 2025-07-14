@@ -9,7 +9,7 @@ import {
 import { ProductCard } from '../product-list/product-card';
 import { SVGS } from '../../assets';
 import { useNavigate } from 'react-router-dom';
-import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { SELLER_WEBAPP_SHARE_ROUTES } from '../../constants';
 
 interface ViewShareSelectedProps {}
 
@@ -24,22 +24,24 @@ export const ViewSelectedShare: React.FC<ViewShareSelectedProps> = () => {
           {selectedProducts?.length} items
         </Text>
       </View>
-      <View className="view-selected-share-content">
-        {selectedProducts?.map((product) => {
-          return (
-            <ProductCard
-              key={product.id}
-              variant={ProductCardVariant.VIEW_PRODUCT}
-              product={product}
-            />
-          );
-        })}
+      <View className="view-selected-share-wrapper">
+        <View className="view-selected-share-wrapper-content">
+          {selectedProducts?.map((product) => {
+            return (
+              <ProductCard
+                key={product.id}
+                variant={ProductCardVariant.VIEW_PRODUCT}
+                product={product}
+              />
+            );
+          })}
+        </View>
       </View>
       <View className="view-selected-share-footer">
         <View
           className="view-selected-share-footer-btn"
           onPress={() => {
-            navigate(SELLER_WEBAPP_ROUTES.SELECT_TEMPLATE);
+            navigate(SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE);
           }}
         >
           <Text className="view-selected-share-footer-btn-text font-semibold">

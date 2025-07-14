@@ -1,7 +1,7 @@
 import React from 'react';
 import { ProductVariant } from '@zonofi/zono-money-store';
 import { View } from '../../common';
-import { ReactComponent as Checked } from '../../assets/svgs/white-check.svg';
+import { SVGS } from '../../assets';
 
 interface ShareProductCheckboxProps {
   product: ProductVariant;
@@ -22,7 +22,9 @@ export const ShareProductCheckbox: React.FC<ShareProductCheckboxProps> = ({
         }`}
         onPress={() => onSelectProduct(product?.id)}
       >
-        {selectedProducts?.has(product.id) ? <Checked /> : null}
+        {selectedProducts?.has(product.id) ? (
+          <img src={SVGS.Checked} alt="selected" />
+        ) : null}
       </View>
     </View>
   );
