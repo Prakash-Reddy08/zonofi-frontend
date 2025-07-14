@@ -12,7 +12,7 @@ export const principalTeamInvitesConfig: Record<
     name: 'Role',
   },
   divisionsCFALocation: {
-    name: 'Divisions / CFA Location',
+    name: 'CFA Location',
     field: 'component',
   },
   status: {

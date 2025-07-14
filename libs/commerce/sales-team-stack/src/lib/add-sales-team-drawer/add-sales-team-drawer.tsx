@@ -11,7 +11,7 @@ import { SalesTeamDetailsList } from './interface';
 interface AddSalesTeamDrawerProps {
   openMemberDrawer: {
     open: boolean;
-    drawer: string;
+    drawer: 'new' | 'edit';
   };
   setOpen: () => void;
   addSalesTeamDetails: SalesTeamDetailsList;
@@ -74,7 +74,11 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
       />
-      <AddSalesMemberFooter submitForm={submitForm} setOpen={setOpen} />
+      <AddSalesMemberFooter
+        submitForm={submitForm}
+        setOpen={setOpen}
+        drawerType={openMemberDrawer?.drawer}
+      />
     </Drawer>
   );
 };
