@@ -6,3 +6,4 @@ export * from './product-availability';
 export * from './pricing-screens';
 export * from './view-selected-products-screen';
 export * from './select-template-screen';
+export * from './product-share-screen';

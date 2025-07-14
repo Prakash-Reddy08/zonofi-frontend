@@ -124,6 +124,7 @@ const ProductApi = zonoApi.injectEndpoints({
           method: 'POST',
           params: arg.params,
           body: arg.body,
+          responseHandler: (response) => response.text(),
         };
       },
     }),
