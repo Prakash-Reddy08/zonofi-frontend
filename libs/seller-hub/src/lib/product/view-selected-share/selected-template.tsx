@@ -3,7 +3,6 @@ import { Text, View } from '../../common';
 import { templates } from '../../constants';
 import { CustomRadio } from '../../components';
 import { SelectedTemplateType } from '@zonofi/zono-money-store';
-import { SVGS } from '../../assets';
 
 interface SelectedTemplateProps {
   selectedTemplate: SelectedTemplateType;
@@ -39,17 +38,23 @@ export const SelectedTemplate: React.FC<SelectedTemplateProps> = ({
                   <CustomRadio
                     checked={
                       selectedTemplate ===
-                      SelectedTemplateType.PARENT_PRODUCT_CATALOGUE
+                      (template?.template as SelectedTemplateType)
                     }
                     onSelect={() => onSelectTemplate(template?.template)}
                   />
                 </View>
               </View>
-              <View className="select-template-screen-content-item-template-image">
+              <View
+                className={`select-template-screen-content-item-template-image ${
+                  template?.fixedSize ? 'fixed-background-size' : ''
+                }`}
+              >
                 <img
-                  src={SVGS.TemplatePreviewImage}
+                  src={template?.image}
                   alt="template-preview"
-                  className="select-template-screen-content-item-template-image-svg"
+                  className={`select-template-screen-content-item-template-image-svg ${
+                    template?.fixedSize ? 'fixed-size' : ''
+                  }`}
                 />
               </View>
             </View>

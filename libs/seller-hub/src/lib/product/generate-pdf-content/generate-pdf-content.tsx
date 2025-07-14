@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './generate-pdf-content.scss';
 import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
@@ -12,20 +12,81 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   generatePdfApiResponse,
   onClose,
 }) => {
+  const [downloading, setIsDownloading] = useState<boolean>(false);
   const handleShare = async () => {
-    const pdfUrl = await generatePdfApiResponse?.data;
-    const response = await fetch(pdfUrl);
-    const blob = await response.blob();
-    const file = new File([blob], 'product_cataloge.pdf', {
-      type: 'application/pdf',
-    });
-    if (navigator?.canShare() && navigator?.canShare({ files: [file] })) {
-      navigator.share({
-        title: 'Product Catalogue',
-        files: [file],
+    const pdfUrl = generatePdfApiResponse?.data;
+    try {
+      const response = await fetch(pdfUrl);
+      console.log('response', response);
+      const blob = await response.blob();
+      console.log('response blob', blob);
+      const file = new File([blob], 'product_cataloge.pdf', {
+        type: 'application/pdf',
       });
+      console.log('response file', file);
+      // Check file sharing support
+      let canShareFiles = false;
+      if (navigator.canShare) {
+        try {
+          canShareFiles = navigator.canShare({ files: [file] });
+        } catch (e) {
+          console.log('canShare check failed:', e);
+        }
+      }
+      if (canShareFiles) {
+        // Share the actual file
+        await navigator.share({
+          title: 'Product Catalogue',
+          files: [file],
+        });
+      } else {
+        alert(`cannot share file: ${file}`);
+      }
+      onClose();
+    } catch (e) {
+      alert(`error getting pdf response : ${e}`);
+      console.error('error getting pdf response : ', e);
     }
-    onClose();
+  };
+
+  const handleDownloadPdf = async (
+    pdfApiUrl: string,
+    filename = 'product_catalogue.pdf'
+  ) => {
+    setIsDownloading(true);
+
+    try {
+      // Fetch the PDF from API
+      const response = await fetch(pdfApiUrl);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+
+      // Create a temporary URL for the blob
+      const tempUrl = URL.createObjectURL(blob);
+
+      // Create a temporary download link
+      const downloadLink = document.createElement('a');
+      downloadLink.href = tempUrl;
+      downloadLink.download = filename;
+      downloadLink.style.display = 'none';
+
+      // Append to body, click, and remove
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+
+      // Clean up the temporary URL
+      URL.revokeObjectURL(tempUrl);
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      alert('error downloading pdf');
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
@@ -78,10 +139,7 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 <View
                   className="generate-pdf-content-success-container-link-container-image"
                   onPress={() =>
-                    navigator.clipboard.writeText(
-                      generatePdfApiResponse?.data?.link ||
-                        generatePdfApiResponse?.data
-                    )
+                    navigator.clipboard.writeText(generatePdfApiResponse?.data)
                   }
                 >
                   <img
@@ -92,8 +150,16 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                   />
                 </View>
               </View>
-              <View className="generate-pdf-content-success-container-link-btn font-semibold">
-                Download
+              <View
+                className="generate-pdf-content-success-container-link-btn font-semibold"
+                onPress={() =>
+                  handleDownloadPdf(
+                    generatePdfApiResponse?.data,
+                    'product_catalogue.pdf'
+                  )
+                }
+              >
+                {downloading ? 'Downloading...' : 'Download'}
               </View>
               <View
                 className="generate-pdf-content-success-container-link-btn font-semibold"
