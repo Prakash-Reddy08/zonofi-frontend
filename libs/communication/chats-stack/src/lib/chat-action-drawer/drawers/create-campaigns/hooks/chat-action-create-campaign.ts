@@ -944,7 +944,7 @@ export const useChatActionCreateCampaign = () => {
       inviteId: currentChannel?.customerId ?? '',
       channelId: currentChannel?.id ?? '',
     };
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const sendChannelCampaignPayload: SendChannelCampaignRequest = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       message: {
@@ -974,7 +974,7 @@ export const useChatActionCreateCampaign = () => {
         },
         intent: 'campaign',
         workspaceId,
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         chnType: 'T',
         _v: 2,
         source: 'system',
