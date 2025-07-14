@@ -602,12 +602,14 @@ export interface BeatPlanCalenderTeamMember {
     emojiId: string;
   }[];
   customers: {
-    id: string;
-    name: string;
-    phone: string;
-    email: string;
-    address: string;
-    customerGroupData: any[];
+    customerCode: string;
+    customerCompanyName: string;
+    customerEmail: string;
+    customerId: string;
+    customerName: string;
+    customerPhone: string;
+    scheduleStatus: string;
+    visitOrder: number;
   }[];
 }
 
