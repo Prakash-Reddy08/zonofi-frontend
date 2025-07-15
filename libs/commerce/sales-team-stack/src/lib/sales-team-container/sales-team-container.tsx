@@ -136,7 +136,7 @@ export const SalesTeamContainer: React.FC = () => {
                     }));
                     setOpenMemberDrawer({
                       open: true,
-                      drawer: 'edit',
+                      drawer: 'Edit',
                     });
                   },
                   fontColor: 'black',
@@ -261,7 +261,7 @@ export const SalesTeamContainer: React.FC = () => {
         setOpen={() => {
           setOpenMemberDrawer({
             open: false,
-            drawer: 'new',
+            drawer: 'New',
           });
           setAddSalesTeamDetails((prev) => ({
             ...prev,
