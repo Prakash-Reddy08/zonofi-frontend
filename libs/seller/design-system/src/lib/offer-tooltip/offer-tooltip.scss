@@ -185,3 +185,21 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.offer-tooltip-container {
+  min-width: 300px;
+  min-height: 300px;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.offer-tooltip-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}

@@ -65,7 +65,9 @@ export const useBeatPlanRouteContainerHook = () => {
   const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
+  const searchParams = new URLSearchParams(location?.search);
   const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+  const teamMemberIdQueryParams = searchParams.get('teamMemberId');
 
   const [beatPlanType, setBeatPlanType] = useState<string>('');
 
@@ -724,11 +726,12 @@ export const useBeatPlanRouteContainerHook = () => {
       }),
     },
   ]);
+
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const deserveTeamData = teamMemberResponse?.data?.data?.map(
         (eachTeamMember) => {
-          return {
+          const eachTeamMemberObj = {
             id: eachTeamMember?.id,
             value: eachTeamMember?.name,
             label: eachTeamMember?.name,
@@ -939,5 +942,6 @@ export const useBeatPlanRouteContainerHook = () => {
     beatNonPeroidicChangesList,
     AddDeleteNonPeriodicRow,
     getTeamMembers,
+    teamMemberIdQueryParams,
   };
 };

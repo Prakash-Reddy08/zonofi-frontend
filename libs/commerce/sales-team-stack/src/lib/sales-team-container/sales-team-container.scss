@@ -5,10 +5,10 @@
   display: flex;
   flex-direction: column;
   overflow: scroll;
-  height: 84vh;
+  height: 82vh;
   &-table {
     display: flex;
-    height: 92%;
+    height: 93%;
   }
 }
 
@@ -73,4 +73,17 @@
 .sales-team-loader-container {
   flex: 1;
   display: flex;
+}
+
+.sales-team-assign-plan-container {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 4px;
+  box-shadow: 1px 4px 8px #ccc;
+  background: white;
+  &-each {
+    padding: 10px;
+    cursor: pointer;
+  }
 }

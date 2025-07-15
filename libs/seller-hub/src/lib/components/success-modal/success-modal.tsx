@@ -3,6 +3,7 @@ import React from 'react';
 import './success-modal.scss';
 import { SVGS } from '../../assets';
 import { CommonButton } from '../button';
+import { dispatch, updateSelectedProducts } from '@zonofi/zono-money-store';
 
 interface SuccessModalProps {
   open: boolean;
@@ -36,14 +37,20 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
         </div>
       </div>
       <div className="success-modal-buttons">
-        <CommonButton text={'Close'} onPress={onClose} />
-        {/* <CommonButton
+        <CommonButton
+          text={'Close'}
+          onPress={() => {
+            dispatch(updateSelectedProducts([]));
+            onClose();
+          }}
+        />
+        <CommonButton
           text={'Share'}
           onPress={onShare}
           buttonStyle="share-btn"
           textStyle="share-btn"
           startIcon={SVGS.Share}
-        /> */}
+        />
       </div>
     </SwipeableDrawer>
   );

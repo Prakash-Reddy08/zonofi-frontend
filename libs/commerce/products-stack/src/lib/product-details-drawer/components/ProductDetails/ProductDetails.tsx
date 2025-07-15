@@ -176,7 +176,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
       : '-',
     promotions: productDetails?.promotions,
     collections: productDetails?.collections,
-    boxQuantity: productDetails?.quantity?.toString() || '-',
+    boxQuantity: productDetails?.caseSize?.toString() || '-',
     categories: productDetails?.categories || [],
     facets: productDetails?.facets || [],
     // isFreeProduct: productDetails.isFreeProduct || false

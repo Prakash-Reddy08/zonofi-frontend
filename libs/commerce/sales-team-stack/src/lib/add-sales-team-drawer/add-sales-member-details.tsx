@@ -12,7 +12,7 @@ interface AddSalesMemberDetailsProps {
   teamMemberDataValidation: TeamMemberDataValidationType;
   openMemberDrawer: {
     open: boolean;
-    drawer: string;
+    drawer: 'New' | 'Edit';
   };
 }
 
@@ -125,7 +125,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
       <ZoInputText
         title="Employee Code"
         placeholder="Enter"
-        disabled={openMemberDrawer?.drawer === 'edit'}
+        disabled={openMemberDrawer?.drawer === 'Edit'}
         showIcon={teamMemberDataValidation['code'].error}
         error={teamMemberDataValidation['code'].error}
         helperText={

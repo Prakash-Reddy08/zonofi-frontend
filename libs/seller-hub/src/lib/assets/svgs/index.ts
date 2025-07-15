@@ -68,6 +68,7 @@ import ThumbnailViewTemplate from './thumbnail-view-template.svg';
 import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
+import Download from './download.svg';
 
 export const SVGS = {
   DiscountRedIcon,
@@ -140,4 +141,5 @@ export const SVGS = {
   ExcelViewTemplate,
   Checked,
   CopyIcon,
+  Download,
 };

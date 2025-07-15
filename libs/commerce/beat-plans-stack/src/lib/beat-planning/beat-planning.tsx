@@ -46,6 +46,7 @@ interface BeatPropsPalanning {
   onCreateBeatPlan: () => void;
   onUpdateBeatPlan: () => void;
   getTeamMembers: (searchKey?: string | undefined) => void;
+  teamMemberIdQueryParams?: string;
 }
 
 export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
@@ -66,6 +67,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   onCreateBeatPlan,
   onUpdateBeatPlan,
   getTeamMembers,
+  teamMemberIdQueryParams,
 }) => {
   const dateButtonRef = useRef<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -73,7 +75,11 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const goToBeatPlans = () => {
-    navigateFunctions.navigateToBeatPlans();
+    if (teamMemberIdQueryParams) {
+      navigateFunctions?.navigateToSalesTeam();
+    } else {
+      navigateFunctions.navigateToBeatPlans();
+    }
   };
 
   useEffect(() => {
@@ -214,7 +220,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             }}
             placeholder={'Select'}
             isSearch
-            disabled={isUpdate}
+            disabled={isUpdate || (teamMemberIdQueryParams?.length ?? 0) > 0}
             customMenuStyles={{ maxHeight: '400px' }}
           />
 
