@@ -114,7 +114,7 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
         />
         <ZoButton
           onClick={onContinueClick}
-          label={'Continue'}
+          label={'Deploy Agent'}
           disabled={goodResCounter < 1}
           endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
           className="chat-with-agent-footer-continue"

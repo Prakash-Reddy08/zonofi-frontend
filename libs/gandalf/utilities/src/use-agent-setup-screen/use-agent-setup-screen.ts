@@ -89,24 +89,24 @@ export const useAgentSetupScreen = () => {
       },
       {
         stepNo: 3,
-        totalTasks: 3,
+        totalTasks: 4,
         completedTasks: 0,
-        heading: 'Deploy Agent',
+        heading: 'Provide Access to WhatsApp API’s',
         description:
-          'Deploy the agent to start interacting with real customers on your WhatsApp Business account using the trained knowledge.',
+          'Enable WhatsApp Business integration to provide 24/7 automated customer service',
         btnText:
           agentDataFromFirebase?.find(
             (i): i is AgentFlowStep => 'order' in i && i?.order === 3
           )?.status === 'completed'
-            ? 'Deployed'
-            : 'Deploy Now',
+            ? 'Completed'
+            : 'Setup Access',
         isSelected: selectedStep === 3,
         isCompleted: !!(
           agentDataFromFirebase?.find(
             (i): i is AgentFlowStep => 'order' in i && i?.order === 3
           )?.status === 'completed'
         ),
-        image: PNGS.DeployAgent,
+        image: PNGS.Whatsapp,
         onBtnClick: () => {
           navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
         },
