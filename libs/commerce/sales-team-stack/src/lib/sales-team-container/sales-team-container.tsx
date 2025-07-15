@@ -129,7 +129,7 @@ export const SalesTeamContainer: React.FC = () => {
             ) : (
               <span>
                 {eachSales?.beatPlansCount > 0 ? (
-                  <span className="sales-team-beat-plan primary-font-semibold">
+                  <span className="sales-team-beat-plan-count primary-font-regular">
                     {eachSales?.beatPlansCount}
                   </span>
                 ) : (
@@ -164,7 +164,7 @@ export const SalesTeamContainer: React.FC = () => {
                             );
                           }}
                         >
-                          By Routes
+                          Add BeatPlan By Routes
                         </span>
                         <span
                           className="sales-team-assign-plan-container-each  primary-font-regular"
@@ -174,7 +174,7 @@ export const SalesTeamContainer: React.FC = () => {
                             )
                           }
                         >
-                          By Customers
+                          Add BeatPlan By Customers
                         </span>
                       </div>
                     )}
