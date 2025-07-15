@@ -103,7 +103,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '-7%',
+              left: '-6.2%',
             },
           },
         },
@@ -276,7 +276,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
               Add Scheme
             </span>
             <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
-              Click on add trail scheme to add a trail scheme
+              Click on add trial scheme to add a trial scheme
             </span>
           </div>
         ),
@@ -331,12 +331,12 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           totalSteps: 3,
           goBack: false,
           showBorder: true,
-          buttonName: 'Review Order',
-          onClick: () => {
+          buttonName: 'Skip',
+          onSkipClick: () => {
             dispatch(updateCurrentTooltipIndex(10));
           },
           secondaryButton: true,
-          secondaryBtnText: 'Create Trail Order',
+          secondaryBtnText: 'Create Trial Order',
           secondaryBtnClick: () => {},
         },
       },
@@ -377,8 +377,48 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
             dispatch(updateCurrentTooltipIndex(10));
           },
           secondaryButton: true,
-          secondaryBtnText: 'Create Trail Order',
+          secondaryBtnText: 'Create Trial Order',
           secondaryBtnClick: () => {},
+        },
+      },
+    ],
+    'send-invoice': [
+      {
+        target: '.popup-content .options-menu .item:nth-child(2)',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '-1%',
+            },
+          },
+        },
+        content: (
+          <div className="jtbd-tour-guide-popup-container-content">
+            <span className="primary-font-semibold jtbd-tour-guide-popup-container-content-title">
+              Upload & Send Invoice
+            </span>
+            <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
+              Upload your Invoice to send it to your customer
+            </span>
+          </div>
+        ),
+        placement: 'right-start',
+        spotlightClicks: true,
+        data: {
+          arrowDirection: 'left-start',
+          moduleStartTooltip: 6,
+          step: 3,
+          totalSteps: 3,
+          goBack: false,
+          showBorder: true,
+          buttonName: 'Ok, Got it',
+          onClick: () => {
+            dispatch(updateCurrentTooltipIndex(10));
+          },
         },
       },
     ],

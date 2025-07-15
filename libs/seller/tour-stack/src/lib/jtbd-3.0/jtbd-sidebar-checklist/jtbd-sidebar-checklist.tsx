@@ -16,7 +16,7 @@ interface JTBDSidebarChecklistProps {
   handleChange: (
     panel: number
   ) => (event: React.SyntheticEvent, isExpanded: boolean) => void;
-  handleItemClick: (item: JTBDItemData) => void;
+  handleItemClick: (item: JTBDItemData, index: number) => void;
 }
 
 export const JTBDSidebarCheckList: React.FC<JTBDSidebarChecklistProps> = ({
@@ -80,7 +80,7 @@ export const JTBDSidebarCheckList: React.FC<JTBDSidebarChecklistProps> = ({
                   <div key={index} className="sidebar-checklist-item-container">
                     <div
                       className="sidebar-checklist-item"
-                      onClick={() => handleItemClick(item)}
+                      onClick={() => handleItemClick(item, index)}
                     >
                       <div className="sidebar-checklist-item-left">
                         <div className="sidebar-checklist-item-status">

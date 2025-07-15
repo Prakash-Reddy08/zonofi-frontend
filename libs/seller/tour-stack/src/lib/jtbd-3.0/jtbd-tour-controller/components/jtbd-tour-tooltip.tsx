@@ -45,14 +45,21 @@ export const JTBDTourTooltip: React.FC<TooltipRenderProps> = ({
               }`}
             >
               {step?.data?.secondaryButton && (
-                <span
+                <ZoButton
+                  className="primary-font-semibold jtbd-tour-guide-popup-container-buttons-primary"
+                  label={step?.data?.secondaryBtnText}
                   onClick={(e) => {
                     step?.data?.secondaryBtnClick();
                   }}
-                  className="primary-font-semibold jtbd-tour-guide-popup-container-buttons-secondary"
-                >
-                  {step?.data?.secondaryBtnText}
-                </span>
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: '4px',
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                    background: '#32A7E8',
+                    color: '#FFFFFF',
+                  }}
+                />
               )}
               <div className={`jtbd-tour-guide-popup-container-buttons-group`}>
                 {step?.data?.buttonName !== 'Skip' && (
@@ -72,7 +79,7 @@ export const JTBDTourTooltip: React.FC<TooltipRenderProps> = ({
                       step?.data?.buttonName ? step?.data?.buttonName : 'Next'
                     }
                     style={{
-                      padding: '12px 16px',
+                      padding: '6px 12px',
                       borderRadius: '4px',
                       fontSize: '14px',
                       lineHeight: '20px',
@@ -95,11 +102,12 @@ export const JTBDTourTooltip: React.FC<TooltipRenderProps> = ({
                     disabled={false}
                     label={'Skip'}
                     style={{
-                      padding: '12px 16px',
+                      padding: '6px 12px',
                       fontSize: '14px',
                       background: 'transparent',
                       lineHeight: '20px',
                       color: '#32A7E8',
+                      border: '1px solid #32A7E8',
                     }}
                   />
                 )}

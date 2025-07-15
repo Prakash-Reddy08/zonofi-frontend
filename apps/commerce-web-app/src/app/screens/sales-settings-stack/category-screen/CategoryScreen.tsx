@@ -1,5 +1,6 @@
 import {
   Button,
+  CustomBeacon,
   CustomPopUp,
   EmptyViewNew,
   Environment,
@@ -15,7 +16,7 @@ import {
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
-import { EmptyView, SVGS, ToastType } from '@zonofi/commerce-design-system';
+import { ToastType } from '@zonofi/commerce-design-system';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {
   dispatch,
@@ -31,6 +32,9 @@ import {
   CreateCategoryDropDown,
   useGetLoggedInUserType,
   CategoryFilterItem,
+  getIsJTBDTourActive,
+  getCurrentTooltipIndex,
+  getCurrentTooltipId,
 } from '@zonofi/seller-rtk-store';
 import { TextField } from '@mui/material';
 import {
@@ -106,6 +110,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [popupEmpty, setPopupEmpty] = useState<boolean>(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
 
   const sellerWorkspaceId = selectedPrincipal?.sellerId;
   const [pageNo, setPageNo] = useState(1);
@@ -464,6 +471,11 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
                 <AddCircleOutlineIcon
                   sx={{ height: 20, width: 20, color: '#32A7E8' }}
                 />
+                {currentTooltipIndex === 0 &&
+                  currentTooltipId === 'add-category' &&
+                  isJTBDTourActive && (
+                    <CustomBeacon style={{ top: '30%', left: '80%' }} />
+                  )}
                 <Text
                   style={{
                     color: '#33A7E8',
