@@ -542,6 +542,7 @@ import { ReactComponent as FieldTypeTimeIconComponent } from './svgs/field-type-
 import { ReactComponent as FieldTypeDropdownIconComponent } from './svgs/field-type-dropdown.svg';
 import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-type-checkbox.svg';
 import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
+import FieldTypeTimeIcon from './svgs/field-type-time.svg';
 import GroupsTabIcon from './svgs/groups-tab-icon.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
@@ -1199,6 +1200,7 @@ export const SHARED_SVGS = {
   FieldTypeDropdownIconComponent,
   FieldTypeTextIconComponent,
   FieldTypeNumberIconComponent,
+  FieldTypeTimeIcon,
   UploadIconFillBlue,
   DeactivateIconRed,
   ZohoIcon,

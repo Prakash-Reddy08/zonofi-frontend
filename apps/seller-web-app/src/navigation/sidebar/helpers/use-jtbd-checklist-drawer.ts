@@ -99,7 +99,7 @@ export const useJTBDChecklistDrawer = () => {
 
       fetchEventsData(jtbdData);
     }
-  }, [jtbdDataFromFirebase]);
+  }, []);
 
   useEffect(() => {
     const eventSet = new Set(fetchEventsRes?.map((res) => res.event));

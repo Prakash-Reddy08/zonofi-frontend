@@ -75,7 +75,19 @@ export const jtbdTourSlice = createSlice({
       state.jtbdDataFromFirebase = action.payload;
     },
     updateJTBDEvents(state, action: PayloadAction<string[]>) {
-      state.jtbdEvents = action.payload;
+      const updatedEvents = action.payload;
+      state.jtbdEvents = updatedEvents;
+
+      state.jtbdDataFromFirebase = state.jtbdDataFromFirebase.map((tour) => ({
+        ...tour,
+        groups: tour.groups.map((group) => ({
+          ...group,
+          items: group.items.map((item) => ({
+            ...item,
+            isCompleted: updatedEvents.includes(item.event),
+          })),
+        })),
+      }));
     },
   },
 });

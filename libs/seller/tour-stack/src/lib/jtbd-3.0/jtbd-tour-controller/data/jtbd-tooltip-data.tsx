@@ -94,7 +94,8 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'manage-prices': [
       {
-        target: '.tour-add-product-selector',
+        target:
+          '.create-product-pop-up .create-product-pop-up-item:nth-child(2)',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
