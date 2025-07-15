@@ -19,11 +19,13 @@ interface WelcomeHighlight {
   description: string;
   imageClass: string;
   imageUrl: string;
-  status: 'in-progress' | 'not-started' | 'completed';
+  status: Status;
   btnText: string;
   pending?: boolean;
   onBtnClick: () => void;
 }
+
+type Status = 'in-progress' | 'not-started' | 'completed';
 
 export const WelcomeScreen = () => {
   const navigate = useNavigate();
@@ -97,6 +99,19 @@ export const WelcomeScreen = () => {
     },
   ];
 
+  const renderBtnText = (status: Status) => {
+    switch (status) {
+      case 'completed':
+        return 'View';
+      case 'not-started':
+        return 'Start Tour';
+      case 'in-progress':
+        return 'Resume';
+      default:
+        return '';
+    }
+  };
+
   return (
     <div
       className="welcome-screen-container primary-font-regular"
@@ -135,20 +150,6 @@ export const WelcomeScreen = () => {
         </div>
         <div className="welcome-screen-container-body">
           {WELCOME_HIGHLIGHTS.map((item) => {
-            let btnText = item?.btnText;
-            switch (item?.status) {
-              case 'completed':
-                btnText = 'View';
-                break;
-              case 'not-started':
-                btnText = 'Start Tour';
-                break;
-              case 'in-progress':
-                btnText = 'Resume';
-                break;
-              default:
-                break;
-            }
             return (
               <div
                 className="welcome-highlight-card"
@@ -168,7 +169,7 @@ export const WelcomeScreen = () => {
                   </div>
                   <ZoButton
                     className="card-body-button"
-                    label={btnText}
+                    label={renderBtnText(item?.status)}
                     onClick={item.onBtnClick}
                   />
                 </div>
