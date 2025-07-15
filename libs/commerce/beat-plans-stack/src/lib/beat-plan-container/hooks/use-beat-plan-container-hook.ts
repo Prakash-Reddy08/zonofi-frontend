@@ -96,6 +96,9 @@ export const useBeatPlanRouteContainerHook = () => {
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListInputItem[]>([]);
 
+  const [fetchTeamMemberQueryParams, fetchTeamMemberQueryParamsResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedDateRange = useAppSelector(
@@ -728,6 +731,12 @@ export const useBeatPlanRouteContainerHook = () => {
   ]);
 
   useEffect(() => {
+    if (fetchTeamMemberQueryParamsResponse?.isSuccess) {
+      const deserveTeamData = fetchTeamMemberQueryParamsResponse?.data?.data;
+    }
+  }, [fetchTeamMemberQueryParamsResponse]);
+
+  useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const deserveTeamData = teamMemberResponse?.data?.data
 
@@ -753,10 +762,18 @@ export const useBeatPlanRouteContainerHook = () => {
   }, [teamMemberResponse]);
 
   useEffect(() => {
-    fetchTeamMembers({
-      workspaceId,
-      includeTeamCustomersMapping: true,
-    });
+    if (fetchTeamMemberQueryParams) {
+      fetchTeamMemberQueryParams({
+        workspaceId,
+        includeTeamCustomersMapping: true,
+        InviteIds: teamMemberIdQueryParams ?? '',
+      });
+    } else {
+      fetchTeamMembers({
+        workspaceId,
+        includeTeamCustomersMapping: true,
+      });
+    }
   }, []);
 
   type GroupedByDate = Array<{ [date: string]: GetBeatPlanScheduleItem[] }>;
