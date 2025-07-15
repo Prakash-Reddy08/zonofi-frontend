@@ -28,6 +28,7 @@ import * as fs from 'fs';
 import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
 import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
+import { initLogManager, writeLog } from './logging';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -165,16 +166,18 @@ export default class App {
             click: () => {
               try {
                 console.log('Log menu item clicked!');
-                const userDataPath = App.application.getPath('userData');
-                const logFile = path.join(userDataPath, 'app.log');
-                console.log('Opening log file:', logFile);
-                shell.openPath(logFile);
+                const appPath = path.dirname(process.execPath);
+                const logManager = initLogManager(appPath);
+                const currentLogPath = logManager.getCurrentLogFilePath();
+
+                console.log('Opening current log file:', currentLogPath);
+                shell.openPath(currentLogPath);
               } catch (error) {
-                console.error('Error opening log file:', error);
+                console.error('Error opening current log file:', error);
                 dialog.showMessageBox(App.mainWindow, {
                   type: 'error',
                   title: 'Error Opening Log',
-                  message: `Could not open log file: ${error.message}`,
+                  message: `Could not open current log file: ${error.message}`,
                 });
               }
             },
@@ -199,7 +202,7 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    Menu.setApplicationMenu(menu);
+    // Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
 
     // Debug: Log menu creation
@@ -255,19 +258,27 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
-    // Define log file location
-    const logFilePath = path.join(app.getPath('userData'), 'app.log');
+    // Initialize simple log manager
+    const appPath = path.dirname(process.execPath);
+    const logManager = initLogManager(appPath);
 
-    // Ensure log file exists
-    fs.writeFileSync(logFilePath, '', { flag: 'a' });
-
-    // Override console.log
+    // Override console.log to use simple log rotation
     const originalConsoleLog = console.log;
     console.log = (...args) => {
-      const logMessage = `[${new Date().toISOString()}] ${args.join(' ')}\n`;
+      const now = new Date();
+      const istTime = now.toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      const logMessage = `[${istTime}] ${args.join(' ')}\n`;
 
-      // Write to file
-      fs.appendFileSync(logFilePath, logMessage);
+      // Write to simple log file
+      writeLog(logMessage);
 
       // Print to console as well
       originalConsoleLog(...args);

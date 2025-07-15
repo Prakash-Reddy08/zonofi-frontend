@@ -28,7 +28,7 @@ const hasVoucher = (response: string) =>
 const hasLedger = (response: string) =>
   response &&
   /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
-  /<LEDGERNAME\b[^>]*>/.test(
+  /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
     response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
   );
 
@@ -332,7 +332,6 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          // toast.info(`Total ${ranges.length} batches generated for processing.`);
           //@ts-ignore
           pref = await window.electron?.getPreferences();
           // @ts-ignore
