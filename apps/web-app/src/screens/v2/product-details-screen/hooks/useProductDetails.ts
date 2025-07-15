@@ -66,8 +66,9 @@ export const useProductDetails = () => {
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [isMoqError, setIsMoqError] = useState(false);
   const [facets, setFacets] = useState<ProductFacetMap>({});
-  const [activeProductVariantId, setActiveProductVariantId] =
-    useState<number>();
+  const [activeProductVariantId, setActiveProductVariantId] = useState<number>(
+    Number(pvId)
+  );
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -187,6 +188,24 @@ export const useProductDetails = () => {
       });
     }
   }, [productId]);
+
+  useEffect(() => {
+    if (!productId && activeProductVariantId) {
+      getProductDetails({
+        workspaceId: workspaceId,
+        params: {
+          customerId,
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          includeFacets: true,
+          includeDivisions: false,
+          includeCfas: false,
+          productVariantId: Number(activeProductVariantId),
+        },
+      });
+    }
+  }, [activeProductVariantId]);
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {
