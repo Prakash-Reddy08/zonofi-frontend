@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './filter-modal.scss';
 import SwipeableDrawer from '@mui/material/SwipeableDrawer';
 import Box from '@mui/system/Box';
@@ -21,22 +21,28 @@ interface FilterModalInterface {
   onClose: () => void;
   open: boolean;
   route: FilterRoute;
+  openAtIndex?: number;
 }
 
 export const FilterModal: React.FC<FilterModalInterface> = ({
   open,
   onClose,
   route,
+  openAtIndex = 0,
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(openAtIndex);
   const [dateRangeSelection, setDateRangeSelection] =
     useState<DateRangeState | null>(null);
 
-  const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters(
+  const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters({
     route,
-    open
-  );
+    open,
+  });
   const { updateRange } = useUrlDateRange();
+
+  useEffect(() => {
+    if (open) setCurrentIndex(openAtIndex);
+  }, [open]);
 
   return (
     <SwipeableDrawer
