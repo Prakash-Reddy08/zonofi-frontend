@@ -546,6 +546,18 @@ export interface BeatPlanItem {
   teamMemberEmployeeCode: string;
   teamMemberDesignation: null;
   teamMemberHQCode: null;
+  dynamicSegments: {
+    segmentId: string;
+    segmentName: string;
+  }[];
+  visit: {
+    id: string;
+    status: string;
+    customerId: string;
+    checkInTime: string;
+    checkOutTime: string;
+    date: string;
+  }[];
   customerGroupRoutes: {
     id: string;
     name: string;
