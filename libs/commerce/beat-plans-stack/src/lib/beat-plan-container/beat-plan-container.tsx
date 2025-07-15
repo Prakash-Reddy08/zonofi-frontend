@@ -36,6 +36,7 @@ export const BeatPlanContainer: React.FC = () => {
     getValidDatesList,
     AddDeleteNonPeriodicRow,
     beatNonPeroidicChangesList,
+    teamMemberIdQueryParams,
   } = useBeatPlanRouteContainerHook();
 
   return (
@@ -62,6 +63,7 @@ export const BeatPlanContainer: React.FC = () => {
         isUpdate={isUpdate}
         onUpdateBeatPlan={onUpdateBeatPlan}
         onCreateBeatPlan={onCreateBeatPlan}
+        teamMemberIdQueryParams={teamMemberIdQueryParams ?? ''}
       />
       <BeatRouteDetails
         beatPlanList={beatPlanList}

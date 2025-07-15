@@ -12,6 +12,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
 } from '@zonofi/shared';
+import { PrinterIcon } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export const useUpdateNavigateMethodsInStore = () => {
@@ -83,6 +84,9 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
     navigateToBeatPlans: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
+    },
+    navigateToSalesTeam: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_SALES_TEAM);
     },
     navigateToSyncCustomers: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);

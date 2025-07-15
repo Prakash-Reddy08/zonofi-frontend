@@ -2,6 +2,7 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
@@ -19,6 +20,8 @@ import {
   dispatch,
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import { useNavigate } from 'react-router-dom';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -37,7 +40,13 @@ export const SalesTeamContainer: React.FC = () => {
     warningModal,
     setWarningModal,
     fetchTeamMembersApi,
+    popup,
+    setPopup,
+    selectedId,
+    setSelectedId,
   } = useSalesTeamContainer();
+
+  const navigate = useNavigate();
 
   const getColumnData = () => {
     return fetchTeamMembersResponse?.data?.data?.map(
@@ -116,10 +125,59 @@ export const SalesTeamContainer: React.FC = () => {
                 {eachSales?.beatPlanning ?? '-'}
               </span>
             ) : (
-              <span className="sales-team-beat-plan primary-font-semibold">
-                {eachSales?.beatPlansCount > 0
-                  ? eachSales?.beatPlansCount
-                  : '+Assign'}
+              <span>
+                {eachSales?.beatPlansCount > 0 ? (
+                  <span className="sales-team-beat-plan primary-font-semibold">
+                    {eachSales?.beatPlansCount}
+                  </span>
+                ) : (
+                  <Popup
+                    trigger={
+                      <span className="sales-team-beat-plan primary-font-semibold">
+                        +Assign
+                      </span>
+                    }
+                    open={popup}
+                    onOpen={() => {
+                      setPopup(true);
+                      setSelectedId(eachSales?.id);
+                      // getWorkspaceAuth({ workspaceId: item?.id });
+                    }}
+                    onClose={() => {
+                      setPopup(false);
+                    }}
+                    position={['bottom right']}
+                    on={['hover']}
+                    contentStyle={{ maxHeight: 350 }}
+                    closeOnDocumentClick
+                    nested
+                  >
+                    {selectedId === eachSales?.id && (
+                      <div className="sales-team-assign-plan-container">
+                        <span
+                          className="sales-team-assign-plan-container-each primary-font-regular"
+                          onClick={() => {
+                            navigate(
+                              `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_ROUTE}?teamMemberId=${eachSales?.id}`
+                            );
+                          }}
+                        >
+                          By Routes
+                        </span>
+                        <span
+                          className="sales-team-assign-plan-container-each  primary-font-regular"
+                          onClick={() =>
+                            navigate(
+                              `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_CUSTOMER}?teamMemberId=${eachSales?.id}`
+                            )
+                          }
+                        >
+                          By Customers
+                        </span>
+                      </div>
+                    )}
+                  </Popup>
+                )}
               </span>
             ),
           action: (
