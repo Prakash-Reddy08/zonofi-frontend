@@ -11,7 +11,13 @@ import { useDispatch } from 'react-redux';
 import { DEFINED_FILTERS, SORT_FILTERS } from '../components';
 import { isAnyFilterSelected } from '../components/filter/helpers';
 
-export const useInitializeFilters = (route: FilterRoute, open: boolean) => {
+export const useInitializeFilters = ({
+  route,
+  open,
+}: {
+  route: FilterRoute;
+  open: boolean;
+}) => {
   const dispatch = useDispatch();
 
   const { filters } = useAppSelector(getFilterByRoute(route));

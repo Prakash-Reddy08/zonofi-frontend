@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import getString from '../getString';
 import { ZoDatePicker, ZoHubInputText } from '../../../../components';
-import { DispatchNoteState } from '../../create-dispatch-note';
+import { DispatchNoteState } from '@zonofi/zono-money-store';
 import dayjs from 'dayjs';
 import FileUpload from '../file-upload';
 import { Skeleton } from '@mui/material';
-import { onlyDigits } from '@zonofi/common';
+import { onlyDigits } from '@zonofi/common/functions/validation-rules';
 import { SVGS } from '../../../../assets';
 
 interface DispatchDetailsProps {
