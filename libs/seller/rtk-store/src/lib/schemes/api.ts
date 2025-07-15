@@ -159,7 +159,7 @@ export const schemesApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `hub/commerce-v2/scheme/buyXgetYfree/trial/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
+          url: `hub/commerce-v2/scheme/productdiscount/trial/${arg.workspaceId}?sellerWorkspaceId=${arg.workspaceId}`,
           method: 'POST',
         };
       },
