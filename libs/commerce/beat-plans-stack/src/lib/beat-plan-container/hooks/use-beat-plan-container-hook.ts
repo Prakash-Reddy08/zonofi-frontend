@@ -732,7 +732,21 @@ export const useBeatPlanRouteContainerHook = () => {
 
   useEffect(() => {
     if (fetchTeamMemberQueryParamsResponse?.isSuccess) {
-      const deserveTeamData = fetchTeamMemberQueryParamsResponse?.data?.data;
+      const deserveTeamData =
+        fetchTeamMemberQueryParamsResponse?.data?.data.map((each) => {
+          return {
+            id: each?.id,
+            value: each?.name,
+            label: each?.name,
+            mobile: each?.mobile,
+          };
+        });
+      if (deserveTeamData) {
+        setBeatPlanningState((prev) => ({
+          ...prev,
+          teamMember: deserveTeamData[0],
+        }));
+      }
     }
   }, [fetchTeamMemberQueryParamsResponse]);
 
@@ -759,7 +773,7 @@ export const useBeatPlanRouteContainerHook = () => {
         workspaceId,
         userType: ['Sales'],
         includePendingInvites: true,
-        InviteIds: teamMemberIdQueryParams ?? '',
+        inviteIds: teamMemberIdQueryParams ?? '',
       });
     } else {
       fetchTeamMembers({

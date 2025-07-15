@@ -462,7 +462,7 @@ export interface TeamMembersRequest {
   includeTeamCustomersMapping?: boolean;
   searchKey?: string;
   page?: number;
-  InviteIds?: string;
+  inviteIds?: string;
   pageSize?: number;
   includeCfaAndDivisions?: boolean;
   includeBeatPlanCount?: boolean;
