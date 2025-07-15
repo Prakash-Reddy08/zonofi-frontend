@@ -42,15 +42,6 @@ export const BeatPlanHeaderTools: React.FC<BeatPlanHeaderProps> = ({
 
       {showViewType && (
         <>
-          <div
-            style={{
-              height: 36,
-              width: 1,
-              ...globalStyles.mL12,
-              ...globalStyles.mR12,
-              backgroundColor: '#BFBFBF',
-            }}
-          />
           <div style={{ width: 72, height: 36, ...globalStyles.displayFlex }}>
             <div
               style={{

@@ -320,6 +320,7 @@ export const BeatPlanScreen: React.FC = () => {
                   'pagination',
                   'break',
                   'columns',
+                  'break',
                   'customComponent',
                 ]}
                 pagination={{
