@@ -23,7 +23,7 @@ import {
   usePublishToBotMutation,
   getUserInviteId,
 } from '@zonofi/seller-rtk-store';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/common';
 
 interface ChatDrawerForCreateOrderProps<T> {
@@ -323,7 +323,7 @@ export const ChatDrawerCreateOrderUploadFileTab = <T,>({
               JSON.stringify({
                 type: 'create',
                 intent: 'order',
-                conversation: { id: uuid.v4() },
+                conversation: { id: uuidv4() },
                 channelId: currentChannel?.id,
                 inviteId: currentChannel?.customerId,
                 workspaceId: sellerWorkspaceId,

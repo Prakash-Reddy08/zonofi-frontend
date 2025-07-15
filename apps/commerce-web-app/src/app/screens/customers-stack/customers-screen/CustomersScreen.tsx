@@ -126,7 +126,6 @@ const traverseTreeData = (data: TreeInput[]): string[] => {
       selectedIds.push(...traverseTreeData(item.TreeData));
     }
   });
-
   return selectedIds;
 };
 

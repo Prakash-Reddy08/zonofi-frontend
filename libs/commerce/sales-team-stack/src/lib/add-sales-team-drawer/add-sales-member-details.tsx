@@ -10,12 +10,17 @@ interface AddSalesMemberDetailsProps {
   addSalesTeamDetails: SalesTeamDetailsList;
   updateSalesTeamDetails: (key: string, value: string) => void;
   teamMemberDataValidation: TeamMemberDataValidationType;
+  openMemberDrawer: {
+    open: boolean;
+    drawer: 'New' | 'Edit';
+  };
 }
 
 export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
   addSalesTeamDetails,
   updateSalesTeamDetails,
   teamMemberDataValidation,
+  openMemberDrawer,
 }) => {
   return (
     <div className="add-sales-member-details-container">
@@ -50,6 +55,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
           value: addSalesTeamDetails?.name,
           onChange: (e) => updateSalesTeamDetails('name', e.target.value),
           type: 'text',
+          style: { padding: '8px 0px' },
         }}
         placeholder="Enter"
       />
@@ -77,7 +83,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         disabled={false}
         inputFieldProps={{
           name: 'mobile',
-
+          style: { padding: '8px 0px' },
           onChange: (e: { target: { value: string } }) => {
             const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
             if (value.length <= 10) {
@@ -109,6 +115,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         }}
         inputFieldProps={{
           name: 'email',
+          style: { padding: '8px 0px' },
           value: addSalesTeamDetails.email,
           onChange: (e: { target: { value: string } }) => {
             updateSalesTeamDetails('email', e.target.value);
@@ -118,6 +125,7 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
       <ZoInputText
         title="Employee Code"
         placeholder="Enter"
+        disabled={openMemberDrawer?.drawer === 'Edit'}
         showIcon={teamMemberDataValidation['code'].error}
         error={teamMemberDataValidation['code'].error}
         helperText={
@@ -133,12 +141,11 @@ export const AddSalesMemberDetails: React.FC<AddSalesMemberDetailsProps> = ({
         inputFieldProps={{
           name: 'code',
           value: addSalesTeamDetails?.code,
+          style: { padding: '8px 0px' },
           onChange: (e: { target: { value: string } }) =>
             updateSalesTeamDetails('code', e.target.value),
           maxLength: 10,
-          style: {
-            textTransform: 'uppercase',
-          },
+          className: 'zo-uppercase-input',
         }}
         required={true}
         name="code"

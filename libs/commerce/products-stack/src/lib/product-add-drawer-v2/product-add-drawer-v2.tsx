@@ -259,7 +259,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         manufacturingDate: '', // Add if needed
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
-        quantity: Number(formData?.boxQty),
+        caseSize: Number(formData?.boxQty),
         additionalUOM: formData?.additionalUOM,
         weightUOM: formData?.weightUOM,
       };
@@ -490,7 +490,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           // Base unit and pack size
           baseUom: productDetails.baseUom || '',
           packSize: productDetails.packSize?.toString() || '',
-          boxQty: productDetails.quantity?.toString() || '',
+          boxQty: productDetails.caseSize?.toString() || '',
           uom: productDetails.erpUOM
             ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
             : { value: '', label: '' },

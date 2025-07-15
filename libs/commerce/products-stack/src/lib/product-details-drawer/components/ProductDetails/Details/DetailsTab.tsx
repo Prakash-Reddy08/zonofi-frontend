@@ -487,7 +487,7 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
           <div className="details-tab-item-product-container-item">
             <div className="details-tab-item-product-container-item-tooltip">
               <span className="details-tab-item-product-container-item-heading">
-                Box Quantity
+                Case Size
               </span>
               <ProductInfoTooltip tooltipKey="boxQuantity" />
             </div>

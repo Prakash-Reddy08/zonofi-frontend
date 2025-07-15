@@ -2,8 +2,10 @@ import React from 'react';
 import {
   CategoryTreeItem,
   FilterRoute,
+  dispatch,
   ProductCardVariant,
   ProductVariant,
+  updateSelectedProducts,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
@@ -17,6 +19,12 @@ import {
 import { SVGS } from '../../assets';
 import { NestedCategories } from '../nested-categories/nested-categories';
 import './product-list.scss';
+import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
+import { useNavigate } from 'react-router-dom';
+import {
+  SELLER_WEBAPP_ROUTES,
+  SELLER_WEBAPP_SHARE_ROUTES,
+} from '../../constants';
 
 interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   data: ProductVariant[];
@@ -47,11 +55,14 @@ export const ProductList: React.FC<ProductListProps> = ({
   isLoading,
   setShowFilter,
   showFilter,
+  selectedProducts,
   ...props
 }) => {
+  const navigate = useNavigate();
+
   return (
     <>
-      <div className="product-list">
+      <View className="product-list">
         {categoryTree && (
           <NestedCategories
             categories={categoryTree}
@@ -89,6 +100,7 @@ export const ProductList: React.FC<ProductListProps> = ({
                     key={product.id}
                     variant={variant}
                     product={product}
+                    selectedProducts={selectedProducts}
                     {...props}
                   />
                 );
@@ -96,9 +108,38 @@ export const ProductList: React.FC<ProductListProps> = ({
               <View ref={lastItemRef} />
               {isPageLoading && <SpinnerLoader />}
             </View>
+            {selectedProducts && selectedProducts?.size > 0 && (
+              <View
+                className="view-selected-items"
+                onPress={() => {
+                  console.log('going to view selected');
+                  dispatch(
+                    updateSelectedProducts(
+                      data?.filter((i) => selectedProducts?.has(i?.id)) || []
+                    )
+                  );
+                  navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);
+                }}
+              >
+                <View className="view-selected-items-container">
+                  <Text className="view-selected-items-container-text font-semibold">
+                    View Selected
+                  </Text>
+                  <Text className="view-selected-items-container-sub-text font-semibold">{`${
+                    selectedProducts?.size
+                  } item${selectedProducts?.size > 1 ? 's' : ''}`}</Text>
+                </View>
+                <View className="view-selected-items-arrow">
+                  <RightArrow
+                    color="#ffffff"
+                    className="view-selected-items-arrow-icon"
+                  />
+                </View>
+              </View>
+            )}
           </>
         )}
-      </div>
+      </View>
       <FilterModal
         route={FilterRoute.Product}
         onClose={() => setShowFilter(false)}

@@ -10,6 +10,9 @@ import {
   dispatch,
   findCfaId,
   getActionToastData,
+  getCurrentTooltipId,
+  getCurrentTooltipIndex,
+  getIsJTBDTourActive,
   getWorkspaceId,
   updateActionToastDataVisibility,
   updateIsSchemesEmpty,
@@ -20,6 +23,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   colors,
+  CustomBeacon,
   CustomPopUp,
   CustomSvg,
   EmptyViewNew,
@@ -138,6 +142,9 @@ export const SchemesScreen: React.FC = () => {
   const principalColumnConfig = useAppSelector(
     getConfigByTableKey('principalSchemes')
   );
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
 
   const actionToastData = useAppSelector(getActionToastData);
 
@@ -503,6 +510,11 @@ export const SchemesScreen: React.FC = () => {
                 >
                   <span style={{ color: '#fff' }}>+</span>
                 </View>
+                {currentTooltipIndex === 0 &&
+                  currentTooltipId === 'add-schemes' &&
+                  isJTBDTourActive && (
+                    <CustomBeacon style={{ top: '30%', left: '80%' }} />
+                  )}
                 <Text
                   style={{
                     color: '#33A7E8',
@@ -811,13 +823,13 @@ export const SchemesScreen: React.FC = () => {
                         width={20}
                         height={20}
                       />
-                      Add Trail Schemes
+                      Add Trial Schemes
                     </span>
                     <ZoButton
                       onClick={() => {
                         navigate(CFA_COMMERCE_APP_ROUTES.CREATE_SCHEME_VIEW);
                       }}
-                      label={'Add Trail Schemes'}
+                      label={'Add Trial Schemes'}
                       startIcon={
                         <img
                           alt=""

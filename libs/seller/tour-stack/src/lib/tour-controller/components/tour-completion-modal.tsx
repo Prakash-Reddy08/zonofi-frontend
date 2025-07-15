@@ -218,6 +218,7 @@ export const TourCompletionModal: React.FC = () => {
           onClick={() => {
             navigate(ALL_ROUTES.HOME_PAGE.path);
             dispatch(updateShowChecklistCompletionModal(null));
+            dispatch(updateIsTourActive(false));
           }}
         >
           Go To Dashboard

@@ -28,7 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { MessagePayload, MessageType, isIos } from '@zonofi/common';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { usePublishMessage } from '@zonofi/chats-common';
 
 export const SendOrderReceiptScreen: FC<
@@ -63,7 +63,7 @@ export const SendOrderReceiptScreen: FC<
 
   const sendOrderReceipt = async () => {
     setLoading(true);
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const selectedIdSet = new Set(selectedIds);
     const data = (ordersData ?? [])
       .filter((item) => selectedIdSet.has(item.id.toString()))

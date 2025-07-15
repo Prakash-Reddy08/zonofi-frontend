@@ -72,6 +72,40 @@ export interface CreateTeamMemberDropDown {
   type: TeamMemberInputField;
 }
 
+export interface SuperAdminTeamMember {
+  endDate?: string;
+  startDate?: string;
+  workspaceRole?: any;
+  workspaceRoles?: WorkspaceRoleEntry[];
+  workspace?: any;
+  firstName: string;
+  lastName: string;
+  userType: UserType;
+  mobile: string;
+  name: string;
+  userId: string;
+  userRole: string;
+  id: string;
+  inviteStatus: InviteStatus;
+  cityName?: any;
+  profilePic?: any;
+  address?: any;
+  email?: any;
+  inviteType: string;
+  customerGroups?: CustomerGroup[];
+  createdDate: Date;
+  updatedDate: Date;
+  employeeCode: string;
+  isActive: boolean;
+  senderWorkspace?: SenderWorkspace;
+  teamMemberRole: TeamMemberRole[];
+  role: 'MEMBER' | 'ADMIN' | null;
+  cfas: Cfas[];
+  divisions: Division_[];
+  assignedCustomers?: string;
+  teamCustomers?: AssignedCustomer[];
+}
+
 export interface TeamMember {
   mobile: string;
   name: string;
@@ -429,8 +463,9 @@ export interface TeamMembersRequest {
   searchKey?: string;
   page?: number;
   pageSize?: number;
+  includeCfaAndDivisions?: boolean;
   includeBeatPlanCount?: boolean;
-  userType?: string;
+  userType?: string[];
 }
 
 export interface teamsSearchResponse {

@@ -10,6 +10,7 @@ import {
   CatalogueView,
   defaultDateRangeValue,
   SELLER_WEBAPP_ROUTES,
+  SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
 import {
   ActiveCustomersScreen,
@@ -24,6 +25,9 @@ import {
   ReadyToDispatchScreen,
   CreateInvoiceSucessScreen,
   CustomerPricingScreen,
+  ViewSelectedProductsScreen,
+  SelectTemplateScreen,
+  ProductShareScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -196,6 +200,18 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
             element={<ProductAvailablityScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS}
+            element={<ViewSelectedProductsScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY}
+            element={<ProductShareScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE}
+            element={<SelectTemplateScreen />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.PRICING}

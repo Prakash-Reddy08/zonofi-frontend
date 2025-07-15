@@ -43,7 +43,7 @@ import Icon from 'react-native-easy-icon';
 
 interface AssignCustomerToTeamMemberProps {
   teamMemberId: string;
-  actionType?: 'Remove' | 'Assign';
+  actionType?: string;
   assignedCustomerList: any[];
   handlePostAction: () => void;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
@@ -71,6 +71,7 @@ export const AssignCustomerToTeamMember: React.FC<
   setToastMsg,
   toastMsg,
 }) => {
+  console.log('teamMemberIdssss', teamMemberId, actionType);
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
