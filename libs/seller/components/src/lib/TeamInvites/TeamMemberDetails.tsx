@@ -336,7 +336,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
     if (saveActive) {
       updateTeamMember({
         workspaceId,
-        userType: teamDetails?.type,
+        userType: teamDetails?.type === 'Member' ? 'M' : teamDetails?.type,
         roleIds: roles,
         inviteId: teamMember?.id,
         teamMemberDetails: {
@@ -693,7 +693,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               showDropdown={typeDropDownShown}
               setShowDropdown={setTypeDropDownShown}
-              selectedValue={teamDetails?.type}
+              selectedValue={teamDetails?.type === 'CFA' ? 'CFA' : 'Member'}
               labelStyles={{
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
