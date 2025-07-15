@@ -1,4 +1,4 @@
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 import { v4 as uuidv4 } from 'uuid';
 
 export const getDocumentAsync = async ({

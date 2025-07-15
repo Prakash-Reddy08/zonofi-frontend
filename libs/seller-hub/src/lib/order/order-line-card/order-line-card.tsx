@@ -25,7 +25,7 @@ import {
   LineDiscountCard,
   PromotionChips,
 } from '../order-details';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { camelCase, startCase } from 'lodash';
 import { RupeeInputField } from '../../components';
 import { QuantityEditorCard } from '../quantity-editor';

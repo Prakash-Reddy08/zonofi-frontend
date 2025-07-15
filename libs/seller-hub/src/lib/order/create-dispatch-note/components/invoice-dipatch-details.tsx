@@ -6,7 +6,7 @@ import { SVGS } from '../../../assets';
 import { DispatchNoteState } from '@zonofi/zono-money-store';
 import { switcherStyles } from '../../../constants';
 import dayjs from 'dayjs';
-import { onlyDigits } from '@zonofi/common';
+import { onlyDigits } from '@zonofi/common/functions/validation-rules';
 import { Text, View } from '../../../common';
 import { getImageIcon } from './getImageIcon';
 
