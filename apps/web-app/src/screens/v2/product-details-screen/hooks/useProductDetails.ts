@@ -18,6 +18,7 @@ export const useProductDetails = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const pvId = searchParams.get('pvId');
+  const campaignId = searchParams.get('campaignId');
   const hideImages = searchParams.get('hImg') === 'true';
   const hidePrice = searchParams?.get('hp') === 'true';
 
@@ -95,7 +96,7 @@ export const useProductDetails = () => {
             if (i?.facetValue === facetValue) {
               return {
                 ...i,
-                isActive: !i?.isActive,
+                isActive: true,
               };
             }
 
@@ -133,6 +134,7 @@ export const useProductDetails = () => {
         sellerWorkspaceId: workspaceId,
         customerId,
         source: 'whatsapp',
+        campaignId: campaignId,
         ...(sourceOrderId ? { orderId: sourceOrderId } : {}),
         lines: [
           {

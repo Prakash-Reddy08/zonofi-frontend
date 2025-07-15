@@ -285,6 +285,7 @@ export interface CampaignProductsRequest {
   pageSize?: number;
   campaignType?: string;
   includeCategoryTreeList?: boolean;
+  productVariantIds?: number[];
 }
 
 export interface CampaignProductsResponse {
