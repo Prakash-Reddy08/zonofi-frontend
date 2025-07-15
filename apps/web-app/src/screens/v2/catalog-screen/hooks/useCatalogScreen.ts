@@ -327,6 +327,10 @@ export const useCatalogScreen = () => {
       code: null,
       message: '',
     });
+    let pvIdsPayload = [];
+    if (searchKey?.length === 0) {
+      pvIdsPayload = pvIds?.map(Number);
+    }
     if (
       getCampaignDetailsResponse?.isSuccess &&
       getCampaignDetailsResponse?.data?.data?.type
@@ -341,6 +345,7 @@ export const useCatalogScreen = () => {
         pageNo,
         pageSize: 20,
         includeCategoryTreeList: true,
+        productVariantIds: pvIdsPayload,
         ...(searchKey?.length === 0
           ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
           : {}),
