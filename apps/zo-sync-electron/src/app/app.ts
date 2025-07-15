@@ -161,23 +161,23 @@ export default class App {
             },
           },
           {
-            label: 'Log',
+            label: 'Logs',
             accelerator: 'CmdOrCtrl+L',
             click: () => {
               try {
-                console.log('Log menu item clicked!');
+                console.log('Logs menu item clicked!');
                 const appPath = path.dirname(process.execPath);
                 const logManager = initLogManager(appPath);
-                const currentLogPath = logManager.getCurrentLogFilePath();
+                const logsFolderPath = logManager.getLogsFolder();
 
-                console.log('Opening current log file:', currentLogPath);
-                shell.openPath(currentLogPath);
+                console.log('Opening logs folder:', logsFolderPath);
+                shell.openPath(logsFolderPath);
               } catch (error) {
-                console.error('Error opening current log file:', error);
+                console.error('Error opening logs folder:', error);
                 dialog.showMessageBox(App.mainWindow, {
                   type: 'error',
-                  title: 'Error Opening Log',
-                  message: `Could not open current log file: ${error.message}`,
+                  title: 'Error Opening Logs Folder',
+                  message: `Could not open logs folder: ${error.message}`,
                 });
               }
             },
@@ -202,7 +202,7 @@ export default class App {
     const menu = Menu.buildFromTemplate(menuTemplate);
 
     // Set the menu for the application
-    // Menu.setApplicationMenu(menu);
+    Menu.setApplicationMenu(menu);
     App.mainWindow.setMenu(menu);
 
     // Debug: Log menu creation
