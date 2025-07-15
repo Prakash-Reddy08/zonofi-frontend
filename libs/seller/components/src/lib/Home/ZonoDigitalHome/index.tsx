@@ -25,7 +25,7 @@ import {
 } from 'react-native';
 import moment from 'moment';
 import { DisplayCard } from './DisplayCard';
-import { TopHeader } from '../DistributorHome/TopHeader';
+import { TopHeader } from '../TopHeader/TopHeader';
 import { CustomerInfoCard } from './CustomerInfoCard';
 import { PrincipalCard } from './PrincipalCard';
 import './style.css';

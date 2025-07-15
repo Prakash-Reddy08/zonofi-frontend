@@ -11,7 +11,7 @@ import { SalesTeamDetailsList } from './interface';
 interface AddSalesTeamDrawerProps {
   openMemberDrawer: {
     open: boolean;
-    drawer: 'new' | 'edit';
+    drawer: 'New' | 'Edit';
   };
   setOpen: () => void;
   addSalesTeamDetails: SalesTeamDetailsList;
