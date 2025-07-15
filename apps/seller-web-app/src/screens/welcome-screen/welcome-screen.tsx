@@ -4,7 +4,8 @@ import { ZoButton } from '@zonofi/zo-components';
 import './welcome-screen.scss';
 import {
   dispatch,
-  getWorkspace,
+  getCurrentStepId,
+  getJTBDDataFromFirebase,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
   updateIsJTBDTourActive,
@@ -18,12 +19,16 @@ interface WelcomeHighlight {
   description: string;
   imageClass: string;
   imageUrl: string;
+  status: 'in-progress' | 'not-started' | 'completed';
   btnText: string;
+  pending?: boolean;
   onBtnClick: () => void;
 }
 
 export const WelcomeScreen = () => {
   const navigate = useNavigate();
+  const currentStepId = useAppSelector(getCurrentStepId);
+  const jtbdData = useAppSelector(getJTBDDataFromFirebase);
 
   const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
     {
@@ -33,6 +38,7 @@ export const WelcomeScreen = () => {
       imageClass: 'card3-image',
       imageUrl: SHARED_PNGS.SmartCampaignsImage,
       btnText: 'View',
+      status: 'in-progress',
       onBtnClick: () => {
         dispatch(updateCurrentTourId('user_tour'));
         dispatch(updateIsTourActive(true));
@@ -46,11 +52,14 @@ export const WelcomeScreen = () => {
       imageClass: 'card1-image',
       imageUrl: SHARED_PNGS.CaptureOrdersImage,
       btnText: 'View',
+      status: 'completed',
       onBtnClick: () => {
+        const allItems = jtbdData?.[0]?.groups.flatMap((group) => group.items);
+        const item = allItems.find((item) => item.stepId === currentStepId);
         dispatch(updateCurrentTourId('order_management'));
         dispatch(updateCurrentTooltipIndex(0));
         dispatch(updateIsJTBDTourActive(true));
-        navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+        navigate(item?.navigateUrl);
       },
     },
     {
@@ -60,6 +69,8 @@ export const WelcomeScreen = () => {
       imageClass: 'card4-image',
       imageUrl: SHARED_PNGS.AutomateBusinessImage,
       btnText: 'View',
+      status: 'not-started',
+      pending: true,
       onBtnClick: () => {},
     },
     {
@@ -69,6 +80,8 @@ export const WelcomeScreen = () => {
       imageClass: 'card2-image',
       imageUrl: SHARED_PNGS.IntegrateFieldImage,
       btnText: 'View',
+      status: 'not-started',
+      pending: true,
       onBtnClick: () => {},
     },
     {
@@ -78,6 +91,8 @@ export const WelcomeScreen = () => {
       imageClass: 'card5-image',
       imageUrl: SHARED_PNGS.LetAIHandleImage,
       btnText: 'View',
+      status: 'not-started',
+      pending: true,
       onBtnClick: () => {},
     },
   ];
@@ -119,27 +134,47 @@ export const WelcomeScreen = () => {
           </div>
         </div>
         <div className="welcome-screen-container-body">
-          {WELCOME_HIGHLIGHTS.map((item) => (
-            <div className="welcome-highlight-card">
-              <div className={`card-image ${item.imageClass}`}>
-                {' '}
-                <img src={item.imageUrl} alt="" />
-              </div>
-              <div className="card-body">
-                <div className="card-body-text">
-                  <span className="body-heading primary-font-semibold">
-                    {item.heading}
-                  </span>
-                  <span className="body-description">{item.description}</span>
+          {WELCOME_HIGHLIGHTS.map((item) => {
+            let btnText = item?.btnText;
+            switch (item?.status) {
+              case 'completed':
+                btnText = 'View';
+                break;
+              case 'not-started':
+                btnText = 'Start Tour';
+                break;
+              case 'in-progress':
+                btnText = 'Resume';
+                break;
+              default:
+                break;
+            }
+            return (
+              <div
+                className="welcome-highlight-card"
+                style={{
+                  ...(item?.pending ? { filter: 'grayScale(1)' } : {}),
+                }}
+              >
+                <div className={`card-image ${item.imageClass}`}>
+                  <img src={item.imageUrl} alt="" />
                 </div>
-                <ZoButton
-                  className="card-body-button"
-                  label={item.btnText}
-                  onClick={item.onBtnClick}
-                />
+                <div className="card-body">
+                  <div className="card-body-text">
+                    <span className="body-heading primary-font-semibold">
+                      {item.heading}
+                    </span>
+                    <span className="body-description">{item.description}</span>
+                  </div>
+                  <ZoButton
+                    className="card-body-button"
+                    label={btnText}
+                    onClick={item.onBtnClick}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

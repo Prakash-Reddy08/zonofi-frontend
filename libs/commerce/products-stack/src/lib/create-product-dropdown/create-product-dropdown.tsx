@@ -17,6 +17,9 @@ import {
   getUserData,
   getWorkspaceId,
   JTBDEventType,
+  getIsJTBDTourActive,
+  getCurrentTooltipIndex,
+  getCurrentTooltipId,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
 import { finService } from '@zonofi/seller-rtk-store';
@@ -59,6 +62,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -125,6 +131,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         {activeTourTooltipIndex === 7 && isTourActive && (
           <CustomBeacon style={{ top: '5%', left: '50%' }} />
         )}
+        {currentTooltipIndex === 0 &&
+          (currentTooltipId === 'add-product' ||
+            currentTooltipId === 'manage-prices') &&
+          isJTBDTourActive && (
+            <CustomBeacon style={{ top: '30%', left: '80%' }} />
+          )}
       </div>
       {popup && (
         <div className="primary-font-regular create-product-pop-up">
