@@ -72,7 +72,7 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
 
       if (origin === playgroundUrl) {
         console.log(event);
-        if (data.data.action === 'upgradeKnowledge') {
+        if (data.data.action === 'thumbsDown') {
           upgradeKnowledgeClick();
         }
 
