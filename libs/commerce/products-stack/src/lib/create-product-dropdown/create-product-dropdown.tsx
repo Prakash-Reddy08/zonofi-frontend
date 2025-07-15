@@ -291,7 +291,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Assign Category
             </Text>
           </div>
-          <div
+          {/* <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setEnableProducts(true);
@@ -319,7 +319,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Enable Products
             </Text>
-          </div>
+          </div> */}
           <div
             style={{
               width: '100%',
@@ -328,7 +328,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               marginBlock: '4px',
             }}
           />
-          <div
+          {/* <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setDisableProducts(true);
@@ -356,7 +356,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Disable Products
             </Text>
-          </div>
+          </div> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
