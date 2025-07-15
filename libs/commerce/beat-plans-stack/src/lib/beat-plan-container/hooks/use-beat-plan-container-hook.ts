@@ -65,7 +65,9 @@ export const useBeatPlanRouteContainerHook = () => {
   const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
+  const searchParams = new URLSearchParams(location?.search);
   const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+  const teamMemberIdQueryParams = searchParams.get('teamMemberId');
 
   const [beatPlanType, setBeatPlanType] = useState<string>('');
 
@@ -724,18 +726,28 @@ export const useBeatPlanRouteContainerHook = () => {
       }),
     },
   ]);
+
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const deserveTeamData = teamMemberResponse?.data?.data
+
         ?.filter((item) => item?.userType === 'Sales')
         ?.map((eachTeamMember) => {
-          return {
+          const eachTeamMemberObj = {
             id: eachTeamMember?.id,
             value: eachTeamMember?.name,
             label: eachTeamMember?.name,
             mobile: eachTeamMember?.mobile,
           };
+          if (eachTeamMember?.id === teamMemberIdQueryParams) {
+            setBeatPlanningState((prev) => ({
+              ...prev,
+              teamMember: eachTeamMemberObj,
+            }));
+          }
+          return eachTeamMemberObj;
         });
+
       setTeamMemberList(deserveTeamData);
     }
   }, [teamMemberResponse]);
@@ -932,5 +944,6 @@ export const useBeatPlanRouteContainerHook = () => {
     getValidDatesList,
     beatNonPeroidicChangesList,
     AddDeleteNonPeriodicRow,
+    teamMemberIdQueryParams,
   };
 };
