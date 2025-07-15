@@ -96,6 +96,9 @@ export const useBeatPlanRouteContainerHook = () => {
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListInputItem[]>([]);
 
+  const [fetchTeamMemberQueryParams, fetchTeamMemberQueryParamsResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedDateRange = useAppSelector(
@@ -728,6 +731,12 @@ export const useBeatPlanRouteContainerHook = () => {
   ]);
 
   useEffect(() => {
+    if (fetchTeamMemberQueryParamsResponse?.isSuccess) {
+      const deserveTeamData = fetchTeamMemberQueryParamsResponse?.data?.data;
+    }
+  }, [fetchTeamMemberQueryParamsResponse]);
+
+  useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
       const deserveTeamData = teamMemberResponse?.data?.data?.map(
         (eachTeamMember) => {
@@ -745,12 +754,21 @@ export const useBeatPlanRouteContainerHook = () => {
   }, [teamMemberResponse]);
 
   const getTeamMembers = (searchKey?: string) => {
-    fetchTeamMembers({
-      workspaceId,
-      userType: ['Sales'],
-      includePendingInvites: true,
-      ...(!_.isUndefined(searchKey) ? { searchKey } : {}),
-    });
+    if (teamMemberIdQueryParams) {
+      fetchTeamMemberQueryParams({
+        workspaceId,
+        userType: ['Sales'],
+        includePendingInvites: true,
+        InviteIds: teamMemberIdQueryParams ?? '',
+      });
+    } else {
+      fetchTeamMembers({
+        workspaceId,
+        userType: ['Sales'],
+        includePendingInvites: true,
+        ...(!_.isUndefined(searchKey) ? { searchKey } : {}),
+      });
+    }
   };
 
   useEffect(() => {

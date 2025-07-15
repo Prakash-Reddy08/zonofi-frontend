@@ -44,6 +44,8 @@ export const SalesTeamContainer: React.FC = () => {
     setPopup,
     selectedId,
     setSelectedId,
+    startRecord,
+    endRecord,
   } = useSalesTeamContainer();
 
   const navigate = useNavigate();
@@ -267,8 +269,8 @@ export const SalesTeamContainer: React.FC = () => {
         ]}
         filter={{}}
         pagination={{
-          startRecord: fetchTeamMembersResponse?.data?.page ?? 0,
-          endRecord: fetchTeamMembersResponse?.data?.pageSize ?? 0,
+          startRecord: startRecord,
+          endRecord: endRecord,
           totalRecords: fetchTeamMembersResponse?.data?.totalRecords ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
