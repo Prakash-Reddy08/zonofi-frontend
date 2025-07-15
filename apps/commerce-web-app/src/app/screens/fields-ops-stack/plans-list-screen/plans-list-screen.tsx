@@ -68,36 +68,8 @@ export const PlanListScreen: React.FC = () => {
       <div
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        {['Periodic', 'Non Periodic']?.map((option) => (
-          <div
-            className={`beat-plan-periodic-button primary-font-regular ${
-              (option === 'Periodic' && isPeriodic) ||
-              (option === 'Non Periodic' && !isPeriodic)
-                ? 'beat-plan-periodic-button-selected'
-                : 'beat-plan-periodic-button-default'
-            }`}
-            onClick={() => {
-              if (option === 'Non Periodic') {
-                setIsPeriodic(false);
-              } else {
-                setIsPeriodic(true);
-              }
-            }}
-          >
-            {option}
-          </div>
-        ))}
         {isPeriodic && (
           <>
-            <div
-              style={{
-                height: 24,
-                width: 1,
-                ...globalStyles.mL12,
-                ...globalStyles.mR12,
-                backgroundColor: '#BFBFBF',
-              }}
-            />
             <div className="beat-plan-date-nav">
               <button
                 className="beat-plan-date-nav-arrow"
@@ -118,8 +90,36 @@ export const PlanListScreen: React.FC = () => {
                 />
               </button>
             </div>
+            <div
+              style={{
+                height: 24,
+                width: 1,
+                ...globalStyles.mL12,
+                ...globalStyles.mR12,
+                backgroundColor: '#BFBFBF',
+              }}
+            />
           </>
         )}
+        {['Periodic', 'Non Periodic']?.map((option) => (
+          <div
+            className={`beat-plan-periodic-button primary-font-regular ${
+              (option === 'Periodic' && isPeriodic) ||
+              (option === 'Non Periodic' && !isPeriodic)
+                ? 'beat-plan-periodic-button-selected'
+                : 'beat-plan-periodic-button-default'
+            }`}
+            onClick={() => {
+              if (option === 'Non Periodic') {
+                setIsPeriodic(false);
+              } else {
+                setIsPeriodic(true);
+              }
+            }}
+          >
+            {option}
+          </div>
+        ))}
       </div>
     );
   };

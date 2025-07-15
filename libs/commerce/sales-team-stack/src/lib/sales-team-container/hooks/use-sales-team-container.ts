@@ -12,10 +12,17 @@ import {
 import { debounce } from 'lodash';
 import { SalesTeamDetailsList } from '../../add-sales-team-drawer/interface';
 
+interface OpenMemberDrawerProps {
+  open: boolean;
+  drawer: 'New' | 'Edit';
+}
+
 export const useSalesTeamContainer = () => {
-  const [openMemberDrawer, setOpenMemberDrawer] = useState({
+  const [openMemberDrawer, setOpenMemberDrawer] = useState(<
+    OpenMemberDrawerProps
+  >{
     open: false,
-    drawer: 'new',
+    drawer: 'New',
   });
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -28,6 +35,14 @@ export const useSalesTeamContainer = () => {
       code: '',
       role: '',
     });
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
   const actionToastData = useAppSelector(getActionToastData);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -113,5 +128,7 @@ export const useSalesTeamContainer = () => {
     updateTeamMemberAccessFn,
     actionToastData,
     fetchTeamMembersApi,
+    setWarningModal,
+    warningModal,
   };
 };
