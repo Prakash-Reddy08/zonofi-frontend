@@ -95,7 +95,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
   }, [visits?.lat, visits?.lng]);
   return (
     <>
-      <div className="visited-card" style>
+      <div className="visited-card">
         <div className="visited-card-user-avatar">
           <Avatar
             size={32}
