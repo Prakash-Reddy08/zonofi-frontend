@@ -37,8 +37,17 @@
     padding: 6px;
   }
 
+  &-parent {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   &-link {
     color: #32a7e8;
+    display: flex;
+    align-items: center;
+    gap: 4px;
 
     img {
       width: 12px;

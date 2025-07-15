@@ -618,7 +618,7 @@ export const useProductsList = ({
                             selectedIds.filter((x) => x !== product.id)
                           );
                           setSelectedVariantIds?.((prev) =>
-                            prev.filter((x) => x !== variant.productVariantId)
+                            prev.filter((x) => x !== variant?.productId)
                           );
                           setSelectedRows(
                             selectedRows.filter(
@@ -649,7 +649,7 @@ export const useProductsList = ({
                             if (variant.productVariantId) {
                               setSelectedVariantIds?.((prev) => [
                                 ...prev,
-                                variant.productVariantId!,
+                                variant?.productId!,
                               ]);
                             }
                           } else {
