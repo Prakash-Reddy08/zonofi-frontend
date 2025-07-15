@@ -12,7 +12,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
 } from '@zonofi/shared';
-import { PrinterIcon } from 'lucide-react';
+
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export const useUpdateNavigateMethodsInStore = () => {
