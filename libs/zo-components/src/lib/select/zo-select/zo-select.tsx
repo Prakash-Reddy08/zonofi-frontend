@@ -97,6 +97,7 @@ interface SingleSelectProps {
   fontSize?: number;
   renderValue?: (selected: string) => React.JSX.Element;
   titleClassName?: string;
+  onSearchKeyEnter?: (text: string) => void;
 }
 
 const uncheckedIcon = (
@@ -181,6 +182,7 @@ export function ZoSelect(props: SingleSelectProps) {
     helperText = '',
     showIcon = false,
     error = false,
+    onSearchKeyEnter,
   } = props;
 
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -237,6 +239,12 @@ export function ZoSelect(props: SingleSelectProps) {
     }
     return options;
   }, [isSearch, searchTerm, options]);
+
+  useEffect(() => {
+    if (searchTerm && onSearchKeyEnter) {
+      onSearchKeyEnter(searchTerm);
+    }
+  }, [searchTerm]);
 
   const menuProps: Partial<MuiMenuProps> = {
     PaperProps: { sx: { ...customMenuStyles } },
