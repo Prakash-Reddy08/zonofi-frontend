@@ -155,11 +155,6 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
       </div>
 
       <div style={{ position: 'relative' }}>
-        {currentTooltipIndex === 0 &&
-          currentTooltipId === 'upload-catalogue' &&
-          isJTBDTourActive && (
-            <CustomBeacon style={{ top: '30%', left: '40%' }} />
-          )}
         <ZoButton
           onClick={handleUpload}
           label={'Upload'}

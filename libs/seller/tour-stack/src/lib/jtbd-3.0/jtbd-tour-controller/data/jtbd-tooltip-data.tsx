@@ -141,7 +141,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'upload-catalogue': [
       {
-        target: '.cloud-upload-container .upload-btn',
+        target: '.cloud-upload-container .body .drop-area',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
@@ -150,8 +150,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '10%',
-              top: '-6%',
+              left: '5%',
             },
           },
         },
