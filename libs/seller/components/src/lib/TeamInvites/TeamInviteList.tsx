@@ -102,7 +102,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   const [teamMemberDetails, setTeamMemberDetails] = useState({
     teamMemberId: '',
-    actionType: '',
+    actionType: 'Remove',
     name: '',
     customerList: [],
   });
@@ -581,7 +581,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           <View style={styles.container3}>
             {isUserAllowedToUpdateTeamMember &&
             item?.userId !== userId &&
-            item?.inviteType !== 'teamowner' ? (
+            item?.inviteType !== 'teamowner' &&
+            key !== 'name' ? (
               <TouchableOpacity
                 style={[
                   styles.buttonStyle,
@@ -730,7 +731,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         customer: {
           text: 'Assign',
           value: item?.teamCustomers,
-          hide: item?.inviteType === 'teamowner',
+          hide: item?.userType !== 'CFA',
           onPress: () => {
             teamMemberAssignFn(item.id);
             setTeamMemberDetails({
@@ -857,9 +858,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember
-          assignedCustomerList={assignedCustomerToTeamMember.customerList}
-          teamMemberId={assignedCustomerToTeamMember.teamMemberId}
-          actionType={assignedCustomerToTeamMember.actionType}
+          assignedCustomerList={teamMemberDetails.customerList}
+          teamMemberId={teamMemberDetails.teamMemberId}
+          actionType={teamMemberDetails?.actionType}
           handlePostAction={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}

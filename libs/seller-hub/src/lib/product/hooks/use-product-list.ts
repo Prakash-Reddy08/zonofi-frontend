@@ -9,6 +9,7 @@ import {
   ListFilterKey,
   ProductVariant,
   showToast,
+  updateSelectedProducts,
   useAppSelector,
   useBulkUpdateProductsMutation,
   useCreateUpdateProductMutation,
@@ -16,12 +17,18 @@ import {
 } from '@zonofi/zono-money-store';
 import { debounce, isNil } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SortDirection } from '../../constants';
+import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
 import { shallowEqual } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
 export const useProductList = () => {
+  const location = useLocation();
+  const path = location.pathname;
+
+  console.log('path : ', path);
+
   const searchKey = useAppSelector(getSearchKey);
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
@@ -34,7 +41,9 @@ export const useProductList = () => {
     shallowEqual
   );
 
-  const [sharing, setSharing] = useState<boolean>(false);
+  const [sharing, setSharing] = useState<boolean>(
+    path === SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY ? true : false
+  );
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -207,6 +216,23 @@ export const useProductList = () => {
         },
       ],
     }));
+    const selectedProductVariantIds = products?.map(
+      (product) => product?.productVariants?.[0]?.id
+    );
+    const selectedProducts = productsData
+      ?.filter((product) => selectedProductVariantIds?.includes(product?.id))
+      ?.map((x) => {
+        return {
+          ...x,
+          price:
+            products?.find(
+              (product) =>
+                product?.productVariants?.[0]?.id === x?.productVariantId
+            )?.productVariants?.[0]?.price || x?.price,
+        };
+      });
+    console.log('selected products with updated price : ', selectedProducts);
+    dispatch(updateSelectedProducts(selectedProducts));
     buldUpdateProduct({ sellerWorkspaceId, items: products });
   };
 
@@ -238,6 +264,14 @@ export const useProductList = () => {
       );
     }
   }, [bulkUpdateProductResponse]);
+
+  useEffect(() => {
+    dispatch(updateSelectedProducts([]));
+  }, []);
+
+  useEffect(() => {
+    console.log('category tree : ', categoryTree);
+  }, [categoryTree]);
 
   return {
     productsData,

@@ -95,6 +95,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     setIsOpenActivities,
     getUserActivity,
     updateCustomer,
+    selectedTeamMembers,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
@@ -249,6 +250,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                 vertical: 'top',
                 horizontal: 'left',
               }}
+              sx={{
+                maxHeight: '380px',
+              }}
               classes={{ paper: 'cell-popover' }}
               disableRestoreFocus
               PaperProps={{
@@ -311,6 +315,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     onClick={() => {
                       getUserActivity();
                       setIsOpenActivities(true);
+                      setAnchorEl(null);
                     }}
                   />
                 </div>
@@ -362,7 +367,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                   <AvatarNew
                                     cfa
                                     size={32}
-                                    title={customer.name ?? 'N/A'}
+                                    title={customer.customerName ?? 'N/A'}
                                   />
                                   <div
                                     style={{
@@ -372,7 +377,10 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                     }}
                                   >
                                     <GetString
-                                      text={customer?.name ?? '<Not-Available>'}
+                                      text={
+                                        customer?.customerName ??
+                                        '<Not-Available>'
+                                      }
                                       fontSize="14px"
                                     />
                                     <div
@@ -383,13 +391,14 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                     >
                                       <GetString
                                         text={
-                                          customer?.phone ?? '+91 XXXXX XXXXX'
+                                          customer?.customerPhone ??
+                                          '+91 XXXXX XXXXX'
                                         }
                                         fontColor="#8C8C8C"
                                         fontSize="12px"
                                       />
                                       <GetString
-                                        text={`• ${customer?.address}`}
+                                        text={`• ${customer?.customerEmail}`}
                                         fontColor="#8C8C8C"
                                         fontSize="12px"
                                         style={{ ...globalStyles.mL4 }}
@@ -413,7 +422,15 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
       </div>
 
       {isOpenActivities && (
-        <ActivityView activityData={activityData} mapData={mapData} />
+        <ActivityView
+          activityData={activityData}
+          mapData={mapData}
+          getUserActivity={getUserActivity}
+          selectedTeamMembers={selectedTeamMembers}
+          closeActivities={() => {
+            setIsOpenActivities(false);
+          }}
+        />
       )}
     </div>
   );

@@ -63,9 +63,12 @@ import PhotosIcon from './photos.svg';
 import DiscountRedIcon from './discount-red-icon.svg';
 import PdfIcon from './pdf.svg';
 import Products from './products.svg';
-import TemplatePreviewImage from './template-preview-image.svg';
+import ProductCatalogueViewTemplate from './parent-variant-view-template.svg';
+import ThumbnailViewTemplate from './thumbnail-view-template.svg';
+import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
+import Download from './download.svg';
 
 export const SVGS = {
   DiscountRedIcon,
@@ -133,7 +136,10 @@ export const SVGS = {
   PhotosIcon,
   PdfIcon,
   Products,
-  TemplatePreviewImage,
+  ProductCatalogueViewTemplate,
+  ThumbnailViewTemplate,
+  ExcelViewTemplate,
   Checked,
   CopyIcon,
+  Download,
 };

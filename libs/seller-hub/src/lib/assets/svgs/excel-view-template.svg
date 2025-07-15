@@ -1,0 +1,250 @@
+<svg width="348" height="123" viewBox="0 0 348 123" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="346" height="121.166" transform="translate(1 1)" fill="white"/>
+<rect width="346" height="121.166" transform="translate(1 1)" fill="white"/>
+<rect x="0.809051" y="0.809051" width="346.382" height="121.547" stroke="#D9D9D9" stroke-width="0.381898"/>
+<rect x="1.19095" y="1.19095" width="26.351" height="120.784" stroke="#D9D9D9" stroke-width="0.381898"/>
+<mask id="path-3-inside-1_10601_10219" fill="white">
+<path d="M1 1H27.7329V18.3094H1V1Z"/>
+</mask>
+<path d="M1 1H27.7329V18.3094H1V1Z" fill="#BFBFBF"/>
+<path d="M27.7329 1H27.351V18.3094H27.7329H28.1148V1H27.7329Z" fill="#8C8C8C" mask="url(#path-3-inside-1_10601_10219)"/>
+<rect x="10.3662" y="8.6543" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-6-inside-2_10601_10219" fill="white">
+<path d="M1 18.3096H27.7329V35.6189H1V18.3096Z"/>
+</mask>
+<path d="M1 18.3096H27.7329V35.6189H1V18.3096Z" fill="white"/>
+<path d="M27.7329 35.6189V35.237H1V35.6189V36.0008H27.7329V35.6189Z" fill="#F0F0F0" mask="url(#path-6-inside-2_10601_10219)"/>
+<rect x="10.3662" y="25.9639" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-9-inside-3_10601_10219" fill="white">
+<path d="M1 35.6191H27.7329V52.9285H1V35.6191Z"/>
+</mask>
+<path d="M1 35.6191H27.7329V52.9285H1V35.6191Z" fill="#F0F0F0"/>
+<path d="M27.7329 52.9285V52.5466H1V52.9285V53.3104H27.7329V52.9285Z" fill="#F0F0F0" mask="url(#path-9-inside-3_10601_10219)"/>
+<rect x="10.3662" y="43.2734" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-12-inside-4_10601_10219" fill="white">
+<path d="M1 52.9277H27.7329V70.2371H1V52.9277Z"/>
+</mask>
+<path d="M1 52.9277H27.7329V70.2371H1V52.9277Z" fill="white"/>
+<path d="M27.7329 70.2371V69.8552H1V70.2371V70.619H27.7329V70.2371Z" fill="#F0F0F0" mask="url(#path-12-inside-4_10601_10219)"/>
+<rect x="10.3662" y="60.582" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-15-inside-5_10601_10219" fill="white">
+<path d="M1 70.2373H27.7329V87.5467H1V70.2373Z"/>
+</mask>
+<path d="M1 70.2373H27.7329V87.5467H1V70.2373Z" fill="#F0F0F0"/>
+<path d="M27.7329 87.5467V87.1648H1V87.5467V87.9286H27.7329V87.5467Z" fill="#F0F0F0" mask="url(#path-15-inside-5_10601_10219)"/>
+<rect x="10.3662" y="77.8916" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-18-inside-6_10601_10219" fill="white">
+<path d="M1 87.5469H27.7329V104.856H1V87.5469Z"/>
+</mask>
+<path d="M1 87.5469H27.7329V104.856H1V87.5469Z" fill="white"/>
+<path d="M27.7329 104.856V104.474H1V104.856V105.238H27.7329V104.856Z" fill="#F0F0F0" mask="url(#path-18-inside-6_10601_10219)"/>
+<rect x="10.3662" y="95.2012" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-21-inside-7_10601_10219" fill="white">
+<path d="M1 104.856H27.7329V122.166H1V104.856Z"/>
+</mask>
+<path d="M1 104.856H27.7329V122.166H1V104.856Z" fill="#F0F0F0"/>
+<path d="M27.7329 122.166V121.784H1V122.166V122.548H27.7329V122.166Z" fill="#F0F0F0" mask="url(#path-21-inside-7_10601_10219)"/>
+<rect x="10.3662" y="112.511" width="8" height="2" fill="#D9D9D9"/>
+<mask id="path-24-inside-8_10601_10219" fill="white">
+<path d="M27.7329 1H86.5453V18.3094H27.7329V1Z"/>
+</mask>
+<path d="M27.7329 1H86.5453V18.3094H27.7329V1Z" fill="#BFBFBF"/>
+<path d="M86.5453 1H86.1634V18.3094H86.5453H86.9272V1H86.5453Z" fill="#8C8C8C" mask="url(#path-24-inside-8_10601_10219)"/>
+<rect x="30.7881" y="8.6543" width="28" height="2" fill="#D9D9D9"/>
+<mask id="path-27-inside-9_10601_10219" fill="white">
+<path d="M27.7329 18.3096H86.5453V35.6189H27.7329V18.3096Z"/>
+</mask>
+<path d="M27.7329 18.3096H86.5453V35.6189H27.7329V18.3096Z" fill="white"/>
+<path d="M86.5453 35.6189V35.237H27.7329V35.6189V36.0008H86.5453V35.6189Z" fill="#F0F0F0" mask="url(#path-27-inside-9_10601_10219)"/>
+<rect x="30.7881" y="25.9639" width="35" height="2" fill="#D9D9D9"/>
+<mask id="path-30-inside-10_10601_10219" fill="white">
+<path d="M27.7329 35.6191H86.5453V52.9285H27.7329V35.6191Z"/>
+</mask>
+<path d="M27.7329 35.6191H86.5453V52.9285H27.7329V35.6191Z" fill="#F0F0F0"/>
+<path d="M86.5453 52.9285V52.5466H27.7329V52.9285V53.3104H86.5453V52.9285Z" fill="#F0F0F0" mask="url(#path-30-inside-10_10601_10219)"/>
+<rect x="30.7881" y="43.2734" width="35" height="2" fill="#D9D9D9"/>
+<mask id="path-33-inside-11_10601_10219" fill="white">
+<path d="M27.7329 52.9277H86.5453V70.2371H27.7329V52.9277Z"/>
+</mask>
+<path d="M27.7329 52.9277H86.5453V70.2371H27.7329V52.9277Z" fill="white"/>
+<path d="M86.5453 70.2371V69.8552H27.7329V70.2371V70.619H86.5453V70.2371Z" fill="#F0F0F0" mask="url(#path-33-inside-11_10601_10219)"/>
+<rect x="30.7881" y="60.582" width="35" height="2" fill="#D9D9D9"/>
+<mask id="path-36-inside-12_10601_10219" fill="white">
+<path d="M27.7329 70.2373H86.5453V87.5467H27.7329V70.2373Z"/>
+</mask>
+<path d="M27.7329 70.2373H86.5453V87.5467H27.7329V70.2373Z" fill="#F0F0F0"/>
+<path d="M86.5453 87.5467V87.1648H27.7329V87.5467V87.9286H86.5453V87.5467Z" fill="#F0F0F0" mask="url(#path-36-inside-12_10601_10219)"/>
+<rect x="30.7881" y="77.8916" width="35" height="2" fill="#D9D9D9"/>
+<mask id="path-39-inside-13_10601_10219" fill="white">
+<path d="M27.7329 87.5469H86.5453V104.856H27.7329V87.5469Z"/>
+</mask>
+<path d="M27.7329 87.5469H86.5453V104.856H27.7329V87.5469Z" fill="white"/>
+<path d="M86.5453 104.856V104.474H27.7329V104.856V105.238H86.5453V104.856Z" fill="#F0F0F0" mask="url(#path-39-inside-13_10601_10219)"/>
+<rect x="30.7881" y="95.2012" width="35" height="2" fill="#D9D9D9"/>
+<mask id="path-42-inside-14_10601_10219" fill="white">
+<path d="M27.7329 104.856H86.5453V122.166H27.7329V104.856Z"/>
+</mask>
+<path d="M27.7329 104.856H86.5453V122.166H27.7329V104.856Z" fill="#F0F0F0"/>
+<path d="M86.5453 122.166V121.784H27.7329V122.166V122.548H86.5453V122.166Z" fill="#F0F0F0" mask="url(#path-42-inside-14_10601_10219)"/>
+<rect x="30.7881" y="112.511" width="35" height="2" fill="#D9D9D9"/>
+<mask id="path-45-inside-15_10601_10219" fill="white">
+<path d="M86.5454 1H232.049V18.3094H86.5454V1Z"/>
+</mask>
+<path d="M86.5454 1H232.049V18.3094H86.5454V1Z" fill="#BFBFBF"/>
+<path d="M232.049 1H231.667V18.3094H232.049H232.431V1H232.049Z" fill="#8C8C8C" mask="url(#path-45-inside-15_10601_10219)"/>
+<rect x="92.6558" y="8.6543" width="47" height="2" fill="#D9D9D9"/>
+<mask id="path-48-inside-16_10601_10219" fill="white">
+<path d="M86.5454 18.3096H232.049V35.6189H86.5454V18.3096Z"/>
+</mask>
+<path d="M86.5454 18.3096H232.049V35.6189H86.5454V18.3096Z" fill="white"/>
+<path d="M232.049 35.6189V35.237H86.5454V35.6189V36.0008H232.049V35.6189Z" fill="#F0F0F0" mask="url(#path-48-inside-16_10601_10219)"/>
+<rect x="92.6558" y="25.9639" width="81" height="2" fill="#D9D9D9"/>
+<mask id="path-51-inside-17_10601_10219" fill="white">
+<path d="M86.5454 35.6191H232.049V52.9285H86.5454V35.6191Z"/>
+</mask>
+<path d="M86.5454 35.6191H232.049V52.9285H86.5454V35.6191Z" fill="#F0F0F0"/>
+<path d="M232.049 52.9285V52.5466H86.5454V52.9285V53.3104H232.049V52.9285Z" fill="#F0F0F0" mask="url(#path-51-inside-17_10601_10219)"/>
+<rect x="92.6558" y="43.2734" width="81" height="2" fill="#D9D9D9"/>
+<mask id="path-54-inside-18_10601_10219" fill="white">
+<path d="M86.5454 52.9277H232.049V70.2371H86.5454V52.9277Z"/>
+</mask>
+<path d="M86.5454 52.9277H232.049V70.2371H86.5454V52.9277Z" fill="white"/>
+<path d="M232.049 70.2371V69.8552H86.5454V70.2371V70.619H232.049V70.2371Z" fill="#F0F0F0" mask="url(#path-54-inside-18_10601_10219)"/>
+<rect x="92.6558" y="60.582" width="81" height="2" fill="#D9D9D9"/>
+<mask id="path-57-inside-19_10601_10219" fill="white">
+<path d="M86.5454 70.2373H232.049V87.5467H86.5454V70.2373Z"/>
+</mask>
+<path d="M86.5454 70.2373H232.049V87.5467H86.5454V70.2373Z" fill="#F0F0F0"/>
+<path d="M232.049 87.5467V87.1648H86.5454V87.5467V87.9286H232.049V87.5467Z" fill="#F0F0F0" mask="url(#path-57-inside-19_10601_10219)"/>
+<rect x="92.6558" y="77.8916" width="81" height="2" fill="#D9D9D9"/>
+<mask id="path-60-inside-20_10601_10219" fill="white">
+<path d="M86.5454 87.5469H232.049V104.856H86.5454V87.5469Z"/>
+</mask>
+<path d="M86.5454 87.5469H232.049V104.856H86.5454V87.5469Z" fill="white"/>
+<path d="M232.049 104.856V104.474H86.5454V104.856V105.238H232.049V104.856Z" fill="#F0F0F0" mask="url(#path-60-inside-20_10601_10219)"/>
+<rect x="92.6558" y="95.2012" width="81" height="2" fill="#D9D9D9"/>
+<mask id="path-63-inside-21_10601_10219" fill="white">
+<path d="M86.5454 104.856H232.049V122.166H86.5454V104.856Z"/>
+</mask>
+<path d="M86.5454 104.856H232.049V122.166H86.5454V104.856Z" fill="#F0F0F0"/>
+<path d="M232.049 122.166V121.784H86.5454V122.166V122.548H232.049V122.166Z" fill="#F0F0F0" mask="url(#path-63-inside-21_10601_10219)"/>
+<rect x="92.6558" y="112.511" width="81" height="2" fill="#D9D9D9"/>
+<mask id="path-66-inside-22_10601_10219" fill="white">
+<path d="M232.048 1H278.258V18.3094H232.048V1Z"/>
+</mask>
+<path d="M232.048 1H278.258V18.3094H232.048V1Z" fill="#BFBFBF"/>
+<path d="M278.258 1H277.876V18.3094H278.258H278.64V1H278.258Z" fill="#8C8C8C" mask="url(#path-66-inside-22_10601_10219)"/>
+<rect x="235.104" y="8.6543" width="17" height="2" fill="#D9D9D9"/>
+<mask id="path-69-inside-23_10601_10219" fill="white">
+<path d="M232.048 18.3096H278.258V35.6189H232.048V18.3096Z"/>
+</mask>
+<path d="M232.048 18.3096H278.258V35.6189H232.048V18.3096Z" fill="white"/>
+<path d="M278.258 35.6189V35.237H232.048V35.6189V36.0008H278.258V35.6189Z" fill="#F0F0F0" mask="url(#path-69-inside-23_10601_10219)"/>
+<rect x="235.104" y="25.9639" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-72-inside-24_10601_10219" fill="white">
+<path d="M232.048 35.6191H278.258V52.9285H232.048V35.6191Z"/>
+</mask>
+<path d="M232.048 35.6191H278.258V52.9285H232.048V35.6191Z" fill="#F0F0F0"/>
+<path d="M278.258 52.9285V52.5466H232.048V52.9285V53.3104H278.258V52.9285Z" fill="#F0F0F0" mask="url(#path-72-inside-24_10601_10219)"/>
+<rect x="235.104" y="43.2734" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-75-inside-25_10601_10219" fill="white">
+<path d="M232.048 52.9277H278.258V70.2371H232.048V52.9277Z"/>
+</mask>
+<path d="M232.048 52.9277H278.258V70.2371H232.048V52.9277Z" fill="white"/>
+<path d="M278.258 70.2371V69.8552H232.048V70.2371V70.619H278.258V70.2371Z" fill="#F0F0F0" mask="url(#path-75-inside-25_10601_10219)"/>
+<rect x="235.104" y="60.582" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-78-inside-26_10601_10219" fill="white">
+<path d="M232.048 70.2373H278.258V87.5467H232.048V70.2373Z"/>
+</mask>
+<path d="M232.048 70.2373H278.258V87.5467H232.048V70.2373Z" fill="#F0F0F0"/>
+<path d="M278.258 87.5467V87.1648H232.048V87.5467V87.9286H278.258V87.5467Z" fill="#F0F0F0" mask="url(#path-78-inside-26_10601_10219)"/>
+<rect x="235.104" y="77.8916" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-81-inside-27_10601_10219" fill="white">
+<path d="M232.048 87.5469H278.258V104.856H232.048V87.5469Z"/>
+</mask>
+<path d="M232.048 87.5469H278.258V104.856H232.048V87.5469Z" fill="white"/>
+<path d="M278.258 104.856V104.474H232.048V104.856V105.238H278.258V104.856Z" fill="#F0F0F0" mask="url(#path-81-inside-27_10601_10219)"/>
+<rect x="235.104" y="95.2012" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-84-inside-28_10601_10219" fill="white">
+<path d="M232.048 104.856H278.258V122.166H232.048V104.856Z"/>
+</mask>
+<path d="M232.048 104.856H278.258V122.166H232.048V104.856Z" fill="#F0F0F0"/>
+<path d="M278.258 122.166V121.784H232.048V122.166V122.548H278.258V122.166Z" fill="#F0F0F0" mask="url(#path-84-inside-28_10601_10219)"/>
+<rect x="235.104" y="112.511" width="20" height="2" fill="#D9D9D9"/>
+<rect width="34.3709" height="17.3094" transform="translate(278.258 1)" fill="#BFBFBF"/>
+<rect x="291.519" y="8.6543" width="15" height="2" fill="#D9D9D9"/>
+<mask id="path-88-inside-29_10601_10219" fill="white">
+<path d="M278.258 18.3096H312.629V35.6189H278.258V18.3096Z"/>
+</mask>
+<path d="M278.258 18.3096H312.629V35.6189H278.258V18.3096Z" fill="white"/>
+<path d="M312.629 35.6189V35.237H278.258V35.6189V36.0008H312.629V35.6189Z" fill="#F0F0F0" mask="url(#path-88-inside-29_10601_10219)"/>
+<rect x="286.519" y="25.9639" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-91-inside-30_10601_10219" fill="white">
+<path d="M278.258 35.6191H312.629V52.9285H278.258V35.6191Z"/>
+</mask>
+<path d="M278.258 35.6191H312.629V52.9285H278.258V35.6191Z" fill="#F0F0F0"/>
+<path d="M312.629 52.9285V52.5466H278.258V52.9285V53.3104H312.629V52.9285Z" fill="#F0F0F0" mask="url(#path-91-inside-30_10601_10219)"/>
+<rect x="286.519" y="43.2734" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-94-inside-31_10601_10219" fill="white">
+<path d="M278.258 52.9277H312.629V70.2371H278.258V52.9277Z"/>
+</mask>
+<path d="M278.258 52.9277H312.629V70.2371H278.258V52.9277Z" fill="white"/>
+<path d="M312.629 70.2371V69.8552H278.258V70.2371V70.619H312.629V70.2371Z" fill="#F0F0F0" mask="url(#path-94-inside-31_10601_10219)"/>
+<rect x="286.519" y="60.582" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-97-inside-32_10601_10219" fill="white">
+<path d="M278.258 70.2373H312.629V87.5467H278.258V70.2373Z"/>
+</mask>
+<path d="M278.258 70.2373H312.629V87.5467H278.258V70.2373Z" fill="#F0F0F0"/>
+<path d="M312.629 87.5467V87.1648H278.258V87.5467V87.9286H312.629V87.5467Z" fill="#F0F0F0" mask="url(#path-97-inside-32_10601_10219)"/>
+<rect x="286.519" y="77.8916" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-100-inside-33_10601_10219" fill="white">
+<path d="M278.258 87.5469H312.629V104.856H278.258V87.5469Z"/>
+</mask>
+<path d="M278.258 87.5469H312.629V104.856H278.258V87.5469Z" fill="white"/>
+<path d="M312.629 104.856V104.474H278.258V104.856V105.238H312.629V104.856Z" fill="#F0F0F0" mask="url(#path-100-inside-33_10601_10219)"/>
+<rect x="286.519" y="95.2012" width="20" height="2" fill="#D9D9D9"/>
+<mask id="path-103-inside-34_10601_10219" fill="white">
+<path d="M278.258 104.856H312.629V122.166H278.258V104.856Z"/>
+</mask>
+<path d="M278.258 104.856H312.629V122.166H278.258V104.856Z" fill="#F0F0F0"/>
+<path d="M312.629 122.166V121.784H278.258V122.166V122.548H312.629V122.166Z" fill="#F0F0F0" mask="url(#path-103-inside-34_10601_10219)"/>
+<rect x="286.519" y="112.511" width="20" height="2" fill="#D9D9D9"/>
+<rect width="34.3709" height="17.3094" transform="translate(312.629 1)" fill="#BFBFBF"/>
+<rect x="326.889" y="8.6543" width="14" height="2" fill="#D9D9D9"/>
+<mask id="path-107-inside-35_10601_10219" fill="white">
+<path d="M312.629 18.3096H347V35.6189H312.629V18.3096Z"/>
+</mask>
+<path d="M312.629 18.3096H347V35.6189H312.629V18.3096Z" fill="white"/>
+<path d="M347 35.6189V35.237H312.629V35.6189V36.0008H347V35.6189Z" fill="#F0F0F0" mask="url(#path-107-inside-35_10601_10219)"/>
+<rect x="320.889" y="25.9639" width="20" height="2" fill="#8C8C8C"/>
+<mask id="path-110-inside-36_10601_10219" fill="white">
+<path d="M312.629 35.6191H347V52.9285H312.629V35.6191Z"/>
+</mask>
+<path d="M312.629 35.6191H347V52.9285H312.629V35.6191Z" fill="#F0F0F0"/>
+<path d="M347 52.9285V52.5466H312.629V52.9285V53.3104H347V52.9285Z" fill="#F0F0F0" mask="url(#path-110-inside-36_10601_10219)"/>
+<rect x="320.889" y="43.2734" width="20" height="2" fill="#8C8C8C"/>
+<mask id="path-113-inside-37_10601_10219" fill="white">
+<path d="M312.629 52.9277H347V70.2371H312.629V52.9277Z"/>
+</mask>
+<path d="M312.629 52.9277H347V70.2371H312.629V52.9277Z" fill="white"/>
+<path d="M347 70.2371V69.8552H312.629V70.2371V70.619H347V70.2371Z" fill="#F0F0F0" mask="url(#path-113-inside-37_10601_10219)"/>
+<rect x="320.889" y="60.582" width="20" height="2" fill="#8C8C8C"/>
+<mask id="path-116-inside-38_10601_10219" fill="white">
+<path d="M312.629 70.2373H347V87.5467H312.629V70.2373Z"/>
+</mask>
+<path d="M312.629 70.2373H347V87.5467H312.629V70.2373Z" fill="#F0F0F0"/>
+<path d="M347 87.5467V87.1648H312.629V87.5467V87.9286H347V87.5467Z" fill="#F0F0F0" mask="url(#path-116-inside-38_10601_10219)"/>
+<rect x="320.889" y="77.8916" width="20" height="2" fill="#8C8C8C"/>
+<mask id="path-119-inside-39_10601_10219" fill="white">
+<path d="M312.629 87.5469H347V104.856H312.629V87.5469Z"/>
+</mask>
+<path d="M312.629 87.5469H347V104.856H312.629V87.5469Z" fill="white"/>
+<path d="M347 104.856V104.474H312.629V104.856V105.238H347V104.856Z" fill="#F0F0F0" mask="url(#path-119-inside-39_10601_10219)"/>
+<rect x="320.889" y="95.2012" width="20" height="2" fill="#8C8C8C"/>
+<mask id="path-122-inside-40_10601_10219" fill="white">
+<path d="M312.629 104.856H347V122.166H312.629V104.856Z"/>
+</mask>
+<path d="M312.629 104.856H347V122.166H312.629V104.856Z" fill="#F0F0F0"/>
+<path d="M347 122.166V121.784H312.629V122.166V122.548H347V122.166Z" fill="#F0F0F0" mask="url(#path-122-inside-40_10601_10219)"/>
+<rect x="320.889" y="112.511" width="20" height="2" fill="#8C8C8C"/>
+</svg>

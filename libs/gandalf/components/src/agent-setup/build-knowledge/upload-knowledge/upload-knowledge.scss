@@ -146,6 +146,144 @@
       border: 0px;
     }
   }
+
+  &-or-section {
+    @include flexGap(column, 16px);
+    align-items: center;
+    margin: 16px 0;
+  }
+
+  &-or-divider {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background-color: #e0e0e0;
+      z-index: 1;
+    }
+  }
+
+  &-or-text {
+    background-color: #ffffff;
+    padding: 0 16px;
+    color: #8c8c8c;
+    font-size: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  &-sample {
+    @include flexGap(column, 12px);
+    align-items: center;
+    text-align: center;
+    padding: 0 24px;
+
+    &-text {
+      color: #595959;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    &-button {
+      background-color: #f0f9ff;
+      border: 1px solid #91d5ff;
+      color: #1890ff;
+      font-weight: 500;
+      
+      &:hover {
+        background-color: #e6f7ff;
+        border-color: #40a9ff;
+      }
+    }
+  }
+
+  &-training-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 1000;
+  }
+
+  &-training-drawer {
+    background: white;
+    border-radius: 16px 16px 0 0;
+    padding: 32px;
+    width: 100%;
+    max-height: 80vh;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+    animation: slideUpFromBottom 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transform-origin: bottom;
+  }
+
+  &-training-content {
+    @include flexGap(column, 16px);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  &-training-image {
+    width: 200px;
+    height: 200px;
+  }
+
+  &-training-heading {
+    color: #262626;
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  &-training-text {
+    @include flexGap(column, 8px);
+    align-items: center;
+    text-align: center;
+  }
+
+  &-training-ready-heading {
+    color: #262626;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  &-training-test-button {
+    background: linear-gradient(135deg, #40A9FF 0%, #9C3FFF 100%);
+    color: white;
+    border: none;
+    margin-top: 16px;
+    min-width: 200px;
+    height: 48px;
+    font-weight: 600;
+    
+    &:hover {
+      background: linear-gradient(135deg, #1890FF 0%, #8B2FE8 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(64, 169, 255, 0.3);
+    }
+  }
+}
+
+@keyframes slideUpFromBottom {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media screen and (min-width: 600px) {

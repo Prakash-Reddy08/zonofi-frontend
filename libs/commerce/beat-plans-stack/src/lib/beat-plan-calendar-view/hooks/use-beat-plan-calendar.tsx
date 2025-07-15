@@ -233,10 +233,11 @@ export function useBeatPlanCalendar({
     }
   }, [useActivityRes]);
 
-  const getUserActivity = () => {
+  const getUserActivity = (teamMemberId?: string) => {
     getUserActivityReq({
       sellerWorkspaceId: workSpace.id,
       isSeller: workSpace.isSeller ?? true,
+      ...(teamMemberId ? { teamMemberId } : {}),
       startDate: moment(hoveredEvents?.[0]?.date)
         ?.format('YYYY-MM-DD')
         ?.toString(),
@@ -301,6 +302,11 @@ export function useBeatPlanCalendar({
     fetchLocation();
   }, [updateCustomer]);
 
+  const selectedTeamMembers = hoveredEvents?.map((x) => ({
+    value: x?.resource?.member?.teamMemberId,
+    label: x?.resource?.member?.teamMemberName,
+  }));
+
   return {
     currentMonth,
     daysOfWeek,
@@ -337,5 +343,6 @@ export function useBeatPlanCalendar({
     isOpenActivities,
     setIsOpenActivities,
     getUserActivity,
+    selectedTeamMembers,
   };
 }

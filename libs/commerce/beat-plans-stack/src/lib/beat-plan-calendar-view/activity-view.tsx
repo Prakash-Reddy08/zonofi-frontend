@@ -1,9 +1,9 @@
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import React, { useMemo } from 'react';
+import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import React, { useMemo, useState } from 'react';
 import moment from 'moment';
 import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoSelect } from '@zonofi/zo-components';
 import { UseActivityTabState, UseGoogleMapState } from './modal';
 import { List, ListSubheader } from '@mui/material';
 import './activity-view.scss';
@@ -14,10 +14,24 @@ interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
   visitId?: string;
+  getUserActivity: (teamMemberId?: string | undefined) => void;
+  selectedTeamMembers: {
+    value: string;
+    label: string;
+  }[];
+  closeActivities: () => void;
 }
 export const ActivityView = (props: ActivityViewProps) => {
-  const { activityData, mapData, visitId } = props;
+  const {
+    activityData,
+    mapData,
+    visitId,
+    getUserActivity,
+    selectedTeamMembers,
+    closeActivities,
+  } = props;
   const { selectedDate, VisitsRes } = activityData;
+  const [selectedMember, setSelectedMember] = useState('');
 
   const teamColors = useMemo(() => {
     const data = VisitsRes || [];
@@ -49,14 +63,109 @@ export const ActivityView = (props: ActivityViewProps) => {
     <div className="beat-plans-calender-activity-view">
       <div className="beat-plans-calender-activity-header">
         <div className="beat-plans-calender-date-activity">
-          <GetString
-            text={`${moment(selectedDate).format('DD MMM YYYY')}`}
-            fontColor="#414854"
-            fontStyle="semibold"
-            fontSize="14px"
-          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              margin: '12px 16px',
+              width: '100%',
+            }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <img
+                src={SHARED_SVGS.CalendarIcon}
+                style={{ height: 20, ...globalStyles.mR8 }}
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                }}
+              >
+                <GetString
+                  text={`${moment(selectedDate).format('DD MMM YYYY')}`}
+                  fontColor="#414854"
+                  fontStyle="semibold"
+                  fontSize="16px"
+                />
+                <GetString
+                  text={`Route: blaw blaw`}
+                  fontColor="#595959"
+                  fontSize="12px"
+                />
+              </div>
+            </div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: '8px',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.GroupTabIconComponent}
+                colors={{
+                  fill: '#000',
+                }}
+                height={20}
+                width={20}
+              />
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                alt=""
+                style={{ cursor: 'pointer', height: 20 }}
+                onClick={() => {
+                  closeActivities();
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
+      <div
+        style={{
+          padding: '8px 12px',
+          backgroundColor: '#fff',
+          borderBottom: '1px solid #D9D9D9',
+        }}
+      >
+        <ZoSelect
+          options={selectedTeamMembers?.map((x) => ({
+            label: x?.label,
+            value: x?.label,
+          }))}
+          value={selectedMember ?? ''}
+          onSelectValue={(val) => {
+            const id = selectedTeamMembers?.find(
+              (x) => x?.label === val
+            )?.value;
+            setSelectedMember(val);
+            getUserActivity(id);
+          }}
+          fontSize={14}
+          customInputStyle={{
+            height: '36px',
+            //@ts-ignore
+            '& .MuiOutlinedInput-notchedOutline': {
+              height: '36px',
+            },
+          }}
+          startAdornment={
+            <img src={SHARED_SVGS.MemberIcon} alt="" style={{ height: 20 }} />
+          }
+          isSearch
+          customMenuStyles={{ maxHeight: '400px' }}
+          selectInputStyle={{ fontSize: '14px' }}
+          placeholder={'All Team Members'}
+          singleSelect
+        />
+      </div>
+
       <List
         className="beat-plans-calender-timeline-wrapper"
         sx={{

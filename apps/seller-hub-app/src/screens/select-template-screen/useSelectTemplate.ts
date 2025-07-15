@@ -23,7 +23,7 @@ export const useSelectTemplate = () => {
       SelectedTemplateType.PARENT_PRODUCT_CATALOGUE
     );
   const [showPDFDrawer, setShowPDFDrawer] = useState<boolean>(false);
-  // const [generatedPDF, setGeneratedPDF] = useState<string | null>(null);
+  const [generatedPDF, setGeneratedPDF] = useState<string | null>(null);
 
   const handleSelectTemplate = (template: SelectedTemplateType) => {
     dispatch(updateSelectedTemplate(template));
@@ -49,11 +49,13 @@ export const useSelectTemplate = () => {
     setShowPDFDrawer(true);
   };
 
-  // useEffect(() => {
-  //   if (generatePDFResponse.isSuccess && generatePDFResponse.data) {
-  //     setGeneratedPDF(generatePDFResponse.data);
-  //   }
-  // }, [generatePDFResponse]);
+  useEffect(() => {
+    console.log('Generate PDF Response: ', generatePDFResponse);
+    if (generatePDFResponse?.isSuccess && generatePDFResponse?.data) {
+      console.log('Generated PDF: ', generatePDFResponse.data);
+      setGeneratedPDF(generatePDFResponse.data);
+    }
+  }, [generatePDFResponse]);
 
   return {
     selectedTemplate,
@@ -61,8 +63,8 @@ export const useSelectTemplate = () => {
     onGeneratePDF: handleGeneratePDF,
     showPDFDrawer,
     setShowPDFDrawer,
-    // generatedPDF,
-    // setGeneratedPDF,
+    generatedPDF,
+    setGeneratedPDF,
     generatePDFResponse,
   };
 };

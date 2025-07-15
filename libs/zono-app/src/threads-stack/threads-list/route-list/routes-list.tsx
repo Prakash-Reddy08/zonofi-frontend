@@ -42,10 +42,10 @@ export const RoutesList: React.FC = () => {
       estimatedItemSize={180}
       data={response.data || []}
       renderItem={({
-        item: { routeId, route },
+        item: { routeId, route, id },
       }: {
         item: RouteScheduleResponse;
-      }) => <RouteItem id={routeId} routeName={route?.name} />}
+      }) => <RouteItem id={routeId} scheduleId={id} routeName={route?.name} />}
       keyExtractor={(item) => item.id}
       ItemSeparatorComponent={ItemSeparator}
       ListEmptyComponent={

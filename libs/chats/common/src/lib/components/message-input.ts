@@ -130,7 +130,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
-              const fileId = uuid.v4() as string;
+              const fileId = uuidv4() as string;
               const fileInfo: Media = {
                 _id: fileId,
                 name: file.name,

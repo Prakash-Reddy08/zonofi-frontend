@@ -491,7 +491,7 @@ export const useAcceptPayment = () => {
       const activity = {
         type: 'upload',
         intent: 'payment',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,

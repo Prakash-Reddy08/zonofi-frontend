@@ -30,8 +30,8 @@ import {
   getTourProgress,
   initializeUserChecklist,
   initializeUserWorkspace,
+  fetchJTBDData,
 } from '@zonofi/seller-tour-stack';
-import { fetchJTBDData } from '@zonofi/seller-tour-stack';
 
 declare global {
   interface Window {
@@ -196,6 +196,7 @@ export const HomeLayout: React.FC = () => {
           await initializeUserChecklist(userId);
           await initializeUserWorkspace(userId);
           fetchJTBDData();
+          console.log('fetching data for tour from firebase');
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
