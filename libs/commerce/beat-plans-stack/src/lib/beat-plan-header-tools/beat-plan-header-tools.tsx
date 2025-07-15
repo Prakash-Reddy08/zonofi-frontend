@@ -8,12 +8,14 @@ interface BeatPlanHeaderProps {
   beatPlanViewType?: BeatPlanViewType;
   setBeatPlanViewType?: Dispatch<SetStateAction<BeatPlanViewType>>;
   showViewType?: boolean;
+  showCreateBeatPlans?: boolean;
 }
 
 export const BeatPlanHeaderTools: React.FC<BeatPlanHeaderProps> = ({
   beatPlanViewType,
   setBeatPlanViewType,
   showViewType = true,
+  showCreateBeatPlans = true,
 }) => {
   const [popup, setPopup] = useState(false);
   return (
@@ -34,7 +36,10 @@ export const BeatPlanHeaderTools: React.FC<BeatPlanHeaderProps> = ({
             backgroundColor: '#BFBFBF',
           }}
         /> */}
-      <CreateBeatPlanDropdown popup={popup} setPopup={setPopup} />
+      {showCreateBeatPlans && (
+        <CreateBeatPlanDropdown popup={popup} setPopup={setPopup} />
+      )}
+
       {showViewType && (
         <>
           <div

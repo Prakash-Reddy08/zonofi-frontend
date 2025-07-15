@@ -182,6 +182,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
               <BeatPlanHeaderTools
                 beatPlanViewType={beatPlanViewType}
                 setBeatPlanViewType={setBeatPlanViewType}
+                showCreateBeatPlans={false}
               />
             </div>
 

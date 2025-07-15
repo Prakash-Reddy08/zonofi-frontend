@@ -341,6 +341,7 @@ export const BeatPlanScreen: React.FC = () => {
                   <BeatPlanHeaderTools
                     beatPlanViewType={beatPlanViewType}
                     setBeatPlanViewType={setBeatPlanViewType}
+                    showCreateBeatPlans={false}
                   />,
                 ]}
                 search={{
