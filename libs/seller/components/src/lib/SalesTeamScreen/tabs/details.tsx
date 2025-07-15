@@ -413,7 +413,7 @@ export const Details = (props: DetailsProps) => {
             />
           </span>
         )}
-        {!isEmpty(salesManData.userType) && userType.name !== 'Member' && (
+        {!isEmpty(salesManData.userType) && userType?.name !== 'Member' && (
           <div>
             <div style={{ display: 'flex', gap: 4 }}>
               <GetString

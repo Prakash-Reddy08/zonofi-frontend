@@ -103,7 +103,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const [isMobileEdit, setIsMobileEdit] = useState(false);
   const userId = useAppSelector(getUserId);
 
-  const userTypeOptions = ['CFA', 'Sales', 'Member'];
+  const userTypeOptions = ['CFA', 'Member'];
   const loggedInUserType = useGetLoggedInUserType();
   const userTypesOpt = ['Member'];
   const userRoleOptions = ['Member', 'Admin'];
