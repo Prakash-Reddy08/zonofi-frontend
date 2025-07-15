@@ -95,7 +95,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
   }, [visits?.lat, visits?.lng]);
   return (
     <>
-      <div className="visited-card">
+      <div className="visited-card" style>
         <div className="visited-card-user-avatar">
           <Avatar
             size={32}
@@ -105,46 +105,203 @@ const VisitedCard = (props: VisitedCarsProps) => {
           <div className="visited-card-user-info">
             <GetString
               text={visits?.customerDetails?.name ?? ''}
-              onClick={() => {
-                setSelectedId(visits?.customerDetails?.id ?? '');
-              }}
+              // onClick={() => {
+              //   setSelectedId(visits?.customerDetails?.id ?? '');
+              // }}
               fontSize="14px"
-              fontColor="#32A7E8"
+              fontColor="#262626"
               fontStyle="semibold"
-              style={{
-                textTransform: 'capitalize',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-              }}
             />
-            {!isEmpty(visits?.customerDetails?.phone) && (
-              <GetString
-                text={`+91 ${visits?.customerDetails?.phone?.slice(3)}`}
-                fontSize="12px"
-                fontColor="#758195"
-              />
-            )}
+
             <GetString
-              fontColor="#758195"
-              fontSize="12px"
-              text={`Address: ${
-                !isEmpty(visits?.customerDetails?.physicalAddress?.address1)
-                  ? visits?.customerDetails?.physicalAddress?.address1
-                  : 'NA'
-              }`}
-            />
-            <GetString
-              text={`Lat & Long: ${
-                !isEmpty(visits?.customerDetails?.location)
-                  ? `${visits?.customerDetails?.location}`
-                  : 'NA'
-              }`}
+              text={
+                !isEmpty(visits?.customerDetails?.phone)
+                  ? `+91 ${visits?.customerDetails?.phone?.slice(3)}`
+                  : '+91 xxxxxxxxxx'
+              }
               fontSize="12px"
               fontColor="#758195"
             />
           </div>
         </div>
-        <div style={{ border: '1px solid #EEEFF2', margin: '0 -16px' }} />
+        <div style={{ border: '1px solid #F5F5F5', margin: '0 -16px' }} />
+
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlFlexStart,
+          }}
+        >
+          <img
+            alt="location"
+            src={SHARED_SVGS.LocationCheckIn}
+            height={'24px'}
+            width={'24px'}
+          />
+          <div className="visited-card-location-detail">
+            <GetString
+              text={`${moment(visits?.visitedDateTime).format(
+                'h:mm A'
+              )} Check In`}
+              fontSize="12px"
+              fontColor="#151515"
+              fontStyle="semibold"
+            />
+            <GetString
+              text={`Address: ${isEmpty(location) ? '-' : location}`}
+              fontSize="12px"
+              fontColor="#44546F"
+            />
+            <GetString
+              text={` Lat & Long: ${visits?.lat}, ${visits?.lng}`}
+              fontSize="12px"
+              fontColor="#44546F"
+            />
+            <div className="visited-card-status">
+              {getLocationStatus().icon}
+              {getLocationStatus().message}
+            </div>
+            {/* {getLocationStatus().btnText && !modifyLocation && (
+              <Button
+                //@ts-ignore
+                onClick={() => getLocationStatus()?.onButtonClick(visits?.id)}
+                style={{
+                  fontFamily: 'Segoe-UI-VF',
+                  fontSize: '14px',
+                  color: 'white',
+                  padding: '4px 12px',
+                  maxWidth: 'fit-content',
+                  borderRadius: '8px',
+                  backgroundColor: '#32A7E8',
+                  boxShadow: 'none',
+                  textTransform: 'capitalize',
+                }}
+              >
+                {getLocationStatus().btnText}
+              </Button>
+            )} */}
+            {/* here */}
+            {modifyLocation === visits?.id && (
+              <>
+                <div
+                  style={{
+                    border: '1px solid #EEEFF2',
+                    margin: '12px 0px',
+                  }}
+                />
+                <GetString
+                  text={
+                    isEmpty(
+                      visits?.customerDetails?.physicalAddress?.address1
+                    ) ||
+                    isEmpty(visits?.customerDetails?.physicalAddress?.address2)
+                      ? 'Find the location from below'
+                      : 'Choose the location or search and find the location from below'
+                  }
+                  fontColor="#44546F"
+                  fontSize="12px"
+                />
+                {visits?.locationStatus !== VisitLocationStatus.UNAVAILABLE &&
+                  (!isEmpty(
+                    visits?.customerDetails?.physicalAddress?.address1
+                  ) ||
+                    !isEmpty(
+                      visits?.customerDetails?.physicalAddress?.address2
+                    )) && (
+                    <div className="visited-card-address-suggestion">
+                      <Radio
+                        size="small"
+                        checked={false}
+                        onChange={() => {}}
+                        style={{
+                          padding: '0px',
+                          color: `${true ? '#758195' : '#32A7E8'}`,
+                        }}
+                      />
+                      <div className="visited-card-location-detail">
+                        <GetString
+                          text={`${visits?.customerDetails?.physicalAddress?.address1} ${visits?.customerDetails?.physicalAddress?.address2}`}
+                          fontColor="#44546F"
+                          fontSize="12px"
+                        />
+                      </div>
+                    </div>
+                  )}
+                <div
+                  style={{
+                    border: '1px solid #EEEFF2',
+                    margin: '12px 0px',
+                  }}
+                />
+                <MultiSelect
+                  endAdornment={
+                    <img alt="search-glass" src={SHARED_SVGS.searchIcon} />
+                  }
+                  singleSelect={true}
+                  setAvatar={
+                    <img
+                      alt="location"
+                      src={SHARED_SVGS.LocationIcon}
+                      width={'24px'}
+                      height={'24px'}
+                    />
+                  }
+                  options={geoAddressOption}
+                  value={{ id: updatedLatLng.id, name: updatedLatLng.name }}
+                  onSelectValue={(val) => {
+                    setUpdatedLatLng(val);
+                  }}
+                  placeholder={'Search Location'}
+                  customInputStyle={{
+                    minHeight: '36px',
+                    padding: '0px',
+                  }}
+                  customMultiSelectStyle={{ width: '100%' }}
+                />
+                <div className="visited-card-update-user">
+                  <img
+                    alt="check-box"
+                    src={
+                      updateCustomer === visits?.id
+                        ? SHARED_SVGS.CheckBoxZonoBlue
+                        : SHARED_SVGS.UncheckedBox
+                    }
+                    onClick={() => {
+                      updateCustomer === ''
+                        ? setUpdateCustomer(visits?.id)
+                        : setUpdateCustomer('');
+                    }}
+                  />
+                  <GetString
+                    text="Update address in customer profile"
+                    fontSize="12px"
+                    fontColor="#44546F"
+                  />
+                </div>
+                <DualButton
+                  primary={{
+                    text: 'Save Location',
+                    width: '130px',
+                    onClick: () => updateLoaction(visits?.id),
+                  }}
+                  secondary={{
+                    text: 'Cancel',
+                    width: '130px',
+                    fontColor: '#44546F',
+                    onClick: () => {
+                      setModifyLocation('');
+                      setUpdatedLatLng({
+                        name: '',
+                        id: '',
+                        latLng: { lat: null, lng: null },
+                      });
+                    },
+                  }}
+                />
+              </>
+            )}
+          </div>
+        </div>
         {visits?.activities?.orders?.map((order) => (
           <>
             <div className="visited-card-user-avatar">
@@ -232,185 +389,6 @@ const VisitedCard = (props: VisitedCarsProps) => {
           </>
         ))}
         <div className="visited-card-loaction">
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlFlexStart,
-            }}
-          >
-            <img
-              alt="location"
-              src={SHARED_SVGS.LocationCheckIn}
-              height={'24px'}
-              width={'24px'}
-            />
-            <div className="visited-card-location-detail">
-              <GetString
-                text={`${moment(visits?.visitedDateTime).format(
-                  'h:mm A'
-                )} Check In`}
-                fontSize="12px"
-                fontColor="#151515"
-                fontStyle="semibold"
-              />
-              <GetString
-                text={`Address: ${isEmpty(location) ? '-' : location}`}
-                fontSize="12px"
-                fontColor="#44546F"
-              />
-              <GetString
-                text={` Lat & Long: ${visits?.lat}, ${visits?.lng}`}
-                fontSize="12px"
-                fontColor="#44546F"
-              />
-              <div className="visited-card-status">
-                {getLocationStatus().icon}
-                {getLocationStatus().message}
-              </div>
-              {/* {getLocationStatus().btnText && !modifyLocation && (
-              <Button
-                //@ts-ignore
-                onClick={() => getLocationStatus()?.onButtonClick(visits?.id)}
-                style={{
-                  fontFamily: 'Segoe-UI-VF',
-                  fontSize: '14px',
-                  color: 'white',
-                  padding: '4px 12px',
-                  maxWidth: 'fit-content',
-                  borderRadius: '8px',
-                  backgroundColor: '#32A7E8',
-                  boxShadow: 'none',
-                  textTransform: 'capitalize',
-                }}
-              >
-                {getLocationStatus().btnText}
-              </Button>
-            )} */}
-              {/* here */}
-              {modifyLocation === visits?.id && (
-                <>
-                  <div
-                    style={{
-                      border: '1px solid #EEEFF2',
-                      margin: '12px 0px',
-                    }}
-                  />
-                  <GetString
-                    text={
-                      isEmpty(
-                        visits?.customerDetails?.physicalAddress?.address1
-                      ) ||
-                      isEmpty(
-                        visits?.customerDetails?.physicalAddress?.address2
-                      )
-                        ? 'Find the location from below'
-                        : 'Choose the location or search and find the location from below'
-                    }
-                    fontColor="#44546F"
-                    fontSize="12px"
-                  />
-                  {visits?.locationStatus !== VisitLocationStatus.UNAVAILABLE &&
-                    (!isEmpty(
-                      visits?.customerDetails?.physicalAddress?.address1
-                    ) ||
-                      !isEmpty(
-                        visits?.customerDetails?.physicalAddress?.address2
-                      )) && (
-                      <div className="visited-card-address-suggestion">
-                        <Radio
-                          size="small"
-                          checked={false}
-                          onChange={() => {}}
-                          style={{
-                            padding: '0px',
-                            color: `${true ? '#758195' : '#32A7E8'}`,
-                          }}
-                        />
-                        <div className="visited-card-location-detail">
-                          <GetString
-                            text={`${visits?.customerDetails?.physicalAddress?.address1} ${visits?.customerDetails?.physicalAddress?.address2}`}
-                            fontColor="#44546F"
-                            fontSize="12px"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  <div
-                    style={{
-                      border: '1px solid #EEEFF2',
-                      margin: '12px 0px',
-                    }}
-                  />
-                  <MultiSelect
-                    endAdornment={
-                      <img alt="search-glass" src={SHARED_SVGS.searchIcon} />
-                    }
-                    singleSelect={true}
-                    setAvatar={
-                      <img
-                        alt="location"
-                        src={SHARED_SVGS.LocationIcon}
-                        width={'24px'}
-                        height={'24px'}
-                      />
-                    }
-                    options={geoAddressOption}
-                    value={{ id: updatedLatLng.id, name: updatedLatLng.name }}
-                    onSelectValue={(val) => {
-                      setUpdatedLatLng(val);
-                    }}
-                    placeholder={'Search Location'}
-                    customInputStyle={{
-                      minHeight: '36px',
-                      padding: '0px',
-                    }}
-                    customMultiSelectStyle={{ width: '100%' }}
-                  />
-                  <div className="visited-card-update-user">
-                    <img
-                      alt="check-box"
-                      src={
-                        updateCustomer === visits?.id
-                          ? SHARED_SVGS.CheckBoxZonoBlue
-                          : SHARED_SVGS.UncheckedBox
-                      }
-                      onClick={() => {
-                        updateCustomer === ''
-                          ? setUpdateCustomer(visits?.id)
-                          : setUpdateCustomer('');
-                      }}
-                    />
-                    <GetString
-                      text="Update address in customer profile"
-                      fontSize="12px"
-                      fontColor="#44546F"
-                    />
-                  </div>
-                  <DualButton
-                    primary={{
-                      text: 'Save Location',
-                      width: '130px',
-                      onClick: () => updateLoaction(visits?.id),
-                    }}
-                    secondary={{
-                      text: 'Cancel',
-                      width: '130px',
-                      fontColor: '#44546F',
-                      onClick: () => {
-                        setModifyLocation('');
-                        setUpdatedLatLng({
-                          name: '',
-                          id: '',
-                          latLng: { lat: null, lng: null },
-                        });
-                      },
-                    }}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-
           {/* here */}
 
           {!_.isNull(visits?.checkoutTime) && (
