@@ -2,6 +2,7 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ToastNew,
@@ -33,6 +34,8 @@ export const SalesTeamContainer: React.FC = () => {
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
     actionToastData,
+    warningModal,
+    setWarningModal,
     fetchTeamMembersApi,
   } = useSalesTeamContainer();
 
@@ -159,11 +162,20 @@ export const SalesTeamContainer: React.FC = () => {
                   icon: SHARED_SVGS.DeleteIcon,
                   text: 'Delete',
                   onClick: () => {
-                    updateTeamMemberAccessFn(
-                      eachSales?.employeeCode,
-                      eachSales?.isActive,
-                      'delete'
-                    );
+                    setWarningModal({
+                      open: true,
+                      heading: `Delete TeamMember`,
+                      description: `Are you sure you want to proceed delete ${eachSales?.name}?`,
+
+                      onClick: () => {
+                        updateTeamMemberAccessFn(
+                          eachSales?.employeeCode,
+                          eachSales?.isActive,
+                          'delete'
+                        );
+                      },
+                      varient: 'delete',
+                    });
                   },
                   fontColor: '#DD360C',
                 },
@@ -282,6 +294,24 @@ export const SalesTeamContainer: React.FC = () => {
             message={actionToastData.title}
           />
         )}
+        <WarningModal
+          open={warningModal?.open}
+          onClose={() => setWarningModal({ ...warningModal, open: false })}
+          heading={warningModal?.heading}
+          content={warningModal?.description}
+          primaryButton={{
+            text: 'Delete',
+            onPress: () => {
+              warningModal?.onClick && warningModal?.onClick();
+              setWarningModal({ ...warningModal, open: false });
+            },
+          }}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal({ ...warningModal, open: false }),
+          }}
+          warningIcon={SHARED_PNGS.Delete}
+        />
       </div>
     </div>
   );

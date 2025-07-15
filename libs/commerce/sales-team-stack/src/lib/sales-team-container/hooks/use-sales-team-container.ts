@@ -35,6 +35,14 @@ export const useSalesTeamContainer = () => {
       code: '',
       role: '',
     });
+
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
   const actionToastData = useAppSelector(getActionToastData);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -120,5 +128,7 @@ export const useSalesTeamContainer = () => {
     updateTeamMemberAccessFn,
     actionToastData,
     fetchTeamMembersApi,
+    setWarningModal,
+    warningModal,
   };
 };
