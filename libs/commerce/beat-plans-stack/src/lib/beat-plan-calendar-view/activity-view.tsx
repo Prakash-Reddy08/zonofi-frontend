@@ -59,6 +59,12 @@ export const ActivityView = (props: ActivityViewProps) => {
     }, {});
   }, [VisitsRes]);
 
+  const tmOptions =
+    selectedTeamMembers?.map((x) => ({
+      label: x?.label,
+      value: x?.label,
+    })) ?? [];
+
   return (
     <div className="beat-plans-calender-activity-view">
       <div className="beat-plans-calender-activity-header">
@@ -135,33 +141,32 @@ export const ActivityView = (props: ActivityViewProps) => {
         }}
       >
         <ZoSelect
-          options={selectedTeamMembers?.map((x) => ({
-            label: x?.label,
-            value: x?.label,
-          }))}
-          value={selectedMember ?? ''}
+          options={[
+            { label: 'All Team Members', value: 'All Team Members' },
+            ...tmOptions,
+          ]}
+          value={
+            !_.isEmpty(selectedMember) ? selectedMember : 'All Team Members'
+          }
           onSelectValue={(val) => {
             const id = selectedTeamMembers?.find(
               (x) => x?.label === val
             )?.value;
             setSelectedMember(val);
-            getUserActivity(id);
+            if (val === 'All Team Members') {
+              getUserActivity();
+            } else {
+              getUserActivity(id);
+            }
           }}
           fontSize={14}
-          customInputStyle={{
-            height: '36px',
-            //@ts-ignore
-            '& .MuiOutlinedInput-notchedOutline': {
-              height: '36px',
-            },
-          }}
           startAdornment={
             <img src={SHARED_SVGS.MemberIcon} alt="" style={{ height: 20 }} />
           }
           isSearch
           customMenuStyles={{ maxHeight: '400px' }}
           selectInputStyle={{ fontSize: '14px' }}
-          placeholder={'All Team Members'}
+          placeholder={'select'}
           singleSelect
         />
       </div>

@@ -9,6 +9,7 @@ import {
 import { EChartsOption } from 'echarts';
 import React, { useEffect, useState } from 'react';
 import colorPalettes from '../utils/color-palettes';
+import { greenArrowDataUri, redArrowDataUri } from '../utils/svgs';
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -266,7 +267,7 @@ export const useMonthlySalesTrends = () => {
         const primaryMetricData = getMetricValue(metrics, selectedMetric.id);
         const percentInc = parseFloat(primaryMetricData.percentInc || '0');
         const percentColor = percentInc >= 0 ? 'positive' : 'negative';
-        const arrow = percentInc >= 0 ? '↑' : '↓';
+        const arrow = percentInc >= 0 ? greenArrowDataUri : redArrowDataUri;
 
         const primaryValue = primaryMetricData.isLakhs
           ? toLakhs(primaryMetricData.value)
@@ -296,7 +297,7 @@ export const useMonthlySalesTrends = () => {
         </div>
       </div>
       <div class="monthly-sales-trends-change-percent ${percentColor}">
-        ${arrow} ${primaryMetricData.percentInc || '0'}% 
+        <img width=10 src="${arrow}"/> ${primaryMetricData.percentInc || '0'}% 
         <span class="monthly-sales-trends-prev-month">
           ${
             isMeetingsMetrics
@@ -435,8 +436,8 @@ export const useMonthlySalesTrends = () => {
               fontFamily: 'Segoe-UI-VF',
               color: '#262626',
               align: 'center',
-              verticalAlign: 'middle',
-              //   position: ['50%', '50%'],
+              position: ['50%', '45%'],
+              lineHeight: 16,
               formatter: function (params: any) {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);

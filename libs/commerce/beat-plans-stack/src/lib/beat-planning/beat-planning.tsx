@@ -45,6 +45,7 @@ interface BeatPropsPalanning {
   beatPlanType: string;
   onCreateBeatPlan: () => void;
   onUpdateBeatPlan: () => void;
+  getTeamMembers: (searchKey?: string | undefined) => void;
   teamMemberIdQueryParams?: string;
 }
 
@@ -65,6 +66,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   beatPlanType,
   onCreateBeatPlan,
   onUpdateBeatPlan,
+  getTeamMembers,
   teamMemberIdQueryParams,
 }) => {
   const dateButtonRef = useRef<HTMLDivElement | null>(null);
@@ -199,11 +201,15 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             }))}
             required={true}
             showAvatar={true}
+            onSearchKeyEnter={(text: string) => {
+              getTeamMembers(text);
+            }}
             value={beatPlanningState?.teamMember?.value}
             onSelectValue={(value) => {
               const findSelectedId = teamMembersList?.find(
                 (eachTeam) => eachTeam?.value === value
               );
+
               onChange('teamMember', {
                 id: findSelectedId?.id,
                 name: findSelectedId?.value,

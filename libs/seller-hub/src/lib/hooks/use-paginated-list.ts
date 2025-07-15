@@ -56,7 +56,6 @@ export const usePaginatedList = <T>({
   };
 
   useEffect(() => {
-    setData([]);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
     setPageNo(1);

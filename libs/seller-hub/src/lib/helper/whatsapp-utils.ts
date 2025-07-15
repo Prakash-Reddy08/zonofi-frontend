@@ -1,4 +1,4 @@
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
 export const onClickBackToWhatsapp = ({
   whatsappPhoneNo,

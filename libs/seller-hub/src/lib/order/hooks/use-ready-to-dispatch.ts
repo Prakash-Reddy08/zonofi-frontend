@@ -5,7 +5,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { useEffect, useState } from 'react';
 import { getDocumentAsync, getFileSize } from '../../helper';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 export interface InvoiceDetailsProps {
   orderNumbers: string[];

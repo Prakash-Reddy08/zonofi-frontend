@@ -84,14 +84,18 @@ export const ProductsTable: React.FC<{
                           colSpan={columns.length}
                           className="seller-font-size-small primary-font-semibold"
                         >
-                          {subRow?.original?.parentSku
-                            ? `SKU: ${subRow?.original?.parentSku}`
-                            : ''}
-                          {' - '}
-                          <span className="products-table-link">
-                            Preview{' '}
-                            <img src={SHARED_SVGS.ExternalLinkBlueIcon} />
-                          </span>
+                          <div className="products-table-parent">
+                            <span>
+                              {subRow?.original?.parentSku
+                                ? `SKU: ${subRow?.original?.parentSku}`
+                                : ''}
+                            </span>
+                            {' - '}
+                            <div className="products-table-link">
+                              <span>Preview </span>
+                              <img src={SHARED_SVGS.ExternalLinkBlueIcon} />
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     );
