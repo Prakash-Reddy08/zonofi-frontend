@@ -25,6 +25,7 @@ import {
   getTourDataFromFirbase,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
@@ -89,10 +90,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
 }) => {
   const userId = useAppSelector(getUserId);
   const navigate = useNavigate();
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -336,16 +333,28 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
-                      isChecklistSidebarRendering &&
-                        !updatedChecklistItemsStatus[userId]?.find(
-                          (item) => item?.title === 'Create Campaign'
-                        )?.isCompleted;
+                      if (isTourActive) {
+                        if (activeTourStepIndex === 10) {
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourStepIndex + 1
+                            )
+                          );
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (item) => item?.order === activeChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                          dispatch(updateShowChecklistCompletionModal(3));
+                        }
+                      } else {
+                        updateTourItemsThroughNormalFlow(
+                          false,
+                          tourDataFromFirebase,
+                          9
+                        );
+                      }
                       onButtonClick();
-                      isChecklistSidebarRendering &&
-                        !updatedChecklistItemsStatus[userId]?.find(
-                          (item) => item?.title === 'Create Campaign'
-                        )?.isCompleted &&
-                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     }
                   },
                   styles: {
