@@ -10,7 +10,7 @@ import {
   UpsertEventRequest,
   UpsertEventResponse,
 } from './model';
-import { getJTBDEvents, updateFetchEventsResponse } from './slice';
+import { updateFetchEventsResponse } from './slice';
 
 export const JTBDApi = Api.injectEndpoints({
   endpoints: (builder) => ({

@@ -94,7 +94,8 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'manage-prices': [
       {
-        target: '.tour-add-product-selector',
+        target:
+          '.create-product-pop-up .create-product-pop-up-item:nth-child(2)',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
@@ -140,7 +141,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'upload-catalogue': [
       {
-        target: '.cloud-upload-container .upload-btn',
+        target: '.cloud-upload-container .body .drop-area',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
@@ -149,8 +150,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '10%',
-              top: '-6%',
+              left: '5%',
             },
           },
         },

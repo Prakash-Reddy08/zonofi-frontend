@@ -231,3 +231,5 @@ export interface JTBDItemData {
   navigateUrl?: string;
   tooltipConfig?: string;
 }
+
+export type JTBDStatus = 'in-progress' | 'not-started' | 'completed';
