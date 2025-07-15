@@ -39,7 +39,7 @@ export const useProductDetailsParentDrawer = ({ productId }: Props) => {
             if (i?.facetValue === facetValue) {
               return {
                 ...i,
-                isActive: !i?.isActive,
+                isActive: true,
               };
             }
 
