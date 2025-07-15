@@ -164,7 +164,11 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
             onClick={startAgentTraining}
             disabled={isEmpty(knowledgeFiles)}
             label={'Upload & Train the Agent'}
-            endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
+            endIcon={
+              isEmpty(knowledgeFiles) ? null : (
+                <img src={SVGS.RightArrowIcon} alt="" />
+              )
+            }
             className="upload-knowledge-footer-continue"
           />
         </div>

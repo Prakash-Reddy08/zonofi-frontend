@@ -116,7 +116,9 @@ export const ChatWithAgent: React.FC<ChatWithAgentProps> = ({
           onClick={onContinueClick}
           label={'Deploy Agent'}
           disabled={goodResCounter < 1}
-          endIcon={<img src={SVGS.RightArrowIcon} alt="" />}
+          endIcon={
+            goodResCounter < 1 ? null : <img src={SVGS.RightArrowIcon} alt="" />
+          }
           className="chat-with-agent-footer-continue"
         />
       </div>
