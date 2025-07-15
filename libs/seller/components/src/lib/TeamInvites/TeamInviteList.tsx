@@ -731,7 +731,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         customer: {
           text: 'Assign',
           value: item?.teamCustomers,
-          hide: item?.userType !== 'CFA',
+          hide: item?.inviteType === 'teamowner',
           onPress: () => {
             teamMemberAssignFn(item.id);
             setTeamMemberDetails({
