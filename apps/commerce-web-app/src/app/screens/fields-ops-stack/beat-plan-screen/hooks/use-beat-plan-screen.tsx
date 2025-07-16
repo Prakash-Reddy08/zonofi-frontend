@@ -190,6 +190,10 @@ export const useBeatPlan = () => {
   ]);
 
   useEffect(() => {
+    onSelectPage(10);
+  }, [selectedRouteIds, selectedFolderId, currentMonth]);
+
+  useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
       const allRoutes = getAllRoutesList(allRoutesResponse?.data?.folders);
 

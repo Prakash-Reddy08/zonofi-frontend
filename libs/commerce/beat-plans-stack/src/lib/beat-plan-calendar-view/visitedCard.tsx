@@ -104,7 +104,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           />
           <div className="visited-card-user-info">
             <GetString
-              text={visits?.customerDetails?.name ?? ''}
+              text={visits?.customerDetails?.name ?? '<Not-Available>'}
               // onClick={() => {
               //   setSelectedId(visits?.customerDetails?.id ?? '');
               // }}
