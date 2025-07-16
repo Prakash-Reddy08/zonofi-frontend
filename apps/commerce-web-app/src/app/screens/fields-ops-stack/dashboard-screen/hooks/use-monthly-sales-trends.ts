@@ -166,7 +166,7 @@ export const useMonthlySalesTrends = () => {
   const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
     if (!data || !selectedMetric) return [];
 
-    const routes = data?.route?.route;
+    const routes = data?.route?.route || [];
     const treemapData = [];
     const othersGroup = [];
     let parentIndex = 0;
