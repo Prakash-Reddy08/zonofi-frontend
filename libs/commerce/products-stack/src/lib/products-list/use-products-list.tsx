@@ -528,7 +528,7 @@ export const useProductsList = ({
   };
 
   console.log('enableDisable', enableProducts, disableProducts, categoryEdit);
-  const getProductRowCellDataMap = (productsResponse: Product[]) => {
+  const getGroupedProductTableMap = (productsResponse: Product[]) => {
     const rows: { type: string; parentSku?: string; productId?: number }[] = [];
 
     productsResponse?.forEach((product, productIndex) => {
@@ -705,6 +705,8 @@ export const useProductsList = ({
                         );
                         console.log('product678', product);
                       }}
+                      productIndex={productIndex}
+                      variantIndex={index}
                     />
                   </View>
                 ) : (
@@ -727,6 +729,8 @@ export const useProductsList = ({
                         updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                       );
                     }}
+                    productIndex={productIndex}
+                    variantIndex={index}
                   />
                 ),
               skuCode: categoryEdit ? (
@@ -811,7 +815,8 @@ export const useProductsList = ({
                   {variant?.sku}
                   {activeTourTooltipIndex === 1 &&
                     isTourActive &&
-                    productIndex === 0 && (
+                    productIndex === 0 &&
+                    index === 0 && (
                       <CustomBeacon style={{ top: '15%', left: '120%' }} />
                     )}
                 </div>
@@ -2002,7 +2007,7 @@ export const useProductsList = ({
     columns,
     tableParams,
     getRowCellDataMap,
-    getProductRowCellDataMap,
+    getGroupedProductTableMap,
   };
 };
 

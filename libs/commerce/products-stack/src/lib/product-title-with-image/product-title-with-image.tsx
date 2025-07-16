@@ -23,11 +23,15 @@ import _ from 'lodash';
 interface ProductTitleWithImageProps {
   product: ProductVariants;
   onClick: () => any;
+  productIndex?: number;
+  variantIndex?: number;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
+  productIndex,
+  variantIndex,
 }) => {
   const additionalOffers = product?.promotions?.slice(2);
 
@@ -142,9 +146,12 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
         </span>
       </div>
-      {activeTourTooltipIndex === 1 && isTourActive && (
-        <CustomBeacon style={{ top: '37%', left: '70%' }} />
-      )}
+      {activeTourTooltipIndex === 1 &&
+        isTourActive &&
+        productIndex === 0 &&
+        variantIndex === 0 && (
+          <CustomBeacon style={{ top: '37%', left: '70%' }} />
+        )}
     </div>
   );
 };
