@@ -162,10 +162,10 @@ export const useUploadFiles = () => {
         allUploadStatus.push(...chunkUploadStatus);
       }
 
-      // if (allUploadStatus.length) {
-      //   // @ts-ignore
-      //   await window.electron?.createExcelFile(allUploadStatus);
-      // }
+      if (allUploadStatus.length) {
+        // @ts-ignore
+        await window.electron?.createExcelFile(allUploadStatus);
+      }
 
       toast.success('Sales vouchers uploaded successfully!.');
     } catch (error) {
