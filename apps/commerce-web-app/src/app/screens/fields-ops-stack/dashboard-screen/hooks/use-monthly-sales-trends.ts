@@ -146,7 +146,8 @@ export const useMonthlySalesTrends = () => {
         };
     }
   };
-
+  const toLakhs = (value: string) =>
+    ((parseFloat(value) || 0) / 100000).toFixed(2);
   const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
     if (!data || !selectedMetric) return [];
 
@@ -156,22 +157,15 @@ export const useMonthlySalesTrends = () => {
     let parentIndex = 0;
 
     routes.forEach((route) => {
-      const toLakhs = (value: string) =>
-        Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
-
       if (route.route && route.route.length > 0) {
         const currentPalette =
           colorPalettes[parentIndex % colorPalettes.length];
 
         const children = route.route.map((child, childIndex: number) => {
           const metricData = getMetricValue(child.metrics, selectedMetric.id);
-          const displayValue = metricData.isLakhs
-            ? toLakhs(metricData.value)
-            : parseFloat(metricData.value || '0');
-
           return {
             name: child.name,
-            value: displayValue,
+            value: Number(metricData.value),
             percentInc: metricData.percentInc,
             metrics: child.metrics,
             metricType: selectedMetric.id,
@@ -210,13 +204,9 @@ export const useMonthlySalesTrends = () => {
         parentIndex++;
       } else {
         const metricData = getMetricValue(route.metrics, selectedMetric.id);
-        const displayValue = metricData.isLakhs
-          ? toLakhs(metricData.value)
-          : parseFloat(metricData.value || '0');
-
         othersGroup.push({
           name: route.name,
-          value: displayValue,
+          value: Number(metricData.value),
           metrics: route.metrics,
           percentInc: metricData.percentInc,
           metricType: selectedMetric.id,
@@ -459,8 +449,13 @@ export const useMonthlySalesTrends = () => {
 
                 const percentStyle =
                   percent >= 0 ? 'percentPositive' : 'percentNegative';
-
-                return `{valueStyle|${data.value}${suffix}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
+                const value =
+                  selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
+                  selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
+                  selectedMetric?.id === MetricsEnum.TOTAL_INVOICE_VALUE
+                    ? toLakhs(data.value)
+                    : data.value;
+                return `{valueStyle|${value}${suffix}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
               },
               rich: {
                 valueStyle: {
