@@ -4,8 +4,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: scroll;
-  height: 86vh;
+  overflow: hidden;
+  margin-top: 4px;
+  height: 82vh;
   &-table {
     display: flex;
     height: 93%;
@@ -61,6 +62,9 @@
   text-align: center;
   font-size: 12px;
   cursor: pointer;
+  &-count{
+    font-size: 12px;
+  }
 }
 
 .fixActionColumn.product-data-table.tour-campaign-data-table
@@ -73,4 +77,23 @@
 .sales-team-loader-container {
   flex: 1;
   display: flex;
+}
+
+.sales-team-assign-plan-container {
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  gap: 4px;
+  box-shadow: 1px 4px 8px #ccc;
+  background: white;
+
+  &-each {
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 4px; 
+
+    &:hover {
+      background-color: #ebf6fd; 
+    }
+  }
 }

@@ -4,10 +4,7 @@ import {
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
-import {
-  replaceXmlSpecialCharacters,
-  addLedgerTags,
-} from '../helpers/xml-helpers';
+import { addLedgerTags } from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
@@ -17,6 +14,20 @@ interface TallyCustomerAPIProps {
   toDate: string;
   companyName?: string;
 }
+
+const replaceSpecialCharsForNameTags = (xmlData: string): string => {
+  if (!xmlData || typeof xmlData !== 'string') return '';
+
+  return xmlData.replace(/<NAME[^>]*>([^<]*)<\/NAME>/gi, (match, content) => {
+    const sanitizedContent = content
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+    return match.replace(content, sanitizedContent);
+  });
+};
 
 export const TallyCustomerAPI = async ({
   CUSTOMER_ALTERID,
@@ -110,12 +121,12 @@ export const TallyCustomerAPI = async ({
 
   // Process XML responses
   if (customersResponse) {
-    customersResponse = await replaceXmlSpecialCharacters(customersResponse);
+    customersResponse = replaceSpecialCharsForNameTags(customersResponse);
     customersResponse = addLedgerTags(customersResponse);
   }
 
   if (customerGroupsResponse) {
-    customerGroupsResponse = await replaceXmlSpecialCharacters(
+    customerGroupsResponse = replaceSpecialCharsForNameTags(
       customerGroupsResponse
     );
   }

@@ -155,6 +155,20 @@ export const BeatPlanScreen: React.FC = () => {
   const getColumnData = () => {
     return beatPlansListViewData?.data?.map((item, index) => {
       const dynamicSegments: ChipsListItem[] =
+        item?.dynamicSegments && item?.dynamicSegments.length > 0
+          ? item.dynamicSegments.map((segment) => ({
+              backgroundColor: '#F5F5F5',
+              color: '#000',
+              text: segment.segmentName,
+            }))
+          : [
+              {
+                backgroundColor: 'transparent',
+                color: '#000',
+                text: 'N.A',
+              },
+            ];
+      const segments: ChipsListItem[] =
         item?.customerGroupSegments && item?.customerGroupSegments.length > 0
           ? item.customerGroupSegments.map((segment) => ({
               backgroundColor: '#F5F5F5',
@@ -224,7 +238,7 @@ export const BeatPlanScreen: React.FC = () => {
           </div>
         ),
         dynamicSegment: <Chips tags={dynamicSegments} />,
-        segment: '',
+        segment: <Chips tags={segments} />,
         teamMembers: (
           <div
             style={{
@@ -268,18 +282,28 @@ export const BeatPlanScreen: React.FC = () => {
             </div>
           </div>
         ),
-        actualVisitDate: '',
-        status: (
-          <GetString
-            text={item?.scheduleStatus}
-            fontSize="12px"
-            style={{
-              backgroundColor: '#CCEFE0',
-              margin: '4px 8px',
-              borderRadius: '4px',
-            }}
-          />
-        ),
+        actualVisitDate:
+          item?.visit?.[0]?.checkInTime &&
+          !_.isEmpty(item?.visit?.[0]?.checkInTime)
+            ? moment(item?.visit?.[0]?.checkInTime)?.format(
+                'DD/MM/YYYY, hh:mm A'
+              )
+            : '',
+        status:
+          item?.visit?.[0]?.checkInTime &&
+          !_.isEmpty(item?.visit?.[0]?.checkInTime) ? (
+            <GetString
+              text={'Visited'}
+              fontSize="12px"
+              style={{
+                backgroundColor: '#CCEFE0',
+                padding: '4px 8px',
+                borderRadius: '4px',
+              }}
+            />
+          ) : (
+            ''
+          ),
         reason: '-',
         orders: '-',
         payments: '-',
@@ -320,6 +344,7 @@ export const BeatPlanScreen: React.FC = () => {
                   'pagination',
                   'break',
                   'columns',
+                  'break',
                   'customComponent',
                 ]}
                 pagination={{

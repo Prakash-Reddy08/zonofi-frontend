@@ -258,7 +258,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
               disableRestoreFocus
               PaperProps={{
                 onMouseEnter: () => {},
-
                 style: { pointerEvents: 'auto' },
               }}
             >

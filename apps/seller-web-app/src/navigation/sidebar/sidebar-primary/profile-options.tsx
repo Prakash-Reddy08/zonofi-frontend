@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ALL_ROUTES, Strings, SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared';
 import { PopoverItem } from '../popover-item';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AccountIcon } from '@zonofi/seller-components';
 import { isEmpty } from 'lodash';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import { Tooltip } from '../tooltip';
 
@@ -95,9 +95,27 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     }
     pubnub.unsubscribeAll();
   };
-
+  const location = useLocation();
   return (
     <div className="profile-options">
+      <div
+        onClick={() => {
+          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+        }}
+        className={
+          location.pathname === ALL_ROUTES.WELCOME_PAGE.path
+            ? 'is-selected'
+            : ''
+        }
+      >
+        <img
+          src={Z_SVGS.Book}
+          alt="book"
+          height={'24px'}
+          width={'24px'}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
       <div
         onClick={() => {
           navigate(ALL_ROUTES.WELCOME_PAGE.path);
@@ -185,27 +203,6 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
           />
         </div>
       </PopoverItem>
-    </div>
-  );
-};
-
-const Copy: React.FC<{ text: string }> = ({ text }) => {
-  const handleCopy = async (text: string) => {
-    navigator.clipboard.writeText(text);
-  };
-
-  return (
-    <div
-      onClick={() => handleCopy(text)}
-      style={{
-        height: '20px',
-        width: '20px',
-        marginLeft: '5px',
-        marginTop: '5px',
-        cursor: 'pointer',
-      }}
-    >
-      <img src={Z_SVGS.Copy} alt="copy" style={{ height: 16, width: 13 }} />
     </div>
   );
 };

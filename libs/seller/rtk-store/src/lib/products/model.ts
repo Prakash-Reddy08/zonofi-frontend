@@ -289,6 +289,12 @@ export interface Promotion {
   minQtyASC: number;
   freeQtyASC: number;
   promotion: string;
+  slab?: {
+    to: number;
+    from: number;
+    discount?: number;
+    freeQuantity?: number;
+  }[];
 }
 
 interface ProductsTaxCategory {

@@ -67,7 +67,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
           //   setModifyLocation(id);
           // },
           message: getString({
-            text: 'Check-in detected at an incorrect location.',
+            text: 'Check-out detected at incorrectlocation.',
             color: '#DD360C',
           }),
         };
@@ -105,142 +105,35 @@ const VisitedCard = (props: VisitedCarsProps) => {
           <div className="visited-card-user-info">
             <GetString
               text={visits?.customerDetails?.name ?? ''}
-              onClick={() => {
-                setSelectedId(visits?.customerDetails?.id ?? '');
-              }}
+              // onClick={() => {
+              //   setSelectedId(visits?.customerDetails?.id ?? '');
+              // }}
               fontSize="14px"
-              fontColor="#32A7E8"
+              fontColor="#262626"
               fontStyle="semibold"
-              style={{
-                textTransform: 'capitalize',
-                textDecoration: 'underline',
-                cursor: 'pointer',
-              }}
             />
-            {!isEmpty(visits?.customerDetails?.phone) && (
-              <GetString
-                text={`+91 ${visits?.customerDetails?.phone?.slice(3)}`}
-                fontSize="12px"
-                fontColor="#758195"
-              />
-            )}
+
             <GetString
-              fontColor="#758195"
-              fontSize="12px"
-              text={`Address: ${
-                !isEmpty(visits?.customerDetails?.physicalAddress?.address1)
-                  ? visits?.customerDetails?.physicalAddress?.address1
-                  : 'NA'
-              }`}
-            />
-            <GetString
-              text={`Lat & Long: ${
-                !isEmpty(visits?.customerDetails?.location)
-                  ? `${visits?.customerDetails?.location}`
-                  : 'NA'
-              }`}
+              text={
+                !isEmpty(visits?.customerDetails?.phone)
+                  ? `+91 ${visits?.customerDetails?.phone?.slice(3)}`
+                  : '+91 xxxxxxxxxx'
+              }
               fontSize="12px"
               fontColor="#758195"
             />
           </div>
         </div>
-        <div style={{ border: '1px solid #EEEFF2', margin: '0 -16px' }} />
-        {visits?.activities?.orders?.map((order) => (
-          <>
-            <div className="visited-card-user-avatar">
-              <img alt="order-add" src={SHARED_SVGS.OrderPlaced} />
-              <div className="visited-card-user-info">
-                <GetString
-                  fontColor="#151515"
-                  fontSize="12px"
-                  fontStyle="semibold"
-                  text={`${moment(order.orderPlacedAt).format(
-                    'h:mm A'
-                  )} Order Place`}
-                />
+        <div
+          style={{ border: '1px solid rgb(218 213 213)', margin: '0 -12px' }}
+        />
 
-                <GetString
-                  fontColor="#151515"
-                  fontSize="12px"
-                  fontStyle="semibold"
-                  text={`${moment(order.orderPlacedAt).format(
-                    'h:mm A'
-                  )} Order Place`}
-                />
-                <span>
-                  <GetString
-                    fontSize="12px"
-                    fontStyle="semibold"
-                    text={order.refOrderNumber}
-                  />{' '}
-                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '} */}
-                  <GetString
-                    fontSize="12px"
-                    fontColor="#44546F"
-                    text={`${order.totalQuantity} SKUs • ${getFormattedAmount(
-                      Number(order.totalWithTax)
-                    )}`}
-                  />
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                border: '1px solid #EEEFF2',
-                marginLeft: '40px',
-              }}
-            />
-          </>
-        ))}
-        {visits?.activities?.payments?.map((payment) => (
-          <>
-            <div className="visited-card-user-avatar">
-              <img alt="order-add" src={SHARED_SVGS.PaymentCollect} />
-              <div className="visited-card-user-info">
-                <GetString
-                  text={`${moment(payment.paymentDate)
-                    .utc()
-                    .format('h:mm A')} Payment Collected`}
-                  fontSize="12px"
-                  fontStyle="semibold"
-                  fontColor="#151515"
-                />
-                <div
-                  style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
-                    gap: '6px',
-                  }}
-                >
-                  <GetString
-                    text={`${getFormattedAmount(
-                      Number(payment.amountPaid)
-                    )} • ${payment.paymentMode} • `}
-                    fontSize="12px"
-                    fontStyle="semibold"
-                    fontColor="#44546F"
-                  />
-
-                  <GetString
-                    text={payment.paymentRefCode}
-                    fontSize="12px"
-                    // fontColor="#32A7E8"
-                    // showTextUnderLine={true}
-                    // style={{ cursor: 'pointer' }}
-                  />
-                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} /> */}
-                </div>
-              </div>
-            </div>
-            <div
-              style={{
-                border: '1px solid #EEEFF2',
-                marginLeft: '40px',
-              }}
-            />
-          </>
-        ))}
-        <div className="visited-card-loaction">
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlFlexStart,
+          }}
+        >
           <img
             alt="location"
             src={SHARED_SVGS.LocationCheckIn}
@@ -270,7 +163,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               {getLocationStatus().icon}
               {getLocationStatus().message}
             </div>
-            {getLocationStatus().btnText && !modifyLocation && (
+            {/* {getLocationStatus().btnText && !modifyLocation && (
               <Button
                 //@ts-ignore
                 onClick={() => getLocationStatus()?.onButtonClick(visits?.id)}
@@ -288,7 +181,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               >
                 {getLocationStatus().btnText}
               </Button>
-            )}
+            )} */}
             {/* here */}
             {modifyLocation === visits?.id && (
               <>
@@ -410,10 +303,101 @@ const VisitedCard = (props: VisitedCarsProps) => {
               </>
             )}
           </div>
+        </div>
+        {visits?.activities?.orders?.map((order) => (
+          <>
+            <div className="visited-card-user-avatar">
+              <img alt="order-add" src={SHARED_SVGS.OrderPlaced} />
+              <div className="visited-card-user-info">
+                <GetString
+                  fontColor="#151515"
+                  fontSize="12px"
+                  fontStyle="semibold"
+                  text={`${moment(order.orderPlacedAt).format(
+                    'h:mm A'
+                  )} Order Place`}
+                />
+                <span>
+                  <GetString
+                    fontSize="12px"
+                    fontStyle="semibold"
+                    text={order.refOrderNumber}
+                  />{' '}
+                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '} */}
+                  <GetString
+                    fontSize="12px"
+                    fontColor="#44546F"
+                    text={`${order.totalQuantity} SKUs • ${getFormattedAmount(
+                      Number(order.totalWithTax)
+                    )}`}
+                  />
+                </span>
+              </div>
+            </div>
+            <div
+              style={{
+                border: '1px solid #EEEFF2',
+                marginLeft: '40px',
+              }}
+            />
+          </>
+        ))}
+        {visits?.activities?.payments?.map((payment) => (
+          <>
+            <div className="visited-card-user-avatar">
+              <img alt="order-add" src={SHARED_SVGS.PaymentCollect} />
+              <div className="visited-card-user-info">
+                <GetString
+                  text={`${moment(payment.paymentDate)
+                    .utc()
+                    .format('h:mm A')} Payment Collected`}
+                  fontSize="12px"
+                  fontStyle="semibold"
+                  fontColor="#151515"
+                />
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                    gap: '6px',
+                  }}
+                >
+                  <GetString
+                    text={`${getFormattedAmount(
+                      Number(payment.amountPaid)
+                    )} • ${payment.paymentMode} • `}
+                    fontSize="12px"
+                    fontStyle="semibold"
+                    fontColor="#44546F"
+                  />
+
+                  <GetString
+                    text={payment.paymentRefCode}
+                    fontSize="12px"
+                    // fontColor="#32A7E8"
+                    // showTextUnderLine={true}
+                    // style={{ cursor: 'pointer' }}
+                  />
+                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} /> */}
+                </div>
+              </div>
+            </div>
+            <div
+              style={{
+                border: '1px solid #EEEFF2',
+                marginLeft: '40px',
+              }}
+            />
+          </>
+        ))}
+        <div className="visited-card-loaction">
           {/* here */}
 
           {!_.isNull(visits?.checkoutTime) && (
-            <div className="visited-card-loaction">
+            <div
+              className="visited-card-loaction"
+              style={{ ...globalStyles.flexRowAlFlexStart }}
+            >
               <img
                 alt="location"
                 src={SHARED_SVGS.LocationCheckIn}
