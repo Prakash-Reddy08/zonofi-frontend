@@ -91,7 +91,6 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     overflow: scroll;
-    max-height: 80vh;
     .day-name {
       text-align: center;
       font-size: 12px;

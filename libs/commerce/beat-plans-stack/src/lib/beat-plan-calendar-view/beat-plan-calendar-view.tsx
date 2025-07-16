@@ -381,7 +381,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                             fontSize="14px"
                           />
                           <GetString
-                            text={`Customers: ${member?.customers?.length})}`}
+                            text={`Customers: ${member?.customers?.length}`}
                             fontColor="#595959"
                             fontSize="12px"
                           />
