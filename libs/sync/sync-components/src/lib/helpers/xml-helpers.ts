@@ -45,7 +45,6 @@ export const replaceXmlSpecialCharacters = async (
     return rebuilt;
   } catch (error) {
     console.error('Error processing XML:', error);
-    // Fallback to original XML string if parsing fails
     return xmlData;
   }
 };
