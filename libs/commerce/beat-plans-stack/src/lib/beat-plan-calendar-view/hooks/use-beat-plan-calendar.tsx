@@ -178,19 +178,25 @@ export function useBeatPlanCalendar({
     }
   }, [currentMonth, selectedFolderId, selectedRouteIds]);
 
-  // useEffect(() => {
-  //   getUserColckIn({
-  //     sellerWorkspaceId: workSpace.id,
-  //     teamMemberId: '',
-  //     startDate: moment(hoveredEvents?.[0]?.date)
-  //       ?.format('YYYY-MM-DD')
-  //       ?.toString(),
-  //     endDate: moment(hoveredEvents?.[0]?.date)
-  //       ?.add(1, 'day')
-  //       ?.format('YYYY-MM-DD')
-  //       .toString(),
-  //   });
-  // }, [hoveredEvents]);
+  useEffect(() => {
+    // getUserColckIn({
+    //   sellerWorkspaceId: workSpace.id,
+    //   teamMemberId: '',
+    //   startDate: moment(hoveredEvents?.[0]?.date)
+    //     ?.format('YYYY-MM-DD')
+    //     ?.toString(),
+    //   endDate: moment(hoveredEvents?.[0]?.date)
+    //     ?.add(1, 'day')
+    //     ?.format('YYYY-MM-DD')
+    //     .toString(),
+    // });
+    if (
+      hoveredEvents?.[0]?.resource?.member?.teamMemberId &&
+      !_.isEmpty(hoveredEvents?.[0]?.resource?.member?.teamMemberId)
+    ) {
+      getUserActivity(hoveredEvents?.[0]?.resource?.member?.teamMemberId);
+    }
+  }, [hoveredEvents]);
 
   const getLocationStatus = (locationStatus: any) => {
     switch (locationStatus) {
