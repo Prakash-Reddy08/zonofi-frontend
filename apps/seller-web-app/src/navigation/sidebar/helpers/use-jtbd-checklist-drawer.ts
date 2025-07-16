@@ -6,6 +6,7 @@ import {
   JTBDTourData,
   updateCurrentJTBDEvent,
   updateCurrentStepId,
+  updateCurrentStepIndex,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateIsJTBDTourActive,
@@ -53,7 +54,7 @@ export const useJTBDChecklistDrawer = () => {
     dispatch(updateIsJTBDTourActive(false));
   };
 
-  const handleItemClick = (item: JTBDItemData) => {
+  const handleItemClick = (item: JTBDItemData, index: number) => {
     dispatch(updateCurrentTooltipId(''));
     navigate(item?.navigateUrl);
     dispatch(updateCurrentJTBDEvent(item?.event));
@@ -61,6 +62,7 @@ export const useJTBDChecklistDrawer = () => {
     setTimeout(() => {
       dispatch(updateCurrentTooltipIndex(0));
       dispatch(updateCurrentStepId(item?.stepId));
+      dispatch(updateCurrentStepIndex(index));
       dispatch(updateCurrentTooltipId(item?.tooltipConfig));
     }, 300);
   };
@@ -97,7 +99,7 @@ export const useJTBDChecklistDrawer = () => {
 
       fetchEventsData(jtbdData);
     }
-  }, [jtbdDataFromFirebase]);
+  }, []);
 
   useEffect(() => {
     const eventSet = new Set(fetchEventsRes?.map((res) => res.event));

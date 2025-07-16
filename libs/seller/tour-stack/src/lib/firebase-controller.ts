@@ -194,19 +194,41 @@ export const updateTourProgress = async (itemId: string) => {
   if (
     tourDataFromFirebase?.find((i) => i?.id === itemId)?.status !== 'completed'
   ) {
-    const itemRef = doc(
-      globalThis.sellerFirebasedb,
-      IS_PROD_ENV ? 'users_prod' : 'users_qa',
-      userId,
-      'checklist',
-      itemId
-    );
-    await updateDoc(itemRef, {
-      status: 'completed',
-      updatedAt: new Date().toISOString(),
-    });
-
-    getTourProgress();
+    const itemOrder = tourDataFromFirebase?.find(
+      (i) => i?.id === itemId
+    )?.order;
+    if (itemOrder) {
+      try {
+        for (let iOrder = 0; iOrder <= itemOrder; iOrder++) {
+          const iOrderItemId = tourDataFromFirebase?.find(
+            (i) => i?.order === iOrder
+          )?.id;
+          const iOrderItemStatus =
+            tourDataFromFirebase?.find((i) => i?.order === iOrder)?.status ===
+            'pending';
+          if (iOrderItemId && iOrderItemStatus) {
+            const itemRef = doc(
+              globalThis.sellerFirebasedb,
+              IS_PROD_ENV ? 'users_prod' : 'users_qa',
+              userId,
+              'checklist',
+              iOrderItemId
+            );
+            await updateDoc(itemRef, {
+              status: 'completed',
+              updatedAt: new Date().toISOString(),
+            });
+            console.log('updated tour progress for item', {
+              iOrderItemId,
+              iOrder,
+            });
+          }
+        }
+        getTourProgress();
+      } catch (e: any) {
+        throw Error(`error while updating tour progress : ${e}`);
+      }
+    }
   } else {
     dispatch(
       updateActiveChecklistItemIndex(

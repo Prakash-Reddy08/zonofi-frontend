@@ -8,6 +8,7 @@ interface JTBDTourState {
   currentJtbdEvent: string;
   currentModuleId: string;
   currentStepId: string;
+  currentStepIndex: number;
   currentTooltipId: string;
   currentTooltipIndex: number;
   currentTourId: string;
@@ -22,6 +23,7 @@ export const initialJTBDTourState: JTBDTourState = {
   currentJtbdEvent: '',
   currentModuleId: '',
   currentStepId: '',
+  currentStepIndex: 0,
   currentTooltipId: '',
   currentTooltipIndex: 0,
   currentTourId: '',
@@ -44,6 +46,9 @@ export const jtbdTourSlice = createSlice({
     },
     updateCurrentStepId(state, action: PayloadAction<string>) {
       state.currentStepId = action.payload;
+    },
+    updateCurrentStepIndex(state, action: PayloadAction<number>) {
+      state.currentStepIndex = action.payload;
     },
     updateCurrentTooltipId(state, action: PayloadAction<string>) {
       state.currentTooltipId = action.payload;
@@ -70,7 +75,19 @@ export const jtbdTourSlice = createSlice({
       state.jtbdDataFromFirebase = action.payload;
     },
     updateJTBDEvents(state, action: PayloadAction<string[]>) {
-      state.jtbdEvents = action.payload;
+      const updatedEvents = action.payload;
+      state.jtbdEvents = updatedEvents;
+
+      state.jtbdDataFromFirebase = state.jtbdDataFromFirebase.map((tour) => ({
+        ...tour,
+        groups: tour.groups.map((group) => ({
+          ...group,
+          items: group.items.map((item) => ({
+            ...item,
+            isCompleted: updatedEvents.includes(item.event),
+          })),
+        })),
+      }));
     },
   },
 });
@@ -79,6 +96,7 @@ export const {
   updateCurrentJTBDEvent,
   updateCurrentModuleId,
   updateCurrentStepId,
+  updateCurrentStepIndex,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
@@ -105,6 +123,11 @@ export const getCurrentModuleId = createSelector(
 export const getCurrentStepId = createSelector(
   getJTBDTourSliceState,
   (state) => state.currentStepId
+);
+
+export const getCurrentStepIndex = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.currentStepIndex
 );
 
 export const getCurrentTooltipId = createSelector(

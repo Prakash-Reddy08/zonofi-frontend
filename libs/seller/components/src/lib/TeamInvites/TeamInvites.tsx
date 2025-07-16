@@ -36,6 +36,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
@@ -43,6 +45,26 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  useEffect(() => {
+    if (teamMembersResponse?.isSuccess) {
+      const {
+        page = 0,
+        pageSize = 0,
+        totalRecords = 0,
+      } = teamMembersResponse.data || {};
+
+      const startRecordCal = page
+        ? page > 1
+          ? (page - 1) * pageSize + 1
+          : 1
+        : 0;
+
+      const endRecordCal = Math.min(page * pageSize, totalRecords);
+      setStartRecord(startRecordCal);
+      setEndRecord(endRecordCal);
+    }
+  }, [teamMembersResponse]);
 
   const [toastMsg, setToastMsg] = React.useState<TostMsg>({
     toast: false,
@@ -196,8 +218,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
             fontSize: 12,
           }}
           pagination={{
-            startRecord: teamMembersResponse?.data?.page ?? 0,
-            endRecord: teamMembersResponse?.data?.pageSize ?? 0,
+            startRecord: startRecord,
+            endRecord: endRecord,
             totalRecords: teamMembersResponse?.data?.totalRecords ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,

@@ -1,4 +1,9 @@
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  CustomSvg,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import React, { useMemo, useState } from 'react';
 import moment from 'moment';
 import TimeLine from './timeline';
@@ -58,6 +63,12 @@ export const ActivityView = (props: ActivityViewProps) => {
       return map;
     }, {});
   }, [VisitsRes]);
+
+  const tmOptions =
+    selectedTeamMembers?.map((x) => ({
+      label: x?.label,
+      value: x?.label,
+    })) ?? [];
 
   return (
     <div className="beat-plans-calender-activity-view">
@@ -135,33 +146,32 @@ export const ActivityView = (props: ActivityViewProps) => {
         }}
       >
         <ZoSelect
-          options={selectedTeamMembers?.map((x) => ({
-            label: x?.label,
-            value: x?.label,
-          }))}
-          value={selectedMember ?? ''}
+          options={[
+            { label: 'All Team Members', value: 'All Team Members' },
+            ...tmOptions,
+          ]}
+          value={
+            !_.isEmpty(selectedMember) ? selectedMember : 'All Team Members'
+          }
           onSelectValue={(val) => {
             const id = selectedTeamMembers?.find(
               (x) => x?.label === val
             )?.value;
             setSelectedMember(val);
-            getUserActivity(id);
+            if (val === 'All Team Members') {
+              getUserActivity();
+            } else {
+              getUserActivity(id);
+            }
           }}
           fontSize={14}
-          customInputStyle={{
-            height: '36px',
-            //@ts-ignore
-            '& .MuiOutlinedInput-notchedOutline': {
-              height: '36px',
-            },
-          }}
           startAdornment={
             <img src={SHARED_SVGS.MemberIcon} alt="" style={{ height: 20 }} />
           }
           isSearch
           customMenuStyles={{ maxHeight: '400px' }}
           selectInputStyle={{ fontSize: '14px' }}
-          placeholder={'All Team Members'}
+          placeholder={'select'}
           singleSelect
         />
       </div>
@@ -245,15 +255,13 @@ export const ActivityView = (props: ActivityViewProps) => {
                       clockinTime={
                         isEmpty(data.tripData?.clockintime)
                           ? '-'
-                          : moment(data.tripData?.clockintime).format(
-                              'DD/MM/YYYY hh:mm A'
-                            )
+                          : moment(data.tripData?.clockintime).format('hh:mm A')
                       }
                       clockOutTime={
                         isEmpty(data.tripData.clockouttime)
                           ? '-'
                           : moment(data.tripData?.clockouttime).format(
-                              'DD/MM/YYYY hh:mm A'
+                              'hh:mm A'
                             )
                       }
                       visits={data?.visits}
@@ -266,10 +274,19 @@ export const ActivityView = (props: ActivityViewProps) => {
           })
         ) : (
           <div className="visited-card-empty-view">
-            <img alt="" src={SHARED_SVGS.LocationNotAvilable} />
+            <img alt="" src={SHARED_PNGS.NoVisits} />
             <GetString
-              text="No clock in or checking to show"
-              fontColor="#414854"
+              text="No Data"
+              fontColor="#262626"
+              fontSize="14px"
+              fontStyle="semibold"
+            />
+            <GetString
+              text="there’s 
+              no data to display."
+              fontColor="#262626"
+              fontSize="14px"
+              style={{ width: '100%', ...globalStyles.mT8 }}
             />
           </div>
         )}

@@ -5,7 +5,7 @@ import React from 'react';
 interface AddSalesMemberFooterProps {
   submitForm: () => void;
   setOpen: () => void;
-  drawerType: 'new' | 'edit';
+  drawerType: 'New' | 'Edit';
 }
 
 export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
@@ -13,6 +13,7 @@ export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
   setOpen,
   drawerType,
 }) => {
+  console.log(drawerType, 'return the drawerType');
   return (
     <div
       className="form-actions"
@@ -52,7 +53,7 @@ export const AddSalesMemberFooter: React.FC<AddSalesMemberFooterProps> = ({
         <ZoButton
           className="customer-details-add-customer-button font-semiBold"
           style={{ width: '100%' }}
-          label={drawerType === 'new' ? 'Add Member' : 'Edit Member'}
+          label={drawerType === 'New' ? 'Add Member' : 'Edit Member'}
           variant="primary"
           size="medium"
           shape="squared"

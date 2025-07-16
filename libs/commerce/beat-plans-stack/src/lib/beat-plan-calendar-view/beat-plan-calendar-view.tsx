@@ -126,7 +126,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   };
 
   return (
-    <div style={{ ...globalStyles.displayFlex }}>
+    <div style={{ ...globalStyles.displayFlex, flex: 1 }}>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -182,6 +182,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
               <BeatPlanHeaderTools
                 beatPlanViewType={beatPlanViewType}
                 setBeatPlanViewType={setBeatPlanViewType}
+                showCreateBeatPlans={false}
               />
             </div>
 
@@ -257,7 +258,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
               disableRestoreFocus
               PaperProps={{
                 onMouseEnter: () => {},
-
                 style: { pointerEvents: 'auto' },
               }}
             >

@@ -94,7 +94,8 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'manage-prices': [
       {
-        target: '.tour-add-product-selector',
+        target:
+          '.create-product-pop-up .create-product-pop-up-item:nth-child(2)',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
@@ -103,7 +104,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '-7%',
+              left: '-6.2%',
             },
           },
         },
@@ -140,7 +141,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'upload-catalogue': [
       {
-        target: '.cloud-upload-container .upload-btn',
+        target: '.cloud-upload-container .body .drop-area',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
@@ -149,8 +150,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '10%',
-              top: '-6%',
+              left: '5%',
             },
           },
         },
@@ -276,7 +276,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
               Add Scheme
             </span>
             <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
-              Click on add trail scheme to add a trail scheme
+              Click on add trial scheme to add a trial scheme
             </span>
           </div>
         ),
@@ -331,22 +331,23 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           totalSteps: 3,
           goBack: false,
           showBorder: true,
-          buttonName: 'Review Order',
-          onClick: () => {
+          buttonName: 'Skip',
+          onSkipClick: () => {
             dispatch(updateCurrentTooltipIndex(10));
           },
           secondaryButton: true,
-          secondaryBtnText: 'Create Trail Order',
+          secondaryBtnText: 'Create Trial Order',
           secondaryBtnClick: () => {},
         },
       },
       {
         target:
-          '.pn-msg-list .pn-msg-list-scroller .message-item:first-of-type .sender.order .button-container',
+          '.pn-msg-list .pn-msg-list-scroller .message-item:first-of-type .sender .system-button-container',
         disableBeacon: true,
         disableOverlay: true,
         offset: 0,
         floaterProps: {
+          hideArrow: true,
           styles: {
             arrow: {
               fill: '#132c45',
@@ -356,29 +357,107 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
         content: (
           <div className="jtbd-tour-guide-popup-container-content">
             <span className="primary-font-semibold jtbd-tour-guide-popup-container-content-title">
-              Select a thread
+              Manage Order
             </span>
             <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
-              Threads are your chat windows with each customer. Click on any
-              thread to manage their orders.
+              Click on View order to accept or to make any changes to the order
+            </span>
+          </div>
+        ),
+        placement: 'left-end',
+        spotlightClicks: true,
+        data: {
+          arrowDirection: 'right-end',
+          moduleStartTooltip: 6,
+          step: 3,
+          totalSteps: 3,
+          goBack: false,
+          buttonName: 'Ok, Got it',
+          showBorder: true,
+          onClick: () => {
+            dispatch(updateCurrentTooltipIndex(2));
+          },
+        },
+      },
+      {
+        target:
+          '.dual-drawer .dual-drawer-body .dual-drawer-body-primary-drawer .chat-action-create-order-drawer .footer-container .order-checkout-button',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '-1%',
+              left: '-6%',
+            },
+            arrow: {
+              fill: '#132c45',
+            },
+          },
+        },
+        content: (
+          <div className="jtbd-tour-guide-popup-container-content">
+            <span className="primary-font-semibold jtbd-tour-guide-popup-container-content-title">
+              Accept Order
+            </span>
+            <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
+              Click on View Order to accept or make any changes to the order
+            </span>
+          </div>
+        ),
+        placement: 'top-start',
+        spotlightClicks: true,
+        data: {
+          arrowDirection: 'bottom-end',
+          moduleStartTooltip: 6,
+          step: 3,
+          totalSteps: 3,
+          goBack: false,
+          buttonName: 'Ok, Got it',
+          showBorder: true,
+          tooltip: true,
+        },
+      },
+    ],
+    'send-invoice': [
+      {
+        target: '.popup-content .options-menu .item:nth-child(2)',
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              top: '-1%',
+            },
+          },
+        },
+        content: (
+          <div className="jtbd-tour-guide-popup-container-content">
+            <span className="primary-font-semibold jtbd-tour-guide-popup-container-content-title">
+              Upload & Send Invoice
+            </span>
+            <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
+              Upload your Invoice to send it to your customer
             </span>
           </div>
         ),
         placement: 'right-start',
         spotlightClicks: true,
         data: {
+          arrowDirection: 'left-start',
           moduleStartTooltip: 6,
           step: 3,
           totalSteps: 3,
           goBack: false,
-          buttonName: 'Review Order',
           showBorder: true,
+          buttonName: 'Ok, Got it',
           onClick: () => {
             dispatch(updateCurrentTooltipIndex(10));
           },
-          secondaryButton: true,
-          secondaryBtnText: 'Create Trail Order',
-          secondaryBtnClick: () => {},
         },
       },
     ],

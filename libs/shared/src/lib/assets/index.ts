@@ -542,6 +542,7 @@ import { ReactComponent as FieldTypeTimeIconComponent } from './svgs/field-type-
 import { ReactComponent as FieldTypeDropdownIconComponent } from './svgs/field-type-dropdown.svg';
 import { ReactComponent as FieldTypeCheckboxIconComponent } from './svgs/field-type-checkbox.svg';
 import { ReactComponent as FieldTypeDateIconComponent } from './svgs/field-type-date.svg';
+import FieldTypeTimeIcon from './svgs/field-type-time.svg';
 import GroupsTabIcon from './svgs/groups-tab-icon.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
@@ -610,6 +611,7 @@ import LetAIHandleImage from './pngs/letAI-handle-image.png';
 import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
 import ProductsTooltipImage from './pngs/products-tooltip-image.png';
 import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
+import NoVisits from './pngs/no-visits.png';
 import { ReactComponent as AvatarNew } from './svgs/avatar-new.svg';
 
 export const SHARED_LOTTIES = {
@@ -638,6 +640,7 @@ export const SHARED_PNGS = {
   WhatsAppGrid: WhatsAppGrid,
   BankAvatar,
   QRAvatar,
+  NoVisits,
   FileUploadImage,
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
@@ -1199,6 +1202,7 @@ export const SHARED_SVGS = {
   FieldTypeDropdownIconComponent,
   FieldTypeTextIconComponent,
   FieldTypeNumberIconComponent,
+  FieldTypeTimeIcon,
   UploadIconFillBlue,
   DeactivateIconRed,
   ZohoIcon,

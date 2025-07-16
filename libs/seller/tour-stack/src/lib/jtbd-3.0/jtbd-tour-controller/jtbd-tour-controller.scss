@@ -49,12 +49,6 @@
     border-top-right-radius: 8px;
   }
 
-  .tooltip-image {
-    padding: 8px;
-    background-color: #e6f0ff;
-    border-radius: 16px;
-  }
-
   &-header {
     display: flex;
     flex-direction: row;
@@ -142,19 +136,6 @@
 
     &-primary {
       width: fit-content !important;
-    }
-
-    &-secondary {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 12px;
-      color: #32a7e8;
-      border: 1px solid #32a7e8;
-      font-size: 14px;
-      border-radius: 4px;
-      line-height: 20px;
-      cursor: pointer;
     }
 
     &-tooltip {

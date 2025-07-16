@@ -25,6 +25,9 @@ import {
   getAppliedFilters,
   dispatch,
   getTourDataFromFirbase,
+  getCurrentTooltipIndex,
+  getCurrentTooltipId,
+  getIsJTBDTourActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -152,6 +155,9 @@ export const ProductsScreen: React.FC = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
@@ -206,6 +212,16 @@ export const ProductsScreen: React.FC = () => {
     if (!isTourActive)
       updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
   }, [tourDataFromFirebase, isTourActive]);
+
+  useEffect(() => {
+    if (
+      isJTBDTourActive &&
+      currentTooltipId === 'manage-prices' &&
+      currentTooltipIndex === 0
+    ) {
+      setPopup(true);
+    }
+  }, [currentTooltipId, currentTooltipIndex, isJTBDTourActive]);
 
   return (
     <>

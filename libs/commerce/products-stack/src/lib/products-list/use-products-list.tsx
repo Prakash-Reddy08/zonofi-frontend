@@ -531,7 +531,7 @@ export const useProductsList = ({
   const getProductRowCellDataMap = (productsResponse: Product[]) => {
     const rows: { type: string; parentSku?: string; productId?: number }[] = [];
 
-    productsResponse?.forEach((product) => {
+    productsResponse?.forEach((product, productIndex) => {
       const parentSku = product.parentSku;
 
       rows.push({
@@ -618,7 +618,7 @@ export const useProductsList = ({
                             selectedIds.filter((x) => x !== product.id)
                           );
                           setSelectedVariantIds?.((prev) =>
-                            prev.filter((x) => x !== variant.productVariantId)
+                            prev.filter((x) => x !== variant?.productId)
                           );
                           setSelectedRows(
                             selectedRows.filter(
@@ -649,7 +649,7 @@ export const useProductsList = ({
                             if (variant.productVariantId) {
                               setSelectedVariantIds?.((prev) => [
                                 ...prev,
-                                variant.productVariantId!,
+                                variant?.productId!,
                               ]);
                             }
                           } else {
@@ -811,7 +811,7 @@ export const useProductsList = ({
                   {variant?.sku}
                   {activeTourTooltipIndex === 1 &&
                     isTourActive &&
-                    index === 0 && (
+                    productIndex === 0 && (
                       <CustomBeacon style={{ top: '15%', left: '120%' }} />
                     )}
                 </div>

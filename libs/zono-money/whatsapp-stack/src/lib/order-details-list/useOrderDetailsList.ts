@@ -50,7 +50,7 @@ export const useOrderDetailsList = (
       navigate(
         `${
           WEBROUTES.PRODUCT_DETAILS
-        }/${productVariantId}?source=order&orderId=${orderId}${
+        }/?pvId=${productVariantId}&source=order&orderId=${orderId}${
           hidePrice ? '&hp=true' : ''
         }${hideAddToCart ? '&hideAddToCart=true' : ''}${
           !showImage ? '&hImg=true' : ''
@@ -69,7 +69,7 @@ export const useOrderDetailsList = (
       }
       const navigationLink = `${
         WEBROUTES.PRODUCT_DETAILS
-      }/${productVariantId}?${queryParams.toString()}`;
+      }/?pvId=${productVariantId}&${queryParams.toString()}`;
       navigate(navigationLink);
     }
   };

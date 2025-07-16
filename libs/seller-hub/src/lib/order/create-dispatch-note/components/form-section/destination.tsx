@@ -7,7 +7,7 @@ import {
 } from '../../../../components';
 import { SVGS } from '../../../../assets';
 import { DispatchNoteState } from '@zonofi/zono-money-store';
-import { pincodeValidate } from '../../../../helper/pincode-validate';
+import { pincodeValidate } from '@zonofi/common/functions/validation-rules';
 import { switcherStyles } from '../../../../constants';
 import { View } from '../../../../common';
 import { getImageIcon } from '../getImageIcon';

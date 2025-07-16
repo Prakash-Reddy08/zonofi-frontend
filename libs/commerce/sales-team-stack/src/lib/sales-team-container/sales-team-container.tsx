@@ -2,6 +2,8 @@ import React from 'react';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
   SHARED_SVGS,
   TableSkeleton,
   ToastNew,
@@ -18,6 +20,8 @@ import {
   dispatch,
   updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
+import Popup from 'reactjs-popup';
+import { useNavigate } from 'react-router-dom';
 
 export const SalesTeamContainer: React.FC = () => {
   const {
@@ -33,8 +37,18 @@ export const SalesTeamContainer: React.FC = () => {
     setAddSalesTeamDetails,
     updateTeamMemberAccessFn,
     actionToastData,
+    warningModal,
+    setWarningModal,
     fetchTeamMembersApi,
+    popup,
+    setPopup,
+    selectedId,
+    setSelectedId,
+    startRecord,
+    endRecord,
   } = useSalesTeamContainer();
+
+  const navigate = useNavigate();
 
   const getColumnData = () => {
     return fetchTeamMembersResponse?.data?.data?.map(
@@ -113,10 +127,60 @@ export const SalesTeamContainer: React.FC = () => {
                 {eachSales?.beatPlanning ?? '-'}
               </span>
             ) : (
-              <span className="sales-team-beat-plan primary-font-semibold">
-                {eachSales?.beatPlansCount > 0
-                  ? eachSales?.beatPlansCount
-                  : '+Assign'}
+              <span>
+                {eachSales?.beatPlansCount > 0 ? (
+                  <span className="sales-team-beat-plan-count primary-font-regular">
+                    {eachSales?.beatPlansCount}
+                  </span>
+                ) : (
+                  <Popup
+                    trigger={
+                      <span className="sales-team-beat-plan primary-font-semibold">
+                        +Assign
+                      </span>
+                    }
+                    open={popup}
+                    onOpen={() => {
+                      setPopup(true);
+                      setSelectedId(eachSales?.id);
+                      // getWorkspaceAuth({ workspaceId: item?.id });
+                    }}
+                    onClose={() => {
+                      setPopup(false);
+                    }}
+                    position={['bottom right']}
+                    on={['hover']}
+                    contentStyle={{ maxHeight: 350 }}
+                    closeOnDocumentClick
+                    nested
+                    arrow={false}
+                  >
+                    {selectedId === eachSales?.id && (
+                      <div className="sales-team-assign-plan-container">
+                        <span
+                          className="sales-team-assign-plan-container-each primary-font-regular"
+                          onClick={() => {
+                            navigate(
+                              `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_ROUTE}?teamMemberId=${eachSales?.id}`
+                            );
+                          }}
+                        >
+                          Add BeatPlan By Routes
+                        </span>
+                        <span
+                          className="sales-team-assign-plan-container-each  primary-font-regular"
+                          onClick={() =>
+                            navigate(
+                              `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_CUSTOMER}?teamMemberId=${eachSales?.id}`
+                            )
+                          }
+                        >
+                          Add BeatPlan By Customers
+                        </span>
+                      </div>
+                    )}
+                  </Popup>
+                )}
               </span>
             ),
           action: (
@@ -136,7 +200,7 @@ export const SalesTeamContainer: React.FC = () => {
                     }));
                     setOpenMemberDrawer({
                       open: true,
-                      drawer: 'edit',
+                      drawer: 'Edit',
                     });
                   },
                   fontColor: 'black',
@@ -159,11 +223,20 @@ export const SalesTeamContainer: React.FC = () => {
                   icon: SHARED_SVGS.DeleteIcon,
                   text: 'Delete',
                   onClick: () => {
-                    updateTeamMemberAccessFn(
-                      eachSales?.employeeCode,
-                      eachSales?.isActive,
-                      'delete'
-                    );
+                    setWarningModal({
+                      open: true,
+                      heading: `Delete TeamMember`,
+                      description: `Are you sure you want to proceed delete ${eachSales?.name}?`,
+
+                      onClick: () => {
+                        updateTeamMemberAccessFn(
+                          eachSales?.employeeCode,
+                          eachSales?.isActive,
+                          'delete'
+                        );
+                      },
+                      varient: 'delete',
+                    });
                   },
                   fontColor: '#DD360C',
                 },
@@ -197,8 +270,8 @@ export const SalesTeamContainer: React.FC = () => {
         ]}
         filter={{}}
         pagination={{
-          startRecord: fetchTeamMembersResponse?.data?.page ?? 0,
-          endRecord: fetchTeamMembersResponse?.data?.pageSize ?? 0,
+          startRecord: startRecord,
+          endRecord: endRecord,
           totalRecords: fetchTeamMembersResponse?.data?.totalRecords ?? 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
@@ -212,7 +285,7 @@ export const SalesTeamContainer: React.FC = () => {
           pageSize: pageSize,
         }}
         search={{
-          placeholderText: 'Search by Team Member',
+          placeholderText: 'Search by Team Member, Mobile Number',
           searchActiveScreen: 'campaignScreen',
         }}
         headingStyle={{
@@ -261,7 +334,7 @@ export const SalesTeamContainer: React.FC = () => {
         setOpen={() => {
           setOpenMemberDrawer({
             open: false,
-            drawer: 'new',
+            drawer: 'New',
           });
           setAddSalesTeamDetails((prev) => ({
             ...prev,
@@ -282,6 +355,24 @@ export const SalesTeamContainer: React.FC = () => {
             message={actionToastData.title}
           />
         )}
+        <WarningModal
+          open={warningModal?.open}
+          onClose={() => setWarningModal({ ...warningModal, open: false })}
+          heading={warningModal?.heading}
+          content={warningModal?.description}
+          primaryButton={{
+            text: 'Delete',
+            onPress: () => {
+              warningModal?.onClick && warningModal?.onClick();
+              setWarningModal({ ...warningModal, open: false });
+            },
+          }}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setWarningModal({ ...warningModal, open: false }),
+          }}
+          warningIcon={SHARED_PNGS.Delete}
+        />
       </div>
     </div>
   );

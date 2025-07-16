@@ -23,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
+  HomeScreenNew,
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
@@ -55,6 +56,7 @@ export const HomeLayout: React.FC = () => {
   const { getClientToken, addMessageListener } = usePushNotificationService();
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
   const [isJtbd3Completed, setIsJtbd3Completed] = useState<boolean>(false);
 
@@ -93,7 +95,7 @@ export const HomeLayout: React.FC = () => {
       if (
         workspaces?.[0]?.isSelfService &&
         workspaces?.[0]?.isSellerTeamOwner &&
-        (!allStepsCompleted || !isJtbd3Completed) &&
+        !allStepsCompleted &&
         isAuthenticated
       ) {
         return true;
@@ -196,10 +198,12 @@ export const HomeLayout: React.FC = () => {
           await initializeUserChecklist(userId);
           await initializeUserWorkspace(userId);
           fetchJTBDData();
+          setIsLoading(false);
           console.log('fetching data for tour from firebase');
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
+          setIsLoading(false);
           getTourProgress();
           fetchJTBDData();
         }
@@ -213,7 +217,13 @@ export const HomeLayout: React.FC = () => {
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {userType === 'distributor' ? <ZonoDigitalHome /> : <CompanyHome />}
+      {userType === 'distributor' ? (
+        <ZonoDigitalHome />
+      ) : showHomeScreenTour ? (
+        <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
+      ) : (
+        <CompanyHome />
+      )}
       <NotificationPermissionPopUp
         show={showRequestPopUp}
         onDeny={() => setShowRequestPopUp(false)}
