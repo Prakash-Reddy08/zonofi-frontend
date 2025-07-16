@@ -12,6 +12,7 @@ import {
   useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import { useUploadFiles } from '../helper/presignedUrl';
+import { textAlign } from '@mui/system';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -331,24 +332,29 @@ export const useSyncNowCustom = () => {
         },
       }).unwrap();
 
-      const auditTimestamps = response.map(
-        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-      );
+      const auditTimestamps = response
+        .map(
+          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+        )
+        .filter((timestamp) => timestamp > 0);
+      if (auditTimestamps.length > 0) {
+        const latestTimestamp = Math.max(...auditTimestamps);
+        console.log('Latest Audit Log Date:', latestTimestamp);
 
-      const latestTimestamp = Math.max(...auditTimestamps);
-      console.log('Latest Audit Log Date:', latestTimestamp);
-
-      // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
-        window.electron.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            latestAuditLogDate: latestTimestamp,
-          },
+        window.electron?.getPreferences()?.then((pref) => {
+          // @ts-ignore
+          window.electron.setPreferences({
+            ...pref,
+            settings: {
+              ...pref?.settings,
+              latestAuditLogDate: latestTimestamp,
+            },
+          });
         });
-      });
+      } else {
+        console.log('No valid audit timestamps found in response');
+      }
 
       console.log('Sales order data received:', response);
 
@@ -360,22 +366,27 @@ export const useSyncNowCustom = () => {
         const formattedData = response.flatMap(
           (order: any) =>
             order.lines?.map((line: any) => ({
+              OrderID: order?.id || '',
+              OrderDate: order?.date || '',
               OrderNumber: order?.refOrderNumber || '',
               poNumber: order?.poNumber || '',
-              OrderDate: order?.date || '',
               Status: order?.state || '',
+              cfaName: order?.cfaCode || '',
+              CustomerName: order?.customerFirmName || '',
+              customerCode: order?.customerCode || '',
+              // SKUcount: '1',
+              NetOrderValue: order?.subTotalWithTax || '',
               SKUCode: line?.sku || '',
-              OrderSavings: line?.discount || '',
-              GSTAmount: line?.proratedLineTax || '',
+              OrderSavings: order?.discount || '',
+              LineTotal: line?.linePrice || '',
+              LineTotalWithTax: line?.linePriceWithTax || '',
+              LineDiscount: line?.discount || '',
+              LineTax: line?.proratedLineTax || '',
+              LineTaxCategory: line?.taxCategory || '',
               ProductTitle: line?.name || '',
               Price: line?.listPrice || '',
               OrderedQTY: line?.quantity || '',
               OrderedAMT: line?.proratedLinePriceWithTax || '',
-              cfaName: order?.cfaCode || '',
-              CustomerName: order?.customerFirmName || '',
-              customerCode: order?.customerCode || '',
-              SKUcount: '1',
-              NetOrderValue: order?.subTotalWithTax || '',
             })) || []
         );
 
