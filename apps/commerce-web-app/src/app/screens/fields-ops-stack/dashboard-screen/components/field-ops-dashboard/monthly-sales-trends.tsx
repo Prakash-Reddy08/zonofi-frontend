@@ -57,7 +57,14 @@ export const MonthlySalesTrends = () => {
           No Data Found
         </div>
       ) : (
-        <ReactECharts option={option} style={{ minHeight: '500px' }} />
+        <div style={{ height: '100%', minHeight: '500px' }}>
+          <ReactECharts
+            option={option}
+            style={{ height: '100%', width: '100%' }}
+            notMerge={true} // Ensures chart updates correctly with new data
+            lazyUpdate={true} // Prevent unnecessary re-renders during minor state changes
+          />
+        </div>
       )}
       <div className="monthly-sales-trends-metric-chips">
         {metricChips.map((chip) => {
