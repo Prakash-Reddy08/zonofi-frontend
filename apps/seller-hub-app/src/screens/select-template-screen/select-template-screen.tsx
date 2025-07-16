@@ -50,6 +50,7 @@ export const SelectTemplateScreen = () => {
           children={
             <GeneratePDFContent
               generatePdfApiResponse={generatePDFResponse}
+              onRetry={onGeneratePDF}
               onClose={() => setShowPDFDrawer(false)}
             />
           }
