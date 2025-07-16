@@ -25,6 +25,7 @@ import {
   getIsJTBDTourActive,
   getCurrentTooltipId,
   getCurrentTooltipIndex,
+  updateCurrentTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
