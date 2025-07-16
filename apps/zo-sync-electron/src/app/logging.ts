@@ -5,7 +5,7 @@ export class SimpleLogManager {
   private static readonly MAX_FILES = 10; // Maximum number of log files to keep
   private logsFolder: string;
   private currentLogFile: string;
-  private lastMinute: string = '';
+  private lastWeek: string = '';
 
   constructor(userDataPath: string) {
     // Use the app's installation directory for logs
@@ -21,27 +21,33 @@ export class SimpleLogManager {
     }
   }
 
-  private getCurrentMinute(): string {
+  private getCurrentWeek(): string {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
-    const hour = String(now.getHours()).padStart(2, '0');
-    const minute = String(now.getMinutes()).padStart(2, '0');
 
-    return `${year}-${month}-${day}-${hour}-${minute}`;
+    // Get the week number of the year
+    const startOfYear = new Date(now.getFullYear(), 0, 1);
+    const days = Math.floor(
+      (now.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000)
+    );
+    const weekNumber = Math.ceil((days + startOfYear.getDay() + 1) / 7);
+    const week = String(weekNumber).padStart(2, '0');
+
+    return `${year}-${month}-${day}-W${week}`;
   }
 
   private getCurrentLogFile(): string {
-    const currentMinute = this.getCurrentMinute();
+    const currentWeek = this.getCurrentWeek();
 
-    // If minute has changed, create new log file
-    if (this.lastMinute !== currentMinute) {
-      this.lastMinute = currentMinute;
+    // If week has changed, create new log file
+    if (this.lastWeek !== currentWeek) {
+      this.lastWeek = currentWeek;
       this.cleanupOldLogs();
     }
 
-    const fileName = `app-log-${currentMinute}.log`;
+    const fileName = `app-log-${currentWeek}.log`;
     return path.join(this.logsFolder, fileName);
   }
 
@@ -49,9 +55,7 @@ export class SimpleLogManager {
     try {
       const files = fs
         .readdirSync(this.logsFolder)
-        .filter((file) =>
-          file.match(/app-log-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}\.log$/)
-        )
+        .filter((file) => file.match(/app-log-\d{4}-\d{2}-\d{2}-W\d{2}\.log$/))
         .sort()
         .reverse(); // Sort by newest first
 
@@ -81,7 +85,7 @@ export class SimpleLogManager {
       this.currentLogFile = newLogFile;
 
       // Add header to new log file
-      const header = `=== Log File Started: ${this.lastMinute} ===\n`;
+      const header = `=== Log File Started: ${this.lastWeek} ===\n`;
       try {
         fs.writeFileSync(this.currentLogFile, header);
       } catch (error) {
@@ -107,18 +111,18 @@ export class SimpleLogManager {
   public getLogFileInfo(): {
     currentFile: string;
     totalFiles: number;
-    currentMinute: string;
+    currentWeek: string;
   } {
     const files = fs
       .readdirSync(this.logsFolder)
       .filter((file) =>
-        file.match(/app-log-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}\.log$/)
+        file.match(/app-log-\d{4}-\d{2}-\d{2}-W\d{2}\.log$/)
       ).length;
 
     return {
       currentFile: path.basename(this.currentLogFile),
       totalFiles: files,
-      currentMinute: this.lastMinute,
+      currentWeek: this.lastWeek,
     };
   }
 }
