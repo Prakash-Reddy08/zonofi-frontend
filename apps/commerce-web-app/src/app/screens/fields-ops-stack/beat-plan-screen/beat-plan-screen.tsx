@@ -325,7 +325,12 @@ export const BeatPlanScreen: React.FC = () => {
         />
       ) : (
         <div
-          style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            flex: 1,
+            overflow: 'hidden',
+          }}
         >
           <FieldsOpsHeader />
           <div className="beat-plan-screen">

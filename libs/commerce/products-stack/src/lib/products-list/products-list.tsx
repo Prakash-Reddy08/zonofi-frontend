@@ -76,7 +76,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedVariantsIds,
   setSelectedVariantIds,
 }) => {
-  const { columns, tableParams, getRowCellDataMap, getProductRowCellDataMap } =
+  const { columns, tableParams, getRowCellDataMap, getGroupedProductTableMap } =
     useProductsList({
       data,
       onOpenDrawer,
@@ -109,7 +109,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     return (
       <ProductsTable
         columns={columns}
-        data={getProductRowCellDataMap(productsResponse ?? [])}
+        data={getGroupedProductTableMap(productsResponse ?? [])}
         onClickParentSKU={onClickParentSKU}
       />
     );

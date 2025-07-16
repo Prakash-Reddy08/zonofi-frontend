@@ -12,7 +12,6 @@ interface JTBDTourState {
   currentTooltipId: string;
   currentTooltipIndex: number;
   currentTourId: string;
-  fetchEventsResponse: FetchEventResponse;
   isJTBDTourActive: boolean;
   isSchemesEmpty: boolean;
   jtbdDataFromFirebase: JTBDTourData[];
@@ -27,7 +26,6 @@ export const initialJTBDTourState: JTBDTourState = {
   currentTooltipId: '',
   currentTooltipIndex: 0,
   currentTourId: '',
-  fetchEventsResponse: [],
   isJTBDTourActive: false,
   isSchemesEmpty: false,
   jtbdDataFromFirebase: [],
@@ -59,12 +57,6 @@ export const jtbdTourSlice = createSlice({
     updateCurrentTourId(state, action: PayloadAction<string>) {
       state.currentTourId = action.payload;
     },
-    updateFetchEventsResponse(
-      state,
-      action: PayloadAction<FetchEventResponse>
-    ) {
-      state.fetchEventsResponse = action.payload;
-    },
     updateIsJTBDTourActive(state, action: PayloadAction<boolean>) {
       state.isJTBDTourActive = action.payload;
     },
@@ -75,19 +67,7 @@ export const jtbdTourSlice = createSlice({
       state.jtbdDataFromFirebase = action.payload;
     },
     updateJTBDEvents(state, action: PayloadAction<string[]>) {
-      const updatedEvents = action.payload;
-      state.jtbdEvents = updatedEvents;
-
-      state.jtbdDataFromFirebase = state.jtbdDataFromFirebase.map((tour) => ({
-        ...tour,
-        groups: tour.groups.map((group) => ({
-          ...group,
-          items: group.items.map((item) => ({
-            ...item,
-            isCompleted: updatedEvents.includes(item.event),
-          })),
-        })),
-      }));
+      state.jtbdEvents = action.payload;
     },
   },
 });
@@ -100,7 +80,6 @@ export const {
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
-  updateFetchEventsResponse,
   updateIsJTBDTourActive,
   updateIsSchemesEmpty,
   updateJTBDDataFromFirebase,
@@ -143,11 +122,6 @@ export const getCurrentTooltipIndex = createSelector(
 export const getCurrentTourId = createSelector(
   getJTBDTourSliceState,
   (state) => state.currentTourId
-);
-
-export const getFetchEventsResponse = createSelector(
-  getJTBDTourSliceState,
-  (state) => state.fetchEventsResponse
 );
 
 export const getIsJTBDTourActive = createSelector(

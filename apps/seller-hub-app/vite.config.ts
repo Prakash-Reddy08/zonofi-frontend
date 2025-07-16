@@ -7,11 +7,16 @@ import svgr from 'vite-plugin-svgr';
 
 export const manifestForPlugIn = {
   registerType: 'autoUpdate',
-  includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
+  includeAssets: [
+    'favicon.ico',
+    'favicon-16x16.png',
+    'favicon-32x32.png',
+    'apple-touch-icon.png',
+  ],
   manifest: {
-    name: 'Zotok Seller App',
-    short_name: 'Zotok Seller App',
-    description: 'I am zotok seller PWA app',
+    name: 'Zotok Seller Hub',
+    short_name: 'Zotok Seller Hub',
+    description: 'Seller Hub PWA App',
     icons: [
       {
         src: '/seller/android-chrome-192x192.png',
@@ -29,7 +34,7 @@ export const manifestForPlugIn = {
         type: 'image/png',
       },
     ],
-    theme_color: '#589981',
+    theme_color: '#ffffff',
     background_color: '#ffffff',
     display: 'standalone',
     scope: '/',

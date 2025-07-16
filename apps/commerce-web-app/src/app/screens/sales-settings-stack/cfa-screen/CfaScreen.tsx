@@ -509,12 +509,14 @@ export const CfaScreen: React.FC = () => {
           }
         />
       )}
-      <CfaDetailsDrawer
-        open={open}
-        cfaCode={cfaCode}
-        onClose={onCloseDrawer}
-        locationId={selectedId}
-      />
+      {open && (
+        <CfaDetailsDrawer
+          open={open}
+          cfaCode={cfaCode}
+          onClose={onCloseDrawer}
+          locationId={selectedId}
+        />
+      )}
       {isOpenDrawer.open && (
         <CfaAddDrawer
           isOpenDrawer={isOpenDrawer}

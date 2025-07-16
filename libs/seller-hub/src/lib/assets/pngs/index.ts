@@ -1,5 +1,5 @@
-import LoadingSandTimer from './loading-sand-timer.png';
+import Failed from './Failed.png';
 
 export const PNGS = {
-  LoadingSandTimer,
+  Failed,
 };

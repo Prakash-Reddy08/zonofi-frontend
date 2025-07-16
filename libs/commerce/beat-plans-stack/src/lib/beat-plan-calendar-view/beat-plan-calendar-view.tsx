@@ -22,6 +22,7 @@ import {
   AvatarNew,
   CustomSvg,
   SHARED_SVGS,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
 import TimeLine from './timeline';
@@ -96,6 +97,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     getUserActivity,
     updateCustomer,
     selectedTeamMembers,
+    selectedRoute,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
@@ -120,13 +122,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   const badgeBorderColor = '#002E73';
   const badgeBgColor = '#EBF6FD';
 
-  const gerCustomerCount = (routeId: string) => {
-    const selectedRoute = routesList?.find((y) => y.id === routeId);
-    return selectedRoute?.label;
-  };
-
   return (
-    <div style={{ ...globalStyles.displayFlex }}>
+    <div style={{ ...globalStyles.displayFlex, flex: 1, overflow: 'hidden' }}>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -301,11 +298,26 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                         )}
                         fontColor="#595959"
                       />
-                      <GetString
-                        text={`Route: blaw blaw`}
-                        fontColor="#595959"
-                        fontSize="12px"
-                      />
+                      {/* <Tooltip
+                        title={`Routes: ${hoveredEvents?.[0]?.resource?.route
+                          ?.slice(0, 3)
+                          ?.map((x) => x?.name)
+                          ?.join(',')} ${
+                          hoveredEvents?.[0]?.resource?.route?.length > 3
+                            ? `+ ${
+                                hoveredEvents?.[0]?.resource?.route?.length - 3
+                              }`
+                            : ''
+                        }`}
+                      >
+                        <GetString
+                          text={`${hoveredEvents?.[0]?.resource?.route
+                            ?.map((x) => x?.name)
+                            ?.join(',')}`}
+                          fontColor="#595959"
+                          fontSize="12px"
+                        />
+                      </Tooltip> */}
                     </div>
                   </div>
                   <img
@@ -313,7 +325,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     alt=""
                     style={{ cursor: 'pointer' }}
                     onClick={() => {
-                      getUserActivity();
+                      getUserActivity(
+                        hoveredEvents?.[0]?.resource?.member?.teamMemberId ?? ''
+                      );
                       setIsOpenActivities(true);
                       setAnchorEl(null);
                     }}
@@ -325,6 +339,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                   text={`Team Member(${hoveredEvents?.length})`}
                   fontColor="#262626"
                   fontStyle="semibold"
+                  style={{ ...globalStyles.mB4 }}
                 />
                 {hoveredEvents?.map((ev) => {
                   const { member, route } = ev.resource;
@@ -343,13 +358,33 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                             width: '100%',
                           }}
                         >
+                          <div
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexColumn,
+                            }}
+                          >
+                            <GetString
+                              text={member?.teamMemberName ?? 'N/A'}
+                              fontColor="#262626"
+                              fontSize="14px"
+                            />
+                            <GetString
+                              text={`Routes: ${route
+                                ?.slice(0, 3)
+                                ?.map((x) => x?.name)
+                                ?.join(',')} ${
+                                route?.length > 3
+                                  ? `+ ${route?.length - 3}`
+                                  : ''
+                              }`}
+                              fontColor="#595959"
+                              fontSize="12px"
+                            />
+                          </div>
+
                           <GetString
-                            text={member?.teamMemberName ?? 'N/A'}
-                            fontColor="#262626"
-                            fontSize="14px"
-                          />
-                          <GetString
-                            text={`Customers: ${member?.customers?.length})}`}
+                            text={`Customers: ${member?.customers?.length}`}
                             fontColor="#595959"
                             fontSize="12px"
                           />
@@ -398,7 +433,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                         fontSize="12px"
                                       />
                                       <GetString
-                                        text={`• ${customer?.customerEmail}`}
+                                        text={`• ${customer?.customerCompanyName}`}
                                         fontColor="#8C8C8C"
                                         fontSize="12px"
                                         style={{ ...globalStyles.mL4 }}
@@ -430,6 +465,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           closeActivities={() => {
             setIsOpenActivities(false);
           }}
+          routes={selectedRoute}
         />
       )}
     </div>

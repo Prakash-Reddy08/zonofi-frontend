@@ -531,7 +531,8 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.products-table table tbody tr td:nth-child(1) div',
+        target:
+          '.products-table table tbody tr:nth-child(2) td:nth-child(1) div',
         spotlightPadding: 5,
         disableBeacon: false,
         offset: 0,
