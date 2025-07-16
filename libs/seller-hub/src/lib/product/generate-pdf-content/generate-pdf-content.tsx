@@ -3,6 +3,7 @@ import './generate-pdf-content.scss';
 import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
 import { CommonButton } from '../../components';
+import { useGeneratePdfContent } from './use-generate-pdf-content';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
@@ -13,85 +14,8 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   generatePdfApiResponse,
   onClose,
 }) => {
-  const [downloading, setIsDownloading] = useState<boolean>(false);
-  const [copied, setCopied] = useState<boolean>(false);
-  const handleShare = async () => {
-    const pdfUrl = generatePdfApiResponse?.data;
-    try {
-      const redirectResponse = await fetch(pdfUrl);
-      console.log('response', redirectResponse);
-      const responseObject = await redirectResponse?.json();
-      const response = await fetch(responseObject?.long_url);
-      const blob = await response?.blob();
-      console.log('response blob', blob);
-      const file = new File([blob], 'product_cataloge.pdf', {
-        type: 'application/pdf',
-      });
-      console.log('response file', file);
-      // Check file sharing support
-      let canShareFiles = false;
-      if (navigator.canShare) {
-        try {
-          canShareFiles = navigator.canShare({ files: [file] });
-        } catch (e) {
-          console.log('canShare check failed:', e);
-        }
-      }
-      if (canShareFiles) {
-        // Share the actual file
-        await navigator.share({
-          title: 'Product Catalogue',
-          files: [file],
-        });
-      } else {
-        alert(`cannot share file: ${file}`);
-      }
-      onClose();
-    } catch (e) {
-      alert(`error getting pdf response : ${e}`);
-      console.error('error getting pdf response : ', e);
-    }
-  };
-
-  const handleDownloadPdf = async (
-    pdfApiUrl: string,
-    filename = 'product_catalogue.pdf'
-  ) => {
-    setIsDownloading(true);
-
-    try {
-      // Fetch the PDF from API
-      const response = await fetch(pdfApiUrl);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const blob = await response.blob();
-
-      // Create a temporary URL for the blob
-      const tempUrl = URL.createObjectURL(blob);
-
-      // Create a temporary download link
-      const downloadLink = document.createElement('a');
-      downloadLink.href = tempUrl;
-      downloadLink.download = filename;
-      downloadLink.style.display = 'none';
-
-      // Append to body, click, and remove
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
-      // Clean up the temporary URL
-      URL.revokeObjectURL(tempUrl);
-    } catch (error) {
-      console.error('Error downloading PDF:', error);
-      alert('error downloading pdf');
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  const { downloading, copied, setCopied, handleShare, handleDownloadPdf } =
+    useGeneratePdfContent(generatePdfApiResponse, onClose);
 
   return (
     <View className="generate-pdf-content">
