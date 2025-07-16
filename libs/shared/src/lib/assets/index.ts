@@ -611,6 +611,11 @@ import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
 import ProductsTooltipImage from './pngs/products-tooltip-image.png';
 import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
 import { ReactComponent as AvatarNew } from './svgs/avatar-new.svg';
+import RedCircleOutlined from './svgs/red-circle-outlined.svg';
+import GreenSquareOutlined from './svgs/green-square-outlined.svg';
+import GreenDiamondFill from './svgs/green-diamond-fill.svg';
+import YellowCircleFill from './svgs/yellow-circle-fill.svg';
+import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -1229,6 +1234,11 @@ export const SHARED_SVGS = {
   DeleteNewIcon: DeleteNewIconComponent,
   BulbWithSettings,
   AvatarNew,
+  RedCircleOutlined,
+  GreenSquareOutlined,
+  GreenDiamondFill,
+  YellowCircleFill,
+  BlueTriangleFill,
 };
 
 export * from './svgs/sidebar-icons';

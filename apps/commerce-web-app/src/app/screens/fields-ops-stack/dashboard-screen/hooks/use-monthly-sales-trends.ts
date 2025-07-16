@@ -465,7 +465,7 @@ export const useMonthlySalesTrends = () => {
                   fontSize: 14,
                   fontWeight: 600,
                   color: '#262626',
-                  padding: [2, 0],
+                  padding: 4,
                   fontFamily: 'Segoe-UI-VF',
                 },
                 percentPositive: {
