@@ -89,7 +89,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <></>
             )}
             <div className="order-details-line-item-container-info">
-              <span className="font-primary">{item?.title}</span>
+              <span className="font-primary-semibold">{item?.title}</span>
+              <div className="order-details-line-item-container-info-facets">
+                {item?.facets?.map((f) => {
+                  return (
+                    <span>
+                      {f?.facetName}: {f?.facetValue}
+                    </span>
+                  );
+                })}
+              </div>
               {!isNumber(item.productVariantId) && (
                 <span className="font-primary order-details-line-item-container-info-unmapped-product">
                   Unmapped

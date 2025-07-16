@@ -348,6 +348,7 @@ export const extractDataFromCart = (
         promotions,
         freeQuantity,
         promotionName,
+        facets,
       } = line || {};
 
       polines?.push({
@@ -377,6 +378,7 @@ export const extractDataFromCart = (
         uploadedQuantity: 0,
         taxCategory: taxCategory,
         tax: 0,
+        facets,
       });
     });
   });

@@ -196,6 +196,11 @@ export interface POLineData {
   assetUrl: string;
   freeQuantity: number;
   promotionName: string;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
 export interface PoFile {

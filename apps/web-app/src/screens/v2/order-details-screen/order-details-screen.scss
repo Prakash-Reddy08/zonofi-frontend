@@ -108,7 +108,6 @@
 .order-details-line-item {
   display: flex;
   justify-content: space-between;
-  height: 76px;
 
   &-default-img {
     width: 48px;
@@ -129,6 +128,14 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+
+    &-facets {
+      display: flex;
+      gap: 4px;
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
     &-unmapped-product {
       color: #e04721;
     }
