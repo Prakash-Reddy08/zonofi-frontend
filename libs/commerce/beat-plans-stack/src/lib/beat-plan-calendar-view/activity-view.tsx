@@ -1,4 +1,9 @@
-import { CustomSvg, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+import {
+  CustomSvg,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
 import React, { useMemo, useState } from 'react';
 import moment from 'moment';
 import TimeLine from './timeline';
@@ -250,15 +255,13 @@ export const ActivityView = (props: ActivityViewProps) => {
                       clockinTime={
                         isEmpty(data.tripData?.clockintime)
                           ? '-'
-                          : moment(data.tripData?.clockintime).format(
-                              'DD/MM/YYYY hh:mm A'
-                            )
+                          : moment(data.tripData?.clockintime).format('hh:mm A')
                       }
                       clockOutTime={
                         isEmpty(data.tripData.clockouttime)
                           ? '-'
                           : moment(data.tripData?.clockouttime).format(
-                              'DD/MM/YYYY hh:mm A'
+                              'hh:mm A'
                             )
                       }
                       visits={data?.visits}
@@ -271,10 +274,19 @@ export const ActivityView = (props: ActivityViewProps) => {
           })
         ) : (
           <div className="visited-card-empty-view">
-            <img alt="" src={SHARED_SVGS.LocationNotAvilable} />
+            <img alt="" src={SHARED_PNGS.NoVisits} />
             <GetString
-              text="No clock in or checking to show"
-              fontColor="#414854"
+              text="No Data"
+              fontColor="#262626"
+              fontSize="14px"
+              fontStyle="semibold"
+            />
+            <GetString
+              text="there’s 
+              no data to display."
+              fontColor="#262626"
+              fontSize="14px"
+              style={{ width: '100%', ...globalStyles.mT8 }}
             />
           </div>
         )}

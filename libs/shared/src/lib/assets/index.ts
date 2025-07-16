@@ -610,6 +610,7 @@ import LetAIHandleImage from './pngs/letAI-handle-image.png';
 import SmartCampaignsImage from './pngs/smart-campaigns-image.png';
 import ProductsTooltipImage from './pngs/products-tooltip-image.png';
 import WelcomeScreenMask from './pngs/welcome-screen-mask.png';
+import NoVisits from './pngs/no-visits.png';
 import { ReactComponent as AvatarNew } from './svgs/avatar-new.svg';
 
 export const SHARED_LOTTIES = {
@@ -638,6 +639,7 @@ export const SHARED_PNGS = {
   WhatsAppGrid: WhatsAppGrid,
   BankAvatar,
   QRAvatar,
+  NoVisits,
   FileUploadImage,
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
