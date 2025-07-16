@@ -15,7 +15,7 @@ import {
   useCreateUpdateProductMutation,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
-import { debounce, isNil } from 'lodash';
+import { debounce, isEmpty, isNil } from 'lodash';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -66,16 +66,19 @@ export const useProductList = () => {
   };
 
   const categoryTree = useMemo(() => {
-    if (!productsResponse.data?.categoryTree?.[0])
+    if (
+      !productsResponse.data?.categoryTree?.[0] ||
+      !isEmpty(selectedCategories)
+    )
       return prevCategoryTreeRef?.current;
 
-    const rootCategory = productsResponse.data.categoryTree[0];
+    const rootCategory = productsResponse?.data?.categoryTree?.[0];
 
     const hasSingleChildWithChildren =
       rootCategory.children?.length === 1 &&
       rootCategory.children[0]?.children?.length > 0;
 
-    const hasMultipleChildren = rootCategory.children?.length > 1;
+    const hasMultipleChildren = rootCategory?.children?.length > 1;
 
     if (hasSingleChildWithChildren || hasMultipleChildren) {
       const newValue = rootCategory;
@@ -84,7 +87,7 @@ export const useProductList = () => {
     }
 
     return prevCategoryTreeRef.current;
-  }, [productsResponse.data?.categoryTree]);
+  }, [productsResponse?.data?.categoryTree, selectedCategories]);
 
   const memoizedProducts = useMemo(() => {
     return (
