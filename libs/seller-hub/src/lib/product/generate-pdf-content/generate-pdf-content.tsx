@@ -18,9 +18,11 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   const handleShare = async () => {
     const pdfUrl = generatePdfApiResponse?.data;
     try {
-      const response = await fetch(pdfUrl);
-      console.log('response', response);
-      const blob = await response.blob();
+      const redirectResponse = await fetch(pdfUrl);
+      console.log('response', redirectResponse);
+      const responseObject = await redirectResponse?.json();
+      const response = await fetch(responseObject?.long_url);
+      const blob = await response?.blob();
       console.log('response blob', blob);
       const file = new File([blob], 'product_cataloge.pdf', {
         type: 'application/pdf',
