@@ -215,6 +215,7 @@ export function MultiSelect(props: MultiSelectProps) {
         }}
         onClose={() => setIsOpen(false)}
         onChange={(event, newValue) => {
+          console.log(newValue, 'return the newVAlue');
           if (!singleSelect) {
             // Handle multi-select
             if (

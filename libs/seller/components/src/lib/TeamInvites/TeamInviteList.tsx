@@ -123,6 +123,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       name: '',
       customerList: [],
     });
+
   /* ... assigned customers to a team member related props END...*/
 
   const toggleAssignedCustomerToMemberAction = () => {
@@ -858,9 +859,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember
-          assignedCustomerList={teamMemberDetails.customerList}
-          teamMemberId={teamMemberDetails.teamMemberId}
-          actionType={teamMemberDetails?.actionType}
+          assignedCustomerList={assignedCustomerToTeamMember.customerList}
+          teamMemberId={assignedCustomerToTeamMember.teamMemberId}
+          actionType={assignedCustomerToTeamMember?.actionType}
           handlePostAction={fetchTeams}
           setToastMsg={setToastMsg}
           toastMsg={toastMsg}
