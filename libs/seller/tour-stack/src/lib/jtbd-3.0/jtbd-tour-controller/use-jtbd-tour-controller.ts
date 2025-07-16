@@ -49,7 +49,6 @@ export const useJTBDTourController = () => {
       sellerWorkspaceId: workspaceId,
     });
     dispatch(updateCurrentChannel(channelId));
-    dispatch(updateCurrentTooltipId(''));
   }, [channelId, customerId]);
 
   const tooltipBtnClick = useCallback(() => {
@@ -61,7 +60,6 @@ export const useJTBDTourController = () => {
         event: currentEvent,
       },
     });
-    dispatch(updateCurrentTooltipIndex(10));
   }, [currentEvent]);
 
   const steps = useMemo(() => {
@@ -74,6 +72,7 @@ export const useJTBDTourController = () => {
           data: {
             ...step?.data,
             onClick: () => {
+              step?.data?.onClick();
               tooltipBtnClick();
             },
             secondaryBtnClick: createTrailOrder,
@@ -85,6 +84,7 @@ export const useJTBDTourController = () => {
           data: {
             ...step?.data,
             onClick: () => {
+              step?.data?.onClick();
               tooltipBtnClick();
             },
           },
@@ -105,6 +105,8 @@ export const useJTBDTourController = () => {
 
         const check = () => {
           const element = document.querySelector(selector);
+          console.log('test: selector: ', selector);
+          console.log('test: element: ', element);
 
           if (element) {
             resolve(element);
@@ -169,6 +171,10 @@ export const useJTBDTourController = () => {
       dispatch(updateCurrentTooltipIndex(1));
     }
   }, [channelId, createTrailOrderRes]);
+
+  useEffect(() => {
+    console.log('test: steps: ', steps);
+  }, [steps]);
 
   return {
     checkDrawerReady,
