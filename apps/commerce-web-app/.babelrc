@@ -9,7 +9,10 @@
     [
       "@babel/preset-env",
       {
-        "useBuiltIns": "entry"
+        "useBuiltIns": "entry",
+        "loose": true,
+        "shippedProposals": true,
+        "corejs": 3
       }
     ],
     "@babel/preset-react",
@@ -38,7 +41,7 @@
         }
       }
     ],
-    "@babel/plugin-proposal-class-properties",
+    ["@babel/plugin-proposal-class-properties", { "loose": true }],
     "@babel/plugin-proposal-object-rest-spread"
   ],
   "ignore": ["node_modules"]
