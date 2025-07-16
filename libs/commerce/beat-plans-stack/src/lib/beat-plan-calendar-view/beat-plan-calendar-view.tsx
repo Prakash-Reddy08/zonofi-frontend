@@ -51,7 +51,6 @@ interface BeatPlanCalendarViewProps {
   beatPlanViewType: BeatPlanViewType;
   setBeatPlanViewType: React.Dispatch<React.SetStateAction<BeatPlanViewType>>;
   FieldsOpsHeader: React.FC<{}>;
-  selectedRoute: string;
 }
 
 export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
@@ -62,7 +61,6 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   beatPlanViewType,
   setBeatPlanViewType,
   FieldsOpsHeader,
-  selectedRoute,
 }) => {
   const {
     currentMonth,
@@ -99,6 +97,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     getUserActivity,
     updateCustomer,
     selectedTeamMembers,
+    selectedRoute,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
