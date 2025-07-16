@@ -174,6 +174,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </Text>
         )}
         {(variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.EDIT_PRICE ||
           variant === ProductCardVariant.SHARE_PRODUCT ||
           variant === ProductCardVariant.VIEW_PRODUCT) && (
           <View className="product-facets">
@@ -185,7 +186,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 </Text>
               </Text>
             )}
-            {product?.facets?.length >= 1 && (
+            {product?.facets?.length > 1 && (
               <>
                 <Text className="facet font-semibold">•</Text>
                 <View className="facets-menu-wrapper">

@@ -4,6 +4,8 @@ import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
 import { CommonButton } from '../../components';
 import { useGeneratePdfContent } from './use-generate-pdf-content';
+import Lottie from 'lottie-react';
+import loadingAnimation from '../../assets/lottie-loader.json';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
@@ -19,22 +21,39 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
 
   return (
     <View className="generate-pdf-content">
-      {!generatePdfApiResponse?.isSuccess && (
+      {!generatePdfApiResponse?.isSuccess &&
+        generatePdfApiResponse?.isLoading &&
+        !generatePdfApiResponse?.error && (
+          <View className="generate-pdf-content-loading-container">
+            <View className="generate-pdf-content-loading-container-image">
+              <Lottie
+                animationData={loadingAnimation}
+                loop={true}
+                width={197}
+                height={197}
+              />
+            </View>
+            <Text className="generate-pdf-content-loading-container-info-title font-semibold">
+              Pdf is generating, please wait...
+            </Text>
+          </View>
+        )}
+      {!generatePdfApiResponse?.isLoading && generatePdfApiResponse?.error && (
         <View className="generate-pdf-content-loading-container">
           <View className="generate-pdf-content-loading-container-image">
             <img
-              src={PNGS.LoadingSandTimer}
-              alt="generating-pdf-loading-indicator"
-              width={197}
-              height={197}
+              src={PNGS.Failed}
+              alt="failed to generate pdf icon"
+              width={200}
+              height={200}
             />
           </View>
           <View className="generate-pdf-content-loading-container-info">
             <Text className="generate-pdf-content-loading-container-info-title font-semibold">
-              PDF in Generating...
+              PDF generation failed!
             </Text>
             <Text className="generate-pdf-content-loading-container-info-description font-semibold">
-              Pdf is generating please wait for sometime...
+              You can retry generating the PDF.
             </Text>
           </View>
         </View>

@@ -46,6 +46,8 @@ export const GeneralPricingScreen: React.FC = () => {
     sharing,
     setSharing,
     setSelectedProducts,
+    selectedProducts,
+    onSelectProduct,
   } = useProductList();
 
   const navigate = useNavigate();
@@ -109,6 +111,8 @@ export const GeneralPricingScreen: React.FC = () => {
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
+        selectedProducts={selectedProducts}
+        onSelectProduct={onSelectProduct}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <div className="save-prices-btn">
