@@ -238,6 +238,14 @@ export const useZoFileManager = () => {
 
     input.onchange = async () => {
       if (!input.files || input.files.length === 0) return;
+
+      if (input.files.length > 1000) {
+        alert(
+          `Cannot upload more than 1000 files. You have selected ${input.files.length} files`
+        );
+        return;
+      }
+
       const suffix = folderPath.suffix || '';
 
       const files = Array.from(input.files);
@@ -328,6 +336,13 @@ export const useZoFileManager = () => {
 
     input.onchange = async () => {
       if (!input.files || input.files.length === 0) return;
+
+      if (input.files.length > 1000) {
+        alert(
+          `Cannot upload more than 1000 files. You have selected ${input.files.length} files`
+        );
+        return;
+      }
 
       const filesArray = Array.from(input.files);
       const suffix = folderPath.suffix || '';
