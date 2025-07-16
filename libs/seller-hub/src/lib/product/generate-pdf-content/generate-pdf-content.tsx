@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './generate-pdf-content.scss';
 import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
