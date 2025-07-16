@@ -69,6 +69,7 @@ import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
 import Download from './download.svg';
+import Retry from './retry.svg';
 
 export const SVGS = {
   DiscountRedIcon,
@@ -142,4 +143,5 @@ export const SVGS = {
   Checked,
   CopyIcon,
   Download,
+  Retry,
 };

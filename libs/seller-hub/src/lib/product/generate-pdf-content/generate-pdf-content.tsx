@@ -9,11 +9,13 @@ import loadingAnimation from '../../assets/lottie-loader.json';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
+  onRetry: () => void;
   onClose: () => void;
 }
 
 export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   generatePdfApiResponse,
+  onRetry,
   onClose,
 }) => {
   const { downloading, copied, setCopied, handleShare, handleDownloadPdf } =
@@ -55,6 +57,13 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
             <Text className="generate-pdf-content-loading-container-info-description font-semibold">
               You can retry generating the PDF.
             </Text>
+            <CommonButton
+              text="Retry"
+              onPress={onRetry}
+              startIcon={SVGS.Retry}
+              buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
+              textStyle="primary-txt"
+            />
           </View>
         </View>
       )}
