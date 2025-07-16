@@ -10,7 +10,6 @@ import { EChartsOption } from 'echarts';
 import React, { useEffect, useState } from 'react';
 import colorPalettes from '../utils/color-palettes';
 import { greenArrowDataUri, redArrowDataUri } from '../utils/svgs';
-import { getFormattedAmount } from '@zonofi/common';
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -147,6 +146,22 @@ export const useMonthlySalesTrends = () => {
         };
     }
   };
+  function formatIndianCurrency(paiseStr: string | number): string {
+    const paise = parseFloat(
+      (typeof paiseStr === 'number' ? paiseStr.toString() : paiseStr) || '0'
+    );
+    const rupees = paise / 100; // Convert paise to rupees
+
+    if (rupees >= 1_00_00_000) {
+      return `₹${(rupees / 1_00_00_000).toFixed(2)} Cr`;
+    } else if (rupees >= 1_00_000) {
+      return `₹${(rupees / 1_00_000).toFixed(2)} L`;
+    } else if (rupees >= 1_000) {
+      return `₹${(rupees / 1_000).toFixed(2)} T`;
+    } else {
+      return `₹${rupees.toFixed(2)}`;
+    }
+  }
 
   const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
     if (!data || !selectedMetric) return [];
@@ -265,7 +280,7 @@ export const useMonthlySalesTrends = () => {
         const arrow = percentInc >= 0 ? greenArrowDataUri : redArrowDataUri;
 
         const primaryValue = primaryMetricData.isLakhs
-          ? getFormattedAmount(Number(primaryMetricData.value))
+          ? formatIndianCurrency(Number(primaryMetricData.value))
           : primaryMetricData.value;
 
         const isMeetingsMetrics = [
@@ -297,7 +312,7 @@ export const useMonthlySalesTrends = () => {
           ${
             isMeetingsMetrics
               ? primaryMetricData.prevValue
-              : getFormattedAmount(Number(primaryMetricData.prevValue))
+              : formatIndianCurrency(Number(primaryMetricData.prevValue))
           } (${primaryMetricData.prevVolume}) Last Month
         </span>
       </div>
@@ -317,7 +332,7 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_SALES) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${getFormattedAmount(
+      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${formatIndianCurrency(
         Number(metrics.totalSalesValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Orders</span><span>${
@@ -329,7 +344,7 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_FIELD_SALES) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${getFormattedAmount(
+      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${formatIndianCurrency(
         Number(metrics.totalFieldSalesValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Orders</span><span>${
@@ -345,7 +360,7 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${getFormattedAmount(
+      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${formatIndianCurrency(
         Number(metrics.totalInvoiceValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Invoiced Orders</span><span>${
@@ -447,7 +462,7 @@ export const useMonthlySalesTrends = () => {
                   selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_INVOICE_VALUE
-                    ? getFormattedAmount(data.value)
+                    ? formatIndianCurrency(data.value)
                     : data.value;
                 return `{valueStyle|${value}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
               },
