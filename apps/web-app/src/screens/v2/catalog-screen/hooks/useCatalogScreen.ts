@@ -304,13 +304,13 @@ export const useCatalogScreen = () => {
         pageSize: 20,
       },
       body: {
-        ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortBy: 'sortOrder',
         sortDirection: 'ASC',
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
         productVariantIds: pvIdsPayload,
-        groupByProduct: true,
+        ...(searchKey?.length !== 0 ? {} : { groupByProduct: true }),
+        ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         ...(searchKey?.length === 0
           ? {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
