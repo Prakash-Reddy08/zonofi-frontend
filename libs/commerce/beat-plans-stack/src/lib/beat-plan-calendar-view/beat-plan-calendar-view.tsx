@@ -126,7 +126,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   };
 
   return (
-    <div style={{ ...globalStyles.displayFlex }}>
+    <div style={{ ...globalStyles.displayFlex, flex: 1 }}>
       <div
         style={{
           ...globalStyles.displayFlex,
