@@ -18,6 +18,7 @@ export const WeeklySalesTrends: React.FC = () => {
     setSelectedFolderId,
     yearAndMonth,
     setYearAndMonth,
+    setSelectedFolderName,
   } = useWeeklySalesTrends();
 
   return (
@@ -32,6 +33,7 @@ export const WeeklySalesTrends: React.FC = () => {
             selectedFolderId={selectedFolderId}
             showRoutes={false}
             setSelectedFolderId={setSelectedFolderId}
+            setSelectedFolderName={setSelectedFolderName}
           />
           <SearchableDropdown
             fetchOptions={fetchSegmentsData}
