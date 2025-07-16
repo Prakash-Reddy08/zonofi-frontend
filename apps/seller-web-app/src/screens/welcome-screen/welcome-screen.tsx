@@ -7,6 +7,7 @@ import {
   getJTBDDataFromFirebase,
   getTourDataFromFirbase,
   JTBDTourData,
+  updateCurrentJTBDEvent,
   updateCurrentStepId,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
@@ -84,6 +85,7 @@ export const WelcomeScreen = () => {
         if (item?.navigateUrl) {
           navigate(item?.navigateUrl);
         } else {
+          dispatch(updateCurrentJTBDEvent('view-products'));
           dispatch(updateCurrentStepId('view-products'));
           dispatch(updateCurrentTooltipId('view-products'));
           navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
@@ -124,40 +126,6 @@ export const WelcomeScreen = () => {
       onBtnClick: () => {},
     },
   ];
-
-  const fetchEventsData = (jtbdData: JTBDTourData) => {
-    const events = jtbdData?.groups?.flatMap((group) =>
-      group?.items?.map((item) => item?.event)
-    );
-    dispatch(updateJTBDEvents(events));
-  };
-
-  useEffect(() => {
-    if (jtbdDataFromFirebase) {
-      const data = jtbdDataFromFirebase?.[0];
-      const jtbdData = {
-        title: data?.title,
-        groups: data?.groups?.map((group) => {
-          return {
-            title: group?.title,
-            order: group?.order,
-            items: group?.items?.map((item) => {
-              return {
-                title: item?.title,
-                event: item?.event,
-                order: item?.order,
-                stepId: item?.stepId,
-                tooltipConfig: item?.tooltipConfig,
-                navigateUrl: item?.navigateUrl,
-              };
-            }),
-          };
-        }),
-      };
-
-      fetchEventsData(jtbdData);
-    }
-  }, []);
 
   return (
     <div

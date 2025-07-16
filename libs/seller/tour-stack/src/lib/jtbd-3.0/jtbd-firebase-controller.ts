@@ -1,4 +1,8 @@
-import { dispatch, updateJTBDDataFromFirebase } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  updateJTBDDataFromFirebase,
+  updateJTBDEvents,
+} from '@zonofi/seller-rtk-store';
 import { collection, getDocs, doc, getDoc } from 'firebase/firestore';
 
 export async function fetchJTBDData() {
@@ -19,6 +23,7 @@ export async function fetchJTBDData() {
   );
   const groupsSnapshot = await getDocs(groupsRef);
 
+  const allEvents: string[] = [];
   const groupsData = await Promise.all(
     groupsSnapshot.docs.map(async (groupDoc) => {
       const groupId = groupDoc.id;
@@ -32,6 +37,11 @@ export async function fetchJTBDData() {
 
       const itemsData = itemsSnapshot.docs.map((itemDoc) => {
         const itemData = itemDoc.data();
+
+        if (itemData.event) {
+          allEvents.push(itemData.event);
+        }
+
         return {
           title: itemData.title,
           order: itemData.order,
@@ -63,6 +73,7 @@ export async function fetchJTBDData() {
       },
     ])
   );
+  dispatch(updateJTBDEvents(allEvents));
 
   return [
     {
