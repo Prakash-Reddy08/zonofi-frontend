@@ -211,7 +211,13 @@ export const Companies: React.FC = () => {
                         </span>
                       </div>
                       <div className="title">
-                        <h2>
+                        <h2
+                          className={
+                            company.name === companyNamePrev
+                              ? 'last-synced-company'
+                              : ''
+                          }
+                        >
                           {typeof company?.name === 'string'
                             ? company?.name
                             : ''}

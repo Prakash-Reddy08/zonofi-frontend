@@ -133,7 +133,7 @@ export const Login: React.FC = () => {
                   if (result) {
                     navigate('/home?screen=syncHistory');
                   } else {
-                    navigate('/CustomInstruction');
+                    navigate('/syncfile');
                   }
                 })
                 ?.catch((err) => {

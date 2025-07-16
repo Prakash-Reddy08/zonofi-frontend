@@ -55,6 +55,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     useState<selectedOptionProps | null>(
       value || options.find((option) => option.selected) || null
     );
+
   useEffect(() => {
     if (value?.title) {
       setSearchTerm(value.title);
@@ -110,17 +111,20 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     setIsOpen(false);
     setSearchTerm(option.title);
   };
+
   useEffect(() => {
     return () => {
       debouncedPriceListReq.cancel();
     };
   }, [debouncedPriceListReq]);
+
   useEffect(() => {
     if (selectedOption) {
       setSearchTerm(selectedOption.title);
       console.log('priceList value response1', searchTerm);
     }
   }, [selectedOption]);
+
   useEffect(() => {
     if (priceListResonse.isLoading || priceListResonse.isSuccess) {
       return;
@@ -143,12 +147,13 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
       });
     }
   }, [isOpen, selectedPrincipal, priceListResonse, screen]);
+
   useEffect(() => {
     if (priceListResonse.isSuccess) {
       const response = priceListResonse?.data?.pricing || [];
       const formattedData: PriceListOption[] = response?.map((note) => ({
         id: note?.code,
-        title: note?.code,
+        title: note?.name,
         subtitle: note?.criteria,
         date: note?.createdOn,
       }));

@@ -236,9 +236,9 @@ export const MessageList: React.FC<MessageListProps> = ({
   useEffect(() => {
     if (goToBottom) scrollToBottom();
     if (prevChannelId !== channelId) scrollToBottom();
+    if (isJtbdTourActive) scrollToBottom();
     if (!scrolledBottom) return;
     if (hasNewMessages) scrollToBottom();
-    if (isJtbdTourActive) scrollToBottom();
   }, [
     channelId,
     goToBottom,

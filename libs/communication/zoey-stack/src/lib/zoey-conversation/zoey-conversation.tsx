@@ -41,7 +41,7 @@ export const ZoeyConversation: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
-  const channelId = useAppSelector(getZoeyChannel) || `${userId}_inbound_v1`;
+  const channelId = useAppSelector(getZoeyChannel);
 
   const { timetoken } = actionDrawer;
 

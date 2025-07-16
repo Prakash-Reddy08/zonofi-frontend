@@ -7,7 +7,7 @@ import {
   useLazyGetAllGroupsQuery,
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
@@ -25,6 +25,9 @@ export const useWeeklySalesTrends = () => {
   const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
     undefined
   );
+  const [selectedFolderName, setSelectedFolderName] = useState<
+    string | undefined
+  >(undefined);
   const [yearAndMonth, setYearAndMonth] = useState<{
     year: number;
     month: number;
@@ -77,8 +80,7 @@ export const useWeeklySalesTrends = () => {
         const weekData = data?.week[dataIndex];
 
         if (!weekData) return '';
-
-        const location = 'Gachibowli';
+        const location = selectedFolderName || '';
         const safe = (val: string | undefined) =>
           val && val !== '' ? val : '--';
 
@@ -205,10 +207,12 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => Number(w.meetingsPlanned)) || [],
         smooth: true,
+        symbol: `image://${SHARED_SVGS.YellowCircleFill}`,
         lineStyle: {
           type: 'dashed',
           color: '#F9C543',
         },
+        symbolSize: 8,
         itemStyle: {
           color: '#F9C543',
         },
@@ -219,7 +223,7 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => Number(w.meetingsAchieved)) || [],
         smooth: true,
-        symbol: 'triangle',
+        symbol: `image://${SHARED_SVGS.BlueTriangleFill}`,
         symbolSize: 8,
         itemStyle: {
           color: '#2C7BE5',
@@ -231,7 +235,7 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
         smooth: true,
-        symbol: 'diamond',
+        symbol: `image://${SHARED_SVGS.GreenDiamondFill}`,
         symbolSize: 8,
         itemStyle: {
           color: '#00B96B',
@@ -243,10 +247,10 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => toLakhs(w.totalFieldSales)) || [],
         smooth: true,
-        symbol: 'square',
+        symbol: `image://${SHARED_SVGS.GreenSquareOutlined}`,
         symbolSize: 8,
         itemStyle: {
-          color: '#A0D911',
+          color: '#50C796',
         },
         yAxisIndex: 1,
       },
@@ -255,7 +259,7 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => toLakhs(w.totalInvoiceValue)) || [],
         smooth: true,
-        symbol: 'circle',
+        symbol: `image://${SHARED_SVGS.RedCircleOutlined}`,
         symbolSize: 8,
         itemStyle: {
           color: '#F95F53',
@@ -293,6 +297,7 @@ export const useWeeklySalesTrends = () => {
   useEffect(() => {
     if (allRoutesResponse.isSuccess) {
       setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+      setSelectedFolderName('All Routes');
     }
   }, [allRoutesResponse]);
   return {
@@ -306,5 +311,6 @@ export const useWeeklySalesTrends = () => {
     setSelectedFolderId,
     yearAndMonth,
     setYearAndMonth,
+    setSelectedFolderName,
   };
 };
