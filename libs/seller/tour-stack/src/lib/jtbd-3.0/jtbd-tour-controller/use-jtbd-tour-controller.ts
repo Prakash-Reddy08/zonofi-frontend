@@ -105,8 +105,6 @@ export const useJTBDTourController = () => {
 
         const check = () => {
           const element = document.querySelector(selector);
-          console.log('test: selector: ', selector);
-          console.log('test: element: ', element);
 
           if (element) {
             resolve(element);
@@ -171,10 +169,6 @@ export const useJTBDTourController = () => {
       dispatch(updateCurrentTooltipIndex(1));
     }
   }, [channelId, createTrailOrderRes]);
-
-  useEffect(() => {
-    console.log('test: steps: ', steps);
-  }, [steps]);
 
   return {
     checkDrawerReady,
