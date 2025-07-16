@@ -14,6 +14,7 @@ import {
 } from '@zonofi/gandalf-components';
 import { useLoginSignupScreen } from '@zonofi/gandalf-utilities';
 import './login-signup-screen.scss';
+import { SignupSplashScreen } from '../signup-splash-screen/signup-splash-screen';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -23,7 +24,6 @@ const LoginSignupScreen: React.FC = () => {
     stepFromPath,
     onUpdateValue,
     sellerDetails,
-    goToStep,
     gstError,
     setGstError,
     validateGST,
@@ -34,17 +34,23 @@ const LoginSignupScreen: React.FC = () => {
     isRegistering,
     errorObj,
     closeErrorToast,
-    step,
     handleLaunchApp,
     isLaunching,
   } = useLoginSignupScreen();
-  console.log('sellerDetails my precious', sellerDetails);
   const renderStep = () => {
     console.log('i am rendering step');
     switch (stepFromPath) {
+      case 'get-started':
+      case 'signup-get-started':
+        return (
+          <SignupSplashScreen
+            onUpdateValue={onUpdateValue}
+            sellerDetails={sellerDetails}
+          />
+        );
       case 'signup':
       case 'login':
-      case 'otp':
+      case 'verifyOtp':
         console.log('i am rendering otp step');
         return (
           <SignUpNow
@@ -53,7 +59,7 @@ const LoginSignupScreen: React.FC = () => {
             sellerDetails={sellerDetails}
             onOtpVerified={() => {
               console.log('i am rendering otp verified');
-              navigate('/gstDetails');
+              navigate('/gstDetails', { replace: true });
             }}
           />
         );

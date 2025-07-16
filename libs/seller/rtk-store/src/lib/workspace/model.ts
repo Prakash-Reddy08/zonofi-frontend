@@ -4,6 +4,7 @@ export interface Workspace {
   id: string;
   spaceName: string;
   location: number[];
+  balance?: number;
   address?: Address;
   userId: string;
   createdDate: string;
@@ -16,6 +17,7 @@ export interface Workspace {
   isoLanguageCode: string;
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
+  industry?: string;
   workspaceMembers: WorkspaceMember[];
   client: Client[];
   principal: Principal[];
@@ -77,7 +79,7 @@ export interface PhysicalAddress {
   formatted?: string;
   address1?: string;
   address2?: string;
-  pincode?: string;
+  pinCode?: string;
 }
 
 export interface WorkspaceMember {
@@ -386,3 +388,12 @@ export interface FlushChannelDataRequest {
 }
 
 export interface FlushChannelDataResponse {}
+
+export interface OrgsDocumentRequest {
+  sellerWorkspaceId: string;
+  body: {
+    documentType: string;
+    mimeType: string;
+    entityId: string;
+  };
+}

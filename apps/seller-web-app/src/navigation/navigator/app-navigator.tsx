@@ -14,7 +14,6 @@ import {
   SuperAdminWebApp,
   CommerceWebApp,
   CommsWebApp,
-  SalesMemberDetailsFromReportScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -54,6 +53,12 @@ import nonDistrubutorRoutes from './routes-split/nonDistributorRoutes';
 import { useHandleLastVisitTime } from '@zonofi/chats-web';
 import { Layout } from '../layout';
 
+const PageNotFoundLayout = lazy(() =>
+  import('../../screens/PageNotFound/index').then(({ PageNotFoundLayout }) => ({
+    default: PageNotFoundLayout,
+  }))
+);
+
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [searchParams] = useSearchParams();
@@ -83,12 +88,6 @@ const AppNavigator: React.FC = () => {
 
     return permissionWrapper(hasPermission, element, location);
   };
-
-  const PageNotFoundLayout = lazy(() =>
-    import('../../screens').then(({ PageNotFoundLayout }) => ({
-      default: PageNotFoundLayout,
-    }))
-  );
 
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
@@ -139,13 +138,18 @@ const AppNavigator: React.FC = () => {
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
-  if (location.pathname === '/') {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
-  }
+  // Move navigation logic into useEffect to prevent infinite re-renders
+  useEffect(() => {
+    if (location.pathname === '/') {
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+    }
+  }, [location.pathname, navigate]);
 
-  if (isLoggedInOnBehalf) {
-    navigate(ALL_ROUTES.HOME_PAGE.path);
-  }
+  useEffect(() => {
+    if (isLoggedInOnBehalf && location.pathname !== ALL_ROUTES.HOME_PAGE.path) {
+      //   // Allow settings routes for users logged in on behalf
+    }
+  }, [isLoggedInOnBehalf, navigate, location.pathname, loggedInUserType]);
 
   const callBaseApis = () => {
     fetchWorkspacesReq();
@@ -169,7 +173,7 @@ const AppNavigator: React.FC = () => {
         state: { refUrl: location.pathname + location.search },
       });
     }
-  }, []);
+  }, [isAuthenticated, location.pathname, location.search, navigate]);
 
   useEffect(() => {
     if (encodedData) {
@@ -179,7 +183,7 @@ const AppNavigator: React.FC = () => {
       dispatch(onAuthSuccess(parsedData));
       dispatch(authenticate());
     }
-  }, []);
+  }, [encodedData]);
 
   useEffect(() => {
     if (fetchWorkspacesRes.isSuccess && fetchWorkspacesRes.data) {
@@ -188,13 +192,13 @@ const AppNavigator: React.FC = () => {
         navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
-  }, [fetchWorkspacesRes]);
+  }, [fetchWorkspacesRes.isSuccess, fetchWorkspacesRes.data, navigate]);
 
   useEffect(() => {
     if (token && encodedData) {
       callBaseApis();
     }
-  }, [token]);
+  }, [token, encodedData]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);
@@ -267,18 +271,6 @@ const AppNavigator: React.FC = () => {
         </Layout>
       ) : (
         <Routes>
-          <Route
-            key={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-            path={ALL_ROUTES.SALES_TEAM_ACTIVITY_MEMBER_DETAILS.path}
-            element={
-              <Layout>
-                {permissions(
-                  ['product_read'],
-                  SalesMemberDetailsFromReportScreen
-                )}
-              </Layout>
-            }
-          />
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -360,6 +352,12 @@ function determineShouldSupportAppBeRendered(
   ) {
     return true;
   }
+
+  // Only render SupportWebApp for the specific customers list route
+  if (location.pathname === SUPPORT_USER_ROUTES.CUSTOMERS_LIST) {
+    return true;
+  }
+
   return false;
 }
 

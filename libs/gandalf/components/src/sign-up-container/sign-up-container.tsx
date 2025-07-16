@@ -1,6 +1,5 @@
 import React from 'react';
 import './sign-up-container.scss';
-// import { SVGS } from '../assets';
 import ZotokLogoComponent from '@zonofi/svg-kit/zotok-logo.svg';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -11,6 +10,7 @@ interface SignUpContainerProps {
   setShowOtpInput?: (value: boolean) => void;
   setErrorMessage?: (message: string) => void;
   setInputErrors?: (errors: { isError: boolean; errorMsg: string }) => void;
+  setIsLoginScreen?: (val: boolean) => void;
 }
 
 export const SignUpContainer: React.FC<SignUpContainerProps> = ({
@@ -20,13 +20,18 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
   setShowOtpInput,
   setErrorMessage,
   setInputErrors,
+  setIsLoginScreen,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const isLoginScreen = location.pathname === '/login';
   return (
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
-      <img src={ZotokLogoComponent} className="sign-up-container-img" alt="Zotok Logo" />
+      <img
+        src={ZotokLogoComponent}
+        className="sign-up-container-img"
+        alt="Zotok Logo"
+      />
       {children}
 
       {otpScreen && (
@@ -41,6 +46,7 @@ export const SignUpContainer: React.FC<SignUpContainerProps> = ({
                     errorMsg: '',
                   });
                 setShowOtpInput(false);
+                setIsLoginScreen(false);
                 navigate('/signup');
               }}
               className="sign-up-container-terms seller-font-size-regular"

@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getTallyVoucherCustomers', payload),
   getCustomers: async (payload) => ipcRenderer.invoke('getCustomers', payload),
   getVouchers: async (payload) => ipcRenderer.invoke('getVouchers', payload),
+  getTrailBalance: async (payload) =>
+    ipcRenderer.invoke('getTrailBalance', payload),
   getVoucherAlterIds: async (payload) =>
     ipcRenderer.invoke('getVoucherAlterIds', payload),
   getVoucherAlterIdsAfter: async (payload) =>

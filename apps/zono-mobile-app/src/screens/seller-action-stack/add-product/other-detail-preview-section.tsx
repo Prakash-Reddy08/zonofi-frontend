@@ -107,6 +107,7 @@ export const OtherDetailPreviewSection: React.FC<Props> = ({
                   visible={!isShowLoader}
                   height={ACTUAL_HEIGHT * 0.02}
                   width={ACTUAL_WIDTH * 0.3}
+                  shimmerStyle={globalStyles.borderRd6}
                 >
                   <Text
                     style={[

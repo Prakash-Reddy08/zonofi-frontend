@@ -288,7 +288,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
       // Create minimal update payload with just the images
       const updateBody = {
-        parentSku: productVariant.sku,
+        parentSku: existingProduct?.parentSku,
         name: productVariant.name,
         id: existingProduct?.id,
         productVariants: [updatedVariant],
@@ -444,7 +444,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         fontColor: 'black',
       },
       {
-        icon: SHARED_SVGS.DeleteIconRed,
+        icon: SHARED_SVGS.DeleteIcon,
         text: 'Delete',
         onClick: () => {
           onUploadFile({
@@ -538,7 +538,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                         text: '',
                       },
                       {
-                        icon: SHARED_SVGS.DeleteIconRed,
+                        icon: SHARED_SVGS.DeleteIcon,
                         text: 'Delete',
                         onClick: () => {
                           onUploadFile({

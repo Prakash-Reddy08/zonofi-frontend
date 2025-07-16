@@ -118,7 +118,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
 
   const fileSource = fileUrl || media[0]?.path || media[0]?.cUrl || '';
   const contentType = media[0]?.cntType
-    ? media[0]?.cntType.includes('/')
+    ? media[0]?.cntType?.includes('/')
       ? media[0]?.cntType
       : media[0]?.cntType === 'pdf'
       ? 'application/pdf'
@@ -196,7 +196,6 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       condition:
         channelType !== ChannelTypeEnum.ISSUETHREAD &&
         channelType === ChannelTypeEnum.CUSTOMERTHREAD &&
-        status &&
         !hasThread,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
@@ -222,8 +221,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         isArray(media) &&
         media.some(
           (x) =>
-            x.cntType.includes('image') ||
-            x.cntType.includes('pdf') ||
+            x.cntType?.includes('image') ||
+            x.cntType?.includes('pdf') ||
             ImageFileExtentions.includes(x.cntType)
         ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),

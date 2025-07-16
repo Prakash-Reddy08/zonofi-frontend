@@ -137,10 +137,14 @@ export const ConversationScreen: React.FC<
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.THREAD_SCREEN,
-      });
+      if (route.params?.fromRoutes) {
+        navigation.goBack();
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        });
+      }
       return true;
     }
   }, [
@@ -435,6 +439,7 @@ export const ConversationScreen: React.FC<
   return (
     <ScreenWrapper
       containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+      backgroundColor={colors['lightTheme'].white}
     >
       <Conversation
         onGoBack={onGoBack}

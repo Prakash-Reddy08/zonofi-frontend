@@ -219,7 +219,7 @@ export const useOrderDetailsReport = () => {
     created_at: '',
     updated_at: '',
     ordersaving: '',
-    customername: renderFooterContentItem(
+    customerName: renderFooterContentItem(
       {
         title: 'Total Customers',
         value: orderReportResponse?.data?.totalCustomers ?? 0,

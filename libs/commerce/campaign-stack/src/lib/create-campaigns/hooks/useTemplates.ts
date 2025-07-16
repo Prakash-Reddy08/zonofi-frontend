@@ -10,7 +10,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   dispatch,
-
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
@@ -119,26 +118,21 @@ export const useTemplates = () => {
             };
           }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
-          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-              id: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : CampaignMessage.CUSTOM_MESSAGE,
-              value: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : '',
-              msgId: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : `customTemplate${index}`,
-              isActive: false,
-            }))
-          : [];
+        const messages = (bodyTextValues ?? []).map((value, index) => {
+          const key = value.replace(/^{{|}}$/g, '');
+
+          const isPredefined = Object.values(CampaignMessage).includes(
+            key as CampaignMessage
+          );
+
+          return {
+            id: isPredefined ? key : CampaignMessage.CUSTOM_MESSAGE,
+            value: isPredefined ? key : '',
+            msgId: isPredefined ? key : `customTemplate${index}`,
+            isActive: false,
+          };
+        });
+
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
         return {
           campaignTitle: convertKebabToRegular(

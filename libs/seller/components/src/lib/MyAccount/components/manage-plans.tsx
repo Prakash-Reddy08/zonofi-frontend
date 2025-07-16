@@ -1,13 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PlanYourBusiness } from './plan-your-business/planYourBusiness';
 import {
   getWorkspaceId,
+  ToastType,
+  TostMsg,
+  TrackEventType,
   UpgradePlanRequest,
   useAppSelector,
   useUpgradePlanMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
+import { Toast } from '@zonofi/shared';
 
 export const ManagePlans = () => {
+  const [toastMsg, setToastMsg] = useState<
+    TostMsg & { extraComponents?: JSX.Element | null }
+  >({
+    toast: false,
+    toastType: ToastType.SUCCESS,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
+
   const [upgradePlanAPI, upgradePlanAPIResponse] = useUpgradePlanMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const onPlanSelect = async (plan_code: string) => {
@@ -23,21 +38,47 @@ export const ManagePlans = () => {
     };
     try {
       await upgradePlanAPI(payload);
+      finService.trackEvent(TrackEventType.PLANS_UPGRADE_INITIATED);
     } catch (err) {
       console.log('Error calling the upgrade plan API:', err);
     }
   };
 
   useEffect(() => {
+    finService.trackEvent(TrackEventType.PLANS_SUBSCRIPTION_VIEW);
+  }, []);
+
+  useEffect(() => {
     if (upgradePlanAPIResponse?.isSuccess) {
-      window.location.href = upgradePlanAPIResponse?.data?.url;
+      console.log('upgradePlanAPIResponse : ', upgradePlanAPIResponse?.data);
+      if (upgradePlanAPIResponse?.data?.message) {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.SUCCESS,
+          msg: upgradePlanAPIResponse?.data?.message,
+          title: 'Success',
+        });
+      } else {
+        window.location.href = upgradePlanAPIResponse?.data?.url;
+      }
     }
   }, [upgradePlanAPIResponse]);
 
   return (
-    <PlanYourBusiness
-      onSelect={onPlanSelect}
-      updatePlanAPIResponse={upgradePlanAPIResponse}
-    />
+    <>
+      <PlanYourBusiness
+        onSelect={onPlanSelect}
+        updatePlanAPIResponse={upgradePlanAPIResponse}
+      />
+      <Toast
+        open={toastMsg?.toast}
+        description={toastMsg?.msg}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg?.title}
+        toastType={ToastType.SUCCESS}
+      />
+    </>
   );
 };

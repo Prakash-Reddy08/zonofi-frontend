@@ -21,6 +21,7 @@ import {
   Divider,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
+import { isIos } from '@zonofi/common';
 
 export const AssignTeamMemberScreen: React.FC<
   CustomerStackNavProps<'AssignTeamMemberScreen'>
@@ -36,6 +37,8 @@ export const AssignTeamMemberScreen: React.FC<
     onAssignTeamMember,
     memberLoading,
     isLoading,
+    onListEndReached,
+    totalTeamMembers,
   } = useAssignMember(inviteId);
 
   const onGoBack = () => {
@@ -87,7 +90,7 @@ export const AssignTeamMemberScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {`${getMetricValue(teamMemberData?.length)} ${upperCase(
+          {`${getMetricValue(totalTeamMembers)} ${upperCase(
             Strings.TEAM_MEMBERS
           )}`}
         </Text>
@@ -117,13 +120,14 @@ export const AssignTeamMemberScreen: React.FC<
                 icon={<SVGS.NoProduct />}
               />
             )}
+            onEndReached={onListEndReached}
           />
         )}
       </View>
       <View
         style={[
           globalStyles.posAbsolute,
-          globalStyles.posBottom12,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom20,
           globalStyles.posLeft16,
           globalStyles.posRight16,
         ]}

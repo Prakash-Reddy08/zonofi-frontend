@@ -1,4 +1,4 @@
-import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { /*ALL_ROUTES,*/ CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { CSSProperties } from 'react';
 
 export const redirectChecklistRoutes: Record<
@@ -13,10 +13,10 @@ export const redirectChecklistRoutes: Record<
     route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
     action: false,
   },
-  'Setup WABA': {
-    route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
-    action: 'startWABATour',
-  },
+  // 'Setup WABA': {
+  //   route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+  //   action: 'startWABATour',
+  // },
   'Launch Your Campaign': {
     route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
     action: true,
@@ -44,16 +44,16 @@ export const mainChecklistItems = [
     order: 2,
     checklistItems: [4, 5, 6],
   },
-  {
-    name: 'Setup WABA',
-    description:
-      'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
-    buttonName: 'Setup WABA',
-    imageKey: 'SetupWABA',
-    panel: 'panel3',
-    order: 3,
-    checklistItems: [7, 8],
-  },
+  // {
+  //   name: 'Setup WABA',
+  //   description:
+  //     'Connect your Meta WhatsApp Business Account to ZöTok. Send bulk messages and take orders effortlessly. No account? We’ll create one!',
+  //   buttonName: 'Setup WABA',
+  //   imageKey: 'SetupWABA',
+  //   panel: 'panel3',
+  //   order: 3,
+  //   checklistItems: [7, 8],
+  // },
   {
     name: 'Launch Your Campaign',
     description:
@@ -61,30 +61,30 @@ export const mainChecklistItems = [
     buttonName: 'Publish',
     imageKey: 'PublishCampaign',
     panel: 'panel4',
-    order: 4,
-    checklistItems: [9, 10, 11],
+    order: 3,
+    checklistItems: [7, 8, 9],
   },
 ];
 
 export const checklistItemToTitleMap = {
   1: 'Build Customer List',
   2: 'Create Your Digital Catalog',
-  3: 'Setup WABA',
-  4: 'Launch Your Campaign',
+  // 3: 'Setup WABA',
+  3: 'Launch Your Campaign',
 };
 
 export const completionModalNextItemMap: Record<number, string | null> = {
   1: 'Manage Catalogue Listing',
-  2: 'Setup your WABA account',
-  3: 'publishing your campaign',
-  4: null,
+  // 2: 'Setup your WABA account',
+  2: 'publishing your campaign',
+  3: null,
 };
 
 export const checklistItemIndexMap: Record<number, number[]> = {
   1: [1, 2, 3],
   2: [4, 5, 6],
-  3: [7, 8],
-  4: [9, 10, 11],
+  // 3: [7, 8],
+  3: [7, 8, 9],
 };
 
 export const arrowDirectionMap: Record<string, CSSProperties> = {

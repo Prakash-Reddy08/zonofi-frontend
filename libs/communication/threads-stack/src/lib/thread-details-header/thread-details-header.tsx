@@ -3,8 +3,6 @@ import React from 'react';
 import Icon from 'react-native-easy-icon';
 import './styles.scss';
 
-
-
 interface tabsData {
   tabs: {
     tabName: string;
@@ -57,7 +55,7 @@ export const ThreadHeader: React.FC<ThreadHeaderProps> = ({
             tabButtonStyle={{
               minWidth: 130,
               marginRight: 15,
-              height: 60
+              height: 60,
             }}
           />
         ) : (

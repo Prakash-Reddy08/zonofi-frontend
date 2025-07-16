@@ -182,7 +182,12 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             selectedTab={selectedTab}
             setSelectedTab={setSelectedTab}
           />
-          {selectedTab === 'Analytics' && <Analytics data={campaginDetails} />}
+          {selectedTab === 'Analytics' && (
+            <Analytics
+              data={campaginDetails}
+              productsData={productsdata?.productsList ?? []}
+            />
+          )}
 
           {selectedTab === 'Customers' && (
             <CampaignCustomers
@@ -330,11 +335,8 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     fontColor: 'white',
                     borderRadius: '4px',
                     icon: (
-                      <CustomSvg
-                        svg={SHARED_SVGS?.minusComponent}
-                        colors={{
-                          fill: 'white',
-                        }}
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
                         height={20}
                         width={20}
                       />

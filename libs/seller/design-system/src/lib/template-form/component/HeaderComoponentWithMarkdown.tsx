@@ -16,9 +16,16 @@ import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
 import { ToastMsgTemplateForm } from '../template-form';
 
-import { CustomSvg, getDocumentAsync, getFileInfo, getFileType, ResizeImages, SHARED_SVGS, ToastType } from '@zonofi/shared';
+import {
+  CustomSvg,
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  ResizeImages,
+  SHARED_SVGS,
+  ToastType,
+} from '@zonofi/shared';
 import { Spinner } from '../../loading-spinner/loading-spinner';
-
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -453,7 +460,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
                             lineHeight: '16px',
                           }}
                         >
-                          Drop File here or{' '}
+                          {selectedHeaderFormat === 'VIDEO'
+                            ? 'Drop Video here or'
+                            : selectedHeaderFormat === 'IMAGE'
+                            ? 'Drop Image here or'
+                            : 'Drop File here or'}{' '}
                           <span
                             className="primary-font-semibold"
                             style={{ color: '#32A7E8', cursor: 'pointer' }}
@@ -521,13 +532,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           style={{ cursor: 'pointer' }}
                           onClick={() => handleHeaderMediaUpload(onSuccess)}
                         />
-                        <CustomSvg
-                          svg={SHARED_SVGS.DeleteIconComponent}
+                        <SHARED_SVGS.DeleteIcon
                           width={16}
                           height={16}
-                          colors={{
-                            fill: '#DD360C',
-                          }}
+                          color={'#DD360C'}
                           style={{ cursor: 'pointer' }}
                           onClick={() => {
                             handleRemoveHeaderMedia();
@@ -546,7 +554,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
                         alignSelf: 'flex-start',
                       }}
                     >
-                      JPG,PNG,PDF Upto 5MB
+                      {selectedHeaderFormat === 'VIDEO'
+                        ? 'MP4,3gp Upto 16MB'
+                        : selectedHeaderFormat === 'IMAGE'
+                        ? 'JPG,PNG Upto 5MB'
+                        : 'PDF, XLSX, CSV Upto 100MB'}
                     </span>
                   )}
                 </div>

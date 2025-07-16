@@ -2,12 +2,14 @@ import {
   CampaignDetails,
   CampaignMessage,
   WhatsappTemplateData,
-  CampaignDataProps
+  CampaignDataProps,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext, useEffect, useState } from 'react';
 import {
   CampaignMobilePreview,
+  processProductText,
   processText,
 } from '../../create-campaigns/views';
 import dayjs from 'dayjs';
@@ -29,6 +31,7 @@ interface AnalyticsProps {
   };
   setSelectedTab?: React.Dispatch<React.SetStateAction<string>>;
   setSelectedStatusFilter?: React.Dispatch<React.SetStateAction<string>>;
+  productsData: Product[];
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -66,6 +69,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
   data,
   setSelectedTab,
   setSelectedStatusFilter,
+  productsData,
 }) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
@@ -129,6 +133,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             x?.components?.find((y) => y?.type === 'HEADER')?.example
               ?.header_handle?.[0] ?? '';
           const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
 
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
           const productDescription =
@@ -137,6 +145,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
           return {
             imgUrl,
             productDescription: productDescription,
+            carouselButtons,
             messages: bodyTextValues?.map((x, index) => ({
               id: `message${index}`,
               value: x,
@@ -296,7 +305,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({
               : '-'}
           </div>
         </div>
-        <MobilePreview campaignData={campaignData} />
+        <MobilePreview
+          campaignData={campaignData}
+          productsData={productsData}
+        />
       </div>
     </div>
   );
@@ -304,18 +316,26 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 
 const MobilePreview = ({
   campaignData,
+  productsData,
 }: {
   campaignData: CampaignDataProps;
+  productsData: Product[];
 }) => {
   const { theme } = useContext(ThemeContext);
-  const renderCarousItem = (product: {
-    imgUrl: string;
-    productDescription: string;
-    messages: {
-      id: string;
-      value: string;
-    }[];
-  }) => {
+  const renderCarousItem = (
+    item: Product,
+    templateProduct: {
+      imgUrl: string;
+      productDescription: string;
+      carouselButtons: string[];
+      messages: {
+        id: string;
+        value: string;
+      }[];
+    }
+  ) => {
+    const product = item.productVariants?.[0];
+    console.log('check47', product);
     return (
       <div
         className="campaign-mobile-preview-msg-template"
@@ -328,16 +348,30 @@ const MobilePreview = ({
             marginTop: 6,
             backgroundColor: 'transparent',
             border: 'none',
+            ...(product?.assets?.[0]?.redirectUrl ? { height: '140px' } : {}),
           }}
         >
-          <img
-            src={SHARED_SVGS.Image}
-            alt="Uploaded"
-            style={{
-              width: '100%',
-              borderRadius: 16,
-            }}
-          />
+          {product?.assets?.[0]?.redirectUrl ? (
+            <img
+              src={product?.assets?.[0]?.redirectUrl}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 16,
+              }}
+            />
+          ) : (
+            <img
+              src={SHARED_SVGS.DefaultProduct}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 16,
+              }}
+            />
+          )}
         </div>
 
         <div
@@ -347,17 +381,18 @@ const MobilePreview = ({
             ...globalStyles.mT4,
           }}
         >
-          <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
-                {processProductText(
-                  {
-                    messages: product?.messages?.map((x) => x?.value),
-                    productDescription: product?.productDescription ?? '',
-                  },
-                  theme
-                )}
-              </div> */}
+          {/* <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} /> */}
+          <div>
+            {processProductText(
+              {
+                messages: [product?.name, product?.price?.toString()],
+                productDescription: templateProduct?.productDescription ?? '',
+              },
+              theme
+            )}
+          </div>
         </div>
+
         <div
           className="campaign-mobile-preview-hr-line"
           style={globalStyles.mT12}
@@ -370,7 +405,11 @@ const MobilePreview = ({
           }}
         >
           <img src={SHARED_SVGS.ArrowLeftIcon} />
-          <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {templateProduct?.carouselButtons?.[0]
+              ? templateProduct?.carouselButtons?.[0]
+              : 'Order Now'}
+          </span>
         </div>
         <div className="campaign-mobile-preview-hr-line" />
         <div
@@ -382,7 +421,11 @@ const MobilePreview = ({
           }}
         >
           <img src={SHARED_SVGS.View} />
-          <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {templateProduct?.carouselButtons?.[1]
+              ? templateProduct?.carouselButtons?.[1]
+              : 'View Catalogue'}
+          </span>
         </div>
       </div>
     );
@@ -636,7 +679,10 @@ const MobilePreview = ({
       ))}
     </div>
   ) : (
-    <div className="campaign-mobile-preview-msg-template" style={{ backgroundColor: 'transparent' }}>
+    <div
+      className="campaign-mobile-preview-msg-template"
+      style={{ backgroundColor: 'transparent' }}
+    >
       <div className="campaign-mobile-preview-carousel-name">
         <div>
           {processText(
@@ -648,14 +694,19 @@ const MobilePreview = ({
           )}
         </div>
       </div>
-      <div
-        className="campaign-mobile-preview-carousel-container"
-      >
-        {campaignData?.productList && campaignData?.productList?.length > 0
+      <div className="campaign-mobile-preview-carousel-container">
+        {productsData
+          ?.slice(0, campaignData?.productList?.length)
+          ?.map((product, index) => {
+            return campaignData?.productList
+              ? renderCarousItem(product, campaignData?.productList?.[index])
+              : null;
+          })}
+        {/* {campaignData?.productList && campaignData?.productList?.length > 0
           ? campaignData?.productList?.map((product) =>
               renderCarousItem(product)
             )
-          : null}
+          : null} */}
       </div>
     </div>
   );

@@ -7,11 +7,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  AvatarNameStatus,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { AvatarNameStatus, ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 export const CustomerDrawerCfaSection: React.FC<{

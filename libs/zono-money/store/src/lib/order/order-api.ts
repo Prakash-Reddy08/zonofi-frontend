@@ -31,7 +31,21 @@ import {
   DeleteLinesRequest,
   EmbeddedSignupCallbackResponse,
   EmbeddedSignupCallbackRequest,
+  ListOrderRequest,
+  ListOrderResponse,
+  CancelOrderRequest,
+  UpdatePOStatusRequest,
+  AcceptOrderRequest,
+  OrderFilterResponse,
+  OrderFilterRequest,
 } from './order-model';
+import {
+  FilterRoute,
+  FilterValue,
+  ListFilterKey,
+  ListFiltersMap,
+  updateFiltersByRoute,
+} from '../filter';
 
 export interface NotifyToBuyerRequest {
   sellerWorkspaceId: string;
@@ -41,6 +55,67 @@ export interface NotifyToBuyerRequest {
 
 export const OrderApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
+    listOrders: builder.mutation<ListOrderResponse, ListOrderRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders`,
+        method: 'POST',
+        body: args.body,
+        params: {
+          ...args.params,
+          sellerWorkspaceId: args.params.workspaceId,
+        },
+      }),
+    }),
+    ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
+      query: (args) => ({
+        url: `hub/commerce-v2/order-filter?sellerWorkspaceId=${args.workspaceId}`,
+        method: 'POST',
+        body: args,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const cfaValues: FilterValue[] = (data.fulfillments || []).map(
+            (item) => ({
+              id: item?.cfaIds,
+              label: item?.cfaName,
+              selected: false,
+            })
+          );
+
+          const tagValues: FilterValue[] = (data.tags || []).map((item) => ({
+            id: item.tagId,
+            label: item.tagName,
+            selected: false,
+          }));
+
+          const listFilter: Partial<ListFiltersMap> = {};
+          if (cfaValues.length > 0) {
+            listFilter[ListFilterKey.Cfa] = {
+              multiSelect: true,
+              values: cfaValues,
+            };
+          }
+          if (tagValues.length > 0) {
+            listFilter[ListFilterKey.OrderTags] = {
+              multiSelect: true,
+              values: tagValues,
+            };
+          }
+
+          dispatch(
+            updateFiltersByRoute({
+              route: FilterRoute.Order,
+              filter: {
+                listFilter,
+              },
+            })
+          );
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+    }),
     getOrderDetails: builder.mutation<
       OrderDetailsResponse,
       OrderDetailsRequest
@@ -169,9 +244,12 @@ export const OrderApi = zonoApi.injectEndpoints({
       query(arg) {
         const { sellerWorkspaceId } = arg;
         return {
-          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/orders/checkout/${sellerWorkspaceId}`,
           method: 'POST',
           body: arg,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
         };
       },
     }),
@@ -179,9 +257,12 @@ export const OrderApi = zonoApi.injectEndpoints({
       query: (args) => {
         const { workspaceId, body } = args;
         return {
-          url: `hub/commerce-v2/orders/edit/${workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+          url: `hub/commerce-v2/orders/edit/${workspaceId}`,
           method: 'POST',
           body: body,
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
         };
       },
     }),
@@ -198,6 +279,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
     mapProduct: builder.mutation<ProductMappingResponse, ProductMappingRequest>(
       {
         query(arg) {
@@ -272,6 +354,7 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
     embeddedSignupCallback: builder.mutation<
       EmbeddedSignupCallbackResponse,
       EmbeddedSignupCallbackRequest
@@ -282,6 +365,61 @@ export const OrderApi = zonoApi.injectEndpoints({
         body: args,
         params: {
           sellerWorkspaceId: args.sellerWorkspaceId,
+        },
+      }),
+    }),
+
+    updateDiscountAndPriceOrder: builder.mutation<
+      EditOrderResponse,
+      EditOrderRequest
+    >({
+      query: (payload) => ({
+        url: `hub/commerce-v2/orders/update/${payload.workspaceId}`,
+        method: 'POST',
+        body: payload.body,
+        params: {
+          sellerWorkspaceId: payload.workspaceId,
+        },
+      }),
+    }),
+
+    cancelOrder: builder.mutation<any, CancelOrderRequest>({
+      query(arg) {
+        const { orderId, sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `hub/commerce-v2/${sellerWorkspaceId}/order/cancel/${orderId}`,
+          method: 'POST',
+          body: body,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+    updatePOStatus: builder.mutation<any, UpdatePOStatusRequest>({
+      query(arg) {
+        const { sellerWorkspaceId, ...body } = arg;
+        return {
+          url: `hub/commerce-v2/poFile/order/${sellerWorkspaceId}`,
+          method: 'PUT',
+          body,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+        };
+      },
+    }),
+
+    acceptOrder: builder.mutation<
+      any,
+      { body: AcceptOrderRequest[]; workspaceId: string }
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/orders/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: {
+          sellerWorkspaceId: args.workspaceId,
         },
       }),
     }),
@@ -305,4 +443,10 @@ export const {
   useLazyGetCartSummaryQuery,
   useDeleteFromActiveOrderMutation,
   useEmbeddedSignupCallbackMutation,
+  useListOrdersMutation,
+  useUpdateDiscountAndPriceOrderMutation,
+  useCancelOrderMutation,
+  useUpdatePOStatusMutation,
+  useAcceptOrderMutation,
+  useOrdersFiltersMutation,
 } = OrderApi;

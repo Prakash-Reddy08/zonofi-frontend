@@ -26,8 +26,8 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import uuid from 'react-native-uuid';
-import { MessagePayload, MessageType } from '@zonofi/common';
+import { v4 as uuidv4 } from 'uuid';
+import { MessagePayload, MessageType, isIos } from '@zonofi/common';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/chats-common';
 
@@ -61,7 +61,7 @@ export const SendDispatchNoteScreen: React.FC<
 
   const sendDispatchNotePress = async () => {
     setLoading(true);
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const data = allDispatchNoteItems.map((item) => ({
       dispatchDate: item?.dispatchDate,
       dispatchDocNumber: item?.dispatchDocNumber,
@@ -113,6 +113,7 @@ export const SendDispatchNoteScreen: React.FC<
         headerText={Strings.SEND_DISPATCH_NOTE}
         onCrossPress={onGoBack}
         subHeaderText={channelName}
+        truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
@@ -137,7 +138,7 @@ export const SendDispatchNoteScreen: React.FC<
           globalStyles.posAbsolute,
           globalStyles.posLeft16,
           globalStyles.posRight16,
-          globalStyles.posBottom20,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
         ]}
       >
         <GradientButton

@@ -9,11 +9,14 @@ import {
   getRefreshToken,
   useAppSelector,
   JTBDEventType,
+  authenticate,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { useEventTracking } from '../use-track-event/use-track-event';
 import moment from 'moment';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { AGENT_SETUP_ROUTE } from '../navigation';
 
 export const useLoginSignupScreen = () => {
   const navigate = useNavigate();
@@ -64,9 +67,10 @@ export const useLoginSignupScreen = () => {
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   const onUpdateValue = (key: string, value: string | boolean) => {
-    const temp = { ...sellerDetails };
-    temp[key] = value;
-    setSellerDetails({ ...temp });
+    setSellerDetails((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
   };
 
   const goToStep = (step: SignUpStepType) => {
@@ -77,7 +81,7 @@ export const useLoginSignupScreen = () => {
   const resetData = () => {
     setSellerDetails((prev) => ({
       ...prev,
-      ...(prev.emailId ? { phoneNumber: '' } : { emailId: '' }),
+      ...(prev.isEmail ? { phoneNumber: '' } : { emailId: '' }),
       contactName: '',
       category: undefined,
       industry: undefined,
@@ -151,6 +155,45 @@ export const useLoginSignupScreen = () => {
     regenerateTokenAPI({ token, refreshToken });
   };
 
+  const googleScriptId = getConfigValue('GOOGLE_SCRIPT_ID');
+
+  const regenerateTokenAPIFn = async () => {
+    try {
+      const response = await fetch(
+        `https://script.google.com/macros/s/${googleScriptId}/exec`,
+        {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'text/plain',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type',
+          },
+          body: JSON.stringify({
+            keyCustomer: sellerDetails?.tradeName,
+            firmName: sellerDetails?.companyName,
+            vertical: 'Brand',
+            city: sellerDetails?.city,
+            phoneNumber: sellerDetails?.phoneNumber,
+            emailAddress: sellerDetails?.emailId,
+            stage: 'S3',
+            sequence: '1',
+          }),
+        }
+      );
+
+      const text = await response.json();
+      console.log('Response from server:', text);
+    } catch (error) {
+      console.error('Error sending data:', error);
+    }
+    // console.log('regenerateToken333');
+    // handleAppRedirection();
+  };
+
+  const isProduction = getConfigValue('APP_ENV') === 'PROD';
+
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
@@ -163,9 +206,10 @@ export const useLoginSignupScreen = () => {
         //   name: userData?.firstName + ' ' + userData?.lastName,
         //   sellerWorkspaceId: workspaceId,
         // });
-        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails});
+        trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
         navigate('/launch');
+        if (isProduction) regenerateTokenAPIFn();
       }
     } else if (registerSellerAPIResponse.isError) {
       const error = registerSellerAPIResponse?.error as {
@@ -210,7 +254,9 @@ export const useLoginSignupScreen = () => {
 
   useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
-      handleAppRedirection();
+      // handleAppRedirection();
+      dispatch(authenticate());
+      navigate(AGENT_SETUP_ROUTE.path);
     }
   }, [regenerateTokenAPIResponse]);
 
@@ -234,14 +280,16 @@ export const useLoginSignupScreen = () => {
       }
       setGstError('');
       // goToStep(SignUpStepEnum.COMPANY_DETAILS);
-      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {  companyName: validateGSTAPIResponse?.data?.firm_name,
+      trackEvent(JTBDEventType.SIGNUP_GSTIN_PROVIDED, {
+        companyName: validateGSTAPIResponse?.data?.firm_name,
         gstValidTill: validateGSTAPIResponse?.data?.valid_till,
         gstin: validateGSTAPIResponse?.data?.gstin_number,
         address: validateGSTAPIResponse?.data?.address?.st,
         city: validateGSTAPIResponse?.data?.address?.dst,
         state: validateGSTAPIResponse?.data?.address?.stcd,
         pinCode: validateGSTAPIResponse?.data?.address?.pncd,
-        tradeName: validateGSTAPIResponse?.data?.address?.bnm,} );
+        tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+      });
       navigate('/companyDetails');
     } else if (validateGSTAPIResponse?.isError) {
       setGstError((validateGSTAPIResponse.error as any)?.data?.message);

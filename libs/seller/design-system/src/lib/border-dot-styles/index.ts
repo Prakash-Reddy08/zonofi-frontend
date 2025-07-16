@@ -1,1 +1,1 @@
-export * from './border-dot-style'
+export * from './border-dot-style';

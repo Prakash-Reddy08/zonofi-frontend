@@ -17,7 +17,7 @@ import {
 import { AddBankDetailsDrawer } from '@zonofi/bank-details-stack';
 import { Footer } from './footer';
 import _ from 'lodash';
-import { CustomHeader } from './custom-header';
+import { SendPaymentHeader } from './send-payment-header';
 import { Modal, colors, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 
@@ -71,8 +71,6 @@ export const ChatActionSendPaymentRequest: React.FC<
     isDrawerOpen,
     closeDrawer,
     getAccountsDetails,
-    upiActions,
-    bankActions,
     onOpenDrawer,
     onSendPaymentRequest,
     buttonDisabled,
@@ -99,7 +97,7 @@ export const ChatActionSendPaymentRequest: React.FC<
         style={{ height: 'auto' }}
       >
         {multiSelection ? (
-          <CustomHeader
+          <SendPaymentHeader
             onCloseActionDrawer={() => {
               onCloseActionDrawer();
               setAmountValue('');
@@ -152,8 +150,6 @@ export const ChatActionSendPaymentRequest: React.FC<
               upiAccounts={upiAccounts}
               bankAccounts={bankAccounts}
               invoiceCount={selectedInvoices?.length}
-              upiActions={upiActions}
-              bankActions={bankActions}
               onOpenDrawer={onOpenDrawer}
               getAccountsLoading={getAccountsLoading}
               multiSelection={multiSelection}

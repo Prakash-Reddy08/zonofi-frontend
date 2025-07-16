@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
     height: 10,
     width: 1,
     backgroundColor: colors.lightTheme.midGrey,
-  }
+  },
 });

@@ -22,7 +22,6 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
@@ -186,6 +185,7 @@ export interface CustomHeaderProps {
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
   customHeaderStyles?: StyleProp<ViewStyle>;
+  refreshOnClickEvent?: () => void;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -221,6 +221,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   onAddAction,
   actionJsxElement,
   customHeaderStyles,
+  refreshOnClickEvent,
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -400,7 +401,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ) : !isSearchActive ? (
           <Hoverable>
             {(isHovered) => (
-              <Tooltip title="Search">
+              <Tooltip title="Search" arrow>
                 <TouchableOpacity
                   style={[
                     {
@@ -448,10 +449,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: filter ? (
         <Hoverable>
           {(hovered) => (
-            <Tooltip title="Filter">
+            <Tooltip title="Filter" arrow>
               <View
                 style={{
-                  paddingHorizontal: 8,
+                  paddingHorizontal: 4,
                 }}
               >
                 {![
@@ -519,6 +520,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 onPress={() => {
                   dispatch(clearAppliedFilter());
                   dispatch(updateRefreshTemplateList(true));
+                  refreshOnClickEvent && refreshOnClickEvent();
                 }}
               >
                 {/* <Image
@@ -555,20 +557,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'columns',
       content: columnsFilter ? (
-        <View
-          style={[
-            {
-              backgroundColor: iconViewColor,
-              borderColor: iconViewColor,
-            },
-          ]}
+        <div
+          style={{
+            backgroundColor: iconViewColor,
+            borderColor: iconViewColor,
+            zIndex: 100,
+          }}
         >
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
             iconSize={20}
           />
-        </View>
+        </div>
       ) : null,
     },
     {
@@ -729,11 +730,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'calendar',
       content: calendar ? (
-        <CalendarComponent
-          iconViewColor={iconViewColor}
-          calendar={calendar}
-          iconSize={iconSize}
-        />
+        <div style={{ paddingRight: 4, paddingLeft: 4 }}>
+          <CalendarComponent
+            iconViewColor={iconViewColor}
+            calendar={calendar}
+            iconSize={iconSize}
+          />
+        </div>
       ) : null,
     },
     {
@@ -816,13 +819,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'break',
       content: (
-        <View
+        <div
           style={{
             width: 2,
-            height: hp(2.8),
+            height: 20,
             backgroundColor: theme.filter.divider,
-            marginLeft: 14,
-            marginRight: 14,
+            marginLeft: 8,
+            marginRight: 8,
+            display: 'inline-block',
           }}
         />
       ),
@@ -846,9 +850,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
-  useEffect(() => {
-    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
-  }, [tabs?.selectedTab]);
+  //   useEffect(() => {
+  //     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  //   }, [tabs?.selectedTab]);
 
   return (
     <View
@@ -946,6 +950,7 @@ const styles = StyleSheet.create({
     maxWidth: '110vw',
     paddingVertical: 5,
     width: '100%',
+    zIndex: 100,
   },
   heading: {
     marginRight: 10,

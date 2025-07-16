@@ -7,6 +7,7 @@ export enum BusinessMetricsEnum {
   NO_OF_INVOICES_SENT = 'noOfInvoicesSent',
   TOTAL_OUTSTANDING = 'totalOutstanding',
   TOTAL_PAYMENTS_RECEIVED = 'totalPaymentsReceived',
+  TOTAL_INVOICE_AMOUNT = 'totalInvoiceAmount',
 }
 
 export enum SegmentAnalysisEnum {
@@ -438,10 +439,8 @@ export interface CustomerCfaReportRequest {
   sortBy?: string;
   sortDirection?: string;
   pageSize?: number;
-  cfaIds?: string[];
-  slot?: string[];
-  inviteIds?: string[];
   filters?: {
+    inviteIds?: string[];
     cfaIds?: string[];
     customerIds?: string[];
     slot?: string;
@@ -788,6 +787,7 @@ export interface SalesLeaderboardReportResponse {
   totalCustomers: string;
   totalOrders: string;
   totalOrderValue: string;
+  totalInvoices: number;
   totalPaymentCollected: string;
   totalPaymentCollectedByUpi: string;
   totalPaymentCollectedByCash: string;
@@ -1209,8 +1209,11 @@ export interface SupplyTrackerReportDownloadRequest {
     pageNumber?: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
-    cfaIds: string[];
-    slot: string[];
+    filters?: {
+      inviteIds?: string[];
+      cfaIds?: string[];
+      slot?: string;
+    };
   };
 }
 
@@ -1313,6 +1316,7 @@ export interface SegmentAnalysisRequest {
     district?: string[];
     pincode?: string[];
   };
+  transactionType?: 'order' | 'invoice';
 }
 
 export interface SegmentAnalysisResponse {
@@ -1476,6 +1480,7 @@ export interface DynamicSegments {
   segmentId: string;
   segmentName: string;
   totalCustomers: number;
+  rule: string;
   segmentDescription: string;
 }
 
@@ -1541,4 +1546,77 @@ export interface DownloadDynamicSegmentsDetailsRequest {
     inviteIds?: string[];
   };
   format: string;
+}
+
+export interface WeeklySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+    dynamicSegmentId: string;
+  };
+}
+export interface WeeklySalesReportResponse {
+  week: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    totalSales: string;
+    meetingsPlanned: string;
+    meetingsAchieved: string;
+    totalFieldSales: string;
+    totalInvoiceValue: string;
+    routeId: string;
+    route: string;
+    dynamicSegmentId: string;
+    dynamicSegment: string;
+    totalSalesValue: string;
+  }[];
+}
+export interface MonthlySalesReportRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    month: string;
+    routeId: string;
+  };
+}
+export interface MonthlySalesReportResponse {
+  route: MonthlySalesReportRoute;
+}
+
+export interface MonthlySalesReportRoute {
+  name: string;
+  route?: MonthlySalesReportRoute[];
+  metrics: MonthlySalesReportMetrics;
+}
+
+export interface MonthlySalesReportMetrics {
+  totalSales: string;
+  totalSalesPercentInc: string;
+  totalSalesValue: string;
+  totalSalesValuePercentInc: string;
+  totalFieldSales: string;
+  totalFieldSalesPercentInc: string;
+  totalFieldSalesValue: string;
+  totalFieldSalesValuePercentInc: string;
+  totalInvoices: string;
+  totalInvoicesPercentInc: string;
+  totalInvoiceValue: string;
+  totalInvoiceValuePercentInc: string;
+  meetingsPlanned: string;
+  meetingsPlannedPercentInc: string;
+  meetingsAchieved: string;
+  meetingsAchievedPercentInc: string;
+  prevTotalSales: string;
+  prevTotalSalesValue: string;
+  prevTotalFieldSales: string;
+  prevTotalFieldSalesValue: string;
+  prevTotalInvoices: string;
+  prevTotalInvoiceValue: string;
+  prevMeetingsPlanned: string;
+  prevMeetingsAchieved: string;
 }

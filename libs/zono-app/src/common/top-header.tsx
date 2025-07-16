@@ -9,7 +9,6 @@ import {
 import React from 'react';
 import {
   LayoutChangeEvent,
-  StatusBar,
   StyleProp,
   TouchableOpacity,
   View,
@@ -22,7 +21,7 @@ import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';
 import { CartCountButton } from '../cart-stack';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { titleTruncate } from '@zonofi/common';
+import { isAndroid, isIos, titleTruncate } from '@zonofi/common';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
@@ -126,6 +125,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
   };
+
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
     return typeof subHeaderText === 'string' ? (
@@ -148,15 +148,16 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <>
+      {/* Header content */}
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          globalStyles.pT16,
+          isIos() ? globalStyles.pT4 : globalStyles.pT12,
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
-            marginTop: insets.top,
+            marginTop: isAndroid() ? insets.top : 0,
             backgroundColor: colors['lightTheme'].white,
             borderBottomColor: colors['lightTheme'].background,
           },
@@ -164,18 +165,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         ]}
         onLayout={onLayoutChange}
       >
-        <StatusBar
-          translucent
-          backgroundColor={colors['lightTheme'].white}
-          barStyle={'dark-content'}
-        />
-        {/* left section */}
+        {/* Left section */}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
           {onOpenMenuDrawer && (
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => onOpenMenuDrawer?.()}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.MenuDrawerIcon />
             </TouchableOpacity>
@@ -184,7 +180,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onGoBack}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.BackIcon />
             </TouchableOpacity>
@@ -193,7 +189,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onCrossPress}
-              hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+              hitSlop={globalStyles.hitSlopStyle}
             >
               <SVGS.CrossBlack />
             </TouchableOpacity>
@@ -226,7 +222,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {getSubHeaderText()}
           </View>
         </View>
-        {/* right section */}
+
+        {/* Right section */}
         {showActions && (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
             {onshowCallClick && (
@@ -301,7 +298,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {onImageSearchClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
-                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                hitSlop={globalStyles.hitSlopStyle}
                 onPress={() => onImageSearchClick?.()}
               >
                 <SVGS.PlusImage />
@@ -317,9 +314,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <Text
                   style={[
                     globalStyles.ttHovesMedium16,
-                    {
-                      color: colors['lightTheme'].primaryTextBlack,
-                    },
+                    { color: colors['lightTheme'].primaryTextBlack },
                   ]}
                 >
                   {Strings.ADD}

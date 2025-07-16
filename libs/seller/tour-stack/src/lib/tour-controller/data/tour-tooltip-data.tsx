@@ -468,7 +468,7 @@ export const TourTooltipData = (
     ],
     [
       {
-        target: '.product-screen-list-view',
+        target: '.products-table',
         spotlightPadding: 5,
         disableBeacon: true,
         disableOverlay: true,
@@ -531,10 +531,9 @@ export const TourTooltipData = (
         },
       },
       {
-        target:
-          '.fixActionColumn.product-data-table .generic-table.table tbody tr td:nth-child(1) div',
+        target: '.products-table table tbody tr td:nth-child(1) div',
         spotlightPadding: 5,
-        disableBeacon: true,
+        disableBeacon: false,
         offset: 0,
         floaterProps: {
           hideArrow: true,
@@ -934,125 +933,125 @@ export const TourTooltipData = (
         disableOverlay: true,
       },
     ],
-    [
-      {
-        target: '.tour-waba-add-selector',
-        spotlightPadding: 5,
-        disableBeacon: true,
-        offset: 0,
-        floaterProps: {
-          hideArrow: true,
-        },
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Add WABA Account
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Click the "Add WABA" button create your WABA account.
-            </span>
-          </div>
-        ),
-        placement: 'left-end',
-        spotlightClicks: true,
-        data: {
-          moduleStartTooltip: 7,
-          tooltip: true,
-          goBack: false,
-          arrowDirection: 'right-end',
-        },
-      },
-      {
-        target: '.tour-waba-dropdown-add-button',
-        spotlightPadding: 5,
-        offset: 0,
-        floaterProps: {
-          hideArrow: true,
-        },
-        disableBeacon: true,
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Add WABA
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Click on "Add WABA" button from the dropdown to create your waba
-              account.
-            </span>
-          </div>
-        ),
-        placement: 'left-end',
-        spotlightClicks: true,
-        data: {
-          tooltip: true,
-          goBack: false,
-          arrowDirection: 'right-end',
-        },
-      },
-      {
-        target: '.tour-waba-setup-content-wrapper',
-        spotlightPadding: 5,
-        disableBeacon: true,
-        offset: 0,
-        floaterProps: {
-          hideArrow: true,
-        },
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Generate Link
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              click the “Generate Link” button to create your WhatsApp Business
-              Account (WABA) setup link.
-            </span>
-          </div>
-        ),
-        placement: 'left',
-        spotlightClicks: true,
-        data: {
-          moduleStartTooltip: 8,
-          tooltip: true,
-          goBack: false,
-          showBorder: true,
-        },
-      },
-      {
-        target: '.tour-waba-embedded-signup-card',
-        spotlightPadding: 5,
-        offset: 0,
-        floaterProps: {
-          hideArrow: true,
-        },
-        disableBeacon: true,
-        content: (
-          <div className="tour-guide-popup-container-content">
-            <span className="primary-font-semibold tour-guide-popup-container-content-title">
-              Embedded Sign-Up link
-            </span>
-            <span className="primary-font-regular tour-guide-popup-container-content-description">
-              Click on the embedded sign-up link to launch the WABA creation
-              flow.
-            </span>
-          </div>
-        ),
-        placement: 'left-end',
-        spotlightClicks: true,
-        data: {
-          tooltip: true,
-          goBack: false,
-        },
-      },
-      {
-        target: '.tour-waba-drawer',
-        disableBeacon: true,
-        floaterProps: {
-          hideArrow: true,
-        },
-        content: null,
-        disableOverlay: true,
-      },
-    ],
+    // [
+    //   {
+    //     target: '.tour-waba-add-selector',
+    //     spotlightPadding: 5,
+    //     disableBeacon: true,
+    //     offset: 0,
+    //     floaterProps: {
+    //       hideArrow: true,
+    //     },
+    //     content: (
+    //       <div className="tour-guide-popup-container-content">
+    //         <span className="primary-font-semibold tour-guide-popup-container-content-title">
+    //           Add WABA Account
+    //         </span>
+    //         <span className="primary-font-regular tour-guide-popup-container-content-description">
+    //           Click the "Add WABA" button create your WABA account.
+    //         </span>
+    //       </div>
+    //     ),
+    //     placement: 'left-end',
+    //     spotlightClicks: true,
+    //     data: {
+    //       moduleStartTooltip: 7,
+    //       tooltip: true,
+    //       goBack: false,
+    //       arrowDirection: 'right-end',
+    //     },
+    //   },
+    //   {
+    //     target: '.tour-waba-dropdown-add-button',
+    //     spotlightPadding: 5,
+    //     offset: 0,
+    //     floaterProps: {
+    //       hideArrow: true,
+    //     },
+    //     disableBeacon: true,
+    //     content: (
+    //       <div className="tour-guide-popup-container-content">
+    //         <span className="primary-font-semibold tour-guide-popup-container-content-title">
+    //           Add WABA
+    //         </span>
+    //         <span className="primary-font-regular tour-guide-popup-container-content-description">
+    //           Click on "Add WABA" button from the dropdown to create your waba
+    //           account.
+    //         </span>
+    //       </div>
+    //     ),
+    //     placement: 'left-end',
+    //     spotlightClicks: true,
+    //     data: {
+    //       tooltip: true,
+    //       goBack: false,
+    //       arrowDirection: 'right-end',
+    //     },
+    //   },
+    //   {
+    //     target: '.tour-waba-setup-content-wrapper',
+    //     spotlightPadding: 5,
+    //     disableBeacon: true,
+    //     offset: 0,
+    //     floaterProps: {
+    //       hideArrow: true,
+    //     },
+    //     content: (
+    //       <div className="tour-guide-popup-container-content">
+    //         <span className="primary-font-semibold tour-guide-popup-container-content-title">
+    //           Generate Link
+    //         </span>
+    //         <span className="primary-font-regular tour-guide-popup-container-content-description">
+    //           click the “Generate Link” button to create your WhatsApp Business
+    //           Account (WABA) setup link.
+    //         </span>
+    //       </div>
+    //     ),
+    //     placement: 'left',
+    //     spotlightClicks: true,
+    //     data: {
+    //       moduleStartTooltip: 8,
+    //       tooltip: true,
+    //       goBack: false,
+    //       showBorder: true,
+    //     },
+    //   },
+    //   {
+    //     target: '.tour-waba-embedded-signup-card',
+    //     spotlightPadding: 5,
+    //     offset: 0,
+    //     floaterProps: {
+    //       hideArrow: true,
+    //     },
+    //     disableBeacon: true,
+    //     content: (
+    //       <div className="tour-guide-popup-container-content">
+    //         <span className="primary-font-semibold tour-guide-popup-container-content-title">
+    //           Embedded Sign-Up link
+    //         </span>
+    //         <span className="primary-font-regular tour-guide-popup-container-content-description">
+    //           Click on the embedded sign-up link to launch the WABA creation
+    //           flow.
+    //         </span>
+    //       </div>
+    //     ),
+    //     placement: 'left-end',
+    //     spotlightClicks: true,
+    //     data: {
+    //       tooltip: true,
+    //       goBack: false,
+    //     },
+    //   },
+    //   {
+    //     target: '.tour-waba-drawer',
+    //     disableBeacon: true,
+    //     floaterProps: {
+    //       hideArrow: true,
+    //     },
+    //     content: null,
+    //     disableOverlay: true,
+    //   },
+    // ],
     [
       {
         target: '.tour-campaign-screen',
@@ -1089,7 +1088,7 @@ export const TourTooltipData = (
         ),
         spotlightClicks: false,
         data: {
-          moduleStartTooltip: 9,
+          moduleStartTooltip: 7,
           step: 1,
           totalSteps: 3,
           buttonName: 'Start',
@@ -1103,7 +1102,7 @@ export const TourTooltipData = (
             const checklistItemId = tourDataFromFirebase?.find(
               (tour) => tour.order === currentChecklistItemIndex
             )?.id;
-            currentChecklistItemIndex === 9 &&
+            currentChecklistItemIndex === 7 &&
               checklistItemId &&
               updateTourProgress(checklistItemId || '');
           },
@@ -1134,7 +1133,7 @@ export const TourTooltipData = (
         placement: 'right-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 10,
+          moduleStartTooltip: 8,
           tooltip: true,
           goBack: false,
           arrowDirection: 'left-start',
@@ -1251,7 +1250,6 @@ export const TourTooltipData = (
         placement: 'bottom-end',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 2,
           tooltip: true,
           arrowDirection: 'top-start',
           goBack: false,
@@ -1341,7 +1339,6 @@ export const TourTooltipData = (
         placement: 'bottom',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 2,
           tooltip: true,
           goBack: false,
           arrowDirection: 'top-start',
@@ -1464,7 +1461,7 @@ export const TourTooltipData = (
         placement: 'left-start',
         spotlightClicks: true,
         data: {
-          moduleStartTooltip: 11,
+          moduleStartTooltip: 9,
           arrowDirection: 'right-start',
           tooltip: true,
           showBorder: true,

@@ -1,1 +1,1 @@
-export * from './send-order-receipt-screen'
+export * from './send-order-receipt-screen';

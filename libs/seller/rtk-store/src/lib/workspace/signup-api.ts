@@ -30,7 +30,7 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-        //   dispatch(addWorkspace(data));
+          //   dispatch(addWorkspace(data));
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -91,9 +91,9 @@ export const workspaceApi = Api.injectEndpoints({
       query(arg) {
         const { workspaceId, ...params } = arg;
         return {
-          url: `workspaces/documents/${workspaceId}`,
+          url: `hub/orgs/api/workspace/documents`,
           method: 'GET',
-          params: params,
+          params: { ...params, sellerWorkspaceId: workspaceId },
         };
       },
     }),

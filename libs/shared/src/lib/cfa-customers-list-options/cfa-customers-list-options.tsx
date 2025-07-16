@@ -20,7 +20,13 @@ export const CfaCustomersListOptions: React.FC<cfaCustomersListProps> = ({
   return (
     <Popup
       trigger={
-        <div style={{ display: 'flex', paddingRight: 16, justifyContent: alignment }}>
+        <div
+          style={{
+            display: 'flex',
+            paddingRight: 16,
+            justifyContent: alignment,
+          }}
+        >
           <span
             style={{
               marginLeft: 'auto',

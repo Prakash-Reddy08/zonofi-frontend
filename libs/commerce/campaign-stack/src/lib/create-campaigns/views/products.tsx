@@ -23,7 +23,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
   CampaignActionType,
-  CampaignDataProps
+  CampaignDataProps,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';
@@ -146,14 +146,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               removeProduct([item.productVariants[0]?.id]);
             }}
           >
-            <CustomSvg
-              svg={SHARED_SVGS?.DeleteIconComponent}
-              colors={{
-                fill: '#DD360C',
-              }}
-              height={20}
-              width={20}
-            />
+            <SHARED_SVGS.DeleteIcon color="#DD360C" height={20} width={20} />
           </div>
         ),
       }));
@@ -193,7 +186,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           searchActiveScreen: 'addCampaignProducts',
           onCancelSearch: handleCancelSearch,
           handleKeyEnter: handleKeyEnter,
-
         }}
         filter={{
           stringInputItemOptions: [
@@ -221,7 +213,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ]}
       />
       {/* <AppliedSmartFilterView /> */}
-      { isCampaignProductLoading ? (
+      {isCampaignProductLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={2} />
         </div>
@@ -305,11 +297,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     height: '44px',
 
                     icon: (
-                      <CustomSvg
-                        svg={SHARED_SVGS?.minusComponent}
-                        colors={{
-                          fill: 'white',
-                        }}
+                      <SHARED_SVGS.MinusComponent
+                        color={'white'}
                         height={20}
                         width={20}
                       />
@@ -320,20 +309,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             }
           />
         )}
-      {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: actionToastData.type,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
-        />
-      )}
+
       <SearchSelectProductsDrawer
         drawerOpen={openProductsDrawer}
         onClose={() => {

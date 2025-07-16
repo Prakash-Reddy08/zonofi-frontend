@@ -59,7 +59,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     if (value?.title) {
       setSearchTerm(value.title);
     } else {
-      setSearchTerm('')
+      setSearchTerm('');
     }
   }, [value?.title]);
   const debouncedPriceListReq = useMemo(
@@ -76,8 +76,8 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
               screen === 'CUSTOMERS'
                 ? ['customer-price', 'customer-segment']
                 : screen === 'CFA'
-                  ? ['cfa-price']
-                  : [],
+                ? ['cfa-price']
+                : [],
             status: 'Active',
           },
         });
@@ -85,10 +85,22 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     [priceListReq, selectedPrincipal, screen]
   );
 
+  // const filteredOptions = options.filter((option) =>
+  //   option.title.toLowerCase().includes(searchTerm.toLowerCase())
+  // );
 
-  const filteredOptions = options.filter((option) =>
-    option.title.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredOptions = useMemo(() => {
+    if (
+      selectedOption &&
+      searchTerm.toLowerCase() === selectedOption.title.toLowerCase()
+    ) {
+      return options;
+    }
+    return options.filter((option) =>
+      option.title.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [options, searchTerm, selectedOption]);
+
   const handleSelect = (option: PriceListOption) => {
     setSelectedOption({
       title: option.title,
@@ -124,8 +136,8 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
             screen === 'CUSTOMERS'
               ? ['customer-price', 'customer-segment']
               : screen === 'CFA'
-                ? ['cfa-price']
-                : [],
+              ? ['cfa-price']
+              : [],
           status: 'Active',
         },
       });
@@ -166,8 +178,9 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
           disabled={priceListDisable}
         >
           <img
-            className={`price-list-dropdown__toggle-icon ${isOpen ? 'price-list-dropdown__toggle-icon--open' : ''
-              }`}
+            className={`price-list-dropdown__toggle-icon ${
+              isOpen ? 'price-list-dropdown__toggle-icon--open' : ''
+            }`}
             src={SHARED_SVGS.SelectArrowUp}
             width={16}
             height={16}
@@ -184,10 +197,11 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
             filteredOptions.map((option) => (
               <div
                 key={option.id}
-                className={`price-list-dropdown__option ${selectedOption?.id === option.id
-                  ? 'price-list-dropdown__option--selected'
-                  : ''
-                  }`}
+                className={`price-list-dropdown__option ${
+                  selectedOption?.id === option.id
+                    ? 'price-list-dropdown__option--selected'
+                    : ''
+                }`}
                 onClick={() => handleSelect(option)}
               >
                 <div className="price-list-dropdown__icon">

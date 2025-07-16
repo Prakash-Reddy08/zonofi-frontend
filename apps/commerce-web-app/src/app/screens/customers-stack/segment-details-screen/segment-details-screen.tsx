@@ -28,12 +28,7 @@ import {
 import { Button, Tooltip } from '@mui/material';
 import _ from 'lodash';
 import { titleTruncate } from '@zonofi/common';
-import {
-  DragDropContext,
-  Droppable,
-  Draggable,
-  DropResult,
-} from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 
 export const SegmentDetailsScreen: React.FC = () => {
   const {
@@ -825,8 +820,8 @@ export const SegmentDetailsScreen: React.FC = () => {
                                         </div>
                                         {segmentDetailsState?.segmentRules
                                           ?.length > 1 && (
-                                          <img
-                                            src={SHARED_SVGS.DeleteIconRed}
+                                          <SHARED_SVGS.DeleteIcon
+                                            color={'#DD360C'}
                                             style={{
                                               cursor: 'pointer',
                                               width: '20px',

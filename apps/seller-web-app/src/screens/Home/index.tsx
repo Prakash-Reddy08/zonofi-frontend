@@ -15,8 +15,11 @@ import {
   getUserId,
   getWorkspaces,
   getWorkspace,
-  updateIsTourActive,
+  updateIsJTBDTourActive,
   getTourDataFromFirbase,
+  getJTBDDataFromFirebase,
+  JTBDTourData,
+  useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -24,10 +27,11 @@ import {
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
-import { useHome } from './useHome';
 import {
   getTourProgress,
   initializeUserChecklist,
+  initializeUserWorkspace,
+  fetchJTBDData,
 } from '@zonofi/seller-tour-stack';
 
 declare global {
@@ -38,8 +42,6 @@ declare global {
 }
 
 export const HomeLayout: React.FC = () => {
-  const { userID } = useHome();
-
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -47,6 +49,7 @@ export const HomeLayout: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
 
   const userId = useAppSelector(getUserId);
   const [updateFCMToken] = useUpdateFCMTokenMutation();
@@ -54,9 +57,12 @@ export const HomeLayout: React.FC = () => {
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
+  const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
+  const [isJtbd3Completed, setIsJtbd3Completed] = useState<boolean>(false);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
+  const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -73,6 +79,14 @@ export const HomeLayout: React.FC = () => {
     }
     return false;
   }, [dataFromFirebase]);
+
+  const events = useMemo(
+    () =>
+      jtbdData?.groups?.flatMap((group) =>
+        group?.items?.map((item) => item?.event)
+      ),
+    [jtbdData]
+  );
 
   const showHomeScreenTour = useMemo(() => {
     if (workspace && workspaces && USER_ID) {
@@ -126,6 +140,52 @@ export const HomeLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const data = jtbdDataFromFirebase?.[0];
+    const jtbdData = {
+      title: data?.title,
+      groups: data?.groups?.map((group) => {
+        return {
+          title: group?.title,
+          order: group?.order,
+          items: group?.items?.map((item) => {
+            return {
+              title: item?.title,
+              event: item?.event,
+              order: item?.order,
+              stepId: item?.stepId,
+              tooltipConfig: item?.tooltipConfig,
+              navigateUrl: item?.navigateUrl,
+            };
+          }),
+        };
+      }),
+    };
+    setJtbdData(jtbdData);
+  }, [jtbdDataFromFirebase]);
+
+  useEffect(() => {
+    fetchEventsReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        events: events,
+      },
+    });
+  }, [events]);
+
+  useEffect(() => {
+    if (fetchEventsRes?.isSuccess && fetchEventsRes?.data) {
+      const eventSet = new Set(fetchEventsRes?.data?.map((res) => res.event));
+      const validEvents = events?.filter((event) => event != null) || [];
+      const allPresent = validEvents.every((expectedEvent) =>
+        eventSet.has(expectedEvent)
+      );
+      setIsJtbd3Completed(allPresent);
+    }
+  }, [events, fetchEventsRes]);
+
+  useEffect(() => {
     if (Notification.permission === 'granted') {
       updateToken();
     }
@@ -136,18 +196,22 @@ export const HomeLayout: React.FC = () => {
       const fetchData = async () => {
         try {
           await initializeUserChecklist(userId);
+          await initializeUserWorkspace(userId);
+          fetchJTBDData();
           setIsLoading(false);
+          console.log('fetching data for tour from firebase');
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
           setIsLoading(false);
           getTourProgress();
+          fetchJTBDData();
         }
       };
 
       fetchData();
       console.log('making tour false in useChecklistCard for home-screen');
-      dispatch(updateIsTourActive(false));
+      dispatch(updateIsJTBDTourActive(false));
     }
   }, []);
 

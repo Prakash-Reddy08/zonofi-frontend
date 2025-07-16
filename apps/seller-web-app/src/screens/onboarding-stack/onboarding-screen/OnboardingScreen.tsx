@@ -15,11 +15,11 @@ import {
   useAcceptPrincipalInviteMutation,
   useLazyGetWorkspaceQuery,
   authenticate,
-  useTrackEventMutation,
   TrackEventType,
   useLazyGetInviteByIdQuery,
   updateCustomerInviteDetails,
   getCustomerInvite,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { OnboardingInviteScreen } from './OnboardingInviteDetails';
 import { isEmpty, isUndefined } from 'lodash';
@@ -63,7 +63,6 @@ export const OnboardingScreen: React.FC = () => {
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
-  const [trackEventAPI] = useTrackEventMutation();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
@@ -229,7 +228,7 @@ export const OnboardingScreen: React.FC = () => {
         setScreen('mergeWorkspaces');
       } else {
         console.log('no workspace available');
-        trackEventAPI({ eventType: TrackEventType.SIGN_UP });
+        finService.trackEvent(TrackEventType.SIGN_UP);
         navigate('/firmDetails');
       }
     } else if (getWorkspaceByGSTResponse?.isError) {
@@ -274,7 +273,7 @@ export const OnboardingScreen: React.FC = () => {
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!isEmpty(workspacesResponse.data)) {
-        trackEventAPI({ eventType: TrackEventType.SIGN_UP });
+        // trackEventAPI({ eventType: TrackEventType.SIGN_UP });
         dispatch(authenticate());
       }
     }

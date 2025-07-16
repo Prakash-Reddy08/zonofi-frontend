@@ -25,9 +25,7 @@ export const SalesChartHeader: React.FC<Props> = ({
         <Text
           style={[
             globalStyles.ttHovesDemiBold14,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-            },
+            { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >
           {headerText}
@@ -36,9 +34,7 @@ export const SalesChartHeader: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium12,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-              },
+              { color: colors['lightTheme'].primaryTextBlack },
             ]}
           >
             {subHeaderText}
@@ -51,8 +47,8 @@ export const SalesChartHeader: React.FC<Props> = ({
               { color: colors['lightTheme'].textPrimaryGrey },
               globalStyles.pT6,
             ]}
-          >{`${moment(dateRange.startDate).format('MMM DD, YYYY')} - ${moment(
-            dateRange.endDate
+          >{`${moment(dateRange?.startDate).format('MMM DD, YYYY')} - ${moment(
+            dateRange?.endDate
           ).format('MMM DD, YYYY')}`}</Text>
         )}
       </View>

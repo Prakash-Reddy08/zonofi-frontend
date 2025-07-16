@@ -11,9 +11,12 @@ interface initialTourState {
   activeTourModuleIndex: number;
   activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
+  activeModuleIndex: number;
 
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
+
+  showInitialTopupModal: boolean;
 }
 
 export const initialTourState: initialTourState = {
@@ -23,16 +26,17 @@ export const initialTourState: initialTourState = {
   activeTourModuleIndex: 0,
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
+  activeModuleIndex: 1,
 
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
+  showInitialTopupModal: true,
 };
 
 export const tourChecklistToModuleMap = [
   [1, 2, 3],
   [4, 5, 6],
-  [7, 8],
-  [9, 10, 11],
+  [7, 8, 9],
 ];
 
 export const tourSlice = createSlice({
@@ -67,6 +71,12 @@ export const tourSlice = createSlice({
     updateActiveTourModuleIndex(state, action: PayloadAction<number>) {
       state.activeTourModuleIndex = action.payload;
     },
+    updateShowInitialTopupModal(state, action: PayloadAction<boolean>) {
+      state.showInitialTopupModal = action.payload;
+    },
+    updateActiveModuleIndex(state, action: PayloadAction<number>) {
+      state.activeModuleIndex = action.payload;
+    },
   },
 });
 
@@ -79,6 +89,8 @@ export const {
   updateActiveChecklistItemIndex,
   updateTourDataFromFirebase,
   updateActiveTourModuleIndex,
+  updateShowInitialTopupModal,
+  updateActiveModuleIndex,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -121,4 +133,13 @@ export const getActiveTourModuleIndex = createSelector(
 export const getShowChecklistCompletionModal = createSelector(
   getTourSliceState,
   (state) => state.showChecklistCompletionModal
+);
+export const getShowInitialTopupModal = createSelector(
+  getTourSliceState,
+  (state) => state.showInitialTopupModal
+);
+
+export const getActiveModuleIndex = createSelector(
+  getTourSliceState,
+  (state) => state.activeTourModuleIndex
 );

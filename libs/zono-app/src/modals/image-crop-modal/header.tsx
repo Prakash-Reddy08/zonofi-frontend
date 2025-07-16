@@ -12,7 +12,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ actions }) => {
-  const { top:topInsets } = useSafeAreaInsets();
+  const { top: topInsets } = useSafeAreaInsets();
   return (
     <View
       style={[

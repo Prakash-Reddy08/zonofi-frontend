@@ -507,10 +507,25 @@ export enum TrackEventType {
   SEND_DISPATCH_NOTES = 'send_disptach_note',
   SEND_ORDER_RECEIPT = 'send_order_receipt',
   SEND_PAYMENT_RECEIPT = 'send_payment-receipt',
-
+  SIGNUP_ONBOARDING_STARTED = 'signup-onboarding-started',
+  SIGNUP_BUILD_KNOWLEDGE = 'signup-build-knowledge',
+  SIGNUP_TESTED_KNOWLEDGE = 'signup-tested-knowledge',
+  SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started',
+  SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete',
+  TOPUP_VIEW = 'topup-view',
+  TOPUP_INITIATED = 'topup-intiated',
+  TOPUP_SUCCESS = 'topup-success',
+  TOPUP_FAILURE = 'topup-failure',
+  CREDITS_SUMMARY_VIEW = 'credits-summary-view',
+  PLANS_SUBSCRIPTION_VIEW = 'plans-subscription-view',
+  PLANS_UPGRADE_INITIATED = 'plan-upgrade-initiated',
+  PLANS_UPGRADE_SUCCESS = 'plan-upgrade-success',
+  PLANS_UPGRADE_FAILURE = 'plan-upgrade-failure',
+  SETTINGS_VIEW = 'settings-view',
+  SETTINGS_VIEW_EDIT = 'settings-view-edit',
 }
 
-export enum JTBDEventType{
+export enum JTBDEventType {
   CUSTOMER_LIST_VIEW = 'customer-list-view',
   CUSTOMER_VIEW_EDIT = 'customer-view-edit',
   CUSTOMER_ADD = 'customer-add',
@@ -536,11 +551,14 @@ export enum JTBDEventType{
   JTBD_CAMPAIGN_STARTED = 'jtbd-campaign-started',
   LOGIN_GET_OTP = 'login-get-otp',
   LOGIN_SUCCESS = 'login-success',
-  LOGIN_VERIFY_OTP = 'login-verify-otp'
+  LOGIN_VERIFY_OTP = 'login-verify-otp',
+  SIGNUP_WABA_EMBEDDED_SIGNUP_STARTED = 'signup-waba-embedded-signup-started ',
+  SIGNUP_WABA_SETUP_COMPLETE = 'signup-waba-setup-complete ',
 }
 
 export interface TrackEventRequest {
   eventType: TrackEventType;
+  event?: Record<string, unknown>;
 }
 
 interface workspace {

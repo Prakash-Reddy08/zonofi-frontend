@@ -80,9 +80,8 @@ export type permissions =
   | '';
 
 export const ALL_ROUTES: any = {
-  BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
-  CHECKLIST_ROUTE: { path: '/checklist-component', permissions: [] },
   HOME_PAGE: { path: '/admin/home', permissions: [] },
+  WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
@@ -92,15 +91,6 @@ export const ALL_ROUTES: any = {
   },
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
-  // REPORTS_PAGE: {
-  //   path: '/admin/reports',
-  //   permissions: ['outstanding_report_read'],
-  // },
-  SELECT_PRINCIPAL_PAGE: {
-    path: '/admin/principal/select-principal',
-    permissions: ['workspace_read'],
-    isSellerRoute: true,
-  },
   COMMERCE_BASE_ROUTE: {
     path: '/admin/principal/:principal',
     permissions: [],
@@ -144,31 +134,6 @@ export const ALL_ROUTES: any = {
   SALES_TEAM_SCREEN: {
     path: '/admin/team-members/details',
   },
-  HIERARCHY_CREATE: {
-    path: '/admin/hierarchy/create',
-    permissions: ['customer_hierarchy_write'],
-    isSellerPath: true,
-  },
-  HIERARCHY_LIST: {
-    path: '/admin/hierarchy/list',
-    permissions: ['customer_hierarchy_read'],
-    isSellerPath: true,
-  },
-  HIERARCHY_GROUP: {
-    path: '/admin/hierarchy/group',
-    permissions: ['customer_hierarchy_read'],
-    isSellerPath: true,
-  },
-  HIERARCHY_GROUP_CREATE: {
-    path: '/admin/hierarchy/creategroups',
-    permissions: ['customer_hierarchy_write'],
-    isSellerPath: true,
-  },
-  HIERARCHY_SEGMENTATION: {
-    path: '/admin/hierarchy/segmentation',
-    permissions: ['hierarchy_dimensions_write'],
-    isSellerPath: true,
-  },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
   IMPORTS: { path: '/admin/import', permissions: ['settings_write'] },
   BULK_IMPORTS: {
@@ -208,15 +173,6 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/credentials',
     permissions: ['workspace_write'],
   },
-  CONFIGURATIONS: {
-    path: '/admin/configurations',
-    permissions: ['workspace_write'],
-    isSellerPath: true,
-  },
-  PAYMENTS: {
-    path: '/admin/myAccount/payments',
-    permissions: ['payments_write'],
-  },
   NOTIFICATIONS: {
     path: '/admin/myAccount/notifications',
     permissions: ['workspace_read'],
@@ -231,7 +187,6 @@ export const ALL_ROUTES: any = {
     permissions: [],
     isSellerPath: true,
   },
-
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
     permissions: ['payments_read'],
@@ -429,11 +384,12 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/template/template-manager', // Relative to parent route
     permissions: [],
   },
-  AI_AGENT: { path: '/admin/ai-agent', permissions: [] },
-  MESSAGE_BOTS: {
-    path: '/admin/bots',
-    permissions: [],
-  },
+  AI_AGENT_WORKFLOWS: { path: '/admin/ai-agent/workflows', permissions: [] },
+  AI_AGENT_TASKS: { path: '/admin/ai-agent/tasks', permissions: [] },
+  AI_AGENT_KNOWLEDGE: { path: '/admin/ai-agent/knowledge', permissions: [] },
+  AI_AGENT_GUIDANCE: { path: '/admin/ai-agent/guidance', permissions: [] },
+  AI_AGENT_AUDIENCE: { path: '/admin/ai-agent/audience', permissions: [] },
+  AI_AGENT_SETTINGS: { path: '/admin/ai-agent/settings', permissions: [] },
   MESSAGE_BOTS_SETTING: {
     path: '/admin/bots/setting',
     permissions: [],
@@ -464,6 +420,10 @@ export const ALL_ROUTES: any = {
   },
   SURVEYS_CREATOR_SCREEN: {
     path: '/admin/form/create',
+    permissions: [],
+  },
+  BEAT_UPLOAD_SCREEN: {
+    path: '/admin/beat/upload',
     permissions: [],
   },
 };

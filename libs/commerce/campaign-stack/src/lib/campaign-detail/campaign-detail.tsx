@@ -18,7 +18,6 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
 } from '@zonofi/seller-rtk-store';
-import { CampaignAnalytics } from './section/campaign-analytics';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
 import { useCustomersList } from './hooks/useCustomersList';
@@ -273,6 +272,7 @@ export const CampaignDetail = () => {
                     data={campaginDetails}
                     setSelectedTab={setSelectedTab}
                     setSelectedStatusFilter={setSelectedStatusFilter}
+                    productsData={productsdata?.productList}
                   />
                 )}
                 {selectedTab === 'Customers' && (
@@ -435,11 +435,8 @@ export const CampaignDetail = () => {
                       height: '44px',
 
                       icon: (
-                        <CustomSvg
-                          svg={SHARED_SVGS?.minusComponent}
-                          colors={{
-                            fill: 'white',
-                          }}
+                        <SHARED_SVGS.MinusComponent
+                          color={'white'}
                           height={20}
                           width={20}
                         />
@@ -484,7 +481,9 @@ export const CampaignDetail = () => {
             productsdata?.getProductList();
             customersData?.getCustomerList();
             setOpenCampaignDrawer(false);
-            getCampaignDetails();
+            setTimeout(() => {
+              getCampaignDetails();
+            }, 1200);
           }}
           customerRefresh={() => customersData?.getCustomerList()}
           productRefresh={() => productsdata?.getProductList()}

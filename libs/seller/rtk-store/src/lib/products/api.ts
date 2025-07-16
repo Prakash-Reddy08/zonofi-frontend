@@ -19,6 +19,7 @@ import {
   ProductsRequest,
   ParseImageToProductsRequest,
   ParseImageToProductsResponse,
+  GetAllFacetsResponse,
 } from './model';
 import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
 import { handleProductListFilters } from './helpers';
@@ -79,7 +80,7 @@ export const productsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/products/search/customer/${workspaceId}`,
           method: 'POST',
-          body:  {
+          body: {
             ...body,
             sortDirection: body.sortDirection || 'ASC',
             sortBy: body.sortBy || 'sortOrder',
@@ -273,6 +274,16 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllFacets: builder.query<GetAllFacetsResponse, { workspaceId: string }>({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/facets/${arg.workspaceId}`,
+          params: {
+            sellerWorkspaceId: arg?.workspaceId,
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -291,4 +302,5 @@ export const {
   useLazyDownloadedProductsHistoryQuery,
   useLazyDownloadGeneratedProductListQuery,
   useParseImageToProductsMutation,
+  useLazyGetAllFacetsQuery,
 } = productsApi;

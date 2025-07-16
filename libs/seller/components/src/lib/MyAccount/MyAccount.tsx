@@ -12,6 +12,10 @@ import {
   BillingAndPlanDetailsResponse,
   useLazyGetWorkspaceQuery,
   useLazyGetHierarchyListQuery,
+  TrackEventType,
+  useLazyGetBillingAndPlanDetailsQuery,
+  updateAccountBalance,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Dimensions } from 'react-native';
@@ -59,6 +63,14 @@ export const MyAccount: React.FC = () => {
     openOtherDetailsEdit,
     getCreditAndBillilngAPICall,
     getCreditAndBillilngAPIResponse,
+    getBillingSummary,
+    billingSummary,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    dateSelectionRange,
+    setDateSelectionRange,
   } = useMyAccount();
 
   useEffect(() => {
@@ -168,10 +180,10 @@ export const MyAccount: React.FC = () => {
           (physicalAddress?.formatted || workspaceData?.address?.address1) ??
           '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
-        pinCode: physicalAddress?.pincode ?? '',
+        pinCode: physicalAddress?.pinCode ?? '',
       },
       language: workspaceData?.isoLanguageCode === 'en' ? 'English' : 'Hindi',
-      mobile: workspaceData?.businessDetails?.mobile?.substring(2) ?? '',
+      mobile: workspaceData?.businessDetails?.mobile?.substring(3) ?? '',
     });
     setDetails({
       timeZone: workspaceData?.timeZone ?? '',
@@ -208,6 +220,7 @@ export const MyAccount: React.FC = () => {
         }
         setPaymentProcessing(false);
         setPaymentSuccess(false);
+        finService.trackEvent(TrackEventType.TOPUP_FAILURE);
         setPaymentStatusModal(true);
       }, 60000);
     }
@@ -222,10 +235,25 @@ export const MyAccount: React.FC = () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       setPaymentProcessing(false);
+      getCreditAndBillilngAPICall();
       setPaymentSuccess(true);
+      finService.trackEvent(TrackEventType.TOPUP_SUCCESS);
       setPaymentStatusModal(true);
     }
   }, [paymentStatusRes]);
+
+  useEffect(() => {
+    if (
+      getCreditAndBillilngAPIResponse?.data &&
+      getCreditAndBillilngAPIResponse?.data?.accountBalance
+    ) {
+      dispatch(
+        updateAccountBalance(
+          Number(getCreditAndBillilngAPIResponse?.data?.accountBalance?.balance)
+        )
+      );
+    }
+  }, [getCreditAndBillilngAPIResponse]);
 
   useEffect(() => {
     const firmDetaisLanguageConfig =
@@ -357,6 +385,12 @@ export const MyAccount: React.FC = () => {
       isoLanguageCode: details.language === 'Hindi' ? 'hi' : 'en',
     });
   };
+
+  const openTopupModal = () => {
+    setIsTopUpModalOpen(true);
+    finService.trackEvent(TrackEventType.TOPUP_VIEW);
+  };
+
   const accountBalance = useMemo(() => {
     const data =
       getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
@@ -414,6 +448,10 @@ export const MyAccount: React.FC = () => {
       );
     }
   }, [updateUserResponse]);
+
+  useEffect(() => {
+    finService.trackEvent(TrackEventType.SETTINGS_VIEW);
+  }, []);
 
   return (
     <Backdrop className="account-page">
@@ -489,7 +527,7 @@ export const MyAccount: React.FC = () => {
                 getCreditAndBillilngAPIResponse={
                   getCreditAndBillilngAPIResponse
                 }
-                setIsTopUpModalOpen={setIsTopUpModalOpen}
+                openTopupModal={openTopupModal}
                 setSelectedTab={setSelectedTab}
               />
             </div>
@@ -532,24 +570,24 @@ export const MyAccount: React.FC = () => {
               />
             ) : null)}
 
-          <TopUpModalDetails
-            isOpen={isTopUpModalOpen}
-            onClose={() => setIsTopUpModalOpen(false)}
-            onConfirm={(amount) => {
-              console.log('Top up with:', amount);
-              setIsTopUpModalOpen(false);
-              // handle actual top-up logic
-            }}
-            amount={topUpAmount}
-            setAmount={setTopUpAmount}
-            totalAvaialbleCredits={accountBalance}
-            selectedOrderAmount={selectedOrderAmount}
-            setSelectedOrderAmount={setSelectedOrderAmount}
-            perOrderPrice={
-              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-                ?.perOrderPrice || '20'
-            }
-          />
+          {isTopUpModalOpen && (
+            <TopUpModalDetails
+              isOpen={isTopUpModalOpen}
+              onClose={() => setIsTopUpModalOpen(false)}
+              onConfirm={(amount) => {
+                console.log('Top up with:', amount);
+                setIsTopUpModalOpen(false);
+                // handle actual top-up logic
+              }}
+              amount={topUpAmount}
+              setAmount={setTopUpAmount}
+              totalAvailableCredits={accountBalance}
+              selectedOrderAmount={selectedOrderAmount}
+              setSelectedOrderAmount={setSelectedOrderAmount}
+              billingSummary={billingSummary?.data}
+              setSelectedTab={setSelectedTab}
+            />
+          )}
           {paymentProcessing && <TopUpPaymentLoader />}
           {paymentStatusModal && (
             <TopUpStatusModal
@@ -573,25 +611,36 @@ export const MyAccount: React.FC = () => {
         <ManagePlans />
       ) : selectedTab === 2 ? (
         <>
-          <Credits setIsTopUpModalOpen={setIsTopUpModalOpen} />
-          <TopUpModalDetails
-            isOpen={isTopUpModalOpen}
-            onClose={() => setIsTopUpModalOpen(false)}
-            onConfirm={(amount) => {
-              console.log('Top up with:', amount);
-              setIsTopUpModalOpen(false);
-              // handle actual top-up logic
-            }}
-            totalAvaialbleCredits={accountBalance}
-            amount={topUpAmount}
-            setAmount={setTopUpAmount}
-            selectedOrderAmount={selectedOrderAmount}
-            setSelectedOrderAmount={setSelectedOrderAmount}
-            perOrderPrice={
-              getCreditAndBillilngAPIResponse?.data?.planAndSubscriptionDetails
-                ?.perOrderPrice || '20'
-            }
+          <Credits
+            setIsTopUpModalOpen={setIsTopUpModalOpen}
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            dateSelectionRange={dateSelectionRange}
+            setDateSelectionRange={setDateSelectionRange}
+            billingSummary={billingSummary}
+            getBillingSummary={getBillingSummary}
           />
+          {isTopUpModalOpen && (
+            <TopUpModalDetails
+              isOpen={isTopUpModalOpen}
+              onClose={() => setIsTopUpModalOpen(false)}
+              onConfirm={(amount) => {
+                console.log('Top up with:', amount);
+                setIsTopUpModalOpen(false);
+                // handle actual top-up logic
+              }}
+              totalAvailableCredits={accountBalance}
+              amount={topUpAmount}
+              setAmount={setTopUpAmount}
+              selectedOrderAmount={selectedOrderAmount}
+              setSelectedOrderAmount={setSelectedOrderAmount}
+              primaryBtnText={'Pay'}
+              billingSummary={billingSummary?.data}
+              setSelectedTab={setSelectedTab}
+            />
+          )}
         </>
       ) : (
         <ManageAccount />

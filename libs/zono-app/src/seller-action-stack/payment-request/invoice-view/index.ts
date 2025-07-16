@@ -1,2 +1,2 @@
-export * from './from-invoices-request-view'
-export * from './payment-invoice-view'
+export * from './from-invoices-request-view';
+export * from './payment-invoice-view';

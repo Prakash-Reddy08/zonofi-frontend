@@ -74,7 +74,7 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
         field.key !== PaymentFieldKeys.BANK_NAME &&
         field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
     ),
-    { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID },
+    { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID, required: true },
     {
       key: PaymentFieldKeys.BANK_REFERENCE,
       label: Strings.UTR_NO,
@@ -102,8 +102,9 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
         : field
     ),
     {
-      key: PaymentFieldKeys.INSTRUMENT_NUMBER,
+      key: PaymentFieldKeys.BANK_REFERENCE,
       label: Strings.UTR_NO,
+      required: true,
     },
   ],
   [PaymentModeType.CHQ]: [

@@ -12,6 +12,7 @@ import {
   updateWaGroupMessagesLoading,
   updateWaGroupMessageData,
   getChannelById,
+  RedingtonMediaRequest,
 } from '@zonofi/seller-rtk-store';
 import {
   ActionData,
@@ -157,6 +158,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     intent,
     waConfig,
     waGroup,
+    media = [],
   } = message || {};
 
   const type =
@@ -214,7 +216,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
-  const { template, buttons } = useGetTemplateFromData(envelope);
+  const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
@@ -387,6 +389,12 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   }
 
   const generateFileUrlPayload = (mimeType: 'image' | 'document') => {
+    if (msgType === MessageType.MEDIA && media?.[0]?.provider === 'redington') {
+      return {
+        id: media?.[0]?._id,
+        waConfigId: media?.[0]?.waConfigId || waConfig?.id,
+      } as RedingtonMediaRequest;
+    }
     const payload = generateMediaParams(msgType, data, mimeType);
     return payload;
   };
@@ -403,6 +411,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     failedToSend,
     msgTime,
     buttons,
+    systemButtons,
     shortText,
     template,
     isForwarded,
@@ -436,5 +445,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     reactions: reactionList,
     channelId: channel,
     generateFileUrlPayload,
+    customerId,
   };
 };

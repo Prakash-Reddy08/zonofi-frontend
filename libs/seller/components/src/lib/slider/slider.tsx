@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  useCallback,
+} from 'react';
 import './slider.scss';
 
 export interface SliderProps {
@@ -15,6 +21,7 @@ export interface SliderProps {
   formatLabel?: (value: number) => string;
   setOrdersPerQuarter?: (value: number) => void;
   defaultValue?: number;
+  onUpdatePlan?: (ordersPerQuarter: number) => void;
 }
 
 export const Slider: React.FC<SliderProps> = ({
@@ -31,12 +38,14 @@ export const Slider: React.FC<SliderProps> = ({
   formatLabel,
   setOrdersPerQuarter,
   defaultValue,
+  onUpdatePlan,
 }) => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(866);
+  const [isDragging, setIsDragging] = useState(false);
 
   const [pinPosition, setPinPosition] = useState(
-    defaultValue * ((width || 866) / maxValue)
+    defaultValue ? defaultValue * ((width || 866) / maxValue) : 0
   );
 
   const values = useMemo(() => {
@@ -53,36 +62,78 @@ export const Slider: React.FC<SliderProps> = ({
     ? Math.round(currentValue)
     : currentValue.toFixed(2);
 
+  // Calculate value from position
+  const calculateValue = useCallback(
+    (position: number, sliderWidth: number) => {
+      const value = (maxValue / sliderWidth) * position;
+      return disableFloat ? Math.round(value) : parseFloat(value.toFixed(2));
+    },
+    [maxValue, disableFloat]
+  );
+
+  // Mouse Move handler
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!isDragging || !sliderRef.current) return;
+
+      const rect = sliderRef.current.getBoundingClientRect();
+      let newLeft = e.clientX - rect.left;
+      newLeft = Math.max(0, Math.min(newLeft, rect.width)); // Clamp to bounds
+
+      setPinPosition(newLeft);
+      const value = calculateValue(newLeft, rect.width);
+      setOrdersPerQuarter?.(value);
+      onChange?.(value);
+    },
+    [isDragging, calculateValue, setOrdersPerQuarter, onChange]
+  );
+
+  // Mouse Up handler
+  const handleMouseUp = useCallback(
+    (e: MouseEvent) => {
+      if (!isDragging || !sliderRef.current) return;
+
+      const rect = sliderRef.current.getBoundingClientRect();
+      let finalLeft = e.clientX - rect.left;
+      finalLeft = Math.max(0, Math.min(finalLeft, rect.width));
+
+      setPinPosition(finalLeft);
+      const finalValue = calculateValue(finalLeft, rect.width);
+      setOrdersPerQuarter?.(finalValue);
+
+      // Call onUpdatePlan only when dragging ends
+      onUpdatePlan?.(finalValue);
+
+      // Clean up
+      setIsDragging(false);
+    },
+    [isDragging, calculateValue, setOrdersPerQuarter, onUpdatePlan]
+  );
+
+  // Mouse Down - Start dragging
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     e.preventDefault();
-    const slider = sliderRef.current;
-    if (!slider) return;
-
-    const rect = slider.getBoundingClientRect();
-    const sliderLeft = rect.left;
-    const sliderWidth = rect.width;
-
-    const onMouseMove = (moveEvent: MouseEvent) => {
-      let newLeft = moveEvent.clientX - sliderLeft;
-      newLeft = Math.max(0, Math.min(newLeft, sliderWidth)); // Clamp to bounds
-      setPinPosition(newLeft);
-      const value = (maxValue / sliderWidth) * newLeft;
-      onChange?.(
-        disableFloat ? Math.round(value) : parseFloat(value.toFixed(2))
-      );
-    };
-
-    const finalize = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', finalize);
-      document.removeEventListener('mouseleave', finalize);
-    };
-
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', finalize);
-    document.addEventListener('mouseleave', finalize);
+    setIsDragging(true);
   };
 
+  // Effect to manage global mouse events
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+
+      // Cleanup function
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+
+    // Return undefined when not dragging to satisfy TypeScript
+    return undefined;
+  }, [isDragging, handleMouseMove, handleMouseUp]);
+
+  // Effect to handle slider width changes
   useEffect(() => {
     if (sliderRef.current) {
       const rect = sliderRef.current.getBoundingClientRect();
@@ -90,13 +141,18 @@ export const Slider: React.FC<SliderProps> = ({
     }
   }, []);
 
+  // Effect to handle window resize
   useEffect(() => {
-    if (pinPosition && maxValue && width) {
-      setOrdersPerQuarter((maxValue / width) * pinPosition);
-    } else {
-      setOrdersPerQuarter(800);
-    }
-  }, [maxValue, pinPosition, width]);
+    const handleResize = () => {
+      if (sliderRef.current) {
+        const rect = sliderRef.current.getBoundingClientRect();
+        setWidth(rect.width);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   return (
     <div
@@ -114,10 +170,9 @@ export const Slider: React.FC<SliderProps> = ({
         />
       ))}
       {values.map((val, idx) => (
-        <>
+        <React.Fragment key={`text-${idx}`}>
           {idx === 0 && (
             <span
-              key={idx}
               className={`slider-markings-text ${
                 sliderMarkingsTextClassName ? sliderMarkingsTextClassName : ''
               }`}
@@ -127,7 +182,6 @@ export const Slider: React.FC<SliderProps> = ({
             </span>
           )}
           <span
-            key={idx}
             className={`slider-markings-text ${
               sliderMarkingsTextClassName ? sliderMarkingsTextClassName : ''
             }`}
@@ -135,7 +189,7 @@ export const Slider: React.FC<SliderProps> = ({
           >
             {`${(val / 1000).toFixed(0)}k`}
           </span>
-        </>
+        </React.Fragment>
       ))}
 
       {customSliderPin ? (
@@ -148,7 +202,7 @@ export const Slider: React.FC<SliderProps> = ({
         })
       ) : (
         <div
-          className="slider-pin"
+          className={`slider-pin ${isDragging ? 'dragging' : ''}`}
           onMouseDown={handleMouseDown}
           style={{ left: `${pinPosition}px` }}
         >

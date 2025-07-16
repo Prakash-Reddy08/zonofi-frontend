@@ -5,6 +5,7 @@ import { ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
+  flex0: { flex: 0 },
   flex1: { flex: 1 },
   flex20Percent: { flex: 0.2 },
   flex30Percent: { flex: 0.3 },
@@ -191,6 +192,9 @@ export const globalStyles = StyleSheet.create({
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
+  },
+  mB0: {
+    marginBottom: 0,
   },
   mB2: {
     marginBottom: 2,
@@ -432,6 +436,7 @@ export const globalStyles = StyleSheet.create({
   mL32: { marginLeft: 32 },
   mL2: { marginLeft: 2 },
   mL40: { marginLeft: 40 },
+  mL45: { marginLeft: 45 },
   mL60: { marginLeft: 60 },
   mL80: { marginLeft: 80 },
   mT10: { marginTop: 10 },
@@ -586,6 +591,9 @@ export const globalStyles = StyleSheet.create({
   pT32: {
     paddingTop: 32,
   },
+  pT36: {
+    paddingTop: 36,
+  },
   pV0: {
     paddingVertical: 0,
   },
@@ -708,6 +716,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV31: {
     paddingVertical: 31,
+  },
+  pV32: {
+    paddingVertical: 32,
   },
   pV35: {
     paddingVertical: 35,
@@ -849,9 +860,6 @@ export const globalStyles = StyleSheet.create({
   },
   pT24: {
     paddingTop: 24,
-  },
-  pT36: {
-    paddingTop: 36,
   },
   pV18: {
     paddingVertical: 18,
@@ -1561,56 +1569,15 @@ export const globalStyles = StyleSheet.create({
     shadowRadius: 20,
     backgroundColor: '#fff',
   },
-  shadowGreylightEffect: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 10.19,
-    elevation: 3,
-  },
   shadowEffect: {
-    shadowColor: colors['lightTheme'].black,
-    shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowGrey90Effect: {
+    elevation: 15,
     shadowColor: colors['lightTheme'].grey90Opacity,
     shadowOffset: {
-      width: 0,
-      height: 11,
-    },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowGrey90EffectY2: {
-    shadowColor: colors['lightTheme'].grey90Opacity,
-    shadowOffset: {
-      width: 0,
+      width: 2,
       height: 2,
     },
-    shadowOpacity: 0.57,
-    shadowRadius: 15.19,
-    elevation: 23,
-  },
-  shadowLight: {
-    shadowColor: colors['lightTheme'].grey50Opacity,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 1,
-    shadowRadius: 15,
-    elevation: 5,
-    zIndex: 999,
+    shadowOpacity: 0.4,
+    shadowRadius: 5,
   },
   tooltip: {
     borderRadius: 12,
@@ -1670,11 +1637,12 @@ export const globalStyles = StyleSheet.create({
   },
   centerItem: {
     flex: 1,
-    alignItems: 'center',
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: -1,
   },
   removeThreadButton: {
     width: 170,
@@ -1728,7 +1696,7 @@ export const globalStyles = StyleSheet.create({
   centerHeaderText: {
     flex: 1,
     alignItems: 'center',
-    marginRight: 45,
+    marginRight: 40,
   },
   bottomSheetIndicator: {
     backgroundColor: colors['lightTheme'].silverSand,

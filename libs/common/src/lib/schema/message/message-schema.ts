@@ -63,7 +63,7 @@ export const invoiceListMessageSchema = z.array(invoiceListItemSchema);
 
 export const mediaSchema = z.object({
   _id: z.string(),
-  name: z.string(),
+  name: z.string().optional(),
   cntType: z.string(),
   type: z.nativeEnum(MediaType),
   size: z.number().optional(),
@@ -71,6 +71,8 @@ export const mediaSchema = z.object({
   cUrl: z.string().optional(),
   text: z.string().optional(),
   caption: z.string().optional(),
+  provider: z.string().optional(),
+  waConfigId: z.string().optional(),
 });
 
 export const textSchema = z.string();

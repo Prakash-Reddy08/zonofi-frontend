@@ -4,11 +4,13 @@ import {
   getActiveTourModuleIndex,
   getTourDataFromFirbase,
   getUserId,
+  getWorkspaces,
   store,
   tourChecklistToModuleMap,
   updateActiveChecklistItemIndex,
   updateActiveChecklistItemIndexDB,
   updateActiveTourModuleIndex,
+  updateAgentDataFromFirebase,
   updateTourDataFromFirebase,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -25,7 +27,46 @@ import { getActiveItemIndex } from './utilities';
 
 const IS_PROD_ENV = process.env.NX_APP_ENV === 'PROD';
 
-// initialize checklist items in firebase
+// Tour JTBD Flow
+/** Initializes the user's workspace details in users_<env>/<userId>/workspaces for a user in firebase */
+export const initializeUserWorkspace = async (userId: string) => {
+  const workspaces = getWorkspaces(store.getState());
+  const userWorkspaceRef = collection(
+    globalThis.sellerFirebasedb,
+    IS_PROD_ENV ? 'users_prod' : 'users_qa',
+    userId,
+    'workspaces'
+  );
+  const workspaceSnapshot = await getDocs(query(userWorkspaceRef, limit(1)));
+  if (!workspaceSnapshot.empty) {
+    console.log(`Workspace already initialized for user ${userId}`);
+    return []; // Or return existing checklist if needed
+  }
+
+  for (const workspace of workspaces) {
+    try {
+      await addDoc(userWorkspaceRef, workspace);
+      console.log(
+        `added workspace ${workspace} collection in users_${
+          IS_PROD_ENV ? 'prod' : 'qa'
+        }/${userId}/workspaces`
+      );
+    } catch (e) {
+      throw new Error(
+        `Failed to add workspace ${workspace} collection in users_${
+          IS_PROD_ENV ? 'prod' : 'qa'
+        }/${userId}/workspaces : ${e}`
+      );
+    }
+  }
+  return {
+    success: true,
+    message: `Added workspaces succefully for user, ${userId}`,
+    userId,
+  };
+};
+
+/** Initializes the user's checklist items in users_<env>/<userId>/checklist for a user in firebase */
 export const initializeUserChecklist = async (userId: string) => {
   try {
     // Check if user's checklist already exists
@@ -46,7 +87,7 @@ export const initializeUserChecklist = async (userId: string) => {
     // Get the checklist template
     const templateRef = collection(
       globalThis.sellerFirebasedb,
-      'checklist_template'
+      IS_PROD_ENV ? 'checklist_template' : 'checklist_template_new'
     );
     const snapshot = await getDocs(templateRef);
 
@@ -77,7 +118,7 @@ export const initializeUserChecklist = async (userId: string) => {
   }
 };
 
-// To get progress from firebase
+/** fetches latest checklist data from firebase : "users_<env>/<userId>/checklist" and immedietely updates the redux store. Does not return any data. */
 export const getTourProgress = async () => {
   console.log('Getting firebase tour data');
   const userId = getUserId(store.getState());
@@ -104,17 +145,22 @@ export const getTourProgress = async () => {
       }
     );
 
+    console.log('data from firebase : ', dataFromFirebase);
+
     const previouslyCompletedStepIndex = dataFromFirebase
       ?.sort((a, b) => a.order - b.order)
       ?.filter((i) => i?.status === 'completed')?.length;
+    console.log('previouslyCompletedStepIndex', previouslyCompletedStepIndex);
 
     let activeStep = 0;
 
-    if (previouslyCompletedStepIndex + 1 < dataFromFirebase?.length) {
+    if (previouslyCompletedStepIndex + 1 <= dataFromFirebase?.length) {
       activeStep = previouslyCompletedStepIndex + 1;
     } else {
       activeStep = previouslyCompletedStepIndex;
     }
+
+    console.log('activeStep in getTourProgress : ', activeStep);
 
     dispatch(updateActiveChecklistItemIndexDB(activeStep));
     dispatch(updateActiveChecklistItemIndex(activeStep));
@@ -139,26 +185,50 @@ export const getTourProgress = async () => {
   return;
 };
 
-// To update progress in firebase
+/** Updates the checklist items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
+ * @param {string} itemId - The id of the checklist item to update
+ */
 export const updateTourProgress = async (itemId: string) => {
   const userId = getUserId(store.getState());
   const tourDataFromFirebase = getTourDataFromFirbase(store.getState());
   if (
     tourDataFromFirebase?.find((i) => i?.id === itemId)?.status !== 'completed'
   ) {
-    const itemRef = doc(
-      globalThis.sellerFirebasedb,
-      IS_PROD_ENV ? 'users_prod' : 'users_qa',
-      userId,
-      'checklist',
-      itemId
-    );
-    await updateDoc(itemRef, {
-      status: 'completed',
-      updatedAt: new Date().toISOString(),
-    });
-
-    getTourProgress();
+    const itemOrder = tourDataFromFirebase?.find(
+      (i) => i?.id === itemId
+    )?.order;
+    if (itemOrder) {
+      try {
+        for (let iOrder = 0; iOrder <= itemOrder; iOrder++) {
+          const iOrderItemId = tourDataFromFirebase?.find(
+            (i) => i?.order === iOrder
+          )?.id;
+          const iOrderItemStatus =
+            tourDataFromFirebase?.find((i) => i?.order === iOrder)?.status ===
+            'pending';
+          if (iOrderItemId && iOrderItemStatus) {
+            const itemRef = doc(
+              globalThis.sellerFirebasedb,
+              IS_PROD_ENV ? 'users_prod' : 'users_qa',
+              userId,
+              'checklist',
+              iOrderItemId
+            );
+            await updateDoc(itemRef, {
+              status: 'completed',
+              updatedAt: new Date().toISOString(),
+            });
+            console.log('updated tour progress for item', {
+              iOrderItemId,
+              iOrder,
+            });
+          }
+        }
+        getTourProgress();
+      } catch (e: any) {
+        throw Error(`error while updating tour progress : ${e}`);
+      }
+    }
   } else {
     dispatch(
       updateActiveChecklistItemIndex(
@@ -169,6 +239,9 @@ export const updateTourProgress = async (itemId: string) => {
   }
 };
 
+/** Resets the checklist items's status from completed to pending in users_<env>/<userId>/checklist in firebase.userId>/checklist".
+ * @param {string[]} itemIds - The list of checklist items' ids to be reset.
+ */
 export const resetTourProgress = async (itemIds: string[]) => {
   const userId = getUserId(store.getState());
   const batch = writeBatch(globalThis.sellerFirebasedb);
@@ -192,4 +265,147 @@ export const resetTourProgress = async (itemIds: string[]) => {
   await batch.commit();
 
   getTourProgress();
+};
+
+// Agent JTBD Flow
+/** Initializes the agent flow for a user in firebase */
+export const initializeAgentFlow = async (userId: string) => {
+  try {
+    const agentFlowItemsRef = collection(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow'
+    );
+
+    const agentFlowItems = [
+      { title: 'upload_knowledge', order: 1 },
+      { title: 'test_agent', order: 2 },
+      { title: 'waba_success', order: 3 },
+    ];
+
+    const agentFlowItemsSnapshot = await getDocs(
+      query(agentFlowItemsRef, limit(1))
+    );
+
+    if (!agentFlowItemsSnapshot.empty) {
+      console.log(`Agent flow already initialized for user ${userId}`);
+      return []; // Or return existing agent flow if needed
+    }
+
+    let agentFlowUpdatedItems = [];
+    for (const agentFlowItem of agentFlowItems) {
+      const agentFlowItemDoc = await addDoc(agentFlowItemsRef, {
+        title: agentFlowItem?.title,
+        status: 'pending',
+        order: agentFlowItem?.order,
+        createdAt: new Date().toISOString(),
+      });
+      agentFlowUpdatedItems.push(agentFlowItemDoc);
+      console.log(
+        `Initialized agent flow item ${agentFlowItem} for user ${userId} : `,
+        ' docId : ',
+        agentFlowItemDoc?.id
+      );
+    }
+    return agentFlowUpdatedItems;
+  } catch (error) {
+    throw new Error(`Error initializing agent flow for user: ${error}`);
+  }
+};
+
+/** fetches latest agent flow data from firebase : "users_<env>/<userId>/agent_flow" and returns the data. */
+export const getAgentFlowProgress = async () => {
+  console.log('Getting firebase agent_flow data');
+  const userId = getUserId(store.getState());
+
+  console.log('userId from firebasecontroller :', userId);
+
+  if (userId) {
+    const agentFlowRef = collection(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow'
+    );
+    console.log('agentFlowRef from firebasecontroller :', agentFlowRef);
+    const snapshot = await getDocs(agentFlowRef);
+
+    console.log('snapshot: ', snapshot);
+    //@ts-ignore
+    const agentFlowDataFromFirebase: AgentFlowProgress[] = snapshot.docs.map(
+      (doc) => {
+        const data = doc.data();
+
+        return { id: doc.id, ...data };
+      }
+    );
+    dispatch(updateAgentDataFromFirebase(agentFlowDataFromFirebase));
+    return agentFlowDataFromFirebase;
+  }
+
+  return [];
+};
+
+/** Updates the agent flow items's status from pending to completed in users_<env>/<userId>/checklist in firebase.userId>/checklist". If the item's status is already completed, it simply returns.
+ * @param {string} itemId - The id of the checklist item to update
+ */
+export const updateAgentFlowProgress = async (order: number) => {
+  const userId = getUserId(store.getState());
+  const agentFlowDataFromFirebase = await getAgentFlowProgress();
+  if (
+    agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status !==
+    'completed'
+  ) {
+    const itemId = agentFlowDataFromFirebase?.find(
+      (i) => i?.order === order
+    )?.id;
+    console.log(
+      'item id from updateAgentFlowProgress: ',
+      itemId,
+      'item status from updateAgentFlowProgress: ',
+      agentFlowDataFromFirebase?.find((i) => i?.order === order)?.status
+    );
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow',
+      itemId
+    );
+    await updateDoc(itemRef, {
+      status: 'completed',
+      updatedAt: new Date().toISOString(),
+    });
+
+    getAgentFlowProgress();
+  }
+};
+
+/** Resets the agent flow items's status from completed to pending in users_<env>/<userId>/agent_flow in firebase.userId>/agent_flow". */
+export const resetAgentFlowProgress = async () => {
+  const userId = getUserId(store.getState());
+  const batch = writeBatch(globalThis.sellerFirebasedb);
+
+  const now = new Date().toISOString();
+
+  const agentFlowDataFromFirebase = await getAgentFlowProgress();
+  const itemIds = agentFlowDataFromFirebase?.map((i) => i?.id);
+
+  itemIds.forEach((itemId) => {
+    const itemRef = doc(
+      globalThis.sellerFirebasedb,
+      IS_PROD_ENV ? 'users_prod' : 'users_qa',
+      userId,
+      'agent_flow',
+      itemId
+    );
+    batch.update(itemRef, {
+      status: 'pending',
+      updatedAt: now,
+    });
+  });
+
+  await batch.commit();
+  getAgentFlowProgress();
 };

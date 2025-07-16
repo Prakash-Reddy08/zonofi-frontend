@@ -21,7 +21,7 @@ import {
   CompleteCustomerFormData,
   CustomerAttribute,
 } from '../../types';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import CfaDivision from './CfaDivision';
@@ -41,7 +41,7 @@ const CustomDropdownIcon = () => (
     src={SHARED_SVGS.SelectArrowDown}
     width={16}
     height={16}
-    style={{ marginRight: '8px' }}
+    style={{ marginRight: '8px', position: 'absolute', right: 0 }}
     alt=""
   />
 );
@@ -443,20 +443,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
         </div>
-        <button
-          className="close-button"
-          onClick={onClose}
-          // style={{
-          //   backgroundColor: '#d9d9d9',
-          //   borderRadius: '50%',
-          //   padding: '4px',
-          //   display: 'flex',
-          //   alignItems: 'center',
-          //   justifyContent: 'center',
-          // }}
-        >
-          <img src={SHARED_SVGS.CloseIconNew} />
-        </button>
+        <Tooltip title="Close" arrow>
+          <button
+            className="close-button"
+            onClick={onClose}
+            // style={{
+            //   backgroundColor: '#d9d9d9',
+            //   borderRadius: '50%',
+            //   padding: '4px',
+            //   display: 'flex',
+            //   alignItems: 'center',
+            //   justifyContent: 'center',
+            // }}
+          >
+            <img src={SHARED_SVGS.CloseIconNew} />
+          </button>
+        </Tooltip>
       </div>
 
       <Tabs
@@ -749,7 +751,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               <div className="form-field">
                 <ZoSelect
                   title="State"
-                  value={formData?.state || 'Select'}
+                  value={formData?.state || ''}
                   options={stateOptions.map((state) => ({
                     value: state.label,
                     label: state.label,
@@ -774,6 +776,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   onSelectValue={(value) => handleInputChange('country', value)}
                   required={false} // Set `true` if the field is required
                   disabled={true}
+                  endAdornment={<></>}
                 />
               </div>
             </div>
@@ -852,7 +855,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   <div className="form-field">
                     <ZoSelect
                       title="State"
-                      value={formData.shippingState || 'Select'}
+                      value={formData.shippingState || ''}
                       options={stateOptions.map((state) => ({
                         value: state.label,
                         label: state.label,
@@ -879,6 +882,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                       }
                       required={false} // Set `true` if the field is required
                       disabled={true}
+                      endAdornment={<></>}
                     />
                   </div>
                 </div>
@@ -932,7 +936,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>
+            <h3 style={{ paddingBottom: 4, marginBottom: 0 }}>
               Language Setting
             </h3>
             <div
@@ -979,8 +983,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   inputFieldProps={{
                     name: 'gst',
                     value: formData.gst,
-                    onChange: (e: { target: { value: string } }) =>
-                      handleInputChange('gst', e.target.value),
+                    // onChange: (e: { target: { value: string } }) =>
+                    //   handleInputChange('gst', e.target.value),
+                    onChange: (e: { target: { value: string } }) => {
+                      const rawValue = e.target.value.toUpperCase();
+                      const filteredValue = rawValue.replace(/[^A-Z0-9]/gi, '');
+                      handleInputChange('gst', filteredValue);
+                    },
                     maxLength: 15,
                     style: {
                       textTransform: 'uppercase',

@@ -99,7 +99,6 @@
     margin-left: 12px;
     cursor: pointer;
   }
-
 }
 
 .campaign-img-upload {
@@ -139,6 +138,7 @@
   &-avatar-name {
     display: flex;
     gap: 8px;
+    min-width: 150px;
   }
 }
 
@@ -206,5 +206,4 @@
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
-  max-width: 320px;
 }

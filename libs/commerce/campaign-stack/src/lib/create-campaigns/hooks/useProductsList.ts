@@ -22,6 +22,8 @@ import {
   getWorkspace,
   useAppSelector,
   useGetProductsListMutation,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -106,6 +108,17 @@ export const useProductsList = (props: ProductListHookProps) => {
       if (campaignId) {
         addProductSuccess();
       }
+    } else if (createCampaignResponse.isError) {
+      setOpenProductsDrawer(false);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          //@ts-ignore
+          title: createCampaignResponse?.error?.data?.message ?? '',
+          description: '',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [createCampaignResponse]);
 
@@ -569,7 +582,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     removeProduct,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignProductsResponse?.isLoading,
-    isCampaignProductLoading:campaignProductsResponse?.isLoading,
+    isCampaignProductLoading: campaignProductsResponse?.isLoading,
     isSearchAndAddProductLoading: productsResponse?.isLoading,
     handleKeyEnter,
     onSearchSelectEnter,

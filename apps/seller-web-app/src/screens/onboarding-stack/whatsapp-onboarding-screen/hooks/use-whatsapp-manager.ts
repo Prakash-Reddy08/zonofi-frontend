@@ -14,6 +14,7 @@ import {
   actionToastContent,
   dispatch,
   MultiToastType,
+  useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -32,6 +33,7 @@ export interface WabaAccountDetails {
   mobileNumber: number;
   password: string;
   email: string;
+  wabaId: string;
 }
 
 export const useWhatsappManager = () => {
@@ -54,6 +56,9 @@ export const useWhatsappManager = () => {
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
     useMakeWabaAsDefaultMutation();
 
+  const [deleteWabaAccountApi, deleteWabaAccountApiResponse] =
+    useDeleteWabaAccountMutation();
+
   const [DisconnectWaha, DisconnectWahaResponse] = useDisconnectWahaMutation();
 
   const [updateWahaQrCode, updateWahaQrCodeResponse] =
@@ -70,6 +75,7 @@ export const useWhatsappManager = () => {
       mobileNumber: null,
       password: '',
       email: '',
+      wabaId: '',
     });
   const [userList, setUserList] = useState<UserList[]>([]);
   const [isEdit, setIsEdit] = useState<boolean>(false);
@@ -167,6 +173,16 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     fetchConnectedUsersData();
   }, []);
+
+  useEffect(() => {
+    if (
+      deleteWabaAccountApiResponse?.isSuccess &&
+      deleteWabaAccountApiResponse?.data?.message ===
+        'WaConfig deleted successfully'
+    ) {
+      fetchConnectedUsersData();
+    }
+  }, [deleteWabaAccountApiResponse]);
 
   useEffect(() => {
     if (createLinkUserApiResponse?.isSuccess) {
@@ -395,11 +411,15 @@ export const useWhatsappManager = () => {
         return;
 
       case !wabaAccountDetails?.email:
-        handleValidationError('WABAID', 'WABAID is required.');
+        handleValidationError('email', 'Email is required.');
         return;
 
       case !wabaAccountDetails?.password:
         handleValidationError('password', 'Password is required.');
+        return;
+
+      case !wabaAccountDetails?.wabaId:
+        handleValidationError('wabaId', 'WABAID is required');
         return;
 
       default:
@@ -417,6 +437,7 @@ export const useWhatsappManager = () => {
         projectId: wabaAccountDetails?.projectId,
         provider: 'redington',
         email: wabaAccountDetails?.email,
+        wabaId: wabaAccountDetails?.wabaId,
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -530,5 +551,7 @@ export const useWhatsappManager = () => {
     actionToastData,
     errorHandler,
     setErrorHandler,
+    deleteWabaAccountApi,
+    deleteWabaAccountApiResponse,
   };
 };

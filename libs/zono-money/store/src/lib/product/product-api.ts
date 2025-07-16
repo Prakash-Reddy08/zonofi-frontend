@@ -1,29 +1,37 @@
 import { zonoApi } from '../api';
 import {
+  BulkProductUpdateRequest,
+  CreateProductRequest,
+  CreateProductResponse,
+  GenerateProductCatalogPDFRequest,
+  GenerateProductCatalogPDFResponse,
   getProductDetailsRequest,
   getProductDetailsResponse,
   ParseImageToProductsRequest,
   ParseImageToProductsResponse,
   ProductListResponse,
-  ProductsRequestBody,
-  ProductsRequestParams,
+  ProductsRequest,
 } from './product-model';
 
-export const ProductApi = zonoApi.injectEndpoints({
+const ProductApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getProducts: builder.mutation<
-      ProductListResponse,
-      {
-        params: ProductsRequestParams;
-        workspaceId: string;
-        body: ProductsRequestBody;
-      }
-    >({
+    getProducts: builder.mutation<ProductListResponse, ProductsRequest>({
       query: (args) => ({
-        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}?sellerWorkspaceId=${args.workspaceId}`,
+        url: `hub/commerce-v2/products/search/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
-        params: args.params,
+        params: { ...args.params, sellerWorkspaceId: args.workspaceId },
+      }),
+    }),
+    getProductsByCustomer: builder.mutation<
+      ProductListResponse,
+      ProductsRequest
+    >({
+      query: (args) => ({
+        url: `hub/commerce-v2/products/search/customer/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+        params: { ...args.params, sellerWorkspaceId: args.workspaceId },
       }),
     }),
     parseFile: builder.mutation<
@@ -61,11 +69,15 @@ export const ProductApi = zonoApi.injectEndpoints({
     }),
     getProductDetails: builder.mutation<
       getProductDetailsResponse,
-      { sellerWorkspaceId: string; customerId: string; body: getProductDetailsRequest }
+      {
+        sellerWorkspaceId: string;
+        customerId: string;
+        body: getProductDetailsRequest;
+      }
     >({
       query(arg) {
         return {
-          url: `hub/commerce-v2/products/search/${arg?.sellerWorkspaceId}`,
+          url: `hub/commerce-v2/products/search/customer/${arg.sellerWorkspaceId}?sellerWorkspaceId=${arg.sellerWorkspaceId}`,
           method: 'POST',
           params: {
             sellerWorkspaceId: arg?.sellerWorkspaceId,
@@ -77,12 +89,55 @@ export const ProductApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    createUpdateProduct: builder.mutation<
+      CreateProductResponse,
+      CreateProductRequest
+    >({
+      query: (args) => {
+        const { workspaceId, ...body } = args;
+        return {
+          url: `hub/commerce-v2/products/${workspaceId}`,
+          method: 'POST',
+          body: body,
+          params: { sellerWorkspaceId: workspaceId },
+        };
+      },
+    }),
+    bulkUpdateProducts: builder.mutation<
+      CreateProductResponse[],
+      BulkProductUpdateRequest
+    >({
+      query: ({ sellerWorkspaceId, ...body }) => ({
+        url: `hub/commerce-v2/products/bulk/${sellerWorkspaceId}`,
+        method: 'POST',
+        body,
+        params: { sellerWorkspaceId },
+      }),
+    }),
+    generateProductCatalogPDF: builder.mutation<
+      GenerateProductCatalogPDFResponse,
+      GenerateProductCatalogPDFRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/catalogue/generate/pdf/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useGetProductsMutation,
+  useGetProductsByCustomerMutation,
   useParseFileMutation,
   useParseImageToProductsMutation,
   useGetProductDetailsMutation,
+  useCreateUpdateProductMutation,
+  useBulkUpdateProductsMutation,
+  useGenerateProductCatalogPDFMutation,
 } = ProductApi;

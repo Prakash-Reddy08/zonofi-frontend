@@ -2,11 +2,11 @@ import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
 import { isNull, isUndefined, startCase } from 'lodash';
 import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
-import { FileParams } from './interface';
+import { FileParams, GenerateLinkParams } from './interface';
 import { BannerTypeKeys } from '../types';
-import { DocumentRequest } from '@zonofi/seller-rtk-store';
 
 type TemplateComponentsType =
+  | 'video'
   | 'image'
   | 'header'
   | 'body'
@@ -38,7 +38,7 @@ export const useRenderComponent = (
   templateUI: TemplateComponentsProps,
   generateFileUrlPayload?: (
     mimeType: 'image' | 'document'
-  ) => Omit<DocumentRequest, 'workspaceId'> | undefined
+  ) => GenerateLinkParams
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
     const templateValues = Object.entries(template)?.[0];
@@ -59,6 +59,14 @@ export const useRenderComponent = (
           ...item,
           generateLinkParams: generateFileUrlPayload?.('image'),
         }));
+      const videoParameters: FileParams[] = parameters
+        .map(({ video }) => video)
+        .filter((x) => !isUndefined(x))
+        .filter(({ link }) => !isUndefined(link))
+        .map((item) => ({
+          ...item,
+          generateLinkParams: generateFileUrlPayload?.('document'),
+        }));
       const documentParameters: FileParams[] = parameters
         .map(({ document }) => document)
         .filter((x) => !isUndefined(x))
@@ -72,14 +80,8 @@ export const useRenderComponent = (
 
       switch (type) {
         case 'HEADER':
-          if (imageParameters.length > 0)
-            if (
-              imageParameters.every(({ generateLinkParams }) =>
-                isUndefined(generateLinkParams)
-              )
-            )
-              templateType = 'image';
-            else templateType = 'document';
+          if (imageParameters.length > 0) templateType = 'image';
+          else if (videoParameters.length > 0) templateType = 'video';
           else if (documentParameters.length > 0) templateType = 'document';
           else templateType = 'header';
           break;
@@ -98,6 +100,7 @@ export const useRenderComponent = (
 
       const result = replacePlaceholders(text, textParameters);
       const element = templateUI[templateType](templateName, result, [
+        ...videoParameters,
         ...imageParameters,
         ...documentParameters,
       ]);

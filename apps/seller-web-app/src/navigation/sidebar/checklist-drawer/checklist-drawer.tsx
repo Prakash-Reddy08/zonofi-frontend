@@ -7,9 +7,9 @@ import {
   SidebarCustomerChecklist,
   SidebarProductChecklist,
   SidebarTourHeader,
-  SidebarWABAChecklist,
 } from '@zonofi/seller-tour-stack';
 import { useChecklistDrawer } from '../helpers/use-checklist-drawer';
+import { dispatch, updateIsTourActive } from '@zonofi/seller-rtk-store';
 
 export const ChecklistDrawer: React.FC = () => {
   const {
@@ -47,13 +47,13 @@ export const ChecklistDrawer: React.FC = () => {
             handleChecklistItemClick={handleChecklistItemClick}
           />
 
-          <SidebarWABAChecklist
+          {/* <SidebarWABAChecklist
             expanded={expanded}
             checklistData={checklistData}
             isChecklistCompleted={isChecklistCompleted}
             handleChange={handleChange}
             handleChecklistItemClick={handleChecklistItemClick}
-          />
+          /> */}
 
           <SidebarCampaignChecklist
             expanded={expanded}
@@ -66,7 +66,10 @@ export const ChecklistDrawer: React.FC = () => {
 
         <ZoButton
           className="checklist-drawer-go-home primary-font-semibold"
-          onClick={() => navigate(ALL_ROUTES.HOME_PAGE.path)}
+          onClick={() => {
+            navigate(ALL_ROUTES.WELCOME_PAGE.path);
+            dispatch(updateIsTourActive(false));
+          }}
           isLoading={false}
           disabled={false}
           startIcon={<SHARED_SVGS.HomeComp width={20} height={20} />}

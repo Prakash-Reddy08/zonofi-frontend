@@ -72,7 +72,7 @@ export interface CreateTeamMemberDropDown {
   type: TeamMemberInputField;
 }
 
-export interface TeamMember {
+export interface SuperAdminTeamMember {
   endDate?: string;
   startDate?: string;
   workspaceRole?: any;
@@ -104,6 +104,50 @@ export interface TeamMember {
   divisions: Division_[];
   assignedCustomers?: string;
   teamCustomers?: AssignedCustomer[];
+}
+
+export interface TeamMember {
+  mobile: string;
+  name: string;
+  employeeCode: string;
+  userId: string;
+  userRole: string;
+  id: string;
+  inviteStatus: InviteStatus;
+  cityName: string;
+  profilePic: any;
+  address: string;
+  email: string;
+  inviteType: string;
+  role: string;
+  isActive: boolean;
+  isArchive: boolean;
+  createdDate: string;
+  updatedDate: string;
+  userType: UserType;
+  senderWorkspace: {
+    id: string;
+    spaceName: string;
+    userName: string;
+    profilePic: string;
+    companyName: string;
+  };
+  teamMemberRole: {
+    id: string;
+    title: string;
+    slug: string;
+  }[];
+  cfas: Cfas[];
+  divisions: Division_[];
+  teamCustomers?: number;
+}
+
+export interface TeamMembersResponse {
+  data: TeamMember[];
+  page: number;
+  pageSize: number;
+  totalRecords: number;
+  totalPages: number;
 }
 
 export enum UserType {
@@ -411,11 +455,18 @@ interface Customer {
 }
 
 export interface TeamMembersRequest {
-  workspaceId: string;
+  sellerWorkspaceId?: string;
+  workspaceId?: string;
   includePendingInvites?: boolean;
   includeInactive?: boolean;
   includeTeamCustomersMapping?: boolean;
   searchKey?: string;
+  page?: number;
+  inviteIds?: string;
+  pageSize?: number;
+  includeCfaAndDivisions?: boolean;
+  includeBeatPlanCount?: boolean;
+  userType?: string[];
 }
 
 export interface teamsSearchResponse {

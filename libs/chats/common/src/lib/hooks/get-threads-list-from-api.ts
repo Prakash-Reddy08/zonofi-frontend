@@ -54,7 +54,7 @@ export const useGetThreadsListFromApi = () => {
         nextPage: lastChannel?.latestMessageTimeToken || lastChannel?.id,
       };
     },
-    [ workspaceId]
+    [workspaceId]
   );
 
   const processThreadData = useCallback(
@@ -92,6 +92,6 @@ export const useGetThreadsListFromApi = () => {
   return {
     fetchThreadsData,
     processThreadData,
-    isLoadingThreads: response.isLoading,
+    isLoadingThreads: response.isUninitialized || response.isLoading,
   };
 };

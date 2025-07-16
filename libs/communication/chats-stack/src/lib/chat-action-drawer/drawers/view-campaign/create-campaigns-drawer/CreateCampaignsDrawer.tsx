@@ -79,10 +79,10 @@ export interface CampaignDataProps {
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
+    carouselButtons: string[];
     productDescription: string;
   }[];
   dateError: string;
-  
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({

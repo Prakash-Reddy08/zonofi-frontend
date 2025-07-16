@@ -246,7 +246,12 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
         onClick={() => {}}
       >
         <img src={SHARED_SVGS.FileUploadBlue} />
-        <GetString text="Upload" fontColor="#33a7e8" fontStyle='semibold' fontSize="14px" />
+        <GetString
+          text="Upload"
+          fontColor="#33a7e8"
+          fontStyle="semibold"
+          fontSize="14px"
+        />
       </div>
     );
   };

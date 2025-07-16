@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import {
   CustomerByOrderValueRes,
   CustomersByOrderValueResponse,
@@ -7,7 +7,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
@@ -328,7 +327,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <Text
             style={[
               globalStyles.ttHovesMedium14,
-              { color: colors['lightTheme'].primary },
+              { color: colors['lightTheme'].brandiesBlue },
             ]}
           >
             {isViewAll ? Strings.VIEW_LESS : Strings.VIEW_ALL}
@@ -336,8 +335,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           <Icon
             type="entypo"
             name={`chevron-${isViewAll ? 'up' : 'down'}`}
-            size={18}
-            color={colors['lightTheme'].primary}
+            size={20}
+            color={colors['lightTheme'].brandiesBlue}
             style={[isViewAll && globalStyles.mT4]}
           />
         </TouchableOpacity>

@@ -1,3 +1,5 @@
+import { store } from '../root/ReduxStore.store';
+
 export interface OrderDetailsRequest {
   workspaceId: string;
   orderId: number;
@@ -73,6 +75,9 @@ export interface LineDiscount {
 }
 
 export interface OrderLine {
+  discountType?: DiscountType;
+  discount?: number;
+  productVariantId?: number;
   poFileLineId?: string;
   packSize?: number;
   uploadedProductName?: string;
@@ -333,6 +338,8 @@ export interface POLine {
   adjustedPrice: string;
   invoiceLineSummary: InvoiceLineSummary;
   lineDiscount?: LineDiscount;
+  newQnty?: number;
+  newPrice?: number;
 }
 
 export interface InvoiceLineSummary {
@@ -616,11 +623,17 @@ interface Zone {
   id: number;
 }
 
+export type ErrorItem = ErrorsRes | string;
+
 export interface EditOrderResponse {
   message: string;
   orderLines: OrderLine[];
-  errors: string[];
+  errors: ErrorItem[];
   order: OrderDetailsResponse;
+}
+
+export interface ErrorsRes {
+  msg: string;
 }
 
 export interface EditOrderRequest {
@@ -635,15 +648,19 @@ export interface EditOrderRequest {
     lines?: UpdatedLine[];
     poFileId?: string;
     discount?: number;
+    discountType?: DiscountType;
   };
 }
 
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
-  quantity: string;
+  quantity: number;
   orderLineId?: number;
   operator?: string;
+  unitPrice?: number;
+  discount?: number;
+  discountType?: DiscountType;
 }
 
 export interface SuggestedProducts {
@@ -855,4 +872,227 @@ export interface EmbeddedSignupCallbackRequest {
 export interface EmbeddedSignupCallbackResponse {
   message: string;
   requestId: number;
+}
+
+export interface ListOrderRequest {
+  params: {
+    workspaceId: string;
+    customerWorkspaceId?: string;
+  };
+  body: {
+    workspaceId: string;
+    customerId: string;
+    pageNo?: number;
+    pageSize?: number;
+    sortBy: string;
+    sortDirection: string;
+    startDate?: string;
+    endDate?: string;
+    includeSummary?: boolean;
+    orderLine?: any[];
+    filterModel?: {
+      divisionIds?: string[];
+      headDivisionIds?: string[];
+      cfaIds?: string[];
+      status?: string[];
+      customerIds?: string[];
+      importSource?: string;
+      tagIds?: any[];
+      sourceFilter?: string;
+      usertype?: string;
+    };
+    searchKeyword?: string;
+    includeProductInfo?: boolean;
+    includeCustomer?: boolean;
+    includeInvoice?: boolean;
+    includeOrderHistory?: boolean;
+    includeOrderLineHistory?: boolean;
+    includeCFA?: boolean;
+    includeDivision?: boolean;
+    includeStatus?: boolean;
+    skip?: number | boolean;
+  };
+  dispatchFilters?: boolean;
+}
+
+export interface ListOrderResponse {
+  order: OrderDataResponse[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  totalOrderValue?: string;
+  totalAmountSaved?: string;
+  invoicedTotalAmount?: string;
+  invoicedTotalQuantity?: string;
+}
+
+export interface OrderDataResponse {
+  createdBy: string;
+  createdByName: string | null;
+  customerFirmName: string;
+  customerId: string;
+  customerName: string;
+  discount: string;
+  documentDate: string;
+  erpOrderNumber: string | null;
+  fullFillmentLocationId: string;
+  id: number;
+  invoice: OrderInvoice;
+  invoiceLines: any[];
+  invoicedItem: number;
+  totalAmount: string;
+  totalQty: number;
+  invoiceSummary: OrderInvoiceSummary;
+  invoiceCount: number;
+  invoices: any[];
+  isSpecial: boolean;
+  orderMetaData: OrderMetaData;
+  campaignId: string | null;
+  cfa: string;
+  divisionName: string | null;
+  headDivisionName: string | null;
+  poFile: POFile;
+  freshdeskTicketId: string | null;
+  skucount: number;
+  status: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  subTotalWithTaxAmount: string;
+  tags: Tag[];
+  total: string;
+  totalQuantity: number;
+  totalWithTax: string;
+  userType: string;
+}
+
+export interface OrderInvoice {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface OrderMetaData {
+  id: string;
+  refOrderNumber: string;
+  erpOrderNumber: string | null;
+}
+
+export interface POFile {
+  id: string;
+  poNumber: string;
+  importSource: string;
+  isMapped: boolean;
+  isparsed: boolean;
+}
+
+export interface Tag {
+  id: number;
+  name: string;
+}
+
+export interface CancelOrderRequest {
+  customerId: string;
+  orderId: number;
+  workspaceId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface UpdatePOStatusRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  poFileId: string;
+  status: string;
+}
+
+export interface AcceptOrderRequest {
+  orderId?: number;
+  status: string;
+}
+
+export type OrderRootState = ReturnType<typeof store.getState>;
+
+export interface OrderDataLine {
+  price: number;
+  newQty: number;
+  quantity: number;
+  title?: string;
+  packSize?: string | number;
+  productVariantId: number;
+}
+
+export interface OrderDataSummary {
+  total: number;
+  discount: number;
+  totalWithTax: number;
+  tax: number;
+  lines: OrderDataLine[];
+}
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
+  includeDivision?: boolean;
+  searchKeyword?: string;
+  startDate: string;
+  endDate: string;
+  filterModel?: {
+    divisionIds?: string[];
+    headDivisionIds?: string[];
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
+    importSource?: string;
+    tagIds?: number[];
+  };
+  skip?: number;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+    statusCount: number;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  tags: {
+    tagId: string;
+    tagName: string;
+  }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  };
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
+  sourceFilter: {
+    [key: string]: string;
+  };
+  userType: {
+    [key: string]: string;
+  };
+}
+
+export interface OrderSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
 }

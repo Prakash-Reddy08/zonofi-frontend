@@ -106,7 +106,7 @@ export const useSalesLeaderboardReport = () => {
   };
 
   const teamMember = React.useMemo(
-    () => teamMemberResponse?.data?.find((x) => x?.id === inviteId),
+    () => teamMemberResponse?.data?.data?.find((x) => x?.id === inviteId),
     [teamMemberResponse]
   );
 
@@ -219,7 +219,15 @@ export const useSalesLeaderboardReport = () => {
       false,
       -30
     ),
-    totalInvoices: '',
+    totalInvoices: renderFooterContentItem(
+      {
+        title: 'Total Invoices',
+        value: salesLeaderboardResponse?.data?.totalInvoices ?? 0,
+      },
+      theme,
+      false,
+      -30
+    ),
     paymentCollected: '',
     payments: renderFooterContentItem(
       {

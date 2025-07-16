@@ -15,7 +15,7 @@ interface ImageParameter {
 
 export interface GroupMessageTimestampsProps {
   topMessageTimestamp: string;
-  bottomMessageTimestamp : string;
+  bottomMessageTimestamp: string;
 }
 
 interface TextParameter {
@@ -266,6 +266,7 @@ export interface ActionDrawer {
   orderStatus?: string;
   timestamp?: string | number;
   msgId?: string;
+  orderText?: string;
 }
 
 export interface BotMessage {

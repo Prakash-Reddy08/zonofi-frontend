@@ -26,9 +26,9 @@ import {
   TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { MessagePayload, MessageType } from '@zonofi/common';
+import { MessagePayload, MessageType, isIos } from '@zonofi/common';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { usePublishMessage } from '@zonofi/chats-common';
 
 export const SendOrderReceiptScreen: FC<
@@ -63,7 +63,7 @@ export const SendOrderReceiptScreen: FC<
 
   const sendOrderReceipt = async () => {
     setLoading(true);
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const selectedIdSet = new Set(selectedIds);
     const data = (ordersData ?? [])
       .filter((item) => selectedIdSet.has(item.id.toString()))
@@ -118,6 +118,7 @@ export const SendOrderReceiptScreen: FC<
         headerText={Strings.SEND_ORDER_RECEIPT}
         onCrossPress={onGoBack}
         subHeaderText={channelName}
+        truncateText={false}
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
@@ -145,7 +146,7 @@ export const SendOrderReceiptScreen: FC<
           globalStyles.posAbsolute,
           globalStyles.posLeft16,
           globalStyles.posRight16,
-          globalStyles.posBottom20,
+          isIos() ? globalStyles.posBottom0 : globalStyles.posBottom12,
         ]}
       >
         <GradientButton

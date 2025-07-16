@@ -1,3 +1,5 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -9,8 +11,6 @@ import {
   UploadDispatchFrom,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
 import { Container } from './container';
 import { SelectInput } from './select-input';
 import { TextInputWithIcon } from './text-input-with-icon';
@@ -39,6 +39,7 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
             onUpdateForm({ dispatchDocNumber: text });
           }}
           error={uploadError['dispatchDocNumber']}
+          style={[globalStyles.height50]}
         />
         <SelectInput
           placeholder="Select Date"
@@ -68,13 +69,14 @@ export const DispatchDetailsEditSection: React.FC<Props> = ({
             }}
             keyboardType={InputKeyboardType.NUMBER}
             error={uploadError['numOfBoxes']}
+            style={[globalStyles.height50]}
           />
           <Text style={styles.or}>OR</Text>
           <TextInputWithIcon
             placeholder={'Total Weight'}
             value={uploadForm['totalWeightINKg']}
             icon={<SVGS.WeightInKg />}
-            style={[globalStyles.flex1]}
+            style={[globalStyles.flex1, globalStyles.height50]}
             keyboardType={InputKeyboardType.NUMBER}
             onChangeText={(text) => {
               onUpdateForm({ numOfBoxes: '', totalWeightINKg: text });
@@ -99,6 +101,7 @@ const styles = StyleSheet.create({
   },
   or: {
     ...globalStyles.ttHovesMedium16,
+    ...globalStyles.mB15,
     color: colors['lightTheme'].black,
   },
 });

@@ -8,10 +8,9 @@ import {
   MultiToastType,
   updateActionToastData,
   useAppSelector,
-  useRemoveChannelMemberMutation,
+  useDeleteGroupMembersMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-const tabs = [{ tabName: 'Routes' }, { tabName: 'Customer Segments' }];
+import { useCallback, useEffect, useMemo, useState } from 'react';
 interface UseRemoveSegmentsAndRoutesProps {
   selectedCustomers: AssignRouterCustomer[];
   refreshCustomerScreen?: () => void;
@@ -28,8 +27,7 @@ export const useRemoveSegmentsAndRoutes = ({
   const [routeChannels, setRouteChannels] = useState<CustomerData['routes']>(
     []
   );
-  const [removeChannelMember, removeResponse] =
-    useRemoveChannelMemberMutation();
+  const [removeChannelMember, removeResponse] = useDeleteGroupMembersMutation();
   const [isRemovingCustomers, setIsRemovingCustomers] = useState(false);
 
   const [customerSegmentChannels, setCustomerSegmentChannels] = useState<
@@ -67,18 +65,16 @@ export const useRemoveSegmentsAndRoutes = ({
   );
   const onSearch = (value: string) => {
     setSearchText(value);
-    const { routeChannels, segmentChannels } = getChannels();
+    const { uniqueRoutes, uniqueSegments } = getChannels();
     if (!value) {
-      setRouteChannels(routeChannels);
-      setCustomerSegmentChannels(segmentChannels);
+      setRouteChannels(uniqueRoutes);
+      setCustomerSegmentChannels(uniqueSegments);
     } else {
       setRouteChannels(
-        routeChannels.filter((c) => c.channelName.toLowerCase().includes(value))
+        uniqueRoutes.filter((c) => c.name.toLowerCase().includes(value))
       );
       setCustomerSegmentChannels((prev) =>
-        segmentChannels.filter((c) =>
-          c.channelName.toLowerCase().includes(value)
-        )
+        uniqueSegments.filter((c) => c.name.toLowerCase().includes(value))
       );
     }
   };
@@ -94,13 +90,11 @@ export const useRemoveSegmentsAndRoutes = ({
       await Promise.all(
         selectedChannelIds.map((id) => {
           return removeChannelMember({
-            channelId: id,
-            workspaceId,
-            inviteId,
-            customerIds: selectedCustomerIds,
-            memberIds: [],
+            groupId: id,
             sellerWorkspaceId: workspaceId,
-            userId,
+            body: {
+              customerIds: selectedCustomerIds,
+            },
           });
         })
       );
@@ -140,28 +134,27 @@ export const useRemoveSegmentsAndRoutes = ({
   };
 
   const getChannels = useCallback(() => {
-    let routeChannels: CustomerData['routes'] = [];
-    let segmentChannels: CustomerData['customer_segment'] = [];
-    selectedCustomers.forEach((c) => {
-      routeChannels = routeChannels?.concat(c.routes || []);
-      segmentChannels = segmentChannels?.concat(c.customer_segment || []);
-    });
-    routeChannels = routeChannels.filter(
-      (channel, i) =>
-        i === routeChannels?.findIndex((c) => c.channelId === channel.channelId)
+    const allRoutes = selectedCustomers.flatMap(
+      (customer) => customer.routes || []
     );
-    segmentChannels = segmentChannels.filter(
-      (channel, i) =>
-        i ===
-        segmentChannels?.findIndex((c) => c.channelId === channel.channelId)
+    const allSegments = selectedCustomers.flatMap(
+      (customer) => customer.customer_segment || []
     );
 
-    return { routeChannels, segmentChannels };
+    // Step 2: Remove duplicates by ID
+    const uniqueRoutes = Array.from(
+      new Map(allRoutes.map((route) => [route.id, route])).values()
+    );
+    const uniqueSegments = Array.from(
+      new Map(allSegments.map((segment) => [segment.id, segment])).values()
+    );
+
+    return { uniqueRoutes, uniqueSegments };
   }, [selectedCustomers]);
   useEffect(() => {
-    const { routeChannels, segmentChannels } = getChannels();
-    setRouteChannels(routeChannels);
-    setCustomerSegmentChannels(segmentChannels);
+    const { uniqueRoutes, uniqueSegments } = getChannels();
+    setRouteChannels(uniqueRoutes);
+    setCustomerSegmentChannels(uniqueSegments);
   }, []);
   return {
     clearAllSelected,

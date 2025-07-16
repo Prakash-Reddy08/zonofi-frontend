@@ -14,45 +14,61 @@ import {
   getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
-  getFormattedAmount,
   InvoiceMessage,
   OrderMessage,
   PaymentMessage,
   MsgTemplate,
   messageTemplateSchema,
   TemplateParams,
-  TemplateComponents,
   templateParams,
   MessageType,
-  InvoiceListItem,
-  Media,
   ChatActionType,
   MessageEnvelope,
   MessageActionType,
   PaymentInvoiceData,
   invoiceArraySchema,
-  ImageFileExtentions,
   isWeb,
   noIntentTemplateSchema,
   NoIntentTemplate,
   textSchema,
-  CampaignMessage,
   interactiveSchema,
   WhatsAppInteractive,
-  TemplateComponent,
-  TemplateParameters,
+  listActionSchema,
+  InteractiveListAction,
+  buttonsActionSchema,
+  InteractiveButtonAction,
+  ctaUrlSchema,
+  InteractiveCtaUrlAction,
+  flowActionSchema,
+  InteractiveFlowAction,
 } from '@zonofi/common';
-import moment from 'moment';
 import { isArray, isEmpty, isNull, isUndefined } from 'lodash';
-import { TemplateButtonKeys, TemplateKeys } from '../types';
+import {
+  TemplateButtonKeys,
+  TemplateButtonTypeEnum,
+  TemplateKeys,
+} from '../types';
 import { TemplateComponentsMap, TemplateTypeButtonsMap } from '../constants';
 import {
+  getCampaignParams,
   getCampaignStatus,
+  getInteractiveTemplate,
+  getInvoiceTemplateParams,
+  getListTemplateParams,
+  getMediaTemplateFromObject,
   getMessageActionsData,
+  getNoIntentTemplate,
+  getOrderTemplateParams,
+  getPaymentTemplateParams,
+  getTemplateKey,
+  getTextTemplate,
+  getUnknownTemplate,
   getValidTemplate,
+  replacePlaceholders,
 } from '../functions';
 
 interface TemplateButtons {
+  type: TemplateButtonTypeEnum;
   text: string;
   onPress: () => void;
   color?: string;
@@ -60,6 +76,7 @@ interface TemplateButtons {
   isLoading?: boolean;
   disabled?: boolean;
   permissions: string[];
+  navigateTo?: string;
 }
 
 interface ButtonPayload {
@@ -105,7 +122,7 @@ const TemplateButtonsMap = (
   props: MessageEnvelope | ButtonPayload,
   isLoading?: boolean,
   buttonText?: string
-): Record<TemplateButtonKeys, TemplateButtons> => ({
+): Record<TemplateButtonKeys, Omit<TemplateButtons, 'type'>> => ({
   view_order: {
     text: buttonText || 'View Order',
     onPress: () => {
@@ -183,565 +200,6 @@ const TemplateButtonsMap = (
   },
 });
 
-const getTextTemplate = (text: string): MsgTemplate => {
-  return {
-    text: {
-      params: [],
-      components: [{ type: 'BODY', text: text }],
-    },
-  };
-};
-
-const getUnknownTemplate = (text: string): MsgTemplate => {
-  if (!isEmpty(text)) return getTextTemplate(text);
-  return {
-    unknown: {
-      params: [],
-      components: [
-        { type: 'BODY', text: 'Content for this message is unavailable' },
-      ],
-    },
-  };
-};
-
-const getNoIntentTemplate = (
-  url: string,
-  type: 'document' | 'image',
-  text: string,
-  filename?: string
-): MsgTemplate => {
-  return {
-    media: {
-      params: [
-        {
-          type: 'header',
-          parameters: [
-            { type: type, [type]: { link: url, filename: filename } },
-          ],
-        },
-      ],
-      components: [
-        {
-          type: 'HEADER',
-          format:
-            type === 'image'
-              ? 'IMAGE'
-              : type === 'document'
-              ? 'DOCUMENT'
-              : undefined,
-        },
-        { type: 'BODY', text: text },
-      ],
-    },
-  };
-};
-
-const getMediaTemplateFromObject = (
-  media: Media[],
-  text: string
-): MsgTemplate => {
-  const mediaParams = media.map(({ cUrl, path, cntType, name }) => ({
-    type: 'header',
-    parameters: [
-      cntType.includes('image') || ImageFileExtentions.includes(cntType)
-        ? { type: 'image', image: { link: path || cUrl, filename: name } }
-        : {
-            type: 'document',
-            document: { link: path || cUrl, filename: name },
-          },
-    ],
-  })) as TemplateParams;
-  const mediaComponents = media.map(({ cntType }) =>
-    cntType.includes('image')
-      ? {
-          type: 'HEADER',
-          format: 'IMAGE',
-        }
-      : { type: 'HEADER', format: 'DOCUMENT' }
-  ) as TemplateComponents;
-
-  const captionValue = (media: Media[]) => {
-    const caption = media.find(({ caption }) => caption)?.caption;
-    return caption;
-  };
-
-  return {
-    media: {
-      params: mediaParams,
-      components: [
-        ...mediaComponents,
-        { type: 'BODY', text: captionValue(media) || text },
-      ],
-    },
-  };
-};
-
-const getOrderTemplateParams = (
-  data: OrderMessage,
-  sellerName: string
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  return {
-    new_order_created: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Draft+Order.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          {
-            type: 'text',
-            text:
-              data?.orderLines
-                ?.map((line) => `${line?.skuName} - ${line?.quantity}`)
-                .join('\n') || '',
-          },
-          { type: 'text', text: '' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          { type: 'text', text: '' },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-    order_submitted: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+Received.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          {
-            type: 'text',
-            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-              Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
-                : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
-          },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.netAmount) || 0),
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-    order_modified: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Order+modified.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          {
-            type: 'text',
-            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-              Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
-                : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
-          },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.netAmount) || 0),
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-    order_confirmed_seller: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/ORDER+Confirmed.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.itemCount?.toString() || '-' },
-          {
-            type: 'text',
-            text: `${getFormattedAmount(Number(data?.totalAmount) || 0)} ${
-              Number(data?.orderSaving)
-                ? `| Discount: ${getFormattedAmount(
-                    Number(data?.orderSaving) / 100 || 0
-                  )}`
-                : ''
-            } ${
-              Number(data?.tax)
-                ? ` | Tax: ${getFormattedAmount(Number(data?.tax) || 0)}`
-                : ''
-            }`,
-          },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.netAmount) || 0),
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-  };
-};
-
-const getInvoiceTemplateParams = (
-  data: InvoiceMessage,
-  sellerName: string
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  return {
-    invoice: [
-      {
-        type: 'header',
-        parameters: [
-          {
-            type: 'image',
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/Group+377488.png',
-            },
-          },
-        ],
-      },
-      {
-        type: 'body',
-        parameters: [
-          { type: 'text', text: data?.refOrderNumber || '-' },
-          { type: 'text', text: data?.invoiceNumber || '-' },
-          {
-            type: 'text',
-            text: getFormattedAmount(Number(data?.invoiceAmount) || 0),
-          },
-          {
-            type: 'text',
-            text: data?.invoiceDate
-              ? moment(data?.invoiceDate).format('DD/MM/YYYY')
-              : '-',
-          },
-          {
-            type: 'text',
-            text: data?.dueDate
-              ? moment(data?.dueDate).format('DD/MM/YYYY')
-              : '-',
-          },
-          { type: 'text', text: sellerName },
-        ],
-      },
-    ],
-  };
-};
-
-const getPaymentTemplateParams = (
-  data: PaymentMessage,
-  sellerName: string,
-  customerName: string,
-  fileUrl: string = ''
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  const invoice = isArray(data?.invoice) ? data?.invoice : [];
-  return {
-    payment_request_with_invoices: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: customerName,
-            type: 'text',
-          },
-          {
-            text: getFormattedAmount(data?.amount),
-            type: 'text',
-          },
-          {
-            text:
-              `${invoice
-                ?.map(({ docNumber }) => docNumber)
-                .slice(0, 2)
-                .join(', ')}${(invoice || [])?.length > 2 ? ', ...' : ''}` ||
-              '-',
-
-            type: 'text',
-          },
-          {
-            text: invoice[0]?.invoiceDate || '-',
-            type: 'text',
-          },
-          {
-            text: sellerName,
-            type: 'text',
-          },
-          {
-            text: '   ',
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: fileUrl,
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-    payment_confirmation: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: moment(data.paymentDate)
-              .add(-5, 'hours')
-              .add(-30, 'minutes')
-              .format('DD/MM/YYYY, h:mm a'),
-            type: 'text',
-          },
-          {
-            text: getFormattedAmount(data?.amountReceived || 0),
-            type: 'text',
-          },
-          {
-            text: data?.bankTransactionId || '-',
-            type: 'text',
-          },
-          {
-            text: data?.upiId || '-',
-            type: 'text',
-          },
-          {
-            text: data?.paymentRefCode || '-',
-            type: 'text',
-          },
-          {
-            text: sellerName,
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: 'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/whatsappImages/MicrosoftTeams-image(1).png',
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-    payment_request_with_amount: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: customerName,
-            type: 'text',
-          },
-          {
-            text: getFormattedAmount(data?.amount),
-            type: 'text',
-          },
-          {
-            text: sellerName,
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: fileUrl,
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-  };
-};
-
-const getListTemplateParams = (
-  data: any
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  if (!isArray(data)) return { invoice_list: [] };
-  return {
-    invoice_list: [
-      {
-        type: 'header',
-        parameters: [{ type: 'text', text: data?.length?.toString() }],
-      },
-      {
-        type: 'body',
-        parameters: [
-          {
-            type: 'text',
-            text: data
-              ?.map(
-                (item: InvoiceListItem, index) =>
-                  `${index > 8 ? index + 1 : ` ${index + 1}`}. ${
-                    item.docNumber
-                  } | Due Date: ${moment(item.dueDate).format(
-                    'Do MMM'
-                  )} | Amount: ${getFormattedAmount(
-                    Number(item.invoiceAmount)
-                  )}`
-              )
-              .join('\n'),
-          },
-        ],
-      },
-    ],
-  };
-};
-
-const getCampaignParams = (
-  data: CampaignMessage
-): Partial<Record<TemplateKeys, TemplateParams>> => {
-  return {
-    campaign: [
-      {
-        type: 'body',
-        parameters: [
-          {
-            text: data.sellerName,
-            type: 'text',
-          },
-          {
-            text: `*${data.name}*`,
-            type: 'text',
-          },
-          {
-            text: data.description,
-            type: 'text',
-          },
-        ],
-      },
-      {
-        type: 'header',
-        parameters: [
-          {
-            image: {
-              link: data.assetUrl,
-            },
-            type: 'image',
-          },
-        ],
-      },
-    ],
-  };
-};
-
-const getTemplateKey = (
-  status: string,
-  templateName?: string
-): TemplateKeys | undefined => {
-  switch (status.toLowerCase()) {
-    case 'addingitems':
-      return 'new_order_created';
-    case 'submittedbycustomer':
-      return 'order_submitted';
-    case 'modified':
-      return 'order_modified';
-    case 'approved':
-      return 'order_confirmed_seller';
-    case 'invoice':
-      return 'invoice';
-    case 'requestwithinvoice':
-      return 'payment_request_with_invoices';
-    case 'requestwithoutinvoice':
-      return 'payment_request_with_amount';
-    case 'snt':
-      return 'payment_received';
-    case MessageType.INVOICE_LIST.toLowerCase():
-      return 'invoice_list';
-    case MessageType.CAMPAIGN.toLowerCase():
-      return 'campaign';
-    case MessageType.DISPATCH.toLowerCase():
-      return 'dispatch';
-    case MessageType.FORWARD.toLowerCase():
-    case MessageType.ISSUE.toLowerCase():
-      return 'media';
-    default:
-      if (templateName?.includes('campaign')) return 'campaign';
-      if (templateName?.includes('order')) return 'new_order_created';
-      return undefined;
-  }
-};
-
-const getInteractiveTemplate = (template: WhatsAppInteractive): MsgTemplate => {
-  const { body, header, footer } = template || {};
-  const { text = '' } = body || {};
-  const { text: footerText = '' } = footer || {};
-  const textComponent = { type: 'BODY', text: `${text}\n\n${footerText}` };
-  const headerComponent = {
-    type: 'HEADER',
-    format: 'IMAGE',
-  } as TemplateComponent;
-  const components: TemplateComponents = [];
-  const params: TemplateParams = [];
-  if (header) components.push(headerComponent);
-  params.push({
-    type: 'header',
-    parameters: [header as TemplateParameters],
-  });
-  if (textComponent) components.push(textComponent);
-  return {
-    interative: {
-      params: params,
-      components: components,
-    },
-  };
-};
-
 const updateTemplateTypeButtonsMap = (
   map: Record<TemplateKeys, TemplateButtonKeys[]>,
   type: TemplateKeys,
@@ -751,9 +209,102 @@ const updateTemplateTypeButtonsMap = (
   return map;
 };
 
+const getButtonsFromTemplate = (
+  msgTemplate: MsgTemplate
+): TemplateButtons[] => {
+  const template = Object.values(msgTemplate)?.[0] || {};
+  const { components = [], params = [] } = template || {};
+  const btnComponents =
+    components.find((x) => x.type.toLowerCase() === 'buttons')?.buttons || [];
+  const btnParams = params.filter((x) => x.type.toLowerCase() === 'button');
+  const buttons: TemplateButtons[] = btnComponents.map(
+    ({ text, url }, index) => {
+      const btnParameters = btnParams?.[index];
+      const btnType =
+        btnParameters?.sub_type === 'URL'
+          ? TemplateButtonTypeEnum.URL
+          : TemplateButtonTypeEnum.QUICK_REPLY;
+      const navigateTo = url
+        ? replacePlaceholders(url, [btnParameters?.parameters?.[0]?.text || ''])
+        : undefined;
+      return {
+        text: text,
+        type: btnType,
+        condition: true,
+        permissions: [],
+        onPress: () => {},
+        disabled: btnType === TemplateButtonTypeEnum.QUICK_REPLY,
+        navigateTo,
+      } as TemplateButtons;
+    }
+  );
+  return buttons;
+};
+
+const getButtonsFromInteractiveTemplate = (
+  template: WhatsAppInteractive
+): TemplateButtons[] => {
+  const { action, type } = template || {};
+  if (type === 'list' && listActionSchema.safeParse(action).success) {
+    const listAction = action as InteractiveListAction;
+    const button: TemplateButtons = {
+      text: listAction.button || '',
+      type: TemplateButtonTypeEnum.INTERACTIVE,
+      condition: true,
+      permissions: [],
+      onPress: () => {},
+      disabled: true,
+    };
+    return [button];
+  } else if (
+    type === 'button' &&
+    buttonsActionSchema.safeParse(action).success
+  ) {
+    const buttonAction = action as InteractiveButtonAction;
+    const buttons: TemplateButtons[] = buttonAction.buttons.map(
+      ({ reply }) => ({
+        text: reply.title || '',
+        type: TemplateButtonTypeEnum.QUICK_REPLY,
+        condition: true,
+        permissions: [],
+        onPress: () => {},
+        disabled: true,
+      })
+    );
+    return buttons;
+  } else if (type === 'cta_url' && ctaUrlSchema.safeParse(action).success) {
+    const ctaAction = action as InteractiveCtaUrlAction;
+    const button: TemplateButtons = {
+      text: ctaAction.parameters.display_text,
+      type: TemplateButtonTypeEnum.URL,
+      condition: true,
+      permissions: [],
+      onPress: () => {},
+      navigateTo: ctaAction.parameters.url,
+    };
+    return [button];
+  } else if (type === 'flow' && flowActionSchema.safeParse(action).success) {
+    const flowAction = action as InteractiveFlowAction;
+    const button: TemplateButtons = {
+      text: flowAction.parameters.flow_cta,
+      type: TemplateButtonTypeEnum.INTERACTIVE,
+      condition: true,
+      permissions: [],
+      onPress: () => {},
+      disabled: true,
+    };
+    return [button];
+  }
+  return [];
+};
+
 export const useGetTemplateFromData = (
   envelope: MessageEnvelope
-): { template: MsgTemplate; buttons: TemplateButtons[] } => {
+): {
+  template: MsgTemplate;
+  buttons: TemplateButtons[];
+  systemButtons: TemplateButtons[];
+} => {
   const { message, channel: channelId, actions } = envelope || {};
 
   const {
@@ -765,6 +316,7 @@ export const useGetTemplateFromData = (
     inviteId,
     sType,
     intent,
+    fileUrl,
   } = message || {};
   const loggedInUserType = useGetLoggedInUserType();
   const workspace = getWorkspace(store.getState());
@@ -860,15 +412,17 @@ export const useGetTemplateFromData = (
   const getButtons = (templateName: string) => {
     if (templateName in ButtonsTypeMap) {
       const tmpName = templateName as TemplateKeys;
-      const buttons = ButtonsTypeMap[tmpName].map(
-        (x) =>
-          TemplateButtonsMap(
-            loggedInUserType === 'distributor',
-            buttonPropsMap[x],
-            action === x && isLoading,
-            getCampaignStatus(tmpName, statusMap)?.text
-          )[x]
-      );
+      const buttons = ButtonsTypeMap[tmpName]
+        .map(
+          (x) =>
+            TemplateButtonsMap(
+              loggedInUserType === 'distributor',
+              buttonPropsMap[x],
+              action === x && isLoading,
+              getCampaignStatus(tmpName, statusMap)?.text
+            )[x]
+        )
+        .map((item) => ({ ...item, type: TemplateButtonTypeEnum.SYSTEM }));
       return buttons.filter(
         ({ permissions, condition }) =>
           condition &&
@@ -900,15 +454,20 @@ export const useGetTemplateFromData = (
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
   // console.log(envelope?.timetoken, msgType, tmpName, templateName, msgData);
   if (type === MessageType.CHANNEL_UPDATE) {
-    return { template: getTextTemplate(text), buttons: [] };
+    return { template: getTextTemplate(text), buttons: [], systemButtons: [] };
   } else if (type === MessageType.INTERACTIVE) {
     if (interactiveSchema.safeParse(originalTemplate).success) {
       return {
         template: getInteractiveTemplate(originalTemplate),
-        buttons: [],
+        buttons: getButtonsFromInteractiveTemplate(originalTemplate),
+        systemButtons: [],
       };
     } else {
-      return { template: getUnknownTemplate(''), buttons: [] };
+      return {
+        template: getUnknownTemplate(''),
+        buttons: [],
+        systemButtons: [],
+      };
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
@@ -918,7 +477,7 @@ export const useGetTemplateFromData = (
       const { caption, filename, url } = currentTemplate?.[1] || {};
       const type = currentTemplate?.[0] === 'document' ? 'document' : 'image';
       const temp = getNoIntentTemplate(url, type, caption, filename);
-      return { template: temp, buttons: [] };
+      return { template: temp, buttons: [], systemButtons: [] };
     }
     const template = getValidTemplate(
       originalTemplate as MsgTemplate,
@@ -926,10 +485,11 @@ export const useGetTemplateFromData = (
     );
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
-      const buttons = getButtons(curr);
+      const templateButtons = getButtonsFromTemplate(template) || [];
+      const buttons = getButtons(curr) || [];
       // console.log('messageTemplateSchema', envelope?.timetoken);
 
-      return { template, buttons };
+      return { template, buttons: templateButtons, systemButtons: buttons };
     }
     if (
       templateParams.safeParse(Object.values(template)?.[0]?.params).success
@@ -947,7 +507,8 @@ export const useGetTemplateFromData = (
             components: templateComponents,
           },
         },
-        buttons,
+        buttons: [],
+        systemButtons: buttons,
       };
     }
   }
@@ -983,9 +544,17 @@ export const useGetTemplateFromData = (
     } as Record<TemplateKeys, TemplateParams>;
 
     if (templateName === 'media') {
-      return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+      return {
+        template: getMediaTemplateFromObject(media, text, fileUrl),
+        buttons: [],
+        systemButtons: [],
+      };
     } else if (templateName === 'unknown' && !isEmpty(text)) {
-      return { template: getUnknownTemplate(text), buttons: [] };
+      return {
+        template: getUnknownTemplate(text),
+        buttons: [],
+        systemButtons: [],
+      };
     }
 
     if (templateName) {
@@ -997,12 +566,17 @@ export const useGetTemplateFromData = (
         template: {
           [templateName]: { params, components },
         },
-        buttons,
+        buttons: [],
+        systemButtons: buttons,
       };
     }
   }
   if (media.length > 0) {
-    return { template: getMediaTemplateFromObject(media, text), buttons: [] };
+    return {
+      template: getMediaTemplateFromObject(media, text, fileUrl),
+      buttons: [],
+      systemButtons: [],
+    };
   }
-  return { template: getUnknownTemplate(text), buttons: [] };
+  return { template: getUnknownTemplate(text), buttons: [], systemButtons: [] };
 };

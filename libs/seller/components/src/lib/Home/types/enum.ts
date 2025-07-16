@@ -49,7 +49,7 @@ export enum ClaimStatus {
   FT_APPROVED = 'VTA',
   CREDIT_NOTE_GEN = 'CNI',
   RE_FINAILIZED = 'RFNZ',
-  SubmittedByCustomer = "SubmittedByCustomer"
+  SubmittedByCustomer = 'SubmittedByCustomer',
 }
 
 export enum OrderVariants {

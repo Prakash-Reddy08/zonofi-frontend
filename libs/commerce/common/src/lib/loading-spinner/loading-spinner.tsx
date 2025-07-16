@@ -5,7 +5,10 @@ interface SpinnerProps {
   size?: 'small' | 'medium' | 'large';
 }
 
-export const Spinner: React.FC<SpinnerProps> = ({ color = '#3B82F6', size = 'medium' }) => {
+export const Spinner: React.FC<SpinnerProps> = ({
+  color = '#3B82F6',
+  size = 'medium',
+}) => {
   const sizeConfig = useMemo(
     () => ({
       small: { width: '20px', height: '20px', borderWidth: '2px' },
@@ -51,4 +54,3 @@ export const Spinner: React.FC<SpinnerProps> = ({ color = '#3B82F6', size = 'med
     </div>
   );
 };
-

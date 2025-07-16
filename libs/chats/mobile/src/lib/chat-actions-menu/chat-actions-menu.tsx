@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text } from '../text';
 import {
   ChatActionItems,
@@ -8,16 +8,19 @@ import {
   chatStyles,
   useGetChatActions,
 } from '@zonofi/chats-common';
-import { FileUploadOutput, colors } from '@zonofi/common';
-import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { FileUploadOutput, colors, isIos } from '@zonofi/common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { useGetMediaActions } from '../hooks';
 import { DocumentPickerResponse } from 'react-native-document-picker';
 import { Image } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
 import {
+  ErrorVariants,
+  dispatch,
   getActiveVisitCustomer,
   getCurrentChannel,
+  showToast,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -52,7 +55,26 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
 
   const onUploadDoc = async (res: DocumentPickerResponse[]) => {
     const file = res?.[0];
-    const fileData = await ReactNativeBlobUtil.fs.readFile(file.uri, 'base64');
+    let fileData = '';
+    try {
+      let filePath = file.uri;
+
+      if (isIos()) {
+        filePath = filePath.replace('file://', '');
+        fileData = await ReactNativeBlobUtil.fs.readFile(filePath, 'base64');
+      } else {
+        fileData = await ReactNativeBlobUtil.fs.readFile(filePath, 'base64');
+      }
+    } catch (error) {
+      dispatch(
+        showToast({
+          message: 'Something went wrong',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
 
     handleFileChange([
       {
@@ -147,7 +169,10 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   } = segregatedChatActions;
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      style={{ height: ACTUAL_HEIGHT * 0.6 }}
+    >
       {quickActions.length > 0 && (
         <OptionsList options={quickActions} onClose={onClose} />
       )}
@@ -165,7 +190,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
           <OptionsList options={sendActions} onClose={onClose} />
         </>
       )}
-    </View>
+    </ScrollView>
   );
 };
 

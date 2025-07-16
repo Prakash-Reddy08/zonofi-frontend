@@ -43,10 +43,11 @@ import {
   CampaignTemplate,
   CampaignMessage,
   WhatsappTemplateData,
+  useUploadOrgsWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
-import { checkIsValidFile } from '@zonofi/common';
+import { v4 as uuidv4 } from 'uuid';
+import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -55,6 +56,7 @@ export interface fileData {
   uri: string;
   type: string;
   data: any;
+  fileName?: string;
 }
 
 interface DropdownOptions {
@@ -76,6 +78,8 @@ export const useChatActionCreateCampaign = () => {
   const [activeScreen, setActiveScreen] = useState<ActiveCampaignView>(
     ActiveCampaignView.Campaign_List_View
   );
+  const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
+
   const [removeProductFromCampaign] = useRemoveProductFromCampaignMutation();
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
   const user = getUserData(store.getState());
@@ -90,6 +94,8 @@ export const useChatActionCreateCampaign = () => {
   const workspace = useAppSelector(getWorkspace);
   const selectedSeller = useAppSelector(getSelectedPrincipal);
   const loggedInUserType = useGetLoggedInUserType();
+  const [createDraftCampaign, createDraftCampaignResponse] =
+    useCreateCampaignMutation();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
   const [sendCampaign] = useSendCampaignsMutation();
   const [publishCampaignAPI, publishCampaignAPIResponse] =
@@ -136,6 +142,7 @@ export const useChatActionCreateCampaign = () => {
     uri: '',
     type: '',
     data: '',
+    fileName: '',
   });
 
   const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
@@ -280,7 +287,7 @@ export const useChatActionCreateCampaign = () => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/webm'];
+          return ['video/mp4'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',
@@ -295,6 +302,40 @@ export const useChatActionCreateCampaign = () => {
     } else {
       return ['image/jpeg', 'image/png', 'image/webp'];
     }
+  };
+
+  const UploadFileToS3 = (campaignId: string) => {
+    let presignedUrl: string = '';
+    getPresignedUrl({
+      sellerWorkspaceId: workspace.id,
+      body: {
+        documentType: 'campaigns',
+        entityId: `${campaignId}/${fileData?.fileName}`,
+        mimeType: fileData?.type,
+      },
+    })
+      .unwrap()
+      .then(async (response) => {
+        presignedUrl = response?.presignedUrl?.presignedUrl;
+        try {
+          console.log('Uploading ', uploadedFileDetails);
+          await uploadVideoToS3(presignedUrl, {
+            type: fileData?.type,
+            uri: fileData?.uri,
+          });
+          console.log('Uploaded To S3');
+          const urlObject = new URL(presignedUrl);
+          const url = urlObject.origin + urlObject?.pathname;
+
+          fetchCreateCampaign(true, 'update', '', url, campaignId);
+          // onClickPublish(false, url, campaignId);
+        } catch (e) {
+          console.error(e);
+        }
+      })
+      .catch((e) => {
+        console.log('Error getting presigned URL : ', e);
+      });
   };
 
   const getFileUploadOptions = () => {
@@ -312,14 +353,32 @@ export const useChatActionCreateCampaign = () => {
   useEffect(() => {
     if (uploadedFileDetails) {
       const fileSize = getFileSize(uploadedFileDetails.size);
-      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+      const videoValidation =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO' &&
+        fileSize.size > 16;
+      const imageValidation =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' &&
+        fileSize.size > 5;
+      const docformatValidation =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' &&
+        fileSize.size > 5;
+      const errorMsg =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
+          ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
+          : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE'
+          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+          : Strings.DOC_SIZE_EXCEEDED_ERROR;
+      if (
+        (videoValidation || imageValidation || docformatValidation) &&
+        fileSize.unit === 'mb'
+      ) {
         setFileUploaded(true);
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
       } else if (
         !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
       ) {
         setFileUploaded(true);
-        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+        setError(errorMsg);
       } else {
         setFileSize(fileSize);
         getFileUploadOptions();
@@ -346,6 +405,7 @@ export const useChatActionCreateCampaign = () => {
       uri: '',
       type: '',
       data: '',
+      fileName: '',
     });
     setTimings({
       startDate: '',
@@ -424,10 +484,15 @@ export const useChatActionCreateCampaign = () => {
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
+          const carouselButtons =
+            x?.components
+              ?.find((y) => y?.type === 'BUTTONS')
+              ?.buttons?.map((x) => x?.text) ?? [];
 
           return {
             imgUrl,
             productDescription: productDescription,
+            carouselButtons,
             messages: bodyTextValues?.map((x, index) => ({
               id: `message${index}`,
               value: x,
@@ -435,7 +500,7 @@ export const useChatActionCreateCampaign = () => {
           };
         }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
+      const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
               value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
@@ -451,7 +516,7 @@ export const useChatActionCreateCampaign = () => {
               value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
               ? value?.replace('{{', '')?.replace('}}', '')
-              :`customTemplate${index}`,
+              : `customTemplate${index}`,
             isActive: false,
           }))
         : [];
@@ -674,42 +739,25 @@ export const useChatActionCreateCampaign = () => {
     }
   }, [fileUploaded]);
 
-  
-  const base64ToFile = (dataURI: string, fileName: string, format: string) => {
-    const base64String = dataURI.split(',')[1];
-    const binaryString = window.atob(base64String);
-    const len = binaryString.length;
-    const byteArray = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-    // Map format to MIME type and file extension
-    const formatMap: Record<string, { mime: string; extension: string }> = {
-      IMAGE: { mime: 'image/png', extension: 'png' },
-      VIDEO: { mime: 'video/mp4', extension: 'mp4' },
-      DOCUMENT: { mime: 'application/pdf', extension: 'pdf' },
-    };
-    // Fallback if unknown
-    const { mime, extension } = formatMap[format] || {
-      mime: 'application/octet-stream',
-      extension: 'bin',
-    };
-    // Sanitize filename and apply correct extension
-    const sanitizedFileName =
-      fileName.replace(/\.[^/.]+$/, '') + '.' + extension;
-
-    const blob = new Blob([byteArray], { type: mime });
-    return new File([blob], sanitizedFileName, { type: mime });
-  };
-
-
   const cropperWidth = 369;
   const cropperHeight = (9 / 16) * cropperWidth;
+
+  useEffect(() => {
+    if (
+      createDraftCampaignResponse?.isSuccess &&
+      createDraftCampaignResponse?.data
+    ) {
+      UploadFileToS3(createDraftCampaignResponse?.data?.id);
+      // setSelectedCampaignId(createDraftCampaignResponse?.data?.id);
+    }
+  }, [createDraftCampaignResponse]);
 
   const fetchCreateCampaign = async (
     sendNow: boolean,
     type: string,
-    varient: string
+    varient: string,
+    s3Url?: string,
+    campId?: string
   ) => {
     const formData = new FormData();
 
@@ -747,7 +795,10 @@ export const useChatActionCreateCampaign = () => {
     }
     if (varient === 'details' || type === 'create') {
       formData.append('type', selectedCampaignType);
+
       formData.append('imagePreview', selectedProductView);
+    }
+    if (_.isEmpty(fileData?.uri) || !_.isUndefined(s3Url)) {
       //@ts-ignore
       formData.append('sendNow', sendNow);
     }
@@ -794,7 +845,15 @@ export const useChatActionCreateCampaign = () => {
       }
     }
 
-    if (type === 'update') {
+    if (s3Url && !_.isEmpty(s3Url)) {
+      formData.append('urls[]', s3Url);
+    }
+
+    if (campId && !_.isEmpty(campId) && type !== 'create') {
+      formData.append('id', campId);
+    }
+
+    if (type === 'update' && _.isUndefined(campId)) {
       formData.append('id', selectedCampaignId || '');
     }
 
@@ -806,22 +865,22 @@ export const useChatActionCreateCampaign = () => {
       });
       setSelectedIds([]);
     } else {
-      if (!_.isEmpty(fileData?.uri)) {
-
-        type CampaignFormat = 'IMAGE' | 'VIDEO' | 'DOCUMENT';
-        const formatMap = {
-          IMAGE: 'image.png',
-          VIDEO: 'video.mp4',
-          DOCUMENT: 'application.pdf',
-        };
-        const format = selectedTemplate?.headerDetails?.campaignHeaderFormat ?? ''
-        const file = base64ToFile(
-          fileData?.uri,
-          uploadedFileDetails?.name?.slice(0, 25) ??
-            formatMap?.[format as CampaignFormat],
-          format 
-        );
-        formData.append('files', file);
+      if (!_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
+        //@ts-ignore
+        formData.append('sendNow', false);
+        if (fileData?.uri?.startsWith('https') || selectedCampaignId) {
+          UploadFileToS3(selectedCampaignId || '');
+          return;
+        } else {
+          if (_.isUndefined(s3Url)) {
+            createDraftCampaign({
+              workspaceId: workspace.id,
+              sellerWorkspaceId: workspace.id,
+              body: formData,
+            });
+            return;
+          }
+        }
       }
 
       setSelectedIds([]);
@@ -873,7 +932,7 @@ export const useChatActionCreateCampaign = () => {
         products: products,
       },
     };
-    const conversation = { id: uuid.v4() };
+    const conversation = { id: uuidv4() };
     const activity = {
       prefilledVariables,
       intent: 'campaign',
@@ -885,7 +944,7 @@ export const useChatActionCreateCampaign = () => {
       inviteId: currentChannel?.customerId ?? '',
       channelId: currentChannel?.id ?? '',
     };
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const sendChannelCampaignPayload: SendChannelCampaignRequest = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       message: {
@@ -915,7 +974,7 @@ export const useChatActionCreateCampaign = () => {
         },
         intent: 'campaign',
         workspaceId,
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         chnType: 'T',
         _v: 2,
         source: 'system',
@@ -1051,16 +1110,16 @@ export const useChatActionCreateCampaign = () => {
         selectedProductView === 'GALLERY' ||
         (fileData?.uri &&
           !_.isEmpty(fileData?.uri) &&
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO')  ||
-          (fileData?.uri &&
-            !_.isEmpty(fileData?.uri) &&
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT') ||
-          (fileData?.uri &&
-            !_.isEmpty(fileData?.uri) &&
-            selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
-          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION'  
-      ) &&
+          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO') ||
+        (fileData?.uri &&
+          !_.isEmpty(fileData?.uri) &&
+          selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+            'DOCUMENT') ||
+        (fileData?.uri &&
+          !_.isEmpty(fileData?.uri) &&
+          selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION') &&
         !_.isEmpty(campaignName) &&
         selectedTemplate?.messages?.every((x) => !_.isEmpty(x?.value)) &&
         ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
@@ -1098,13 +1157,12 @@ export const useChatActionCreateCampaign = () => {
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
       (fileData?.uri &&
         !_.isEmpty(fileData?.uri) &&
-        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO')  ||
-        (fileData?.uri &&
-          !_.isEmpty(fileData?.uri) &&
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO') ||
+      (fileData?.uri &&
+        !_.isEmpty(fileData?.uri) &&
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT') ||
-        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
-        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION'  
-    ) &&
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
+      selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION') &&
     // selectedTemplate?.messages?.some((x) => !_.isEmpty(x?.value)) &&
     _.isEmpty(dateError) &&
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
@@ -1120,10 +1178,24 @@ export const useChatActionCreateCampaign = () => {
           selectedTemplate?.productView !== 'LIST' &&
           selectedTemplate?.headerDetails?.campaignHeaderFormat !== 'IMAGE'
         ) {
+          const uri = result?.output[0].uri;
+          const rawName =
+            file?.name ||
+            uri.substring(uri.lastIndexOf('/') + 1) ||
+            'unknown_file';
+
+          const fileName = rawName.includes('.')
+            ? rawName.substring(0, rawName.lastIndexOf('.'))
+            : rawName;
+
+          const sanitizedFileName =
+            fileName?.replace(/[^a-zA-Z0-9]/g, '') || 'file';
+
           setFileData({
             uri: result?.output[0].uri as string,
             type: result?.output[0].file.type,
             data: result?.output[0].data,
+            fileName: sanitizedFileName,
           });
         }
 

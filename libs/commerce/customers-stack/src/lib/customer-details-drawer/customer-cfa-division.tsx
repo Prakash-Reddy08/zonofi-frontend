@@ -12,7 +12,7 @@ import {
   MenuItem,
   IconButton,
 } from '@mui/material';
-import { MoreVert } from '@mui/icons-material';
+import MoreVert from '@mui/icons-material/MoreVert';
 import './customer-cfa-division.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
@@ -52,6 +52,7 @@ const DivisionComponent = (props: {
   const isExpanded = expandedIndex === index; // Check if this is the open accordion
   const [divisions, setDivisions] = useState(data.divisions);
   const [isDeleted, setIsDeleted] = useState(false);
+  const [showDeletePopup, setShowDeletePopup] = useState(false);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -546,11 +547,7 @@ const DivisionComponent = (props: {
               }}
             >
               <span className="edit-icon" style={{ display: 'flex' }}>
-                <img
-                  width={20}
-                  src={SHARED_SVGS?.EditPencilBlack}
-                  alt="EditIcon"
-                />
+                <SHARED_SVGS.EditIcon color="black" />
               </span>
               Edit
             </MenuItem>
@@ -559,11 +556,17 @@ const DivisionComponent = (props: {
               //   setAnchorEl(null);
               //   console.log("Delete clicked");
               // }}
+              // onMouseDown={(e) => {
+              //   e.stopPropagation();
+              //   setAnchorEl(null);
+              //   handleDeleteCfaDivision();
+              // }}
               onMouseDown={(e) => {
                 e.stopPropagation();
                 setAnchorEl(null);
-                handleDeleteCfaDivision();
+                setShowDeletePopup(true);
               }}
+              disabled={customerDetails?.customerCfaDivisionCodes?.length === 1}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -575,15 +578,54 @@ const DivisionComponent = (props: {
               className="delete"
             >
               <span className="delete-icon" style={{ display: 'flex' }}>
-                <img
-                  src={SHARED_SVGS?.DeleteIconRed}
-                  width={18}
-                  alt="DeleteIcon"
-                />
+                <SHARED_SVGS.DeleteIcon width={18} color="#DD360C" />
               </span>
               Delete
             </MenuItem>
           </Menu>
+          {showDeletePopup && (
+            <div className="deletePopupWrapper">
+              <div className="deletePopup">
+                <h4>Delete CFA</h4>
+                <p>
+                  Customer will not have access to this CFA are you sure you
+                  want to proceed?
+                </p>
+                <div className="popupButtons">
+                  <button
+                    className="cancel"
+                    onClick={() => setShowDeletePopup(false)}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      fontWeight: '600',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    className="delete"
+                    onClick={() => {
+                      setShowDeletePopup(false);
+                      handleDeleteCfaDivision();
+                    }}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: '#DD360C',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 4,
+                      fontWeight: '600',
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

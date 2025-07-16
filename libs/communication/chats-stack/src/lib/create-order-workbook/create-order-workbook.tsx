@@ -75,6 +75,7 @@ interface CreateOrderWorkbookProps {
   footerFocusedAction: FooterFocusedAction | null;
   setTriggerFooterKeyboardEvents: (val: boolean) => void;
   setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
+  replaceUnmappedProductAPIResponse: any;
 }
 
 export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
@@ -95,6 +96,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
   setTriggerFooterKeyboardEvents,
   setFooterFocusedAction,
   onChangePrice,
+  replaceUnmappedProductAPIResponse,
 }) => {
   const {
     dataRows,
@@ -132,6 +134,7 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     isUserAllowedToEditPrice,
     tableRef,
     dropDownMaxHeight,
+    publishToBotAPIResponse,
   } = useCreateOrderWorkbook({
     callCartAPI,
     productsInCart,
@@ -150,12 +153,14 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
     setTriggerFooterKeyboardEvents,
     setFooterFocusedAction,
     onChangePrice,
+    replaceUnmappedProductAPIResponse,
   });
 
   const discountRef = useRef<any>(null);
   if (
-    cartAPIResponse?.isLoading &&
-    cartAPIResponse?.originalArgs?.isFirstCall
+    (cartAPIResponse?.isLoading &&
+      cartAPIResponse?.originalArgs?.isFirstCall) ||
+    publishToBotAPIResponse?.isLoading
   ) {
     return <TableSkeleton columnCount={3} />;
   }
@@ -441,10 +446,18 @@ export const CreateOrderWorkbook: React.FC<CreateOrderWorkbookProps> = ({
                         searchKey={searchKey}
                         total={listProductsAPIResponse?.data?.total || 0}
                         productsList={listProductsAPIResponse?.data?.products}
-                        addingToCart={addToCartAPIResponse?.isLoading}
+                        addingToCart={
+                          addToCartAPIResponse?.isLoading ||
+                          editOrderResponse?.isLoading ||
+                          replaceUnmappedProductAPIResponse?.isLoading
+                        }
                         pvidAddingToCart={
                           addToCartAPIResponse?.originalArgs?.body?.lines?.[0]
-                            ?.productVariantId
+                            ?.productVariantId ||
+                          editOrderResponse?.originalArgs?.body?.lines?.[0]
+                            ?.productVariantId ||
+                          replaceUnmappedProductAPIResponse?.originalArgs?.body
+                            ?.lines?.[0]?.productVariantId
                         }
                         dataRows={dataRows}
                         activeProductItem={activeProductItem}

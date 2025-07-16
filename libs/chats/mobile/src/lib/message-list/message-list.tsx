@@ -184,12 +184,21 @@ export const MessageList: React.FC<MessageListProps> = ({
             onEndReached={() => {
               setLoadMore(true);
             }}
+            keyExtractor={(item, index) =>
+              typeof item === 'string'
+                ? index.toString()
+                : String(item.timetoken)
+            }
             onEndReachedThreshold={0.6}
             keyboardShouldPersistTaps={'handled'}
             onScroll={handleScroll}
             ListFooterComponent={
               loadMore ? (
-                <ActivityIndicator size="large" color={theme.text.highlight} />
+                <ActivityIndicator
+                  size="small"
+                  color={theme.text.highlight}
+                  style={{ marginVertical: 5 }}
+                />
               ) : null
             }
           />

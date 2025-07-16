@@ -5,8 +5,7 @@ import { IntegrationCardProps } from '../integration-cards/integration-cards';
 import { NewSwitchTabs, SHARED_SVGS } from '@zonofi/shared';
 import { useIntegrationDetail } from './use-integration-details';
 import { IntegrationModal } from './integration-modal';
-import { ZoButton } from '@zonofi/zo-components';
-import { AppListCodes, GetAppsListResponse } from '@zonofi/seller-rtk-store';
+import { AppListCodes, AppTabList, MasterEnum } from '@zonofi/seller-rtk-store';
 import { ZotokApisInstallView } from '../zotokapis-install-view/zotokapis-install-view';
 import { UploadWithZosyncDownload } from './upload-with-zosync-download';
 import { ErpSyncConfigDrawer } from '../erp-sync-config-drawer/erp-sync-config-drawer';
@@ -24,20 +23,6 @@ const MetadataItem: React.FC<MetadataItemProps> = ({ label, value }) => {
     </div>
   );
 };
-export enum MasterEnum {
-  'BATCH_MASTER' = 'BATCH_MASTER',
-  'CFA_MASTER' = 'CFA_MASTER',
-  'CUSTOMER_MASTER' = 'CUSTOMER_MASTER',
-  'DIVISION_MASTER' = 'DIVISION_MASTER',
-  'HEADER_DIVISION_MASTER' = 'Head HEADER_DIVISION_MASTER',
-  'PRODUCT_MASTER' = 'PRODUCT_MASTER',
-  'LEDGER_DETAILS' = 'LEDGER_DETAILS',
-  'ORDER_INBOUND' = 'ORDER_INBOUND',
-  'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
-  'INVOICE_INBOUND' = 'INVOICE_INBOUND',
-  'PRICE_LIST' = 'PRICE_LIST',
-  'CART_INBOUND' = 'CART_INBOUND',
-}
 
 interface IntegrationDetailProps {
   availableIntegrations: Omit<
@@ -50,7 +35,7 @@ interface IntegrationDetailProps {
   appId?: string;
   navigateToDataSyncTab?: () => void;
   navigateToAppsTab?: () => void;
-  appListData?: GetAppsListResponse[];
+  appListData?: AppTabList[];
 }
 export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
   availableIntegrations,
@@ -189,6 +174,13 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
                 'Upload the Tally XML configuration file to set up the connection manually',
               hint: 'Upload XML file to process it.',
             }}
+            zoSyncVersion={
+              availableIntegrations.find(
+                (item) =>
+                  item.id === AppListCodes.ZOSYNC ||
+                  item.id === AppListCodes.CUSTOM
+              )?.version
+            }
             isUploadLoading={erpFileUploadAPIResponse?.isLoading}
           />
         )}
@@ -197,6 +189,7 @@ export const IntegrationDetail: React.FC<IntegrationDetailProps> = ({
             onFileUpload={onFileUpload}
             onZoSyncDownload={onDownloadZosync}
             header={'Choose how you want to sync your data.'}
+            zoSyncVersion={integration?.version}
             uploadConfig={{
               acceptedFileTypes: [
                 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

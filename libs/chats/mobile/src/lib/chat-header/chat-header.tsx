@@ -6,7 +6,7 @@ import {
   ChatSVGS,
   useGetCurrentChannelData,
 } from '@zonofi/chats-common';
-import { colors, theme, titleTruncate } from '@zonofi/common';
+import { colors, isIos, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   getActiveVisitCustomer,
@@ -16,7 +16,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { isUndefined } from 'lodash';
-import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
@@ -77,7 +77,13 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         ]}
       >
         <StatusBar translucent backgroundColor={'transparent'} />
-        <View style={[conversationStyles.flexRowAlCenter, styles.leftSection]}>
+        <View
+          style={[
+            conversationStyles.flexRowAlCenter,
+            styles.leftSection,
+            { flex: 0.9 },
+          ]}
+        >
           <TouchableEvent onPress={onGoBack}>
             <ChatSVGS.BackIcon />
           </TouchableEvent>
@@ -86,13 +92,11 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
               <Text
                 style={[
                   chatStyles.fontSemiBold16Primary,
-                  styles.title,
-                  !!rightSection?.length && {
-                    maxWidth: ACTUAL_WIDTH * 0.4,
-                  },
+                  { flexShrink: 1, marginRight: 8 },
                 ]}
+                numberOfLines={2}
               >
-                {titleTruncate(title || '', 30)}
+                {title}
               </Text>
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
@@ -158,7 +162,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           status={issueThreadData?.issueStatus || IssueStatusEnum.OPEN}
         />
       )}
-      <Tooltip
+      {/* <Tooltip
         showToolTip={showToolTip}
         onClose={onToolTipClose}
         top={tooltipPosition.top + tooltipPosition.height + 5}
@@ -169,14 +173,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           position={tooltipPosition}
           onPress={onToolTipClose}
         />
-      </Tooltip>
+      </Tooltip> */}
     </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 40,
+    paddingTop: isIos() ? 0 : 40,
     paddingHorizontal: 16,
     paddingBottom: 16,
     backgroundColor: theme.chat.header,
@@ -190,7 +194,6 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     gap: 12,
   },
-  title: { maxWidth: ACTUAL_WIDTH * 0.5 },
   titleGap: { gap: 2 },
   tooltipContainer: {
     backgroundColor: '#589981',

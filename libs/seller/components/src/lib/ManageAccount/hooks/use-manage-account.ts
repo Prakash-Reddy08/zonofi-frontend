@@ -1,7 +1,9 @@
 import {
   DataFlushEnum,
+  dispatch,
   getWorkspace,
   getWorkspaceId,
+  removeCustomerThreads,
   useAppSelector,
   useFlushChannelDataMutation,
   useLazyDataFlushQuery,
@@ -117,6 +119,7 @@ export const useManageAccount = () => {
         startDate: null,
         endDate: null,
       });
+      console.log('selected section : ', selectedSubType);
       const currentSelection = selectedSection;
       const currentSubType = selectedSubType;
       setSelectedSection(null);
@@ -126,15 +129,16 @@ export const useManageAccount = () => {
         toastMsg = 'Transactions has been Deleted';
       } else if (currentSelection === DataFlushEnum.CUSTOMERS) {
         if (currentSubType === DataFlushEnum.ALLCUSTOMERS) {
+          dispatch(removeCustomerThreads());
           toastMsg = 'All Customers has been Deleted';
         } else if (currentSubType === DataFlushEnum.TRAILCUSTOMERS) {
-          toastMsg = 'Trail Customers has been Deleted';
+          toastMsg = 'Trial Customers has been Deleted';
         }
       } else if (currentSelection === DataFlushEnum.PRODUCTS) {
         if (currentSubType === DataFlushEnum.ALLPRODUCTS) {
           toastMsg = 'All Products has been Deleted';
         } else if (currentSubType === DataFlushEnum.TRAILPRODUCTS) {
-          toastMsg = 'Trail Products has been Deleted';
+          toastMsg = 'Trial Products has been Deleted';
         }
       } else if (currentSelection === DataFlushEnum.ALLDATA) {
         toastMsg = 'All Data has been Deleted';

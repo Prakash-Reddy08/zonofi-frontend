@@ -133,7 +133,7 @@ export const QrCodeCard: React.FC<QrCodeCardProps> = ({
           closeOnDocumentClick={true}
           onOpen={() => setHover(true)}
           onClose={() => setHover(false)}
-          contentStyle={{zIndex: 420000}}
+          contentStyle={{ zIndex: 420000 }}
         >
           <div className="img-options-menu" style={{ width: 130 }}>
             <div

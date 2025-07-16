@@ -1,14 +1,3 @@
-export const CFA_ROUTES = {
-  // HOME
-  HOME_PAGE: '/admin/home',
-  // REPORTS
-  REPORTS_PAGE: { path: '/admin/reports', permissions: '' },
-
-  LEDGERS_LIST: '/catalog/ledgers',
-
-  INVOICES_LIST: 'admin/invoices',
-};
-
 export const CFA_COMMERCE_APP_ROUTES = {
   // COMMERCE APP
   LEDGERS_LIST: '/admin/ledgers/customers/:id',
@@ -49,7 +38,6 @@ export const CFA_COMMERCE_APP_ROUTES = {
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
 
-
   PAYMENTS_LIST: '/admin/payments',
   // CFA_LIST:'/admin/cfa','
   PAYMENTS_VIEW_DETAILS: '/admin/payments/details/:id',
@@ -59,7 +47,18 @@ export const CFA_COMMERCE_APP_ROUTES = {
   HEAD_DIVISIONS_BULK_FILE_UPLOAD: '/admin/head/divisions/bulk/upload',
   SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
   // CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+
   LEDGER_BULK_FILE_UPLOAD: '/admin/ledger/bulk/upload',
+
+  GROUP_SEGMENTS: '/admin/groups/segments',
+  FIELD_OPS_ROUTES: '/admin/field-ops/routes',
+  FIELD_OPS_DASHBOARD: '/admin/field-ops/dashboard',
+  FIELD_OPS_BEAT_PLAN: '/admin/field-ops/beat-plan/schedules',
+  FIELD_OPS_PLANS: '/admin/field-ops/plans',
+  FIELD_OPS_BEAT_PLAN_ROUTE: '/admin/field-ops/beat-plan/create/route',
+  FIELD_OPS_BEAT_PLAN_CUSTOMER: '/admin/field-ops/beat-plan/create/customer',
+  FIELD_OPS_BEAT_PLAN_EDIT: '/admin/field-ops/beat-plan/edit/:id',
+  FIELD_OPS_SALES_TEAM: '/admin/field-ops/sales-team',
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
@@ -78,9 +77,12 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   SEGMENT_VIEW_DETAILS: (id: string) => `/admin/segments/${id}`,
   SEGMENT_EDIT: (id: string) => `/admin/segment/${id}`,
   CREATE_SCHEME_VIEW: (id: number) => `/admin/catalog/schemes/create?id=${id}`,
-  SCHEME_VIEW_DETAILS: (id: number) => `/admin/catalog/schemes/create?schemeId=${id}`,
+  SCHEME_VIEW_DETAILS: (id: number) =>
+    `/admin/catalog/schemes/create?schemeId=${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
   TRACK_PO_VIEW_DETAILS: (id: string) => `/admin/orders/poFiles/${id}`,
   PAYMENT_VIEW_DETAILS: (id: string) => `/admin/payments/details/${id}`,
+  FIELD_OPS_BEAT_PLAN_EDIT: (id: any) =>
+    `/admin/field-ops/beat-plan/edit/${id}`,
 };

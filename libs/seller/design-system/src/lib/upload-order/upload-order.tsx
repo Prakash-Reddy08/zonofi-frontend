@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
 import './upload-order.scss';
 import { ZoButton } from '@zonofi/zo-components';
-import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
-import { getDocumentAsync, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import {
+  dispatch,
+  ErrorVariants,
+  getCurrentTooltipId,
+  getCurrentTooltipIndex,
+  getIsJTBDTourActive,
+  showToast,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
+  CustomBeacon,
+  getDocumentAsync,
+  SHARED_PNGS,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 
 interface CloudUploadProps {
   heading: string;
@@ -22,6 +35,10 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
 }) => {
   const [uploadedFile, setUploadedFile] = useState<File>();
   const [isDragOver, setIsDragOver] = useState(false);
+
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
 
   const handleUpload = () => {
     if (uploadedFile && onUpload) {
@@ -137,14 +154,16 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
         </div>
       </div>
 
-      <ZoButton
-        onClick={handleUpload}
-        label={'Upload'}
-        variant="primary"
-        className="upload-btn"
-        disabled={!uploadedFile || isUploading}
-        isLoading={isUploading}
-      />
+      <div style={{ position: 'relative' }}>
+        <ZoButton
+          onClick={handleUpload}
+          label={'Upload'}
+          variant="primary"
+          className="upload-btn"
+          disabled={!uploadedFile || isUploading}
+          isLoading={isUploading}
+        />
+      </div>
     </div>
   );
 };

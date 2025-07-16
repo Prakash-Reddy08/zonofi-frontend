@@ -151,7 +151,12 @@ export const ProductCard: React.FC<ProductCardProps> = (props) => {
         <ProductImage imageUrl={item?.assets[0]?.redirectUrl} />
       )}
 
-      <View style={[globalStyles.flex1, globalStyles.pL12]}>
+      <View
+        style={[
+          globalStyles.flex1,
+          showImageViaConfig ? globalStyles.mL12 : globalStyles.mL24,
+        ]}
+      >
         <View
           style={[
             type === ProductCardType.STOCK

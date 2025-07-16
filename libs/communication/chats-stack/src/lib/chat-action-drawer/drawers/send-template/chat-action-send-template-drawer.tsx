@@ -6,7 +6,7 @@ import {
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   CampaignMessage,
   TemplateFormat,
@@ -198,8 +198,8 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
 
   const str = item?.components?.find((x) => x?.type === 'BODY')?.text ?? '';
   const placeHolderArray =
-  item?.components?.find((x) => x?.type === 'BODY')?.example
-    ?.body_text?.[0] || [];
+    item?.components?.find((x) => x?.type === 'BODY')?.example
+      ?.body_text?.[0] || [];
 
   const processText = (templateDescription: string, messages: string[]) => {
     // Split the text into segments by double newline
@@ -532,7 +532,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
 
   React.useEffect(() => {
-    getTemplatesAPI({ sellerWorkspaceId, searchName: 'custom'  });
+    getTemplatesAPI({ sellerWorkspaceId, searchName: 'custom' });
   }, []);
   const channel = useAppSelector(getCurrentChannel);
 
@@ -543,7 +543,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   const { type, timetoken } = actionDrawer;
 
   const createPayload = () => {
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
 
     const replaceCustomTokens = (bodyText: string[], inputValues: string[]) => {
       let valueIndex = 0;

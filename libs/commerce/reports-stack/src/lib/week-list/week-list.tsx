@@ -30,7 +30,7 @@ export const WeekList: React.FC<WeekListProps> = ({
     <div className="week-list-option">
       {weekObj.map((item) => (
         <div
-          className="option-item"
+          className="week-list-option-item"
           style={{
             backgroundColor:
               selectedDate?.label === item?.label ? '#E8F4FA' : '#fff',

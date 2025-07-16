@@ -160,6 +160,7 @@ import InfoIcon from './svgs/infoIcon.svg';
 import InfoIcon2 from './svgs/infoIcon2.svg';
 import InfoIcon3 from './svgs/infoIcon3.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
+import Book from './svgs/book.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
 import Profile from './svgs/profile.svg';
@@ -218,6 +219,7 @@ import ERP6Blur from './pngs/erp-6-blur.png';
 import RightArrow from './svgs/arrow-right.svg';
 import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
+import { ReactComponent as WarningBlack } from './svgs/WarningBlack.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
 import TickBlueRound from './svgs/tick-blue-small.svg';
 import NewCustomer from './svgs/newCustomer.svg';
@@ -357,6 +359,7 @@ export const Z_SVGS = {
   Team: Team,
   TeamGrey: TeamGrey,
   Warning: Warning,
+  WarningBlack: WarningBlack,
   PharmarackLogo: PharmarackLogo,
   PharmarackHorizontal: PharmarackHorizontal,
   PharmarackVertical: PharmarackVertical,
@@ -424,6 +427,7 @@ export const Z_SVGS = {
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
   Help: Help,
+  Book: Book,
   LogoutCircleRed: LogoutCircleRed,
   Profile: Profile,
   LogoutCircle: LogoutCircle,

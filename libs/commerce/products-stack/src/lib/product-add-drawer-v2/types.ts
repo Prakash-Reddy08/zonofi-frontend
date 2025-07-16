@@ -51,4 +51,9 @@ export interface CompleteProductFormData {
   // CFA multiselect dropdown
   cfas?: CFA[];
   cfaMap?: Record<string, string>;
+  parentSku?: string;
+  facets: { name: string; value: string }[];
+
+  additionalUOM?: string;
+  weightUOM?: string;
 }

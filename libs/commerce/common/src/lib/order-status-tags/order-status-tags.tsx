@@ -16,7 +16,7 @@ export interface OrderStatusTagsProps {
 export const getOrderStatusText = (
   orderStatus: OrderStatusEnum,
   theme: Theme,
-  textColor: string | undefined,
+  textColor: string | undefined
 ) => {
   switch (orderStatus) {
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
@@ -65,7 +65,8 @@ export const getOrderStatusText = (
 };
 
 export const getOrderStatusTagStyle = (
-  orderStatus: OrderStatusEnum, theme: Theme, 
+  orderStatus: OrderStatusEnum,
+  theme: Theme
 ) => {
   switch (orderStatus as string) {
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
@@ -108,7 +109,7 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   outerStyle,
   fontSize = 12,
   isBold,
-  textColor
+  textColor,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -119,9 +120,14 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
         // style={getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme)}
         style={{
           ...getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme),
-          paddingVertical: 4, paddingHorizontal: 8,
+          paddingVertical: 4,
+          paddingHorizontal: 8,
         }}
-        label={getOrderStatusText(orderStatus as OrderStatusEnum, theme, textColor)}
+        label={getOrderStatusText(
+          orderStatus as OrderStatusEnum,
+          theme,
+          textColor
+        )}
         borderless={true}
         letterSpacing={false}
         truncate={inList ? 25 : undefined}

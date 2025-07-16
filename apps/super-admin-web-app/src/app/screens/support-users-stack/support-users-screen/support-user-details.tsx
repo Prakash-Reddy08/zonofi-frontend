@@ -1,5 +1,6 @@
 import { ToastType } from '@zonofi/seller-design-system';
 import {
+  SuperAdminTeamMember,
   TeamMember,
   UserType,
   getWorkspace,
@@ -29,7 +30,7 @@ import Icon from 'react-native-easy-icon';
 import { FloatingTextInput } from '@zonofi/super-admin-components';
 
 interface SupportUserDetails {
-  teamMember: TeamMember;
+  teamMember: SuperAdminTeamMember;
   closeDrawer: () => void;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
   setToast: (val: boolean) => void;
@@ -128,7 +129,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         () => setPhoneStatus({ message: '', isError: false }),
         15000
       );
-     //@ts-ignore
+      //@ts-ignore
       setPhoneTimeId(phoneTimerId);
     }
   }, [phoneStatus]);

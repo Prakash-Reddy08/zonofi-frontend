@@ -11,7 +11,7 @@ import {
   tourChecklistToModuleMap,
   getShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, SHARED_PNGS } from '@zonofi/shared';
+import { SHARED_SVGS, SHARED_PNGS, ALL_ROUTES } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import _ from 'lodash';
 import {
@@ -210,6 +210,18 @@ export const TourCompletionModal: React.FC = () => {
           }}
         >
           Explore {restartJourney} Journey Again
+        </span>
+      )}
+      {completedModal === 3 && (
+        <span
+          className="primary-font-semibold modal-container-joyride-header-content-restart"
+          onClick={() => {
+            navigate(ALL_ROUTES.HOME_PAGE.path);
+            dispatch(updateShowChecklistCompletionModal(null));
+            dispatch(updateIsTourActive(false));
+          }}
+        >
+          Go To Dashboard
         </span>
       )}
     </div>

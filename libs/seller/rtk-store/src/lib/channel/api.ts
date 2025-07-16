@@ -40,6 +40,9 @@ import {
   DeleteMessageBotRequest,
   GetDynamicSegmentsResponse,
   GetDynamicSegmentsRequest,
+  RedingtonMediaRequest,
+  GetRoutesSegmentsResponse,
+  GetRoutesSegmentsRequest,
 } from './model';
 import {
   commsSlice,
@@ -707,6 +710,28 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getMediaFromRedington: builder.query<
+      { url: string },
+      RedingtonMediaRequest
+    >({
+      query: ({ id, waConfigId, workspaceId }) => ({
+        url: `hub/orgs/api/whatsapp-config/get-media/${id}/${waConfigId}`,
+        method: 'GET',
+        params: { sellerWorkspaceId: workspaceId },
+      }),
+    }),
+    getRoutesSegments: builder.query<
+      GetRoutesSegmentsResponse,
+      GetRoutesSegmentsRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/customer-group`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -745,4 +770,6 @@ export const {
   useUpdateMessageBotSettingMutation,
   useDeleteMessageBotMutation,
   useLazyGetDynamicSegmentsQuery,
+  useLazyGetMediaFromRedingtonQuery,
+  useLazyGetRoutesSegmentsQuery,
 } = communicationApi;

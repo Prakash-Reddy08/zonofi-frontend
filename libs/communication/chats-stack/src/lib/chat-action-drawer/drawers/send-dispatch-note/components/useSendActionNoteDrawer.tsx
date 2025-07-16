@@ -22,8 +22,7 @@ import { CheckboxNavigate, SHARED_SVGS } from '@zonofi/shared';
 import { debounce, isEmpty } from 'lodash';
 import { GetStatus, GetString } from '@zonofi/zo-components';
 import moment from 'moment';
-
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { MessageType } from '@zonofi/common';
 
 interface PropsSendAction {
@@ -204,7 +203,7 @@ export const useSendActionNoteDrawer = ({ publishMessage }) => {
       JSON.stringify({
         type: 'send',
         intent: 'dispatch',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: currentChannel?.id,
         inviteId: currentChannel?.customerId,
         workspaceId: workspaceId,

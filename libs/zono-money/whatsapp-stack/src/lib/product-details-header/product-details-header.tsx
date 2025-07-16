@@ -3,6 +3,7 @@ import React from 'react';
 import './product-details-header.scss';
 import { CartIcon } from '../cart-icon/cart-icon';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+
 interface ProductDetailsHeaderProps {
   productName?: string;
   totalCartItems: number;
@@ -13,7 +14,7 @@ export const ProductDetailsHeader: React.FC<ProductDetailsHeaderProps> = ({
 }) => {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  
+
   return (
     <div className="product-details-header">
       <div className="left-content">

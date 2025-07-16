@@ -139,14 +139,14 @@ export const ConversationModalGroup = forwardRef(
           uri: media?.path,
           type: media?.mime,
           size: media?.size,
-          name: media?.filename,
+          name: String(media?.filename),
         }),
       onUploadDoc: (doc) => {
         onUploadNavigate({
           uri: doc?.[0]?.uri,
-          type: doc?.[0]?.type,
-          size: doc[0]?.size,
-          name: doc[0]?.name,
+          type: String(doc?.[0]?.type),
+          size: Number(doc[0]?.size),
+          name: String(doc[0]?.name),
         });
       },
       onClose: () => uploadActionModalRef.current?.dismiss(),
@@ -329,7 +329,9 @@ export const ConversationModalGroup = forwardRef(
             {
               invoiceId: (data as InvoiceMessage)?.invoiceId || data?.id,
               docNumber:
-                (data as InvoiceMessage)?.invoiceNumber || data?.docNumber,
+                (data as InvoiceMessage)?.invoiceNumber ||
+                data?.docNumber ||
+                'Invoice',
             },
           ]}
         />

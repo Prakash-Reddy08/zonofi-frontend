@@ -123,6 +123,41 @@
       }
     }
 
+    .alter-id-warning-tooltip {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 8px;
+      padding: 12px 16px;
+      cursor: pointer;
+      max-width: 300px;
+      animation: fadeInOut 3s ease-in-out;
+
+      .tooltip-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        font-size: 13px;
+        font-weight: 500;
+      }
+    }
+
+    @keyframes fadeInOut {
+      0%,
+      100% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      20%,
+      80% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
     .react-datepicker__input-container {
       position: relative;
     }
@@ -137,6 +172,8 @@
 
     .react-datepicker__input-container input {
       // padding-left: 38px;
+      width: 174px !important;
+      max-width: 174px !important;
     }
 
     .form-group.arrow {
@@ -164,6 +201,7 @@
       }
       #syncFrequency {
         margin-left: 0;
+        margin-right: 5px;
       }
       select:disabled {
         margin-left: 0;
@@ -407,8 +445,9 @@ input[type='number'] {
 
 .custom-checkbox-group {
   display: flex;
-  align-items: center;
+  // align-items: center;
   margin-bottom: 20px;
+  margin-top: 30px;
   label {
     min-width: 200px;
     font-size: 14px;
@@ -421,8 +460,10 @@ input[type='number'] {
 .checkbox-container {
   display: flex;
   gap: 10px;
-  // margin-left: 10px;
   min-width: 210px;
+  // margin-left: 10px;
+  max-width: 100%;
+  flex-wrap: wrap;
   label {
     font-size: 14px;
     min-width: inherit;
@@ -755,13 +796,14 @@ input[type='number'] {
     min-width: 185px;
   }
   .custom-checkbox-group .checkbox-container label {
-    min-width: 120px;
+    min-width: 110px;
+    margin-bottom: 5px;
   }
   .form-group.custom {
     gap: 10px;
   }
   .form-group.custom label {
-    width: 184px;
+    width: 178px;
   }
   label.custom-radio {
     min-width: 204px;
@@ -779,6 +821,7 @@ input[type='number'] {
   border: 1px solid #d9d9d9;
   padding-right: 5px;
   border-radius: 4px;
+  margin-left: 5px;
 
   img {
     margin-left: 4px !important;

@@ -16,7 +16,10 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -84,7 +87,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
         heading={{
           text: 'Products',
           fontSize: 14,
-          styles: {marginLeft: 16}
+          styles: { marginLeft: 16 },
         }}
         customHeight={60}
         pagination={{

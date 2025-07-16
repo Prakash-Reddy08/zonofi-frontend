@@ -1,10 +1,11 @@
 import { autoUpdater } from 'electron-updater';
-import { app, dialog, BrowserWindow, ipcMain } from 'electron';
+import { app, dialog, BrowserWindow, ipcMain, Notification } from 'electron';
 import { environment } from '../../environments/environment';
 import log from 'electron-log';
 import * as path from 'path';
 import * as fs from 'fs';
 import App from '../../app/app';
+import * as semver from 'semver';
 
 export default class UpdateEvents {
   private static progressWindow: BrowserWindow | null = null;
@@ -228,7 +229,7 @@ export default class UpdateEvents {
 
       autoUpdater.autoDownload = false;
       autoUpdater.autoInstallOnAppQuit = true;
-      autoUpdater.allowDowngrade = true;
+      autoUpdater.allowDowngrade = false;
       autoUpdater.allowPrerelease = false;
       autoUpdater.logger = log;
       log.transports.file.level = 'debug';
@@ -240,45 +241,48 @@ export default class UpdateEvents {
       if (triggerNow) {
         log.info('Triggering update check immediately after app is shown');
 
-        const updateCheckResult = await autoUpdater.checkForUpdates();
+        try {
+          const updateCheckResult = await autoUpdater.checkForUpdates();
 
-        if (
-          updateCheckResult?.updateInfo &&
-          updateCheckResult.updateInfo.version !== currentVersion
-        ) {
-          log.info(
-            'Update available (manual trigger):',
-            updateCheckResult.updateInfo
-          );
+          if (updateCheckResult?.updateInfo) {
+            const newVersion = updateCheckResult.updateInfo.version;
+            log.info('Update check result:', updateCheckResult.updateInfo);
 
-          const shouldDownload = await this.showUpdateDialog();
+            if (semver.gt(newVersion, currentVersion)) {
+              const shouldDownload = await this.showUpdateDialog();
 
-          if (shouldDownload) {
-            log.info('User chose to download update');
-            await this.clearPendingUpdateCacheIfPresent();
-            try {
-              await autoUpdater.downloadUpdate();
-            } catch (error) {
-              log.error('Error downloading update:', error);
-              dialog.showErrorBox(
-                'Download Error',
-                'Failed to download update. Please try again.'
+              if (shouldDownload) {
+                log.info('User chose to download update');
+                await this.clearPendingUpdateCacheIfPresent();
+                try {
+                  await autoUpdater.downloadUpdate();
+                } catch (error) {
+                  log.error('Error downloading update:', error);
+                  log.info('Continuing with normal app operations');
+                }
+              } else {
+                log.info('User cancelled update');
+                App.mainWindow?.show();
+              }
+            } else {
+              log.info(
+                'No updates available (manual trigger) - version check failed'
               );
             }
-          } else {
-            log.info('User cancelled update');
-            App.mainWindow?.show();
           }
-        } else {
-          log.info('No updates available (manual trigger).');
+        } catch (error) {
+          if (error.message?.includes('downgrade is disallowed')) {
+            log.info('Downgrade detected and prevented');
+            return;
+          }
+          log.error('Update check failed:', error);
+          log.info('Continuing with normal app operations');
+          return;
         }
       }
     } catch (error) {
       log.error('Error in initAutoUpdateService:', error);
-      dialog.showErrorBox(
-        'Update Error',
-        `Failed to check for updates: ${error.message}`
-      );
+      log.info('Continuing with normal app operations');
     }
   }
 
@@ -292,23 +296,40 @@ export default class UpdateEvents {
 
       autoUpdater.on('update-available', async (info) => {
         log.info('Update available:', info);
+        const currentVersion = app.getVersion();
 
-        // Add a delay to ensure app is fully loaded
-        // await new Promise((resolve) => setTimeout(resolve, 5000));
+        try {
+          // Only show update dialog if the new version is greater than current version
+          if (semver.gt(info.version, currentVersion)) {
+            // Only show dialog if app window is visible, otherwise let background check handle it
+            if (App.mainWindow && App.mainWindow.isVisible()) {
+              const shouldDownload = await this.showUpdateDialog();
 
-        const shouldDownload = await this.showUpdateDialog();
-
-        if (shouldDownload) {
-          log.info('User chose to download update');
-          await this.clearPendingUpdateCacheIfPresent();
-          // Clear any pending update cache before starting download
-          autoUpdater.downloadUpdate();
-        } else {
-          log.info('User cancelled update');
-          // Show main window if update was cancelled
-          if (App.mainWindow) {
-            App.mainWindow.show();
+              if (shouldDownload) {
+                log.info('User chose to download update');
+                await this.clearPendingUpdateCacheIfPresent();
+                // Clear any pending update cache before starting download
+                autoUpdater.downloadUpdate();
+              } else {
+                log.info('User cancelled update');
+                // Show main window if update was cancelled
+                if (App.mainWindow) {
+                  App.mainWindow.show();
+                }
+              }
+            } else {
+              log.info(
+                'Update available but app is in tray, notification will be shown by background check'
+              );
+            }
+          } else {
+            log.info(
+              'Update version is not greater than current version, skipping update'
+            );
           }
+        } catch (error) {
+          log.error('Error in update-available handler:', error);
+          // Don't show error dialog here as it might be a downgrade
         }
       });
 
@@ -377,21 +398,21 @@ export default class UpdateEvents {
           autoUpdater.quitAndInstall(true, true);
         } catch (error) {
           log.error('Error during installation:', error);
-          dialog.showErrorBox(
-            'Installation Error',
-            'Failed to install update. Please try running the installer again.'
-          );
-          app.exit(1);
+          log.info('Continuing with normal app operations');
+
+          // Show main window if installation fails
+          if (App.mainWindow) {
+            App.mainWindow.show();
+          }
         }
       });
 
       autoUpdater.on('error', (err) => {
         log.error('Error in auto-updater:', err);
         this.closeProgressWindow();
-        dialog.showErrorBox(
-          'Update Error',
-          `An error occurred while checking for updates: ${err.message}`
-        );
+
+        log.info('Continuing with normal app operations');
+
         // Show main window if update fails
         if (App.mainWindow) {
           App.mainWindow.show();
@@ -404,5 +425,40 @@ export default class UpdateEvents {
 
   static getUpdateFlagPath() {
     return path.join(app.getPath('userData'), 'update-installed.json');
+  }
+
+  static async checkForUpdateInBackground() {
+    try {
+      log.info('Checking for updates in background (app in tray)');
+
+      const currentVersion = app.getVersion();
+      const updateCheckResult = await autoUpdater.checkForUpdates();
+
+      if (updateCheckResult?.updateInfo) {
+        const newVersion = updateCheckResult.updateInfo.version;
+
+        if (semver.gt(newVersion, currentVersion)) {
+          log.info('Update available in background, showing notification');
+
+          // Show notification when app is in tray
+          if (Notification.isSupported()) {
+            const notification = new Notification({
+              title: 'ZoSync',
+              body: 'A new version is available for ZoSync.',
+              icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+              silent: false,
+            });
+
+            notification.show();
+          }
+        }
+      }
+    } catch (error) {
+      if (error.message?.includes('downgrade is disallowed')) {
+        log.info('Downgrade detected and prevented in background check');
+        return;
+      }
+      log.error('Background update check failed:', error);
+    }
   }
 }

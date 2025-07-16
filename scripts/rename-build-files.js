@@ -1,43 +1,101 @@
-const fs = require('fs');
+const fs = require('fs/promises');
 const path = require('path');
+const glob = require('glob');
+const util = require('util');
 
+const globAsync = util.promisify(glob);
 const appName = process.argv[2];
+
+if (!appName) {
+  console.error('❌ Please provide the app name as an argument.');
+  process.exit(1);
+}
 
 let directoryPath;
 if (appName === 'web-app') {
-  directoryPath = `./dist/apps/web-app`;
+  directoryPath = path.resolve('./dist/apps/web-app');
 } else if (appName === 'gandalf') {
-  directoryPath = `./dist/apps/gandalf-web-app/assets`;
+  directoryPath = path.resolve('./dist/apps/gandalf-web-app/assets');
+} else if (appName === 'seller-hub-app') {
+  directoryPath = path.resolve('./dist/apps/seller-hub-app/assets');
 } else {
-  directoryPath = `./dist/apps/${appName}-web-app`;
+  directoryPath = path.resolve(`./dist/apps/${appName}-web-app`);
 }
 
-fs.readdir(directoryPath, (err, files) => {
-  if (err) {
-    console.error('Error reading directory:', err);
-    return;
+async function renameGzFilesInDir(dir) {
+  try {
+    const files = await fs.readdir(dir);
+
+    for (const file of files) {
+      if (path.extname(file).toLowerCase() === '.gz') {
+        const gzPath = path.join(dir, file);
+        const targetPath = path.join(dir, path.basename(file, '.gz'));
+
+        try {
+          await fs.rename(gzPath, targetPath);
+          console.log(`✅ Renamed ${file} → ${path.basename(targetPath)}`);
+        } catch (err) {
+          console.error(`❌ Error renaming ${file}:`, err);
+        }
+      }
+    }
+  } catch (err) {
+    console.error(`❌ Error reading directory "${dir}":`, err);
+  }
+}
+
+async function renameSpecialFilesForSellerHub() {
+  const parentDir = path.resolve('./dist/apps/seller-hub-app');
+  const staticFiles = ['registerSW.js.gz', 'sw.js.gz'];
+
+  for (const fileName of staticFiles) {
+    const gzPath = path.join(parentDir, fileName);
+    const targetPath = gzPath.replace(/\.gz$/, '');
+
+    try {
+      await fs.rename(gzPath, targetPath);
+      console.log(`✅ Renamed ${fileName} → ${path.basename(targetPath)}`);
+    } catch (err) {
+      if (err.code === 'ENOENT') {
+        console.warn(`⚠️ ${fileName} not found, skipping.`);
+      } else {
+        console.error(`❌ Error renaming ${fileName}:`, err);
+      }
+    }
   }
 
-  files.forEach((file) => {
-    const filePath = path.join(directoryPath, file);
+  // Handle workbox-*.js.gz files
+  try {
+    const workboxFiles = await globAsync(
+      path.join(parentDir, 'workbox-*.js.gz')
+    );
 
-    // Check if the file has a '.gz' extension
-    if (path.extname(file).toLowerCase() === '.gz') {
-      console.log(file);
-      const fileNameWithoutExtension = path.parse(file).name;
-
-      // Rename the file without the extension
-      fs.rename(
-        filePath,
-        path.join(directoryPath, fileNameWithoutExtension),
-        (err) => {
-          if (err) {
-            console.error(`Error renaming ${file}:`, err);
-          } else {
-            console.log(`Renamed ${file} to ${fileNameWithoutExtension}`);
-          }
-        }
-      );
+    if (workboxFiles.length === 0) {
+      console.warn('⚠️ No workbox-*.js.gz files found.');
     }
-  });
-});
+
+    for (const gzPath of workboxFiles) {
+      const targetPath = gzPath.replace(/\.gz$/, '');
+      try {
+        await fs.rename(gzPath, targetPath);
+        console.log(
+          `✅ Renamed ${path.basename(gzPath)} → ${path.basename(targetPath)}`
+        );
+      } catch (err) {
+        console.error(`❌ Error renaming ${path.basename(gzPath)}:`, err);
+      }
+    }
+  } catch (err) {
+    console.error('❌ Error searching for workbox files:', err);
+  }
+}
+
+async function run() {
+  await renameGzFilesInDir(directoryPath);
+
+  if (appName === 'seller-hub-app') {
+    await renameSpecialFilesForSellerHub();
+  }
+}
+
+run();

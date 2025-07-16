@@ -1,5 +1,5 @@
 import { Skeleton } from '@mui/material';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
 import { PaymentReminderItem } from './hooks/interface';
@@ -45,7 +45,6 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
           />
           <span className="payment-reminders-header-left-icon"></span>
         </div>
-      
       </div>
       <div className="set-payment-reminder-drawer-seperator"></div>
       {isPaymentReminderFetching ? (
@@ -150,17 +149,18 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
                   className="payment-reminders-body-item-delete"
                   onClick={() => onDeleteReminderClick(index)}
                 >
-                  <img
-                    src={SHARED_SVGS.DeleteIconRed}
-                    alt=""
-                    className="payment-reminders-body-item-delete-icon"
-                    style={{
-                      position: 'relative',
-                    }}
-                  />
+                  <Tooltip title="Delete" arrow>
+                    <SHARED_SVGS.DeleteIcon
+                      color="#DD360C"
+                      className="payment-reminders-body-item-delete-icon"
+                      style={{
+                        position: 'relative',
+                      }}
+                    />
+                  </Tooltip>
                   {index === deletePopupIndex && (
                     <div className="payment-reminders-body-item-delete-popup">
-                      <span className="payment-reminders-body-item-delete-popup-text primary-font-semibold">{`Are you sure you want to delete reminder?`}</span>
+                      <span className="payment-reminders-body-item-delete-popup-text primary-font-regular">{`Are you sure you want to delete reminder?`}</span>
                       <div className="payment-reminders-body-item-delete-popup-buttons">
                         <span
                           className="cancel-button primary-font-semibold"
@@ -189,17 +189,17 @@ export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
           })}
         </div>
       )}
-        <div
-          className="payment-reminders-header-right"
-          onClick={handleAddNewReminder}
-        >
-          <img
-            src={SHARED_SVGS.AddBlueIcon}
-            alt=""
-            className="payment-reminders-header-right-icon"
-          />
-          <span className="payment-reminders-header-right-text">Add new</span>
-        </div>
+      <div
+        className="payment-reminders-header-right"
+        onClick={handleAddNewReminder}
+      >
+        <img
+          src={SHARED_SVGS.AddBlueIcon}
+          alt=""
+          className="payment-reminders-header-right-icon"
+        />
+        <span className="payment-reminders-header-right-text">Add new</span>
+      </div>
     </div>
   );
 };

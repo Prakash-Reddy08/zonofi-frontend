@@ -77,10 +77,13 @@ export const OrdersChart: React.FC<{
   }, [startDate, endDate]);
 
   return (
-    <HomeCard title="Orders" headerBtnText="View Full Report"
-    onClickTitleBtn={() => {
-      navigate('/admin/order-reports');
-    }}>
+    <HomeCard
+      title="Orders"
+      headerBtnText="View Full Report"
+      onClickTitleBtn={() => {
+        navigate('/admin/order-reports');
+      }}
+    >
       {fetchDailyOrdersResponse?.isLoading ? (
         <div className="daily-sales-skeleton-loader">
           <ChartSkeleton />

@@ -82,7 +82,10 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
-    getBillingSummary: builder.query<GetBillingSummaryResponse, GetBillingSummaryRequest>({
+    getBillingSummary: builder.mutation<
+      GetBillingSummaryResponse,
+      GetBillingSummaryRequest
+    >({
       query(args) {
         return {
           url: `hub/rewards-vault/api/billing/summary/${args.params.sellerWorkspaceId}`,
@@ -103,5 +106,5 @@ export const {
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   useLazyHealthApiQuery,
-  useLazyGetBillingSummaryQuery,
+  useGetBillingSummaryMutation,
 } = bankDetailsApi;

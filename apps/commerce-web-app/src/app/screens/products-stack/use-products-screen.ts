@@ -46,13 +46,16 @@ import {
   CatalogueView,
   getUserId,
   getSearchActive,
+  ScreenNameEnums,
+  isOpenDrawerParentProps,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
+  useUserViewPreferenceUtils,
 } from '@zonofi/seller-utilities';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -66,6 +69,16 @@ interface TostMsg {
 
 export const useProductScreen = ({ extraComponents }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const tab = Number(searchParams.get('tab'));
+  const {
+    userViewPreference,
+    updatePreferences,
+    getPreferences,
+    getUserViewPreferenceResponse,
+    pageNo,
+  } = useUserViewPreferenceUtils(ScreenNameEnums.PRODUCT_LIST);
+
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -102,8 +115,6 @@ export const useProductScreen = ({ extraComponents }) => {
   const userId = useAppSelector(getUserId);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpenDownloads, setIsOpenDownloads] = useState(false);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
@@ -111,9 +122,15 @@ export const useProductScreen = ({ extraComponents }) => {
     open: false,
     type: 'new',
   });
+  const [isOpenParentDrawer, setIsOpenParentDrawer] =
+    useState<isOpenDrawerParentProps>({
+      open: false,
+      productId: undefined,
+    });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [selectedVariantsIds, setSelectedVariantsIds] = useState<number[]>([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
@@ -149,6 +166,14 @@ export const useProductScreen = ({ extraComponents }) => {
   ];
   const productsConfig = UseTableConfigSelector('Products');
   const cfaProductsConfig = useAppSelector(getConfigByTableKey('cfaProducts'));
+
+  const { pageSize } = useMemo(() => {
+    const { pageNo, pageSize } = userViewPreference;
+    return {
+      pageNo: pageNo || 1,
+      pageSize: pageSize || 10,
+    };
+  }, [userViewPreference]);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   // const filterInputs = useAppSelector(getFilters);
 
@@ -218,13 +243,16 @@ export const useProductScreen = ({ extraComponents }) => {
       productsResponse?.isUninitialized ||
       productsResponse?.isLoading ||
       getConfigAPIResponse?.isFetching ||
-      getConfigAPIResponse?.isLoading
+      getConfigAPIResponse?.isLoading ||
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
     );
   }, [
     productsResponse,
     productsResponse,
     getConfigAPIResponse,
     getConfigAPIResponse,
+    getUserViewPreferenceResponse,
   ]);
 
   const getProductStatus = useMemo(() => {
@@ -237,20 +265,16 @@ export const useProductScreen = ({ extraComponents }) => {
     return '';
   }, [enableProducts, disableProducts, categoryActionType, categoryEdit]);
 
-  console.log(
-    'isLoading: ',
-    isLoading,
-    productsResponse?.isLoading,
-    productSearchResponse?.isLoading,
-    // productDetailsAPIResponse?.isLoading,
-    getConfigAPIResponse?.isFetching,
-    getConfigAPIResponse?.isLoading
-  );
+  const onClickParentSKU = (productId: number) => {
+    setIsOpenParentDrawer({
+      open: true,
+      productId: productId,
+    });
+  };
 
   const onSelectPage = (pageSize: number) => {
-    dispatch(updatePaginationKey(pageSize));
-    setPageSize(pageSize);
-    setPageNo(1);
+    // dispatch(updatePaginationKey(pageSize));
+    updatePreferences({ pageSize, pageNo: 1 });
   };
 
   const postAddToCartItems = () => {
@@ -301,6 +325,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -322,6 +347,7 @@ export const useProductScreen = ({ extraComponents }) => {
               skuCode: filtersSkuCode,
               sortDirection: sortDirection,
               sortBy: sortBy,
+              groupByProduct: true,
               ...filter,
             },
             dispatchFilter:
@@ -458,6 +484,7 @@ export const useProductScreen = ({ extraComponents }) => {
         includeCollections: true,
         includeCategoryCodesList: true,
         includeCFAs: true,
+        groupByProduct: true,
       },
     };
     if (eventType === 'searchTerm') {
@@ -594,28 +621,29 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedProductVariantId: number,
     selectedProductId?: number
   ) => {
-    const selectedProduct = productsResponse?.data?.products?.find(
-      (product) => {
-        return (
-          product?.productVariants[0]?.productVariantId ===
-          selectedProductVariantId
-        );
-      }
-    );
+    let selectedProduct = null;
+    let selectedVariant = null;
+
+    productsResponse?.data?.products?.forEach((product) => {
+      product?.productVariants?.forEach((variant) => {
+        if (variant?.productVariantId === selectedProductVariantId) {
+          selectedProduct = product;
+          selectedVariant = variant;
+        }
+      });
+    });
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProduct?.productVariants?.[0]?.sku,
+        parentSku: selectedProduct?.parentSku,
         name: selectedProduct?.productVariants?.[0]?.name,
         id: selectedProductId,
         productVariants: [
           {
-            ...selectedProduct?.productVariants?.[0],
+            ...selectedVariant,
             assets: undefined,
-            quantity: Number(
-              selectedProduct?.productVariants?.[0]?.quantity ?? 0
-            ),
-            enabled: !selectedProduct?.productVariants?.[0]?.enabled,
+            quantity: Number(selectedVariant?.quantity ?? 0),
+            enabled: !selectedVariant?.enabled,
           },
         ],
         customFields: {},
@@ -641,7 +669,7 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProduct({
       workspaceId,
       body: {
-        parentSku: selectedProducts[0]?.productVariants[0]?.sku,
+        parentSku: selectedProducts[0]?.parentSku,
         name: selectedProducts[0]?.productVariants[0]?.name,
         productVariants: selectedProductVariants,
         customFields: {},
@@ -800,15 +828,22 @@ export const useProductScreen = ({ extraComponents }) => {
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
+    getPreferences();
   }, []);
 
   useEffect(() => {
     console.log(selectedPrincipal?.sellerId, 'selectedPrincipal?.sellerId');
-
+    if (
+      getUserViewPreferenceResponse?.isFetching ||
+      getUserViewPreferenceResponse?.isUninitialized
+    ) {
+      return;
+    }
     if (selectedTab === 0 && _.isEmpty(searchKey)) {
       getProducts();
     }
   }, [
+    getUserViewPreferenceResponse,
     selectedPrincipal.sellerId,
     pageNo,
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -821,6 +856,14 @@ export const useProductScreen = ({ extraComponents }) => {
   ]);
 
   useEffect(() => {
+    if (tab) {
+      setSelectedTab(tab);
+    } else {
+      setSelectedTab(0);
+    }
+  }, [tab]);
+
+  useEffect(() => {
     setSelectedRows([]);
   }, [pageNo]);
 
@@ -829,11 +872,11 @@ export const useProductScreen = ({ extraComponents }) => {
       getProducts();
     }
   }, [searchKey, pageNo, showSearchCard, pageSize]);
-  useEffect(() => {
-    if (!searchActive) {
-      setPageNo(1);
-    }
-  }, [searchActive]);
+  //   useEffect(() => {
+  //     if (!searchActive) {
+  //       updatePreferences({ pageNo: 1 });
+  //     }
+  //   }, [searchActive]);
   useEffect(() => {
     setResponse(productsResponse);
 
@@ -895,12 +938,12 @@ export const useProductScreen = ({ extraComponents }) => {
     }
   }, [searchKey]);
 
-  useEffect(() => {
-    setPageNo(1);
-  }, [appliedFilters, pageSize]);
+  //   useEffect(() => {
+  //     setPageNo(1);
+  //   }, [appliedFilters, pageSize]);
 
   useEffect(() => {
-    setPageNo(1);
+    // setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
@@ -967,7 +1010,6 @@ export const useProductScreen = ({ extraComponents }) => {
     loggedInUserType,
     headerRight,
     activeResponse,
-    setPageNo,
     pageNo,
     pageSize,
     onSelectPage,
@@ -1037,5 +1079,11 @@ export const useProductScreen = ({ extraComponents }) => {
     showBulkUploadSuccessModal,
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
+    updatePreferences,
+    isOpenParentDrawer,
+    setIsOpenParentDrawer,
+    onClickParentSKU,
+    selectedVariantsIds,
+    setSelectedVariantsIds,
   };
 };

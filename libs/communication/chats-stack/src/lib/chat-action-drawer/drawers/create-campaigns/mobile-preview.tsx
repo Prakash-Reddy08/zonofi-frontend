@@ -93,8 +93,7 @@ export const processProductText = (
   },
   theme: Theme
 ) => {
-  // const messages = productData?.messages;
-  const messages = ['Product Name', '0'];
+  const messages = productData?.messages;
   const processedText = productData?.productDescription
     ?.split('\n\n')
     .map((segment, index) => {
@@ -103,7 +102,7 @@ export const processProductText = (
           const message =
             `<span style="color: #1F1F1F;font-weight:600">${`${
               messages[parseInt(number) - 1]
-            }`}</span>` ||
+            }`}</span><br/>` ||
             `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
@@ -232,7 +231,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     );
   };
 
-
   return (
     <div className="campaign-mobile-preview">
       <ChatMobileLayout
@@ -321,7 +319,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               _.isEmpty(error) ? (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: fileUploaded ? '0px' : '',  minHeight: 130 }}
+                  style={{ padding: fileUploaded ? '0px' : '', minHeight: 130 }}
                 >
                   <img
                     src={fileData?.uri}
@@ -355,8 +353,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 
             {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
             'VIDEO' ? (
-              ( fileUploaded &&
-                _.isEmpty(error)) ? (
+              fileUploaded && _.isEmpty(error) ? (
                 <div
                   className="campaign-mobile-preview-img"
                   style={{
@@ -394,8 +391,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 
             {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
             'DOCUMENT' ? (
-              ( fileUploaded &&
-                _.isEmpty(error)) ? (
+              fileUploaded && _.isEmpty(error) ? (
                 <div className="campaign-document-mobile-preview-box">
                   <div
                     style={{
