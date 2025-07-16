@@ -81,6 +81,7 @@ export function useBeatPlanCalendar({
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [isOpenActivities, setIsOpenActivities] = useState(false);
+  const [selectedRoute, setSelectedRoute] = useState('');
 
   const { getLocation } = useGoogleAddress();
 
@@ -194,6 +195,16 @@ export function useBeatPlanCalendar({
       hoveredEvents?.[0]?.resource?.member?.teamMemberId &&
       !_.isEmpty(hoveredEvents?.[0]?.resource?.member?.teamMemberId)
     ) {
+      setSelectedRoute(
+        `Routes: ${hoveredEvents?.[0]?.resource?.route
+          ?.slice(0, 3)
+          ?.map((x) => x?.name)
+          ?.join(',')} ${
+          hoveredEvents?.[0]?.resource?.route?.length > 3
+            ? `+ ${hoveredEvents?.[0]?.resource?.route?.length - 3}`
+            : ''
+        }`
+      );
       getUserActivity(hoveredEvents?.[0]?.resource?.member?.teamMemberId);
     }
   }, [hoveredEvents]);
@@ -241,6 +252,18 @@ export function useBeatPlanCalendar({
   }, [useActivityRes]);
 
   const getUserActivity = (teamMemberId?: string) => {
+    const data = hoveredEvents?.find(
+      (x) => x?.resource?.member?.teamMemberId === teamMemberId
+    );
+    const dfnj = `Routes: ${data?.resource?.route
+      ?.slice(0, 3)
+      ?.map((x) => x?.name)
+      ?.join(',')} ${
+      data && data?.resource?.route?.length > 3
+        ? `+ ${data?.resource?.route?.length - 3}`
+        : ''
+    }`;
+
     getUserActivityReq({
       sellerWorkspaceId: workSpace.id,
       isSeller: workSpace.isSeller ?? true,
@@ -351,5 +374,6 @@ export function useBeatPlanCalendar({
     setIsOpenActivities,
     getUserActivity,
     selectedTeamMembers,
+    selectedRoute,
   };
 }

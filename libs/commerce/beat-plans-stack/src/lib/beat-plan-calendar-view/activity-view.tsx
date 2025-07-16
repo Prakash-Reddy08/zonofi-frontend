@@ -72,10 +72,6 @@ export const ActivityView = (props: ActivityViewProps) => {
       value: x?.label,
     })) ?? [];
 
-  useEffect(() => {
-    setSelectedMember('');
-  }, [selectedTeamMembers]);
-
   return (
     <div className="beat-plans-calender-activity-view">
       <div className="beat-plans-calender-activity-header">
