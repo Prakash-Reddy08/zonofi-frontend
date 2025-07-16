@@ -181,6 +181,14 @@ export const useMonthlySalesTrends = () => {
                   childIndex % currentPalette.children.length
                 ],
             },
+            emphasis: {
+              itemStyle: {
+                borderColor: currentPalette.children.at(-4),
+                borderWidth: 0.6,
+                gapWidth: 1,
+                borderRadius: 4,
+              },
+            },
           };
         });
 
@@ -402,7 +410,6 @@ export const useMonthlySalesTrends = () => {
           },
           {
             itemStyle: {
-              //   borderColor: '#EAF8F2',
               borderWidth: 0.6,
               gapWidth: 2,
               borderRadius: 4,
@@ -428,6 +435,7 @@ export const useMonthlySalesTrends = () => {
               borderColor: '#fff',
               borderWidth: 0.6,
               gapWidth: 1,
+              borderRadius: 4,
             },
             label: {
               show: true,
@@ -441,7 +449,7 @@ export const useMonthlySalesTrends = () => {
               formatter: function (params: any) {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);
-                const percentSymbol = percent >= 0 ? '+' : '';
+                const percentSymbol = percent >= 0 ? '🡥+' : '🡧';
                 const suffix =
                   selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
@@ -456,7 +464,7 @@ export const useMonthlySalesTrends = () => {
               },
               rich: {
                 valueStyle: {
-                  fontSize: 18,
+                  fontSize: 21,
                   fontWeight: 600,
                   color: '#262626',
                   fontFamily: 'Segoe-UI-VF',
@@ -467,13 +475,14 @@ export const useMonthlySalesTrends = () => {
                   color: '#262626',
                   padding: 4,
                   fontFamily: 'Segoe-UI-VF',
+                  lineHeight: 24,
                 },
                 percentPositive: {
                   fontSize: 12,
                   fontWeight: 600,
                   color: '#2ABB7F',
                   backgroundColor: '#fff',
-                  borderRadius: 2,
+                  borderRadius: 4,
                   padding: [2, 4],
                   fontFamily: 'Segoe-UI-VF',
                 },
@@ -482,7 +491,7 @@ export const useMonthlySalesTrends = () => {
                   fontWeight: 600,
                   color: '#F44336',
                   backgroundColor: '#fff',
-                  borderRadius: 2,
+                  borderRadius: 4,
                   padding: [2, 4],
                   fontFamily: 'Segoe-UI-VF',
                 },
