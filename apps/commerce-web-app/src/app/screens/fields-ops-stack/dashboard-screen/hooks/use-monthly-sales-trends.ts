@@ -10,6 +10,7 @@ import { EChartsOption } from 'echarts';
 import React, { useEffect, useState } from 'react';
 import colorPalettes from '../utils/color-palettes';
 import { greenArrowDataUri, redArrowDataUri } from '../utils/svgs';
+import { getFormattedAmount } from '@zonofi/common';
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -146,12 +147,11 @@ export const useMonthlySalesTrends = () => {
         };
     }
   };
-  const toLakhs = (value: string) =>
-    ((parseFloat(value) || 0) / 100000).toFixed(2);
+
   const transformDataForTreemap = (data: MonthlySalesReportResponse) => {
     if (!data || !selectedMetric) return [];
 
-    const routes = data.route.route || [];
+    const routes = data?.route?.route;
     const treemapData = [];
     const othersGroup = [];
     let parentIndex = 0;
@@ -259,16 +259,13 @@ export const useMonthlySalesTrends = () => {
         const metrics = data?.metrics;
         if (!metrics || !selectedMetric) return '';
 
-        const toLakhs = (num: string) =>
-          '₹' + ((parseFloat(num) || 0) / 100000).toFixed(2) + 'L';
-
         const primaryMetricData = getMetricValue(metrics, selectedMetric.id);
         const percentInc = parseFloat(primaryMetricData.percentInc || '0');
         const percentColor = percentInc >= 0 ? 'positive' : 'negative';
         const arrow = percentInc >= 0 ? greenArrowDataUri : redArrowDataUri;
 
         const primaryValue = primaryMetricData.isLakhs
-          ? toLakhs(primaryMetricData.value)
+          ? getFormattedAmount(Number(primaryMetricData.value))
           : primaryMetricData.value;
 
         const isMeetingsMetrics = [
@@ -300,7 +297,7 @@ export const useMonthlySalesTrends = () => {
           ${
             isMeetingsMetrics
               ? primaryMetricData.prevValue
-              : toLakhs(primaryMetricData.prevValue)
+              : getFormattedAmount(Number(primaryMetricData.prevValue))
           } (${primaryMetricData.prevVolume}) Last Month
         </span>
       </div>
@@ -320,8 +317,8 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_SALES) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${toLakhs(
-        metrics.totalSalesValue
+      <div class="monthly-sales-trends-metric-row"><span>Total Sales</span><span>${getFormattedAmount(
+        Number(metrics.totalSalesValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Orders</span><span>${
         metrics.totalSales
@@ -332,8 +329,8 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_FIELD_SALES) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${toLakhs(
-        metrics.totalFieldSalesValue
+      <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Value</span><span>${getFormattedAmount(
+        Number(metrics.totalFieldSalesValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Field Sales Orders</span><span>${
         metrics.totalFieldSales
@@ -348,8 +345,8 @@ export const useMonthlySalesTrends = () => {
 
         if (selectedMetric.id !== MetricsEnum.TOTAL_INVOICE_VALUE) {
           detailsHtml += `
-      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${toLakhs(
-        metrics.totalInvoiceValue
+      <div class="monthly-sales-trends-metric-row"><span>Total Invoice Value</span><span>${getFormattedAmount(
+        Number(metrics.totalInvoiceValue)
       )}</span></div>
       <div class="monthly-sales-trends-metric-row"><span>Total Invoiced Orders</span><span>${
         metrics.totalInvoices
@@ -380,6 +377,7 @@ export const useMonthlySalesTrends = () => {
         type: 'treemap',
         width: '100%',
         height: '100%',
+        visibleMin: 1,
         roam: false,
         nodeClick: false,
         breadcrumb: { show: false },
@@ -427,6 +425,8 @@ export const useMonthlySalesTrends = () => {
               gapWidth: 1,
               borderRadius: 4,
             },
+            visibleMin: 1000,
+
             label: {
               show: true,
               fontSize: 14,
@@ -440,12 +440,6 @@ export const useMonthlySalesTrends = () => {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);
                 const percentSymbol = percent >= 0 ? '🡥+' : '🡧';
-                const suffix =
-                  selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
-                  selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
-                  selectedMetric?.id === MetricsEnum.TOTAL_INVOICE_VALUE
-                    ? 'L'
-                    : '';
 
                 const percentStyle =
                   percent >= 0 ? 'percentPositive' : 'percentNegative';
@@ -453,9 +447,9 @@ export const useMonthlySalesTrends = () => {
                   selectedMetric?.id === MetricsEnum.TOTAL_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_FIELD_SALES ||
                   selectedMetric?.id === MetricsEnum.TOTAL_INVOICE_VALUE
-                    ? toLakhs(data.value)
+                    ? getFormattedAmount(data.value)
                     : data.value;
-                return `{valueStyle|${value}${suffix}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
+                return `{valueStyle|${value}}\n{nameStyle|${data.name}}\n{${percentStyle}|${percentSymbol}${data.percentInc}%}`;
               },
               rich: {
                 valueStyle: {
