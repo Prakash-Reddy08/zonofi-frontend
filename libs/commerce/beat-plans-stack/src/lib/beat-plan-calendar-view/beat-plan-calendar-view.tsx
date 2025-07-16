@@ -22,6 +22,7 @@ import {
   AvatarNew,
   CustomSvg,
   SHARED_SVGS,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
 import TimeLine from './timeline';
@@ -301,8 +302,37 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                         )}
                         fontColor="#595959"
                       />
+                      {/* <Tooltip
+                        title={`Routes: ${hoveredEvents?.[0]?.resource?.route
+                          ?.slice(0, 3)
+                          ?.map((x) => x?.name)
+                          ?.join(',')} ${
+                          hoveredEvents?.[0]?.resource?.route?.length > 3
+                            ? `+ ${
+                                hoveredEvents?.[0]?.resource?.route?.length - 3
+                              }`
+                            : ''
+                        }`}
+                      >
+                        <GetString
+                          text={`${hoveredEvents?.[0]?.resource?.route
+                            ?.map((x) => x?.name)
+                            ?.join(',')}`}
+                          fontColor="#595959"
+                          fontSize="12px"
+                        />
+                      </Tooltip> */}
                       <GetString
-                        text={`Route: blaw blaw`}
+                        text={`Routes: ${hoveredEvents?.[0]?.resource?.route
+                          ?.slice(0, 3)
+                          ?.map((x) => x?.name)
+                          ?.join(',')} ${
+                          hoveredEvents?.[0]?.resource?.route?.length > 3
+                            ? `+ ${
+                                hoveredEvents?.[0]?.resource?.route?.length - 3
+                              }`
+                            : ''
+                        }`}
                         fontColor="#595959"
                         fontSize="12px"
                       />
@@ -313,7 +343,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     alt=""
                     style={{ cursor: 'pointer' }}
                     onClick={() => {
-                      getUserActivity();
+                      getUserActivity(
+                        hoveredEvents?.[0]?.resource?.member?.teamMemberId ?? ''
+                      );
                       setIsOpenActivities(true);
                       setAnchorEl(null);
                     }}
@@ -430,6 +462,14 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           closeActivities={() => {
             setIsOpenActivities(false);
           }}
+          routes={`Routes: ${hoveredEvents?.[0]?.resource?.route
+            ?.slice(0, 3)
+            ?.map((x) => x?.name)
+            ?.join(',')} ${
+            hoveredEvents?.[0]?.resource?.route?.length > 3
+              ? `+ ${hoveredEvents?.[0]?.resource?.route?.length - 3}`
+              : ''
+          }`}
         />
       )}
     </div>

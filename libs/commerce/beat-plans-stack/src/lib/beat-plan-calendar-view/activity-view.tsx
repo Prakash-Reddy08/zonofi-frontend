@@ -25,6 +25,7 @@ interface ActivityViewProps {
     label: string;
   }[];
   closeActivities: () => void;
+  routes: string;
 }
 export const ActivityView = (props: ActivityViewProps) => {
   const {
@@ -34,6 +35,7 @@ export const ActivityView = (props: ActivityViewProps) => {
     getUserActivity,
     selectedTeamMembers,
     closeActivities,
+    routes,
   } = props;
   const { selectedDate, VisitsRes } = activityData;
   const [selectedMember, setSelectedMember] = useState('');
@@ -104,11 +106,8 @@ export const ActivityView = (props: ActivityViewProps) => {
                   fontStyle="semibold"
                   fontSize="16px"
                 />
-                <GetString
-                  text={`Route: blaw blaw`}
-                  fontColor="#595959"
-                  fontSize="12px"
-                />
+
+                <GetString text={routes} fontColor="#595959" fontSize="12px" />
               </div>
             </div>
             <div
@@ -147,11 +146,13 @@ export const ActivityView = (props: ActivityViewProps) => {
       >
         <ZoSelect
           options={[
-            { label: 'All Team Members', value: 'All Team Members' },
+            // { label: 'All Team Members', value: 'All Team Members' },
             ...tmOptions,
           ]}
           value={
-            !_.isEmpty(selectedMember) ? selectedMember : 'All Team Members'
+            !_.isEmpty(selectedMember)
+              ? selectedMember
+              : selectedTeamMembers?.[0]?.value
           }
           onSelectValue={(val) => {
             const id = selectedTeamMembers?.find(
@@ -282,8 +283,7 @@ export const ActivityView = (props: ActivityViewProps) => {
               fontStyle="semibold"
             />
             <GetString
-              text="there’s 
-              no data to display."
+              text="there’s no data to display pls try with diffrent team member or date."
               fontColor="#262626"
               fontSize="14px"
               style={{ width: '100%', ...globalStyles.mT8 }}
