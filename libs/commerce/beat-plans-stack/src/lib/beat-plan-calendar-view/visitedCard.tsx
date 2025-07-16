@@ -82,17 +82,17 @@ const VisitedCard = (props: VisitedCarsProps) => {
     }
   };
 
-  useEffect(() => {
-    const fetchLocation = async () => {
-      if (visits?.lat && visits?.lng && !locationFetched.current) {
-        locationFetched.current = true;
-        const loc = await getLocation(Number(visits?.lat), Number(visits?.lng));
-        setLocation(loc);
-      }
-    };
+  // useEffect(() => {
+  //   const fetchLocation = async () => {
+  //     if (visits?.lat && visits?.lng && !locationFetched.current) {
+  //       locationFetched.current = true;
+  //       const loc = await getLocation(Number(visits?.lat), Number(visits?.lng));
+  //       setLocation(loc);
+  //     }
+  //   };
 
-    fetchLocation();
-  }, [visits?.lat, visits?.lng]);
+  //   fetchLocation();
+  // }, [visits?.lat, visits?.lng]);
   return (
     <>
       <div className="visited-card">
@@ -348,9 +348,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
               <img alt="order-add" src={SHARED_SVGS.PaymentCollect} />
               <div className="visited-card-user-info">
                 <GetString
-                  text={`${moment(payment.paymentDate)
-                    .utc()
-                    .format('h:mm A')} Payment Collected`}
+                  text={`${moment(payment.paymentDate).format(
+                    'h:mm A'
+                  )} Payment Collected`}
                   fontSize="12px"
                   fontStyle="semibold"
                   fontColor="#151515"

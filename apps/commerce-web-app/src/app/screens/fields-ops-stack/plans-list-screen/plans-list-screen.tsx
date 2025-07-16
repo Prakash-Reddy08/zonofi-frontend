@@ -241,7 +241,13 @@ export const PlanListScreen: React.FC = () => {
   };
 
   return (
-    <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
+    <div
+      style={{
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColumn,
+        flex: 1,
+      }}
+    >
       <FieldsOpsHeader />
       <div className="beat-plan-screen">
         <div
@@ -348,7 +354,9 @@ export const PlanListScreen: React.FC = () => {
                         />
                       }
                       onClick={() => {
-                        navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
+                        navigate(
+                          CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE
+                        );
                       }}
                       sx={{
                         color: '#fff',

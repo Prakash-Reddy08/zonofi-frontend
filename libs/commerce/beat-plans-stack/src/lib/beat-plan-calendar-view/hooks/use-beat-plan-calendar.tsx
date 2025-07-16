@@ -173,23 +173,24 @@ export function useBeatPlanCalendar({
 
   useEffect(() => {
     if (currentMonth || selectedFolderId || selectedRouteIds) {
+      setIsOpenActivities(false);
       onFetchByRoute(selectedRouteIds, selectedFolderId, monthStart, monthEnd);
     }
   }, [currentMonth, selectedFolderId, selectedRouteIds]);
 
-  useEffect(() => {
-    getUserColckIn({
-      sellerWorkspaceId: workSpace.id,
-      teamMemberId: '',
-      startDate: moment(hoveredEvents?.[0]?.date)
-        ?.format('YYYY-MM-DD')
-        ?.toString(),
-      endDate: moment(hoveredEvents?.[0]?.date)
-        ?.add(1, 'day')
-        ?.format('YYYY-MM-DD')
-        .toString(),
-    });
-  }, [hoveredEvents]);
+  // useEffect(() => {
+  //   getUserColckIn({
+  //     sellerWorkspaceId: workSpace.id,
+  //     teamMemberId: '',
+  //     startDate: moment(hoveredEvents?.[0]?.date)
+  //       ?.format('YYYY-MM-DD')
+  //       ?.toString(),
+  //     endDate: moment(hoveredEvents?.[0]?.date)
+  //       ?.add(1, 'day')
+  //       ?.format('YYYY-MM-DD')
+  //       .toString(),
+  //   });
+  // }, [hoveredEvents]);
 
   const getLocationStatus = (locationStatus: any) => {
     switch (locationStatus) {
@@ -285,22 +286,22 @@ export function useBeatPlanCalendar({
     }
   };
 
-  useEffect(() => {
-    const data = useActivityRes?.data
-      ?.map((x) => x?.visits)
-      .flat()
-      ?.filter((visit) => visit.id === updateCustomer)
-      .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
-    data && setUpdateCustomerLatLng(data);
-    const fetchLocation = async () => {
-      if (data?.lat && data?.lng) {
-        const loc = await getLocation(Number(data?.lat), Number(data?.lng));
-        setLocation(loc);
-      }
-    };
+  // useEffect(() => {
+  //   const data = useActivityRes?.data
+  //     ?.map((x) => x?.visits)
+  //     .flat()
+  //     ?.filter((visit) => visit.id === updateCustomer)
+  //     .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
+  //   data && setUpdateCustomerLatLng(data);
+  //   const fetchLocation = async () => {
+  //     if (data?.lat && data?.lng) {
+  //       const loc = await getLocation(Number(data?.lat), Number(data?.lng));
+  //       setLocation(loc);
+  //     }
+  //   };
 
-    fetchLocation();
-  }, [updateCustomer]);
+  //   fetchLocation();
+  // }, [updateCustomer]);
 
   const selectedTeamMembers = hoveredEvents?.map((x) => ({
     value: x?.resource?.member?.teamMemberId,
