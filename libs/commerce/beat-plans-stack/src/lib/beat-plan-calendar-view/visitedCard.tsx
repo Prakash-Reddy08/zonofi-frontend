@@ -124,7 +124,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
             />
           </div>
         </div>
-        <div style={{ border: '1px solid #F5F5F5', margin: '0 -16px' }} />
+        <div
+          style={{ border: '1px solid rgb(218 213 213)', margin: '0 -12px' }}
+        />
 
         <div
           style={{
