@@ -121,6 +121,7 @@ export const useProductList = () => {
             sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
             sortDirection:
               appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
+            includeFacets: true,
             includeCategoryTreeList: true,
             ...(searchKeyRef.current?.length === 0
               ? {

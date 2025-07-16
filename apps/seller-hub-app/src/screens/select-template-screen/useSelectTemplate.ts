@@ -19,9 +19,7 @@ export const useSelectTemplate = () => {
     useGenerateProductCatalogPDFMutation();
 
   const [selectedTemplate, setSelectedTemplate] =
-    useState<SelectedTemplateType>(
-      SelectedTemplateType.PARENT_PRODUCT_CATALOGUE
-    );
+    useState<SelectedTemplateType>(SelectedTemplateType.PRODUCT_CATALOGUE);
   const [showPDFDrawer, setShowPDFDrawer] = useState<boolean>(false);
   const [generatedPDF, setGeneratedPDF] = useState<string | null>(null);
 
