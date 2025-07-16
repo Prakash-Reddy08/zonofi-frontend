@@ -116,7 +116,8 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
           rightText={'Reset'}
           isVisible={showCalender}
           onRightAction={() => {
-            setShowCalender(false), setDateRangeSelection(null);
+            setShowCalender(false);
+            setDateRangeSelection(null);
           }}
           children={
             <DateRangeSelector
