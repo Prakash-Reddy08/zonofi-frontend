@@ -49,7 +49,6 @@ export const useJTBDTourController = () => {
       sellerWorkspaceId: workspaceId,
     });
     dispatch(updateCurrentChannel(channelId));
-    dispatch(updateCurrentTooltipId(''));
   }, [channelId, customerId]);
 
   const tooltipBtnClick = useCallback(() => {
@@ -61,7 +60,6 @@ export const useJTBDTourController = () => {
         event: currentEvent,
       },
     });
-    dispatch(updateCurrentTooltipIndex(10));
   }, [currentEvent]);
 
   const steps = useMemo(() => {
@@ -74,6 +72,7 @@ export const useJTBDTourController = () => {
           data: {
             ...step?.data,
             onClick: () => {
+              step?.data?.onClick();
               tooltipBtnClick();
             },
             secondaryBtnClick: createTrailOrder,
@@ -85,6 +84,7 @@ export const useJTBDTourController = () => {
           data: {
             ...step?.data,
             onClick: () => {
+              step?.data?.onClick();
               tooltipBtnClick();
             },
           },
