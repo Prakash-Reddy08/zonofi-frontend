@@ -578,9 +578,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
                 address: item?.address || 'Address not available',
-                invitationNotSent: item?.status === 'N' ?? false,
-                invitationSent: item?.status === 'P' ?? false,
-                newEntry: item?.status === 'M' ?? false,
+                invitationNotSent: item?.status === 'N',
+                invitationSent: item?.status === 'P',
+                newEntry: item?.status === 'M',
                 isLocked: item?.isActive === 0,
               }}
               index={index}

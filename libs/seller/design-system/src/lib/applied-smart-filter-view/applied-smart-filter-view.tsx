@@ -574,8 +574,7 @@ export const AppliedSmartFilterView: React.FC<AppliedSmartFilterViewProps> = ({
                         boxShadow: 'none',
                         margin: 'auto',
                         '&:hover': {
-                          backgroundColor:
-                            'rgb(52, 167, 232)' || 'rgb(52, 167, 232)', // Hover color
+                          backgroundColor: 'rgb(52, 167, 232)', // Hover color
                           boxShadow: 'none',
                         },
                       }}

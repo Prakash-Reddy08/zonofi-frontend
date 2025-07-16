@@ -280,7 +280,9 @@ export const useOrderReceiptDrawerHook = ({ publishMessage }) => {
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
-            customerIds: [currentChannel?.customerId] || [],
+            customerIds: currentChannel?.customerId
+              ? [currentChannel?.customerId]
+              : [],
             importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
           },
           includeProductInfo: true,
