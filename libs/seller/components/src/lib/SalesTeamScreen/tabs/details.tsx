@@ -386,7 +386,9 @@ export const Details = (props: DetailsProps) => {
                         ? setUserType({ id: '', name: '' })
                         : setUserType({ id: val?.id, name: val?.name });
                     }}
-                    placeholder={userType.name !== '' ? '' : 'Select User Type'}
+                    placeholder={
+                      userType?.name !== '' ? '' : 'Select User Type'
+                    }
                     customInputStyle={{ minHeight: '44px' }}
                   />
                 )}
