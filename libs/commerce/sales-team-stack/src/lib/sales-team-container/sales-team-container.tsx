@@ -285,7 +285,7 @@ export const SalesTeamContainer: React.FC = () => {
           pageSize: pageSize,
         }}
         search={{
-          placeholderText: 'Search by Team Member',
+          placeholderText: 'Search by Team Member, Mobile Number',
           searchActiveScreen: 'campaignScreen',
         }}
         headingStyle={{
