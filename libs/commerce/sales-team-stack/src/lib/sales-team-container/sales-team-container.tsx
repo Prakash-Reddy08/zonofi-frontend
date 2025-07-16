@@ -153,6 +153,7 @@ export const SalesTeamContainer: React.FC = () => {
                     contentStyle={{ maxHeight: 350 }}
                     closeOnDocumentClick
                     nested
+                    arrow={false}
                   >
                     {selectedId === eachSales?.id && (
                       <div className="sales-team-assign-plan-container">
