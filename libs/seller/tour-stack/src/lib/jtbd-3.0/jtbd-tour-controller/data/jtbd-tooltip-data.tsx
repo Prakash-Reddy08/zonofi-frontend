@@ -221,6 +221,48 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
         },
       },
     ],
+    'assign-category': [
+      {
+        target:
+          '.create-product-pop-up .create-product-pop-up-item:nth-child(8)',
+        spotlightPadding: 7,
+        disableBeacon: true,
+        disableOverlay: true,
+        offset: 0,
+        floaterProps: {
+          hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '-6.2%',
+            },
+          },
+        },
+        content: (
+          <div className="jtbd-tour-guide-popup-container-content">
+            <span className="primary-font-semibold jtbd-tour-guide-popup-container-content-title">
+              Assign Category
+            </span>
+            <span className="primary-font-regular jtbd-tour-guide-popup-container-content-description">
+              Now click on assign category for product categorization
+            </span>
+          </div>
+        ),
+        placement: 'bottom-start',
+        spotlightClicks: true,
+        data: {
+          arrowDirection: 'top-end',
+          moduleStartTooltip: 6,
+          step: 3,
+          totalSteps: 3,
+          goBack: false,
+          showBorder: true,
+          buttonName: 'Ok, Got it',
+          onClick: () => {
+            dispatch(updateCurrentTooltipIndex(10));
+          },
+        },
+      },
+    ],
     'add-schemes': [
       {
         target: '.jtbd-add-trail-schemes-button',
