@@ -279,7 +279,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 ...globalStyles.flexRowAlCenter,
               }}
             >
-              {currentStep === 'Products' && (
+              {(currentStep === 'Products' || currentStep === 'Customers') && (
                 <DualButton
                   primary={{
                     text: 'Skip',

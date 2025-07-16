@@ -5,7 +5,9 @@ import {
   dispatch,
   getCurrentStepId,
   getJTBDDataFromFirebase,
+  getJTBDEvents,
   getTourDataFromFirbase,
+  getWorkspaceId,
   JTBDTourData,
   updateCurrentJTBDEvent,
   updateCurrentStepId,
@@ -16,6 +18,7 @@ import {
   updateIsTourActive,
   updateJTBDEvents,
   useAppSelector,
+  useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { WelcomeHighlightCard } from '@zonofi/seller-components';
@@ -36,8 +39,11 @@ type Status = 'in-progress' | 'not-started' | 'completed';
 export const WelcomeScreen = () => {
   const navigate = useNavigate();
   const currentStepId = useAppSelector(getCurrentStepId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const tourData = useAppSelector(getTourDataFromFirbase);
+  const jtbdEvents = useAppSelector(getJTBDEvents);
+  const [fetchEventReq] = useFetchEventsMutation();
 
   const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
     {
@@ -126,6 +132,17 @@ export const WelcomeScreen = () => {
       onBtnClick: () => {},
     },
   ];
+
+  useEffect(() => {
+    fetchEventReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        events: jtbdEvents,
+      },
+    });
+  }, []);
 
   return (
     <div
