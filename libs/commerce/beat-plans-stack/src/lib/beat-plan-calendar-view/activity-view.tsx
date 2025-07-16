@@ -152,7 +152,7 @@ export const ActivityView = (props: ActivityViewProps) => {
           value={
             !_.isEmpty(selectedMember)
               ? selectedMember
-              : selectedTeamMembers?.[0]?.value
+              : selectedTeamMembers?.[0]?.label
           }
           onSelectValue={(val) => {
             const id = selectedTeamMembers?.find(
@@ -286,7 +286,11 @@ export const ActivityView = (props: ActivityViewProps) => {
               text="there’s no data to display pls try with diffrent team member or date."
               fontColor="#262626"
               fontSize="14px"
-              style={{ width: '100%', ...globalStyles.mT8 }}
+              style={{
+                width: '100%',
+                ...globalStyles.mT8,
+                textAlign: 'center',
+              }}
             />
           </div>
         )}
