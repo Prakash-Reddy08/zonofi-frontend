@@ -4,7 +4,7 @@ import {
   SHARED_SVGS,
   globalStyles,
 } from '@zonofi/shared';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
@@ -71,6 +71,10 @@ export const ActivityView = (props: ActivityViewProps) => {
       label: x?.label,
       value: x?.label,
     })) ?? [];
+
+  useEffect(() => {
+    setSelectedMember('');
+  }, [selectedTeamMembers]);
 
   return (
     <div className="beat-plans-calender-activity-view">
