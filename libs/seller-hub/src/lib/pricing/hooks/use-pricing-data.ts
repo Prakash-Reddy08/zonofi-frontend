@@ -141,6 +141,7 @@ export const usePricingData = (pathname: string) => {
     pageNo,
     isLoading,
     isPageLoading,
+    pricingType,
 
     // Refs
     lastItemRef,

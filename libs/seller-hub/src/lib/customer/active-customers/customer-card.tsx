@@ -16,6 +16,7 @@ interface CustomerCardProps {
   selectedItem?: boolean;
   titleKey?: string;
   fallbackKeys?: string[];
+  showCountryCode?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -28,6 +29,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   selectedItem = false,
   titleKey = '',
   fallbackKeys = [''],
+  showCountryCode = false,
 }) => {
   const getDisplayTitle = (data: any): string => {
     if (data[titleKey]) return data[titleKey];
@@ -99,7 +101,10 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             </View>
 
             <Text className="customer-details-phone font-regular">
-              {customer?.phone?.slice(3)}
+              {showCountryCode && customer?.phone && `+91 `}
+              {customer?.phone?.startsWith('+91')
+                ? customer?.phone?.slice(3)
+                : customer?.phone}
             </Text>
           </View>
           <img src={SVGS.ArrowLeft} width={20} height={20} alt="arrow" />

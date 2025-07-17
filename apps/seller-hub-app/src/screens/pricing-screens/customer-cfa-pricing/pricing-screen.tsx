@@ -11,6 +11,7 @@ import {
   SpinnerLoader,
   CommonButton,
   usePricingData,
+  PricingType,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
@@ -27,6 +28,7 @@ export const PricingScreen: React.FC = () => {
     isLoading,
     isPageLoading,
     lastItemRef,
+    pricingType,
     onCustomerSelect,
     onScroll,
     setShowSearch,
@@ -84,6 +86,7 @@ export const PricingScreen: React.FC = () => {
                 selectedItem={selectedItems?.id === item.id}
                 titleKey="companyName"
                 fallbackKeys={['supplierName']}
+                showCountryCode={pricingType === PricingType.CFA}
               />
             ))}
             <View ref={lastItemRef} />
