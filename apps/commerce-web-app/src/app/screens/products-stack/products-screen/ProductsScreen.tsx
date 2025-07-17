@@ -216,8 +216,7 @@ export const ProductsScreen: React.FC = () => {
   useEffect(() => {
     if (
       isJTBDTourActive &&
-      (currentTooltipId === 'manage-prices' ||
-        currentTooltipId === 'assign-category') &&
+      currentTooltipId === 'manage-prices' &&
       currentTooltipIndex === 0
     ) {
       setPopup(true);
