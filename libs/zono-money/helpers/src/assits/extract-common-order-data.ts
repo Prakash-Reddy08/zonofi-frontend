@@ -91,6 +91,13 @@ export const extractDataFromOrder = (
       adjustedPrice,
       productImage: productVariant?.assetUrl,
       orderLineId,
+      facets: productVariant?.facetValues?.map((f) => {
+        return {
+          facetName: f?.facet?.name,
+          facetValue: f?.name,
+          facetValueCode: f?.code,
+        };
+      }),
     };
   });
 

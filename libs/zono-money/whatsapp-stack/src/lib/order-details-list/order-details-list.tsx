@@ -53,6 +53,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     openProductDetails,
     hidePrice,
   } = useOrderDetailsList(orderDetails, isCart, showImage, showPrice);
+
   const showPrices = useMemo(
     () =>
       [
@@ -64,6 +65,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         : true,
     [orderDetails, showPrice]
   );
+
+  console.log('orderDetails: ', orderDetails);
 
   return orderDetails?.lines?.map((item, index) => {
     return (

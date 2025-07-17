@@ -140,6 +140,16 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  facetValues: {
+    id: number;
+    code: string;
+    name: string;
+    facet: {
+      id: number;
+      code: string;
+      name: string;
+    };
+  }[];
 }
 
 export interface TaxLine {
