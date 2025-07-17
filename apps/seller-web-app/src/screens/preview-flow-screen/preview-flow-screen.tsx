@@ -1,9 +1,8 @@
-import { CustomSvg, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './preview-flow-screen.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
-import { dispatch, updateIsPreviewFlowOpen } from '@zonofi/seller-rtk-store';
 
 export const PreviewFlowScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -57,10 +56,7 @@ export const PreviewFlowScreen: React.FC = () => {
             </span>
           </div>
           <div className="preview-card card-5">
-            <CustomSvg
-              svg={SHARED_SVGS.OrderIconComponent}
-              colors={{ fill: '#262626', stroke: '#262626' }}
-            />
+            <SHARED_SVGS.OrderIconComponent stroke="#262626" />
             <span className="preview-card-text">
               Step on how customer place the order from whatsApp.
             </span>
@@ -81,7 +77,6 @@ export const PreviewFlowScreen: React.FC = () => {
         <ZoButton
           className="preview-flow-screen-footer-button primary-font-semibold"
           onClick={() => {
-            dispatch(updateIsPreviewFlowOpen(false));
             navigate(-1);
           }}
           label={'Ok, Got it'}
