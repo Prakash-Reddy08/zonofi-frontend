@@ -44,7 +44,6 @@ interface CatalogListProps {
   showPrice: boolean;
   listView: boolean;
   catalogueView: CatalogueView;
-  isParentView: boolean;
 }
 
 export const CatalogList: React.FC<CatalogListProps> = ({
@@ -58,7 +57,6 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   showPrice,
   listView,
   catalogueView,
-  isParentView,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -102,9 +100,9 @@ export const CatalogList: React.FC<CatalogListProps> = ({
     }
 
     const parentInfo = {
-      isParent: item?.variantCount > 1,
-      isAddedToCart: false,
-      accQty: 0,
+      isParent: item?.pvIds?.length > 1,
+      isAddedToCart: item?.accQty > 0,
+      accQty: item?.accQty,
       onClick: () =>
         openProductDetails(item?.productId, item?.productVariantId),
     };
@@ -165,15 +163,17 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 >
                   {item?.name}
                 </span>
-                <div className="catalog-list-item-facets">
-                  {item?.facets?.map((f) => {
-                    return (
-                      <span className="catalog-list-item-facets-facet">
-                        {f?.name}: {f?.values?.[0]?.facetValue}
-                      </span>
-                    );
-                  })}
-                </div>
+                {item?.pvIds?.length === 1 && (
+                  <div className="catalog-list-item-facets">
+                    {item?.facets?.map((f) => {
+                      return (
+                        <span className="catalog-list-item-facets-facet">
+                          {f?.name}: {f?.values?.[0]?.facetValue}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
                 {showPrice && (
                   <span className="catalog-list-item-info-price-container font-primary-semibold">
                     {showStrikeThroughPrice ? (

@@ -70,6 +70,32 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
     }
   };
 
+  if (parentInfo?.isParent) {
+    return parentInfo?.isAddedToCart ? (
+      <button
+        className={`catalog-list-item${
+          listView ? '-grid-' : '-'
+        }add-to-cart catalog-list-item${
+          listView ? '-grid-' : '-'
+        }add-to-cart-active font-primary-semibold`}
+        onClick={(e) => onClickAddBtn(e)}
+      >
+        <img src={SVGS.CartSmall} />
+        <span>{parentInfo?.accQty}</span>
+        <img src={SVGS.RightArrowBlue} />
+      </button>
+    ) : (
+      <button
+        className={`catalog-list-item${
+          listView ? '-grid-' : '-'
+        }add-to-cart font-primary-semibold`}
+        onClick={(e) => onClickAddBtn(e)}
+      >
+        <span>Add</span>
+      </button>
+    );
+  }
+
   return item?.isAddedToCart ? (
     <div
       className={`catalog-list-item${

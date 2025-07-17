@@ -118,7 +118,6 @@ export const CatalogScreen: React.FC = () => {
               showImage={showImage}
               showPrice={showPrice}
               listView={listView}
-              isParentView={isParentView}
             />
             <div ref={lastItemRef} className="lastItemRef" />
           </div>

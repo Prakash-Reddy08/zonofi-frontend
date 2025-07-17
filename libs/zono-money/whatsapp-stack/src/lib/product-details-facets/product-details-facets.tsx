@@ -34,6 +34,7 @@ export const ProductDetailsFacets: React.FC<ProductDetailsFacetsProps> = ({
                         fValue?.facetValue
                       )
                     }
+                    key={index}
                   >
                     <span className="font-primary ">{fValue?.facetValue}</span>
                   </div>

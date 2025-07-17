@@ -490,7 +490,8 @@ export const useCatalogScreen = () => {
             categories: product?.categories,
             productId: product?.productId,
             facets: product?.facets,
-            variantCount: item?.productVariants?.length,
+            pvIds: item?.productVariants?.map((i) => i?.productVariantId),
+            accQty: 0,
           };
         });
 
@@ -841,7 +842,8 @@ export const useCatalogScreen = () => {
             categories: pv?.categories,
             productId: pv?.productId,
             facets: pv?.facets,
-            variantCount: item?.productVariants?.length,
+            pvIds: item?.productVariants?.map((i) => i?.productVariantId),
+            accQty: 0,
           };
         }
       );
@@ -937,7 +939,8 @@ export const useCatalogScreen = () => {
             categories: item?.categories,
             productId: item?.productId,
             facets: item?.facets,
-            variantCount: 0,
+            pvIds: [],
+            accQty: 0,
           };
         })
       );
@@ -988,33 +991,39 @@ export const useCatalogScreen = () => {
           );
         }
       });
-      setProductsList((prevState) => {
-        return prevState?.map((item) => {
-          let isAddedToCart = false;
-          let addedQty = 0;
-          let lineInOrder: LineInOrder = null;
-          let selectedOrder = linesInOrder?.filter(
-            (line) => item?.productVariantId === line?.productVariantId
-          )?.[0];
-          if (selectedOrder) {
-            isAddedToCart = true;
-            addedQty = selectedOrder?.quantity;
-            lineInOrder = {
-              quantity: selectedOrder?.quantity,
-              orderId: selectedOrder?.orderId,
-              productVariantId: selectedOrder?.productVariantId,
-              orderLineId: selectedOrder?.orderLineId,
-              poFileId: selectedOrder?.poFileId,
+      if (linesInOrder?.length !== 0) {
+        setProductsList((prevState) => {
+          return prevState?.map((item) => {
+            let isAddedToCart = false;
+            let addedQty = 0;
+            let lineInOrder: LineInOrder = null;
+            let selectedOrder = linesInOrder?.filter(
+              (line) => item?.productVariantId === line?.productVariantId
+            )?.[0];
+            let allVariantsQtyAddedToCart = linesInOrder
+              .filter((line) => item?.pvIds?.includes(line.productVariantId))
+              .reduce((sum, item) => sum + item?.quantity, 0);
+            if (selectedOrder) {
+              isAddedToCart = true;
+              addedQty = selectedOrder?.quantity;
+              lineInOrder = {
+                quantity: selectedOrder?.quantity,
+                orderId: selectedOrder?.orderId,
+                productVariantId: selectedOrder?.productVariantId,
+                orderLineId: selectedOrder?.orderLineId,
+                poFileId: selectedOrder?.poFileId,
+              };
+            }
+            return {
+              ...item,
+              isAddedToCart: isAddedToCart,
+              addedQty: addedQty,
+              lineInOrder: lineInOrder,
+              accQty: allVariantsQtyAddedToCart,
             };
-          }
-          return {
-            ...item,
-            isAddedToCart: isAddedToCart,
-            addedQty: addedQty,
-            lineInOrder: lineInOrder,
-          };
+          });
         });
-      });
+      }
     }
     if (cartSummaryAPIResponse?.isSuccess) {
       setOrderSummary({
