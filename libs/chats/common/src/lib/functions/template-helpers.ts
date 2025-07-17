@@ -7,7 +7,6 @@ import {
   templateSchemaV3,
   transformSchemaV2toV1,
   transformSchemaV3toV1,
-  Strings,
 } from '@zonofi/common';
 import {
   BannerTypeKeys,
@@ -17,6 +16,7 @@ import {
   TemplateKeys,
 } from '../types';
 import { DocumentRequest } from '@zonofi/seller-rtk-store';
+import i18next from 'i18next';
 
 export const getValidTemplate = (
   template: MsgTemplate,
@@ -98,35 +98,35 @@ export const getCampaignStatus = (
       return {
         type: 'order_approved',
         timetoken: actions['Approved'],
-        text: Strings.VIEW_ORDER,
+        text: i18next.t('chats:VIEW_ORDER'),
       };
     }
     if ('SubmittedByCustomer' in actions) {
       return {
         type: 'order_submitted',
         timetoken: actions['SubmittedByCustomer'],
-        text: Strings.ACCEPT_ORDER,
+        text: i18next.t('chats:ACCEPT_ORDER'),
       };
     }
     if ('AddingItems' in actions) {
       return {
         type: 'order_draft',
         timetoken: actions['AddingItems'],
-        text: Strings.CHECKOUT_ORDER,
+        text: i18next.t('chats:CHECKOUT_ORDER'),
       };
     }
     if ('EX_MESSAGE_ENGAGED' in actions || 'MESSAGE_ENGAGED' in actions) {
       return {
         type: 'engaged',
         timetoken: actions['EX_MESSAGE_ENGAGED'] || actions['MESSAGE_ENGAGED'],
-        text: Strings.CONVERT_CREATE_ORDER,
+        text: i18next.t('chats:CONVERT_CREATE_ORDER'),
       };
     }
     if ('EX_MESSAGE_SEEN' in actions || 'MESSAGE_SEEN' in actions) {
       return {
         type: 'impression',
         timetoken: actions['EX_MESSAGE_SEEN'] || actions['MESSAGE_SEEN'],
-        text: Strings.ENGAGE_CREATE_ORDER,
+        text: i18next.t('chats:ENGAGE_CREATE_ORDER'),
       };
     }
   }

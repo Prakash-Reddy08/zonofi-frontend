@@ -95,6 +95,8 @@
     "rn-emoji-keyboard": "*",
     "react-native-element-dropdown": "*",
     "@legendapp/list": "*",
-    "dayjs": "*"
+    "dayjs": "*",
+    "i18next": "*",
+    "react-i18next": "*"
   }
 }

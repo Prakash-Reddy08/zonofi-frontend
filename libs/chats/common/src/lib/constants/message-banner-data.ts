@@ -1,29 +1,29 @@
-import { Strings } from '@zonofi/common';
 import { BannerData } from '../types';
+import i18next from 'i18next';
 
 export const MESSAGE_BANNER_DATA: BannerData = {
   impression: {
-    displayText: Strings.IMPRESSION,
+    displayText: i18next.t('chats:IMPRESSION'),
     icon: 'Impression',
     color: '#164B68',
   },
   engaged: {
-    displayText: Strings.ENGAGED,
+    displayText: i18next.t('chats:ENGAGED'),
     icon: 'Engaged',
     color: '#3F1B73',
   },
   order_draft: {
-    displayText: Strings.ORDERED_DRAFT,
+    displayText: i18next.t('chats:ORDERED_DRAFT'),
     icon: 'Ordered',
     color: '#135439',
   },
   order_submitted: {
-    displayText: Strings.ORDERED_SUBMITTED,
+    displayText: i18next.t('chats:ORDERED_SUBMITTED'),
     icon: 'Ordered',
     color: '#135439',
   },
   order_approved: {
-    displayText: Strings.ORDERED_ACCEPTED,
+    displayText: i18next.t('chats:ORDERED_ACCEPTED'),
     icon: 'Ordered',
     color: '#135439',
   },

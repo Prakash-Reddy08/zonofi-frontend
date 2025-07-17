@@ -3,7 +3,7 @@ import { forwardRef, Ref, useMemo } from 'react';
 import { View, Text, Image, ImageSourcePropType, Share } from 'react-native';
 import { BottomSheetModalWrapper, Divider, GradientButton } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { PNGS, SVGS } from '../assets';
 
 interface CustomerSuccessProps {

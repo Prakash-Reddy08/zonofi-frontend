@@ -8,7 +8,7 @@ import {
   chatStyles,
   useGetChatActions,
 } from '@zonofi/chats-common';
-import { FileUploadOutput, colors, isIos, Strings } from '@zonofi/common';
+import { FileUploadOutput, colors, isIos } from '@zonofi/common';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { useGetMediaActions } from '../hooks';
 import { DocumentPickerResponse } from 'react-native-document-picker';
@@ -26,6 +26,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
 import { isUndefined } from 'lodash';
+import i18next from 'i18next';
 
 interface ChatActionMenuProps {
   onClose: () => void;
@@ -147,22 +148,25 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
         ({ id }) => !quickActionKeys.includes(id)
       );
       const sendActions = rest
-        .filter(({ title }) => title.includes(Strings.SEND))
+        .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
         .map((x) => ({
           ...x,
-          title: x.title.replace(Strings.SEND, '').trim(),
+          title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
         }));
       const otherActions = rest.filter(
-        ({ title }) => !title.includes(Strings.SEND)
+        ({ title }) => !title.includes(i18next.t('chats:SEND'))
       );
       return { quickActions, sendActions, otherActions };
     }
     const sendActions = chatActions
-      .filter(({ title }) => title.includes(Strings.SEND))
-      .map((x) => ({ ...x, title: x.title.replace(Strings.SEND, '').trim() }));
+      .filter(({ title }) => title.includes(i18next.t('chats:SEND')))
+      .map((x) => ({
+        ...x,
+        title: x.title.replace(i18next.t('chats:SEND'), '').trim(),
+      }));
 
     const otherActions = chatActions.filter(
-      ({ title }) => !title.includes(Strings.SEND)
+      ({ title }) => !title.includes(i18next.t('chats:SEND'))
     );
     return { sendActions, otherActions };
   }, [chatActions, isCustomerCheckedIn, loggedInUser]);
@@ -190,7 +194,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
-            SEND
+            {i18next.t('chats:SEND')}
           </Text>
           <OptionsList options={sendActions} onClose={onClose} />
         </>
