@@ -31,27 +31,37 @@ import { debounce, isEmpty } from 'lodash';
 export const CustomerPricingScreen: React.FC = () => {
   const [showSearch, setShowSearch] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerData>();
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
-  const searchKeyRef = useRef(searchKey);
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
 
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchValue(value);
+      }, 500),
+    []
+  );
+
   useEffect(() => {
-    searchKeyRef.current = searchKey;
+    debouncedFunction(searchKey);
   }, [searchKey]);
 
   const fetchCustomers = useCallback(
     (params: { pageNo: number; pageSize: number }) => {
       getCustomerListApi({
         workspaceId: sellerWorkspaceId,
-        // ...(searchKeyRef.current ? { searchKey: searchKeyRef.current } : {}),
+        ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
         ...params,
       });
     },
-    []
+    [debouncedSearchValue]
   );
+
   const memoizedCustomerData = useMemo(() => {
     return customerListApiResponse?.data?.customers ?? [];
   }, [customerListApiResponse?.data?.customers]);
@@ -67,7 +77,7 @@ export const CustomerPricingScreen: React.FC = () => {
     apiResponseData: memoizedCustomerData,
     isLoading: customerListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey],
+    dependencies: [debouncedSearchValue],
     isError: customerListApiResponse.isError,
   });
 
