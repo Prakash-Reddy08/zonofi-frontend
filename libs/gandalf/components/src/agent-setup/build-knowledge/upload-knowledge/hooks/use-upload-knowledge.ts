@@ -169,6 +169,8 @@ export const useUploadKnowledge = ({
         setTrainingCompleted(true);
         toast.error('Training timeout - please try again');
       }, 60000);
+    } else {
+      setTrainingCompleted(true);
     }
   }, [s3Keys, workspaceId, getIndexingStatusReq]);
 
@@ -244,6 +246,7 @@ export const useUploadKnowledge = ({
     if (embedFilesRes?.isSuccess) {
       // Start training polling instead of navigating
       startTrainingPolling();
+      console.log('test: api success');
     } else if (embedFilesRes?.isError) {
       setIsTraining(false);
       toast.error('Failed to start agent training');
