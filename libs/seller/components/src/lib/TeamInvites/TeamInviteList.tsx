@@ -111,13 +111,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   /* ... assigned customers to a team member related props END...*/
 
-  // const toggleAssignedCustomerToMemberAction = () => {
-  //   setAssignedCustomerToTeamMember((prev) => ({
-  //     ...prev,
-  //     actionType: prev.actionType === 'Assign' ? 'Remove' : 'Assign',
-  //   }));
-  // };
-
   React.useEffect(() => {
     if (toast) {
       setTimeout(() => setToast(false), 5000);
@@ -130,19 +123,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     </Text>
   );
 
-  console.log(teamMemberDetails?.customerList, 'return the teamMemberDetails');
-
-  //  eact.useEffect(() => {?
-  //     if (
-  //       !isEmpty(teamInvitesList) &&
-  //       assignedCustomerToTeamMember.teamMemberId
-  //     ) {
-  //       setTeamMemberDetails((prev) => ({
-  //         ...prev,
-  //         customerList: [],
-  //       }));
-  //     }
-  //   }, [teamInvitesList]);
   React.useEffect(() => {
     setOpenWarningModal(false);
     if (
