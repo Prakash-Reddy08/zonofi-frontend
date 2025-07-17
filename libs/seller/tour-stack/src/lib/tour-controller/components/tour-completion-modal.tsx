@@ -61,7 +61,12 @@ export const TourCompletionModal: React.FC = () => {
     <div className="modal-container-joyride">
       <div className="modal-container-joyride-header">
         <div className="modal-container-joyride-header-icon">
-          <SHARED_SVGS.ChecklistCompletion width={151} height={135} />
+          <img
+            src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/checklist-completion.svg"
+            alt="publish campaign logo"
+            width={151}
+            height={135}
+          />{' '}
         </div>
         <div className="primary-font-semibold modal-container-joyride-header-content">
           <span className="primary-font-semibold modal-container-joyride-header-content-title">

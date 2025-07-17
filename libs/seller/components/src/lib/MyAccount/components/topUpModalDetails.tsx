@@ -269,7 +269,12 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
           <div className="content-divider-vertical" />
           <div className="top-up-modal-content-main-topup">
             <div className="top-up-modal-content-main-topup-img">
-              <SHARED_SVGS.TopupCreditsImage />
+              <img
+                src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/topup-credits-image.svg"
+                alt="publish campaign logo"
+                width={22}
+                height={22}
+              />{' '}
             </div>
             <div className="top-up-modal-content-main-topup-input">
               <div className="top-up-modal-content-main-topup-input-container">
