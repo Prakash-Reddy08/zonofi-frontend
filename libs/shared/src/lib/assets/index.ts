@@ -515,9 +515,6 @@ import { ReactComponent as CheckComp } from './svgs/Check.svg';
 import { ReactComponent as OnBoardingpopuptopIcon } from './svgs/onBoardingpopuptopIcon.svg';
 import { ReactComponent as GrowRevenuWhatsAppIcon } from './svgs/GrowRevenuWhatsAppIcon.svg';
 import { ReactComponent as IncreaseGrowthIcon } from './svgs/IncreaseGrowthIcon.svg';
-import IncreaseGrowthBg from './svgs/increaseGrowth_bg.svg';
-import GrowRevenueBg from './svgs/GrowRevenueBg.svg';
-import ImproveCollectionBg from './svgs/ImproveCollectionBg.svg';
 import { ReactComponent as ImproveCollectionPaymentIcon } from './svgs/ImproveCollectionPaymentIcon.svg';
 import { ReactComponent as AutomateCustomerResponseIcon } from './svgs/AutomateCustomerResponseIcon.svg';
 import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
@@ -547,7 +544,6 @@ import GroupsTabIcon from './svgs/groups-tab-icon.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
 import DeactivateIconRed from './svgs/deactivate.svg';
-import ZohoIcon from './svgs/zoho-icon.svg';
 import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
@@ -785,9 +781,6 @@ export const SHARED_SVGS = {
   IncreaseGrowthIcon,
   ImproveCollectionPaymentIcon,
   AutomateCustomerResponseIcon,
-  IncreaseGrowthBg,
-  GrowRevenueBg,
-  ImproveCollectionBg,
   BuildCustomerListComp,
   CustomersTabIconComponent,
   ChecklistDrawerBackground,
@@ -1210,7 +1203,6 @@ export const SHARED_SVGS = {
   FieldTypeTimeIcon,
   UploadIconFillBlue,
   DeactivateIconRed,
-  ZohoIcon,
   ShopifyIcon,
   RazorpayIcon,
   GoogleSheetIcon,
