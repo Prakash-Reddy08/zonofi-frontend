@@ -113,6 +113,7 @@ export const usePricingData = (pathname: string) => {
 
   useEffect(() => {
     resetAll?.();
+    setSelectedItems(undefined);
   }, [pathname]);
 
   const onCustomerSelect = (item: CustomerData | CfaData) => {
