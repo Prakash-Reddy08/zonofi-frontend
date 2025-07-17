@@ -208,16 +208,16 @@ export const useProductByCustomerList = () => {
 
   const onReplaceProductPress = (product: ProductVariant) => {
     const isOrderReplace =
-      orderInfo.variantType === ProductCardVariant.ORDER_REPLACE;
-    const isOrderMap = orderInfo.variantType === ProductCardVariant.ORDER_MAP;
+      orderInfo?.variantType === ProductCardVariant.ORDER_REPLACE;
+    const isOrderMap = orderInfo?.variantType === ProductCardVariant.ORDER_MAP;
 
     if (!isOrderMap && !isOrderReplace) return;
 
     const lineItem = {
       productVariantId: product.productVariantId,
       quantity: product.minOrderQty,
-      poFileLineId: orderInfo.poFileLineId,
-      ...(isOrderReplace && { orderLineId: orderInfo.orderLineId }),
+      poFileLineId: orderInfo?.poFileLineId,
+      ...(isOrderReplace && { orderLineId: orderInfo?.orderLineId }),
     };
 
     lastActionRef.current = 'replaceProduct';
@@ -226,7 +226,7 @@ export const useProductByCustomerList = () => {
       body: {
         customerId: orderInfo.customerId,
         orderId,
-        poFileId: orderInfo.poFileId,
+        poFileId: orderInfo?.poFileId,
         lines: [lineItem],
       },
     });
