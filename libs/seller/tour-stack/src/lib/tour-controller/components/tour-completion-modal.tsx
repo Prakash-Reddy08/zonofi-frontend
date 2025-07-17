@@ -21,6 +21,7 @@ import {
   redirectChecklistRoutes,
 } from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
+import { getS3AssetUrl } from '@zonofi/common';
 
 export const TourCompletionModal: React.FC = () => {
   const {
@@ -62,11 +63,11 @@ export const TourCompletionModal: React.FC = () => {
       <div className="modal-container-joyride-header">
         <div className="modal-container-joyride-header-icon">
           <img
-            src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/checklist-completion.svg"
-            alt="publish campaign logo"
+            src={getS3AssetUrl('checklist-completion.svg')}
+            alt=""
             width={151}
             height={135}
-          />{' '}
+          />
         </div>
         <div className="primary-font-semibold modal-container-joyride-header-content">
           <span className="primary-font-semibold modal-container-joyride-header-content-title">
