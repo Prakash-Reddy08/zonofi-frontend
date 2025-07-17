@@ -240,7 +240,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                       >
                         <GetString
                           text={
-                            data?.visits?.[0]?.teamMemberDetails?.userType ??
+                            data?.visits?.[0]?.teamMemberDetails?.userRole ??
                             '<Not-Available>'
                           }
                           fontColor="#8C8C8C"

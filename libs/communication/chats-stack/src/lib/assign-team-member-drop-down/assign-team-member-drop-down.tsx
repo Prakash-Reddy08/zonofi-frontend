@@ -217,6 +217,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
       includeInactive: true,
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
     });
   }, [channel?.id]);
 
