@@ -30,6 +30,9 @@ export interface SellerDetails {
   gstValidTill: string;
   planCode: string;
   selectedPlan: string;
+  utmSource: string;
+  utmCampaign: string;
+  utmMedium: string;
 }
 
 export type SellerDetailsBusinessCategory =
