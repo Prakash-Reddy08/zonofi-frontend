@@ -2,6 +2,7 @@ import { toast } from 'react-toastify';
 import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -533,7 +534,7 @@ export const TallyVoucherAPI = async ({
     console.log('trialBalanceResponse: ', trialBalanceResponse);
 
     if (trialBalanceResponse) {
-      trialBalanceResponse = await replaceXmlSpecialCharacters(
+      trialBalanceResponse = await replaceSpecialCharsForNameTags(
         trialBalanceResponse
       );
       console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
