@@ -98,7 +98,7 @@ export const useProductList = () => {
     );
   }, [productsResponse?.data?.products]);
 
-  const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
 
   const onSelectProduct = (productId: number) => {
     setSelectedProducts((prev) => {
@@ -135,13 +135,13 @@ export const useProductList = () => {
                 }
               : {}),
             statusFilter: 'ACTIVE',
-            schemeType,
+            // schemeType,
           },
         });
       },
       300
     );
-  }, [selectedCategories, sellerWorkspaceId, schemeType]);
+  }, [selectedCategories, sellerWorkspaceId]);
 
   useEffect(() => {
     searchKeyRef.current = searchKey;

@@ -24,9 +24,9 @@ export const useInitializeFilters = ({
 
   useEffect(() => {
     if (!open) return;
-    const { sortOptions = {}, listFilter = {} } = filters;
+    const { sortOptions = {} } = filters;
 
-    if (isEmpty(sortOptions) || isEmpty(listFilter)) {
+    if (isEmpty(sortOptions)) {
       const staticSortOptions = SORT_FILTERS[route];
       // const staticListFilter = DEFINED_FILTERS[route];
 
@@ -36,12 +36,11 @@ export const useInitializeFilters = ({
           route,
           filter: {
             sortOptions: staticSortOptions,
-            // listFilter: staticListFilter,
           },
         })
       );
     }
-  }, [open, filters]);
+  }, [open, filters, route]);
 
   const onUpdateFilter = (filter: FiltersPayload) => {
     dispatch(updateFiltersByRoute({ route, filter }));
