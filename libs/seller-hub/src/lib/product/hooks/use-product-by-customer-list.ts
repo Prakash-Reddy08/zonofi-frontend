@@ -62,7 +62,7 @@ export const useProductByCustomerList = () => {
     totalRef.current = null;
   }, [searchKey]);
 
-  const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
 
   const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
     fetchProductsRef.current?.(params);
@@ -93,13 +93,13 @@ export const useProductByCustomerList = () => {
                   ),
                 }
               : {}),
-            schemeType,
+            // schemeType,
           },
         });
       },
       300
     );
-  }, [selectedCategories, sellerWorkspaceId, schemeType]);
+  }, [selectedCategories, sellerWorkspaceId]);
 
   const memoizedProducts = useMemo(() => {
     return (

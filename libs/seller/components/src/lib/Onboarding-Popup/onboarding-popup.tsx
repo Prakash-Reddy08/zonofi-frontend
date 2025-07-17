@@ -1,6 +1,7 @@
 import React from 'react';
 import './onboarding-popup.scss';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
+import { getS3AssetUrl } from '@zonofi/common';
 
 interface OnboardingPopupProps {
   newSellerName: string;
@@ -30,7 +31,9 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
           <ul>
             <li
               className="growRevenue"
-              style={{ backgroundImage: `url(${SHARED_SVGS.GrowRevenueBg})` }}
+              style={{
+                backgroundImage: `url(${getS3AssetUrl('GrowRevenueBg.svg')})`,
+              }}
             >
               <span className="icon">
                 <CustomSvg
@@ -52,7 +55,9 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
             <li
               className="increaseGrowth"
               style={{
-                backgroundImage: `url(${SHARED_SVGS.IncreaseGrowthBg})`,
+                backgroundImage: `url(${getS3AssetUrl(
+                  'increaseGrowth_bg.svg'
+                )})`,
               }}
             >
               <span className="icon">
@@ -75,7 +80,9 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
             <li
               className="increaseGrowth improveCollection"
               style={{
-                backgroundImage: `url(${SHARED_SVGS.ImproveCollectionBg})`,
+                backgroundImage: `url(${getS3AssetUrl(
+                  'ImproveCollectionBg.svg'
+                )})`,
               }}
             >
               <span className="icon">
@@ -100,7 +107,9 @@ export const OnboardingPopup: React.FC<OnboardingPopupProps> = ({
             <li
               className="increaseGrowth automateCustomerResponses"
               style={{
-                backgroundImage: `url(${SHARED_SVGS.ImproveCollectionBg})`,
+                backgroundImage: `url(${getS3AssetUrl(
+                  'ImproveCollectionBg.svg'
+                )})`,
               }}
             >
               <span className="icon">
