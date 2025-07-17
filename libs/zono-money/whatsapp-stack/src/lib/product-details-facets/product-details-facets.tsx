@@ -16,9 +16,17 @@ export const ProductDetailsFacets: React.FC<ProductDetailsFacetsProps> = ({
       {Object.keys(facets)?.map((facet: string, i: number) => {
         return (
           <div className="product-details-facets-facet font-primary" key={i}>
-            <span className="product-details-facets-facet-name ">
-              {`${facets?.[facet]?.facetName || `{NA}`}`}:
-            </span>
+            <div className="product-details-facets-facet-header ">
+              <span className="product-details-facets-facet-name ">
+                {`${facets?.[facet]?.facetName || `{NA}`}`}:{' '}
+              </span>
+              <span className="font-primary-semibold">
+                {
+                  facets?.[facet]?.facetValues?.find((i) => i?.isActive)
+                    ?.facetValue
+                }
+              </span>
+            </div>
             <div className="product-details-facets-facet-list">
               {facets?.[facet]?.facetValues?.map((fValue, index) => {
                 return (
