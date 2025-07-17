@@ -49,7 +49,7 @@ export const AddProductScreen: React.FC = () => {
         onLeftPress: () => navigate(-1),
         leftIcon: <CrossIcon color="#ffffff" />,
         showSearch,
-        placeholderText: 'Search for Product',
+        placeholderText: 'Search for Products',
         onSearchLeft: () => {
           setShowSearch(false);
           onSearchCancel();

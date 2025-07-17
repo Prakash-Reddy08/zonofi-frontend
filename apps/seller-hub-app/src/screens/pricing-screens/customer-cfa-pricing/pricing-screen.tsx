@@ -12,13 +12,16 @@ import {
   CommonButton,
   usePricingData,
   PricingType,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { isEmpty } from 'lodash';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 export const PricingScreen: React.FC = () => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
   const {
     customerOrCfaData,
     selectedItems,
@@ -97,7 +100,18 @@ export const PricingScreen: React.FC = () => {
 
       {selectedItems && (
         <View className="customer-pricing-button-view">
-          <CommonButton text="Next" onPress={() => {}} loading={false} />
+          <CommonButton
+            text="Next"
+            onPress={() => {
+              if (pricingType === PricingType.CUSTOMER) {
+                navigate(
+                  `${SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}/${selectedItems?.id}`,
+                  { state: selectedItems }
+                );
+              }
+            }}
+            loading={false}
+          />
         </View>
       )}
     </BaseLayout>

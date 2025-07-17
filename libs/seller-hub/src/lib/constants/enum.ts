@@ -39,8 +39,8 @@ export enum PromotionTypes {
 }
 
 export enum PricingType {
-  CUSTOMER = 'customer-pricing',
-  CFA = 'cfa-pricing',
+  CUSTOMER = 'customer',
+  CFA = 'cfa',
 }
 
 export type DiscountType = 'percent' | 'direct';
