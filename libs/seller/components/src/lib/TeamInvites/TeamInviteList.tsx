@@ -106,7 +106,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     name: '',
     customerList: [],
   });
-  console.log(teamMemberDetails, 'return the teamMember');
 
   const [fetchAssignedCustomers, fetchAssignedCustomerResponse] =
     useLazyGetTeamMemberCustomersQuery();
