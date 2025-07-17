@@ -15,7 +15,7 @@ import {
   useGetIndexingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
@@ -28,7 +28,10 @@ export const useUploadKnowledge = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
+  const searchParams = useMemo(
+    () => new URLSearchParams(location.search),
+    [location.search]
+  );
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -102,7 +105,7 @@ export const useUploadKnowledge = ({
         documentType: 'knowledge',
       },
     });
-  }, []);
+  }, [workspaceId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const goBack = () => {
     navigate(-1);
@@ -274,7 +277,15 @@ export const useUploadKnowledge = ({
   }, []);
 
   useEffect(() => {
-    fetchFiles();
+    fetchFilesReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        documentType: 'knowledge',
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -332,7 +343,11 @@ export const useUploadKnowledge = ({
         setKnowledgeFiles(filteredFiles);
       }
     }
-  }, [fetchFilesRes, initialFileCount, searchParams]);
+  }, [
+    fetchFilesRes?.data,
+    fetchFilesRes?.isSuccess,
+    searchParams.get('upgrade'),
+  ]);
 
   useEffect(() => {
     if (fileActionRes?.isSuccess) {
@@ -346,7 +361,10 @@ export const useUploadKnowledge = ({
             break;
           case 'delete':
             toast.success('Deleted Successfully');
-            fetchFiles();
+            // Add a small delay to ensure server has processed the delete
+            setTimeout(() => {
+              fetchFiles();
+            }, 500);
             break;
           default:
             break;

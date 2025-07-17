@@ -142,7 +142,7 @@ export const UploadKnowledge: React.FC<UploadKnowledgeProps> = ({
                   return (
                     <FileCard
                       key={index}
-                      deleteFile={() => deleteKnowledgeFile(file?.id)}
+                      deleteFile={() => deleteKnowledgeFile(file?.name)}
                       downloadFile={() => downloadKnowledgeFile(file?.id)}
                       fileName={truncateFileName(file.name)}
                       viewFile={() => viewKnowledgeFile(file?.id)}
