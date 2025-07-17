@@ -1,21 +1,19 @@
 import React from 'react';
 import './customer-card.scss';
-import {
-  ActiveCustomer,
-  getSelectedItemIds,
-  useAppSelector,
-} from '@zonofi/zono-money-store';
+import { getSelectedItemIds, useAppSelector } from '@zonofi/zono-money-store';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { Avatar, Divider } from '../../components';
-import { DividerColorVariant } from '../../constants';
+import { DividerColorVariant, SelectionModeType } from '../../constants';
 
 interface CustomerCardProps {
-  customer: ActiveCustomer;
-  onCustomerSelect?: (customer: ActiveCustomer) => void;
-  onCheckboxToggle?: (customer: ActiveCustomer) => void;
+  customer: any;
+  onCustomerSelect?: (customer: any) => void;
+  onCheckboxToggle?: (customer: any) => void;
   isFirst?: boolean;
   isLast?: boolean;
+  selectionMode?: SelectionModeType;
+  selectedItem?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -24,9 +22,14 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   onCheckboxToggle,
   isFirst = false,
   isLast = false,
+  selectionMode = 'multiple',
+  selectedItem = false,
 }) => {
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
-  const isSelected = excludedCustomerIds?.includes(customer.inviteId);
+  const isSelected =
+    selectionMode === 'multiple'
+      ? excludedCustomerIds?.includes(customer.inviteId)
+      : selectedItem;
 
   return (
     <View
@@ -43,16 +46,28 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           className="customer-selection"
           onPress={() => onCheckboxToggle?.(customer)}
         >
-          <img
-            src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
-            width={28}
-            height={28}
-            alt="checkbox"
-          />
+          {selectionMode === 'multiple' && (
+            <img
+              src={isSelected ? SVGS.CircleSelected : SVGS.CircleUnselected}
+              width={28}
+              height={28}
+              alt="checkbox"
+            />
+          )}
+
+          {selectionMode === 'single' && (
+            <img
+              src={isSelected ? SVGS.SelectedRadio : SVGS.CircleUnselected}
+              width={28}
+              height={28}
+              alt="radiobutton"
+            />
+          )}
+
           <Avatar
             profileUrl=""
             id={customer?.inviteId}
-            title={customer?.customerName ?? 'N/A'}
+            title={customer?.customerName ?? customer?.companyName ?? 'N/A'}
             size={36}
             style={{ marginLeft: '12px', marginRight: '12px' }}
           />
@@ -65,7 +80,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           <View>
             <View className="customer-details-card">
               <Text className="customer-details-name font-medium">
-                {customer?.customerName ?? 'N/A'}
+                {customer?.customerName ?? customer?.companyName ?? 'N/A'}
               </Text>
               {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
             </View>

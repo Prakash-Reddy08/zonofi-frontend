@@ -40,3 +40,4 @@ export enum PromotionTypes {
 
 export type DiscountType = 'percent' | 'direct';
 export type OrderDiscountLevel = 'item' | 'order';
+export type SelectionModeType = 'single' | 'multiple';
