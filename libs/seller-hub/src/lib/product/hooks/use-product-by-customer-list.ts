@@ -99,7 +99,7 @@ export const useProductByCustomerList = () => {
       },
       300
     );
-  }, [selectedCategories, sellerWorkspaceId, schemeType]);
+  }, [selectedCategories, sellerWorkspaceId]);
 
   const memoizedProducts = useMemo(() => {
     return (

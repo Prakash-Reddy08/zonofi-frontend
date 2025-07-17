@@ -42,8 +42,8 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   isLoading: boolean;
   setShowFilter: React.Dispatch<React.SetStateAction<boolean>>;
   showFilter: boolean;
-  filterIndex: number;
-  setFilterIndex: (val: number) => void;
+  filterIndex?: number;
+  setFilterIndex?: (val: number) => void;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
@@ -60,8 +60,8 @@ export const ProductList: React.FC<ProductListProps> = ({
   isLoading,
   setShowFilter,
   showFilter,
-  filterIndex,
-  setFilterIndex,
+  filterIndex = 0,
+  setFilterIndex = (val: number) => {},
   selectedProducts,
   ...props
 }) => {
