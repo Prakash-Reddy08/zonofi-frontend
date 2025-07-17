@@ -10,6 +10,7 @@ import { EChartsOption } from 'echarts';
 import React, { useEffect, useState } from 'react';
 import colorPalettes from '../utils/color-palettes';
 import { greenArrowDataUri, redArrowDataUri } from '../utils/svgs';
+import { dummyMonthlySalesReportResponse } from '../utils/dummyData';
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -258,7 +259,10 @@ export const useMonthlySalesTrends = () => {
   };
 
   const treemapData = transformDataForTreemap(
-    getMonthlySalesReportAPIResponse?.data
+    getMonthlySalesReportAPIResponse?.data?.route &&
+      getMonthlySalesReportAPIResponse?.data?.route?.route?.length > 0
+      ? getMonthlySalesReportAPIResponse?.data
+      : dummyMonthlySalesReportResponse
   );
 
   const option: EChartsOption = {
@@ -451,6 +455,7 @@ export const useMonthlySalesTrends = () => {
               align: 'center',
               position: ['50%', '45%'],
               lineHeight: 16,
+              overflow: 'truncate',
               formatter: function (params: any) {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);
