@@ -33,8 +33,8 @@ export const JTBDPreviewFlowCard: React.FC = () => {
             onClick={() => {
               if (!isPreviewFlowOpen) {
                 dispatch(updateIsPreviewFlowOpen(true));
-                navigate(ALL_ROUTES.PREVIEW_FLOW.path);
               }
+              navigate(ALL_ROUTES.PREVIEW_FLOW.path);
             }}
             label={'Preview Flow'}
             className="card-button"

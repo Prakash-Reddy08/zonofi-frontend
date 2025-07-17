@@ -3,6 +3,7 @@ import React from 'react';
 import './preview-flow-screen.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
+import { dispatch, updateIsPreviewFlowOpen } from '@zonofi/seller-rtk-store';
 
 export const PreviewFlowScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -80,6 +81,7 @@ export const PreviewFlowScreen: React.FC = () => {
         <ZoButton
           className="preview-flow-screen-footer-button primary-font-semibold"
           onClick={() => {
+            dispatch(updateIsPreviewFlowOpen(false));
             navigate(-1);
           }}
           label={'Ok, Got it'}
