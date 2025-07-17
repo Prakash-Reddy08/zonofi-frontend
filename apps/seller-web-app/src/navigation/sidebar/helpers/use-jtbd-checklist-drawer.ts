@@ -1,6 +1,5 @@
 import {
   dispatch,
-  getFetchEventsResponse,
   getJTBDDataFromFirebase,
   JTBDItemData,
   JTBDTourData,
@@ -10,7 +9,6 @@ import {
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateIsJTBDTourActive,
-  updateJTBDEvents,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
@@ -20,18 +18,10 @@ import { useNavigate } from 'react-router-dom';
 export const useJTBDChecklistDrawer = () => {
   const navigate = useNavigate();
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
-  const fetchEventsRes = useAppSelector(getFetchEventsResponse);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
     new Set()
   );
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
-
-  const fetchEventsData = (jtbdData: JTBDTourData) => {
-    const events = jtbdData?.groups?.flatMap((group) =>
-      group?.items?.map((item) => item?.event)
-    );
-    dispatch(updateJTBDEvents(events));
-  };
 
   const goToHome = () => {
     dispatch(updateIsJTBDTourActive(false));
@@ -87,6 +77,7 @@ export const useJTBDChecklistDrawer = () => {
                 title: item?.title,
                 event: item?.event,
                 order: item?.order,
+                isCompleted: item?.isCompleted,
                 stepId: item?.stepId,
                 tooltipConfig: item?.tooltipConfig,
                 navigateUrl: item?.navigateUrl,
@@ -96,29 +87,8 @@ export const useJTBDChecklistDrawer = () => {
         }),
       };
       setJtbdData(jtbdData);
-
-      fetchEventsData(jtbdData);
     }
-  }, []);
-
-  useEffect(() => {
-    const eventSet = new Set(fetchEventsRes?.map((res) => res.event));
-
-    setJtbdData((prev) => {
-      if (!prev) return prev;
-
-      return {
-        ...prev,
-        groups: prev?.groups?.map((group) => ({
-          ...group,
-          items: group?.items?.map((item) => ({
-            ...item,
-            isCompleted: eventSet?.has(item?.event),
-          })),
-        })),
-      };
-    });
-  }, [fetchEventsRes]);
+  }, [jtbdDataFromFirebase]);
 
   return {
     expandedIndexes,

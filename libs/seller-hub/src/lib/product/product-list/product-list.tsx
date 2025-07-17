@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   CategoryTreeItem,
   FilterRoute,
@@ -6,6 +6,9 @@ import {
   ProductCardVariant,
   ProductVariant,
   updateSelectedProducts,
+  useAppSelector,
+  getCatalogConfig,
+  CatalogueView,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
 import { ProductCard, ProductCardProps } from './product-card';
@@ -59,6 +62,12 @@ export const ProductList: React.FC<ProductListProps> = ({
   ...props
 }) => {
   const navigate = useNavigate();
+  const catalogueConfig = useAppSelector(getCatalogConfig);
+
+  const showImage = useMemo(
+    () => catalogueConfig === CatalogueView.ListWithImagesView,
+    [catalogueConfig]
+  );
 
   return (
     <>
@@ -121,6 +130,28 @@ export const ProductList: React.FC<ProductListProps> = ({
                   navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS);
                 }}
               >
+                {showImage && (
+                  <View className="view-selected-items-icons">
+                    {data
+                      ?.filter((i) => selectedProducts?.has(i?.id))
+                      ?.slice(0, 3)
+                      ?.map((i, idx) => (
+                        <View
+                          className="view-selected-items-icons-icon"
+                          key={i?.productVariantId}
+                          style={{
+                            marginLeft: idx === 0 ? 0 : '-16px',
+                            zIndex: idx,
+                          }}
+                        >
+                          <img
+                            src={i?.assets?.[0]?.redirectUrl}
+                            alt="selected-icon"
+                          />
+                        </View>
+                      ))}
+                  </View>
+                )}
                 <View className="view-selected-items-container">
                   <Text className="view-selected-items-container-text font-semibold">
                     View Selected

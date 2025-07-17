@@ -170,7 +170,7 @@
   border: 1px solid #f1f2f4;
   border-radius: 8px;
   background-color: white;
-
+  height: -webkit-fill-available;
   &-user-avatar {
     display: flex;
     gap: 12px;

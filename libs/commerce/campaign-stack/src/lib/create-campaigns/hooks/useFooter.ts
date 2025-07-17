@@ -48,9 +48,7 @@ export const useFooter = (props: FooterProps) => {
               campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
               !_.isEmpty(campaignData.headerDetails?.headerText)) ||
             _.isEmpty(campaignData.headerDetails?.campaignHeaderFormat)) &&
-          ((campaignData?.whatsAddEnabled &&
-            !_.isEmpty(campaignData?.postId) &&
-            !_.isEmpty(campaignData?.AddId)) ||
+          ((campaignData?.whatsAddEnabled && !_.isEmpty(campaignData?.AddId)) ||
             campaignData?.whatsAddEnabled === false) &&
           !_.isEmpty(campaignData?.campaignName) &&
           (campaignData?.productView === 'CUSTOM' ||
