@@ -48,6 +48,7 @@ export const useProductByCustomerList = () => {
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
   >(null);
   const totalRef = useRef<number | null>(null);
+  const initialLoadRef = useRef(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const debouncedFunction = useMemo(
@@ -60,6 +61,7 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     debouncedFunction(searchKey);
+    initialLoadRef.current = false;
   }, [searchKey]);
 
   useEffect(() => {
@@ -72,6 +74,13 @@ export const useProductByCustomerList = () => {
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {
+      if (pageParams.pageNo === 1) {
+        if (initialLoadRef.current) {
+          return;
+        }
+        initialLoadRef.current = true;
+      }
+
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
@@ -258,6 +267,7 @@ export const useProductByCustomerList = () => {
   useEffect(() => {
     if (debouncedSearchValue?.length) {
       setSelectedCategories([]);
+      initialLoadRef.current = false;
     }
   }, [debouncedSearchValue]);
 
