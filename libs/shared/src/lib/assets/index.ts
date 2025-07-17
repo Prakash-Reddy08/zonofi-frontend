@@ -114,6 +114,7 @@ import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
 import MapIconNew from './svgs/MapIcon.svg';
+import MapIcon from './svgs/map-icon.svg';
 import LockNewIcon from './svgs/LockIcon_new.svg';
 import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
@@ -282,6 +283,7 @@ import ConfigSetting from './svgs/config-setting.svg';
 import ErrorIcon from './svgs/error.svg';
 import Click from './svgs/click-icon.svg';
 import OrderIcon_ from './svgs/order-icon.svg';
+import { ReactComponent as OrderIconComponent } from './svgs/order-icon.svg';
 import RightBlack from './svgs/right-black.svg';
 import RightBlue from './svgs/right-blue.svg';
 import { ReactComponent as Right } from './svgs/right.svg';
@@ -611,6 +613,10 @@ import GreenSquareOutlined from './svgs/green-square-outlined.svg';
 import GreenDiamondFill from './svgs/green-diamond-fill.svg';
 import YellowCircleFill from './svgs/yellow-circle-fill.svg';
 import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
+import ChatIcon from './svgs/chat-icon.svg';
+import BotIcon from './svgs/bot-icon.svg';
+import PieIcon from './svgs/pie-icon.svg';
+import PreviewFlowImage from './pngs/preview-flow-image.png';
 import AddCircleWhite from './svgs/add-circle-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -727,6 +733,7 @@ export const SHARED_PNGS = {
   CaptureOrdersImage,
   ProductsTooltipImage,
   WelcomeScreenMask,
+  PreviewFlowImage,
 };
 
 export const SHARED_SVGS = {
@@ -1001,6 +1008,7 @@ export const SHARED_SVGS = {
   LockIconNew,
   UnLockIconNew,
   MapIconNew,
+  MapIcon,
   LockNewIcon,
   UnLockNewIcon,
   InviteIcon,
@@ -1079,6 +1087,7 @@ export const SHARED_SVGS = {
   ErrorIcon,
   Click,
   OrderIcon_,
+  OrderIconComponent,
   RightBlack,
   RightBlue,
   Roi,
@@ -1229,6 +1238,9 @@ export const SHARED_SVGS = {
   GreenDiamondFill,
   YellowCircleFill,
   BlueTriangleFill,
+  ChatIcon,
+  BotIcon,
+  PieIcon,
   AddCircleWhite,
 };
 
