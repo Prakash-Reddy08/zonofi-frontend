@@ -1,5 +1,4 @@
 import {
-  BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
   updateAgentFlowProgress,
 } from '@zonofi/gandalf-utilities';
@@ -17,7 +16,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export const useUploadKnowledge = ({
@@ -28,6 +27,8 @@ export const useUploadKnowledge = ({
   upgradeKnowledge: boolean;
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
   const workspaceId = useAppSelector(getWorkspaceId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -37,6 +38,7 @@ export const useUploadKnowledge = ({
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
   const [isFileUploading, setIsFileUploading] = useState<boolean>(false);
+  const [initialFileCount, setInitialFileCount] = useState<number | null>(null);
 
   // Training states
   const [isTraining, setIsTraining] = useState<boolean>(false);
@@ -166,19 +168,6 @@ export const useUploadKnowledge = ({
       }, 60000);
     }
   }, [s3Keys, workspaceId, getIndexingStatusReq]);
-
-  const closeTrainingDrawer = () => {
-    setIsTraining(false);
-    setTrainingCompleted(false);
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-    // Navigate to the next screen based on upgrade knowledge flag
-    updateS3Keys(s3Keys);
-    upgradeKnowledge
-      ? navigate(TEST_AGENT_ROUTES.AGENT_TRAINING.path)
-      : navigate(BUILD_KNOWLEDGE_ROUTES.AGENT_READY.path);
-  };
 
   const uploadFilesToS3 = () => {
     const uploadReq = files.map((file) => {
@@ -321,6 +310,11 @@ export const useUploadKnowledge = ({
         (item) => item?.name !== 'readMe.txt'
       );
 
+      // Set initial file count on first load when upgradeKnowledge is true
+      if (initialFileCount === null && searchParams.get('upgrade')) {
+        setInitialFileCount(filteredFiles?.length || 0);
+      }
+
       if (filteredFiles && filteredFiles.length === 0) {
         // Add hardcoded file when no files are present
         // const industryFile = {
@@ -338,7 +332,7 @@ export const useUploadKnowledge = ({
         setKnowledgeFiles(filteredFiles);
       }
     }
-  }, [fetchFilesRes]);
+  }, [fetchFilesRes, initialFileCount, searchParams]);
 
   useEffect(() => {
     if (fileActionRes?.isSuccess) {
@@ -361,6 +355,15 @@ export const useUploadKnowledge = ({
     }
   }, [fileActionRes]);
 
+  let isUploadAndTrainAgentDisabled = false;
+
+  // Check if this is an upgrade flow and no new files have been added
+  if (searchParams.get('upgrade') && initialFileCount !== null) {
+    const currentFileCount = knowledgeFiles.length;
+    // Disable button if no new files have been added since initial load
+    isUploadAndTrainAgentDisabled = currentFileCount <= initialFileCount;
+  }
+
   return {
     areFilesBeingFetched: fetchFilesRes?.isLoading || isFileUploading,
     deleteKnowledgeFile,
@@ -376,6 +379,6 @@ export const useUploadKnowledge = ({
     onUseSampleFile,
     isTraining,
     trainingCompleted,
-    closeTrainingDrawer,
+    isUploadAndTrainAgentDisabled,
   };
 };
