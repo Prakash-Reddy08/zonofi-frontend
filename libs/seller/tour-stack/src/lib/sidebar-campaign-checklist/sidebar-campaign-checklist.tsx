@@ -60,7 +60,12 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                   </span>
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
-                  <SHARED_SVGS.PublishCampaignComp width={22} height={22} />
+                  <img
+                    src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/PublishCampaign.svg"
+                    alt="publish campaign logo"
+                    width={22}
+                    height={22}
+                  />
                   <span className="primary-font-semibold sidebar-campaign-checklist-title-text-white">
                     Publish Campaign
                   </span>
@@ -97,7 +102,12 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                 </span>
               )}
               <div className="sidebar-campaign-checklist-title-row">
-                <SHARED_SVGS.PublishCampaignComp width={22} height={22} />
+                <img
+                  src="https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/PublishCampaign.svg"
+                  alt="publish campaign logo"
+                  width={22}
+                  height={22}
+                />{' '}
                 <span className="primary-font-semibold sidebar-campaign-checklist-title-text">
                   Publish Campaign
                 </span>
