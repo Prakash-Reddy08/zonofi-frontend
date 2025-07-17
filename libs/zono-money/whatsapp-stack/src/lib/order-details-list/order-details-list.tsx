@@ -89,7 +89,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               <></>
             )}
             <div className="order-details-line-item-container-info">
-              <span className="font-primary-semibold">{item?.title}</span>
+              <span className="font-primary">{item?.title}</span>
               <div className="order-details-line-item-container-info-facets">
                 {item?.facets?.map((f) => {
                   return (

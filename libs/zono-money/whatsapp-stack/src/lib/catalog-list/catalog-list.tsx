@@ -11,7 +11,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
 import { MoqErrorSnackBar } from '../moq-error-snackbar/moq-error-snackbar';
 import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
@@ -44,6 +44,7 @@ interface CatalogListProps {
   showPrice: boolean;
   listView: boolean;
   catalogueView: CatalogueView;
+  isParentView: boolean;
 }
 
 export const CatalogList: React.FC<CatalogListProps> = ({
@@ -57,6 +58,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
   showPrice,
   listView,
   catalogueView,
+  isParentView,
 }) => {
   const inviteDetails = useAppSelector(getCustomerInvite);
   const { seller, inviteId } = inviteDetails;
@@ -98,6 +100,15 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         updatedImageURL = urlObj.toString();
       }
     }
+
+    const parentInfo = {
+      isParent: item?.variantCount > 1,
+      isAddedToCart: false,
+      accQty: 0,
+      onClick: () =>
+        openProductDetails(item?.productId, item?.productVariantId),
+    };
+
     return (
       <>
         <div
@@ -134,6 +145,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     quantityMap={quantityMap}
                     onAddToCart={onAddToCart}
                     listView={listView}
+                    parentInfo={parentInfo}
                   />
                 )}
               </div>
@@ -153,6 +165,15 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 >
                   {item?.name}
                 </span>
+                <div className="catalog-list-item-facets">
+                  {item?.facets?.map((f) => {
+                    return (
+                      <span className="catalog-list-item-facets-facet">
+                        {f?.name}: {f?.values?.[0]?.facetValue}
+                      </span>
+                    );
+                  })}
+                </div>
                 {showPrice && (
                   <span className="catalog-list-item-info-price-container font-primary-semibold">
                     {showStrikeThroughPrice ? (
@@ -225,6 +246,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     quantityMap={quantityMap}
                     onAddToCart={onAddToCart}
                     listView={listView}
+                    parentInfo={parentInfo}
                   />
                 </div>
               )}

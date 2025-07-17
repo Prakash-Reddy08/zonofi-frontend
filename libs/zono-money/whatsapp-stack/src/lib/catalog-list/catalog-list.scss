@@ -237,6 +237,23 @@
       font-size: 9px;
     }
   }
+
+  &-facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    span:not(:last-child)::after {
+      content: ' •';
+      color: #555;
+    }
+
+    &-facet {
+      white-space: nowrap;
+      color: #454545;
+      font-size: 11px;
+    }
+  }
 }
 
 .catalog-list-item-grid {

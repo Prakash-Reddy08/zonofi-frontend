@@ -113,9 +113,17 @@ export const useCatalogScreen = () => {
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
 
+  const isParentView = useMemo(() => {
+    return (
+      listProductsAPIResponse?.originalArgs?.body?.groupByProduct ||
+      getCampaignProductsAPIResponse?.originalArgs?.groupByProduct
+    );
+  }, [listProductsAPIResponse, getCampaignProductsAPIResponse]);
+
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
   }, [sourceOrderId]);
+
   const catalogueView = useMemo(() => {
     if (userCatalogueView) return userCatalogueView;
     if (getConfigAPIResponse.isSuccess && getConfigAPIResponse.data) {
@@ -132,6 +140,7 @@ export const useCatalogScreen = () => {
     }
     return false;
   }, [getConfigAPIResponse]);
+
   const isCatalogueLoading = useMemo(() => {
     return (
       getCampaignDetailsResponse?.isLoading ||
@@ -346,6 +355,7 @@ export const useCatalogScreen = () => {
         pageSize: 20,
         includeCategoryTreeList: true,
         productVariantIds: pvIdsPayload,
+        ...(searchKey?.length !== 0 ? {} : { groupByProduct: true }),
         ...(searchKey?.length === 0
           ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
           : {}),
@@ -479,6 +489,8 @@ export const useCatalogScreen = () => {
             productImage: product?.assets?.[0]?.redirectUrl || '',
             categories: product?.categories,
             productId: product?.productId,
+            facets: product?.facets,
+            variantCount: item?.productVariants?.length,
           };
         });
 
@@ -828,6 +840,8 @@ export const useCatalogScreen = () => {
             productImage: pv?.assets?.[0]?.redirectUrl || '',
             categories: pv?.categories,
             productId: pv?.productId,
+            facets: pv?.facets,
+            variantCount: item?.productVariants?.length,
           };
         }
       );
@@ -922,6 +936,8 @@ export const useCatalogScreen = () => {
             productImage: item?.assets?.[0]?.redirectUrl || '',
             categories: item?.categories,
             productId: item?.productId,
+            facets: item?.facets,
+            variantCount: 0,
           };
         })
       );
@@ -1174,5 +1190,6 @@ export const useCatalogScreen = () => {
     isCatalogueViewToggleDisabled,
     toggleCatalogView,
     catalogueView,
+    isParentView,
   };
 };

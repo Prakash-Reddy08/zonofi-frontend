@@ -51,6 +51,7 @@ export const CatalogScreen: React.FC = () => {
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
     catalogueView,
+    isParentView,
   } = useCatalogScreen();
 
   return (
@@ -90,51 +91,6 @@ export const CatalogScreen: React.FC = () => {
           <span className="font-primary-semibold">{error?.message}</span>
         </div>
       )}
-      {/* {!isCatalogueLoading && !error?.show && productsList?.length === 0 && (
-        // <span>No Result found</span>
-        <FallBackScreen
-          image={SVGS.EmptyCart}
-          message="Oops! No results found."
-          description="Try refining your search or explore other categories."
-        />
-      )} */}
-      {/* {isCatalogueLoading ? (
-        <div className="catalog-screen-v2-loading">
-          <LoadingSpinner />
-        </div>
-      ) : productsList?.length !== 0 ? (
-        <>
-          <div
-            className={`catalog-list${listView ? '-grid' : ''}`}
-            onTouchMove={onScroll}
-          >
-            <CatalogList
-              catalogueView={catalogueView}
-              products={productsList}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-              onAddToCart={onAddToCart}
-              onDelete={onDelete}
-              onChangeQuantity={onChangeQuantity}
-              showImage={showImage}
-              showPrice={showPrice}
-              listView={listView}
-            />
-            <div ref={lastItemRef} className="lastItemRef" />
-          </div>
-          {listProductsAPIResponse?.isLoading && pageNo !== 1 && (
-            <div className="catalog-screen-v2-list-loading font-primary">
-              <LoadingSpinner size={'small'} />
-            </div>
-          )}
-        </>
-      ) : error?.show ? null : (
-        <FallBackScreen
-          image={SVGS.EmptySearch}
-          message="Oops! No results found."
-          description="Try refining your search or explore other categories."
-        />
-      )} */}
       {isCatalogueLoading ? (
         <div className="catalog-screen-v2-loading">
           <LoadingSpinner />
@@ -162,6 +118,7 @@ export const CatalogScreen: React.FC = () => {
               showImage={showImage}
               showPrice={showPrice}
               listView={listView}
+              isParentView={isParentView}
             />
             <div ref={lastItemRef} className="lastItemRef" />
           </div>
