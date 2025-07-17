@@ -1,3 +1,7 @@
+import { store } from '../root/ReduxStore.store';
+
+export type CustomerRootState = ReturnType<typeof store.getState>;
+
 export interface GetActiveCustomersRequest {
   sellerWorkspaceId: string;
   pageNo: number;
