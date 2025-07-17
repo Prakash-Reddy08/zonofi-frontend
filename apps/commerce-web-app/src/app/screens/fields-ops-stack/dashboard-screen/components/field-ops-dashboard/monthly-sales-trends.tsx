@@ -83,6 +83,7 @@ export const MonthlySalesTrends = () => {
               onClick={() => {
                 navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
               }}
+              type="monthly"
             />
           )}
         </div>
