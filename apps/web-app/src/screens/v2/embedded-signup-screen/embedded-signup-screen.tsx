@@ -285,7 +285,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
 
   return (
     <div
-      className="app-container"
+      className="embedded-signup-screen"
       style={{ fontFamily: 'Segoe-UI, sans-serif' }}
     >
       {/* Header */}
