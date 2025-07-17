@@ -611,7 +611,7 @@ import GreenSquareOutlined from './svgs/green-square-outlined.svg';
 import GreenDiamondFill from './svgs/green-diamond-fill.svg';
 import YellowCircleFill from './svgs/yellow-circle-fill.svg';
 import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
-
+import AddCircleWhite from './svgs/add-circle-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -1229,6 +1229,7 @@ export const SHARED_SVGS = {
   GreenDiamondFill,
   YellowCircleFill,
   BlueTriangleFill,
+  AddCircleWhite,
 };
 
 export * from './svgs/sidebar-icons';
