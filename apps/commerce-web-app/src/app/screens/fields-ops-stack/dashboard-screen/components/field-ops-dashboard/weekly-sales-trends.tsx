@@ -71,11 +71,6 @@ export const WeeklySalesTrends: React.FC = () => {
           variant="text"
           sx={{ flex: '1 1 0', minHeight: '400px' }}
         />
-      ) : !getWeeklySalesReportAPIResponse?.data?.week ||
-        !getWeeklySalesReportAPIResponse?.data?.week?.length ? (
-        <div className="weekly-sales-empty-view primary-font-semibold">
-          No Data Found
-        </div>
       ) : (
         <div className="weekly-sales-trends-chart">
           <ReactECharts
