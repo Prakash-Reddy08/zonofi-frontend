@@ -82,17 +82,26 @@ const VisitedCard = (props: VisitedCarsProps) => {
     }
   };
 
-  // useEffect(() => {
-  //   const fetchLocation = async () => {
-  //     if (visits?.lat && visits?.lng && !locationFetched.current) {
-  //       locationFetched.current = true;
-  //       const loc = await getLocation(Number(visits?.lat), Number(visits?.lng));
-  //       setLocation(loc);
-  //     }
-  //   };
-
-  //   fetchLocation();
-  // }, [visits?.lat, visits?.lng]);
+  useEffect(() => {
+    if (
+      visits?.clockInLocation?.address &&
+      !_.isEmpty(visits?.clockInLocation?.address)
+    ) {
+      setLocation(visits?.clockInLocation?.address);
+    } else {
+      const fetchLocation = async () => {
+        if (visits?.lat && visits?.lng && !locationFetched.current) {
+          locationFetched.current = true;
+          const loc = await getLocation(
+            Number(visits?.lat),
+            Number(visits?.lng)
+          );
+          setLocation(loc);
+        }
+      };
+      fetchLocation();
+    }
+  }, [visits?.lat, visits?.lng]);
   return (
     <>
       <div className="visited-card">
@@ -125,13 +134,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
           </div>
         </div>
         <div
-          style={{ border: '1px solid rgb(218 213 213)', margin: '0 -12px' }}
+          style={{ border: '1px solid rgb(227 226 226)', margin: '0 -12px' }}
         />
 
         <div
           style={{
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlFlexStart,
+            gap: '12px',
           }}
         >
           <img
@@ -304,6 +314,12 @@ const VisitedCard = (props: VisitedCarsProps) => {
             )}
           </div>
         </div>
+        <div
+          style={{
+            border: '1px solid rgb(227 226 226)',
+            marginLeft: '40px',
+          }}
+        />
         {visits?.activities?.orders?.map((order) => (
           <>
             <div className="visited-card-user-avatar">
@@ -315,7 +331,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   fontStyle="semibold"
                   text={`${moment(order.orderPlacedAt).format(
                     'h:mm A'
-                  )} Order Place`}
+                  )} Order Placed`}
                 />
                 <span>
                   <GetString
@@ -336,12 +352,13 @@ const VisitedCard = (props: VisitedCarsProps) => {
             </div>
             <div
               style={{
-                border: '1px solid #EEEFF2',
+                border: '1px solid rgb(227 226 226)',
                 marginLeft: '40px',
               }}
             />
           </>
         ))}
+
         {visits?.activities?.payments?.map((payment) => (
           <>
             <div className="visited-card-user-avatar">
@@ -384,7 +401,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
             </div>
             <div
               style={{
-                border: '1px solid #EEEFF2',
+                border: '1px solid rgb(227 226 226)',
                 marginLeft: '40px',
               }}
             />

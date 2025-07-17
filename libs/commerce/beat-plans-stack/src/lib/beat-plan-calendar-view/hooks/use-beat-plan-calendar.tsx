@@ -82,6 +82,7 @@ export function useBeatPlanCalendar({
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [isOpenActivities, setIsOpenActivities] = useState(false);
   const [selectedRoute, setSelectedRoute] = useState('');
+  const [selectedMember, setSelectedMember] = useState('');
 
   const { getLocation } = useGoogleAddress();
 
@@ -191,10 +192,10 @@ export function useBeatPlanCalendar({
     //     ?.format('YYYY-MM-DD')
     //     .toString(),
     // });
-    if (
-      hoveredEvents?.[0]?.resource?.member?.teamMemberId &&
-      !_.isEmpty(hoveredEvents?.[0]?.resource?.member?.teamMemberId)
-    ) {
+    if (hoveredEvents?.[0]?.resource) {
+      setSelectedMember(
+        hoveredEvents?.[0]?.resource?.member?.teamMemberName ?? ''
+      );
       setSelectedRoute(
         `Routes: ${hoveredEvents?.[0]?.resource?.route
           ?.slice(0, 3)
@@ -255,7 +256,7 @@ export function useBeatPlanCalendar({
     const data = hoveredEvents?.find(
       (x) => x?.resource?.member?.teamMemberId === teamMemberId
     );
-    const dfnj = `Routes: ${data?.resource?.route
+    const route = `Routes: ${data?.resource?.route
       ?.slice(0, 3)
       ?.map((x) => x?.name)
       ?.join(',')} ${
@@ -263,6 +264,8 @@ export function useBeatPlanCalendar({
         ? `+ ${data?.resource?.route?.length - 3}`
         : ''
     }`;
+
+    setSelectedRoute(route);
 
     getUserActivityReq({
       sellerWorkspaceId: workSpace.id,
@@ -375,5 +378,7 @@ export function useBeatPlanCalendar({
     getUserActivity,
     selectedTeamMembers,
     selectedRoute,
+    selectedMember,
+    setSelectedMember,
   };
 }
