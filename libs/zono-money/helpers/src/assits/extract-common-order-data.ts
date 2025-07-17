@@ -205,6 +205,13 @@ export const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       adjustedPrice,
       productImage: productVariant?.assetUrl,
       orderLineId,
+      facets: productVariant?.facetValues?.map((f) => {
+        return {
+          facetName: f?.facet?.name,
+          facetValue: f?.name,
+          facetValueCode: f?.code,
+        };
+      }),
     };
   });
 

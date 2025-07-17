@@ -66,8 +66,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     [orderDetails, showPrice]
   );
 
-  console.log('orderDetails: ', orderDetails);
-
   return orderDetails?.lines?.map((item, index) => {
     return (
       <div className="order-details-line-item-root" key={index}>
