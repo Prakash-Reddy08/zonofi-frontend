@@ -11,7 +11,7 @@ import {
   finService,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
-import { getFormattedAmount } from '@zonofi/common';
+import { getFormattedAmount, getS3AssetUrl } from '@zonofi/common';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
@@ -269,7 +269,7 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
           <div className="content-divider-vertical" />
           <div className="top-up-modal-content-main-topup">
             <div className="top-up-modal-content-main-topup-img">
-              <SHARED_SVGS.TopupCreditsImage />
+              <img src={getS3AssetUrl('topup-credits-image.svg')} alt="" />
             </div>
             <div className="top-up-modal-content-main-topup-input">
               <div className="top-up-modal-content-main-topup-input-container">

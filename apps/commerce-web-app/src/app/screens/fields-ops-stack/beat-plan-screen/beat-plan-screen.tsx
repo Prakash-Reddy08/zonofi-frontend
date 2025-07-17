@@ -329,6 +329,7 @@ export const BeatPlanScreen: React.FC = () => {
             ...globalStyles.displayFlex,
             ...globalStyles.flexColumn,
             flex: 1,
+            overflow: 'hidden',
           }}
         >
           <FieldsOpsHeader />

@@ -428,10 +428,7 @@ const CustomConfiguration: React.FC<Props> = ({
               {/* Sales Order Date Picker */}
               <div className="form-group">
                 <label htmlFor="salesOrderDate">Sales Order Date:</label>
-                <div
-                  className="my-date-container"
-                  onClick={() => setOpenSalesOrder(!openSalesOrder)}
-                >
+                <div className="my-date-container">
                   <DatePicker
                     showMonthDropdown
                     showYearDropdown
@@ -447,6 +444,7 @@ const CustomConfiguration: React.FC<Props> = ({
                           'salesOrderDate',
                           selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
                         );
+                        setOpenSalesOrder(false);
                       }
                     }}
                     onChangeRaw={(e) => {
@@ -495,11 +493,13 @@ const CustomConfiguration: React.FC<Props> = ({
                     onClickOutside={() => setOpenSalesOrder(false)}
                   />
 
-                  <img
-                    src={ZO_SVGS.Calendar}
-                    alt="Calendar Icon"
-                    className="calendar-icon"
-                  />
+                  <div onClick={() => setOpenSalesOrder(!openSalesOrder)}>
+                    <img
+                      src={ZO_SVGS.Calendar}
+                      alt="Calendar Icon"
+                      className="calendar-icon"
+                    />
+                  </div>
                 </div>
               </div>
               {/* Export Data Checkbox */}

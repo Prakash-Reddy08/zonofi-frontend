@@ -42,6 +42,8 @@ interface ProductListProps extends Omit<ProductCardProps, 'product'> {
   isLoading: boolean;
   setShowFilter: React.Dispatch<React.SetStateAction<boolean>>;
   showFilter: boolean;
+  filterIndex?: number;
+  setFilterIndex?: (val: number) => void;
 }
 
 export const ProductList: React.FC<ProductListProps> = ({
@@ -58,6 +60,8 @@ export const ProductList: React.FC<ProductListProps> = ({
   isLoading,
   setShowFilter,
   showFilter,
+  filterIndex = 0,
+  setFilterIndex = (val: number) => {},
   selectedProducts,
   ...props
 }) => {
@@ -134,12 +138,13 @@ export const ProductList: React.FC<ProductListProps> = ({
                   <View className="view-selected-items-icons">
                     {data
                       ?.filter((i) => selectedProducts?.has(i?.id))
+                      ?.slice(0, 3)
                       ?.map((i, idx) => (
                         <View
                           className="view-selected-items-icons-icon"
                           key={i?.productVariantId}
                           style={{
-                            marginLeft: `-${idx * 16}px`,
+                            marginLeft: idx === 0 ? 0 : '-16px',
                             zIndex: idx,
                           }}
                         >
@@ -173,6 +178,7 @@ export const ProductList: React.FC<ProductListProps> = ({
       <FilterModal
         route={FilterRoute.Product}
         onClose={() => setShowFilter(false)}
+        openAtIndex={filterIndex}
         open={showFilter}
       />
     </>

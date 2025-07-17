@@ -36,11 +36,21 @@ import {
   getAllConnectedWabaAccounts,
   useLazyGetConnectedUsersDataApiQuery,
   ScreenNameEnums,
+  getIsTourActive,
+  getActiveTourTooltipIndex,
+  getActiveChecklistItemIndex,
+  getTourDataFromFirbase,
+  updateShowChecklistCompletionModal,
+  updateActiveTourTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
 import { getConfigValue } from '@zonofi/common';
+import {
+  updateTourItemsThroughNormalFlow,
+  updateTourProgress,
+} from '@zonofi/seller-tour-stack';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -101,6 +111,11 @@ export const useCampaingScreen = () => {
   const campaignDayWiseReportSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DAY_WISE)
   );
+
+  const isTourActive = useAppSelector(getIsTourActive);
+  const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
+  const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
+  const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
 
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
@@ -203,6 +218,24 @@ export const useCampaingScreen = () => {
               {
                 text: 'Resend ',
                 onClick: (campaignId, name) => {
+                  if (isTourActive) {
+                    if (activeTourStepIndex === 10) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (item) => item?.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(updateShowChecklistCompletionModal(3));
+                    }
+                  } else {
+                    updateTourItemsThroughNormalFlow(
+                      false,
+                      tourDataFromFirebase,
+                      9
+                    );
+                  }
                   setCampaignId(campaignId);
                   onClickPublish(campaignId);
                 },
@@ -224,6 +257,24 @@ export const useCampaingScreen = () => {
               {
                 text: 'Publish ',
                 onClick: (campaignId, name) => {
+                  if (isTourActive) {
+                    if (activeTourStepIndex === 10) {
+                      dispatch(
+                        updateActiveTourTooltipIndex(activeTourStepIndex + 1)
+                      );
+                      const checklistItemId = tourDataFromFirebase?.find(
+                        (item) => item?.order === activeChecklistItemIndex
+                      )?.id;
+                      checklistItemId && updateTourProgress(checklistItemId);
+                      dispatch(updateShowChecklistCompletionModal(3));
+                    }
+                  } else {
+                    updateTourItemsThroughNormalFlow(
+                      false,
+                      tourDataFromFirebase,
+                      9
+                    );
+                  }
                   setCampaignId(campaignId);
                   onClickPublish(campaignId);
                 },

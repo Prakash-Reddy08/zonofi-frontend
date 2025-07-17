@@ -4,6 +4,7 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
+import { readFileSync } from 'fs';
 
 export const manifestForPlugIn = {
   registerType: 'autoUpdate',

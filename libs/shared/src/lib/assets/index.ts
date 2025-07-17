@@ -509,7 +509,6 @@ import SuccessTickIcon from './svgs/success-tick-icon.svg';
 import GreenCheckIcon from './svgs/Check.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
-import { ReactComponent as PublishCampaignComp } from './svgs/PublishCampaign.svg';
 import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
 import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
@@ -517,9 +516,6 @@ import { ReactComponent as CheckComp } from './svgs/Check.svg';
 import { ReactComponent as OnBoardingpopuptopIcon } from './svgs/onBoardingpopuptopIcon.svg';
 import { ReactComponent as GrowRevenuWhatsAppIcon } from './svgs/GrowRevenuWhatsAppIcon.svg';
 import { ReactComponent as IncreaseGrowthIcon } from './svgs/IncreaseGrowthIcon.svg';
-import IncreaseGrowthBg from './svgs/increaseGrowth_bg.svg';
-import GrowRevenueBg from './svgs/GrowRevenueBg.svg';
-import ImproveCollectionBg from './svgs/ImproveCollectionBg.svg';
 import { ReactComponent as ImproveCollectionPaymentIcon } from './svgs/ImproveCollectionPaymentIcon.svg';
 import { ReactComponent as AutomateCustomerResponseIcon } from './svgs/AutomateCustomerResponseIcon.svg';
 import { ReactComponent as BuildCustomerListComp } from './svgs/builld-customer-list.svg';
@@ -549,14 +545,12 @@ import GroupsTabIcon from './svgs/groups-tab-icon.svg';
 import UploadIconFillBlue from './svgs/upload-icon-fill-blue.svg';
 import NoCustomFieldsImage from './pngs/no-custom-fields-image.png';
 import DeactivateIconRed from './svgs/deactivate.svg';
-import ZohoIcon from './svgs/zoho-icon.svg';
 import ShopifyIcon from './svgs/shopify-icon.svg';
 import RazorpayIcon from './svgs/razorpay-icon.svg';
 import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import { ReactComponent as plusIconComponent } from './svgs/plus.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
 import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
-import { ReactComponent as ChecklistCompletion } from './svgs/checklist-completion.svg';
 import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
@@ -599,7 +593,6 @@ import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
-import { ReactComponent as TopupCreditsImage } from './svgs/topup-credits-image.svg';
 import WelcomeCup from './pngs/welcome-cup.png';
 import WelcomeCard1 from './pngs/welcome-card-1.png';
 import BulbWithSettings from './svgs/bulb-with-settings.svg';
@@ -624,7 +617,7 @@ import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
 import PieIcon from './svgs/pie-icon.svg';
 import PreviewFlowImage from './pngs/preview-flow-image.png';
-
+import AddCircleWhite from './svgs/add-circle-white.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -783,7 +776,6 @@ export const SHARED_SVGS = {
   ListViewNew,
   HomeComp,
   ManageCatalogueComp,
-  PublishCampaignComp,
   SetupWABA,
   Task_Done,
   CheckComp,
@@ -792,9 +784,6 @@ export const SHARED_SVGS = {
   IncreaseGrowthIcon,
   ImproveCollectionPaymentIcon,
   AutomateCustomerResponseIcon,
-  IncreaseGrowthBg,
-  GrowRevenueBg,
-  ImproveCollectionBg,
   BuildCustomerListComp,
   CustomersTabIconComponent,
   ChecklistDrawerBackground,
@@ -804,7 +793,6 @@ export const SHARED_SVGS = {
   CloseRedIconRounded: CloseRedIconRounded,
   PlaceholderComp,
   ChecklistCompletedComp,
-  ChecklistCompletion: ChecklistCompletion,
   plusIconComponent,
   SearchNew: SearchNew,
   CampaignBlackComp: CampaignBlack,
@@ -825,7 +813,6 @@ export const SHARED_SVGS = {
   ShareIcon: ShareIcon,
   ShareIconComp,
   WalletComp,
-  TopupCreditsImage,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
@@ -1219,7 +1206,6 @@ export const SHARED_SVGS = {
   FieldTypeTimeIcon,
   UploadIconFillBlue,
   DeactivateIconRed,
-  ZohoIcon,
   ShopifyIcon,
   RazorpayIcon,
   GoogleSheetIcon,
@@ -1255,6 +1241,7 @@ export const SHARED_SVGS = {
   ChatIcon,
   BotIcon,
   PieIcon,
+  AddCircleWhite,
 };
 
 export * from './svgs/sidebar-icons';

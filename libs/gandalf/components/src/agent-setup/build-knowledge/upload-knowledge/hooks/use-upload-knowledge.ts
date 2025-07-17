@@ -1,6 +1,7 @@
 import {
   BUILD_KNOWLEDGE_ROUTES,
   TEST_AGENT_ROUTES,
+  updateAgentFlowProgress,
 } from '@zonofi/gandalf-utilities';
 import {
   embedFiles,
@@ -125,6 +126,7 @@ export const useUploadKnowledge = ({
   };
 
   const startAgentTraining = () => {
+    updateAgentFlowProgress(1);
     setIsTraining(true);
     setTrainingCompleted(false);
     embedFilesReq({

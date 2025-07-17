@@ -123,6 +123,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       name: '',
       customerList: [],
     });
+
   /* ... assigned customers to a team member related props END...*/
 
   const toggleAssignedCustomerToMemberAction = () => {
@@ -149,7 +150,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       !isEmpty(teamInvitesList) &&
       assignedCustomerToTeamMember.teamMemberId
     ) {
-      setAssignedCustomerToTeamMember((prev) => ({
+      setTeamMemberDetails((prev) => ({
         ...prev,
         customerList: [],
       }));
@@ -235,11 +236,18 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   React.useEffect(() => {
     if (fetchAssignedCustomerResponse?.isSuccess) {
-      setAssignedCustomerToTeamMember({
+      setTeamMemberDetails({
         teamMemberId: teamMemberDetails?.teamMemberId,
         actionType: teamMemberDetails?.actionType ? 'Remove' : 'Assign',
         name: teamMemberDetails?.name ?? '',
         customerList: fetchAssignedCustomerResponse?.data?.data,
+      });
+    } else {
+      setTeamMemberDetails({
+        teamMemberId: teamMemberDetails?.teamMemberId,
+        actionType: 'Assign',
+        name: '',
+        customerList: [],
       });
     }
   }, [fetchAssignedCustomerResponse]);
@@ -733,12 +741,18 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           value: item?.teamCustomers,
           hide: item?.inviteType === 'teamowner',
           onPress: () => {
-            teamMemberAssignFn(item.id);
+            teamMemberAssignFn(item?.id);
             setTeamMemberDetails({
               teamMemberId: item.id,
-              actionType: item?.teamCustomers ? 'Remove' : 'Assign',
+              actionType: 'Assign',
               name: item?.name ?? '',
               customerList: [],
+            });
+            setToastMsg({
+              toast: false,
+              toastType: ToastType.SUCCESS,
+              msg: '',
+              title: '',
             });
             setOpenAddActionModal(true);
             dispatch(updateSearchActive(false));
@@ -849,7 +863,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         isOpen={openAddActionModal}
         onClose={() => {
           setOpenAddActionModal(false);
-          setAssignedCustomerToTeamMember((prev) => ({
+          setTeamMemberDetails((prev) => ({
             ...prev,
             customerList: [],
           }));
@@ -863,6 +877,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           actionType={teamMemberDetails?.actionType}
           handlePostAction={fetchTeams}
           setToastMsg={setToastMsg}
+          teamMemberAssignFn={teamMemberAssignFn}
           toastMsg={toastMsg}
         />
       </AddActionModal>

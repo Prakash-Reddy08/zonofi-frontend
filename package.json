@@ -191,6 +191,7 @@
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
     "lodash-webpack-plugin": "^0.11.6",
+    "lottie-react": "^2.4.1",
     "lottie-react-native": "^6.2.0",
     "lucide-react": "^0.455.0",
     "mixpanel-browser": "^2.65.0",

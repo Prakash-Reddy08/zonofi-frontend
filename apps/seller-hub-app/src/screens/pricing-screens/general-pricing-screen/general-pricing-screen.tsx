@@ -2,6 +2,7 @@ import React from 'react';
 import {
   CommonButton,
   FilterButton,
+  FilterModal,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
@@ -46,6 +47,10 @@ export const GeneralPricingScreen: React.FC = () => {
     sharing,
     setSharing,
     setSelectedProducts,
+    selectedProducts,
+    onSelectProduct,
+    filterIndex,
+    setFilterIndex,
   } = useProductList();
 
   const navigate = useNavigate();
@@ -61,7 +66,10 @@ export const GeneralPricingScreen: React.FC = () => {
           },
           {
             icon: <FilterButton route={FilterRoute.Product} />,
-            onPress: () => setShowFilter(true),
+            onPress: () => {
+              setFilterIndex(0);
+              setShowFilter(true);
+            },
           },
           ...(!sharing
             ? [
@@ -107,8 +115,12 @@ export const GeneralPricingScreen: React.FC = () => {
         updatedProducts={updatedProducts}
         onUpdatePrice={onUpdatePrice}
         isLoading={isLoading}
+        filterIndex={filterIndex}
+        setFilterIndex={setFilterIndex}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
+        selectedProducts={selectedProducts}
+        onSelectProduct={onSelectProduct}
       />
       {Object.keys(updatedProducts).length > 0 && (
         <div className="save-prices-btn">
