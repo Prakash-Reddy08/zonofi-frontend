@@ -81,6 +81,7 @@ export const WeeklySalesTrends: React.FC = () => {
             onClick={() => {
               navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
             }}
+            type="weekly"
           />
         </div>
       )}
