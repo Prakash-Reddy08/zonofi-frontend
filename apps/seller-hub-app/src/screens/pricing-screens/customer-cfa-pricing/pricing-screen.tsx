@@ -29,12 +29,31 @@ import { useLocation } from 'react-router-dom';
 export const PricingScreen: React.FC = () => {
   const { pathname } = useLocation();
   const [showSearch, setShowSearch] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<CustomerData>();
+  const [selectedItems, setSelectedItems] = useState<CustomerData | CfaData>();
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const pricingType = pathname.includes(PricingType.CFA)
     ? PricingType.CFA
     : PricingType.CUSTOMER;
+
+  const PRICING_SCREEN_TEXTS = {
+    [PricingType.CFA]: {
+      title: 'CFA Pricing',
+      selectHeading: 'SELECT A CFA',
+      selectSubHeading:
+        'Select a CFA to view and edit assigned products and prices',
+      emptyStateMessage: 'No CFAs Found',
+      searchPlaceholder: 'Search by CFA name',
+    },
+    [PricingType.CUSTOMER]: {
+      title: 'Customer Pricing',
+      selectHeading: 'SELECT A CUSTOMER',
+      selectSubHeading:
+        'Select a customer to view and edit assigned products and prices',
+      emptyStateMessage: 'No Customers Found',
+      searchPlaceholder: 'Search by customer name',
+    },
+  };
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
@@ -104,15 +123,14 @@ export const PricingScreen: React.FC = () => {
         : customerListApiResponse.isError,
   });
 
-  const onCustomerSelect = (customer: CustomerData) => {
-    setSelectedItems(customer);
+  const onCustomerSelect = (item: CustomerData | CfaData) => {
+    setSelectedItems(item);
   };
 
   return (
     <BaseLayout
       headerProps={{
-        title:
-          pricingType === PricingType.CFA ? 'CFA Pricing' : 'Customer Pricing',
+        title: PRICING_SCREEN_TEXTS[pricingType].title,
         rightIcons: [
           {
             icon: <SearchIcon color="#fff" />,
@@ -121,23 +139,25 @@ export const PricingScreen: React.FC = () => {
         ],
         showSearch,
         onSearchLeft: () => setShowSearch((prev) => !prev),
-        placeholderText: 'Search by customer name',
+        placeholderText: PRICING_SCREEN_TEXTS[pricingType].searchPlaceholder,
       }}
       screenProps={{ onScroll }}
     >
       <View className="customer-pricing-container">
         <View>
           <Text className="customer-pricing-container--heading font-semibold">
-            {'SELECT A CUSTOMER'}
+            {PRICING_SCREEN_TEXTS[pricingType].selectHeading}
           </Text>
           <Text className="customer-pricing-container--sub-heading font-regular">
-            {'Select a customer to view and edit assigned products and prices'}
+            {PRICING_SCREEN_TEXTS[pricingType].selectSubHeading}
           </Text>
         </View>
 
         {pageNo === 1 &&
-        (customerListApiResponse?.isLoading ||
-          cfaListApiResponse?.isLoading) ? (
+        (pricingType === PricingType.CFA
+          ? cfaListApiResponse?.isUninitialized || cfaListApiResponse?.isLoading
+          : customerListApiResponse?.isUninitialized ||
+            customerListApiResponse?.isLoading) ? (
           <ListSkeleton />
         ) : (
           <View
@@ -148,7 +168,7 @@ export const PricingScreen: React.FC = () => {
             {isEmpty(customerOrCfaData) && (
               <EmptyStateView
                 imageSrc={SVGS.NoCustomer}
-                message="No Customers Found"
+                message={PRICING_SCREEN_TEXTS[pricingType].emptyStateMessage}
               />
             )}
             {customerOrCfaData.map((item, index) => (
