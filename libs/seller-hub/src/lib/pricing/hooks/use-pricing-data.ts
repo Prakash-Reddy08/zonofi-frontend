@@ -94,6 +94,7 @@ export const usePricingData = (pathname: string) => {
     lastItemRef,
     isPageLoading,
     onScroll,
+    resetAll,
   } = usePaginatedList<CustomerData | CfaData>({
     fetchDataApiCall: fetchCustomersOrCfas,
     apiResponseData:
@@ -109,6 +110,10 @@ export const usePricingData = (pathname: string) => {
         ? cfaListApiResponse.isError
         : customerListApiResponse.isError,
   });
+
+  useEffect(() => {
+    resetAll?.();
+  }, [pathname]);
 
   const onCustomerSelect = (item: CustomerData | CfaData) => {
     setSelectedItems(item);
