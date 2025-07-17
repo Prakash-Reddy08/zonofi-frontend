@@ -27,8 +27,6 @@ export const useProductList = () => {
   const location = useLocation();
   const path = location.pathname;
 
-  console.log('path : ', path);
-
   const searchKey = useAppSelector(getSearchKey);
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =

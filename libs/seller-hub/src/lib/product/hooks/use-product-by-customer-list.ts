@@ -19,7 +19,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
-import { debounce } from 'lodash';
+import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
 
@@ -37,13 +37,13 @@ export const useProductByCustomerList = () => {
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
-  const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
 
+  const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
   >(null);
@@ -81,6 +81,10 @@ export const useProductByCustomerList = () => {
         initialLoadRef.current = true;
       }
 
+      const categoryCodes = selectedCategories
+        ?.map((i) => i?.categoryCode)
+        .filter(Boolean);
+
       getProductsListApi({
         workspaceId: sellerWorkspaceId,
         params: {
@@ -94,17 +98,37 @@ export const useProductByCustomerList = () => {
             appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
-          ...(debouncedSearchValue?.length === 0
-            ? {
-                categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
-              }
-            : {}),
+          ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
           schemeType,
         },
       });
     },
-    [debouncedSearchValue, selectedCategories, schemeType]
+    [debouncedSearchValue, selectedCategories, schemeType, sellerWorkspaceId]
   );
+
+  const categoryTree = useMemo(() => {
+    if (
+      !getProductsListApiResponse.data?.categoryTree?.[0] ||
+      !isEmpty(selectedCategories)
+    )
+      return prevCategoryTreeRef?.current;
+
+    const rootCategory = getProductsListApiResponse?.data?.categoryTree?.[0];
+
+    const hasSingleChildWithChildren =
+      rootCategory.children?.length === 1 &&
+      rootCategory.children[0]?.children?.length > 0;
+
+    const hasMultipleChildren = rootCategory?.children?.length > 1;
+
+    if (hasSingleChildWithChildren || hasMultipleChildren) {
+      const newValue = rootCategory;
+      prevCategoryTreeRef.current = newValue;
+      return newValue;
+    }
+
+    return prevCategoryTreeRef.current;
+  }, [getProductsListApiResponse?.data?.categoryTree, selectedCategories]);
 
   const memoizedProducts = useMemo(() => {
     return (
@@ -113,15 +137,6 @@ export const useProductByCustomerList = () => {
       ) ?? []
     );
   }, [getProductsListApiResponse?.data?.products]);
-
-  useEffect(() => {
-    if (
-      getProductsListApiResponse.data?.categoryTree &&
-      getProductsListApiResponse.data?.categoryTree?.[0]?.children?.length > 0
-    ) {
-      setCategoryTree(getProductsListApiResponse.data?.categoryTree?.[0]);
-    }
-  }, [getProductsListApiResponse.data?.categoryTree]);
 
   const {
     data: productsData,
