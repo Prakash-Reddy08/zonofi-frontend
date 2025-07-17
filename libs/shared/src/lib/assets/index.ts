@@ -507,7 +507,6 @@ import SuccessTickIcon from './svgs/success-tick-icon.svg';
 import GreenCheckIcon from './svgs/Check.svg';
 import { ReactComponent as HomeComp } from './svgs/Home.svg';
 import { ReactComponent as ManageCatalogueComp } from './svgs/ManageCatalogue.svg';
-import { ReactComponent as PublishCampaignComp } from 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/PublishCampaign.svg';
 import { ReactComponent as SetupWABA } from './svgs/SetupWABA.svg';
 import { ReactComponent as Task_Done } from './svgs/tick-done-check.svg';
 import { ReactComponent as CheckComp } from './svgs/Check.svg';
@@ -550,7 +549,6 @@ import GoogleSheetIcon from './svgs/googlesheet-icon.svg';
 import { ReactComponent as plusIconComponent } from './svgs/plus.svg';
 import OoduIcon from './svgs/oodu-icon.svg';
 import { ReactComponent as ThreeDotIconComp } from './svgs/ThreeDotMenuIconComp.svg';
-import { ReactComponent as ChecklistCompletion } from 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/checklist-completion.svg';
 import MetaIcon from './pngs/meta-logo.png';
 import RefreshIconNew from './svgs/refresh-icon.svg';
 import ArrowDownWhite from './svgs/arrow-down-white.svg';
@@ -593,7 +591,6 @@ import CSVIcon from './svgs/CSV.svg';
 import CloseRedIconRounded from './svgs/CloseRed.svg';
 import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import { ReactComponent as WalletComp } from './svgs/Wallet.svg';
-import { ReactComponent as TopupCreditsImage } from 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/topup-credits-image.svg';
 import WelcomeCup from './pngs/welcome-cup.png';
 import WelcomeCard1 from './pngs/welcome-card-1.png';
 import BulbWithSettings from './svgs/bulb-with-settings.svg';
@@ -772,7 +769,6 @@ export const SHARED_SVGS = {
   ListViewNew,
   HomeComp,
   ManageCatalogueComp,
-  PublishCampaignComp,
   SetupWABA,
   Task_Done,
   CheckComp,
@@ -790,7 +786,6 @@ export const SHARED_SVGS = {
   CloseRedIconRounded: CloseRedIconRounded,
   PlaceholderComp,
   ChecklistCompletedComp,
-  ChecklistCompletion: ChecklistCompletion,
   plusIconComponent,
   SearchNew: SearchNew,
   CampaignBlackComp: CampaignBlack,
@@ -811,7 +806,6 @@ export const SHARED_SVGS = {
   ShareIcon: ShareIcon,
   ShareIconComp,
   WalletComp,
-  TopupCreditsImage,
   ArrowRightWhite,
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
