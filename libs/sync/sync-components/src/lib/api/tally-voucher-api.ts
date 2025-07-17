@@ -2,6 +2,7 @@ import { toast } from 'react-toastify';
 import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -17,7 +18,6 @@ import {
   addVoucherTags,
   combineCustomerGroupsAndTrialBalance,
 } from '../helpers/xml-helpers';
-import { replaceSpecialCharsForNameTags } from './tally-customer-api';
 
 const hasVoucher = (response: string) =>
   response &&

@@ -1,11 +1,13 @@
-import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
+import {
+  tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
+} from '../helpers/constants';
 import {
   getTallyCustomerWithDateRange,
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
 import { addLedgerTags } from '../helpers/xml-helpers';
-
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
   hostname: string;
@@ -14,20 +16,6 @@ interface TallyCustomerAPIProps {
   toDate: string;
   companyName?: string;
 }
-
-export const replaceSpecialCharsForNameTags = (xmlData: string): string => {
-  if (!xmlData || typeof xmlData !== 'string') return '';
-
-  return xmlData.replace(/<NAME[^>]*>([^<]*)<\/NAME>/gi, (match, content) => {
-    const sanitizedContent = content
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-    return match.replace(content, sanitizedContent);
-  });
-};
 
 export const TallyCustomerAPI = async ({
   CUSTOMER_ALTERID,
