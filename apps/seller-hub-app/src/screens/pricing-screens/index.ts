@@ -1,2 +1,2 @@
-export * from './general-pricing-screen';
-export * from './customer-pricing';
+export * from './general-pricing';
+export * from './customer-cfa-pricing';

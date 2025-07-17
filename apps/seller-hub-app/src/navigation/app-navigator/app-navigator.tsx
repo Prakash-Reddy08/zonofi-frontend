@@ -24,7 +24,7 @@ import {
   UnauthorizedScreen,
   ReadyToDispatchScreen,
   CreateInvoiceSucessScreen,
-  CustomerPricingScreen,
+  PricingScreen,
   ViewSelectedProductsScreen,
   SelectTemplateScreen,
   ProductShareScreen,
@@ -171,10 +171,6 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
-          <Route
-            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
-            element={<CustomerPricingScreen />}
-          />
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -216,6 +212,14 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.PRICING}
             element={<GeneralPricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
+            element={<PricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
+            element={<PricingScreen />}
           />
           <Route
             path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
