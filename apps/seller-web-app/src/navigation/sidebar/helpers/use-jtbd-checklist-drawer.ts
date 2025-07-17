@@ -1,5 +1,6 @@
 import {
   dispatch,
+  getIsPreviewFlowOpen,
   getJTBDDataFromFirebase,
   JTBDItemData,
   JTBDTourData,
@@ -9,6 +10,7 @@ import {
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateIsJTBDTourActive,
+  updateIsPreviewFlowOpen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
@@ -17,6 +19,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const useJTBDChecklistDrawer = () => {
   const navigate = useNavigate();
+  const isPreviewFlowOpen = useAppSelector(getIsPreviewFlowOpen);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const [expandedIndexes, setExpandedIndexes] = useState<Set<number>>(
     new Set()
@@ -24,6 +27,9 @@ export const useJTBDChecklistDrawer = () => {
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
 
   const goToHome = () => {
+    if (isPreviewFlowOpen) {
+      dispatch(updateIsPreviewFlowOpen(false));
+    }
     dispatch(updateIsJTBDTourActive(false));
     navigate(ALL_ROUTES.WELCOME_PAGE.path);
   };
@@ -41,6 +47,10 @@ export const useJTBDChecklistDrawer = () => {
   };
 
   const handleClose = () => {
+    if (isPreviewFlowOpen) {
+      dispatch(updateIsPreviewFlowOpen(false));
+      navigate(-1);
+    }
     dispatch(updateIsJTBDTourActive(false));
   };
 
