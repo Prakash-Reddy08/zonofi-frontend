@@ -96,6 +96,8 @@ export const ActiveCustomersScreen: React.FC = () => {
               isFirst={index === 0}
               isLast={index === activeCustomer.length - 1}
               selectionMode="multiple"
+              titleKey="customerName"
+              fallbackKeys={['companyName']}
             />
           ))}
           <View ref={lastItemRef} />

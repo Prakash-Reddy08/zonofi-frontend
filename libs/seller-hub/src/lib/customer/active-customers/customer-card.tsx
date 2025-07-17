@@ -14,6 +14,8 @@ interface CustomerCardProps {
   isLast?: boolean;
   selectionMode?: SelectionModeType;
   selectedItem?: boolean;
+  titleKey?: string;
+  fallbackKeys?: string[];
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
@@ -24,7 +26,18 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   isLast = false,
   selectionMode = 'multiple',
   selectedItem = false,
+  titleKey = '',
+  fallbackKeys = [''],
 }) => {
+  const getDisplayTitle = (data: any): string => {
+    if (data[titleKey]) return data[titleKey];
+    for (const key of fallbackKeys) {
+      if (data[key]) return data[key];
+    }
+
+    return 'N/A';
+  };
+
   const excludedCustomerIds = useAppSelector(getSelectedItemIds);
   const isSelected =
     selectionMode === 'multiple'
@@ -67,7 +80,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           <Avatar
             profileUrl=""
             id={customer?.inviteId}
-            title={customer?.customerName ?? customer?.companyName ?? 'N/A'}
+            title={getDisplayTitle(customer)}
             size={36}
             style={{ marginLeft: '12px', marginRight: '12px' }}
           />
@@ -80,7 +93,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           <View>
             <View className="customer-details-card">
               <Text className="customer-details-name font-medium">
-                {customer?.customerName ?? customer?.companyName ?? 'N/A'}
+                {getDisplayTitle(customer)}
               </Text>
               {/* <img src={SVGS.ExcludeIcon} style={{ marginLeft: '4px' }} /> */}
             </View>

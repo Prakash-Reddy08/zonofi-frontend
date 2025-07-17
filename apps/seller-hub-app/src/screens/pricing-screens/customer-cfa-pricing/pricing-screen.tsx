@@ -4,21 +4,23 @@ import { BaseLayout } from '../../../layout';
 import {
   View,
   Text,
-  usePaginatedList,
+  SVGS,
   ListSkeleton,
   EmptyStateView,
-  SVGS,
   CustomerCard,
   SpinnerLoader,
   CommonButton,
   PricingType,
+  usePaginatedList,
 } from '@zonofi/seller-hub';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
+  CfaData,
   CustomerData,
   getSearchKey,
-  getSellerWorkspaceId,
   useAppSelector,
+  getSellerWorkspaceId,
+  useLazyGetCfaListQuery,
   useLazyGetCustomerListQuery,
 } from '@zonofi/zono-money-store';
 import { debounce, isEmpty } from 'lodash';
@@ -27,7 +29,7 @@ import { useLocation } from 'react-router-dom';
 export const PricingScreen: React.FC = () => {
   const { pathname } = useLocation();
   const [showSearch, setShowSearch] = useState(false);
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerData>();
+  const [selectedItems, setSelectedItems] = useState<CustomerData>();
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const pricingType = pathname.includes(PricingType.CFA)
@@ -39,6 +41,7 @@ export const PricingScreen: React.FC = () => {
 
   const [getCustomerListApi, customerListApiResponse] =
     useLazyGetCustomerListQuery();
+  const [getCfaListApi, cfaListApiResponse] = useLazyGetCfaListQuery();
 
   const debouncedFunction = useMemo(
     () =>
@@ -52,38 +55,57 @@ export const PricingScreen: React.FC = () => {
     debouncedFunction(searchKey);
   }, [searchKey]);
 
-  const fetchCustomers = useCallback(
+  const fetchCustomersOrCfas = useCallback(
     (params: { pageNo: number; pageSize: number }) => {
-      getCustomerListApi({
-        workspaceId: sellerWorkspaceId,
-        ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
-        ...params,
-      });
+      if (pricingType === PricingType.CFA) {
+        getCfaListApi({
+          workspaceId: sellerWorkspaceId,
+          ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
+          ...params,
+        });
+      } else if (pricingType === PricingType.CUSTOMER) {
+        getCustomerListApi({
+          workspaceId: sellerWorkspaceId,
+          ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
+          ...params,
+        });
+      }
     },
-    [debouncedSearchValue]
+    [debouncedSearchValue, pricingType]
   );
 
   const memoizedCustomerData = useMemo(() => {
     return customerListApiResponse?.data?.customers ?? [];
   }, [customerListApiResponse?.data?.customers]);
 
+  const memoizedCfaData = useMemo(() => {
+    return cfaListApiResponse?.data?.cfas ?? [];
+  }, [cfaListApiResponse?.data?.cfas]);
+
   const {
-    data: customersData,
+    data: customerOrCfaData,
     pageNo,
     lastItemRef,
     isPageLoading,
     onScroll,
-  } = usePaginatedList<CustomerData>({
-    fetchDataApiCall: fetchCustomers,
-    apiResponseData: memoizedCustomerData,
-    isLoading: customerListApiResponse.isLoading,
+  } = usePaginatedList<CustomerData | CfaData>({
+    fetchDataApiCall: fetchCustomersOrCfas,
+    apiResponseData:
+      pricingType === PricingType.CFA ? memoizedCfaData : memoizedCustomerData,
+    isLoading:
+      pricingType === PricingType.CFA
+        ? cfaListApiResponse.isLoading
+        : customerListApiResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [debouncedSearchValue],
-    isError: customerListApiResponse.isError,
+    dependencies: [debouncedSearchValue, pricingType],
+    isError:
+      pricingType === PricingType.CFA
+        ? cfaListApiResponse.isError
+        : customerListApiResponse.isError,
   });
 
   const onCustomerSelect = (customer: CustomerData) => {
-    setSelectedCustomer(customer);
+    setSelectedItems(customer);
   };
 
   return (
@@ -114,31 +136,33 @@ export const PricingScreen: React.FC = () => {
         </View>
 
         {pageNo === 1 &&
-        (customerListApiResponse?.isUninitialized ||
-          customerListApiResponse?.isLoading) ? (
+        (customerListApiResponse?.isLoading ||
+          cfaListApiResponse?.isLoading) ? (
           <ListSkeleton />
         ) : (
           <View
             className={`customer-list-container ${
-              selectedCustomer ? 'with-padding-bottom' : ''
+              selectedItems ? 'with-padding-bottom' : ''
             }`}
           >
-            {isEmpty(customersData) && (
+            {isEmpty(customerOrCfaData) && (
               <EmptyStateView
                 imageSrc={SVGS.NoCustomer}
                 message="No Customers Found"
               />
             )}
-            {customersData.map((customer, index) => (
+            {customerOrCfaData.map((item, index) => (
               <CustomerCard
-                key={customer.id}
-                customer={customer}
+                key={item.id}
+                customer={item}
                 onCheckboxToggle={onCustomerSelect}
                 onCustomerSelect={onCustomerSelect}
                 isFirst={index === 0}
-                isLast={index === customersData.length - 1}
+                isLast={index === customerOrCfaData.length - 1}
                 selectionMode="single"
-                selectedItem={selectedCustomer?.id === customer.id}
+                selectedItem={selectedItems?.id === item.id}
+                titleKey="companyName"
+                fallbackKeys={['supplierName']}
               />
             ))}
             <View ref={lastItemRef} />
@@ -147,7 +171,7 @@ export const PricingScreen: React.FC = () => {
         )}
       </View>
 
-      {selectedCustomer && (
+      {selectedItems && (
         <View className="customer-pricing-button-view">
           <CommonButton text="Next" onPress={() => {}} loading={false} />
         </View>
