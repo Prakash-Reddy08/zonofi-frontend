@@ -269,6 +269,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       deleteFolderRes?.isSuccess ||
       moveFolderRes?.isSuccess ||
       moveGroupRes?.isSuccess ||
+      renameGroupRes?.isSuccess ||
       deleteGroupRes?.isSuccess
     ) {
       onSuccess(actions[toastType].successMsg);
@@ -279,6 +280,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       renameFolderRes?.error ||
       deleteFolderRes?.error ||
       moveFolderRes?.error ||
+      renameGroupRes?.error ||
       moveGroupRes?.error ||
       deleteGroupRes?.error
     ) {

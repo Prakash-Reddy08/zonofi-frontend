@@ -8,10 +8,12 @@ import {
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { weeklySalesDummyData } from '../utils/dummyData';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = currentDate.getMonth();
+
 export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
@@ -35,13 +37,10 @@ export const useWeeklySalesTrends = () => {
     year: currentYear,
     month: currentMonth,
   });
-  const data = useMemo(
-    () => getWeeklySalesReportAPIResponse?.data,
-    [getWeeklySalesReportAPIResponse]
-  );
+  const data = useMemo(() => weeklySalesDummyData, []);
   const weeks = useMemo(
-    () => getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || [],
-    [getWeeklySalesReportAPIResponse]
+    () => weeklySalesDummyData?.week?.map((w) => w.name) || [],
+    []
   );
 
   const toLakhs = (value: string) =>
@@ -63,6 +62,7 @@ export const useWeeklySalesTrends = () => {
   };
   const option: EChartsOption = {
     tooltip: {
+      show: false,
       trigger: 'axis',
       backgroundColor: '#fff',
       borderColor: '#ddd',
@@ -129,6 +129,7 @@ export const useWeeklySalesTrends = () => {
       },
     },
     legend: {
+      selectedMode: false,
       data: [
         'Meetings Planned',
         'Meetings Achieved',
@@ -281,7 +282,7 @@ export const useWeeklySalesTrends = () => {
             ? '0' + (yearAndMonth.month + 1)
             : yearAndMonth.month + 1
         }`,
-        routeId: selectedFolderId,
+        routeId: 'R002',
         dynamicSegmentId:
           selectedSegment.id === 'all' ? '' : selectedSegment.id,
       },
