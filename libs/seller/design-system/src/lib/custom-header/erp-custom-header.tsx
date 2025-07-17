@@ -515,6 +515,7 @@ export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
             {
               backgroundColor: iconViewColor,
               borderColor: iconViewColor,
+              zIndex: 100,
             },
           ]}
         >

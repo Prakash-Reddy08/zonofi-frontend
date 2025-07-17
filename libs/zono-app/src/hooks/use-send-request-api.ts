@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import {
   ErrorVariants,
   getCurrentChannel,
@@ -42,7 +42,7 @@ export const useSendAction = ({
 
   const handleSentPress = useCallback(async () => {
     dispatch(updateLoaderState(true));
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
 
     const message: MessagePayload = {
       cId: channelId,

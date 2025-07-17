@@ -47,7 +47,7 @@ export const WabaLaunch: React.FC<WabaLaunchProps> = ({
     <div className="waba-launch-footer">
       <ZoButton
         onClick={onBackClick}
-        label={'Back'}
+        label={''}
         startIcon={<img src={SVGS.LeftArrowBlue} alt="" />}
         className="waba-launch-footer-back"
       />

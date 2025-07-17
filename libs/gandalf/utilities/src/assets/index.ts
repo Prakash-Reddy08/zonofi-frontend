@@ -5,6 +5,7 @@ import TestAndDeploy from './pngs/test-and-deploy.png';
 import Whatsapp from './pngs/whatsapp.png';
 import UploadKnowledge from './pngs/upload-knowledge.png';
 import AgentTraining from './pngs/agent-training.png';
+import DeployAgent from './pngs/deploy-agent.png';
 
 export const PNGS = {
   Announce,
@@ -14,4 +15,5 @@ export const PNGS = {
   Factory,
   UploadKnowledge,
   AgentTraining,
+  DeployAgent,
 };

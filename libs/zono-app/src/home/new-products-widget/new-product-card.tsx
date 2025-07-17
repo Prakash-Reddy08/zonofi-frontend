@@ -8,8 +8,7 @@ import {
   updateSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Image, View } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { Image, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, ZONOAPPROUTES } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { Tag, Text } from '../../common';

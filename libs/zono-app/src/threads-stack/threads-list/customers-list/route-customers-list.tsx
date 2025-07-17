@@ -28,6 +28,7 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
   const [fetchRouteMembers, routeMembersResponse] =
     useLazyGetGroupMembersQuery();
   const routeId = params?.id;
+  const beatPlanScheduleRouteId = params?.scheduleId;
   const workspaceId = useAppSelector(getWorkspaceId);
   const [customers, setCustomers] = useState<CustomerGroupMember[]>([]);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -99,7 +100,7 @@ export const RouteCustomersList: React.FC<RouteCustomersListProps> = ({
       companyName={companyName}
       mobile={phone}
       onActiveCheckIn={onActiveCheckIn}
-      beatPlanScheduleRouteId={routeId}
+      beatPlanScheduleRouteId={beatPlanScheduleRouteId}
       fromRoutes={true}
     />
   );

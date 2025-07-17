@@ -1,3 +1,4 @@
+import { AgentFlowOptIn } from './../../../../seller/rtk-store/src/lib/agent/model';
 import { useEffect, useMemo, useState } from 'react';
 import { StepObject } from './interface';
 import { useNavigate } from 'react-router-dom';
@@ -18,10 +19,12 @@ import {
   useLazyGetWorkspaceQuery,
   useLogoutMutation,
   finService,
+  AgentFlowStep,
 } from '@zonofi/seller-rtk-store';
 import {
   getAgentFlowProgress,
   initializeAgentFlow,
+  updateOptedInstatus,
 } from '../gandalf-firebase-controller';
 
 export const useAgentSetupScreen = () => {
@@ -42,14 +45,16 @@ export const useAgentSetupScreen = () => {
         description:
           'Agent can learn from your catalogue, product content, and brochures. Agent will answer your customers using this knowledge.',
         btnText:
-          agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
-          'completed'
+          agentDataFromFirebase?.find(
+            (i): i is AgentFlowStep => 'order' in i && i?.order === 1
+          )?.status === 'completed'
             ? 'Completed'
             : 'Train the Agent',
         isSelected: selectedStep === 1,
         isCompleted: !!(
-          agentDataFromFirebase?.find((i) => i?.order === 1)?.status ===
-          'completed'
+          agentDataFromFirebase?.find(
+            (i): i is AgentFlowStep => 'order' in i && i?.order === 1
+          )?.status === 'completed'
         ),
         image: PNGS.BuildKnowledge,
         onBtnClick: () => {
@@ -61,18 +66,20 @@ export const useAgentSetupScreen = () => {
         stepNo: 2,
         totalTasks: 2,
         completedTasks: 0,
-        heading: 'Test and Deploy Agent',
+        heading: 'Test Agent',
         description:
           'Before you activate agents for your customers, you can test it internally. It also helps you identify any obvious gaps in your training content.',
         btnText:
-          agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
-          'completed'
+          agentDataFromFirebase?.find(
+            (i): i is AgentFlowStep => 'order' in i && i?.order === 2
+          )?.status === 'completed'
             ? 'Completed'
             : 'Test the Agent',
         isSelected: selectedStep === 2,
         isCompleted: !!(
-          agentDataFromFirebase?.find((i) => i?.order === 2)?.status ===
-          'completed'
+          agentDataFromFirebase?.find(
+            (i): i is AgentFlowStep => 'order' in i && i?.order === 2
+          )?.status === 'completed'
         ),
         image: PNGS.TestAndDeploy,
         onBtnClick: () => {
@@ -82,22 +89,24 @@ export const useAgentSetupScreen = () => {
       },
       {
         stepNo: 3,
-        totalTasks: 4,
+        totalTasks: 3,
         completedTasks: 0,
-        heading: 'Provide Access to WhatsApp API’s',
+        heading: 'Announce your Business',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
         btnText:
-          agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
-          'completed'
+          agentDataFromFirebase?.find(
+            (i): i is AgentFlowStep => 'order' in i && i?.order === 3
+          )?.status === 'completed'
             ? 'Completed'
-            : 'Setup Access',
+            : 'Announce',
         isSelected: selectedStep === 3,
         isCompleted: !!(
-          agentDataFromFirebase?.find((i) => i?.order === 3)?.status ===
-          'completed'
+          agentDataFromFirebase?.find(
+            (i): i is AgentFlowStep => 'order' in i && i?.order === 3
+          )?.status === 'completed'
         ),
-        image: PNGS.Whatsapp,
+        image: PNGS.Announce,
         onBtnClick: () => {
           navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
         },
@@ -111,13 +120,13 @@ export const useAgentSetupScreen = () => {
       //   description:
       //     'Enable WhatsApp Business integration to provide 24/7 automated customer service',
       //   btnText:
-      //     agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+      //     agentDataFromFirebase?.find((i): i is AgentFlowStep => 'order' in i && i?.order === 4)?.status ===
       //     'completed'
       //       ? 'Completed'
       //       : 'Announce',
       //   isSelected: selectedStep === 4,
       //   isCompleted: !!(
-      //     agentDataFromFirebase?.find((i) => i?.order === 4)?.status ===
+      //     agentDataFromFirebase?.find((i): i is AgentFlowStep => 'order' in i && i?.order === 4)?.status ===
       //     'completed'
       //   ),
       //   image: PNGS.Announce,
@@ -138,10 +147,14 @@ export const useAgentSetupScreen = () => {
       return 0;
     }
 
-    const totalSteps = agentDataFromFirebase.length;
-    const completedSteps = agentDataFromFirebase.filter(
-      (value) => value.status === 'completed'
+    const totalSteps = agentDataFromFirebase.filter(
+      (value): value is AgentFlowStep => 'status' in value
     ).length;
+    const completedSteps = agentDataFromFirebase.filter(
+      (value): value is AgentFlowStep =>
+        'status' in value && value.status === 'completed'
+    ).length;
+    console.log('completed Steps : ', completedSteps);
     const res = Math.floor((completedSteps / totalSteps) * 100);
     if (typeof res === 'number') {
       return res;
@@ -173,6 +186,24 @@ export const useAgentSetupScreen = () => {
   useEffect(() => {
     getAgentFlowProgress();
   }, []);
+
+  useEffect(() => {
+    if (agentDataFromFirebase) {
+      const wabaSetupStatus = agentDataFromFirebase.find(
+        (i): i is AgentFlowStep => 'order' in i && i?.order === 3
+      )?.status;
+
+      const optedInStatus = agentDataFromFirebase.find(
+        (i): i is AgentFlowOptIn => 'optedIn' in i
+      )?.optedIn;
+      console.log('wabaSetupStatus : ', wabaSetupStatus);
+      console.log('optedInStatus : ', optedInStatus);
+
+      if (wabaSetupStatus === 'completed' && optedInStatus === false) {
+        updateOptedInstatus();
+      }
+    }
+  }, [agentDataFromFirebase]);
 
   return {
     calculateCompletionPercentage,

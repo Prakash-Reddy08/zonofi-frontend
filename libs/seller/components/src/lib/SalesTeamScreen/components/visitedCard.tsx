@@ -234,9 +234,9 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     color: '#151515',
                   }}
                 >
-                  {`${moment(payment.paymentDate)
-                    .utc()
-                    .format('h:mm A')} Payment Collected`}
+                  {`${moment(payment.paymentDate).format(
+                    'h:mm A'
+                  )} Payment Collected`}
                 </span>
                 <span>
                   <span

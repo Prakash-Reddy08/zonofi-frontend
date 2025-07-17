@@ -4,6 +4,7 @@ import {
   Platform,
   View,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
 import {
   DrawerContentComponentProps,
@@ -28,7 +29,6 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
-import { ScrollView } from 'react-native-gesture-handler';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { useGetHeaderText } from '../hooks';
 import { titleTruncate } from '@zonofi/common';

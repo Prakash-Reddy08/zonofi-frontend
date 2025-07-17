@@ -378,20 +378,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             }
           />
         )}
-      {actionToastData.visibility && (
-        <MultiToast
-          toastsInfoList={[
-            {
-              open: actionToastData.visibility,
-              onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: actionToastData.type,
-              title: actionToastData.title,
-              description: actionToastData.description,
-              showButton: false,
-            },
-          ]}
-        />
-      )}
+
       <SearchSelectCustomersDrawer
         drawerOpen={openCustomersDrawer}
         onClose={() => {

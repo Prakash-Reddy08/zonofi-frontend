@@ -25,7 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { isEmpty } from 'lodash';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { ZONOAPPROUTES } from '../../../constants';
@@ -200,7 +200,7 @@ export const usePriceList = (props: usePriceListProps) => {
     const body = {
       type: 'send_price_list',
       intent: 'price_list',
-      conversation: { id: uuid.v4() },
+      conversation: { id: uuidv4() },
       channelId: channel?.id,
       inviteId: channel?.customerId,
       workspaceId,

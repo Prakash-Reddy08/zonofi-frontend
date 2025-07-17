@@ -36,6 +36,7 @@ const LoginSignupScreen: React.FC = () => {
     closeErrorToast,
     handleLaunchApp,
     isLaunching,
+    setSellerDetails,
   } = useLoginSignupScreen();
   const renderStep = () => {
     console.log('i am rendering step');
@@ -46,6 +47,7 @@ const LoginSignupScreen: React.FC = () => {
           <SignupSplashScreen
             onUpdateValue={onUpdateValue}
             sellerDetails={sellerDetails}
+            setSellerDetails={setSellerDetails}
           />
         );
       case 'signup':

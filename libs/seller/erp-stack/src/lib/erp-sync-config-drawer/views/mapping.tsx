@@ -218,8 +218,10 @@ export const Mapping: React.FC<MappingProps> = ({
 
     updateColumnMappingAPI({
       params: {
-        // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: selectedMaster.endsWith('Beat Plan')
+          ? codeToMaster['BeatPlan']
+          : // @ts-ignore
+            codeToMaster[selectedMaster?.split(' ')?.[0]],
         workspaceId,
       },
       body: {
@@ -232,11 +234,19 @@ export const Mapping: React.FC<MappingProps> = ({
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const latestErpId = params.get('id');
+    let master = selectedMaster?.split(' ')?.[0];
+    let beatType = null;
+    if (selectedMaster.endsWith('Beat Plan')) {
+      master = 'BeatPlan';
+      beatType = selectedMaster?.split(' ')?.[0]?.toLowerCase();
+    }
+
     getErpColumnMappingRequest({
       params: {
         // @ts-ignore
-        master: codeToMaster[selectedMaster?.split(' ')?.[0]],
+        master: codeToMaster[master],
         workspaceId,
+        ...(beatType ? { beatPlanType: beatType } : {}),
         ...(latestErpId ? { erpSyncBatchId: latestErpId } : {}),
       },
     });
@@ -425,6 +435,27 @@ export const Mapping: React.FC<MappingProps> = ({
               <ListItemText
                 disableTypography
                 primary={'Cfa Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'division'} value={'Division Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Division Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'customer beat plan'} value={'Customer Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Customer Beat Plan'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'route beat plan'} value={'Route Beat Plan'}>
+              <ListItemText
+                disableTypography
+                primary={'Route Beat Plan'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>

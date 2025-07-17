@@ -187,29 +187,35 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
           </div>
           <div className="bottom_sec">
             {/* <div className="customer_name">{customer.customerName}</div> */}
-            {isCustomerNameEllipsed ? (
-              <Tooltip
-                title={customer.customerName}
-                componentsProps={{
-                  tooltip: {
-                    sx: {
-                      fontSize: '14px',
-                      padding: '8px 12px',
+            {customer.customerName &&
+              customer.customerName.length > 0 &&
+              (isCustomerNameEllipsed ? (
+                <Tooltip
+                  title={customer.customerName}
+                  componentsProps={{
+                    tooltip: {
+                      sx: {
+                        fontSize: '14px',
+                        padding: '8px 12px',
+                      },
                     },
-                  },
-                }}
-              >
+                  }}
+                >
+                  <div className="customer_name" ref={customerNameRef}>
+                    {customer.customerName}
+                  </div>
+                </Tooltip>
+              ) : (
                 <div className="customer_name" ref={customerNameRef}>
                   {customer.customerName}
                 </div>
-              </Tooltip>
-            ) : (
-              <div className="customer_name" ref={customerNameRef}>
-                {customer.customerName}
-              </div>
+              ))}
+            {customer.mobileNumber && customer?.customerName?.length > 0 && (
+              <div className="pointer">•</div>
             )}
-            <div className="pointer">•</div>
-            <div className="mobile">{customer.mobileNumber}</div>
+            {customer.mobileNumber && customer?.customerName?.length > 0 && (
+              <div className="mobile">{customer.mobileNumber}</div>
+            )}
           </div>
         </div>
       </div>

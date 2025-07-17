@@ -160,6 +160,7 @@ import InfoIcon from './svgs/infoIcon.svg';
 import InfoIcon2 from './svgs/infoIcon2.svg';
 import InfoIcon3 from './svgs/infoIcon3.svg';
 import { ReactComponent as Help } from './svgs/help.svg';
+import Book from './svgs/book.svg';
 import LogoutCircle from './svgs/logout.svg';
 import LogoutCircleRed from './svgs/logout-circle-red.svg';
 import Profile from './svgs/profile.svg';
@@ -426,6 +427,7 @@ export const Z_SVGS = {
   GSReturns: GSReturns,
   GSSchemes: GSSchemes,
   Help: Help,
+  Book: Book,
   LogoutCircleRed: LogoutCircleRed,
   Profile: Profile,
   LogoutCircle: LogoutCircle,

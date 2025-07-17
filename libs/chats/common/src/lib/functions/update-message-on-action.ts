@@ -1,6 +1,6 @@
 import { MessageEnvelope, MessagePayload, MessageType } from '@zonofi/common';
 import { getUserData, store } from '@zonofi/seller-rtk-store';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 
 export const updateMessageOnAction = (
   action: 'issue' | 'forward',
@@ -21,7 +21,7 @@ export const updateMessageOnAction = (
 
   const updatedMessage: MessagePayload = {
     ...message,
-    _id: uuid.v4() as string,
+    _id: uuidv4() as string,
     text: editedText || text || '',
     media: msgMedia,
     sType: type,

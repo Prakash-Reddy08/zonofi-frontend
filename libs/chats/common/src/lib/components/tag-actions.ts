@@ -9,6 +9,7 @@ interface TagsActionsProps {
   title?: string;
   chatActionId: ChatActions;
   icon?: string;
+  onPress?: () => void;
 }
 
 const OrderTagActions: TagsActionsProps[] = [
@@ -48,11 +49,16 @@ const PaymentTagActions: TagsActionsProps[] = [
 export const useGetTagActions = ({
   channelId,
   tagType,
+  actionEvents,
 }: {
   channelId: string;
   tagType: 'order' | 'payment' | '';
+  actionEvents?: Partial<Record<ChatActions, () => void>>;
 }): { quick: ChatActionItems[]; more: ChatActionItems[] } => {
-  const chatActions = useGetChatActions({ channelId, actionEvents: {} });
+  const chatActions = useGetChatActions({
+    channelId,
+    actionEvents: actionEvents || {},
+  });
   const chatActionsMap = Object.fromEntries(
     chatActions.map((action) => [action.id, action])
   );

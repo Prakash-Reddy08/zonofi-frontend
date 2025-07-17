@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text } from '../text';
 import {
   ChatActionItems,
@@ -9,7 +9,7 @@ import {
   useGetChatActions,
 } from '@zonofi/chats-common';
 import { FileUploadOutput, colors, isIos, Strings } from '@zonofi/common';
-import { ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { useGetMediaActions } from '../hooks';
 import { DocumentPickerResponse } from 'react-native-document-picker';
 import { Image } from 'react-native-image-crop-picker';
@@ -174,7 +174,10 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   } = segregatedChatActions;
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      style={{ height: ACTUAL_HEIGHT * 0.6 }}
+    >
       {quickActions.length > 0 && (
         <OptionsList options={quickActions} onClose={onClose} />
       )}
@@ -192,7 +195,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
           <OptionsList options={sendActions} onClose={onClose} />
         </>
       )}
-    </View>
+    </ScrollView>
   );
 };
 

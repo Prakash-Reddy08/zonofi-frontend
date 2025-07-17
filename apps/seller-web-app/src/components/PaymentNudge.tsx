@@ -46,7 +46,6 @@ export const PaymentNudge: React.FC = () => {
         <span className="payment-nudge-container-text primary-font-semibold">
           Your credit balance is low. Please top up your wallet to ensure
           uninterrupted automated conversations, campaigns, and order processing
-          Button
         </span>
         <Button
           className="payment-nudge-container-topup-btn primary-font-regular"

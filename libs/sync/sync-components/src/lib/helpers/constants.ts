@@ -531,3 +531,17 @@ export const handleXmlContent = async (content: string): Promise<string> => {
       .replace(/'/g, '&#039;')
   );
 };
+
+export const replaceSpecialCharsForNameTags = (xmlData: string): string => {
+  if (!xmlData || typeof xmlData !== 'string') return '';
+
+  return xmlData.replace(/<NAME[^>]*>([^<]*)<\/NAME>/gi, (match, content) => {
+    const sanitizedContent = content
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+    return match.replace(content, sanitizedContent);
+  });
+};

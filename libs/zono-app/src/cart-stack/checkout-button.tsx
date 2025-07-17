@@ -8,11 +8,12 @@ import { ZONOAPPROUTES } from '../constants';
 import React from 'react';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
-import { TouchableOpacity } from 'react-native-gesture-handler';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { Text } from '../common';
 import { Strings } from '../locales';
+import { TouchableOpacity } from 'react-native';
+
 interface CheckoutButtonProps {
   onPress: () => void;
 }

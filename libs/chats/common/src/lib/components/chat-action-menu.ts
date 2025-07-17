@@ -136,10 +136,12 @@ export const useGetChatActions = (
     createOrder: {
       title: Strings.CREATE_ORDER,
       icon: 'CreateOrder',
-      onPress: () =>
-        actionPress(
-          isWeb() ? ChatActionType.CREATE_ORDER : ChatActionType.SEND_ORDERS
-        ),
+      onPress:
+        actionEvents?.createOrder ||
+        (() =>
+          actionPress(
+            isWeb() ? ChatActionType.CREATE_ORDER : ChatActionType.SEND_ORDERS
+          )),
       color: colors.azureishWhite,
       disabled: isMember,
       eventType: TrackEventType.CLICKS_CREATE_ORDER,

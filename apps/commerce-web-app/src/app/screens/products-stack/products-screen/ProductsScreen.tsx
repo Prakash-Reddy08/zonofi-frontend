@@ -25,6 +25,9 @@ import {
   getAppliedFilters,
   dispatch,
   getTourDataFromFirbase,
+  getCurrentTooltipIndex,
+  getCurrentTooltipId,
+  getIsJTBDTourActive,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { Text } from 'react-native';
@@ -42,6 +45,7 @@ import {
   ProductAddDrawerV2,
   CreateProductDropdown,
   ProductSearchCard,
+  ProductDetailsParentDrawer,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -135,6 +139,11 @@ export const ProductsScreen: React.FC = () => {
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
     updatePreferences,
+    isOpenParentDrawer,
+    setIsOpenParentDrawer,
+    onClickParentSKU,
+    selectedVariantsIds,
+    setSelectedVariantsIds,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -146,6 +155,9 @@ export const ProductsScreen: React.FC = () => {
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
 
   useEffect(() => {
     console.log('isOpenDeatilsDrawer : ', isOpenDeatilsDrawer);
@@ -197,44 +209,33 @@ export const ProductsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
-  }, [tourDataFromFirebase]);
+    if (!isTourActive)
+      updateTourItemsThroughNormalFlow(false, tourDataFromFirebase, 4);
+  }, [tourDataFromFirebase, isTourActive]);
+
+  useEffect(() => {
+    if (
+      isJTBDTourActive &&
+      (currentTooltipId === 'manage-prices' ||
+        currentTooltipId === 'assign-category') &&
+      currentTooltipIndex === 0
+    ) {
+      setPopup(true);
+    }
+  }, [currentTooltipId, currentTooltipIndex, isJTBDTourActive]);
 
   return (
     <>
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          flex: 1,
-          overflow: 'hidden',
-          borderRadius: 6,
-          margin: 8,
-          borderColor: '#D9D9D9',
-          height: '100%',
-          justifyContent: 'space-between',
-          borderWidth: 1,
-          borderStyle: 'solid',
-        }}
-      >
+      <div className="products-screen">
         {selectedTab === 0 && (
           <div
-            style={{
-              ...(getProductStatus && getProductStatus.length > 0
-                ? {
-                    paddingInline: '12px',
-                    boxSizing: 'border-box',
-                  }
-                : {
-                    paddingLeft: searchActive ? 12 : 0,
-                    paddingRight: '12px',
-                    boxSizing: 'border-box',
-                  }),
-            }}
+            className={`products-screen-header ${
+              getProductStatus && getProductStatus.length > 0
+                ? ''
+                : searchActive
+                ? 'products-screen-header-padded'
+                : ''
+            } `}
           >
             <CustomHeader
               left={
@@ -374,195 +375,182 @@ export const ProductsScreen: React.FC = () => {
           </div>
         )}
 
-        <LinearGradientCard
-          cardStyle={{
-            borderRadius: 4,
-            zIndex: -1,
-            flex: 1,
-          }}
-        >
-          <div
-            style={{
-              flex: 1,
-              overflow: 'auto',
-              position: 'relative',
-              flexDirection: 'column',
-              zIndex: -1,
-              display: 'flex',
-            }}
-            className="product-screen-list-view"
-          >
-            {selectedTab === 0 ? (
-              isLoading ? (
-                <TableSkeleton columnCount={5} />
-              ) : productsData?.length > 0 &&
-                productsResponse?.data?.total > 0 ? (
-                <ProductsList
-                  data={productsData ?? []}
-                  onOpenDrawer={onOpenDrawer}
-                  categoryEdit={categoryEdit}
-                  selectedIds={selectedIds}
-                  setSelectedIds={setSelectedIds}
-                  selectedRows={selectedRows}
-                  setSelectedRows={setSelectedRows}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  categoryActionType={categoryActionType}
-                  columnConfig={columnConfig}
-                  onClickEdit={onClickEdit}
-                  onClickDisableEnable={onClickDisableEnable}
-                  enableProducts={enableProducts}
-                  disableProducts={disableProducts}
-                  setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
-                />
-              ) : appliedFilters &&
-                !isEmpty(
-                  Object.entries(appliedFilters).filter(
-                    ([key]) => key !== 'sortField'
-                  )
-                ) ? (
-                <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoFilteredResults}
-                  heading={'No Filter Results Found'}
-                  text={'Adjust the filters to view relevant pricelist.'}
-                  button={
-                    <ZoButton
-                      onClick={() => {
-                        dispatch(clearAppliedFilter());
-                      }}
-                      label={'Clear Filter'}
-                      className="clear-filter-btn primary-font-semibold"
-                    />
-                  }
-                />
-              ) : searchKey ? (
-                <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoSearchResultsImage}
-                  heading={'No Search Results Found'}
-                  text={
-                    'We couldn’t find any products matching your search. Try a different keyword.'
-                  }
-                  textContainerStyles={{
-                    width: '320px',
+        {selectedTab === 0 ? (
+          isLoading ? (
+            <div className="products-screen-loading">
+              <TableSkeleton columnCount={5} />
+            </div>
+          ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
+            <ProductsList
+              data={productsData ?? []}
+              onOpenDrawer={onOpenDrawer}
+              categoryEdit={categoryEdit}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              setSelectedVariantIds={setSelectedVariantsIds}
+              selectedVariantsIds={selectedVariantsIds}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              categoryActionType={categoryActionType}
+              columnConfig={columnConfig}
+              onClickEdit={onClickEdit}
+              onClickDisableEnable={onClickDisableEnable}
+              enableProducts={enableProducts}
+              disableProducts={disableProducts}
+              setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
+              productsResponse={productsResponse?.data?.products ?? []}
+              onClickParentSKU={onClickParentSKU}
+            />
+          ) : appliedFilters &&
+            !isEmpty(
+              Object.entries(appliedFilters).filter(
+                ([key]) => key !== 'sortField'
+              )
+            ) ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoFilteredResults}
+              heading={'No Filter Results Found'}
+              text={'Adjust the filters to view relevant pricelist.'}
+              button={
+                <ZoButton
+                  onClick={() => {
+                    dispatch(clearAppliedFilter());
                   }}
+                  label={'Clear Filter'}
+                  className="clear-filter-btn primary-font-semibold"
                 />
-              ) : (
-                <EmptyViewNew
-                  imageUrl={SHARED_PNGS.NoProductsImage}
-                  heading={'No Product Added'}
-                  text="No products added yet would you like to add now?"
-                  button={
-                    <CreateProductDropdown
-                      popup={popupEmpty}
-                      setPopup={setPopupEmpty}
-                      isOpenDrawer={isOpenDrawer}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      goToUploadProduct={goToUploadProduct}
-                      setCategoryEdit={setCategoryEdit}
-                      setCategoryActionType={setCategoryActionType}
-                      downloadProductList={downloadProductList}
-                      setEnableProducts={setEnableProducts}
-                      setDisableProducts={setDisableProducts}
-                      goToUploadProductHistory={goToUploadProductHistory}
-                      setIsOpenDownloads={setIsOpenDownloads}
+              }
+            />
+          ) : searchKey ? (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoSearchResultsImage}
+              heading={'No Search Results Found'}
+              text={
+                'We couldn’t find any products matching your search. Try a different keyword.'
+              }
+              textContainerStyles={{
+                width: '320px',
+              }}
+            />
+          ) : (
+            <EmptyViewNew
+              imageUrl={SHARED_PNGS.NoProductsImage}
+              heading={'No Product Added'}
+              text="No products added yet would you like to add now?"
+              button={
+                <CreateProductDropdown
+                  popup={popupEmpty}
+                  setPopup={setPopupEmpty}
+                  isOpenDrawer={isOpenDrawer}
+                  setIsOpenDrawer={setIsOpenDrawer}
+                  goToUploadProduct={goToUploadProduct}
+                  setCategoryEdit={setCategoryEdit}
+                  setCategoryActionType={setCategoryActionType}
+                  downloadProductList={downloadProductList}
+                  setEnableProducts={setEnableProducts}
+                  setDisableProducts={setDisableProducts}
+                  goToUploadProductHistory={goToUploadProductHistory}
+                  setIsOpenDownloads={setIsOpenDownloads}
+                />
+              }
+            />
+          )
+        ) : selectedTab === 1 ? (
+          <CategoryScreen
+            setSelectedTab={setSelectedTab}
+            selectedTab={selectedTab}
+            categoryFilters={productsResponse?.data?.categoryCodes}
+          />
+        ) : null}
+        {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
+          <ProductCategoryMap
+            selectedIds={selectedVariantsIds}
+            setSelectedIds={setSelectedIds}
+            fetchProducts={getProducts}
+            setCategoryEdit={setCategoryEdit}
+            setToastMsg={setToastMsg}
+            categoryActionType={categoryActionType}
+            selectedCategories={productsData
+              ?.filter(
+                (x) =>
+                  selectedIds?.includes(x?.productVariantId) ||
+                  selectedIds?.includes(x?.productId)
+              )
+              ?.map((y) => y?.categories)
+              ?.flat()}
+          />
+        ) : enableProducts || disableProducts ? (
+          <SegmentActionsFooter
+            selectedCountText={`${selectedIds.length} Products Selected`}
+            onClearSelection={() => setSelectedIds([])}
+            onClose={() => {
+              setSelectedIds([]);
+              setEnableProducts(false);
+              setDisableProducts(false);
+            }}
+            isLoading={disableEnableProductResponse?.isLoading}
+            primaryBtnAction={
+              enableProducts
+                ? () => {
+                    disableOrEnableMultipleProducts();
+                  }
+                : () => {
+                    disableOrEnableMultipleProducts();
+                  }
+            }
+            primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
+            primaryBtnIcon={enableProducts ? 'check' : undefined}
+            PrimaryBtnSvgIcon={enableProducts ? undefined : SVGS.BlockWhiteSvg}
+            primaryBtnIconType={'antdesign'}
+            bgColor="#132C45"
+            selectedSegments={selectedIds.length}
+          />
+        ) : (
+          selectedTab === 0 &&
+          toast && (
+            <CustomFooter
+              left={
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                  }}
+                >
+                  {`${selectedIds.length} Products Selected`}{' '}
+                </Text>
+              }
+              right={
+                <Button
+                  variant={'gradient'}
+                  text={'Add to Cart'}
+                  onPress={postAddToCartItems}
+                  gradientColors={Object.values(theme.gradientButton)}
+                  textStyle={[
+                    styles.buttonText,
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    },
+                  ]}
+                  style={styles.button}
+                  icon={
+                    <Icon
+                      type={'font-awesome'}
+                      name={'arrow-circle-right'}
+                      color={'white'}
+                      size={16}
+                      style={{ marginLeft: 8, marginTop: 3 }}
                     />
                   }
+                  isLoading={cartResponse?.isLoading}
                 />
-              )
-            ) : selectedTab === 1 ? (
-              <CategoryScreen
-                setSelectedTab={setSelectedTab}
-                selectedTab={selectedTab}
-                categoryFilters={productsResponse?.data?.categoryCodes}
-              />
-            ) : null}
-            {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
-              <ProductCategoryMap
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                fetchProducts={getProducts}
-                setCategoryEdit={setCategoryEdit}
-                setToastMsg={setToastMsg}
-                categoryActionType={categoryActionType}
-                selectedCategories={productsData
-                  ?.filter((x) => selectedIds?.includes(x?.productVariantId))
-                  ?.map((y) => y?.categories)
-                  ?.flat()}
-              />
-            ) : enableProducts || disableProducts ? (
-              <SegmentActionsFooter
-                selectedCountText={`${selectedIds.length} Products Selected`}
-                onClearSelection={() => setSelectedIds([])}
-                onClose={() => {
-                  setSelectedIds([]);
-                  setEnableProducts(false);
-                  setDisableProducts(false);
-                }}
-                isLoading={disableEnableProductResponse?.isLoading}
-                primaryBtnAction={
-                  enableProducts
-                    ? () => {
-                        disableOrEnableMultipleProducts();
-                      }
-                    : () => {
-                        disableOrEnableMultipleProducts();
-                      }
-                }
-                primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
-                primaryBtnIcon={enableProducts ? 'check' : undefined}
-                PrimaryBtnSvgIcon={
-                  enableProducts ? undefined : SVGS.BlockWhiteSvg
-                }
-                primaryBtnIconType={'antdesign'}
-                bgColor="#132C45"
-                selectedSegments={selectedIds.length}
-              />
-            ) : (
-              selectedTab === 0 &&
-              toast && (
-                <CustomFooter
-                  left={
-                    <Text
-                      style={{
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.bold.fontFamily,
-                      }}
-                    >
-                      {`${selectedIds.length} Products Selected`}{' '}
-                    </Text>
-                  }
-                  right={
-                    <Button
-                      variant={'gradient'}
-                      text={'Add to Cart'}
-                      onPress={postAddToCartItems}
-                      gradientColors={Object.values(theme.gradientButton)}
-                      textStyle={[
-                        styles.buttonText,
-                        {
-                          fontFamily: theme.fontConfig.semiBold.fontFamily,
-                        },
-                      ]}
-                      style={styles.button}
-                      icon={
-                        <Icon
-                          type={'font-awesome'}
-                          name={'arrow-circle-right'}
-                          color={'white'}
-                          size={16}
-                          style={{ marginLeft: 8, marginTop: 3 }}
-                        />
-                      }
-                      isLoading={cartResponse?.isLoading}
-                    />
-                  }
-                />
-              )
-            )}
-          </div>
-        </LinearGradientCard>
-      </LinearGradient>
+              }
+            />
+          )
+        )}
+      </div>
       <ProductDetailsDrawer
         open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
@@ -576,6 +564,16 @@ export const ProductsScreen: React.FC = () => {
         }}
         productId={selectedProductId}
       />
+      {isOpenParentDrawer.open && (
+        <ProductDetailsParentDrawer
+          open={isOpenParentDrawer?.open}
+          closeDrawer={() =>
+            setIsOpenParentDrawer({ open: false, productId: undefined })
+          }
+          productId={isOpenParentDrawer?.productId}
+          onSelectVariant={onOpenDrawer}
+        />
+      )}
       {isOpenDrawer.open && (
         <ProductAddDrawerV2
           setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
@@ -596,21 +594,6 @@ export const ProductsScreen: React.FC = () => {
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}
       />
-      {/* <Toast
-        open={toastMsg.toast}
-        setToast={() =>
-          setToastMsg({
-            ...toastMsg,
-            title: '',
-            msg: '',
-            toast: false,
-          })
-        }
-        title={toastMsg.title}
-        description={toastMsg.msg}
-        toastType={toastMsg.toastType}
-        extraComponents={toastMsg.extraComponents}
-      /> */}
       <ZoToast
         displayToast={showToastMessage !== null}
         toastMessage={showToastMessage}

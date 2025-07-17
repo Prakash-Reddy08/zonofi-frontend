@@ -176,6 +176,7 @@ export function MultiSelect(props: MultiSelectProps) {
       <Autocomplete
         multiple={!singleSelect}
         value={value}
+        open={isOpen}
         disableCloseOnSelect={!singleSelect}
         limitTags={limitTag}
         options={options}
@@ -231,8 +232,10 @@ export function MultiSelect(props: MultiSelectProps) {
             onSelectValue(newValue);
           }
         }}
-        getOptionLabel={(option: any) => option.name}
-        isOptionEqualToValue={(option, value) => option.id === value.id}
+        getOptionLabel={(option: any) => option?.name || ''}
+        isOptionEqualToValue={(option, value) =>
+          String(option.id) === String(value.id)
+        }
         filterOptions={(options: any, params: any) => {
           const filter = createFilterOptions();
           const filtered = filter(options, params);
@@ -294,7 +297,9 @@ export function MultiSelect(props: MultiSelectProps) {
                   <ArrowIcon isOpen={isOpen} />
                 </>
               ),
-              onClick: () => onclick && onclick(),
+              onClick: () => {
+                onclick && onclick(), setIsOpen(true);
+              },
               // onFocus: () => setBorderColor('#33A7E8'),
               // onBlur: () => setBorderColor('#D9D9D9'),
               onFocus: () => {

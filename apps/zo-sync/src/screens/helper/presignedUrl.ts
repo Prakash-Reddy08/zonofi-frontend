@@ -169,6 +169,7 @@ export const useUploadFiles = () => {
 
       toast.success('Sales vouchers uploaded successfully!.');
     } catch (error) {
+      console.log('Presigned error', error);
       console.error('Error during fetch and upload process:', error);
       toast.error('File upload failed!');
     } finally {

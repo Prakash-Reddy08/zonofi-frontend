@@ -34,7 +34,7 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import { CalendarComponent } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -303,7 +303,7 @@ export const ChatActionsLedgersDrawer: React.FC<
                     type: 'send',
                     intent: 'ledger',
                     ...(isIssue && { channelType: 'issue' }),
-                    conversation: { id: uuid.v4() },
+                    conversation: { id: uuidv4() },
                     channelId: currentChannel?.id,
                     inviteId: currentChannel?.customerId,
                     workspaceId: workspaceId,

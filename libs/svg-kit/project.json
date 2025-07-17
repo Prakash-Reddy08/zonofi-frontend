@@ -1,5 +1,5 @@
 {
-  "name": "@zonofi/svg-kit",
+  "name": "svg-kit",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/svg-kit/src",
   "projectType": "library",

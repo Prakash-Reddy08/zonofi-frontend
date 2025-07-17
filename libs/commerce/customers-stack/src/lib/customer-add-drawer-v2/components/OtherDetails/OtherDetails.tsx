@@ -21,7 +21,7 @@ import {
   CompleteCustomerFormData,
   CustomerAttribute,
 } from '../../types';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
 import CfaDivision from './CfaDivision';
@@ -443,20 +443,22 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </div>
         </div>
-        <button
-          className="close-button"
-          onClick={onClose}
-          // style={{
-          //   backgroundColor: '#d9d9d9',
-          //   borderRadius: '50%',
-          //   padding: '4px',
-          //   display: 'flex',
-          //   alignItems: 'center',
-          //   justifyContent: 'center',
-          // }}
-        >
-          <img src={SHARED_SVGS.CloseIconNew} />
-        </button>
+        <Tooltip title="Close" arrow>
+          <button
+            className="close-button"
+            onClick={onClose}
+            // style={{
+            //   backgroundColor: '#d9d9d9',
+            //   borderRadius: '50%',
+            //   padding: '4px',
+            //   display: 'flex',
+            //   alignItems: 'center',
+            //   justifyContent: 'center',
+            // }}
+          >
+            <img src={SHARED_SVGS.CloseIconNew} />
+          </button>
+        </Tooltip>
       </div>
 
       <Tabs

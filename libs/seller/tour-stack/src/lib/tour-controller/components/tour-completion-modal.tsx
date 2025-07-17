@@ -21,6 +21,7 @@ import {
   redirectChecklistRoutes,
 } from '../constants';
 import { useTourCompletionModal } from '../hooks/use-tour-completion-modal';
+import { getS3AssetUrl } from '@zonofi/common';
 
 export const TourCompletionModal: React.FC = () => {
   const {
@@ -61,7 +62,12 @@ export const TourCompletionModal: React.FC = () => {
     <div className="modal-container-joyride">
       <div className="modal-container-joyride-header">
         <div className="modal-container-joyride-header-icon">
-          <SHARED_SVGS.ChecklistCompletion width={151} height={135} />
+          <img
+            src={getS3AssetUrl('checklist-completion.svg')}
+            alt=""
+            width={151}
+            height={135}
+          />
         </div>
         <div className="primary-font-semibold modal-container-joyride-header-content">
           <span className="primary-font-semibold modal-container-joyride-header-content-title">
@@ -218,6 +224,7 @@ export const TourCompletionModal: React.FC = () => {
           onClick={() => {
             navigate(ALL_ROUTES.HOME_PAGE.path);
             dispatch(updateShowChecklistCompletionModal(null));
+            dispatch(updateIsTourActive(false));
           }}
         >
           Go To Dashboard

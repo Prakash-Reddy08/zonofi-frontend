@@ -21,6 +21,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   screen,
   handleCloseModalPress,
   hideFilters = [],
+  customAppliedFilter,
 }) => {
   const { filters = {} } =
     useAppSelector(getMobileFilterByScreen(screen)) || {};
@@ -48,7 +49,12 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     >
       <GradientButton
         onPress={() => {
-          dispatch(updateMobileAppliedFiltersByScreen({ screen }));
+          dispatch(
+            updateMobileAppliedFiltersByScreen({
+              screen,
+              customHandler: customAppliedFilter,
+            })
+          );
           handleCloseModalPress();
         }}
         text={buttonText}

@@ -123,7 +123,7 @@ export const useBeatUpload = () => {
   };
 
   const onClickBack = () => {
-    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN);
+    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
   };
 
   const onSelectValue = (selectedIndex: number, selectedValue: any) => {
@@ -219,11 +219,13 @@ export const useBeatUpload = () => {
 
   useEffect(() => {
     if (activeStep === 'Column Mapping') {
+      const type = params.get('type');
       getErpColumnMappingRequest({
         params: {
           erpSyncBatchId: params.get('erpSyncBatchId') || '',
           master: MasterEnum.BEATPLAN_MASTER,
           workspaceId,
+          beatPlanType: type,
         },
       });
     }

@@ -25,11 +25,11 @@ import {
   getTourDataFromFirbase,
   getActiveTourTooltipIndex,
   updateActiveTourTooltipIndex,
+  updateShowChecklistCompletionModal,
 } from '@zonofi/seller-rtk-store';
 
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
@@ -63,6 +63,7 @@ interface CampaignHeaderProps {
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
+  isSendCampaignLoading?: boolean;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -85,13 +86,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setCurrentStep,
   setShowTemplateSelectWarning,
   setPublishNow,
+  isSendCampaignLoading,
 }) => {
   const userId = useAppSelector(getUserId);
   const navigate = useNavigate();
-  const isChecklistSidebarRendering = useAppSelector(getShowChecklistSidebar);
-  const updatedChecklistItemsStatus = useAppSelector(
-    getChecklistSidebarCompletionStatus
-  );
   const isTourActive = useAppSelector(getIsTourActive);
   const activeTourStepIndex = useAppSelector(getActiveTourTooltipIndex);
   const activeChecklistItemIndex = useAppSelector(getActiveChecklistItemIndex);
@@ -157,15 +155,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   height={'20px'}
                   width={'20px'}
                   onClick={() => {
-                    if (currentStep !== 'Details') {
-                      onClick && onClick();
-                    } else {
-                      setActionType &&
-                        setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    if (!isSendCampaignLoading) {
+                      if (currentStep !== 'Details') {
+                        onClick && onClick();
+                      } else {
+                        setActionType &&
+                          setActionType(CampaignActionType.TEMPLATE_VIEW);
+                      }
                     }
                   }}
                   style={{
-                    cursor: 'pointer',
+                    cursor: isSendCampaignLoading ? 'default' : 'pointer',
                   }}
                 />
               ) : (
@@ -191,10 +191,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
               setCurrentStep={(val: string) => {
-                setCurrentStep && setCurrentStep(val);
-                if (val === 'Template') {
-                  setActionType &&
-                    setActionType(CampaignActionType.TEMPLATE_VIEW);
+                if (!isSendCampaignLoading) {
+                  setCurrentStep && setCurrentStep(val);
+                  if (val === 'Template') {
+                    setActionType &&
+                      setActionType(CampaignActionType.TEMPLATE_VIEW);
+                  }
                 }
               }}
             />
@@ -277,7 +279,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 ...globalStyles.flexRowAlCenter,
               }}
             >
-              {currentStep === 'Products' && (
+              {(currentStep === 'Products' || currentStep === 'Customers') && (
                 <DualButton
                   primary={{
                     text: 'Skip',
@@ -297,6 +299,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               )}
               <DualButton
                 primary={{
+                  isLoading: isSendCampaignLoading,
+                  loadingText: '...please wait',
                   text:
                     currentStep === 'Template'
                       ? 'Next'
@@ -329,16 +333,28 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       dispatch(updateSearchActive(false));
                       dispatch(updateSearchKey(''));
                     } else {
-                      isChecklistSidebarRendering &&
-                        !updatedChecklistItemsStatus[userId]?.find(
-                          (item) => item?.title === 'Create Campaign'
-                        )?.isCompleted;
+                      if (isTourActive) {
+                        if (activeTourStepIndex === 10) {
+                          dispatch(
+                            updateActiveTourTooltipIndex(
+                              activeTourStepIndex + 1
+                            )
+                          );
+                          const checklistItemId = tourDataFromFirebase?.find(
+                            (item) => item?.order === activeChecklistItemIndex
+                          )?.id;
+                          checklistItemId &&
+                            updateTourProgress(checklistItemId);
+                          dispatch(updateShowChecklistCompletionModal(3));
+                        }
+                      } else {
+                        updateTourItemsThroughNormalFlow(
+                          false,
+                          tourDataFromFirebase,
+                          9
+                        );
+                      }
                       onButtonClick();
-                      isChecklistSidebarRendering &&
-                        !updatedChecklistItemsStatus[userId]?.find(
-                          (item) => item?.title === 'Create Campaign'
-                        )?.isCompleted &&
-                        navigate(ALL_ROUTES.HOME_PAGE.path);
                     }
                   },
                   styles: {
@@ -424,17 +440,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           customerDetailsResponse={undefined}
           getCustomerDetailsIsLoading={false}
           getCustomerDetailsIsError={false}
-        />
-      )}
-
-      {openAddProductDrawer && (
-        <ProductAddDrawer
-          isOpenDrawer={openAddProductDrawer}
-          setIsOpenDrawer={setOpenAddProductDrawer}
-          getProducts={() => null}
-          productDetailsResponse={[]}
-          productDetailsResponseIsLoading={false}
-          productDetailsDivisionSummary={undefined}
         />
       )}
     </div>

@@ -471,6 +471,7 @@ export const useProductsList = (props: ProductsListProps) => {
     isError: campaignProductsResponse?.isError,
     onCancelSearch: () => dispatch(updateSearchKey('')),
     handleKeyEnter,
+    productsList: campaignProductsResponse?.data?.data?.products,
     productIds:
       campaignProductsResponse?.data?.data?.products?.map((x) =>
         x?.productVariants?.[0]?.id?.toString()

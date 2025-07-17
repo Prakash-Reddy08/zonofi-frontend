@@ -1,0 +1,329 @@
+.beat-plans-calender {
+  margin: 8px 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+
+  &-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 18px 16px;
+    background-color: white;
+    border-radius: 4px;
+  }
+
+  &-management-tabs {
+    flex: 1;
+    border-radius: 4px;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  &-tabs {
+    display: flex;
+    padding-top: 12px;
+    border-bottom: 1px solid #eeeff2;
+  }
+
+  &-activity-tab {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  &-map-view {
+    display: flex;
+    // align-items: center;
+    justify-content: center;
+    // margin: 8px 0px 8px 8px;
+    flex: 0.6;
+  }
+
+  &-activity-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    border: 1px solid #D9D9D9;
+    border-radius: 8px;
+    background-color: #f1f2f4;
+    min-width: 353px;
+    margin-top: 48px;
+    margin-right: 10px;
+    border-bottom: 1px solid  #D9D9D9;
+  }
+
+  &-activity-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background-color: #F5F5F5;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  &-date-activity {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+  }
+
+  &-download-activity {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  &-timeline-wrapper {
+    flex: 1;
+    overflow: scroll;
+    background-color: #fff;
+  }
+  &-timeline-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 16px;
+    background-color: #F5F5F5;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    margin-bottom: 8px;
+  }
+  &-timeline-container {
+    border: 1px solid #D9D9D9;
+    border-radius: 8px; 
+    margin: 12px;
+  }
+
+
+  &-timeline {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  &-calender-icon {
+    padding: 4px;
+    cursor: pointer;
+
+    &:hover {
+      border-radius: 8px;
+      background-color: #e8f4fb;
+    }
+  }
+}
+
+.user-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: scroll;
+
+  &-list-sub-header {
+    padding: 0px !important;
+    padding-top: 10px !important;
+    line-height: unset !important;
+    font-size: unset !important;
+    font-family: unset !important;
+    font-weight: unset !important;
+    background-color: unset !important;
+    background-image: linear-gradient(
+      180deg,
+      rgba(241, 242, 244, 1),
+      rgba(241, 242, 244, 0.6)
+    ) !important;
+  }
+}
+
+.clockin-clockout {
+  padding-bottom: 10px;
+  background-color: transparent;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+}
+
+.detail-tab {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 14px;
+  flex: 1;
+  overflow: scroll;
+
+  &-personal-details {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &-role {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &-types {
+    display: flex;
+
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+
+.visited-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #f1f2f4;
+  border-radius: 8px;
+  background-color: #F5F5F5;
+  min-width: 220px;
+
+  &-user-avatar {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  &-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-loaction {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: -8px;
+    padding: 8px;
+
+    &:hover {
+      border-radius: 4px;
+      background-color: #f7f8f9;
+    }
+  }
+
+  &-location-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &-update-user {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    margin-bottom: 16px;
+  }
+
+  &-status {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  &-address-suggestion {
+    padding: 10px 8px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    border: 1px solid #dcdfe4;
+    border-radius: 4px;
+    background-color: white;
+  }
+
+  &-date {
+    padding: 0px 0px 10px 8px;
+    display: flex;
+    align-items: center;
+  }
+
+  &-empty-view {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    height: -webkit-fill-available;
+  }
+}
+
+.role-access {
+  padding: 0px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+
+  &-wrapper {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    overflow: scroll;
+    margin: 0 -16px;
+    border-top: 1px solid #eeeff2;
+    padding: 0px 16px;
+  }
+
+  &-divider {
+    flex: 0.5;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-check-box-wrapper {
+    width: 49%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.tool-tip-info {
+  display: flex;
+  flex-direction: column;
+
+  &-item {
+    display: flex;
+  }
+}
+
+.flash-effect {
+  animation: flash 1s ease-in-out;
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: rgb(184, 228, 248);
+  }
+}
+
+// remove the close button and extra space from the tool tip of map on hove
+.gm-style-iw-chr {
+  display: none;
+}
+
+.gm-style-iw {
+  padding: 12px !important;
+}
+
+.gm-style-iw-d {
+  overflow: unset !important;
+}
