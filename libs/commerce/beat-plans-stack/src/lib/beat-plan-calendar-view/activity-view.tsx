@@ -26,6 +26,8 @@ interface ActivityViewProps {
   }[];
   closeActivities: () => void;
   routes: string;
+  setSelectedMember: React.Dispatch<React.SetStateAction<string>>;
+  selectedMember: string;
 }
 export const ActivityView = (props: ActivityViewProps) => {
   const {
@@ -36,9 +38,10 @@ export const ActivityView = (props: ActivityViewProps) => {
     selectedTeamMembers,
     closeActivities,
     routes,
+    setSelectedMember,
+    selectedMember,
   } = props;
   const { selectedDate, VisitsRes } = activityData;
-  const [selectedMember, setSelectedMember] = useState('');
 
   const teamColors = useMemo(() => {
     const data = VisitsRes || [];
