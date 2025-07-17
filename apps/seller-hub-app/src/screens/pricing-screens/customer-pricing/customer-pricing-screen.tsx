@@ -33,8 +33,6 @@ export const CustomerPricingScreen: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerData>();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
-
-  const fetchCustomerRef = useRef<ReturnType<typeof debounce>>();
   const searchKeyRef = useRef(searchKey);
 
   const [getCustomerListApi, customerListApiResponse] =
@@ -44,23 +42,16 @@ export const CustomerPricingScreen: React.FC = () => {
     searchKeyRef.current = searchKey;
   }, [searchKey]);
 
-  const fetchCustomers = (params: { pageNo: number; pageSize: number }) => {
-    fetchCustomerRef.current?.(params);
-  };
-
-  useEffect(() => {
-    fetchCustomerRef.current = debounce(
-      (pageParams: { pageNo: number; pageSize: number }) => {
-        getCustomerListApi({
-          workspaceId: sellerWorkspaceId,
-          ...(searchKeyRef.current ? { searchKey: searchKeyRef.current } : {}),
-          ...pageParams,
-        });
-      },
-      300
-    );
-  }, []);
-
+  const fetchCustomers = useCallback(
+    (params: { pageNo: number; pageSize: number }) => {
+      getCustomerListApi({
+        workspaceId: sellerWorkspaceId,
+        // ...(searchKeyRef.current ? { searchKey: searchKeyRef.current } : {}),
+        ...params,
+      });
+    },
+    []
+  );
   const memoizedCustomerData = useMemo(() => {
     return customerListApiResponse?.data?.customers ?? [];
   }, [customerListApiResponse?.data?.customers]);
