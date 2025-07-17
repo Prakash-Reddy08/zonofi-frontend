@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AvatarNew,
+  ChartSkeleton,
   CustomSvg,
   SHARED_SVGS,
   Tooltip,
@@ -51,6 +52,7 @@ interface BeatPlanCalendarViewProps {
   beatPlanViewType: BeatPlanViewType;
   setBeatPlanViewType: React.Dispatch<React.SetStateAction<BeatPlanViewType>>;
   FieldsOpsHeader: React.FC<{}>;
+  isDataLoading: boolean;
 }
 
 export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
@@ -61,6 +63,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   beatPlanViewType,
   setBeatPlanViewType,
   FieldsOpsHeader,
+  isDataLoading,
 }) => {
   const {
     currentMonth,
@@ -216,6 +219,18 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     // }}
                   >
                     {day && <div className="label">{day}</div>}
+
+                    {isDataLoading ? (
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          width: '100px',
+                          height: '42px',
+                        }}
+                      >
+                        <ChartSkeleton />
+                      </div>
+                    ) : null}
 
                     {events.slice(0, 2).map((ev) => (
                       <div
