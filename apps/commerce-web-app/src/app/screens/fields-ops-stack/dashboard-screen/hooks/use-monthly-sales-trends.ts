@@ -10,6 +10,7 @@ import { EChartsOption } from 'echarts';
 import React, { useEffect, useState } from 'react';
 import colorPalettes from '../utils/color-palettes';
 import { greenArrowDataUri, redArrowDataUri } from '../utils/svgs';
+import { dummyMonthlySalesReportResponse } from '../utils/dummyData';
 enum MetricsEnum {
   TOTAL_SALES = 'TOTAL_SALES',
   MEETINGS_PLANED = 'MEETINGS_PLANED',
@@ -152,12 +153,12 @@ export const useMonthlySalesTrends = () => {
     );
     const rupees = paise / 100; // Convert paise to rupees
 
-    if (rupees >= 1_00_00_000) {
-      return `₹${(rupees / 1_00_00_000).toFixed(2)} Cr`;
-    } else if (rupees >= 1_00_000) {
-      return `₹${(rupees / 1_00_000).toFixed(2)} L`;
+    if (rupees >= 10_000_000) {
+      return `₹${(rupees / 10_000_000).toFixed(2)} Cr`;
+    } else if (rupees >= 1_000_000) {
+      return `₹${(rupees / 1_000_000).toFixed(2)} M`;
     } else if (rupees >= 1_000) {
-      return `₹${(rupees / 1_000).toFixed(2)} T`;
+      return `₹${(rupees / 1_000).toFixed(2)} K`;
     } else {
       return `₹${rupees.toFixed(2)}`;
     }
@@ -258,11 +259,17 @@ export const useMonthlySalesTrends = () => {
   };
 
   const treemapData = transformDataForTreemap(
-    getMonthlySalesReportAPIResponse?.data
+    getMonthlySalesReportAPIResponse?.data?.route &&
+      getMonthlySalesReportAPIResponse?.data?.route?.route?.length > 0
+      ? getMonthlySalesReportAPIResponse?.data
+      : dummyMonthlySalesReportResponse
   );
 
   const option: EChartsOption = {
     tooltip: {
+      show:
+        getMonthlySalesReportAPIResponse?.data?.route &&
+        getMonthlySalesReportAPIResponse?.data?.route?.route?.length > 0,
       trigger: 'item',
       backgroundColor: '#fff',
       borderColor: '#ccc',
@@ -451,6 +458,7 @@ export const useMonthlySalesTrends = () => {
               align: 'center',
               position: ['50%', '45%'],
               lineHeight: 16,
+              overflow: 'truncate',
               formatter: function (params: any) {
                 const data = params.data;
                 const percent = parseFloat(data.percentInc);

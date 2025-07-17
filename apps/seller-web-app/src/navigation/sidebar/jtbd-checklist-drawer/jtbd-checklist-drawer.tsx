@@ -6,6 +6,7 @@ import { useJTBDChecklistDrawer } from '../helpers/use-jtbd-checklist-drawer';
 import {
   JTBDSidebarHeader,
   JTBDSidebarCheckList,
+  JTBDPreviewFlowCard,
 } from '@zonofi/seller-tour-stack';
 
 export const JTBDChecklistDrawer: React.FC = () => {
@@ -34,6 +35,7 @@ export const JTBDChecklistDrawer: React.FC = () => {
               handleItemClick={handleItemClick}
             />
           ))}
+          <JTBDPreviewFlowCard />
         </div>
 
         <ZoButton
