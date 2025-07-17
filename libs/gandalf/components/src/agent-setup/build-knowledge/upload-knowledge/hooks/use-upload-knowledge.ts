@@ -297,7 +297,7 @@ export const useUploadKnowledge = ({
 
   const onUseSampleFile = async () => {
     try {
-      const fileName = `${workspaceData?.industry}.docx`;
+      const fileName = `${workspaceData?.industry}.txt`;
       const fileUrl = `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${fileName}`;
 
       // Fetch the file from the URL
