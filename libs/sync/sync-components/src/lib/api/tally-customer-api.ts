@@ -15,7 +15,7 @@ interface TallyCustomerAPIProps {
   companyName?: string;
 }
 
-const replaceSpecialCharsForNameTags = (xmlData: string): string => {
+export const replaceSpecialCharsForNameTags = (xmlData: string): string => {
   if (!xmlData || typeof xmlData !== 'string') return '';
 
   return xmlData.replace(/<NAME[^>]*>([^<]*)<\/NAME>/gi, (match, content) => {

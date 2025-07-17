@@ -17,6 +17,7 @@ import {
   addVoucherTags,
   combineCustomerGroupsAndTrialBalance,
 } from '../helpers/xml-helpers';
+import { replaceSpecialCharsForNameTags } from './tally-customer-api';
 
 const hasVoucher = (response: string) =>
   response &&
@@ -533,7 +534,7 @@ export const TallyVoucherAPI = async ({
     console.log('trialBalanceResponse: ', trialBalanceResponse);
 
     if (trialBalanceResponse) {
-      trialBalanceResponse = await replaceXmlSpecialCharacters(
+      trialBalanceResponse = await replaceSpecialCharsForNameTags(
         trialBalanceResponse
       );
       console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
