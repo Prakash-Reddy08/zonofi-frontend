@@ -48,6 +48,7 @@ interface AssignCustomerToTeamMemberProps {
   handlePostAction: () => void;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
+  teamMemberAssignFn: (teamMemberId: string) => void;
 }
 
 const customersColumnConfig = {
@@ -70,6 +71,7 @@ export const AssignCustomerToTeamMember: React.FC<
   handlePostAction,
   setToastMsg,
   toastMsg,
+  teamMemberAssignFn,
 }) => {
   console.log('teamMemberIdssss', teamMemberId, actionType);
   const { theme } = React.useContext(ThemeContext);
@@ -122,6 +124,9 @@ export const AssignCustomerToTeamMember: React.FC<
 
   React.useEffect(() => {
     setSelectedIds([]);
+    if (selectedTab === 1) {
+      teamMemberAssignFn(teamMemberId);
+    }
   }, [selectedTab]);
 
   const getCustomerData = async (eventType?: string) => {
@@ -519,7 +524,8 @@ export const AssignCustomerToTeamMember: React.FC<
                 if (selectedTab === 0) {
                   onAddMember(selectedIds);
                 } else {
-                  setOpenWarningModal(true);
+                  onRemoveMember(selectedIds);
+                  teamMemberAssignFn(teamMemberId);
                 }
               }}
               gradientColors={Object.values(theme.gradientButton)}
