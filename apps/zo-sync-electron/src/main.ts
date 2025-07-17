@@ -1,5 +1,5 @@
 import * as path from 'path';
-import { app, BrowserWindow, Tray, Menu, dialog } from 'electron';
+import { app, BrowserWindow, Tray, Menu, dialog, Notification } from 'electron';
 import AutoLaunch from 'auto-launch';
 import SquirrelEvents from './app/events/squirrel.events';
 import ElectronEvents from './app/events/electron.events';
@@ -110,9 +110,12 @@ export default class Main {
 
     this.tray.on('click', () => {
       if (App.mainWindow) {
-        App.mainWindow.isVisible()
-          ? App.mainWindow.hide()
-          : App.mainWindow.show();
+        if (App.mainWindow.isVisible()) {
+          App.mainWindow.hide();
+        } else {
+          App.mainWindow.show();
+          UpdateEvents.checkForUpdateInBackground();
+        }
       }
     });
 
@@ -137,6 +140,18 @@ export default class Main {
 
   static runBackgroundOperations() {
     console.log('Background operations have started.');
+
+    setInterval(() => {
+      if (App.mainWindow && App.mainWindow.isVisible()) {
+        console.log('Periodic update check (every 5 minutes) - app is open...');
+        UpdateEvents.initAutoUpdateService(true);
+      } else {
+        console.log(
+          'Periodic update check (every 5 minutes) - app is in tray...'
+        );
+        UpdateEvents.checkForUpdateInBackground();
+      }
+    }, 5 * 60 * 1000);
 
     const executeBackgroundTasks = async () => {
       while (true) {

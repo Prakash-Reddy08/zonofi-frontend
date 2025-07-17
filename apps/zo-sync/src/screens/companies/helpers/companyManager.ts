@@ -96,7 +96,7 @@ export const processCompanies = async (
     if (company.guid && !companiesMap.has(company.guid)) {
       companiesMap.set(company.guid, {
         ...company,
-        status: 'Inactive',
+        status: company.name === previousCompanyName ? 'Connected' : 'Inactive',
       });
     }
   });

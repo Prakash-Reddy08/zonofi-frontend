@@ -17,6 +17,9 @@ import {
   getUserData,
   getWorkspaceId,
   JTBDEventType,
+  getIsJTBDTourActive,
+  getCurrentTooltipIndex,
+  getCurrentTooltipId,
 } from '@zonofi/seller-rtk-store';
 import './create-product-dropdown.scss';
 import { finService } from '@zonofi/seller-rtk-store';
@@ -59,6 +62,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
 
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
   const isTourActive = useAppSelector(getIsTourActive);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
   const userData = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
 
@@ -125,6 +131,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
         {activeTourTooltipIndex === 7 && isTourActive && (
           <CustomBeacon style={{ top: '5%', left: '50%' }} />
         )}
+        {currentTooltipIndex === 0 &&
+          currentTooltipId === 'add-product' &&
+          isJTBDTourActive && (
+            <CustomBeacon style={{ top: '30%', left: '63%' }} />
+          )}
       </div>
       {popup && (
         <div className="primary-font-regular create-product-pop-up">
@@ -177,6 +188,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
+            {currentTooltipIndex === 0 &&
+              currentTooltipId === 'manage-prices' &&
+              isJTBDTourActive && (
+                <CustomBeacon style={{ top: '30%', left: '80%' }} />
+              )}
             <Text
               style={[
                 {
@@ -291,7 +307,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               Assign Category
             </Text>
           </div>
-          <div
+          {/* <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setEnableProducts(true);
@@ -319,7 +335,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Enable Products
             </Text>
-          </div>
+          </div> */}
           <div
             style={{
               width: '100%',
@@ -328,7 +344,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               marginBlock: '4px',
             }}
           />
-          <div
+          {/* <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {
               setDisableProducts(true);
@@ -356,7 +372,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             >
               Disable Products
             </Text>
-          </div>
+          </div> */}
           <div
             className="primary-font-regular create-product-pop-up-item"
             onClick={() => {

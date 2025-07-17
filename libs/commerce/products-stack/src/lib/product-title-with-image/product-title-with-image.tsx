@@ -9,6 +9,7 @@ import {
   CustomBeacon,
 } from '@zonofi/shared';
 import {
+  Facet,
   getActiveTourTooltipIndex,
   getIsTourActive,
   ProductVariants,
@@ -22,11 +23,15 @@ import _ from 'lodash';
 interface ProductTitleWithImageProps {
   product: ProductVariants;
   onClick: () => any;
+  productIndex?: number;
+  variantIndex?: number;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
+  productIndex,
+  variantIndex,
 }) => {
   const additionalOffers = product?.promotions?.slice(2);
 
@@ -68,15 +73,30 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         />
       </div>
       <div className="product-title-with-image-info">
+        <span className="product-title-with-image-name primary-font-semibold">
+          {product?.name}
+        </span>
         <div className="product-title-with-image-title">
-          <span className="product-title-with-image-sku  primary-font-regular">
-            <TexWithTruncate
-              title={`SKU: ${product?.sku}`}
-              truncateValue={28}
-              color="#595959"
-              fontSize={12}
-            />
-          </span>
+          <div className="sku-and-facets">
+            <span className="product-title-with-image-sku  primary-font-regular">
+              <TexWithTruncate
+                title={`SKU: ${product?.sku}`}
+                truncateValue={28}
+                color="#595959"
+                fontSize={12}
+              />
+            </span>
+            {product?.facets?.length !== 0 && (
+              <span className="product-title-with-image-sku-dot">•</span>
+            )}
+            <span className="primary-font-regular product-title-with-image-facets">
+              {product?.facets?.map((item: Facet, i) => {
+                return `${item?.name}: ${item?.values?.[0]?.facetValue} ${
+                  i < (product?.facets || [])?.length - 1 ? '• ' : ''
+                }`;
+              })}
+            </span>
+          </div>
           {product?.promotions?.length !== 0 ? (
             <>
               <div className="dot" />
@@ -106,9 +126,6 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-name primary-font-semibold">
-          {_.startCase(product?.name?.toLowerCase())}
-        </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"
           style={{ gap: '4px' }}
@@ -129,9 +146,12 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
         </span>
       </div>
-      {activeTourTooltipIndex === 1 && isTourActive && (
-        <CustomBeacon style={{ top: '37%', left: '70%' }} />
-      )}
+      {activeTourTooltipIndex === 1 &&
+        isTourActive &&
+        productIndex === 0 &&
+        variantIndex === 0 && (
+          <CustomBeacon style={{ top: '37%', left: '70%' }} />
+        )}
     </div>
   );
 };

@@ -468,7 +468,7 @@ export const TourTooltipData = (
     ],
     [
       {
-        target: '.product-screen-list-view',
+        target: '.products-table',
         spotlightPadding: 5,
         disableBeacon: true,
         disableOverlay: true,
@@ -532,9 +532,9 @@ export const TourTooltipData = (
       },
       {
         target:
-          '.fixActionColumn.product-data-table .generic-table.table tbody tr td:nth-child(1) div',
+          '.products-table table tbody tr:nth-child(2) td:nth-child(1) div',
         spotlightPadding: 5,
-        disableBeacon: true,
+        disableBeacon: false,
         offset: 0,
         floaterProps: {
           hideArrow: true,

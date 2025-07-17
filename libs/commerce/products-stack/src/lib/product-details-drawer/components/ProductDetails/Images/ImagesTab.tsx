@@ -288,7 +288,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
       // Create minimal update payload with just the images
       const updateBody = {
-        parentSku: productVariant.sku,
+        parentSku: existingProduct?.parentSku,
         name: productVariant.name,
         id: existingProduct?.id,
         productVariants: [updatedVariant],

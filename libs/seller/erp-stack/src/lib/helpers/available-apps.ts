@@ -1,3 +1,4 @@
+import { getS3AssetUrl } from '@zonofi/common';
 import { AppListCodes } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -52,7 +53,7 @@ export const availableIntegrationApps: AvailableApps[] = [
     subtitle: 'Zoho',
     description:
       'Connect your Zoho account to sync CRM, inventory, and finance data with the Zötok ecosystem.',
-    logoSrc: SHARED_SVGS.ZohoIcon,
+    logoSrc: getS3AssetUrl('zoho-icon.svg'),
     isInstalled: false,
     isVisible: false,
     isAvailable: false,

@@ -38,18 +38,23 @@ export const InviteLoadingScreen: React.FC = () => {
   const esLinkId = searchParams.get('esLinkID');
   const firmName = searchParams.get('firmName');
   const pvIds = searchParams.get('pvIds');
+  const productId = searchParams.get('productId');
+  const pvId = searchParams.get('pvId');
   const userId = searchParams.get('userId');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
   const isMember = searchParams.get('isMember') === 'true';
+
   const [error, setError] = useState({
     show: false,
     code: null,
     details: null,
   });
+
   const [recordEngagement] = useRecordEngagementMutation();
+
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -125,18 +130,28 @@ export const InviteLoadingScreen: React.FC = () => {
             );
           else if (target === 'kyc') {
             navigate(`${WEBROUTES.GST_SCREEN}`);
-          } else if (campaignId) {
+          } else if (target === 'campaign' && campaignId) {
             recordEngagement({
               campaignId: campaignId,
               customerId: inviteId,
               sellerWorkspaceId: sellerWorkspaceId,
               workspaceId: sellerWorkspaceId,
             });
-            navigate(`${WEBROUTES.CAMPAIGN}/${campaignId}`);
-          } else if (pricelistId) {
+            navigate(
+              `${WEBROUTES.CAMPAIGN}/${campaignId}${
+                pvIds ? `?pvIds=${pvIds}` : ``
+              }`
+            );
+          } else if (target === 'price-list' && pricelistId) {
             navigate(`${WEBROUTES.PRICELIST}/${pricelistId}`);
-          } else if (surveyFormId && target === 'survey') {
+          } else if (target === 'survey' && surveyFormId) {
             navigate(`${WEBROUTES.SURVEY_FORM}/${surveyFormId}`);
+          } else if (target === 'product') {
+            navigate(
+              `${WEBROUTES.PRODUCT_DETAILS}${productId ? `/${productId}` : ``}${
+                pvId ? `?pvId=${pvId}` : ``
+              }${campaignId ? `?campaignId=${campaignId}` : ``}`
+            );
           } else if (target) {
             if (target === 'catalog') {
               if (pvIds) {

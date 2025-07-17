@@ -216,7 +216,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const isBot = userName === 'bot';
   const isWhatsapp = source === 'whatsapp';
 
-  const { template, buttons } = useGetTemplateFromData(envelope);
+  const { template, buttons, systemButtons } = useGetTemplateFromData(envelope);
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   const reactions = actions?.['reaction'] || {};
@@ -411,6 +411,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     failedToSend,
     msgTime,
     buttons,
+    systemButtons,
     shortText,
     template,
     isForwarded,

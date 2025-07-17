@@ -30,7 +30,7 @@ import {
 import { usePublishMessage } from '@zonofi/chats-common';
 import { MessagePayload, MessageType, isIos } from '@zonofi/common';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 
 export const SendPaymentReceiptScreen: React.FC<
   SellerActionStackNavProps<'SendPaymentReceiptScreen'>
@@ -75,7 +75,7 @@ export const SendPaymentReceiptScreen: React.FC<
 
   const sendPaymentReceiptPress = async () => {
     setLoading(true);
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const data = allPaymentReceiptItems.map((item) => ({
       amount: item?.amountPaid,
       invoiceRefCode: formatInvoices(item?.invoices),

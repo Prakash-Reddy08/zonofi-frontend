@@ -30,6 +30,7 @@ import {
   getWorkspaceId,
   JTBDEventType,
   onAuthSuccess,
+  User,
 } from '@zonofi/seller-rtk-store';
 import type { AuthChannel } from '@zonofi/seller-rtk-store';
 
@@ -61,6 +62,8 @@ export const useSignUpNow = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const step = searchParams.get('step');
+  const encodedAuthData = searchParams.get('data');
+
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -322,7 +325,15 @@ export const useSignUpNow = ({
   const { trackEvent } = useEventTracking();
 
   useEffect(() => {
-    if (verifyOtpAPIResponse?.isSuccess) {
+    if (encodedAuthData) {
+      console.log('encodedAuthData: ', encodedAuthData);
+      const decodedData = JSON.parse(atob(encodedAuthData));
+      console.log('decodedData: ', decodedData);
+
+      dispatch(onAuthSuccess(decodedData));
+      dispatch(authenticate());
+      navigate(AGENT_SETUP_ROUTE.path);
+    } else if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else if (!isLoginScreen) {
@@ -363,7 +374,7 @@ export const useSignUpNow = ({
         navigate(AGENT_SETUP_ROUTE.path);
       }
     }
-  }, [verifyOtpAPIResponse]);
+  }, [verifyOtpAPIResponse, encodedAuthData]);
 
   // const getInvites = () => {
   //   fetchTeamInvites()
@@ -385,7 +396,7 @@ export const useSignUpNow = ({
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
       if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        navigate(ALL_ROUTES.WELCOME_PAGE.path);
         // if (
         //   fromURL &&
         //   fromURL !== '/' &&

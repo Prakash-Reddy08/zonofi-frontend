@@ -214,11 +214,10 @@ export const ChatActionCreateOrderHeader: React.FC<
               </div>
             </Tooltip>
             <Tooltip title="Close">
-              <div className="close">
+              <div className="close" onClick={onCloseDrawer}>
                 <COMMS_SVGS.CloseCross
-                  // color={colors.gray.primary}
-                  onClick={onCloseDrawer}
-                  // style={{ cursor: 'pointer' }}
+                // color={colors.gray.primary}
+                // style={{ cursor: 'pointer' }}
                 />
               </div>
             </Tooltip>

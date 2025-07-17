@@ -740,7 +740,7 @@ export const AssignTeamMembersTable: React.FC<{
                             >
                               {teamMembers?.find(
                                 (item) => item?.id === selectedTeamMemberId
-                              )?.teamCustomers?.length || 0}{' '}
+                              )?.teamCustomers || 0}{' '}
                               Assigned
                             </span>
                           ) : (
@@ -852,7 +852,7 @@ export const AssignTeamMembersTable: React.FC<{
                                     >
                                       &#183;
                                     </span>
-                                    {item?.teamCustomers?.length || 0} Assigned
+                                    {item?.teamCustomers || 0} Assigned
                                   </span>
                                 )}
                               </span>
