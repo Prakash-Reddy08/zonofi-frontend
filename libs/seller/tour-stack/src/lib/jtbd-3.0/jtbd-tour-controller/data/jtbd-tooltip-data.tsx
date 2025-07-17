@@ -422,8 +422,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
         },
       },
       {
-        target:
-          '.dual-drawer .dual-drawer-body .dual-drawer-body-primary-drawer .chat-action-create-order-drawer .footer-container .order-checkout-button',
+        target: '.jtbd-order-checkout-button',
         disableBeacon: true,
         disableOverlay: true,
         offset: 0,
