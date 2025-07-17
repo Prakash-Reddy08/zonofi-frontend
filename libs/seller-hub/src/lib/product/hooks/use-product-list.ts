@@ -44,6 +44,7 @@ export const useProductList = () => {
   const [sharing, setSharing] = useState<boolean>(
     path === SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY ? true : false
   );
+  const [filterIndex, setFilterIndex] = useState(0);
   const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
@@ -302,6 +303,8 @@ export const useProductList = () => {
     selectedProducts,
     onSelectProduct: onSelectProduct,
     setSelectedProducts,
+    filterIndex,
+    setFilterIndex,
     sharing,
     setSharing,
   };
