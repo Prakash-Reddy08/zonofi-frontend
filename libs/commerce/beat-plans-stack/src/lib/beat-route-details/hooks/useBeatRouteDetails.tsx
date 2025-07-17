@@ -4,10 +4,8 @@ import {
   SHARED_SVGS,
   Tooltip,
   globalStyles,
-  useReactTableCell,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React from 'react';
 import { GetString, ZoDatePicker, ZoSelect } from '@zonofi/zo-components';
 import {
   BeatCustomerDetails,
@@ -19,6 +17,7 @@ import { RootSelect } from '../../root-select/root-scelect';
 import { CustomerSelect } from '../../customer-select/customer-select';
 import dayjs from 'dayjs';
 import _ from 'lodash';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useBeatRouteDetails = (
   activePerodic: boolean,
@@ -76,13 +75,7 @@ export const useBeatRouteDetails = (
       alignment: 'flex-end',
     },
   };
-  const columns = useReactTableCell(
-    beatRouteDetailsConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
+  const columns = useReactTableCell(beatRouteDetailsConfig);
 
   const typeOptionList = [
     { id: BeatPlanScheduleStatus.LEAVE, label: 'Leave', value: 'Leave' },
