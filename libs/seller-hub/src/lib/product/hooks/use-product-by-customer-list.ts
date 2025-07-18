@@ -55,6 +55,7 @@ export const useProductByCustomerList = () => {
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [successState, setSuccessState] = useState(false);
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
@@ -62,7 +63,6 @@ export const useProductByCustomerList = () => {
   >(null);
   const totalRef = useRef<number | null>(null);
   const initialLoadRef = useRef<boolean>(true);
-  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const debouncedFunction = useMemo(
     () =>
