@@ -123,6 +123,8 @@ import VideoPlayIcon from './svgs/video-play.svg';
 import ESBG from './svgs/es-bg.svg';
 import ESBG1 from './pngs/es_bg.png';
 import Whatsapp3D from './pngs/whatsapp3d.png';
+import WhatsAppIconWhite from './svgs/whatsapp-icon-white.svg';
+import AddedToCart from './svgs/added-to-cart.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -242,6 +244,8 @@ export const SVGS = {
   CloseIconBlack,
   VideoPlayIcon,
   ESBG,
+  WhatsAppIconWhite,
+  AddedToCart,
 };
 
 export const PNGS = {
