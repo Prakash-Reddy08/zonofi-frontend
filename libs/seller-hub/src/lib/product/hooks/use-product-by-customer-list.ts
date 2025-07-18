@@ -47,7 +47,6 @@ export const useProductByCustomerList = () => {
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
   >(null);
   const totalRef = useRef<number | null>(null);
-  const initialLoadRef = useRef(false);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const debouncedFunction = useMemo(
@@ -60,7 +59,6 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     debouncedFunction(searchKey);
-    initialLoadRef.current = false;
   }, [searchKey]);
 
   useEffect(() => {
@@ -68,42 +66,6 @@ export const useProductByCustomerList = () => {
       dispatch(updateProductLineItems([]));
     };
   }, []);
-
-  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
-
-  const fetchProducts = useCallback(
-    (pageParams: { pageNo: number; pageSize: number }) => {
-      if (pageParams.pageNo === 1) {
-        if (initialLoadRef.current) {
-          return;
-        }
-        initialLoadRef.current = true;
-      }
-
-      const categoryCodes = selectedCategories
-        ?.map((i) => i?.categoryCode)
-        .filter(Boolean);
-
-      getProductsListApi({
-        workspaceId: sellerWorkspaceId,
-        params: {
-          customerId: orderInfo.customerId,
-          ...pageParams,
-        },
-        body: {
-          ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
-          sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
-          sortDirection:
-            appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
-          customerId: orderInfo.customerId,
-          includeCategoryTreeList: true,
-          ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          // schemeType,
-        },
-      });
-    },
-    [debouncedSearchValue, selectedCategories]
-  );
 
   const categoryTree = useMemo(() => {
     if (
@@ -128,6 +90,35 @@ export const useProductByCustomerList = () => {
 
     return prevCategoryTreeRef.current;
   }, [getProductsListApiResponse?.data?.categoryTree, selectedCategories]);
+
+  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+
+  const fetchProducts = useCallback(
+    (pageParams: { pageNo: number; pageSize: number }) => {
+      const categoryCodes = selectedCategories
+        ?.map((i) => i?.categoryCode)
+        .filter(Boolean);
+
+      getProductsListApi({
+        workspaceId: sellerWorkspaceId,
+        params: {
+          customerId: orderInfo.customerId,
+          ...pageParams,
+        },
+        body: {
+          ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
+          sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
+          sortDirection:
+            appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
+          customerId: orderInfo.customerId,
+          includeCategoryTreeList: true,
+          ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
+          // schemeType,
+        },
+      });
+    },
+    [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
+  );
 
   const memoizedProducts = useMemo(() => {
     return (
@@ -279,9 +270,8 @@ export const useProductByCustomerList = () => {
   }, [editRemoveOrderResponse]);
 
   useEffect(() => {
-    if (debouncedSearchValue?.length) {
+    if (debouncedSearchValue?.length !== 0) {
       setSelectedCategories([]);
-      initialLoadRef.current = false;
     }
   }, [debouncedSearchValue]);
 

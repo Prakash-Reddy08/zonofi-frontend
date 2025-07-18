@@ -139,7 +139,7 @@ export const useProductList = () => {
       },
       300
     );
-  }, [selectedCategories, sellerWorkspaceId]);
+  }, [selectedCategories, sellerWorkspaceId, appliedFilters?.sortOptions]);
 
   useEffect(() => {
     searchKeyRef.current = searchKey;
@@ -155,10 +155,6 @@ export const useProductList = () => {
       totalRef.current = productsResponse.data.total;
     }
   }, [productsResponse?.data?.total]);
-
-  useEffect(() => {
-    console.log('selectedCategories', selectedCategories);
-  }, [selectedCategories]);
 
   const {
     data: productsData,
