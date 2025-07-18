@@ -5,7 +5,10 @@ import {
 } from '../helpers/tally-voucher-customer-payload';
 import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
 import moment from 'moment';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addLedgerTags,
+} from '../helpers/xml-helpers';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -39,10 +42,10 @@ export const TallyVoucherCustomersAPI = async ({
     voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
       hostname,
       xmlReqData: tallyCustomersGroupRequestPayload(
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       ),
       workspaceId,
-      companyGuid,
+      companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
     });
 
     console.log(
@@ -56,7 +59,7 @@ export const TallyVoucherCustomersAPI = async ({
       getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
 
@@ -66,14 +69,15 @@ export const TallyVoucherCustomersAPI = async ({
       xmlReqData: getTallyVoucherCustomer(
         newFromDate,
         VOUCHERS_CUSTOMERS_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       ),
       workspaceId,
-      companyGuid,
+      companyGuid: companyGuid || pref?.settings?.companyGuidPrev,
     });
 
     if (response) {
       VoucherCustomersResponse = await replaceXmlSpecialCharacters(response);
+      VoucherCustomersResponse = addLedgerTags(VoucherCustomersResponse);
     }
 
     console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);

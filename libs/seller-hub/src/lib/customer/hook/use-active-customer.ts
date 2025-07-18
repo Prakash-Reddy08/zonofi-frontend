@@ -1,103 +1,96 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import moment from 'moment';
 import {
   ActiveCustomer,
   DateRangeState,
-  dispatch,
-  getAppliedDateRange,
   getSellerWorkspaceId,
-  updateAppliedDateRange,
   useAppSelector,
   useLazyGetActiveCustomersQuery,
 } from '@zonofi/zono-money-store';
-import { usePaginatedList } from '../../hooks';
-import { defaultDateRangeValue, isValidDateRangeObject } from '../../helper';
+import { usePaginatedList, useUrlDateRange } from '../../hooks';
 
 export const useActiveCustomersList = () => {
   const [showCalender, setShowCalender] = useState(false);
-  const [dateRangeSelection, setDateRangeSelection] = useState(
-    defaultDateRangeValue
-  );
+  const [dateRangeSelection, setDateRangeSelection] =
+    useState<DateRangeState | null>(null);
 
-  const appliedDateRange = useAppSelector(getAppliedDateRange);
+  const { dateRangeFromUrl: appliedDateRange, updateRange } = useUrlDateRange();
+
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
-
   const [getActiveCustomersApi, activeCustomersApiResponse] =
     useLazyGetActiveCustomersQuery();
 
-  useEffect(() => {
-    if (isValidDateRangeObject(appliedDateRange)) {
-      setDateRangeSelection(appliedDateRange);
-    }
-  }, [appliedDateRange]);
-
   const fetchActiveCustomers = useCallback(
-    (params: { pageNo: number; pageSize: number }) => {
-      getActiveCustomersApi({
+    ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
+      return getActiveCustomersApi({
         sellerWorkspaceId,
-        startDate: moment(appliedDateRange?.startDate)
+        startDate: moment(appliedDateRange.startDate)
           .startOf('day')
           .format('YYYY-MM-DD'),
-        endDate: moment(appliedDateRange?.endDate)
+        endDate: moment(appliedDateRange.endDate)
           .add(1, 'day')
           .startOf('day')
           .format('YYYY-MM-DD'),
-        ...params,
-      });
+        pageNo,
+        pageSize,
+      }).unwrap();
     },
     [appliedDateRange]
   );
 
-  const memoizedActiveCustomers = useMemo(() => {
-    return activeCustomersApiResponse?.data?.activeUsers ?? [];
-  }, [activeCustomersApiResponse?.data?.activeUsers]);
+  const memoizedActiveCustomers = useMemo(
+    () => activeCustomersApiResponse?.data?.activeUsers ?? [],
+    [activeCustomersApiResponse?.data?.activeUsers]
+  );
 
   const {
     data: activeCustomer,
-    pageNo,
     lastItemRef,
-    onScroll,
     resetAll,
+    pageNo,
+    onScroll,
     isPageLoading,
   } = usePaginatedList<ActiveCustomer>({
     fetchDataApiCall: fetchActiveCustomers,
     apiResponseData: memoizedActiveCustomers,
     isLoading: activeCustomersApiResponse.isLoading,
+    isError: activeCustomersApiResponse.isError,
     uniqueKey: 'inviteId',
     dependencies: [
-      appliedDateRange?.startDate.toString(),
-      appliedDateRange?.endDate.toString(),
+      appliedDateRange.startDate.toString(),
+      appliedDateRange.endDate.toString(),
     ],
-    isError: activeCustomersApiResponse.isError,
   });
 
   const handleSelect = (ranges: any) => {
-    setDateRangeSelection({
+    const newRange: DateRangeState = {
       key: 'selection',
       startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
       endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-    });
+    };
+    setDateRangeSelection(newRange);
   };
 
   const applyNewDateRange = () => {
-    dispatch(updateAppliedDateRange(dateRangeSelection as DateRangeState));
-    setShowCalender(false);
-    resetAll();
+    if (dateRangeSelection) {
+      updateRange(dateRangeSelection);
+      setShowCalender(false);
+      resetAll();
+    }
   };
 
   return {
     showCalender,
     setShowCalender,
-    dateRangeSelection,
+    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
     handleSelect,
     applyNewDateRange,
     activeCustomer,
-    pageNo,
     lastItemRef,
-    onScroll,
     isPageLoading,
     fetchActiveCustomers,
     setDateRangeSelection,
-    appliedDateRange,
+    pageNo,
+    onScroll,
   };
 };

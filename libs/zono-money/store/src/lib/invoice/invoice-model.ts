@@ -126,3 +126,281 @@ export interface InvoiceRequest {
   searchKey?: string;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }
+
+export interface InvoiceParsedDataRequest {
+  sellerWorkspaceId?: string;
+  body: any;
+}
+export interface InvoiceParsedDataResponse {
+  invoiceNumber?: string;
+  invoiceDate?: string;
+  invoiceAmount?: string;
+  dueDate?: string;
+  note?: string;
+  totalAmount: string;
+  deliveryNote: string;
+  motorVehicleNo: string;
+  otherReferences: string;
+  buyersOrderNo: string;
+  dispatchDocNo: string;
+  deliveryNoteDate: string;
+  dispatchedThrough: string;
+  destination: string;
+  lrNo: string;
+  Pincode?: string;
+  termsOfDelivery: string;
+  paymentStatus: string;
+  transactionDate: string;
+  transactionTime: string;
+  upiTransactionId: string;
+  bankTransactionId: string;
+  SenderPhoneNumber: string;
+  ShipToPhoneNumber: string;
+  SenderGstin: string;
+  irn: string;
+  eWayBillNumber: string;
+  paymentMode: string;
+  upiId: string;
+  bankReference: string;
+  amountPaid: string;
+  paymentDate: string;
+}
+
+export interface DispatchNoteState {
+  dispatchId: string;
+  awbLrDocketNumber: string;
+  dispatchDate: string;
+  totalBox: string;
+  totalWeight: string;
+  transporterName: string;
+  vehicleNumber: string;
+  driverName: string;
+  driverPhoneNumber: string;
+  city: string;
+  pincode: string;
+  fullAddress: string;
+  customerMaster: boolean;
+  deliveryTerms: string;
+  selectedOrder: string[];
+  selectedInvoice: string[];
+  selectedDocType: string;
+  selectedFileType: string;
+  uri: string;
+  isFileUploading: boolean;
+  isDispatchSelected: boolean;
+  isFileUploaded: boolean;
+}
+
+export const dispatchNoteInitialState: DispatchNoteState = {
+  dispatchId: '',
+  awbLrDocketNumber: '',
+  dispatchDate: '',
+  totalBox: '',
+  totalWeight: '',
+  transporterName: '',
+  vehicleNumber: '',
+  driverName: '',
+  driverPhoneNumber: '',
+  city: '',
+  pincode: '',
+  fullAddress: '',
+  customerMaster: false,
+  deliveryTerms: '',
+  selectedOrder: [],
+  selectedInvoice: [],
+  selectedDocType: '',
+  selectedFileType: '',
+  uri: '',
+  isFileUploading: false,
+  isDispatchSelected: false,
+  isFileUploaded: false,
+};
+
+export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
+
+export enum IssueTransactionType {
+  DISPATCH = 'dispatch',
+  ORDER = 'order',
+  INVOICE = 'invoice',
+  PAYMENT = 'payment',
+  UNKNOWN = 'unknown',
+}
+
+export enum DispatchNoteEnum {
+  INVOICE = 'invoice',
+  LORRY_RECEIPT = 'lorry_receipt',
+  COURIER_RECEIPT = 'courier_receipt',
+  E_WAY_BILL = 'e_way_bill',
+  DELIVERY_CHALLAN = 'delivery_challan',
+}
+
+export enum IssueRole {
+  ASSIGNED = 'assigned',
+  WATCHER = 'watcher',
+  CREATOR = 'creator',
+}
+
+export interface ChannelCustomer {
+  name?: string;
+  inviteId: string;
+  distributorCode?: string;
+  companyName?: string;
+  stateName?: string;
+  cityName?: null;
+  phone?: string;
+  employeeName?: string;
+  team?: CustomerTeam[];
+}
+
+export interface CustomerTeam {
+  createdDate: string;
+  employeeName: string | null;
+  id: string;
+  inviteType: string;
+  invitedUserId: string;
+  invitedWorkspaceId: string;
+  isActive: number;
+  isArchive: number;
+  phone: string;
+  phone2: string | null;
+  role: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  updatedDate: string;
+  userType: string | null;
+}
+
+export interface ChannelTeamMember {
+  teamMemberRole?: any;
+  inviteId: string;
+  employeeCode?: string;
+  employeeName?: string;
+  cityName?: null | string;
+  stateName?: null | string;
+  isActive?: boolean;
+  mobile?: string;
+  role?: 'MEMBER' | 'ADMIN' | 'CUSTOMERADMIN' | any;
+  userId?: string;
+  phone?: string;
+  issueRole?: IssueRole;
+  companyName?: string;
+}
+
+export interface CompanyTeamMembers {
+  cityName: string;
+  companyName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  stateName: string;
+  role?: string;
+}
+
+export interface ChannelDetailsRequest {
+  workspaceId: string;
+  channelId?: string;
+  sellerWorkspaceId: string;
+  customerId?: string;
+  channelType?: string;
+  random?: number;
+}
+
+export interface ItemList {
+  sku: string;
+  erpOrderNumber?: string;
+  Qty?: number;
+  Unit?: string;
+  UnitPrice?: number;
+  lineTotal?: number;
+  lineTotalWithTax?: number;
+  lineDiscount?: number;
+  ptrDiscAmt?: number;
+  Discount?: number;
+  AssAmt?: number;
+  GstRt?: number;
+  CgstAmt?: number;
+  IgstAmt?: number;
+  SgstAmt?: number;
+  batchNo?: string;
+  expiryDate?: string;
+  packSize?: number;
+  divisionCode?: string;
+  TDSRate?: number;
+  TCSRate?: number;
+  TDSAmount?: number;
+  TCSAmount?: number;
+  UTGSTRate?: number;
+  UTGSTAmount?: number;
+  discountPercent?: number;
+  MRP?: number;
+  PTR?: number;
+  productTitle?: string;
+  freeQuantity?: number;
+}
+
+export interface ChannelDetails {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  channelName: string;
+  linkedWorkspaceId: string;
+  accessType: string;
+  profilePic?: string;
+  updatedBy: null;
+  emojiId: string;
+  description: string;
+  ownerId?: string | null;
+  isDefault?: boolean;
+  appId: string;
+  channelType: string;
+  channelSubType?: string;
+  customerId?: string;
+  customerName?: string;
+  companyName?: string;
+  transactionType?: IssueTransactionType;
+  channelRole?: string;
+  workspaceId: string;
+  folderId?: string;
+  role?: ChannelMemberRole;
+  customers?: ChannelCustomer[];
+  teamMembers?: ChannelTeamMember[];
+  companyTeamMembers?: CompanyTeamMembers[];
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
+  type: string;
+  isActive: boolean;
+  latestWaMessageTimeToken?: string;
+  status?: boolean;
+  sellerWorkspaceId?: string;
+  action?: string;
+  unreadCount: number;
+  isLockedCustomer?: boolean;
+  customerInfo?: any;
+  customerIsLoading?: boolean;
+  totalMessageCount?: number;
+  issueStatus?: string;
+  phoneNumber?: string;
+  threadTags?: any[];
+  marketingMessageLimitExhausted?: boolean;
+  optedOut?: boolean;
+  customerCode?: string;
+  lastVisitedTimeToken: string;
+}
+
+export interface DispatchNoteParsedDataRequest {
+  workspaceId?: string;
+  body: any;
+}
+
+export interface DispatchNoteParsedDataResponse {
+  parsedText: {
+    response: {
+      extracted_data: Record<string, string>;
+    };
+  };
+  statusCode: number;
+  responseStatus: string;
+}

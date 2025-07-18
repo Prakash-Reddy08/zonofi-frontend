@@ -42,6 +42,7 @@ import {
   ProductAddDrawerV2,
   CreateProductDropdown,
   ProductSearchCard,
+  ProductDetailsParentDrawer,
 } from '@zonofi/commerce-products-stack';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -135,6 +136,11 @@ export const ProductsScreen: React.FC = () => {
     setShowBulkUploadSuccessModal,
     onViewUploadStatus,
     updatePreferences,
+    isOpenParentDrawer,
+    setIsOpenParentDrawer,
+    onClickParentSKU,
+    selectedVariantsIds,
+    setSelectedVariantsIds,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -354,7 +360,9 @@ export const ProductsScreen: React.FC = () => {
 
         {selectedTab === 0 ? (
           isLoading ? (
-            <TableSkeleton columnCount={5} />
+            <div className="products-screen-loading">
+              <TableSkeleton columnCount={5} />
+            </div>
           ) : productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
             <ProductsList
               data={productsData ?? []}
@@ -362,6 +370,8 @@ export const ProductsScreen: React.FC = () => {
               categoryEdit={categoryEdit}
               selectedIds={selectedIds}
               setSelectedIds={setSelectedIds}
+              setSelectedVariantIds={setSelectedVariantsIds}
+              selectedVariantsIds={selectedVariantsIds}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
               setSortBy={setSortBy}
@@ -375,6 +385,7 @@ export const ProductsScreen: React.FC = () => {
               disableProducts={disableProducts}
               setIsOpenDetailsDrawer={setIsOpenDeatilsDrawer}
               productsResponse={productsResponse?.data?.products ?? []}
+              onClickParentSKU={onClickParentSKU}
             />
           ) : appliedFilters &&
             !isEmpty(
@@ -439,14 +450,18 @@ export const ProductsScreen: React.FC = () => {
         ) : null}
         {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
           <ProductCategoryMap
-            selectedIds={selectedIds}
+            selectedIds={selectedVariantsIds}
             setSelectedIds={setSelectedIds}
             fetchProducts={getProducts}
             setCategoryEdit={setCategoryEdit}
             setToastMsg={setToastMsg}
             categoryActionType={categoryActionType}
             selectedCategories={productsData
-              ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+              ?.filter(
+                (x) =>
+                  selectedIds?.includes(x?.productVariantId) ||
+                  selectedIds?.includes(x?.productId)
+              )
               ?.map((y) => y?.categories)
               ?.flat()}
           />
@@ -532,6 +547,16 @@ export const ProductsScreen: React.FC = () => {
         }}
         productId={selectedProductId}
       />
+      {isOpenParentDrawer.open && (
+        <ProductDetailsParentDrawer
+          open={isOpenParentDrawer?.open}
+          closeDrawer={() =>
+            setIsOpenParentDrawer({ open: false, productId: undefined })
+          }
+          productId={isOpenParentDrawer?.productId}
+          onSelectVariant={onOpenDrawer}
+        />
+      )}
       {isOpenDrawer.open && (
         <ProductAddDrawerV2
           setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}

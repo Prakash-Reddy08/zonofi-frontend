@@ -4,7 +4,10 @@ import {
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
-import { replaceXmlSpecialCharacters } from '../helpers/xml-helpers';
+import {
+  replaceXmlSpecialCharacters,
+  addLedgerTags,
+} from '../helpers/xml-helpers';
 
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
@@ -37,7 +40,7 @@ export const TallyCustomerAPI = async ({
     console.log(
       'Request Payload Customers Group: ',
       tallyCustomersGroupRequestPayload(
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
     //@ts-ignore
@@ -54,7 +57,7 @@ export const TallyCustomerAPI = async ({
       'Request Payload Customers(Ledger): ',
       getTallyCustomersWithAlterId(
         CUSTOMER_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
     //@ts-ignore
@@ -62,17 +65,34 @@ export const TallyCustomerAPI = async ({
       hostname,
       xmlReqData: getTallyCustomersWithAlterId(
         CUSTOMER_ALTERID,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       ),
       workspaceId,
     });
+    console.log('customersResponse', customersResponse);
   } else {
+    const getCustomerGroupsRequestPayload = tallyCustomersGroupRequestPayload(
+      companyName || pref?.settings?.companyNamePrev
+    );
+    console.log(
+      'Request Payload Customers Group: ',
+      getCustomerGroupsRequestPayload
+    );
+    //@ts-ignore
+    customerGroupsResponse = await window.electron.getCustomerGroups({
+      hostname,
+      xmlReqData: getCustomerGroupsRequestPayload,
+    });
+    console.log('customerGroupsResponse', customerGroupsResponse);
+    groupNames = await extractGroupNames(customerGroupsResponse);
+    console.log('groupNames', groupNames);
+
     console.log(
       'Request Payload Customers(Ledger): ',
       getTallyCustomerWithDateRange(
         fromDate,
         toDate,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       )
     );
     //@ts-ignore
@@ -81,10 +101,23 @@ export const TallyCustomerAPI = async ({
       xmlReqData: getTallyCustomerWithDateRange(
         fromDate,
         toDate,
-        companyName || pref?.settings?.currentSyncCompany
+        companyName || pref?.settings?.companyNamePrev
       ),
       workspaceId,
     });
+    console.log('customersResponse', customersResponse);
+  }
+
+  // Process XML responses
+  if (customersResponse) {
+    customersResponse = await replaceXmlSpecialCharacters(customersResponse);
+    customersResponse = addLedgerTags(customersResponse);
+  }
+
+  if (customerGroupsResponse) {
+    customerGroupsResponse = await replaceXmlSpecialCharacters(
+      customerGroupsResponse
+    );
   }
 
   return {

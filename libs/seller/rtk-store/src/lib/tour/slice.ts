@@ -11,6 +11,7 @@ interface initialTourState {
   activeTourModuleIndex: number;
   activeTourTooltipIndex: number;
   tourDataFromFirebase: FirebaseTourProgress[];
+  activeModuleIndex: number;
 
   checklistSidebarCompletionStatus: any;
   showChecklistCompletionModal: 1 | 2 | 3 | 4 | null;
@@ -25,6 +26,7 @@ export const initialTourState: initialTourState = {
   activeTourModuleIndex: 0,
   activeTourTooltipIndex: 0,
   tourDataFromFirebase: [],
+  activeModuleIndex: 1,
 
   checklistSidebarCompletionStatus: {},
   showChecklistCompletionModal: null,
@@ -72,6 +74,9 @@ export const tourSlice = createSlice({
     updateShowInitialTopupModal(state, action: PayloadAction<boolean>) {
       state.showInitialTopupModal = action.payload;
     },
+    updateActiveModuleIndex(state, action: PayloadAction<number>) {
+      state.activeModuleIndex = action.payload;
+    },
   },
 });
 
@@ -85,6 +90,7 @@ export const {
   updateTourDataFromFirebase,
   updateActiveTourModuleIndex,
   updateShowInitialTopupModal,
+  updateActiveModuleIndex,
 } = tourSlice.actions;
 
 export const getTourSliceState = (rootState: RootState): initialTourState =>
@@ -131,4 +137,9 @@ export const getShowChecklistCompletionModal = createSelector(
 export const getShowInitialTopupModal = createSelector(
   getTourSliceState,
   (state) => state.showInitialTopupModal
+);
+
+export const getActiveModuleIndex = createSelector(
+  getTourSliceState,
+  (state) => state.activeTourModuleIndex
 );

@@ -46,7 +46,7 @@ import {
   useUploadOrgsWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import _ from 'lodash';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -287,7 +287,7 @@ export const useChatActionCreateCampaign = () => {
         case 'IMAGE':
           return ['image/jpeg', 'image/png', 'image/webp'];
         case 'VIDEO':
-          return ['video/mp4', 'video/quicktime', 'video/webm', 'video/3gpp'];
+          return ['video/mp4'];
         case 'DOCUMENT':
           return [
             'application/vnd.ms-excel',
@@ -362,6 +362,12 @@ export const useChatActionCreateCampaign = () => {
       const docformatValidation =
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' &&
         fileSize.size > 5;
+      const errorMsg =
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
+          ? Strings.VIDEO_SIZE_EXCEEDED_ERROR
+          : selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE'
+          ? Strings.IMAGE_SIZE_EXCEEDED_ERROR
+          : Strings.DOC_SIZE_EXCEEDED_ERROR;
       if (
         (videoValidation || imageValidation || docformatValidation) &&
         fileSize.unit === 'mb'
@@ -372,7 +378,7 @@ export const useChatActionCreateCampaign = () => {
         !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
       ) {
         setFileUploaded(true);
-        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+        setError(errorMsg);
       } else {
         setFileSize(fileSize);
         getFileUploadOptions();
@@ -926,7 +932,7 @@ export const useChatActionCreateCampaign = () => {
         products: products,
       },
     };
-    const conversation = { id: uuid.v4() };
+    const conversation = { id: uuidv4() };
     const activity = {
       prefilledVariables,
       intent: 'campaign',
@@ -938,7 +944,7 @@ export const useChatActionCreateCampaign = () => {
       inviteId: currentChannel?.customerId ?? '',
       channelId: currentChannel?.id ?? '',
     };
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const sendChannelCampaignPayload: SendChannelCampaignRequest = {
       sellerWorkspaceId: selectedPrincipal?.sellerId || workspaceId,
       message: {
@@ -968,7 +974,7 @@ export const useChatActionCreateCampaign = () => {
         },
         intent: 'campaign',
         workspaceId,
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         chnType: 'T',
         _v: 2,
         source: 'system',

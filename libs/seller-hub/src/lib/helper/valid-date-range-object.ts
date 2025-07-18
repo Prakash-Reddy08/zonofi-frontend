@@ -1,4 +1,5 @@
 import { DateRangeState } from '@zonofi/zono-money-store';
+import moment from 'moment';
 
 export function isValidDateRangeObject(
   obj: DateRangeState
@@ -12,4 +13,29 @@ export function isValidDateRangeObject(
     isValidDate(obj.startDate) &&
     isValidDate(obj.endDate)
   );
+}
+
+export function isToday(startDate: string, endDate: string): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const today = moment().startOf('day');
+
+  return start.isSame(today) && end.isSame(today);
+}
+
+export function isThisWeek(startDate: string, endDate: string): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const weekStart = moment().startOf('week'); // or 'isoWeek' if your week starts on Monday
+  const weekEnd = moment().endOf('week');
+
+  return start.isSame(weekStart, 'day') && end.isSame(weekEnd, 'day');
+}
+
+export function isYesterday(startDate: string, endDate: string): boolean {
+  const start = moment(startDate).startOf('day');
+  const end = moment(endDate).startOf('day');
+  const yesterday = moment().subtract(1, 'day').startOf('day');
+
+  return start.isSame(yesterday) && end.isSame(yesterday);
 }

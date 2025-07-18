@@ -123,7 +123,7 @@ export const useBeatUpload = () => {
   };
 
   const onClickBack = () => {
-    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_SCREEN);
+    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
   };
 
   const onSelectValue = (selectedIndex: number, selectedValue: any) => {

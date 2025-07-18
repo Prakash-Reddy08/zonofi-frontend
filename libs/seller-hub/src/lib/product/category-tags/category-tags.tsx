@@ -29,7 +29,7 @@ export const CategoryTags: React.FC<CategoryTagsProps> = ({ categories }) => {
             key={category.categoryId}
             tagName={category.categoryName}
             needTagIcon={false}
-            colorIndex={colorIndex}
+            variant={colorIndex + 1}
           />
         );
       })}
@@ -39,7 +39,7 @@ export const CategoryTags: React.FC<CategoryTagsProps> = ({ categories }) => {
           key="remaining_count"
           tagName={`+${remaining}`}
           needTagIcon={false}
-          isGrayChip={true}
+          variant={'gray'}
         />
       )}
     </View>

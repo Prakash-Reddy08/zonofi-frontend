@@ -56,7 +56,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({
                   '<Not Available>'}
               </Text>
               <Text className="order-card-reference-number font-medium">
-                {`Order ${orderItem?.orderMetaData?.refOrderNumber || 'N/A'}`}
+                {`Order #${orderItem?.orderMetaData?.refOrderNumber || 'N/A'}`}
               </Text>
             </View>
           </View>

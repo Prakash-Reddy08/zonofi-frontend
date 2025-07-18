@@ -1,22 +1,32 @@
 import { DateRangeState } from '@zonofi/zono-money-store';
 import moment from 'moment';
-const today = moment().startOf('day');
+import { DATE_RANGE_FILTERS } from '../components/filter/date-range-filters';
+import { DateRangeKeys } from '../types';
 
 export const defaultDateRangeValue = {
   key: 'selection',
-  startDate: today.toDate(),
-  endDate: today.toDate(),
+  startDate: moment().subtract(7, 'days').toDate(),
+  endDate: moment().toDate(),
 };
 
-export const getTextFromRange = (dateRange: DateRangeState): string => {
-  const start = moment(dateRange.startDate).startOf('day');
-  const end = moment(dateRange.endDate).startOf('day');
+export const getTextFromRange = (range: DateRangeState): string => {
+  const startDate = range?.startDate
+    ? moment(range?.startDate).startOf('day')
+    : moment(defaultDateRangeValue.startDate);
+  const endDate = range?.endDate
+    ? moment(range?.endDate).endOf('day')
+    : moment(defaultDateRangeValue.endDate);
 
-  const isDefaultRange = start.isSame(today, 'day') && end.isSame(today, 'day');
+  for (const key in DATE_RANGE_FILTERS) {
+    const predefined = DATE_RANGE_FILTERS[key as DateRangeKeys];
 
-  if (isDefaultRange || start.isSame(end, 'day')) {
-    return start.format('DD MMM YYYY');
+    const predefinedStart = moment(predefined.startDate).startOf('day');
+    const predefinedEnd = moment(predefined.endDate).endOf('day');
+
+    if (predefinedStart.isSame(startDate) && predefinedEnd.isSame(endDate)) {
+      return key;
+    }
   }
 
-  return `${start.format('DD MMM YYYY')} - ${end.format('DD MMM YYYY')}`;
+  return `${startDate.format('DD MMM, YY')} - ${endDate.format('DD MMM, YY')}`;
 };

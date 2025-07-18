@@ -14,6 +14,7 @@ declare global {
       }) => Promise<any>;
       getCustomers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getVouchers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
+      getTrailBalance: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getVoucherAlterIds: ({ hostname, xmlReqData }) => Promise<any>;
       getVoucherAlterIdsAfter: ({ hostname, xmlReqData }) => Promise<any>;
       getCompanies: ({ hostname, xmlReqData }) => Promise<any>;

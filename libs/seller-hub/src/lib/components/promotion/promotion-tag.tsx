@@ -1,7 +1,6 @@
 import React from 'react';
 import './promotion-tag.scss';
 import { View, Text } from '../../common';
-import { SVGS } from '../../assets';
 import { getPromotionDetails } from '../../helper';
 
 interface PromotionTagProps {
@@ -26,7 +25,7 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
 
   return (
     <View className="promotion-tag-view">
-      <img src={icon} />
+      <img src={icon} width={16} height={16} />
       <Text className={`promotion-tag-view-text font-medium ${textColor}`}>
         {text}
       </Text>

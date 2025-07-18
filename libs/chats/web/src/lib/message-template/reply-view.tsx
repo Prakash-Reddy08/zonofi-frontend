@@ -110,6 +110,15 @@ const TemplateComponents: TemplateComponentsProps = {
       </div>
     </div>
   ),
+  video: (_: string, text: string, file: FileParams[] = []) => (
+    <div className={`comms-font-size-regular`}>
+      {text.length > 0 && <div style={theme.fontConfig.semiBold}>{text}</div>}
+      <div className="message-container" style={theme.fontConfig.regular}>
+        <Icon type={'entypo'} name={'video'} color={theme.text.secondary} />
+        {file?.length > 1 ? `${file.length} Videos` : 'Video'}
+      </div>
+    </div>
+  ),
   body: (_: string, text: string) => <MessageBody text={text} />,
   footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (_: string, text: string, file: FileParams[] = []) => (

@@ -5,9 +5,15 @@ import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 
 interface OrderLedgerSummaryProps {
   orderSummary?: OrderDataSummary;
+  showDivider?: boolean;
+  needHeading?: boolean;
 }
 
-function OrderLedgerSummary({ orderSummary }: OrderLedgerSummaryProps) {
+function OrderLedgerSummary({
+  orderSummary,
+  showDivider = true,
+  needHeading = true,
+}: OrderLedgerSummaryProps) {
   if (!orderSummary) return null;
 
   const orderSummaryInfo = [
@@ -44,9 +50,11 @@ function OrderLedgerSummary({ orderSummary }: OrderLedgerSummaryProps) {
 
   return (
     <div className="order-summary-card">
-      <div className="order-summary-card--title font-medium">
-        {'ORDER SUMMARY'}
-      </div>
+      {needHeading && (
+        <div className="order-summary-card--title font-medium">
+          {'ORDER SUMMARY'}
+        </div>
+      )}
 
       <div className="order-summary-card--summary-item">
         {orderSummaryInfo.map((item) => {
@@ -64,7 +72,7 @@ function OrderLedgerSummary({ orderSummary }: OrderLedgerSummaryProps) {
           );
         })}
       </div>
-      <Divider className="discount-modal__divider" />
+      {showDivider && <Divider className="discount-modal__divider" />}
     </div>
   );
 }

@@ -29,7 +29,6 @@ import {
 
 import _ from 'lodash';
 import { useFooter } from '../hooks/useFooter';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
@@ -63,6 +62,7 @@ interface CampaignHeaderProps {
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
   setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
+  isSendCampaignLoading?: boolean;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -85,6 +85,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setCurrentStep,
   setShowTemplateSelectWarning,
   setPublishNow,
+  isSendCampaignLoading,
 }) => {
   const userId = useAppSelector(getUserId);
   const navigate = useNavigate();
@@ -157,15 +158,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                   height={'20px'}
                   width={'20px'}
                   onClick={() => {
-                    if (currentStep !== 'Details') {
-                      onClick && onClick();
-                    } else {
-                      setActionType &&
-                        setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    if (!isSendCampaignLoading) {
+                      if (currentStep !== 'Details') {
+                        onClick && onClick();
+                      } else {
+                        setActionType &&
+                          setActionType(CampaignActionType.TEMPLATE_VIEW);
+                      }
                     }
                   }}
                   style={{
-                    cursor: 'pointer',
+                    cursor: isSendCampaignLoading ? 'default' : 'pointer',
                   }}
                 />
               ) : (
@@ -191,10 +194,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
               setCurrentStep={(val: string) => {
-                setCurrentStep && setCurrentStep(val);
-                if (val === 'Template') {
-                  setActionType &&
-                    setActionType(CampaignActionType.TEMPLATE_VIEW);
+                if (!isSendCampaignLoading) {
+                  setCurrentStep && setCurrentStep(val);
+                  if (val === 'Template') {
+                    setActionType &&
+                      setActionType(CampaignActionType.TEMPLATE_VIEW);
+                  }
                 }
               }}
             />
@@ -297,6 +302,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               )}
               <DualButton
                 primary={{
+                  isLoading: isSendCampaignLoading,
+                  loadingText: '...please wait',
                   text:
                     currentStep === 'Template'
                       ? 'Next'
@@ -424,17 +431,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           customerDetailsResponse={undefined}
           getCustomerDetailsIsLoading={false}
           getCustomerDetailsIsError={false}
-        />
-      )}
-
-      {openAddProductDrawer && (
-        <ProductAddDrawer
-          isOpenDrawer={openAddProductDrawer}
-          setIsOpenDrawer={setOpenAddProductDrawer}
-          getProducts={() => null}
-          productDetailsResponse={[]}
-          productDetailsResponseIsLoading={false}
-          productDetailsDivisionSummary={undefined}
         />
       )}
     </div>

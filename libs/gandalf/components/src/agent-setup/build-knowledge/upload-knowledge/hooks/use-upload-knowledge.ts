@@ -13,6 +13,7 @@ import {
   useEmbedFileMutation,
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { toast } from 'react-toastify';
 import { useEffect, useRef, useState, useCallback } from 'react';
@@ -35,11 +36,13 @@ export const useUploadKnowledge = ({
   );
   const [embedFilesObj, setEmbedFilesObj] = useState<embedFiles[]>([]);
   const [s3Keys, setS3Keys] = useState<string[]>([]);
+  const [isFileUploading, setIsFileUploading] = useState<boolean>(false);
   const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
   const [uploadFilesReq, uploadFilesRes] = useCreateZoFileObjectsMutation();
   const [fetchFilesReq, fetchFilesRes] = useListZoFilePrefixesMutation();
   const [fileActionReq, fileActionRes] = useUpdateZoFileObjectsMutation();
 
+  const workspaceData = useAppSelector(getWorkspace);
   const performAction = useCallback((action: string, suffix: string) => {
     fileActionReq({
       params: {
@@ -140,6 +143,7 @@ export const useUploadKnowledge = ({
         uploadReq: uploadReq,
       },
     });
+    setIsFileUploading(true);
   };
 
   const viewKnowledgeFile = useCallback((suffix: string) => {
@@ -169,18 +173,22 @@ export const useUploadKnowledge = ({
               });
 
               if (!uploadToS3Response.ok) {
+                toast.error('Failed to upload file to S3');
                 throw new Error('Failed to upload file to S3');
               }
             } catch (e) {
-              //do something
+              toast.error('Error occured file uploading the files');
             } finally {
               fetchFiles();
+              setIsFileUploading(false);
             }
           })
         );
 
         setEmbedFilesObj(extractedObjects);
         setS3Keys(keys);
+      } else {
+        toast.error('Error occured while uploading the files');
       }
     };
     uploadFiles();
@@ -209,11 +217,26 @@ export const useUploadKnowledge = ({
 
   useEffect(() => {
     if (fetchFilesRes?.isSuccess && fetchFilesRes?.data) {
-      setKnowledgeFiles(
-        fetchFilesRes?.data?.data?.files?.filter(
-          (item) => item?.name !== 'readMe.txt'
-        )
+      const filteredFiles = fetchFilesRes?.data?.data?.files?.filter(
+        (item) => item?.name !== 'readMe.txt'
       );
+
+      if (filteredFiles && filteredFiles.length === 0) {
+        // Add hardcoded file when no files are present
+        const industryFile = {
+          name: `${workspaceData?.industry}.docx`,
+          url: `https://zotok-marketing.s3.ap-south-1.amazonaws.com/bot-traning-files/${workspaceData?.industry}.docx`,
+          size: 0, // Default size since we don't know the actual size
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          isUploaded: true,
+          id: `${workspaceData?.industry}-doc`,
+          isDir: false,
+          documentType: 'knowledge',
+        };
+        setKnowledgeFiles([industryFile]);
+      } else {
+        setKnowledgeFiles(filteredFiles);
+      }
     }
   }, [fetchFilesRes]);
 
@@ -239,7 +262,7 @@ export const useUploadKnowledge = ({
   }, [fileActionRes]);
 
   return {
-    areFilesBeingFetched: fetchFilesRes?.isLoading,
+    areFilesBeingFetched: fetchFilesRes?.isLoading || isFileUploading,
     deleteKnowledgeFile,
     downloadKnowledgeFile,
     goBack,

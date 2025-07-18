@@ -8,8 +8,13 @@ import {
   InputText,
   TexWithTruncate,
   SHARED_PNGS,
+  ToastNew,
 } from '@zonofi/shared';
-import { ActiveCampaignView, CampaignMessage } from '@zonofi/seller-rtk-store';
+import {
+  ActiveCampaignView,
+  CampaignMessage,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
 import { COMMS_SVGS } from '../../../assets';
@@ -484,15 +489,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
       selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       selectedProductView === 'LIST'
     ) {
-      return 'Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px';
+      return 'Accepted image formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px';
     } else if (
       selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO'
     ) {
-      return 'Accepted file formats: MP4 and MOV, WebM. Maximum video size: 5MB. Minimum video dimensions: 1280px * 720px';
+      return 'Accepted video formats: MP4. Maximum video size: 16MB. Minimum video dimensions: 1280px * 720px';
     } else if (
       selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
     ) {
-      return Strings.UPLOAD_ORDER_FILE_TYPES;
+      return 'Accepted file formats: PDF, XLSX and CSV Maximum file size: 100MB.';
     } else {
       return '';
     }
@@ -1774,7 +1779,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
           color: '#9295A5',
         }}
       />
-      <Toast
+      {/* <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
@@ -1782,7 +1787,18 @@ export const ChatDrawerForCreateCampaign: React.FC<
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
-      />
+      /> */}
+
+      {toastMsg.toast && (
+        <ToastNew
+          open={toastMsg.toast}
+          type={toastMsg.toastType as unknown as MultiToastType}
+          onClose={() => {
+            setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
+          }}
+          message={toastMsg.msg}
+        />
+      )}
     </DrawerWrapper>
   );
 };

@@ -47,8 +47,9 @@ export const manifestForPlugIn = {
 export default defineConfig({
   base: '/seller/',
   server: {
-    host: true,
+    host: '0.0.0.0',
     port: 4200,
+    https: true,
     fs: {
       allow: [
         path.resolve(__dirname, '../../libs'),

@@ -28,7 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { usePublishMessage } from '@zonofi/chats-common';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { isIos } from '@zonofi/common';
 
 export const SendLedgerScreen: React.FC<
@@ -93,7 +93,7 @@ export const SendLedgerScreen: React.FC<
       const body = {
         type: 'send',
         intent: 'ledger',
-        conversation: { id: uuid.v4() },
+        conversation: { id: uuidv4() },
         channelId: channel?.id,
         inviteId: channel?.customerId,
         workspaceId: workspaceId,
