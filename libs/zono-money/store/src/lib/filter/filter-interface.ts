@@ -6,6 +6,7 @@ export enum SortDirection {
 export enum FilterRoute {
   Order = 'Order',
   Product = 'Product',
+  Pricing = 'Pricing',
 }
 
 export enum SortOptionKey {
@@ -18,6 +19,7 @@ export enum SortOptionKey {
 export enum ListFilterKey {
   Cfa = 'CFAs',
   OrderTags = 'Order Tags',
+  Schemes = 'Schemes',
   // Schemes = 'Schemes',
 }
 

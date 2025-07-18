@@ -38,5 +38,11 @@ export enum PromotionTypes {
   BUYXGETY = 'buy_x_get_y_free',
 }
 
+export enum PricingType {
+  CUSTOMER = 'customer',
+  CFA = 'cfa',
+}
+
 export type DiscountType = 'percent' | 'direct';
 export type OrderDiscountLevel = 'item' | 'order';
+export type SelectionModeType = 'single' | 'multiple';

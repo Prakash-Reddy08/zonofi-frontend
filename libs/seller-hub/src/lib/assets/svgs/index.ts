@@ -70,8 +70,10 @@ import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
 import Download from './download.svg';
 import Retry from './retry.svg';
+import SelectedRadio from './selectedRadio.svg';
 
 export const SVGS = {
+  SelectedRadio,
   DiscountRedIcon,
   ReplaceIcon,
   NoProductIcon,

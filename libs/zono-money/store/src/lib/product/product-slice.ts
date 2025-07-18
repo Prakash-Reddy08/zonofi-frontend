@@ -11,9 +11,9 @@ export const PRODUCT_FEATURE_KEY = 'productData';
 export interface ProductState {
   orderDetails: {
     customerName: string;
-    orderRefCode: string;
     customerId: string;
-    variantType: ProductCardVariant;
+    orderRefCode?: string;
+    variantType?: ProductCardVariant;
     productVariantId?: number;
     poFileId?: string;
     poFileLineId?: string;

@@ -2,7 +2,6 @@ import React from 'react';
 import {
   CommonButton,
   FilterButton,
-  FilterModal,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
@@ -109,7 +108,7 @@ export const GeneralPricingScreen: React.FC = () => {
             : ProductCardVariant.EDIT_PRICE
         }
         total={total}
-        searchKey={searchKey}
+        searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         updatedProducts={updatedProducts}
