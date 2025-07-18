@@ -18,6 +18,7 @@ import {
   useLazyGetCustomerDetailsQuery,
   useCreatePriceListMutation,
   CriteriaEnum,
+  CreatePriceListRequest,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -329,19 +330,17 @@ export const useProductByCustomerList = () => {
   useEffect(() => {
     if (customerDetailsApi.isSuccess && customerDetailsApi.data) {
       const { companyName, priceLists, inviteId } = customerDetailsApi.data;
-
-      const existingName = priceLists?.[0]?.name;
-      const existingCode = priceLists?.[0]?.code;
+      const existingPriceList = priceLists?.[0];
 
       const baseString = companyName.replace(/[^a-zA-Z0-9]/g, '');
       const randomDigits = () =>
         Math.floor(1000 + Math.random() * 9000).toString();
 
-      const name = existingName
-        ? existingName
+      const name = existingPriceList?.name
+        ? existingPriceList.name
         : baseString.slice(0, 2).toUpperCase() + randomDigits();
-      const code = existingCode
-        ? existingCode
+      const code = existingPriceList?.code
+        ? existingPriceList.code
         : baseString.slice(-2).toUpperCase() + randomDigits();
 
       const priceListItems = Object.values(updatedProducts).map((item) => ({
@@ -350,7 +349,7 @@ export const useProductByCustomerList = () => {
         ptr: Number(item.ptr) / 100,
       }));
 
-      createUpdatePriceListReq({
+      const payload: CreatePriceListRequest = {
         name,
         code,
         criteria: CriteriaEnum.CUSTOMER,
@@ -362,7 +361,9 @@ export const useProductByCustomerList = () => {
             id: inviteId,
           },
         ],
-      });
+      };
+
+      createUpdatePriceListReq(payload);
     }
   }, [customerDetailsApi]);
 
