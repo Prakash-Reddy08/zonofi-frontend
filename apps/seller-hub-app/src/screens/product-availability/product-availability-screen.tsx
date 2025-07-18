@@ -95,7 +95,7 @@ export const ProductAvailablityScreen: React.FC = () => {
           sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
         }
         total={total}
-        searchKey={searchKey}
+        searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}

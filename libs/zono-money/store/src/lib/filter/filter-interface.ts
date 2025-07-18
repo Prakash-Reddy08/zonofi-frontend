@@ -20,7 +20,6 @@ export enum ListFilterKey {
   Cfa = 'CFAs',
   OrderTags = 'Order Tags',
   Schemes = 'Schemes',
-  // Schemes = 'Schemes',
 }
 
 export interface SortOption {
