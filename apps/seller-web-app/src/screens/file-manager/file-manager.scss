@@ -21,6 +21,7 @@ $primaryBlue: #32a7e8;
   margin-bottom: 12px;
   flex: 1;
   overflow: hidden;
+  user-select: none;
 
   &-header {
     @include flexGap(row, 8px);

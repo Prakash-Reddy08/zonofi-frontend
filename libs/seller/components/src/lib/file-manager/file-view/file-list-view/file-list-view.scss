@@ -19,7 +19,6 @@ $btnHover: #ceeaf9;
 .file-list-view {
   @include flexGap(column, 0px);
   overflow-y: hidden;
-  user-select: none;
   flex: 1;
 
   .file-large-item {
