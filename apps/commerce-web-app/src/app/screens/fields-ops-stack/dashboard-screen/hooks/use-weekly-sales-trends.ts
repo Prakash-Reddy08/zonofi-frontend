@@ -37,14 +37,23 @@ export const useWeeklySalesTrends = () => {
     year: currentYear,
     month: currentMonth,
   });
-  const data = useMemo(() => weeklySalesDummyData, []);
+  const data = useMemo(
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data
+        : weeklySalesDummyData,
+    [getWeeklySalesReportAPIResponse]
+  );
   const weeks = useMemo(
-    () => weeklySalesDummyData?.week?.map((w) => w.name) || [],
-    []
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || []
+        : weeklySalesDummyData.week.map((w) => w.name),
+    [getWeeklySalesReportAPIResponse]
   );
 
   const toLakhs = (value: string) =>
-    Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
+    Math.round(((parseFloat(value) || 0) / 100 / 100000) * 10) / 10;
   const fetchSegmentsData = async (search: string) => {
     const response = await getSegmentsAPI({
       sellerWorkspaceId: workspaceId,
@@ -62,7 +71,6 @@ export const useWeeklySalesTrends = () => {
   };
   const option: EChartsOption = {
     tooltip: {
-      show: false,
       trigger: 'axis',
       backgroundColor: '#fff',
       borderColor: '#ddd',
@@ -129,7 +137,6 @@ export const useWeeklySalesTrends = () => {
       },
     },
     legend: {
-      selectedMode: false,
       data: [
         'Meetings Planned',
         'Meetings Achieved',
@@ -271,22 +278,23 @@ export const useWeeklySalesTrends = () => {
   };
 
   useEffect(() => {
-    if (allRoutesResponse.isLoading) return;
-    getWeeklySalesReportAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        month: `${yearAndMonth.year}-${
-          yearAndMonth.month < 9
-            ? '0' + (yearAndMonth.month + 1)
-            : yearAndMonth.month + 1
-        }`,
-        routeId: 'R002',
-        dynamicSegmentId:
-          selectedSegment.id === 'all' ? '' : selectedSegment.id,
-      },
-    });
+    if (!allRoutesResponse.isLoading) {
+      getWeeklySalesReportAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          month: `${yearAndMonth.year}-${
+            yearAndMonth.month < 9
+              ? '0' + (yearAndMonth.month + 1)
+              : yearAndMonth.month + 1
+          }`,
+          routeId: selectedFolderId || '',
+          dynamicSegmentId:
+            selectedSegment.id === 'all' ? '' : selectedSegment.id,
+        },
+      });
+    }
   }, [yearAndMonth, selectedSegment, selectedFolderId, allRoutesResponse]);
 
   useEffect(() => {
