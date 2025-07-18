@@ -11,6 +11,7 @@ interface SuccessModalProps {
   message: string;
   description: string;
   onShare?: () => void;
+  showShareButton?: boolean;
 }
 
 export const SuccessModal: React.FC<SuccessModalProps> = ({
@@ -19,6 +20,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
   message,
   description,
   onShare = () => {},
+  showShareButton = true,
 }) => {
   return (
     <SwipeableDrawer
@@ -27,30 +29,43 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
       onClose={onClose}
       onOpen={() => {}}
       disableSwipeToOpen={true}
-      PaperProps={{ className: 'success-modal__drawer-paper' }}
+      PaperProps={{
+        className: 'success-modal__drawer-paper',
+        role: 'dialog',
+        'aria-label': 'Success Modal',
+      }}
     >
       <div className="success-modal-container">
-        <img src={SVGS.SuccesIcon} alt="" width={120} height={120} />
+        <img
+          src={SVGS.SuccesIcon}
+          alt="Success icon"
+          width={120}
+          height={120}
+        />
         <div className="success-modal-content">
           <div className="message font-semibold">{message}</div>
           <div className="description font-regular">{description}</div>
         </div>
       </div>
+
       <div className="success-modal-buttons">
         <CommonButton
-          text={'Close'}
+          text="Close"
           onPress={() => {
             dispatch(updateSelectedProducts([]));
             onClose();
           }}
         />
-        <CommonButton
-          text={'Share'}
-          onPress={onShare}
-          buttonStyle="share-btn"
-          textStyle="share-btn"
-          startIcon={SVGS.Share}
-        />
+
+        {showShareButton && (
+          <CommonButton
+            text="Share"
+            onPress={onShare}
+            buttonStyle="share-btn"
+            textStyle="share-btn"
+            startIcon={SVGS.Share}
+          />
+        )}
       </div>
     </SwipeableDrawer>
   );

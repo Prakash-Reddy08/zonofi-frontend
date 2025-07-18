@@ -29,7 +29,6 @@ export function App() {
       const { outcome } = await deferredPrompt.userChoice;
 
       console.log(`User response to the install prompt: ${outcome}`);
-      alert(`User response to the install prompt: ${outcome}`);
 
       // Clear the stored prompt
       deferredPrompt = null;

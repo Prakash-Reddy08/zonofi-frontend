@@ -688,3 +688,63 @@ export interface TeamSearchResponse {
   totalRecords: number;
   totalPages: number;
 }
+
+export interface CfaRequest {
+  workspaceId: string;
+  pageNo?: number;
+  pageSize?: number;
+  searchKey?: string;
+  sortDirection?: string;
+  eitherOr?: boolean;
+  sortBy?: string;
+  isActive?: boolean;
+  stateId?: string[];
+  pinCodes?: string[];
+  isNoCache?: boolean;
+  includeDivisionData?: boolean;
+  disablePagination?: boolean;
+}
+
+export interface CfaResponse {
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  cfas: CfaData[];
+  status: string;
+  statusCode: number;
+}
+
+export interface CfaData {
+  id: string;
+  supplierName: string;
+  fulfillmentLocationCode: string;
+  isDefault: boolean;
+  workspaceId: string;
+  stateId: string;
+  country: string;
+  physicalAddress: {
+    address1?: string;
+  };
+  cfaAddress: string;
+  GSTNumber: string;
+  PAN: string;
+  stateName: string;
+  stateCode: string;
+  postalCode: string;
+  numberOfCustomers: any;
+  numberOfDivisions: any;
+  phone: string;
+  email: string;
+  cityName: string;
+  stateDetails?: {
+    id: string;
+    createdDate: string;
+    updatedDate: string;
+    name: string;
+    stateCode: string;
+    isoCode: string;
+    gstStateCode: string;
+  };
+  isActive: boolean;
+}
