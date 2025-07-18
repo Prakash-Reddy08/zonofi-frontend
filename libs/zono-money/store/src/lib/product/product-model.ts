@@ -249,6 +249,9 @@ export interface CatalogListData {
   isLoading?: boolean;
   categories?: ProductVariantCategory[];
   productId: number;
+  pvIds: number[];
+  accQty: number;
+  facets: Facets[];
 }
 
 export interface ProductVariantCategory {

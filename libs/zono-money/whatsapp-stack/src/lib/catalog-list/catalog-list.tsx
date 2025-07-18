@@ -11,7 +11,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { CategoryTag } from './category-tag';
 import { useCatalogList } from './useCatalogList';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import { isNumber } from 'lodash';
 import { MoqErrorSnackBar } from '../moq-error-snackbar/moq-error-snackbar';
 import { RenderAddButton } from '../catalog-list-add-to-cart-button/catalog-list-add-to-cart-button';
@@ -98,6 +98,15 @@ export const CatalogList: React.FC<CatalogListProps> = ({
         updatedImageURL = urlObj.toString();
       }
     }
+
+    const parentInfo = {
+      isParent: item?.pvIds?.length > 1,
+      isAddedToCart: item?.accQty > 0,
+      accQty: item?.accQty,
+      onClick: () =>
+        openProductDetails(item?.productId, item?.productVariantId),
+    };
+
     return (
       <>
         <div
@@ -134,6 +143,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     quantityMap={quantityMap}
                     onAddToCart={onAddToCart}
                     listView={listView}
+                    parentInfo={parentInfo}
                   />
                 )}
               </div>
@@ -153,6 +163,17 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 >
                   {item?.name}
                 </span>
+                {item?.pvIds?.length === 1 && (
+                  <div className="catalog-list-item-facets">
+                    {item?.facets?.map((f) => {
+                      return (
+                        <span className="catalog-list-item-facets-facet">
+                          {f?.name}: {f?.values?.[0]?.facetValue}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
                 {showPrice && (
                   <span className="catalog-list-item-info-price-container font-primary-semibold">
                     {showStrikeThroughPrice ? (
@@ -225,6 +246,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                     quantityMap={quantityMap}
                     onAddToCart={onAddToCart}
                     listView={listView}
+                    parentInfo={parentInfo}
                   />
                 </div>
               )}

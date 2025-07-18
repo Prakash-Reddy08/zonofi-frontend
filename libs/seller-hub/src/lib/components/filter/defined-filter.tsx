@@ -3,7 +3,7 @@ import {
   ListFilterKey,
   ListFilterOption,
 } from '@zonofi/zono-money-store';
-import { PromotionTypes } from '../../constants';
+// import { PromotionTypes } from '../../constants';
 
 export const DEFINED_FILTERS: Partial<
   Record<FilterRoute, Partial<Record<ListFilterKey, ListFilterOption>>>

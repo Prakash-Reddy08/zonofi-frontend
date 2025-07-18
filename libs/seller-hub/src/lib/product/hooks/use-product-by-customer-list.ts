@@ -15,7 +15,6 @@ import {
   useGetProductsByCustomerMutation,
   getAppliedFilters,
   FilterRoute,
-  ListFilterKey,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -70,7 +69,7 @@ export const useProductByCustomerList = () => {
     };
   }, []);
 
-  const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {
@@ -99,11 +98,11 @@ export const useProductByCustomerList = () => {
           customerId: orderInfo.customerId,
           includeCategoryTreeList: true,
           ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
-          schemeType,
+          // schemeType,
         },
       });
     },
-    [debouncedSearchValue, selectedCategories, schemeType, sellerWorkspaceId]
+    [debouncedSearchValue, selectedCategories, sellerWorkspaceId]
   );
 
   const categoryTree = useMemo(() => {

@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { FetchEventResponse, JTBDTourData } from './model';
+import { JTBDTourData } from './model';
 
 export const JTBD_FEATURE_KEY = 'jtbd';
 

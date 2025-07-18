@@ -1,5 +1,10 @@
 import React from 'react';
-import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  FilterModal,
+  ProductList,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import { ProductCardVariant, FilterRoute } from '@zonofi/zono-money-store';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
@@ -24,6 +29,8 @@ export const ProductShareScreen: React.FC = () => {
     showSearch,
     selectedProducts,
     onSelectProduct,
+    filterIndex,
+    setFilterIndex,
   } = useProductList();
 
   return (
@@ -37,7 +44,10 @@ export const ProductShareScreen: React.FC = () => {
           },
           {
             icon: <FilterButton route={FilterRoute.Product} />,
-            onPress: () => setShowFilter(true),
+            onPress: () => {
+              setFilterIndex(0);
+              setShowFilter(true);
+            },
           },
         ],
         showSearch,
@@ -62,6 +72,8 @@ export const ProductShareScreen: React.FC = () => {
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
         isLoading={isLoading}
+        filterIndex={filterIndex}
+        setFilterIndex={setFilterIndex}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
         selectedProducts={selectedProducts}

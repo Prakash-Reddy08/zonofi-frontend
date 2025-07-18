@@ -42,7 +42,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
 
   useEffect(() => {
     if (open) setCurrentIndex(openAtIndex);
-  }, [open]);
+  }, [open, openAtIndex]);
 
   return (
     <SwipeableDrawer
