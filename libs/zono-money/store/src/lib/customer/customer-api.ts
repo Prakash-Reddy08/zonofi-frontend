@@ -1,5 +1,7 @@
 import { zonoApi } from '../api';
 import {
+  CfaRequest,
+  CfaResponse,
   CustomerDetailRequest,
   CustomerDetailResponse,
   CustomerListRequest,
@@ -125,6 +127,17 @@ export const customerApi = zonoApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+
+    getCfaList: builder.query<CfaResponse, CfaRequest>({
+      query: (args) => {
+        const { workspaceId, ...params } = args;
+        return {
+          url: `hub/orgs/api/cfa`,
+          method: 'GET',
+          params: { ...params, sellerWorkspaceId: workspaceId },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -137,4 +150,5 @@ export const {
   useLazyGetCustomerListQuery,
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
+  useLazyGetCfaListQuery,
 } = customerApi;

@@ -27,43 +27,43 @@ interface YourIndustryProps {
 const industry = [
   {
     id: 'AGRICULTURE' as const,
-    title: 'Agricultural',
-    description: 'Fertilizers, Seeds, Pesticides.',
+    title: 'Agri & Rural',
+    description: 'Crops, Seeds, Farm Tools.',
   },
   {
     id: 'FMCG' as const,
-    title: 'FMCG',
-    description: 'Diary, Food, Home Care.',
+    title: 'FMCG & CPG',
+    description: 'Food, Grocery and Dairy',
   },
   {
     id: 'CONSTRUCTION' as const,
-    title: 'Construction',
-    description: 'Iron, Steel, Cement, Paints',
+    title: 'Construction & Hardware',
+    description: 'Steel, Cement, Plywood, Hardware Materials',
   },
-  {
-    id: 'PIPES' as const,
-    title: 'Pipes',
-    description: 'Steel, PVC, Coper, CPVC',
-  },
-  {
-    id: 'OIL' as const,
-    title: 'Oil',
-    description: 'Packaged Cooking Oil',
-  },
+  // {
+  //   id: 'PIPES' as const,
+  //   title: 'Pipes',
+  //   description: 'Steel, PVC, Coper, CPVC',
+  // },
+  // {
+  //   id: 'OIL' as const,
+  //   title: 'Oil',
+  //   description: 'Packaged Cooking Oil',
+  // },
   {
     id: 'ELECTRONICS' as const,
-    title: 'Electronic',
-    description: 'Consumer Electrical Goods',
+    title: 'Electrical & Appliances',
+    description: '	Consumer Electricals, Durables, Fittings',
   },
-  {
-    id: 'SCENTS_AND_FRAGRANCES' as const,
-    title: 'Scents & Fragrances',
-    description: 'Perfumes',
-  },
+  // {
+  //   id: 'SCENTS_AND_FRAGRANCES' as const,
+  //   title: 'Scents & Fragrances',
+  //   description: 'Perfumes',
+  // },
   {
     id: 'OTHERS' as const,
-    title: 'Other',
-    description: 'Any Industry',
+    title: 'Commodities, Niche Trading and Others',
+    description: 'Stationery, Bakery, Religious, Miscellaneous Products',
   },
 ];
 

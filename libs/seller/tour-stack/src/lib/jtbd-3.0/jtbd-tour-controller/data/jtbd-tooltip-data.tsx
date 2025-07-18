@@ -223,8 +223,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
     ],
     'assign-category': [
       {
-        target:
-          '.create-product-pop-up .create-product-pop-up-item:nth-child(8)',
+        target: '.jtbd-assign-category',
         spotlightPadding: 7,
         disableBeacon: true,
         disableOverlay: true,
@@ -233,7 +232,8 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
           hideArrow: true,
           styles: {
             floaterOpening: {
-              left: '-6.2%',
+              top: '-2%',
+              left: '1%',
             },
           },
         },
@@ -247,10 +247,10 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
             </span>
           </div>
         ),
-        placement: 'bottom-start',
+        placement: 'right-start',
         spotlightClicks: true,
         data: {
-          arrowDirection: 'top-end',
+          arrowDirection: 'left-start',
           moduleStartTooltip: 6,
           step: 3,
           totalSteps: 3,
@@ -422,8 +422,7 @@ export const JTBDTooltipData = (tooltipConfigKey: string): Step[] => {
         },
       },
       {
-        target:
-          '.dual-drawer .dual-drawer-body .dual-drawer-body-primary-drawer .chat-action-create-order-drawer .footer-container .order-checkout-button',
+        target: '.jtbd-order-checkout-button',
         disableBeacon: true,
         disableOverlay: true,
         offset: 0,

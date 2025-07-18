@@ -1,0 +1,48 @@
+.jtbd-preview-flow-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  transition: all 0.3s ease-in-out;
+  width: auto;
+  border-radius: 6px;
+  border: 1px solid #ecf0f5;
+  background: radial-gradient(
+    73.25% 98.63% at 111.08% -21.04%,
+    rgba(235, 246, 253, 0.12) 0%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+
+  &-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    border-radius: 6px;
+    width: 100%;
+    padding: 12px 8px;
+    box-sizing: border-box;
+    transition: all 0.3s ease-in-out;
+    background: linear-gradient(180deg, #132c45 25.96%, #002e73 120.01%);
+
+    .card-text {
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .card-button {
+      padding: 4px 0px;
+      height: 20px;
+      background-color: #ebf6fd;
+      border-radius: 8px;
+      color: #32a7e8;
+      line-height: 20px;
+      width: 100%;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+    }
+  }
+}

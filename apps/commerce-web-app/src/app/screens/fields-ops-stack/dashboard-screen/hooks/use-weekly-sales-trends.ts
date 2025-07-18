@@ -8,10 +8,12 @@ import {
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { weeklySalesDummyData } from '../utils/dummyData';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = currentDate.getMonth();
+
 export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
@@ -36,16 +38,22 @@ export const useWeeklySalesTrends = () => {
     month: currentMonth,
   });
   const data = useMemo(
-    () => getWeeklySalesReportAPIResponse?.data,
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data
+        : weeklySalesDummyData,
     [getWeeklySalesReportAPIResponse]
   );
   const weeks = useMemo(
-    () => getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || [],
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || []
+        : weeklySalesDummyData.week.map((w) => w.name),
     [getWeeklySalesReportAPIResponse]
   );
 
   const toLakhs = (value: string) =>
-    Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
+    Math.round(((parseFloat(value) || 0) / 100 / 100000) * 10) / 10;
   const fetchSegmentsData = async (search: string) => {
     const response = await getSegmentsAPI({
       sellerWorkspaceId: workspaceId,
@@ -63,6 +71,7 @@ export const useWeeklySalesTrends = () => {
   };
   const option: EChartsOption = {
     tooltip: {
+      show: (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       trigger: 'axis',
       backgroundColor: '#fff',
       borderColor: '#ddd',
@@ -129,6 +138,8 @@ export const useWeeklySalesTrends = () => {
       },
     },
     legend: {
+      selectedMode:
+        (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       data: [
         'Meetings Planned',
         'Meetings Achieved',
@@ -270,22 +281,23 @@ export const useWeeklySalesTrends = () => {
   };
 
   useEffect(() => {
-    if (allRoutesResponse.isLoading) return;
-    getWeeklySalesReportAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        month: `${yearAndMonth.year}-${
-          yearAndMonth.month < 9
-            ? '0' + (yearAndMonth.month + 1)
-            : yearAndMonth.month + 1
-        }`,
-        routeId: selectedFolderId,
-        dynamicSegmentId:
-          selectedSegment.id === 'all' ? '' : selectedSegment.id,
-      },
-    });
+    if (!allRoutesResponse.isLoading) {
+      getWeeklySalesReportAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          month: `${yearAndMonth.year}-${
+            yearAndMonth.month < 9
+              ? '0' + (yearAndMonth.month + 1)
+              : yearAndMonth.month + 1
+          }`,
+          routeId: selectedFolderId || '',
+          dynamicSegmentId:
+            selectedSegment.id === 'all' ? '' : selectedSegment.id,
+        },
+      });
+    }
   }, [yearAndMonth, selectedSegment, selectedFolderId, allRoutesResponse]);
 
   useEffect(() => {

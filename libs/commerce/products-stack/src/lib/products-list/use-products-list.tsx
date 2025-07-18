@@ -49,6 +49,7 @@ import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { finService } from '@zonofi/seller-rtk-store';
+import CategoriesModal from './components/categories-modal';
 
 interface UseProductsListProps {
   data: any;
@@ -281,7 +282,8 @@ export const useProductsList = ({
     item: ProductVariants,
     key: string,
     truncate: number,
-    maxLimit: number
+    maxLimit: number,
+    productId?: number
   ) => {
     let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
@@ -402,7 +404,10 @@ export const useProductsList = ({
               fontSize: 16,
             }}
           >
-            -
+            <CategoriesModal
+              categoryActionType={'assign'}
+              productId={productId || 0}
+            />
           </Text>
         )}
       </View>
@@ -1071,7 +1076,8 @@ export const useProductsList = ({
                     variant,
                     'categoryName',
                     20,
-                    2
+                    2,
+                    product?.id
                   )}
                 </View>
               ),
@@ -1713,7 +1719,8 @@ export const useProductsList = ({
               product,
               'categoryName',
               20,
-              2
+              2,
+              product.id
             )}
           </View>
         ),
