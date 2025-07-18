@@ -1,5 +1,4 @@
 import {
-  ChonkyActions,
   FileBrowser,
   FileContextMenu,
   FileList,
@@ -11,7 +10,7 @@ import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import React from 'react';
 import './seller-file-manager.scss';
 import { useZoFileManager } from './hooks/use-zo-file-manager';
-import { AddTagsDrawer } from '@zonofi/seller-components';
+import { AddTagsDrawer, DeleteFilesModal } from '@zonofi/seller-components';
 import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -32,6 +31,10 @@ export const ZoFileManager: React.FC = () => {
     loading,
     selectedTags,
     setSelectedTags,
+    deleteModalOpen,
+    selectedFiles,
+    handleCloseDeleteModal,
+    handleZoFileDelete,
     handleAddTags,
     areTagsBeingAdded,
     toastObj,
@@ -89,6 +92,17 @@ export const ZoFileManager: React.FC = () => {
         toastMessage={toastObj.toastMessage}
         startAdornment={<SHARED_SVGS.VerificationSuccess />}
       />
+      {deleteModalOpen && (
+        <DeleteFilesModal
+          noOfFiles={selectedFiles?.length}
+          onClose={() => {
+            handleCloseDeleteModal();
+          }}
+          onDelete={() => {
+            handleZoFileDelete();
+          }}
+        />
+      )}
     </div>
   );
 };

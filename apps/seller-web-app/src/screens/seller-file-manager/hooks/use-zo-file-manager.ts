@@ -47,6 +47,7 @@ export const useZoFileManager = () => {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedFiles, setSelectedFiles] = useState<FileData[]>([]);
   const [addTagsDrawerOpen, setAddTagsDrawerOpen] = useState<boolean>(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
   const [toastObj, setToastObj] = useState<{
     displayToast: boolean;
     toastMessage: string;
@@ -513,6 +514,22 @@ export const useZoFileManager = () => {
     setAddTagsDrawerOpen(true);
   };
 
+  const handleDeleteAction = useCallback(
+    (selectedFiles?: FileData[]) => {
+      if (folderPath.documentType === 'drive') {
+        alert('Cannot delete a file or folder in the current folder.');
+        return;
+      }
+      setSelectedFiles(selectedFiles);
+      setDeleteModalOpen(true);
+    },
+    [folderPath]
+  );
+
+  const handleCloseDeleteModal = () => {
+    setDeleteModalOpen(false);
+  };
+
   const handleAddTags = async () => {
     const updateObjs: updateObj[] = selectedFiles.map((file) => ({
       action: 'assign_tag',
@@ -557,14 +574,8 @@ export const useZoFileManager = () => {
     });
   };
 
-  const handleZoFileDelete = async (files) => {
-    if (folderPath.documentType === 'drive') {
-      alert('Cannot delete a file or folder in the current folder.');
-      return;
-    }
-    if (!window.confirm(`Are you sure you want to delete the files?`)) return;
-
-    const payload = files.map((file) => ({
+  const handleZoFileDelete = async () => {
+    const payload = selectedFiles.map((file) => ({
       action: 'delete',
       ...(file.suffix
         ? { suffix: file?.isDir ? file.suffix + '/' : file.suffix }
@@ -647,7 +658,7 @@ export const useZoFileManager = () => {
 
       if (data.id === ChonkyActions.DeleteFiles.id) {
         if (data.state.selectedFiles) {
-          handleZoFileDelete(data.state.selectedFiles);
+          handleDeleteAction(data.state.selectedFiles);
         } else {
           alert('Please select a file or folder to delete.');
         }
@@ -700,7 +711,7 @@ export const useZoFileManager = () => {
       handleCreateFolder,
       handleZoFileViewOrDownload,
       handleTagActions,
-      handleZoFileDelete,
+      handleDeleteAction,
     ]
   );
 
@@ -738,6 +749,7 @@ export const useZoFileManager = () => {
             setAddTagsDrawerOpen(false);
             break;
           case 'delete':
+            setDeleteModalOpen(false);
             toast.success('Deleted Successfully');
             fetchContent({
               documentType: folderPath.documentType,
@@ -816,6 +828,9 @@ export const useZoFileManager = () => {
     fileActions,
     setAddTagsDrawerOpen,
     handleFileAction,
+    deleteModalOpen,
+    handleCloseDeleteModal,
+    handleZoFileDelete,
     AddTagsAction,
     UploadFileAction,
     UploadFolderAction,

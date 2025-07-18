@@ -618,6 +618,7 @@ import GreenSquareOutlined from './svgs/green-square-outlined.svg';
 import GreenDiamondFill from './svgs/green-diamond-fill.svg';
 import YellowCircleFill from './svgs/yellow-circle-fill.svg';
 import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
+import DeleteFilesImage from './pngs/delete-files-image.png';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -734,6 +735,7 @@ export const SHARED_PNGS = {
   CaptureOrdersImage,
   ProductsTooltipImage,
   WelcomeScreenMask,
+  DeleteFilesImage,
 };
 
 export const SHARED_SVGS = {
