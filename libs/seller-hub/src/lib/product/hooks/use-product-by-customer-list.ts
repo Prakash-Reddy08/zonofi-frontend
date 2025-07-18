@@ -102,7 +102,7 @@ export const useProductByCustomerList = () => {
         },
       });
     },
-    [debouncedSearchValue, selectedCategories, sellerWorkspaceId]
+    [debouncedSearchValue, selectedCategories]
   );
 
   const categoryTree = useMemo(() => {
