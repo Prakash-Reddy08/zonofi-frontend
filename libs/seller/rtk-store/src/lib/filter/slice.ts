@@ -28,6 +28,8 @@ import {
   MobileSiftApplied,
   MobileSearch,
   ListInputItemOptionsWithSearch,
+  CalendarInputItem,
+  AppliedFiltersData,
 } from './model';
 import _, { isEmpty, isUndefined } from 'lodash';
 import moment from 'moment';
@@ -476,6 +478,7 @@ export const filtersSlice = createSlice({
         stringInputItem,
         booleanInputItem,
         treeInputItem,
+        calendarInputItem,
       } = filters;
       if (!isUndefined(listInputItem) && !isEmpty(listInputItem)) {
         const listInput = { ...listInputItem };
@@ -524,6 +527,12 @@ export const filtersSlice = createSlice({
           treeInput.Segments = clearSelectedTreeFilters(treeInput?.Segments);
         }
         filters.treeInputItem = treeInput;
+      }
+      if (!isUndefined(calendarInputItem) && !isEmpty(calendarInputItem)) {
+        const calendarInput = { ...calendarInputItem };
+        filters.calendarInputItem = Object.fromEntries(
+          Object.entries(calendarInput)?.map(([k, _v]) => [k, ''])
+        ) as CalendarInputItem;
       }
       state.filters = filters;
     },
@@ -719,12 +728,16 @@ export const filtersSlice = createSlice({
       state,
       action: PayloadAction<{
         screen: MobileSiftScreen;
+        customHandler?: AppliedFiltersData;
       }>
     ) {
-      const { screen } = action.payload;
+      const { screen, customHandler } = action.payload;
       const filters = { ...state.mobileFilters[screen]?.filters };
       const appliedFilters = applySelectedFilters(filters);
-      state.appliedMobileFilters[screen] = appliedFilters;
+      state.appliedMobileFilters[screen] = {
+        ...appliedFilters,
+        ...customHandler,
+      };
     },
     clearMobileAppliedFiltersByScreen(
       state,

@@ -1,0 +1,325 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import type { EChartsOption } from 'echarts';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useGetWeeklySalesReportMutation,
+  useLazyGetAllGroupsQuery,
+  useLazyGetAllSegmentsQuery,
+} from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { weeklySalesDummyData } from '../utils/dummyData';
+
+const currentDate = new Date();
+const currentYear = currentDate.getFullYear();
+const currentMonth = currentDate.getMonth();
+
+export const useWeeklySalesTrends = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
+    useGetWeeklySalesReportMutation();
+  const [selectedSegment, setSelectedSegment] = useState({
+    id: 'all',
+    name: 'All Segments',
+  });
+  const [getSegmentsAPI] = useLazyGetAllSegmentsQuery();
+  const [getAllRoutes, allRoutesResponse] = useLazyGetAllGroupsQuery();
+  const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
+    undefined
+  );
+  const [selectedFolderName, setSelectedFolderName] = useState<
+    string | undefined
+  >(undefined);
+  const [yearAndMonth, setYearAndMonth] = useState<{
+    year: number;
+    month: number;
+  }>({
+    year: currentYear,
+    month: currentMonth,
+  });
+  const data = useMemo(
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data
+        : weeklySalesDummyData,
+    [getWeeklySalesReportAPIResponse]
+  );
+  const weeks = useMemo(
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || []
+        : weeklySalesDummyData.week.map((w) => w.name),
+    [getWeeklySalesReportAPIResponse]
+  );
+
+  const toLakhs = (value: string) =>
+    Math.round(((parseFloat(value) || 0) / 100 / 100000) * 10) / 10;
+  const fetchSegmentsData = async (search: string) => {
+    const response = await getSegmentsAPI({
+      sellerWorkspaceId: workspaceId,
+      pageNo: 1,
+      pageSize: 20,
+      ...(search.length > 0 ? { searchKey: search } : {}),
+    }).unwrap();
+
+    const data = (response?.segments || []).map((segment) => ({
+      id: segment.id,
+      title: segment.name,
+    }));
+    data.unshift({ id: 'all', title: 'All Segments' });
+    return data;
+  };
+  const option: EChartsOption = {
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: '#fff',
+      borderColor: '#ddd',
+      borderWidth: 1,
+      borderRadius: 8,
+      padding: 0,
+      textStyle: {
+        color: '#333',
+        fontSize: 14,
+      },
+      formatter: function (params: any) {
+        if (!params || params.length === 0) return '';
+
+        const dataIndex = params[0].dataIndex;
+        const weekData = data?.week[dataIndex];
+
+        if (!weekData) return '';
+        const location = selectedFolderName || '';
+        const safe = (val: string | undefined) =>
+          val && val !== '' ? val : '--';
+
+        return `
+        <div style="display: flex; justify-content:space-between; align-items:center; background-color:#F5F5F5; padding:8px 16px" class="primary-font-semibold">
+          <div style="font-weight: 600; font-size: 14px; color: #000;">
+            ${location}
+          </div>
+          <div style="font-size: 10px; color: #000; border-radius:2px; background-color:#CCEFE0; padding: 0 4px;" class="primary-font-regular">
+            ${safe(weekData.name).toUpperCase()}
+          </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; padding:16px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 8px; height: 8px; background-color: #F9C543; border-radius: 50%;"></div>
+              <span style="color: #000; font-size: 14px;">Meetings Planned - <span style="font-weight: 600;">${safe(
+                weekData.meetingsPlanned
+              )}</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 6px solid #2C7BE5;"></div>
+              <span style="color: #000; font-size: 14px;">Meetings Achieved - <span style="font-weight: 600;">${safe(
+                weekData.meetingsAchieved
+              )}</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
+              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">₹${toLakhs(
+                safe(weekData.totalSalesValue)
+              )} Lakhs</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 8px; height: 8px; background-color: #A0D911; border-radius: 1px;"></div>
+              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">₹${toLakhs(
+                safe(weekData.totalFieldSales)
+              )} Lakhs</span></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="width: 8px; height: 8px; background-color: #F95F53; border-radius: 50%;"></div>
+              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">₹${toLakhs(
+                safe(weekData.totalInvoiceValue)
+              )} Lakhs</span></span>
+            </div>
+          </div>
+        `;
+      },
+    },
+    legend: {
+      data: [
+        'Meetings Planned',
+        'Meetings Achieved',
+        'Total Sales',
+        'Total Field Sales',
+        'Total Invoice Value',
+      ],
+      bottom: 0,
+      orient: 'horizontal',
+      itemWidth: 16,
+      itemHeight: 16,
+      textStyle: {
+        fontSize: 14,
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: weeks,
+      boundaryGap: false,
+      axisLine: { show: true },
+      splitLine: {
+        show: true,
+        lineStyle: {
+          color: '#D9D9D9',
+        },
+      },
+    },
+    grid: {
+      left: '2%',
+      right: '2%',
+      bottom: '10%',
+      containLabel: true,
+    },
+    yAxis: [
+      {
+        type: 'value',
+        name: 'No. of Meetings',
+        min: 0,
+        nameLocation: 'middle',
+        nameRotate: 90,
+        nameTextStyle: {
+          fontSize: 14,
+          padding: [0, 0, 20, 10],
+          fontWeight: 600,
+          fontFamily: 'Segoe-UI-VF',
+          color: '#000',
+        },
+        axisLabel: {
+          formatter: '{value}',
+        },
+        // splitLine: { show: false },
+      },
+      {
+        type: 'value',
+        name: 'Total Sales (₹ Lakhs)',
+        min: 0,
+        nameLocation: 'middle',
+        nameRotate: 270,
+        nameTextStyle: {
+          fontSize: 14,
+          padding: [0, 10, 20, 0],
+          fontWeight: 600,
+          color: '#000',
+          fontFamily: 'Segoe-UI-VF',
+        },
+        position: 'right',
+        axisLabel: {
+          formatter: '{value}L',
+        },
+        // splitLine: { show: false },
+      },
+    ],
+    series: [
+      {
+        name: 'Meetings Planned',
+        type: 'line',
+        data: data?.week.map((w) => Number(w.meetingsPlanned)) || [],
+        smooth: true,
+        symbol: `image://${SHARED_SVGS.YellowCircleFill}`,
+        lineStyle: {
+          type: 'dashed',
+          color: '#F9C543',
+        },
+        symbolSize: 8,
+        itemStyle: {
+          color: '#F9C543',
+        },
+        yAxisIndex: 0,
+      },
+      {
+        name: 'Meetings Achieved',
+        type: 'line',
+        data: data?.week.map((w) => Number(w.meetingsAchieved)) || [],
+        smooth: true,
+        symbol: `image://${SHARED_SVGS.BlueTriangleFill}`,
+        symbolSize: 8,
+        itemStyle: {
+          color: '#2C7BE5',
+        },
+        yAxisIndex: 0,
+      },
+      {
+        name: 'Total Sales',
+        type: 'line',
+        data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
+        smooth: true,
+        symbol: `image://${SHARED_SVGS.GreenDiamondFill}`,
+        symbolSize: 8,
+        itemStyle: {
+          color: '#00B96B',
+        },
+        yAxisIndex: 1,
+      },
+      {
+        name: 'Total Field Sales',
+        type: 'line',
+        data: data?.week.map((w) => toLakhs(w.totalFieldSales)) || [],
+        smooth: true,
+        symbol: `image://${SHARED_SVGS.GreenSquareOutlined}`,
+        symbolSize: 8,
+        itemStyle: {
+          color: '#50C796',
+        },
+        yAxisIndex: 1,
+      },
+      {
+        name: 'Total Invoice Value',
+        type: 'line',
+        data: data?.week.map((w) => toLakhs(w.totalInvoiceValue)) || [],
+        smooth: true,
+        symbol: `image://${SHARED_SVGS.RedCircleOutlined}`,
+        symbolSize: 8,
+        itemStyle: {
+          color: '#F95F53',
+        },
+        yAxisIndex: 1,
+      },
+    ],
+  };
+
+  useEffect(() => {
+    if (!allRoutesResponse.isLoading) {
+      getWeeklySalesReportAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          month: `${yearAndMonth.year}-${
+            yearAndMonth.month < 9
+              ? '0' + (yearAndMonth.month + 1)
+              : yearAndMonth.month + 1
+          }`,
+          routeId: selectedFolderId || '',
+          dynamicSegmentId:
+            selectedSegment.id === 'all' ? '' : selectedSegment.id,
+        },
+      });
+    }
+  }, [yearAndMonth, selectedSegment, selectedFolderId, allRoutesResponse]);
+
+  useEffect(() => {
+    getAllRoutes({
+      sellerWorkspaceId: workspaceId,
+      customerGroupType: 'ROUTE',
+    });
+  }, []);
+  useEffect(() => {
+    if (allRoutesResponse.isSuccess) {
+      setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+      setSelectedFolderName('All Routes');
+    }
+  }, [allRoutesResponse]);
+  return {
+    option,
+    getWeeklySalesReportAPIResponse,
+    fetchSegmentsData,
+    selectedSegment,
+    setSelectedSegment,
+    allRoutesResponse,
+    selectedFolderId,
+    setSelectedFolderId,
+    yearAndMonth,
+    setYearAndMonth,
+    setSelectedFolderName,
+  };
+};

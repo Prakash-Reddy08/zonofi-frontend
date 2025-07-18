@@ -85,6 +85,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
       includeInactive: false,
       includePendingInvites: false,
       includeTeamCustomersMapping: true,
+      userType: ['TeamOwner', 'CFA', 'M'],
     });
   };
   const [isHovered, setIsHovered] = React.useState(false);
@@ -112,15 +113,15 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   const assignedTeamMembers = customerDetailsData?.teamMembers?.map(
     (item) => item.id
   );
-  const teamMembersAssignedData = teamMembersResponse?.data?.filter((item) =>
-    assignedTeamMembers?.includes(item.id)
+  const teamMembersAssignedData = teamMembersResponse?.data?.data?.filter(
+    (item) => assignedTeamMembers?.includes(item.id)
   );
 
   const data = React.useMemo(
     () =>
       (actionType === 'Remove'
         ? teamMembersAssignedData
-        : teamMembersResponse?.data) ?? [],
+        : teamMembersResponse?.data?.data) ?? [],
     [actionType, memberList, teamMembersResponse.currentData, isOpen]
   );
 
@@ -190,13 +191,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                 teamMemberId={item.id}
                 handlePostAction={handlePostAction}
                 actionType={
-                  actionType === 'Remove'
-                    ? 'Remove'
-                    : item.teamCustomers?.find(
-                        (member) => member?.id === customerId
-                      )
-                    ? 'Delete'
-                    : 'Add'
+                  actionType === 'Remove' ? 'Remove' : false ? 'Delete' : 'Add'
                 }
               />
             ),

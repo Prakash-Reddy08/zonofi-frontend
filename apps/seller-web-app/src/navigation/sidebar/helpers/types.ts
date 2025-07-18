@@ -1,4 +1,5 @@
-import { SidebarIcons, FIN_EVENTS } from '@zonofi/shared';
+import { SidebarIcons } from '@zonofi/shared';
+import { FIN_EVENTS } from '@zonofi/seller-rtk-store';
 
 type SidebarPath = string | ((val: string) => string);
 
@@ -39,6 +40,7 @@ type SalesItemsKeys =
   | 'invoices'
   | 'payments'
   | 'ledgers'
+  | 'fieldOps'
   | 'channels'
   | 'schemes'
   | 'pricelist'

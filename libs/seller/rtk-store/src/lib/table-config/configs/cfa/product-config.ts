@@ -1,6 +1,10 @@
 import { ColumnConfig, CfaProductColumnKey } from '../../model';
 
 export const cfaProductConfig: Record<CfaProductColumnKey, ColumnConfig> = {
+  productWithImage: {
+    name: 'Product Title',
+    field: 'component',
+  },
   skuCode: {
     name: 'SKU Code',
     isHyperlink: true,

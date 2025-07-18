@@ -36,7 +36,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   const [suggestedPlan, setSuggestedPlan] = useState<string | undefined>(
     undefined
   );
-  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(800);
+  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(0);
 
   // rtk states
   const workspaceData = useAppSelector(getWorkspace);
@@ -205,6 +205,60 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
     }
   }, [getCreditAndBillilngAPIResponse]);
 
+  useEffect(() => {
+    const scrollToBottom = () => {
+      const scrollToBottomBtn = document.getElementById('scrollToBottomBtn');
+      const scrollContainer = document.querySelector(
+        '.plan-your-business-container'
+      );
+
+      // Early return if elements don't exist
+      if (!scrollToBottomBtn || !scrollContainer) return undefined;
+      // Function to check if user is at the bottom of the container
+      const isAtBottom = () => {
+        const threshold = 30; // pixels from bottom
+        return (
+          scrollContainer.scrollTop + scrollContainer.clientHeight >=
+          scrollContainer.scrollHeight - threshold
+        );
+      };
+
+      // Function to toggle button visibility
+      const toggleButtonVisibility = () => {
+        if (isAtBottom()) {
+          scrollToBottomBtn.classList.remove('visible');
+        } else {
+          scrollToBottomBtn.classList.add('visible');
+        }
+      };
+
+      // Function to scroll to bottom smoothly
+      const scrollToBottomHandler = () => {
+        scrollContainer.scrollTo({
+          top: scrollContainer.scrollHeight,
+          behavior: 'smooth',
+        });
+      };
+
+      // Event listeners
+      scrollContainer.addEventListener('scroll', toggleButtonVisibility);
+      window.addEventListener('resize', toggleButtonVisibility);
+      scrollToBottomBtn.addEventListener('click', scrollToBottomHandler);
+
+      // Initial check
+      toggleButtonVisibility();
+
+      // Cleanup function
+      return () => {
+        scrollContainer.removeEventListener('scroll', toggleButtonVisibility);
+        window.removeEventListener('resize', toggleButtonVisibility);
+        scrollToBottomBtn.removeEventListener('click', scrollToBottomHandler);
+      };
+    };
+
+    scrollToBottom();
+  }, []);
+
   return (
     <div className="plan-your-business">
       <div className="plan-your-business-container">
@@ -338,13 +392,21 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                     {plan.zoButton && (
                       <ZoButton
                         label={
-                          plan?.planId === planDetails?.planId
+                          plan?.planId === planDetails?.planId &&
+                          index >=
+                            plans?.findIndex(
+                              (plan) => plan?.planId === planDetails?.planId
+                            )
                             ? 'Active Now'
                             : plan?.zoButton
                         }
                         disabled={
                           selectedPlanBusiness !== plan?.planId ||
-                          plan?.planId === planDetails?.planId
+                          plan?.planId === planDetails?.planId ||
+                          index <
+                            plans.findIndex(
+                              (plan) => plan?.planId === planDetails.planId
+                            )
                         }
                         isLoading={
                           updatePlanAPIResponse?.isLoading &&
@@ -377,7 +439,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                         style={{
                           ...(selectedPlanBusiness === plan?.planId
                             ? {
-                                ...(plan?.planId !== planDetails?.planId
+                                ...(plan?.planId !== planDetails?.planId &&
+                                index >=
+                                  plans?.findIndex(
+                                    (plan) =>
+                                      plan?.planId === planDetails?.planId
+                                  )
                                   ? {
                                       background:
                                         'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
@@ -455,6 +522,13 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
             </div>
           </div>
         </div>
+        <button
+          className="scroll-to-bottom"
+          id="scrollToBottomBtn"
+          aria-label="Scroll to bottom"
+        >
+          <div className="arrow-down"></div>
+        </button>
         <div className="bottom_content primary-font-regular">
           <p>
             Optional Services* for master data preparation, integration testing,

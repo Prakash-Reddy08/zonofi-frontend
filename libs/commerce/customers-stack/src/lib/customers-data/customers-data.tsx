@@ -18,7 +18,6 @@ import {
   Button,
   Environment,
   CFA_COMMERCE_APP_ROUTES,
-  finService,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import {
@@ -45,7 +44,7 @@ import {
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { CustomerSegmentDrawer, Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -53,9 +52,9 @@ import { getConfigValue, getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import { Chips, ChipsListItem } from './components/chips';
 import { SegmentActionsFooter } from './components/segment-actions-footer';
-import { CustomerSegmentDrawer } from '../customer-segments-drawer/customer-segments-drawer';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import './customers-data.scss';
+import { finService } from '@zonofi/seller-rtk-store';
 
 interface SortBy {
   sortBy: string;

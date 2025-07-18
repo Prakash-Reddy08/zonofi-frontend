@@ -1,0 +1,57 @@
+import { SwipeableDrawer } from '@mui/material';
+import React from 'react';
+import './success-modal.scss';
+import { SVGS } from '../../assets';
+import { CommonButton } from '../button';
+import { dispatch, updateSelectedProducts } from '@zonofi/zono-money-store';
+
+interface SuccessModalProps {
+  open: boolean;
+  onClose: () => void;
+  message: string;
+  description: string;
+  onShare?: () => void;
+}
+
+export const SuccessModal: React.FC<SuccessModalProps> = ({
+  open,
+  onClose,
+  message,
+  description,
+  onShare = () => {},
+}) => {
+  return (
+    <SwipeableDrawer
+      anchor="bottom"
+      open={open}
+      onClose={onClose}
+      onOpen={() => {}}
+      disableSwipeToOpen={true}
+      PaperProps={{ className: 'success-modal__drawer-paper' }}
+    >
+      <div className="success-modal-container">
+        <img src={SVGS.SuccesIcon} alt="" width={120} height={120} />
+        <div className="success-modal-content">
+          <div className="message font-semibold">{message}</div>
+          <div className="description font-regular">{description}</div>
+        </div>
+      </div>
+      <div className="success-modal-buttons">
+        <CommonButton
+          text={'Close'}
+          onPress={() => {
+            dispatch(updateSelectedProducts([]));
+            onClose();
+          }}
+        />
+        <CommonButton
+          text={'Share'}
+          onPress={onShare}
+          buttonStyle="share-btn"
+          textStyle="share-btn"
+          startIcon={SVGS.Share}
+        />
+      </div>
+    </SwipeableDrawer>
+  );
+};

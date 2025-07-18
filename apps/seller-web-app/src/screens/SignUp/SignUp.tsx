@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ALL_ROUTES, finService } from '@zonofi/shared';
+import { ALL_ROUTES } from '@zonofi/shared';
+import { finService, JTBDEventType } from '@zonofi/seller-rtk-store';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -199,7 +200,16 @@ export const SignUp: React.FC<{ initialStep?: SignUpStepEnum }> = ({
             isWorkspaceApiLoading={fetchWorkspacesAPIResponse?.isLoading}
             onUpdateValue={onUpdateValue}
             sellerDetails={sellerDetails}
-            onOtpVerified={() => goToStep(SignUpStepEnum.GST_DETAILS)}
+            onOtpVerified={() => {
+              console.log('onOtpVerified sending event');
+              // finService.trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
+              //   user_id: userData?.id,
+              //   email: userData?.email,
+              //   name: userData?.firstName + ' ' + userData?.lastName,
+              //   sellerWorkspaceId: workspaceId,
+              // });
+              goToStep(SignUpStepEnum.GST_DETAILS);
+            }}
           />
         );
       case SignUpStepEnum.GST_DETAILS:

@@ -21,3 +21,6 @@ export * from './survey-creator-screen/survey-creator-screen';
 export * from './seller-file-manager/seller-file-manager';
 export * from './ai-agent/ai-agent';
 export * from './file-manager/file-manager';
+export * from './beat-upload/beat-upload';
+export * from './welcome-screen/welcome-screen';
+export * from './preview-flow-screen/preview-flow-screen';

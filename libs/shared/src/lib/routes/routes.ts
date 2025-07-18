@@ -81,6 +81,8 @@ export type permissions =
 
 export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
+  WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
+  PREVIEW_FLOW: { path: '/admin/preview', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
@@ -419,6 +421,10 @@ export const ALL_ROUTES: any = {
   },
   SURVEYS_CREATOR_SCREEN: {
     path: '/admin/form/create',
+    permissions: [],
+  },
+  BEAT_UPLOAD_SCREEN: {
+    path: '/admin/beat/upload',
     permissions: [],
   },
 };

@@ -8,4 +8,18 @@
   position: fixed;
   top: 0;
   box-sizing: border-box;
+  user-select: none;
+}
+
+@media screen and (min-width: 600px) {
+  .signup-splash-screen {
+    width: 720px;
+    border-radius: 8px;
+    position: relative;
+    top: unset;
+    box-sizing: unset;
+    height: 800px;
+    align-items: center;
+    justify-content: center;
+  }
 }

@@ -92,8 +92,7 @@ export const processProductText = (
   },
   theme: Theme
 ) => {
-  // const messages = productData?.messages;
-  const messages = ['Product Name', '0'];
+  const messages = productData?.messages;
   const processedText = productData?.productDescription
     ?.split('\n\n')
     .map((segment, index) => {
@@ -102,7 +101,7 @@ export const processProductText = (
           const message =
             `<span style="color: #1F1F1F;font-weight:600">${`${
               messages[parseInt(number) - 1]
-            }`}</span>` ||
+            }`}</span><br/>` ||
             `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })

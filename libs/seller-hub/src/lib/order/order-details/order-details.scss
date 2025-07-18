@@ -1,0 +1,82 @@
+.order-info-row {
+  flex-direction: row;
+  align-items: center;
+
+  &-label {
+    font-size: 14px;
+    color: #758195;
+    margin-left: 4px;
+    margin-right: 8px;
+  }
+
+  &-value {
+    font-size: 14px;
+    color: #091e42;
+  }
+}
+
+.order-tags-container {
+  column-gap: 4px;
+  flex-wrap: wrap;
+  flex-direction: row;
+}
+
+.order-details-promotions {
+  &-view {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  &-text {
+    font-size: 12px;
+    color: #8034ea;
+  }
+
+  &-extra {
+    font-size: 12px;
+    color: #6b6b6b;
+  }
+
+  &-separator {
+    font-size: 12px;
+    color: #091e42;
+    margin: 0px 3px;
+  }
+
+  &-discount-view {
+    padding: 3px 0;
+  }
+
+  &-discount {
+    font-size: 12px;
+    color: #0067ff;
+  }
+}
+
+.order-details-discount {
+  flex-direction: row;
+  align-items: center;
+
+  &-v1-text {
+    margin-left: 2px;
+    font-size: 12px;
+    color: #0067ff;
+  }
+
+  &-v2-text {
+    font-size: 12px;
+    color: #758195;
+  }
+
+  &-remove-view {
+    padding: 3px;
+    align-self: flex-end;
+    margin-left: 3px;
+  }
+
+  &-remove-text {
+    font-size: 14px;
+    color: #dd360c;
+  }
+}

@@ -1,0 +1,27 @@
+export interface PriceUpdatedProduct {
+  productId: number;
+  pvId: number;
+  price: number;
+  // ptr: number;
+}
+
+export type ProductPriceUpdateMap = Record<string, PriceUpdatedProduct>;
+
+export interface ValidationResult {
+  error?: string;
+  success: boolean;
+}
+
+export type ValidationRule = (
+  value: string,
+  error?: string
+) => ValidationResult;
+
+export enum DateRangeKeys {
+  Today = 'Today',
+  Yesterday = 'Yesterday',
+  ThisWeek = 'This Week',
+  LastWeek = 'Last Week',
+  ThisMonth = 'This Month',
+  Last3Months = 'Last 3 Months',
+}

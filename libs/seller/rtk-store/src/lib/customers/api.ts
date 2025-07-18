@@ -191,7 +191,7 @@ export const customersApi = Api.injectEndpoints({
               })
             );
           })
-          .catch((error) => console.log('thread filter error', error));
+          .catch((error) => console.log('customer filter error', error));
       },
     }),
 
@@ -610,6 +610,15 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getTeamMemberCustomers: builder.query<any, any>({
+      query(args) {
+        return {
+          url: `hub/orgs/api/team-member/customers`,
+          params: args.params,
+          method: 'GET',
+        };
+      },
+    }),
     getAllAssignedCustomers: builder.query<
       AllCustomersAssignedResponse,
       AllCustomersAssignedParams
@@ -828,6 +837,7 @@ export const {
   useInitiateCustomerListDownloadMutation,
   useLazyDownloadedCustomersHistoryQuery,
   useLazyDownloadGeneratedCustomerListQuery,
+  useLazyGetTeamMemberCustomersQuery,
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
   useCreateNewCustomerMutation,

@@ -1,60 +1,58 @@
-import React, { useMemo, useState } from 'react';
+import React, { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { CreditsMetrics } from './CreditsMetrics/CreditsMetrics';
 import { CreditsTable } from './CreditsTable/CreditsTable';
 import {
   getAppliedFilters,
-  getWorkspaceId,
   TrackEventType,
   useAppSelector,
-  useLazyGetBillingSummaryQuery,
   useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import { useEffect } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 interface ICreditsProps {
   setIsTopUpModalOpen: (val: boolean) => void;
+  pageNo: number;
+  setPageNo: (num: number) => void;
+  pageSize: number;
+  setPageSize: (num: number) => void;
+  dateSelectionRange: any;
+  setDateSelectionRange: Dispatch<
+    SetStateAction<{
+      startDate: Date;
+      endDate: Date;
+    }>
+  >;
+  getBillingSummary: any;
+  billingSummary: any;
 }
 
 export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
-  const { setIsTopUpModalOpen } = props;
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
+  const {
+    setIsTopUpModalOpen,
+    billingSummary,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    dateSelectionRange,
+    setDateSelectionRange,
+  } = props;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+
   const [openCalendar, setOpenCalendar] = useState(false);
-  const [getBillingSummary, billingSummary] = useLazyGetBillingSummaryQuery();
   const [trackEventApi] = useTrackEventMutation();
 
   const isLoading = useMemo(() => {
     return billingSummary?.isFetching || billingSummary?.isLoading;
   }, [billingSummary]);
-
-  useEffect(() => {
-    getBillingSummary({
-      params: {
-        sellerWorkspaceId: sellerWorkspaceId,
-      },
-      body: {
-        filters: {
-          startDate: moment(dateSelectionRange?.startDate).format('YYYY-MM-DD'),
-          endDate: moment(dateSelectionRange?.endDate).format('YYYY-MM-DD'),
-          pageNo: pageNo,
-          pageSize: pageSize,
-        },
-      },
-    });
-  }, [pageNo, pageSize, dateSelectionRange]);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
@@ -66,7 +64,7 @@ export const Credits: React.FunctionComponent<ICreditsProps> = (props) => {
   }, [appliedFilters?.calendarInputItem]);
 
   useEffect(() => {
-    trackEventApi({ eventType: TrackEventType.CREDITS_SUMMARY_VIEW });
+    finService.trackEvent(TrackEventType.CREDITS_SUMMARY_VIEW);
   }, []);
 
   return (

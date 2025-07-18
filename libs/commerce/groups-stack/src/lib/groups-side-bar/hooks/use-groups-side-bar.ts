@@ -27,13 +27,14 @@ interface GroupSidebarProps {
       varient: string;
     }>
   >;
+  lastPath: string;
 }
 export interface StringBooleanObject {
   [key: string]: boolean;
 }
 
 export const useGroupsSideBar = (props: GroupSidebarProps) => {
-  const { createGroupResponse, setWarningModal } = props;
+  const { createGroupResponse, setWarningModal, lastPath } = props;
   const [getAllGroups, allGroupsResponse] = useLazyGetAllGroupsQuery();
   const [moveFolder, moveFolderRes] = useMoveGroupFolderMutation();
   const [createFolder, createFolderRes] = useCreateGroupFolderMutation();
@@ -67,6 +68,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
   const fetchAllGroups = () => {
     getAllGroups({
       sellerWorkspaceId: workspaceId,
+      customerGroupType: lastPath === 'routes' ? 'ROUTE' : 'SEGMENT',
     });
   };
 
@@ -267,6 +269,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       deleteFolderRes?.isSuccess ||
       moveFolderRes?.isSuccess ||
       moveGroupRes?.isSuccess ||
+      renameGroupRes?.isSuccess ||
       deleteGroupRes?.isSuccess
     ) {
       onSuccess(actions[toastType].successMsg);
@@ -277,6 +280,7 @@ export const useGroupsSideBar = (props: GroupSidebarProps) => {
       renameFolderRes?.error ||
       deleteFolderRes?.error ||
       moveFolderRes?.error ||
+      renameGroupRes?.error ||
       moveGroupRes?.error ||
       deleteGroupRes?.error
     ) {

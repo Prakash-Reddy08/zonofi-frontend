@@ -13,9 +13,8 @@ import {
   updateIsSessionStarted,
   useAppSelector,
   useLazyGetUserChannelGroupsQuery,
-  useTrackEventMutation,
+  finService,
 } from '@zonofi/seller-rtk-store';
-import { finService } from '@zonofi/shared';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
@@ -43,18 +42,18 @@ function Routes() {
   const isSessionStarted = useAppSelector(getIsSessionStarted);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userData = useAppSelector(getUser);
-  const [trackEventAPI] = useTrackEventMutation();
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
+  const intercomAppId = getConfigValue('INTERCOM_APP_ID');
 
   const trackSessionStart = useCallback(() => {
-    trackEventAPI({ eventType: TrackEventType.SESSION_START });
+    finService.trackEvent(TrackEventType.SESSION_START);
     dispatch(updateIsSessionStarted(true));
-  }, [trackEventAPI]);
+  }, []);
 
   const trackSessionEnd = useCallback(() => {
     dispatch(updateIsSessionStarted(false));
-    trackEventAPI({ eventType: TrackEventType.SESSION_END });
-  }, [trackEventAPI]);
+    finService.trackEvent(TrackEventType.SESSION_END);
+  }, []);
 
   React.useEffect(() => {
     if (isAuthenticated && !loginTracked && !isSessionStarted) {
@@ -82,8 +81,8 @@ function Routes() {
   useEffect(() => {
     if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-      finService.init('j0l85hdq', {
-        app_id: 'j0l85hdq',
+      finService.init(intercomAppId, {
+        app_id: intercomAppId,
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,

@@ -51,6 +51,9 @@ const FileManager = lazy(() =>
     default: m.FileManager,
   }))
 );
+const PreviewFlowScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.PreviewFlowScreen }))
+);
 
 const settingsRoutes = [
   {
@@ -142,6 +145,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.WHATSAPP_TEMPLATE_MANAGER.path,
     element: WhatsappTemplateManagerScreen,
     permissions: ALL_ROUTES.WHATSAPP_TEMPLATE_MANAGER.permissions,
+  },
+  {
+    value: ALL_ROUTES.PREVIEW_FLOW.path,
+    element: PreviewFlowScreen,
+    permissions: ALL_ROUTES.PREVIEW_FLOW.permissions,
   },
 ];
 

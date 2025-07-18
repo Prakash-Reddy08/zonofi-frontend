@@ -40,6 +40,9 @@ export const useLoginSignupScreen = () => {
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+    utmSource: '',
+    utmCampaign: '',
+    utmMedium: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -67,9 +70,10 @@ export const useLoginSignupScreen = () => {
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
 
   const onUpdateValue = (key: string, value: string | boolean) => {
-    const temp = { ...sellerDetails };
-    temp[key] = value;
-    setSellerDetails({ ...temp });
+    setSellerDetails((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
   };
 
   const goToStep = (step: SignUpStepType) => {
@@ -80,7 +84,7 @@ export const useLoginSignupScreen = () => {
   const resetData = () => {
     setSellerDetails((prev) => ({
       ...prev,
-      ...(prev.emailId ? { phoneNumber: '' } : { emailId: '' }),
+      ...(prev.isEmail ? { phoneNumber: '' } : { emailId: '' }),
       contactName: '',
       category: undefined,
       industry: undefined,
@@ -178,6 +182,9 @@ export const useLoginSignupScreen = () => {
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
             sequence: '1',
+            utmSource: sellerDetails?.utmSource || '',
+            utmMedium: sellerDetails?.utmMedium || '',
+            utmCampaign: sellerDetails?.utmCampaign || '',
           }),
         }
       );
@@ -195,9 +202,6 @@ export const useLoginSignupScreen = () => {
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
-      if (isProduction) {
-        regenerateTokenAPIFn();
-      }
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
@@ -211,6 +215,7 @@ export const useLoginSignupScreen = () => {
         trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
         navigate('/launch');
+        if (isProduction) regenerateTokenAPIFn();
       }
     } else if (registerSellerAPIResponse.isError) {
       const error = registerSellerAPIResponse?.error as {
@@ -316,5 +321,6 @@ export const useLoginSignupScreen = () => {
     step,
     handleLaunchApp,
     isLaunching: regenerateTokenAPIResponse?.isLoading,
+    setSellerDetails,
   };
 };

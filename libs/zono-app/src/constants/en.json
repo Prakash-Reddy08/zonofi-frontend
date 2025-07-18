@@ -616,6 +616,9 @@
   "QR_NAME": "QR Name*",
   "SELECT_BELOW_PENDING_INVOICES": "Select the below pending invoices to sent the payment request",
   "BACK": "Back",
+  "VIDEO_SIZE_EXCEEDED_ERROR": "Upload Error - Video size exceeded. Max Video size 16 MB",
+  "IMAGE_SIZE_EXCEEDED_ERROR": "Upload Error - Image size exceeded. Max Image size 5 MB",
+  "DOC_SIZE_EXCEEDED_ERROR": "Upload Error - Video size exceeded. Max Video size 100 MB",
   "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
   "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
   "USE_X_TO": "USE X TO",
@@ -1141,6 +1144,8 @@
   "ENTER_CITY_NAME": "Enter City Name",
   "ENTER_PINCODE": "Enter Pincode",
   "ENTER_PROVIDE_ADDRESS": "Enter Provide Address",
-  "CUSTOMER_CREATION_SUCCESS": "Customer Creation Successful!",
-  "REACH_OUT_TO_HEAD_OFFICE": "Reach out to the head office to get this customer added to your beat plan so you can start servicing them."
+  "CUSTOMER_CREATION_SUCCESS": "Customer added successfully!",
+  "REACH_OUT_TO_HEAD_OFFICE": "Contact Head Office to add this retailer to your beat plan for future servicing.",
+  "CUSTOMER_FIRM_NAME": "Customer Firm Name",
+  "SHARE_DETAILS": "Share Details"
 }

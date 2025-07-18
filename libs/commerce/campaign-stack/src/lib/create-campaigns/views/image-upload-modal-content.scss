@@ -1,6 +1,7 @@
 .image-modal-uploaded-container {
   height: max-content;
   border: 1px solid #dfe0e0;
+  position: relative;
   border-radius: 4px;
   cursor: pointer;
   display: flex;
@@ -11,6 +12,9 @@
   height: 100%;
   background-size: cover;
   .close-icon {
+    position: absolute;
+    top: 8px;
+    right: 8px;
     height: 24px;
     width: 24px;
     border-radius: 20px;

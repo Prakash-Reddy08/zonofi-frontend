@@ -10,6 +10,7 @@ import {
   globalStyles,
   Modal,
   SuccessModal,
+  ToastNew,
   WarningModal,
 } from '@zonofi/shared';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -23,6 +24,7 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
@@ -117,6 +119,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     handleKeyEnter,
     isNoRecords,
     getCampaignFrequencyText,
+    actionToastData,
+    isSendCampaignLoading,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -162,16 +166,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onCloseDrawer={onCloseActionDrawer}
           onClickPublish={async (publishedNow: boolean) => {
             await onClickPublish(publishedNow);
-            if (currentStep === 'Preview') {
-              onCloseActionDrawer();
-              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
-              dispatch(updateSearchActive(false));
-              dispatch(updateSearchKey(''));
-              setSuccessModal && setSuccessModal(true);
-            }
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
+          isSendCampaignLoading={isSendCampaignLoading}
         />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <Templates
@@ -434,6 +432,15 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       /> */}
+
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
       <CampaignCustomerUploadDrawer
         open={openCustomerUploadDrawer}
         onClose={() => {

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   SHARED_SVGS,
@@ -20,6 +21,7 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
 }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [showSubPopup, setShowSubPopup] = useState(false);
+  const [showSubPopupBulk, setShowSubPopupBulk] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -30,6 +32,7 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
       ) {
         setPopup(false);
         setShowSubPopup(false);
+        setShowSubPopupBulk(false);
       }
     };
 
@@ -38,17 +41,32 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
   }, [setPopup]);
 
   const handleCreateClick = () => {
+    setShowSubPopupBulk(false);
     setShowSubPopup((prev) => !prev);
   };
 
   const handleByRoutes = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_ROUTE);
-
+    navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_ROUTE);
     setPopup(false);
   };
 
   const handleByCustomers = () => {
-    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMER_BEAT_PLAN_CUSTOMER);
+    navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN_CUSTOMER);
+    setPopup(false);
+  };
+
+  const handleBulkUpload = () => {
+    setShowSubPopup(false);
+    setShowSubPopupBulk(() => !showSubPopupBulk);
+  };
+
+  const handleBulkUploadCustomer = () => {
+    navigate(`${ALL_ROUTES.BEAT_UPLOAD_SCREEN.path}?type=customer`);
+    setPopup(false);
+  };
+
+  const handleBulkUploadRoutes = () => {
+    navigate(`${ALL_ROUTES.BEAT_UPLOAD_SCREEN.path}?type=route`);
     setPopup(false);
   };
 
@@ -102,11 +120,17 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
       {popup && (
         <div
           className="primary-font-regular create-customer-pop-up"
-          style={{ position: 'absolute', top: '100%', right: 0, zIndex: 10 }}
+          style={{
+            position: 'absolute',
+            top: '100%',
+            right: 0,
+            zIndex: 10,
+            marginLeft: '-22px',
+          }}
         >
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text"
-            onClick={handleCreateClick}
+            onClick={handleByRoutes}
             style={{ cursor: 'pointer' }}
           >
             <div className="create-customer-popup-container">
@@ -119,7 +143,7 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
                     fontFamily: 'inherit',
                   }}
                 >
-                  Create
+                  Create by Route
                 </div>
               </div>
               <img
@@ -127,73 +151,111 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
                 alt=""
                 style={{
                   transition: 'transform 0.3s ease',
-                  transform: !showSubPopup ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transform: showSubPopup ? 'rotate(180deg)' : 'rotate(0deg)',
                 }}
               />
             </div>
           </div>
 
-          {showSubPopup && (
-            <div
-              className="create-customer-sub-pop-up"
-              style={{
-                position: 'absolute',
-                top: 0,
-                // left: '100%',
-                right: '100%',
-                background: '#fff',
-                border: '1px solid #D9D9D9',
-                borderRadius: 4,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-                zIndex: 20,
-                minWidth: 160,
-              }}
-            >
-              <div
-                className="create-customer-pop-up-item sub-pop-up-item"
-                onClick={handleByRoutes}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '8px 12px',
-                  cursor: 'pointer',
-                }}
-              >
-                <span style={{ marginLeft: 8 }}>By Routes</span>
+          <div
+            className="create-customer-pop-up-item customer-list-add-customer-button-text"
+            onClick={handleByCustomers}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="create-customer-popup-container">
+              <div className="create-customer-popup-container-left">
+                <img src={SHARED_SVGS.BeatPlanIcon} alt="Create Icon" />
+                <div
+                  style={{
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Create by Customer
+                </div>
               </div>
-              <div
-                className="sub-pop-up-item"
-                onClick={handleByCustomers}
+              <img
+                src={SHARED_SVGS.ArrowDownDark}
+                alt=""
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '8px 12px',
-                  cursor: 'pointer',
+                  transition: 'transform 0.3s ease',
+                  transform: showSubPopup ? 'rotate(180deg)' : 'rotate(0deg)',
                 }}
-              >
-                <span style={{ marginLeft: 8 }}>By Customers</span>
-              </div>
+              />
             </div>
-          )}
+          </div>
 
           <div
             className="create-customer-pop-up-item"
-            onClick={() => {}}
+            onClick={handleBulkUploadRoutes}
             style={{ cursor: 'pointer' }}
           >
-            <CustomSvg
-              svg={SVGS.BulkUploadIcon}
-              width={18}
-              height={18}
-              colors={{
-                fill: '#000',
+            <div className="create-customer-popup-container">
+              <div className="create-customer-popup-container-left">
+                <CustomSvg
+                  svg={SVGS.BulkUploadIcon}
+                  width={18}
+                  height={18}
+                  colors={{
+                    fill: '#000',
+                  }}
+                />
+                <div
+                  style={{
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Bulk Upload by Route
+                </div>
+              </div>
+            </div>
+            <img
+              src={SHARED_SVGS.ArrowDownDark}
+              alt=""
+              style={{
+                transition: 'transform 0.3s ease',
+                transform: showSubPopupBulk ? 'rotate(180deg)' : 'rotate(0deg)',
               }}
             />
-            <div
-              style={{ paddingLeft: 8, fontSize: 16, fontFamily: 'inherit' }}
-            >
-              Bulk Upload
+          </div>
+
+          <div
+            className="create-customer-pop-up-item"
+            onClick={handleBulkUploadCustomer}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="create-customer-popup-container">
+              <div className="create-customer-popup-container-left">
+                <CustomSvg
+                  svg={SVGS.BulkUploadIcon}
+                  width={18}
+                  height={18}
+                  colors={{
+                    fill: '#000',
+                  }}
+                />
+                <div
+                  style={{
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Bulk Upload by Customer
+                </div>
+              </div>
             </div>
+            <img
+              src={SHARED_SVGS.ArrowDownDark}
+              alt=""
+              style={{
+                transition: 'transform 0.3s ease',
+                transform: showSubPopupBulk ? 'rotate(180deg)' : 'rotate(0deg)',
+              }}
+            />
           </div>
         </div>
       )}

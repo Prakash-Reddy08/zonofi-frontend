@@ -12,14 +12,13 @@ import {
   TrackEventType,
   dispatch,
   openZoeyDrawer,
-  useTrackEventMutation,
   useGetLoggedInUserType,
-  useGenerateShortUrlMutation,
   useAppSelector,
   getWorkspaceId,
   getWorkspace,
   getAllConnectedWabaAccounts,
   GetConnectedUsersApiResponse,
+  finService,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -95,7 +94,6 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [assignTeamMembersDrawerOpen, setAsssignTeamMembersDrawerOpen] =
     useState(false);
 
-  const [trackEventAPI] = useTrackEventMutation();
   // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
   //   ChannelCustomType.Zoai
   // );
@@ -390,9 +388,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             <div
               className="threads-wapp-invite-modal-section-3"
               onClick={() => {
-                trackEventAPI({
-                  eventType: TrackEventType.WAPP_INVITE_SHARED,
-                });
+                finService.trackEvent(TrackEventType.WAPP_INVITE_SHARED);
                 // navigator.clipboard.writeText(
                 //   generateShortUrlAPIResponse.data?.short_url || ''
                 // );
