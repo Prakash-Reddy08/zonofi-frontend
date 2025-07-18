@@ -25,43 +25,43 @@ interface YourIndustryProps {
 const industry = [
   {
     id: SellerDetailsIndustry.AGRICULTURE,
-    title: 'Agricultural',
-    description: 'Fertilizers, Seeds, Pesticides.',
+    title: 'Agri & Rural',
+    description: 'Crops, Seeds, Farm Tools.',
   },
   {
     id: SellerDetailsIndustry.FMCG,
-    title: 'FMCG',
-    description: 'Diary, Food, Home Care.',
+    title: 'FMCG & CPG',
+    description: 'Food, Grocery and Dairy',
   },
   {
     id: SellerDetailsIndustry.CONSTRUCTION,
-    title: 'Construction',
-    description: 'Iron, Steel, Cement, Paints',
+    title: 'Construction & Hardware',
+    description: 'Steel, Cement, Plywood, Hardware Materials',
   },
-  {
-    id: SellerDetailsIndustry.PIPES,
-    title: 'Pipes',
-    description: 'Steel, PVC, Coper, CPVC',
-  },
-  {
-    id: SellerDetailsIndustry.OIL,
-    title: 'Oil',
-    description: 'Packaged Cooking Oil',
-  },
+  // {
+  //   id: SellerDetailsIndustry.PIPES,
+  //   title: 'Pipes',
+  //   description: 'Steel, PVC, Coper, CPVC',
+  // },
+  // {
+  //   id: SellerDetailsIndustry.OIL,
+  //   title: 'Oil',
+  //   description: 'Packaged Cooking Oil',
+  // },
   {
     id: SellerDetailsIndustry.ELECTRONICS,
-    title: 'Electronic',
-    description: 'Consumer Electrical Goods',
+    title: 'Electrical & Appliances',
+    description: '	Consumer Electricals, Durables, Fittings',
   },
-  {
-    id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
-    title: 'Scents & Fragrances',
-    description: 'Perfumes',
-  },
+  // {
+  //   id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
+  //   title: 'Scents & Fragrances',
+  //   description: 'Perfumes',
+  // },
   {
     id: SellerDetailsIndustry.OTHERS,
-    title: 'Other',
-    description: 'Any Industry',
+    title: 'Commodities, Niche Trading and Others',
+    description: 'Stationery, Bakery, Religious, Miscellaneous Products',
   },
 ];
 
