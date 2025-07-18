@@ -9,11 +9,6 @@ import { BeatPlanHeaderTools } from '../beat-plan-header-tools/beat-plan-header-
 
 import './beat-plan-calendar-view.scss';
 import {
-  BeatPlanTypeEnum,
-  GetBeatPlanByRouteResponse,
-  GetBeatPlanByTeamMemberResponse,
-  TeamMember,
-  CustomerGroupListItem,
   BeatPlanViewType,
   FolderItem,
   BeatPlanCalenderItem,
@@ -382,6 +377,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                               ...globalStyles.displayFlex,
                               ...globalStyles.flexRowAlCenterJcSpaceBetn,
                               width: '100%',
+                              gap: 10,
                             }}
                           >
                             <div
@@ -395,17 +391,19 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                                 fontColor="#262626"
                                 fontSize="14px"
                               />
+
                               <GetString
                                 text={`Routes: ${route
                                   ?.slice(0, 3)
                                   ?.map((x) => x?.name)
-                                  ?.join(',')} ${
+                                  ?.join(', ')} ${
                                   route?.length > 3
                                     ? `+ ${route?.length - 3}`
                                     : ''
                                 }`}
                                 fontColor="#595959"
                                 fontSize="12px"
+                                style={{ lineBreak: 'anywhere' }}
                               />
                             </div>
 
@@ -413,6 +411,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                               text={`Customers: ${member?.customers?.length}`}
                               fontColor="#595959"
                               fontSize="12px"
+                              style={{ width: 'max-content' }}
                             />
                           </div>
                           {member?.customers?.length > 0 && (
