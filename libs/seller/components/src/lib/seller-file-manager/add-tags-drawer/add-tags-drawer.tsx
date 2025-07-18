@@ -64,6 +64,12 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
       { label: 'Index', id: 'index' },
       { label: 'User Guide', id: 'userguide' },
       { label: 'Private', id: 'private' },
+      { label: 'Publish Catalogue', id: 'publish_catalogue' },
+      { label: 'Wholesale Catalogue', id: 'wholesale_catalogue' },
+      { label: 'Price List', id: 'price_list' },
+      { label: 'Retail Price List', id: 'retail_price_list' },
+      { label: 'Dealer Price List', id: 'dealer_price_list' },
+      { label: 'B2B Price List', id: 'b2b_price_list' },
     ],
   };
   console.log('documentType: ', documentType);
