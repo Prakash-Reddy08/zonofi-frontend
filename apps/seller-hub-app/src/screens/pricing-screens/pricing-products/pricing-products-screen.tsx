@@ -1,51 +1,55 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './pricing-products-screen.scss';
-import { FilterButton, PricingType, View } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  useProductByCustomerList,
+  ProductList,
+} from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as Arrowleft } from '@zonofi/svg-icons/arrow_left.svg';
 import {
-  CustomerData,
-  CfaData,
   FilterRoute,
-  getSelectedItemObj,
+  getOrderDetails,
+  ProductCardVariant,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 
-const getDisplayData = (
-  pathname: string,
-  selectedItem: CustomerData | CfaData | null
-) => {
-  if (!selectedItem) return { displayName: '' };
-
-  return {
-    displayName: pathname.includes(PricingType.CUSTOMER)
-      ? (selectedItem as CustomerData)?.companyName
-      : (selectedItem as CfaData)?.supplierName,
-  };
-};
-
 export const PricingProductScreen: React.FC = () => {
-  const { customerId } = useParams();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const selectedItem = useAppSelector(getSelectedItemObj);
-  const { displayName } = getDisplayData(pathname, selectedItem);
-  const [showFilter, setShowFilter] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
+  const { customerName } = useAppSelector(getOrderDetails);
+
+  const {
+    productsData,
+    pageNo,
+    lastItemRef,
+    isPageLoading,
+    categoryTree,
+    total,
+    onSearchCancel,
+    setSelectedCategories,
+    searchKey,
+    onScroll,
+    isLoading,
+    showFilter,
+    setShowFilter,
+    setShowSearch,
+    showSearch,
+  } = useProductByCustomerList();
 
   return (
     <ScreenWrapper
       headerProps={{
         title: 'Customer Pricing',
-        subtitle: displayName,
+        subtitle: customerName,
         onLeftPress: () => navigate(-1),
         leftIcon: <Arrowleft color="#ffffff" />,
         showSearch,
         placeholderText: 'Search for Products',
         onSearchLeft: () => {
           setShowSearch(false);
+          onSearchCancel();
         },
         rightIcons: [
           {
@@ -59,7 +63,21 @@ export const PricingProductScreen: React.FC = () => {
         ],
       }}
     >
-      <View></View>
+      <ProductList
+        data={productsData}
+        lastItemRef={lastItemRef}
+        pageNo={pageNo}
+        onScroll={onScroll}
+        isPageLoading={isPageLoading}
+        variant={ProductCardVariant.EDIT_PRICE}
+        total={total}
+        searchKey={searchKey as string}
+        categoryTree={categoryTree}
+        updateSelectedCategories={setSelectedCategories}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
+      />
     </ScreenWrapper>
   );
 };

@@ -33,7 +33,7 @@ export const PRICING_SCREEN_TEXTS = {
 
 export const usePricingData = (pathname: string) => {
   const [showSearch, setShowSearch] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<CustomerData | CfaData>();
+  const [selectedItems, setSelectedItems] = useState<any>();
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
