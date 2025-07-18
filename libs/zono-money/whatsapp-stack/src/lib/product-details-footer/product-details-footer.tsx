@@ -6,7 +6,7 @@ import {
   getCustomerInvite,
   ProductVariantCategory,
 } from '@zonofi/zono-money-store';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { onClickRaiseRequest } from '../utilities';
 
 interface ProductFooterProps {
@@ -65,6 +65,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   onDelete,
   addedToCart,
 }) => {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
   const orderId = searchParams?.get('orderId');
@@ -89,17 +90,17 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
   }, [isMoqError, productDetails]);
 
   return (
-    <footer className="product-footer">
+    <footer className="product-details-footer">
       {addedToCart && (
-        <div className="product-footer-added-to-cart font-primary">
-          <div className="product-footer-added-to-cart-box font-primary">
+        <div className="product-details-footer-added-to-cart font-primary">
+          <div className="product-details-footer-added-to-cart-box font-primary">
             <img src={SVGS.CheckGreenIcon} alt="added-to-cart" />
             Added To Cart
           </div>
         </div>
       )}
       <button
-        className="secondary-button"
+        className="product-details-footer-query-button"
         onClick={() => {
           onClickRaiseRequest({
             title: productDetails?.title,
@@ -108,15 +109,19 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
           });
         }}
       >
-        <img src={SVGS.ChantIconBlack} alt="" />
-        <div className="btn-text">
-          <div className="btn-text-small">Any query?</div>
-          <div className="btn-text-big">Chat With Us</div>
+        <img src={SVGS.WhatsAppIconWhite} alt="" />
+        <div className="product-details-footer-query-button-text">
+          <span className="product-details-footer-query-button-text-small">
+            Any query?
+          </span>
+          <span className="product-details-footer-query-button-text-big font-primary-semibold">
+            Chat With Us
+          </span>
         </div>
       </button>
       {!hideAddToCart &&
         (productDetails?.itemInCart?.quantity ? (
-          <button className="quantity-input">
+          <button className="product-details-footer-quantity-input">
             <img
               src={SVGS.MinusPrimaryCyan}
               onClick={() =>
@@ -132,7 +137,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               }
             />
             {isLoading ? (
-              <div className="quantity-input-loader">
+              <div className="product-details-footer-quantity-input-loader">
                 <LoadingSpinner size={15} />
               </div>
             ) : (
@@ -171,7 +176,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
           </button>
         ) : (
           <button
-            className="primary-button"
+            className="product-details-footer-add-to-cart-button"
             onClick={() =>
               onAddToCart({
                 productVariantId: productDetails?.productVariantId,
@@ -181,7 +186,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
           >
             <img src={SVGS.CartIconWhite} alt="" />
             {isLoading ? (
-              <div className="quantity-input-loader">
+              <div className="product-details-footer-quantity-input-loader">
                 <LoadingSpinner size={15} />
               </div>
             ) : orderId ? (
@@ -192,21 +197,27 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
           </button>
         ))}
       {!hideAddToCart && productDetails?.itemInCart?.quantity && (
+        // <div
+        //   className="delete-product"
+        //   onClick={() =>
+        //     onDelete(
+        //       {
+        //         productVariantId: productDetails?.productVariantId,
+        //         quantity: productDetails?.itemInCart?.quantity,
+        //         orderId: productDetails?.itemInCart?.orderId,
+        //       },
+        //       workspaceId,
+        //       customerId
+        //     )
+        //   }
+        // >
+        //   <img src={SVGS.DeleteRed} alt="" />
+        // </div>
         <div
-          className="delete-product"
-          onClick={() =>
-            onDelete(
-              {
-                productVariantId: productDetails?.productVariantId,
-                quantity: productDetails?.itemInCart?.quantity,
-                orderId: productDetails?.itemInCart?.orderId,
-              },
-              workspaceId,
-              customerId
-            )
-          }
+          className="product-details-footer-cart-button"
+          onClick={() => navigate('/cart')}
         >
-          <img src={SVGS.DeleteRed} alt="" />
+          <img src={SVGS.AddedToCart} />
         </div>
       )}
     </footer>
