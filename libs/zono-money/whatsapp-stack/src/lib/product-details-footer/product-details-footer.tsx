@@ -186,7 +186,9 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
           >
             <img src={SVGS.CartIconWhite} alt="" />
             {isLoading ? (
-              <LoadingSpinner size={15} />
+              <div className="product-details-footer-quantity-input-loader">
+                <LoadingSpinner size={15} />
+              </div>
             ) : orderId ? (
               'Add To Order'
             ) : (
