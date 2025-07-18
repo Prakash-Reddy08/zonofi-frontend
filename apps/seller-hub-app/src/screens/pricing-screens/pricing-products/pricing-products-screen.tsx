@@ -1,5 +1,4 @@
 import React from 'react';
-import './pricing-products-screen.scss';
 import {
   FilterButton,
   useProductByCustomerList,
