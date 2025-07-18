@@ -39,6 +39,27 @@
     align-items: center;
     justify-content: center;
   }
+
+  &.swipe-add {
+    background-color: #10b981;
+  }
+
+  &.swipe-remove {
+    background-color: #ef4444;
+  }
+
+  &.swipe-neutral {
+    background-color: var(--white);
+  }
+
+  &.swipe-dragging {
+    transition: none;
+  }
+
+  &.swipe-animating {
+    transition: transform 0.5s ease, opacity 0.5s ease,
+      background-color 0.5s ease;
+  }
 }
 
 .product-image-view {

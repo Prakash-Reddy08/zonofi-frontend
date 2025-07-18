@@ -23,6 +23,7 @@ import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { ShareProductCheckbox } from './share-product-checkbox';
 import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
 import { startCase } from 'lodash';
+import { useSwipeableCard } from '../hooks';
 
 export interface ProductCardProps {
   variant: ProductCardVariant;
@@ -93,16 +94,37 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     };
   }, [additionalFacets]);
 
+  const {
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+    getSwipeStyle,
+    getSwipeTransition,
+    getSwipeBackground,
+  } = useSwipeableCard();
+
   return (
     <div
       key={product.id}
-      className={`product-card-view ${
+      className={`product-card-view ${getSwipeBackground(
+        product.id
+      )} ${getSwipeTransition()} ${
         (variant === ProductCardVariant.EDIT_PRICE ||
           variant === ProductCardVariant.STOCK ||
           variant === ProductCardVariant.SHARE_PRODUCT ||
           variant === ProductCardVariant.VIEW_PRODUCT) &&
         'edit-price'
       }`}
+      style={getSwipeStyle(product.id)}
+      onTouchStart={(e) => handleTouchStart(product.id, e.touches[0].clientX)}
+      onTouchMove={(e) => handleTouchMove(product.id, e.touches[0].clientX)}
+      onTouchEnd={() =>
+        handleTouchEnd(
+          product.id,
+          () => console.log('going to remove product'), // LEFT SWIPE
+          () => console.log('going to add product') // RIGHT SWIPE
+        )
+      }
     >
       {showImage && (
         <View
