@@ -308,7 +308,6 @@ export const useCatalogScreen = () => {
     listProductsAPI({
       workspaceId,
       params: {
-        customerId,
         pageNo: pageNo,
         pageSize: 20,
       },
@@ -326,6 +325,7 @@ export const useCatalogScreen = () => {
             }
           : {}),
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
+        customerId: customerId,
       },
     });
   };
