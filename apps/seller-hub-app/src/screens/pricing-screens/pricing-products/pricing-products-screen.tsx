@@ -44,7 +44,7 @@ export const PricingProductScreen: React.FC = () => {
     onSaveCustomerPrices,
     successState,
     setSuccessState,
-    fetchProducts,
+    priceLoading,
   } = useProductByCustomerList();
 
   return (
@@ -94,7 +94,7 @@ export const PricingProductScreen: React.FC = () => {
           <CommonButton
             text="Save Prices"
             onPress={() => onSaveCustomerPrices(customerId)}
-            loading={false}
+            loading={priceLoading}
             spinnerColor={'white'}
           />
         </div>
@@ -102,7 +102,6 @@ export const PricingProductScreen: React.FC = () => {
       <SuccessModal
         open={successState}
         onClose={() => {
-          fetchProducts({ pageNo: 1, pageSize: 20 });
           setSuccessState(false);
         }}
         message={'Pricing Updated Successfully!'}

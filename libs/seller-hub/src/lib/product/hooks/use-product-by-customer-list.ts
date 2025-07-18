@@ -410,6 +410,7 @@ export const useProductByCustomerList = () => {
     onSaveCustomerPrices,
     successState,
     setSuccessState,
-    fetchProducts,
+    priceLoading:
+      customerDetailsApi.isLoading || createUpdatePriceListres.isLoading,
   };
 };
