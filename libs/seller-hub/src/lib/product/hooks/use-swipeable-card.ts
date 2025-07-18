@@ -89,8 +89,8 @@ export const useSwipeableCard = () => {
     const state = swipeStates[productId] || { translateX: 0 };
     const deltaX = state.translateX;
 
-    if (deltaX > 20) return 'swipe-add';
-    else if (deltaX < -20) return 'swipe-remove';
+    if (deltaX > 20) return 'swipe-right';
+    else if (deltaX < -20) return 'swipe-left';
     return 'swipe-neutral';
   };
 
