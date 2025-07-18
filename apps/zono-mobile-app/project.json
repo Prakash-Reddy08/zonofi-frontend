@@ -3,6 +3,7 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/zono-mobile-app/src",
   "projectType": "application",
+  "tags": [],
   "targets": {
     "start": {
       "executor": "@nx/react-native:start",
@@ -144,6 +145,5 @@
         "command": "rnuc --project-root apps/zono-mobile-app config/mobile/environments/prod/.env.zono.prod"
       }
     }
-  },
-  "tags": []
+  }
 }
