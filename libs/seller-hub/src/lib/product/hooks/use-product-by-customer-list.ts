@@ -15,12 +15,16 @@ import {
   useGetProductsByCustomerMutation,
   getAppliedFilters,
   FilterRoute,
+  useLazyGetCustomerDetailsQuery,
+  useCreatePriceListMutation,
+  CriteriaEnum,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { debounce, isEmpty } from 'lodash';
 import { useNavigate, useParams } from 'react-router-dom';
 import { shallowEqual } from 'react-redux';
+import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
 
 export const useProductByCustomerList = () => {
   const { orderId } = useParams();
@@ -36,11 +40,20 @@ export const useProductByCustomerList = () => {
   const [editRemoveOrderApi, editRemoveOrderResponse] = useEditOrderMutation();
   const [getProductsListApi, getProductsListApiResponse] =
     useGetProductsByCustomerMutation();
+  const [getCustomerDetailsApi, customerDetailsApi] =
+    useLazyGetCustomerDetailsQuery();
+  const [createUpdatePriceListReq, createUpdatePriceListres] =
+    useCreatePriceListMutation();
+
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
+  const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
+    {}
+  );
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
+  const [successState, setSuccessState] = useState(false);
 
   const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const lastActionRef = useRef<
@@ -292,6 +305,83 @@ export const useProductByCustomerList = () => {
     debouncedFunction('');
   };
 
+  const onUpdatePrice = (item: PriceUpdatedProduct) => {
+    const { price, pvId, ptr } = item;
+    const id = String(pvId);
+    if (!updatedProducts[id]) {
+      setUpdatedProducts((prev) => ({ ...prev, [id]: item }));
+    } else {
+      setUpdatedProducts((prev) => ({
+        ...prev,
+        [id]: { ...prev[id], price: Number(price), ptr: Number(ptr) },
+      }));
+    }
+  };
+
+  const onSaveCustomerPrices = (customerId: string) => {
+    getCustomerDetailsApi({
+      sellerWorkspaceId,
+      inviteId: customerId,
+      includeInactive: true,
+    });
+  };
+
+  useEffect(() => {
+    if (customerDetailsApi.isSuccess && customerDetailsApi.data) {
+      const { companyName, priceLists, inviteId } = customerDetailsApi.data;
+
+      const existingName = priceLists?.[0]?.name;
+      const existingCode = priceLists?.[0]?.code;
+
+      const baseString = companyName.replace(/[^a-zA-Z0-9]/g, '');
+      const randomDigits = () =>
+        Math.floor(1000 + Math.random() * 9000).toString();
+
+      const name = existingName
+        ? existingName
+        : baseString.slice(0, 2).toUpperCase() + randomDigits();
+      const code = existingCode
+        ? existingCode
+        : baseString.slice(-2).toUpperCase() + randomDigits();
+
+      const priceListItems = Object.values(updatedProducts).map((item) => ({
+        productVariantId: item.pvId,
+        pts: Number(item.price) / 100,
+        ptr: Number(item.ptr) / 100,
+      }));
+
+      createUpdatePriceListReq({
+        name,
+        code,
+        criteria: CriteriaEnum.CUSTOMER,
+        sellerWorkspaceId,
+        priceListItems,
+        priceConditions: [
+          {
+            criteria: CriteriaEnum.CUSTOMER,
+            id: inviteId,
+          },
+        ],
+      });
+    }
+  }, [customerDetailsApi]);
+
+  useEffect(() => {
+    if (createUpdatePriceListres.isSuccess && createUpdatePriceListres.data) {
+      setSuccessState(true);
+      setUpdatedProducts({});
+    } else if (createUpdatePriceListres.isError) {
+      dispatch(
+        showToast({
+          message: 'Error updating prices',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Danger',
+        })
+      );
+    }
+  }, [createUpdatePriceListres]);
+
   return {
     productsData,
     total: totalRef.current ?? 0,
@@ -315,5 +405,11 @@ export const useProductByCustomerList = () => {
     showFilter,
     setShowSearch,
     showSearch,
+    onUpdatePrice,
+    updatedProducts,
+    onSaveCustomerPrices,
+    successState,
+    setSuccessState,
+    fetchProducts,
   };
 };

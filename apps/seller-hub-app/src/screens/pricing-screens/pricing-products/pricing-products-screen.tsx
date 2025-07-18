@@ -3,11 +3,14 @@ import {
   FilterButton,
   useProductByCustomerList,
   ProductList,
+  CommonButton,
+  SuccessModal,
 } from '@zonofi/seller-hub';
+import '../general-pricing/general-pricing-screen.scss';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
-import { ReactComponent as Arrowleft } from '@zonofi/svg-icons/arrow_left.svg';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import {
   FilterRoute,
   getOrderDetails,
@@ -17,7 +20,8 @@ import {
 
 export const PricingProductScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { customerName } = useAppSelector(getOrderDetails);
+
+  const { customerId, customerName } = useAppSelector(getOrderDetails);
 
   const {
     productsData,
@@ -35,6 +39,12 @@ export const PricingProductScreen: React.FC = () => {
     setShowFilter,
     setShowSearch,
     showSearch,
+    updatedProducts,
+    onUpdatePrice,
+    onSaveCustomerPrices,
+    successState,
+    setSuccessState,
+    fetchProducts,
   } = useProductByCustomerList();
 
   return (
@@ -43,7 +53,7 @@ export const PricingProductScreen: React.FC = () => {
         title: 'Customer Pricing',
         subtitle: customerName,
         onLeftPress: () => navigate(-1),
-        leftIcon: <Arrowleft color="#ffffff" />,
+        leftIcon: <BackArrow color="#ffffff" />,
         showSearch,
         placeholderText: 'Search for Products',
         onSearchLeft: () => {
@@ -76,6 +86,28 @@ export const PricingProductScreen: React.FC = () => {
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
+        updatedProducts={updatedProducts}
+        onUpdatePrice={onUpdatePrice}
+      />
+      {Object.keys(updatedProducts).length > 0 && (
+        <div className="save-prices-btn">
+          <CommonButton
+            text="Save Prices"
+            onPress={() => onSaveCustomerPrices(customerId)}
+            loading={false}
+            spinnerColor={'white'}
+          />
+        </div>
+      )}
+      <SuccessModal
+        open={successState}
+        onClose={() => {
+          fetchProducts({ pageNo: 1, pageSize: 20 });
+          setSuccessState(false);
+        }}
+        message={'Pricing Updated Successfully!'}
+        description={'Pricing for your products had been updated successfully'}
+        showShareButton={false}
       />
     </ScreenWrapper>
   );

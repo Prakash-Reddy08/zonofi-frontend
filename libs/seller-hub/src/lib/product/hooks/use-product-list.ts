@@ -6,7 +6,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSellerWorkspaceId,
-  ListFilterKey,
   ProductVariant,
   showToast,
   updateSelectedProducts,
