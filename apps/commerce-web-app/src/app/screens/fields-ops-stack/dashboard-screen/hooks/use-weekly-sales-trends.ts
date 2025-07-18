@@ -71,6 +71,7 @@ export const useWeeklySalesTrends = () => {
   };
   const option: EChartsOption = {
     tooltip: {
+      show: (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       trigger: 'axis',
       backgroundColor: '#fff',
       borderColor: '#ddd',
@@ -137,6 +138,8 @@ export const useWeeklySalesTrends = () => {
       },
     },
     legend: {
+      selectedMode:
+        (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       data: [
         'Meetings Planned',
         'Meetings Achieved',
