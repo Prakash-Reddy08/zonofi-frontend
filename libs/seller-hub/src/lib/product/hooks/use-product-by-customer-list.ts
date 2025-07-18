@@ -47,6 +47,7 @@ export const useProductByCustomerList = () => {
     'addProduct' | 'updateOrRemove' | 'replaceProduct' | null
   >(null);
   const totalRef = useRef<number | null>(null);
+  const initialLoadRef = useRef<boolean>(true);
   const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
 
   const debouncedFunction = useMemo(
@@ -95,6 +96,10 @@ export const useProductByCustomerList = () => {
 
   const fetchProducts = useCallback(
     (pageParams: { pageNo: number; pageSize: number }) => {
+      if (pageParams.pageNo === 1 && !initialLoadRef.current) {
+        return;
+      }
+
       const categoryCodes = selectedCategories
         ?.map((i) => i?.categoryCode)
         .filter(Boolean);
@@ -116,6 +121,10 @@ export const useProductByCustomerList = () => {
           // schemeType,
         },
       });
+
+      if (pageParams.pageNo === 1) {
+        initialLoadRef.current = false;
+      }
     },
     [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
   );
@@ -274,6 +283,10 @@ export const useProductByCustomerList = () => {
       setSelectedCategories([]);
     }
   }, [debouncedSearchValue]);
+
+  useEffect(() => {
+    initialLoadRef.current = true;
+  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
 
   const onSearchCancel = () => {
     debouncedFunction('');
