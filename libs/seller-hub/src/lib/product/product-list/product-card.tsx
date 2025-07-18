@@ -94,7 +94,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   }, [additionalFacets]);
 
   return (
-    <View
+    <div
       key={product.id}
       className={`product-card-view ${
         (variant === ProductCardVariant.EDIT_PRICE ||
@@ -267,6 +267,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <DeleteIcon color="#DD360C" />
         </View>
       )}
-    </View>
+    </div>
   );
 };
