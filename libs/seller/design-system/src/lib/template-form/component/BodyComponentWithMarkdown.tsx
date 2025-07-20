@@ -6,6 +6,7 @@ import {
   BodyComponent,
   ComponentTypeEnum,
   getTemplateComponents,
+  getTemplateLanguage,
   Languages,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -31,7 +32,6 @@ export const BodyComponentWithMarkdown: React.FC<{
   componentIndex?: number;
   isComponentDisabled: boolean;
   isViewMode?: boolean;
-  templateLanguage?: Languages | '';
   handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
   handleBodyExampleChange: (exampleIndex: number, value: string) => void;
   addBodyExample: (value: string) => void;
@@ -45,6 +45,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample,
   screen,
 }) => {
+  const templateLanguage = useAppSelector(getTemplateLanguage);
   const components = useAppSelector(getTemplateComponents);
 
   const [isFocused, setIsFocused] = useState<boolean>(false);
@@ -373,6 +374,13 @@ export const BodyComponentWithMarkdown: React.FC<{
         }}
         textareaProps={{
           className: 'primary-font-regular',
+          placeholder: `Enter text ${
+            templateLanguage === 'en'
+              ? 'in english'
+              : templateLanguage === 'hi'
+              ? 'in hindi'
+              : ''
+          }`,
           style: {
             fontFamily: 'Segoe-UI-VF',
             fontSize: '14px',
