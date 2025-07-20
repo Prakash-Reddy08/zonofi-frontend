@@ -649,12 +649,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     return components?.find((c) => c.type === ComponentTypeEnum.BUTTONS);
   }, [components]) as ButtonsComponent;
 
-  const foundComponentBody = useMemo(() => {
-    return components?.find(
-      (c) => c.type === ComponentTypeEnum.BODY
-    ) as BodyComponent;
-  }, [components]);
-
   const foundComponentHeader = useMemo(() => {
     return components?.find(
       (c) => c.type === ComponentTypeEnum.HEADER
@@ -1116,19 +1110,11 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
           {/* Body Component */}
           <BodyComponentWithMarkdown
-            componentIndex={components?.findIndex(
-              (c) => c.type === ComponentTypeEnum.BODY
-            )}
             isComponentDisabled={isComponentDisabled}
-            isViewMode={isViewMode}
-            templateLanguage={templateLanguage}
-            foundComponentBody={foundComponentBody}
             handleTextChange={handleTextChange}
             handleBodyExampleChange={handleBodyExampleChange}
             addBodyExample={addBodyExample}
             removeBodyExample={removeBodyExample}
-            getExamples={getExamples}
-            components={components}
             screen={screen}
           />
 
