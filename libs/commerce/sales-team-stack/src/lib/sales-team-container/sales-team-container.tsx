@@ -256,7 +256,7 @@ export const SalesTeamContainer: React.FC = () => {
     );
   };
   return (
-    <div className="sales-team-container">
+    <>
       <CustomHeader
         left={[]}
         right={[
@@ -307,69 +307,67 @@ export const SalesTeamContainer: React.FC = () => {
           <TableSkeleton columnCount={4} />
         </div>
       ) : (
-        <div className="sales-team-container-table">
-          <AllInclusiveTable
-            columns={columns}
-            data={getColumnData() || []}
-            overrideCellWidth={true}
-            headerPaddingLeft={28}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-            wrapperClassName={
-              'fixActionColumn product-data-table tour-campaign-data-table'
-            }
-          />
-        </div>
-      )}
-      <AddSalesTeamDrawer
-        openMemberDrawer={openMemberDrawer}
-        addSalesTeamDetails={addSalesTeamDetails}
-        setAddSalesTeamDetails={setAddSalesTeamDetails}
-        setOpen={() => {
-          setOpenMemberDrawer({
-            open: false,
-            drawer: 'New',
-          });
-          setAddSalesTeamDetails((prev) => ({
-            ...prev,
-            name: '',
-            mobile: '',
-            email: '',
-            code: '',
-            role: '',
-          }));
-        }}
-      />
-      <div style={{ zIndex: '999999' }}>
-        {actionToastData.visibility && (
-          <ToastNew
-            open={actionToastData.visibility}
-            type={actionToastData.type}
-            onClose={() => dispatch(updateActionToastDataVisibility(false))}
-            message={actionToastData.title}
-          />
-        )}
-        <WarningModal
-          open={warningModal?.open}
-          onClose={() => setWarningModal({ ...warningModal, open: false })}
-          heading={warningModal?.heading}
-          content={warningModal?.description}
-          primaryButton={{
-            text: 'Delete',
-            onPress: () => {
-              warningModal?.onClick && warningModal?.onClick();
-              setWarningModal({ ...warningModal, open: false });
-            },
+        <AllInclusiveTable
+          columns={columns}
+          data={getColumnData() || []}
+          overrideCellWidth={true}
+          headerPaddingLeft={28}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
           }}
-          cancelButton={{
-            text: 'Cancel',
-            onPress: () => setWarningModal({ ...warningModal, open: false }),
-          }}
-          warningIcon={SHARED_PNGS.Delete}
+          wrapperClassName={
+            'fixActionColumn product-data-table tour-campaign-data-table'
+          }
         />
-      </div>
-    </div>
+      )}
+      {openMemberDrawer.open && (
+        <AddSalesTeamDrawer
+          openMemberDrawer={openMemberDrawer}
+          addSalesTeamDetails={addSalesTeamDetails}
+          setAddSalesTeamDetails={setAddSalesTeamDetails}
+          setOpen={() => {
+            setOpenMemberDrawer({
+              open: false,
+              drawer: 'New',
+            });
+            setAddSalesTeamDetails((prev) => ({
+              ...prev,
+              name: '',
+              mobile: '',
+              email: '',
+              code: '',
+              role: '',
+            }));
+          }}
+        />
+      )}
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
+        />
+      )}
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
+    </>
   );
 };
