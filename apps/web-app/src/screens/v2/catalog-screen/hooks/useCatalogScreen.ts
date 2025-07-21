@@ -347,9 +347,7 @@ export const useCatalogScreen = () => {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
             }
           : {}),
-        ...(inviteData?.isMember || inviteData?.seller
-          ? { customerId: customerId }
-          : {}),
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
   };
