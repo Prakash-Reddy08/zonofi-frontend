@@ -73,17 +73,15 @@ export const useProductList = () => {
   }, [searchKey]);
 
   const categoryTree = useMemo(() => {
-    if (
-      !productsResponse.data?.categoryTree?.[0] ||
-      !isEmpty(selectedCategories)
-    )
+    const rootCategory = productsResponse?.data?.categoryTree?.find(
+      (category) => category?.categoryCode === '__root_category__'
+    );
+    if (!rootCategory || !isEmpty(selectedCategories))
       return prevCategoryTreeRef?.current;
 
-    const rootCategory = productsResponse?.data?.categoryTree?.[0];
-
     const hasSingleChildWithChildren =
-      rootCategory.children?.length === 1 &&
-      rootCategory.children[0]?.children?.length > 0;
+      rootCategory?.children?.length === 1 &&
+      rootCategory?.children[0]?.children?.length > 0;
 
     const hasMultipleChildren = rootCategory?.children?.length > 1;
 

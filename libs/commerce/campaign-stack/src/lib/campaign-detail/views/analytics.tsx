@@ -465,7 +465,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
@@ -633,7 +634,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
@@ -690,7 +692,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>

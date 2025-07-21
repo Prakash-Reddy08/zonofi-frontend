@@ -225,10 +225,10 @@ const DRAWER_ITEMS: DrawerItems[] = [
         label: 'Customer Pricing',
         route: SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING,
       },
-      {
-        label: 'CFA Pricing',
-        route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
-      },
+      // {
+      //   label: 'CFA Pricing',
+      //   route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
+      // },
     ],
   },
 ];

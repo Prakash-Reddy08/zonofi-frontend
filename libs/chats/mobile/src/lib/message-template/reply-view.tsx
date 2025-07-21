@@ -41,10 +41,12 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
 
 const TemplateComponents: TemplateComponentsProps = {
   header: (_: string, text: string) => (
-    <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
+    <Text key={'header'} style={[chatStyles.fontSemiBold14Primary]}>
+      {text}
+    </Text>
   ),
   image: (_: string, text: string, file: FileParams[] = []) => (
-    <View>
+    <View key={'image'}>
       {text.length > 0 && (
         <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
       )}
@@ -55,7 +57,7 @@ const TemplateComponents: TemplateComponentsProps = {
     </View>
   ),
   video: (_: string, text: string, file: FileParams[] = []) => (
-    <View>
+    <View key={'video'}>
       {text.length > 0 && (
         <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
       )}
@@ -65,10 +67,12 @@ const TemplateComponents: TemplateComponentsProps = {
       </Text>
     </View>
   ),
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
+  body: (_: string, text: string) => <MessageBody key={'body'} text={text} />,
+  footer: (_: string, text: string) => (
+    <MessageBody key={'footer'} text={text} />
+  ),
   document: (_: string, text: string, file: FileParams[] = []) => (
-    <View>
+    <View key={'document'}>
       {text.length > 0 && (
         <Text style={[chatStyles.fontSemiBold14Primary]}>{text}</Text>
       )}

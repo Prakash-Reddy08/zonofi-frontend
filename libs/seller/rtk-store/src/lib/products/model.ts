@@ -13,7 +13,6 @@ export interface Products {
   startRecord: number;
   endRecord: number;
   products: Product[];
-  facets: any[];
   categoryCodes: CategoryFilterItem[];
   categoryTree: CategoryTreeItem[];
   totalActive?: number;

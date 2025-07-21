@@ -4,13 +4,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  CustomSvg,
   SHARED_LOTTIES,
   SHARED_SVGS,
   Tag,
   Tooltip,
   globalStyles,
-  useReactTableCell,
 } from '@zonofi/shared';
 import { DualButton, GetString, ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
@@ -25,6 +23,7 @@ import { CreateSchemePublish } from '../create-scheme-publish/create-scheme-publ
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCreateSchemeDetails } from './hooks/use-create-scheme-deatais';
 import '../create-scheme-publish/create-scheme-publish.scss';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface CreateSchemeDetailsProps {
   createSchemeData: CreateSchemeInitialState;
@@ -49,14 +48,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemeEdit,
   schemeFormRef,
 }) => {
-  const columns = useReactTableCell(
-    productList,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  const columns = useReactTableCell(productList);
 
   const {
     onSearchProducts,

@@ -97,7 +97,8 @@
     "@legendapp/list": "*",
     "dayjs": "*",
     "@eslint/eslintrc": "*",
-    "@eslint/js": "*"
+    "@eslint/js": "*",
+    "react-native-video": "*"
   },
   "devDependencies": {}
 }
