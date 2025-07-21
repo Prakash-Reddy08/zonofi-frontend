@@ -210,17 +210,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
       return;
     }
-    const updatedFacets = (formData?.facets || [])?.map((facet) => ({
-      name: facet?.name,
-      facetCode: `${facet?.name}Facet`,
-      facetValues: [
-        {
-          facetValue: facet?.value,
-          facetValueCode: facet?.value,
-        },
-      ],
-      facetValueCode: `${facet?.name}Value`,
-    }));
+
+    const updatedFacets = (formData?.facets || [])
+      ?.filter((f) => f?.name && f?.value)
+      ?.map((facet) => ({
+        name: facet?.name,
+        facetCode: `${facet?.name}Facet`,
+        facetValues: [
+          {
+            facetValue: facet?.value,
+            facetValueCode: facet?.value,
+          },
+        ],
+        facetValueCode: `${facet?.name}Value`,
+      }));
     try {
       // Create product variant with all fields
       let productVariant: ProductVariants = {
