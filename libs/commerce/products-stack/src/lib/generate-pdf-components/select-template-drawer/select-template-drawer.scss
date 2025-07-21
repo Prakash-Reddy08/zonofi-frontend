@@ -70,7 +70,7 @@
       }
 
       &-body {
-        @include flexGap(row, 0px);
+        @include flexGap(row, 12px);
         align-items: center;
 
         &-text {
