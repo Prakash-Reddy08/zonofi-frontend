@@ -1,7 +1,7 @@
 import React from 'react';
-import { LoadingSpinner } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { CatalogListData, LineInOrder, Seller } from '@zonofi/zono-money-store';
+import { TailSpin } from 'react-loader-spinner';
 
 interface RenderAddButtonProps {
   item: CatalogListData; // Replace with the actual type for `item`
@@ -131,7 +131,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         />
         {item?.isLoading ? (
           <div className="catalog-list-item-qty-selector-loader">
-            <LoadingSpinner size={15} />
+            <TailSpin width={15} />
           </div>
         ) : (
           <input
@@ -192,7 +192,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       }add-to-cart font-primary-semibold`}
       onClick={(e) => onClickAddBtn(e)}
     >
-      {item?.isLoading ? <LoadingSpinner size={15} /> : <span>Add</span>}
+      {item?.isLoading ? <TailSpin width={15} /> : <span>Add</span>}
     </button>
   );
 };

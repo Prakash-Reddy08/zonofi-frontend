@@ -1,5 +1,4 @@
 import { getConfigValue } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { WEBROUTES, dispatch } from '@zonofi/zono-money-helpers';
 import {
@@ -10,7 +9,7 @@ import {
   useRecordEngagementMutation,
 } from '@zonofi/zono-money-store';
 import axios, { AxiosError } from 'axios';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -19,10 +18,8 @@ import {
 } from 'react-router-dom';
 
 export const InviteLoadingScreen: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const params = useParams();
-  const location = useLocation();
   const { inviteId } = params;
   const [searchParams] = useSearchParams();
   const redirectUrl = searchParams.get('redirectUrl');
@@ -299,7 +296,7 @@ export const InviteLoadingScreen: React.FC = () => {
       {error?.show ? (
         <>
           <h2>{error?.code}</h2>
-          <span style={{ ...theme.fontConfig.semiBold }}>{error?.details}</span>
+          <span className="font-primary-semibold">{error?.details}</span>
         </>
       ) : (
         <LoadingSpinner />

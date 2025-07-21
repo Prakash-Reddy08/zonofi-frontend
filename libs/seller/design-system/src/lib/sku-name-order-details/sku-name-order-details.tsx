@@ -4,13 +4,13 @@ import {
   ProductImage,
   SHARED_SVGS,
   ThemeContext,
+  Tooltip,
   colors,
 } from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
 import { Asset, FacetValues, LineDiscount } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { titleTruncate } from '@zonofi/common';
-import { Tooltip } from 'react-bootstrap';
 
 /* eslint-disable-next-line */
 interface OrderDataLine {

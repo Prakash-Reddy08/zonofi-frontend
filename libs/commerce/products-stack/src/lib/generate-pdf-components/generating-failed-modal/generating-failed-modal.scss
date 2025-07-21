@@ -1,0 +1,49 @@
+.generating-failed-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  background-color: #ffffff;
+  border-radius: 20px;
+  background-color: #ffffff;
+  overflow: hidden;
+  padding: 48px;
+  align-items: center;
+  justify-content: center;
+
+  &-image {
+    width: 200px;
+    height: 200px;
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+
+      &-heading {
+        color: #091e42;
+        font-size: 20px;
+      }
+
+      &-description {
+        color: #44546f;
+        font-size: 14px;
+      }
+    }
+
+    &-button {
+      background-color: #000000;
+      color: #ffffff;
+
+      &:hover {
+        background-color: #000000;
+      }
+    }
+  }
+}
