@@ -3,8 +3,6 @@ import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import {
   InviteLoadingScreen,
-  ViewInvoiceScreen,
-  ReviewInvoicesScreen,
   OrderSuccessfull,
   Opps,
   CatalogScreen,
@@ -71,16 +69,6 @@ export const AppNavigator: React.FC = () => {
         <Route path={WEBROUTES.SURVEY_FORM} element={<SurveyFormScreen />}>
           <Route path=":formId" element={<SurveyFormScreen />} />
         </Route>
-
-        {/* Not Sure - Start */}
-        <Route path={WEBROUTES.INVOICE_SCREEN} element={<ViewInvoiceScreen />}>
-          <Route path=":invoiceId" element={<ViewInvoiceScreen />} />
-        </Route>
-        <Route
-          path={WEBROUTES.REVIEW_INVOICES}
-          element={<ReviewInvoicesScreen />}
-        />
-        {/* Not Sure - End */}
 
         <Route
           path={WEBROUTES.UNAUTHORIZED_SCREEN}
