@@ -5,6 +5,7 @@ import {
   ProductList,
   CommonButton,
   SuccessModal,
+  SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
 import '../general-pricing/general-pricing-screen.scss';
 import { ScreenWrapper } from '../../../layout';
@@ -106,7 +107,9 @@ export const PricingProductScreen: React.FC = () => {
         }}
         message={'Pricing Updated Successfully!'}
         description={'Pricing for your products had been updated successfully'}
-        showShareButton={false}
+        onShare={() =>
+          navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS)
+        }
       />
     </ScreenWrapper>
   );
