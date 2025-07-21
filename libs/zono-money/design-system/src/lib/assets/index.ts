@@ -71,6 +71,7 @@ import DownloadInvoiceIcon from './svgs/download_icon.svg';
 import SearchIcon from './svgs/searchicon_order.svg';
 import CartIconOrder from './svgs/cart_icon_order.svg';
 import RightArrow from './svgs/right-arrow.svg';
+import RightArrowBlue from './svgs/right-arrow-blue.svg';
 import LeftArrowWhite from './svgs/left_arrow_white.svg';
 import OrderSuccess from './svgs/ordersuccess_icon.svg';
 import ZotokLogoGreen from './svgs/ZoTok_Logo_Green.svg';
@@ -87,6 +88,7 @@ import PlusPrimaryCyan from './svgs/plus_primary_cyan.svg';
 import MinusPrimaryCyan from './svgs/minus_primary_cyan.svg';
 import Camera from './svgs/camera.svg';
 import Cart from './svgs/cart.svg';
+import CartSmall from './svgs/cart-small.svg';
 import Search from './svgs/search.svg';
 import CameraBlue from './svgs/camera_cyan.svg';
 import DeleteRed from './svgs/delete.svg';
@@ -121,6 +123,9 @@ import VideoPlayIcon from './svgs/video-play.svg';
 import ESBG from './svgs/es-bg.svg';
 import ESBG1 from './pngs/es_bg.png';
 import Whatsapp3D from './pngs/whatsapp3d.png';
+import WhatsAppIconWhite from './svgs/whatsapp-icon-white.svg';
+import AddedToCart from './svgs/added-to-cart.svg';
+
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -191,6 +196,7 @@ export const SVGS = {
   SearchIcon,
   CartIconOrder,
   RightArrow,
+  RightArrowBlue,
   OrderSuccess,
   LeftArrowWhite,
   ZotokLogoGreen,
@@ -207,6 +213,7 @@ export const SVGS = {
   MinusPrimaryCyan,
   Camera,
   Cart,
+  CartSmall,
   ListView: ListView,
   GridView: GridView,
   Search,
@@ -237,6 +244,8 @@ export const SVGS = {
   CloseIconBlack,
   VideoPlayIcon,
   ESBG,
+  WhatsAppIconWhite,
+  AddedToCart,
 };
 
 export const PNGS = {

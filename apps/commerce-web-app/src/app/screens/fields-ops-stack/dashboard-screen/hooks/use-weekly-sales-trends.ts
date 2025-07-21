@@ -7,11 +7,14 @@ import {
   useLazyGetAllGroupsQuery,
   useLazyGetAllSegmentsQuery,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { weeklySalesDummyData } from '../utils/dummyData';
+import { formatIndianCurrency } from '../utils/commonFunctions';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = currentDate.getMonth();
+
 export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
@@ -25,6 +28,9 @@ export const useWeeklySalesTrends = () => {
   const [selectedFolderId, setSelectedFolderId] = useState<string | undefined>(
     undefined
   );
+  const [selectedFolderName, setSelectedFolderName] = useState<
+    string | undefined
+  >(undefined);
   const [yearAndMonth, setYearAndMonth] = useState<{
     year: number;
     month: number;
@@ -33,16 +39,22 @@ export const useWeeklySalesTrends = () => {
     month: currentMonth,
   });
   const data = useMemo(
-    () => getWeeklySalesReportAPIResponse?.data,
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data
+        : weeklySalesDummyData,
     [getWeeklySalesReportAPIResponse]
   );
   const weeks = useMemo(
-    () => getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || [],
+    () =>
+      getWeeklySalesReportAPIResponse.data?.week?.length
+        ? getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || []
+        : weeklySalesDummyData.week.map((w) => w.name),
     [getWeeklySalesReportAPIResponse]
   );
 
   const toLakhs = (value: string) =>
-    Math.round(((parseFloat(value) || 0) / 100000) * 10) / 10;
+    Math.round(((parseFloat(value) || 0) / 100 / 100000) * 10) / 10;
   const fetchSegmentsData = async (search: string) => {
     const response = await getSegmentsAPI({
       sellerWorkspaceId: workspaceId,
@@ -60,6 +72,7 @@ export const useWeeklySalesTrends = () => {
   };
   const option: EChartsOption = {
     tooltip: {
+      show: (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       trigger: 'axis',
       backgroundColor: '#fff',
       borderColor: '#ddd',
@@ -77,8 +90,7 @@ export const useWeeklySalesTrends = () => {
         const weekData = data?.week[dataIndex];
 
         if (!weekData) return '';
-
-        const location = 'Gachibowli';
+        const location = selectedFolderName || '';
         const safe = (val: string | undefined) =>
           val && val !== '' ? val : '--';
 
@@ -106,27 +118,29 @@ export const useWeeklySalesTrends = () => {
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
-              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">₹${toLakhs(
+              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${formatIndianCurrency(
                 safe(weekData.totalSalesValue)
-              )} Lakhs</span></span>
+              )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #A0D911; border-radius: 1px;"></div>
-              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">₹${toLakhs(
+              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${formatIndianCurrency(
                 safe(weekData.totalFieldSales)
-              )} Lakhs</span></span>
+              )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #F95F53; border-radius: 50%;"></div>
-              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">₹${toLakhs(
+              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${formatIndianCurrency(
                 safe(weekData.totalInvoiceValue)
-              )} Lakhs</span></span>
+              )}</span></span>
             </div>
           </div>
         `;
       },
     },
     legend: {
+      selectedMode:
+        (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       data: [
         'Meetings Planned',
         'Meetings Achieved',
@@ -205,10 +219,12 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => Number(w.meetingsPlanned)) || [],
         smooth: true,
+        symbol: `image://${SHARED_SVGS.YellowCircleFill}`,
         lineStyle: {
           type: 'dashed',
           color: '#F9C543',
         },
+        symbolSize: 8,
         itemStyle: {
           color: '#F9C543',
         },
@@ -219,7 +235,7 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => Number(w.meetingsAchieved)) || [],
         smooth: true,
-        symbol: 'triangle',
+        symbol: `image://${SHARED_SVGS.BlueTriangleFill}`,
         symbolSize: 8,
         itemStyle: {
           color: '#2C7BE5',
@@ -231,7 +247,7 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => toLakhs(w.totalSalesValue)) || [],
         smooth: true,
-        symbol: 'diamond',
+        symbol: `image://${SHARED_SVGS.GreenDiamondFill}`,
         symbolSize: 8,
         itemStyle: {
           color: '#00B96B',
@@ -243,10 +259,10 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => toLakhs(w.totalFieldSales)) || [],
         smooth: true,
-        symbol: 'square',
+        symbol: `image://${SHARED_SVGS.GreenSquareOutlined}`,
         symbolSize: 8,
         itemStyle: {
-          color: '#A0D911',
+          color: '#50C796',
         },
         yAxisIndex: 1,
       },
@@ -255,7 +271,7 @@ export const useWeeklySalesTrends = () => {
         type: 'line',
         data: data?.week.map((w) => toLakhs(w.totalInvoiceValue)) || [],
         smooth: true,
-        symbol: 'circle',
+        symbol: `image://${SHARED_SVGS.RedCircleOutlined}`,
         symbolSize: 8,
         itemStyle: {
           color: '#F95F53',
@@ -266,22 +282,23 @@ export const useWeeklySalesTrends = () => {
   };
 
   useEffect(() => {
-    if (allRoutesResponse.isLoading) return;
-    getWeeklySalesReportAPI({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        month: `${yearAndMonth.year}-${
-          yearAndMonth.month < 9
-            ? '0' + (yearAndMonth.month + 1)
-            : yearAndMonth.month + 1
-        }`,
-        routeId: selectedFolderId,
-        dynamicSegmentId:
-          selectedSegment.id === 'all' ? '' : selectedSegment.id,
-      },
-    });
+    if (!allRoutesResponse.isLoading) {
+      getWeeklySalesReportAPI({
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          month: `${yearAndMonth.year}-${
+            yearAndMonth.month < 9
+              ? '0' + (yearAndMonth.month + 1)
+              : yearAndMonth.month + 1
+          }`,
+          routeId: selectedFolderId || '',
+          dynamicSegmentId:
+            selectedSegment.id === 'all' ? '' : selectedSegment.id,
+        },
+      });
+    }
   }, [yearAndMonth, selectedSegment, selectedFolderId, allRoutesResponse]);
 
   useEffect(() => {
@@ -293,6 +310,7 @@ export const useWeeklySalesTrends = () => {
   useEffect(() => {
     if (allRoutesResponse.isSuccess) {
       setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
+      setSelectedFolderName('All Routes');
     }
   }, [allRoutesResponse]);
   return {
@@ -306,5 +324,6 @@ export const useWeeklySalesTrends = () => {
     setSelectedFolderId,
     yearAndMonth,
     setYearAndMonth,
+    setSelectedFolderName,
   };
 };

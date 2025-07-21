@@ -122,19 +122,25 @@ export const updateLatestAuditLogDate = async (
   prefs: Preferences
 ): Promise<void> => {
   if (ordersArray?.length) {
-    const auditTimestamps = ordersArray.map(
-      (order: SalesOrder) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-    );
-    const latestTimestamp = Math.max(...auditTimestamps);
+    const auditTimestamps = ordersArray
+      .map(
+        (order: SalesOrder) =>
+          Number(order?.auditLogData?.auditLogTimestamp) || 0
+      )
+      .filter((timestamp) => timestamp > 0); // Only consider valid timestamps
 
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...prefs,
-      settings: {
-        ...prefs?.settings,
-        latestAuditLogDate: latestTimestamp,
-      },
-    });
+    if (auditTimestamps.length > 0) {
+      const latestTimestamp = Math.max(...auditTimestamps);
+
+      // @ts-ignore
+      await window.electron?.setPreferences({
+        ...prefs,
+        settings: {
+          ...prefs?.settings,
+          latestAuditLogDate: latestTimestamp,
+        },
+      });
+    }
   }
 };
 

@@ -9,6 +9,7 @@ import {
   getActiveTourModuleIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { getS3AssetUrl } from '@zonofi/common';
 
 export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
   expanded,
@@ -60,7 +61,12 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                   </span>
                 )}
                 <div className="sidebar-campaign-checklist-title-row">
-                  <SHARED_SVGS.PublishCampaignComp width={22} height={22} />
+                  <img
+                    src={getS3AssetUrl('PublishCampaign.svg')}
+                    alt=""
+                    width={22}
+                    height={22}
+                  />
                   <span className="primary-font-semibold sidebar-campaign-checklist-title-text-white">
                     Publish Campaign
                   </span>
@@ -97,7 +103,12 @@ export const SidebarCampaignChecklist: React.FC<SidebarChecklistProps> = ({
                 </span>
               )}
               <div className="sidebar-campaign-checklist-title-row">
-                <SHARED_SVGS.PublishCampaignComp width={22} height={22} />
+                <img
+                  src={getS3AssetUrl('PublishCampaign.svg')}
+                  alt=""
+                  width={22}
+                  height={22}
+                />
                 <span className="primary-font-semibold sidebar-campaign-checklist-title-text">
                   Publish Campaign
                 </span>

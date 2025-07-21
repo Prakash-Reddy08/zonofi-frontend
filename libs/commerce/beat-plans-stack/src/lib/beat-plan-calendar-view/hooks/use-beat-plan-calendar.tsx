@@ -81,6 +81,8 @@ export function useBeatPlanCalendar({
   );
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [isOpenActivities, setIsOpenActivities] = useState(false);
+  const [selectedRoute, setSelectedRoute] = useState('');
+  const [selectedMember, setSelectedMember] = useState('');
 
   const { getLocation } = useGoogleAddress();
 
@@ -173,22 +175,38 @@ export function useBeatPlanCalendar({
 
   useEffect(() => {
     if (currentMonth || selectedFolderId || selectedRouteIds) {
+      setIsOpenActivities(false);
       onFetchByRoute(selectedRouteIds, selectedFolderId, monthStart, monthEnd);
     }
   }, [currentMonth, selectedFolderId, selectedRouteIds]);
 
   useEffect(() => {
-    getUserColckIn({
-      sellerWorkspaceId: workSpace.id,
-      teamMemberId: '',
-      startDate: moment(hoveredEvents?.[0]?.date)
-        ?.format('YYYY-MM-DD')
-        ?.toString(),
-      endDate: moment(hoveredEvents?.[0]?.date)
-        ?.add(1, 'day')
-        ?.format('YYYY-MM-DD')
-        .toString(),
-    });
+    // getUserColckIn({
+    //   sellerWorkspaceId: workSpace.id,
+    //   teamMemberId: '',
+    //   startDate: moment(hoveredEvents?.[0]?.date)
+    //     ?.format('YYYY-MM-DD')
+    //     ?.toString(),
+    //   endDate: moment(hoveredEvents?.[0]?.date)
+    //     ?.format('YYYY-MM-DD')
+    //     .toString(),
+    // });
+    if (hoveredEvents?.[0]?.resource) {
+      setSelectedMember(
+        hoveredEvents?.[0]?.resource?.member?.teamMemberName ?? ''
+      );
+      setSelectedRoute(
+        `Routes: ${hoveredEvents?.[0]?.resource?.route
+          ?.slice(0, 3)
+          ?.map((x) => x?.name)
+          ?.join(',')} ${
+          hoveredEvents?.[0]?.resource?.route?.length > 3
+            ? `+ ${hoveredEvents?.[0]?.resource?.route?.length - 3}`
+            : ''
+        }`
+      );
+      getUserActivity(hoveredEvents?.[0]?.resource?.member?.teamMemberId);
+    }
   }, [hoveredEvents]);
 
   const getLocationStatus = (locationStatus: any) => {
@@ -234,6 +252,20 @@ export function useBeatPlanCalendar({
   }, [useActivityRes]);
 
   const getUserActivity = (teamMemberId?: string) => {
+    const data = hoveredEvents?.find(
+      (x) => x?.resource?.member?.teamMemberId === teamMemberId
+    );
+    const route = `Routes: ${data?.resource?.route
+      ?.slice(0, 3)
+      ?.map((x) => x?.name)
+      ?.join(',')} ${
+      data && data?.resource?.route?.length > 3
+        ? `+ ${data?.resource?.route?.length - 3}`
+        : ''
+    }`;
+
+    setSelectedRoute(route);
+
     getUserActivityReq({
       sellerWorkspaceId: workSpace.id,
       isSeller: workSpace.isSeller ?? true,
@@ -242,7 +274,6 @@ export function useBeatPlanCalendar({
         ?.format('YYYY-MM-DD')
         ?.toString(),
       endDate: moment(hoveredEvents?.[0]?.date)
-        ?.add(1, 'day')
         ?.format('YYYY-MM-DD')
         .toString(),
     });
@@ -285,22 +316,22 @@ export function useBeatPlanCalendar({
     }
   };
 
-  useEffect(() => {
-    const data = useActivityRes?.data
-      ?.map((x) => x?.visits)
-      .flat()
-      ?.filter((visit) => visit.id === updateCustomer)
-      .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
-    data && setUpdateCustomerLatLng(data);
-    const fetchLocation = async () => {
-      if (data?.lat && data?.lng) {
-        const loc = await getLocation(Number(data?.lat), Number(data?.lng));
-        setLocation(loc);
-      }
-    };
+  // useEffect(() => {
+  //   const data = useActivityRes?.data
+  //     ?.map((x) => x?.visits)
+  //     .flat()
+  //     ?.filter((visit) => visit.id === updateCustomer)
+  //     .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
+  //   data && setUpdateCustomerLatLng(data);
+  //   const fetchLocation = async () => {
+  //     if (data?.lat && data?.lng) {
+  //       const loc = await getLocation(Number(data?.lat), Number(data?.lng));
+  //       setLocation(loc);
+  //     }
+  //   };
 
-    fetchLocation();
-  }, [updateCustomer]);
+  //   fetchLocation();
+  // }, [updateCustomer]);
 
   const selectedTeamMembers = hoveredEvents?.map((x) => ({
     value: x?.resource?.member?.teamMemberId,
@@ -344,5 +375,8 @@ export function useBeatPlanCalendar({
     setIsOpenActivities,
     getUserActivity,
     selectedTeamMembers,
+    selectedRoute,
+    selectedMember,
+    setSelectedMember,
   };
 }

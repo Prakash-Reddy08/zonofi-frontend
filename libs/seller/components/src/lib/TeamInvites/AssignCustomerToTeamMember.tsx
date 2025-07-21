@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   CustomerData,
   getAppliedFilters,
@@ -13,6 +13,7 @@ import {
   useDeleteTeamMemberOrCustomerMutation,
   updateSearchKey,
   dispatch,
+  useLazyGetTeamMemberCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -44,10 +45,10 @@ import Icon from 'react-native-easy-icon';
 interface AssignCustomerToTeamMemberProps {
   teamMemberId: string;
   actionType?: string;
-  assignedCustomerList: any[];
   handlePostAction: () => void;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
   toastMsg: TostMsg;
+  openAddActionModal: boolean;
 }
 
 const customersColumnConfig = {
@@ -65,23 +66,31 @@ export const AssignCustomerToTeamMember: React.FC<
   AssignCustomerToTeamMemberProps
 > = ({
   teamMemberId,
-  actionType = 'Remove',
-  assignedCustomerList,
+  actionType = 'Assign',
   handlePostAction,
   setToastMsg,
   toastMsg,
+  openAddActionModal,
 }) => {
-  console.log('teamMemberIdssss', teamMemberId, actionType);
   const { theme } = React.useContext(ThemeContext);
   const [fetchCustomers, customersResponse] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = React.useState(0);
+  const [updateActionType, setUpdateActionType] = useState<string>(actionType);
+  const [AssignCustomerStartRecord, setAssignedCustomerStartRecord] =
+    useState(0);
+
+  const [fetchAssignedCustomers, fetchAssignedCustomerResponse] =
+    useLazyGetTeamMemberCustomersQuery();
+  const [assignCustomerEndRecord, setAssignedCustomerEndRecord] = useState(0);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [pageSize, setPageSize] = React.useState(20);
   const [pageNo, setPageNo] = React.useState(1);
+  const [assignedCustomerPageSize, setAssignedCustomerPageSize] = useState(20);
+  const [assignedCustomerPageNo, setAssignedCustomerPageNo] = useState(1);
 
   const [openWarningModal, setOpenWarningModal] = React.useState(false);
   const [assignTeamMemberOrCustomer, assignTeamMemberOrCustomerRes] =
@@ -98,6 +107,41 @@ export const AssignCustomerToTeamMember: React.FC<
       teamMemberIds: [teamMemberId],
     });
   };
+  const [assignedCustomerCount, setAssignedCustomerCount] = useState(0);
+
+  const [assignedCustomerList, setAssignedCustomerList] = useState([]);
+  console.log(openAddActionModal, 'returnthe open');
+
+  // React.useEffect(() => {
+  //   setAssignedCustomerList(fetchAssignedCustomerResponseDetails);
+  // }, [fetchAssignedCustomerResponseDetails]);
+
+  const teamMemberAssignFn = (id) => {
+    fetchAssignedCustomers({
+      params: {
+        teamMemberId: id,
+        includePendingInvites: true,
+        sellerWorkspaceId: workspaceId,
+        pageSize: assignedCustomerPageSize,
+        pageNo: assignedCustomerPageNo,
+      },
+    });
+  };
+
+  React.useEffect(() => {
+    if (fetchAssignedCustomerResponse?.isSuccess) {
+      setAssignedCustomerList(fetchAssignedCustomerResponse?.data?.data ?? []);
+      setAssignedCustomerCount(
+        fetchAssignedCustomerResponse?.data?.pagination?.totalCount
+      );
+      setUpdateActionType('Remove');
+    } else if (fetchAssignedCustomerResponse?.isError) {
+      setAssignedCustomerList([]);
+      setAssignedCustomerStartRecord(0);
+      setAssignedCustomerEndRecord(0);
+      setAssignedCustomerCount(0);
+    }
+  }, [fetchAssignedCustomerResponse]);
 
   const assignedCustomerIds = assignedCustomerList?.map((x) => x?.id);
 
@@ -109,10 +153,34 @@ export const AssignCustomerToTeamMember: React.FC<
     });
   };
 
+  React.useEffect(() => {
+    if (fetchAssignedCustomerResponse?.data) {
+      const {
+        currentPage = 0,
+        pageSize = 0,
+        totalCount = 0,
+      } = fetchAssignedCustomerResponse?.data?.pagination || {};
+
+      const startRecordCal = currentPage
+        ? currentPage > 1
+          ? (currentPage - 1) * pageSize + 1
+          : 1
+        : 0;
+
+      const endRecordCal = Math.min(currentPage * pageSize, totalCount);
+      setAssignedCustomerStartRecord(startRecordCal);
+      setAssignedCustomerEndRecord(endRecordCal);
+    }
+  }, [fetchAssignedCustomerResponse?.data]);
+
   const searchTerm = useAppSelector(getSearchKey);
   const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
+    if (selectedTab === 0) {
+      setPageSize(pageSize);
+      setPageNo(1);
+    }
+    setAssignedCustomerPageNo(1);
+    setAssignedCustomerPageSize(pageSize);
   };
 
   const tabs = [
@@ -121,8 +189,33 @@ export const AssignCustomerToTeamMember: React.FC<
   ];
 
   React.useEffect(() => {
+    fetchAssignedCustomers({
+      params: {
+        teamMemberId: teamMemberId,
+        includePendingInvites: true,
+        sellerWorkspaceId: workspaceId,
+        pageSize: assignedCustomerPageSize,
+        pageNo: assignedCustomerPageNo,
+      },
+    });
+  }, []);
+
+  React.useEffect(() => {
     setSelectedIds([]);
+
+    if (selectedTab === 1) {
+      setAssignedCustomerList([]);
+      teamMemberAssignFn(teamMemberId);
+    }
   }, [selectedTab]);
+
+  React.useEffect(() => {
+    teamMemberAssignFn(teamMemberId);
+  }, [assignedCustomerPageNo, assignedCustomerPageSize]);
+
+  React.useEffect(() => {
+    if (openAddActionModal) teamMemberAssignFn(teamMemberId);
+  }, [openAddActionModal]);
 
   const getCustomerData = async (eventType?: string) => {
     let payloadObj: any = {
@@ -408,7 +501,7 @@ export const AssignCustomerToTeamMember: React.FC<
     checkboxData
   );
   const rightActions: HeaderFeatures[] =
-    selectedTab === 0 ? ['search', 'filter', 'pagination'] : ['other'];
+    selectedTab === 0 ? ['search', 'filter', 'pagination'] : ['pagination'];
   const leftActions: HeaderFeatures[] = ['heading', 'newTabs'];
   return (
     <LinearGradientCard
@@ -431,13 +524,29 @@ export const AssignCustomerToTeamMember: React.FC<
             paddingLeft: 10,
           }}
           pagination={{
-            startRecord: customersResponse?.data?.startRecord,
-            endRecord: customersResponse?.data?.endRecord,
-            totalRecords: customersResponse?.data?.totalCount,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(customersResponse?.data?.totalCount / pageSize),
-            pageSize: pageSize,
+            startRecord:
+              selectedTab === 0
+                ? customersResponse?.data?.startRecord
+                : AssignCustomerStartRecord,
+            endRecord:
+              selectedTab === 0
+                ? customersResponse?.data?.endRecord
+                : assignCustomerEndRecord,
+            totalRecords:
+              selectedTab === 0
+                ? customersResponse?.data?.totalCount
+                : assignedCustomerCount,
+            setPageNo:
+              selectedTab === 0 ? setPageNo : setAssignedCustomerPageNo,
+            pageNo: selectedTab === 0 ? pageNo : assignedCustomerPageNo,
+            lastPage:
+              selectedTab === 0
+                ? Math.ceil(customersResponse?.data?.totalCount / pageSize) ?? 0
+                : Math.ceil(
+                    fetchAssignedCustomerResponse?.data?.pagination
+                      ?.totalCount / pageSize
+                  ) ?? 0,
+            pageSize: selectedTab === 0 ? pageSize : assignedCustomerPageSize,
             setPageSize: onSelectPage,
           }}
           tabs={{
@@ -491,7 +600,7 @@ export const AssignCustomerToTeamMember: React.FC<
               zIndex: -1,
             }}
           />
-          {actionType === 'Remove' && data?.length === 0 && (
+          {updateActionType === 'Remove' && data?.length === 0 && (
             <EmptyView
               subHeader={''}
               image={Z_PNGS.PeopleGray}
@@ -519,7 +628,8 @@ export const AssignCustomerToTeamMember: React.FC<
                 if (selectedTab === 0) {
                   onAddMember(selectedIds);
                 } else {
-                  setOpenWarningModal(true);
+                  onRemoveMember(selectedIds);
+                  teamMemberAssignFn(teamMemberId);
                 }
               }}
               gradientColors={Object.values(theme.gradientButton)}
@@ -552,7 +662,7 @@ export const AssignCustomerToTeamMember: React.FC<
         open={openWarningModal}
         onClose={() => setOpenWarningModal(false)}
         heading={'Warning!'}
-        content={`Are you sure you want to ${actionType.toLocaleLowerCase()} this customer from the list`}
+        content={`Are you sure you want to ${updateActionType.toLocaleLowerCase()} this customer from the list`}
         cancelButton={{
           text: 'Discard',
           onPress: () => setOpenWarningModal(false),

@@ -295,6 +295,47 @@ export default class App {
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
 
+    function initializeCronJobsOnStartup() {
+      try {
+        console.log('Initializing cron jobs on app startup...');
+        const savedPreferences = loadPreferences();
+
+        if (
+          savedPreferences?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferences?.settings?.frequency > 0
+        ) {
+          console.log(
+            'Found automatic sync configuration, initializing cron jobs...'
+          );
+
+          const selectedErpType = savedPreferences?.userData?.selectedErpType;
+          if (selectedErpType === 'TALLY') {
+            console.log('Initializing TALLY cron jobs...');
+            initializeSyncJob();
+            initializeTallySalesOrderSync();
+          } else if (selectedErpType === 'CUSTOM') {
+            console.log('Initializing CUSTOM cron jobs...');
+            initializeSyncNowJob();
+            initializeCustomSalesOrderSync();
+          } else {
+            console.log('Unknown ERP type:', selectedErpType);
+          }
+
+          console.log('Cron jobs initialized successfully on startup');
+        } else {
+          console.log(
+            'No automatic sync configuration found or frequency is 0, skipping cron job initialization'
+          );
+        }
+      } catch (error) {
+        console.error('Error initializing cron jobs on startup:', error);
+      }
+    }
+
+    setTimeout(() => {
+      initializeCronJobsOnStartup();
+    }, 2000);
+
     ipcMain.handle(
       'getVoucherAlterIds',
       async (event, { hostname, xmlReqData }) => {
@@ -1704,6 +1745,9 @@ export default class App {
     });
 
     ipcMain.handle('initializeAutomaticSync', () => {
+      // This is called manually from the renderer when settings are saved
+      // It reinitializes cron jobs with current settings
+      console.log('Manual cron job initialization triggered from renderer');
       initializeSyncJob();
       initializeSyncNowJob();
       initializeTallySalesOrderSync();
@@ -2327,6 +2371,126 @@ export default class App {
       }
     }
 
+    ipcMain.handle(
+      'saveSalesOrdersJson',
+      async (_event, { syncType, orders }) => {
+        try {
+          console.log('inside');
+          console.log('syncType', syncType);
+          console.log('orders', orders);
+
+          const savedPreferencesconfig = loadPreferences();
+          const latestDateTimeStamp = savedPreferencesconfig?.settings
+            ?.latestAuditLogDate
+            ? new Date(
+                savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
+                  ? savedPreferencesconfig?.settings?.latestAuditLogDate
+                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+              )
+                .toISOString()
+                .replace('T', '_')
+                .replace(/:/g, '-')
+                .replace('Z', '')
+            : '';
+
+          const userDataPath = app.getPath('userData');
+          const salesOrderFolderPath = path.join(
+            userDataPath,
+            `salesOrderHistory${syncType}`
+          );
+
+          if (!fs.existsSync(salesOrderFolderPath)) {
+            fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+          }
+
+          const jsonFileName = `${latestDateTimeStamp}.json`;
+          const jsonFilePath = path.join(salesOrderFolderPath, jsonFileName);
+          fs.writeFileSync(
+            jsonFilePath,
+            JSON.stringify(orders, null, 2),
+            'utf8'
+          );
+
+          const metaDataFilePath = path.join(
+            salesOrderFolderPath,
+            'metaData.json'
+          );
+
+          let metaData: { timestamp: string }[] = [];
+          if (fs.existsSync(metaDataFilePath)) {
+            const existingData = fs.readFileSync(metaDataFilePath, 'utf8');
+            metaData = JSON.parse(existingData);
+          }
+
+          if (
+            !metaData.some((entry) => entry.timestamp === latestDateTimeStamp)
+          ) {
+            metaData.push({ timestamp: latestDateTimeStamp });
+          }
+
+          fs.writeFileSync(
+            metaDataFilePath,
+            JSON.stringify(metaData, null, 2),
+            'utf8'
+          );
+
+          console.log(`Sales order JSON file saved at: ${jsonFilePath}`);
+          console.log(`MetaData JSON file updated at: ${metaDataFilePath}`);
+
+          return { success: true, jsonFilePath, metaDataFilePath };
+        } catch (error) {
+          console.error('Error saving files:', error);
+          return { success: false, error: error.message };
+        }
+      }
+    );
+
+    ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('savedPreferencesconfiged', savedPreferencesconfig);
+      const selectedFolderPath =
+        savedPreferencesconfig?.settings?.salesFolderPath;
+      const latestAuditLogDate =
+        savedPreferencesconfig?.settings?.latestAuditLogDate;
+      console.log('SalesselectedFolderPath', selectedFolderPath);
+
+      if (!selectedFolderPath) {
+        return { success: false, error: 'No folder selected' };
+      }
+
+      try {
+        const salesOrderFolderPath = path.join(
+          selectedFolderPath,
+          'Sales Order'
+        );
+
+        if (!fs.existsSync(salesOrderFolderPath)) {
+          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+        }
+
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const csvContent = XLSX.utils.sheet_to_csv(worksheet);
+
+        const timestamp = new Date()
+          .toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })
+          .replace(/[/:]/g, '-')
+          .replace(/,/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        console.log('timestamp', timestamp);
+        const temp = `SalesOrders_${timestamp}.csv`;
+        const filePath = path.join(salesOrderFolderPath, temp);
+
+        fs.writeFileSync(filePath, csvContent, 'utf8');
+
+        return { success: true, filePath };
+      } catch (error) {
+        console.error('Error saving CSV file:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
     ipcMain.handle('get-metadata', async (_, erpSystemCode) => {
       try {
         console.log('Fetching metadata for:', erpSystemCode);
@@ -2351,5 +2515,53 @@ export default class App {
         return [];
       }
     });
+
+    ipcMain.handle(
+      'createExcelFile',
+      async (event, uploadStatus: { fileName: string; status: string }[]) => {
+        try {
+          const worksheetData = uploadStatus.map(({ fileName, status }) => ({
+            FileName: fileName,
+            Status: status,
+          }));
+
+          const timestamp = new Date().toISOString().split('T')[0];
+          const userDataPath = app.getPath('userData');
+          const savePath = path.join(
+            userDataPath,
+            `upload_status_${timestamp}.xlsx`
+          );
+          console.log('savePath', savePath);
+
+          let existingData: any[] = [];
+
+          if (fs.existsSync(savePath)) {
+            const workbook = XLSX.readFile(savePath);
+            const worksheet = workbook.Sheets['Upload Status'];
+
+            if (worksheet) {
+              existingData = XLSX.utils.sheet_to_json(worksheet);
+            }
+          }
+
+          const combinedData = [...existingData, ...worksheetData];
+
+          const newWorksheet = XLSX.utils.json_to_sheet(combinedData);
+          const newWorkbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(
+            newWorkbook,
+            newWorksheet,
+            'Upload Status'
+          );
+
+          XLSX.writeFile(newWorkbook, savePath);
+
+          return { success: true, path: savePath };
+        } catch (error) {
+          console.error('Error generating Excel file:', error);
+          return { success: false, error: error.message };
+        }
+      }
+    );
   }
 }

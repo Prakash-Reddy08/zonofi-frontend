@@ -218,8 +218,16 @@ const DRAWER_ITEMS: DrawerItems[] = [
         route: SELLER_WEBAPP_ROUTES.PRICING,
       },
       {
-        label: 'Share Availability',
+        label: 'Share Catalog',
         route: SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY,
+      },
+      {
+        label: 'Customer Pricing',
+        route: SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING,
+      },
+      {
+        label: 'CFA Pricing',
+        route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
       },
     ],
   },

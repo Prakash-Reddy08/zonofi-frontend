@@ -264,7 +264,6 @@ export const useOrderList = () => {
     data: ordersData,
     pageNo,
     lastItemRef,
-    resetAll,
     isPageLoading,
     onScroll,
   } = usePaginatedList<OrderDataResponse>({

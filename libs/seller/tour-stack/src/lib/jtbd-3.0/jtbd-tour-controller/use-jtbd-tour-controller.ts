@@ -72,8 +72,8 @@ export const useJTBDTourController = () => {
           data: {
             ...step?.data,
             onClick: () => {
-              step?.data?.onClick();
               tooltipBtnClick();
+              step?.data?.onClick();
             },
             secondaryBtnClick: createTrailOrder,
           },
@@ -84,8 +84,8 @@ export const useJTBDTourController = () => {
           data: {
             ...step?.data,
             onClick: () => {
-              step?.data?.onClick();
               tooltipBtnClick();
+              step?.data?.onClick();
             },
           },
         };

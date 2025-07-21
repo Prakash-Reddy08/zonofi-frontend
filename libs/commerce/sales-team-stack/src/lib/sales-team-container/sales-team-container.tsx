@@ -258,7 +258,7 @@ export const SalesTeamContainer: React.FC = () => {
   return (
     <div className="sales-team-container">
       <CustomHeader
-        left={['heading']}
+        left={[]}
         right={[
           'search',
           'filter',
@@ -293,10 +293,6 @@ export const SalesTeamContainer: React.FC = () => {
           marginLeft: 12,
           lineHeight: 20,
           color: '#595959',
-        }}
-        heading={{
-          text: 'Last Updated at 7th July, 2025 05:14:17 AM',
-          fontSize: 14,
         }}
         refreshOnClickEvent={fetchTeamMembersApi}
         extraJSXElements={[

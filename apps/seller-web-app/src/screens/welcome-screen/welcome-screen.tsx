@@ -5,8 +5,11 @@ import {
   dispatch,
   getCurrentStepId,
   getJTBDDataFromFirebase,
+  getJTBDEvents,
   getTourDataFromFirbase,
+  getWorkspaceId,
   JTBDTourData,
+  updateCurrentJTBDEvent,
   updateCurrentStepId,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
@@ -15,6 +18,7 @@ import {
   updateIsTourActive,
   updateJTBDEvents,
   useAppSelector,
+  useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { WelcomeHighlightCard } from '@zonofi/seller-components';
@@ -35,8 +39,11 @@ type Status = 'in-progress' | 'not-started' | 'completed';
 export const WelcomeScreen = () => {
   const navigate = useNavigate();
   const currentStepId = useAppSelector(getCurrentStepId);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
   const tourData = useAppSelector(getTourDataFromFirbase);
+  const jtbdEvents = useAppSelector(getJTBDEvents);
+  const [fetchEventReq] = useFetchEventsMutation();
 
   const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
     {
@@ -84,6 +91,7 @@ export const WelcomeScreen = () => {
         if (item?.navigateUrl) {
           navigate(item?.navigateUrl);
         } else {
+          dispatch(updateCurrentJTBDEvent('view-products'));
           dispatch(updateCurrentStepId('view-products'));
           dispatch(updateCurrentTooltipId('view-products'));
           navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
@@ -125,38 +133,15 @@ export const WelcomeScreen = () => {
     },
   ];
 
-  const fetchEventsData = (jtbdData: JTBDTourData) => {
-    const events = jtbdData?.groups?.flatMap((group) =>
-      group?.items?.map((item) => item?.event)
-    );
-    dispatch(updateJTBDEvents(events));
-  };
-
   useEffect(() => {
-    if (jtbdDataFromFirebase) {
-      const data = jtbdDataFromFirebase?.[0];
-      const jtbdData = {
-        title: data?.title,
-        groups: data?.groups?.map((group) => {
-          return {
-            title: group?.title,
-            order: group?.order,
-            items: group?.items?.map((item) => {
-              return {
-                title: item?.title,
-                event: item?.event,
-                order: item?.order,
-                stepId: item?.stepId,
-                tooltipConfig: item?.tooltipConfig,
-                navigateUrl: item?.navigateUrl,
-              };
-            }),
-          };
-        }),
-      };
-
-      fetchEventsData(jtbdData);
-    }
+    fetchEventReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        events: jtbdEvents,
+      },
+    });
   }, []);
 
   return (

@@ -1,5 +1,10 @@
 import React from 'react';
-import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import {
+  FilterButton,
+  FilterModal,
+  ProductList,
+  useProductList,
+} from '@zonofi/seller-hub';
 import { BaseLayout } from '../../layout';
 import {
   dispatch,
@@ -32,6 +37,8 @@ export const ProductAvailablityScreen: React.FC = () => {
     selectedProducts,
     onSelectProduct,
     setSelectedProducts,
+    filterIndex,
+    setFilterIndex,
     sharing,
     setSharing,
   } = useProductList();
@@ -47,7 +54,10 @@ export const ProductAvailablityScreen: React.FC = () => {
           },
           {
             icon: <FilterButton route={FilterRoute.Product} />,
-            onPress: () => setShowFilter(true),
+            onPress: () => {
+              setFilterIndex(0);
+              setShowFilter(true);
+            },
           },
           ...(!sharing
             ? [
@@ -85,10 +95,12 @@ export const ProductAvailablityScreen: React.FC = () => {
           sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
         }
         total={total}
-        searchKey={searchKey}
+        searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
+        filterIndex={filterIndex}
+        setFilterIndex={setFilterIndex}
         isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}

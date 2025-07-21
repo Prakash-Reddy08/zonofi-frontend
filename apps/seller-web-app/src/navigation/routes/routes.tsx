@@ -43,6 +43,7 @@ function Routes() {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userData = useAppSelector(getUser);
   const [getUserChannelGroups] = useLazyGetUserChannelGroupsQuery();
+  const intercomAppId = getConfigValue('INTERCOM_APP_ID');
 
   const trackSessionStart = useCallback(() => {
     finService.trackEvent(TrackEventType.SESSION_START);
@@ -80,8 +81,8 @@ function Routes() {
   useEffect(() => {
     if (isAuthenticated && !isEmpty(workspaceId)) {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
-      finService.init('j0l85hdq', {
-        app_id: 'j0l85hdq',
+      finService.init(intercomAppId, {
+        app_id: intercomAppId,
         email: userData?.email,
         name: userData?.firstName + ' ' + userData?.lastName,
         user_id: userData?.id,

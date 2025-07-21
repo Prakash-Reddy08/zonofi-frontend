@@ -1,0 +1,29 @@
+.empty-view-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 230, 230, 0.6) 25%,
+    rgba(230, 240, 255, 0.6) 50%,
+    rgba(230, 255, 240, 0.6) 75%,
+    rgba(255, 255, 230, 0.6) 100%
+  );
+
+  backdrop-filter: blur(82px);
+  box-shadow: 0px 1px 7px 0px #6060601f inset;
+  padding: 20px 30px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 16px;
+  gap: 10px;
+  &-message {
+    color: #595959;
+  }
+}
