@@ -536,6 +536,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   return (
     <Drawer
       open={openAddDrawer}
+      transitionDuration={0}
       onClose={() => {
         onCloseAddProductDrawer(false);
         setOpenAddDrawer(false);
