@@ -83,13 +83,11 @@ export const useProductByCustomerList = () => {
   }, []);
 
   const categoryTree = useMemo(() => {
-    if (
-      !getProductsListApiResponse.data?.categoryTree?.[0] ||
-      !isEmpty(selectedCategories)
-    )
+    const rootCategory = getProductsListApiResponse?.data?.categoryTree?.find(
+      (category) => category?.categoryCode === '__root_category__'
+    );
+    if (!rootCategory || !isEmpty(selectedCategories))
       return prevCategoryTreeRef?.current;
-
-    const rootCategory = getProductsListApiResponse?.data?.categoryTree?.[0];
 
     const hasSingleChildWithChildren =
       rootCategory.children?.length === 1 &&
