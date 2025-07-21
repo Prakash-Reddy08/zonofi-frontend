@@ -94,14 +94,6 @@ export const SelectTemplateDrawer = ({
                   className="template-view-card-image"
                 />
                 <div className="template-view-card-body">
-                  <div className="template-view-card-body-text">
-                    <span className="template-view-card-body-text-heading primary-font-semibold">
-                      {view.title}
-                    </span>
-                    <span className="template-view-card-body-text-description">
-                      {view.description}
-                    </span>
-                  </div>
                   <img
                     src={
                       selectedTemplate === view.id
@@ -112,6 +104,14 @@ export const SelectTemplateDrawer = ({
                     width={24}
                     height={24}
                   />
+                  <div className="template-view-card-body-text">
+                    <span className="template-view-card-body-text-heading primary-font-semibold">
+                      {view.title}
+                    </span>
+                    <span className="template-view-card-body-text-description">
+                      {view.description}
+                    </span>
+                  </div>
                 </div>
               </div>
             );

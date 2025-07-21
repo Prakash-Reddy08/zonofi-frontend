@@ -154,7 +154,7 @@ export const ProductsScreen: React.FC = () => {
     openTemplateDrawer,
     onOpenTemplateDrawer,
     onCloseTemplateDrawer,
-    generanteCataloguePDF,
+    generateCataloguePDF,
     closeTemplateFooter,
     selectedTemplate,
     setSelectedTemplate,
@@ -669,7 +669,7 @@ export const ProductsScreen: React.FC = () => {
       {openTemplateDrawer && (
         <SelectTemplateDrawer
           onClose={onCloseTemplateDrawer}
-          onSave={generanteCataloguePDF}
+          onSave={generateCataloguePDF}
           selectedTemplate={selectedTemplate}
           setSelectedTemplate={setSelectedTemplate}
         />
@@ -678,6 +678,7 @@ export const ProductsScreen: React.FC = () => {
       <GeneratingFailedModal
         open={isGenerationFailed}
         onClose={() => setIsGenerationFailed(false)}
+        retry={generateCataloguePDF}
       />
       <GeneratingSuccessModal
         open={isGenerationSuccess}
