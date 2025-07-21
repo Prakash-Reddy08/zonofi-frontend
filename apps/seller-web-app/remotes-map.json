@@ -1,6 +1,6 @@
 {
-  "commerce-web-app": "https://d1zdrwk5cl2yz4.cloudfront.net/remoteEntry.js",
-  "comms-web-app": "https://d2cw6sl2ssxnsz.cloudfront.net/remoteEntry.js",
-  "super-admin-web-app": "https://dn7mvfq2zxejd.cloudfront.net/remoteEntry.js",
-  "support-web-app": "https://d27auggpy3wbyi.cloudfront.net/remoteEntry.js"
+  "commerce-web-app": "https://d2r9fvj81yecf.cloudfront.net/remoteEntry.js",
+  "comms-web-app": "https://d3abxyzhqog3bl.cloudfront.net/remoteEntry.js",
+  "super-admin-web-app": "https://d335l6cyh7p5i.cloudfront.net/remoteEntry.js",
+  "support-web-app": "https://d2xhrsyn4kr0kx.cloudfront.net/remoteEntry.js"
 }
