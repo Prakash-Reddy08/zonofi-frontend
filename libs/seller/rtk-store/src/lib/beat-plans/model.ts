@@ -360,18 +360,6 @@ export interface CustomerScheduleData {
   activity?: ThreadListChannel;
 }
 
-interface Customer {
-  name: string;
-  distributorCode: string;
-  id: string;
-  isActive: string;
-}
-
-interface Tag {
-  type: string;
-  value: string;
-}
-
 export interface RouteScheduleResponse {
   id: string;
   createdDate: string;
