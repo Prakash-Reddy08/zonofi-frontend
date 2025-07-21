@@ -4,7 +4,7 @@ import { ZoHubInputText } from '../../components/input/zo-hub-input/zo_hub_input
 import { ZoButton } from '@zonofi/zo-components/input/zo-button/zo-button';
 
 import './sign-up-now.scss';
-import { useSignUpNow } from '@zonofi/gandalf-utilities';
+import { useSignUpNow } from '../../hooks/use-signup-now';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { Button } from '@mui/material';
@@ -51,32 +51,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     setIsLoginScreen,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
   const navigate = useNavigate();
-  // const signupContent = [
-  //   {
-  //     text: 'Grow revenue from existing customers',
-  //     icon: PNGS.SignupIcon1,
-  //     background: 'linear-gradient(112deg, #E6F0FF -36.69%, #FCFCFC 64.54%);',
-  //     imageWidth: '34px',
-  //     imageHeight: '34px',
-  //     imageMargin: 0,
-  //   },
-  //   {
-  //     text: 'Activate GenAI bot on your existing number ',
-  //     icon: PNGS.SignupIcon2,
-  //     background: 'linear-gradient(112deg, #FFF7E6 -36.69%, #FCFCFC 64.54%)',
-  //     imageWidth: '24px',
-  //     imageHeight: '24px',
-  //     imageMargin: 10,
-  //   },
-  //   {
-  //     text: 'Win back inactive customers digitally',
-  //     icon: PNGS.SignupIcon3,
-  //     background: 'linear-gradient(112deg, #F4ECFF -36.69%, #FCFCFC 64.54%)',
-  //     imageWidth: '24px',
-  //     imageHeight: '24px',
-  //     imageMargin: 10,
-  //   },
-  // ];
 
   return (
     <SignUpContainer

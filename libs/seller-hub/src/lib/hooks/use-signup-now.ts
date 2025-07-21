@@ -17,16 +17,14 @@ import {
   // Workspace
   getSellerWorkspaceId,
   onAuthSuccess,
+  AuthChannel,
 } from '@zonofi/zono-money-store';
-import type { AuthChannel } from '@zonofi/seller-rtk-store';
-
 import { SellerDetails } from '@zonofi/zo-types';
 
 // import { finService } from '@zonofi/shared/finService'
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
-import { isEmpty } from 'lodash';
 
 export const useSignUpNow = ({
   onOtpVerified,
@@ -304,13 +302,6 @@ export const useSignUpNow = ({
         }
         const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
         localStorage.setItem('encodedData', encodedData);
-        trackEvent(JTBDEventType.SIGNUP_VERIFY_OTP, {
-          user_id: userData?.id,
-          email: userData?.email,
-          name: userData?.firstName + ' ' + userData?.lastName,
-          sellerWorkspaceId: workspaceId,
-          phoneNumber: userData?.mobile,
-        });
         onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect

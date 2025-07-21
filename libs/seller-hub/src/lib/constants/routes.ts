@@ -1,4 +1,5 @@
 export const SELLER_WEBAPP_ROUTES = {
+  LOGIN: '/login',
   SURVEY_FORM: '/form',
   ERROR_SCREEN: '/error-screen',
   CUSTOMERS_LIST: '/active-customers',
