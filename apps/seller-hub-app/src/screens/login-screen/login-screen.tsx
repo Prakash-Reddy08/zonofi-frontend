@@ -1,47 +1,17 @@
 import React, { useState } from 'react';
-import {
-  SignUpNow,
-  LoadingScreen,
-  ErrorScreen,
-  useLoginScreen,
-} from '@zonofi/seller-hub';
+import { SignUpNow, useLoginScreen } from '@zonofi/seller-hub';
 import './login-screen.scss';
 
 const LoginSignupScreen: React.FC = () => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const { navigate, stepFromPath, onUpdateValue, sellerDetails } =
-    useLoginScreen();
-  const renderStep = () => {
-    console.log('i am rendering step');
-    switch (stepFromPath) {
-      case 'login':
-      case 'verifyOtp':
-        console.log('i am rendering otp step');
-        return (
-          <SignUpNow
-            isWorkspaceApiLoading={false}
-            onUpdateValue={onUpdateValue}
-            sellerDetails={sellerDetails}
-            onOtpVerified={() => {
-              console.log('i am rendering otp verified');
-              navigate('/gstDetails', { replace: true });
-            }}
-          />
-        );
-      case 'loading':
-        return <LoadingScreen />;
-      case 'ERROR':
-        return <ErrorScreen />;
-      default:
-        return null;
-    }
-  };
+  const { onUpdateValue, sellerDetails } = useLoginScreen();
 
   return (
     <div
       className="sign-up"
       style={{
+        justifyContent: 'center',
         flex: 1,
       }}
     >
@@ -78,7 +48,14 @@ const LoginSignupScreen: React.FC = () => {
         className="sign-up-background"
         onLoad={() => setImageLoaded(true)}
       />
-      {renderStep()}
+      <SignUpNow
+        isWorkspaceApiLoading={false}
+        onUpdateValue={onUpdateValue}
+        sellerDetails={sellerDetails}
+        onOtpVerified={() => {
+          console.log('i am rendering otp verified');
+        }}
+      />
     </div>
   );
 };

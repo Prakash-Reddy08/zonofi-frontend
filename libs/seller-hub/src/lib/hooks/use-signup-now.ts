@@ -18,6 +18,9 @@ import {
   getSellerWorkspaceId,
   onAuthSuccess,
   AuthChannel,
+  updateUserRoles,
+  useLazyGetUserPermissionsQuery,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/zono-money-store';
 import { SellerDetails } from '@zonofi/zo-types';
 
@@ -25,9 +28,10 @@ import { SellerDetails } from '@zonofi/zo-types';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+import { SELLER_WEBAPP_ROUTES } from '../constants';
+import { isEmpty } from 'lodash';
 
 export const useSignUpNow = ({
-  onOtpVerified,
   onUpdateValue,
   sellerDetails,
 }: {
@@ -36,9 +40,6 @@ export const useSignUpNow = ({
   sellerDetails: SellerDetails;
 }) => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const step = searchParams.get('step');
-  const encodedAuthData = searchParams.get('data');
 
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
@@ -61,9 +62,7 @@ export const useSignUpNow = ({
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
-
-  const userData = useAppSelector(getUserData);
-  const workspaceId = useAppSelector(getSellerWorkspaceId);
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -205,12 +204,6 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
-    // finService.trackEvent( isLoginScreen ? 'login-verify-otp' : 'signup-verify-otp', {
-    //   user_id: userData?.id,
-    //   email: userData?.email,
-    //   name: userData?.firstName + ' ' + userData?.lastName,
-    //   sellerWorkspaceId: workspaceId,
-    // });
   }, [loginVal, otpToLogin, sellerDetails.isEmail, isLoginScreen]);
 
   const resendOTPInput = () => {
@@ -240,19 +233,9 @@ export const useSignUpNow = ({
   }, [loginVal, isLoginScreen]);
 
   useEffect(() => {
-    if (step === 'OTP') {
-      setShowOtpInput(true);
-    } else {
-      setShowOtpInput(false);
-    }
-  }, [step]);
-
-  useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
-      // Only allow email on login screen
-      if (sellerDetails.isEmail && isLoginScreen) {
+      if (sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
-          navigate('/verifyOtp');
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
@@ -261,10 +244,8 @@ export const useSignUpNow = ({
         } else if (sendOtpAPIResponse?.data?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.message);
         }
-      } else {
-        // For non-login screens, always use mobile
+      } else if (!sellerDetails.isEmail) {
         if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
-          navigate('/verifyOtp');
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
@@ -278,33 +259,40 @@ export const useSignUpNow = ({
         }
       }
     }
-  }, [sendOtpAPIResponse, isLoginScreen]);
+  }, [sendOtpAPIResponse]);
 
   useEffect(() => {
-    if (encodedAuthData) {
-      console.log('encodedAuthData: ', encodedAuthData);
-      const decodedData = JSON.parse(atob(encodedAuthData));
-      console.log('decodedData: ', decodedData);
-
-      dispatch(onAuthSuccess(decodedData));
-      dispatch(authenticate());
-      // TODO : Add the right route from sellerhub to navigate here.
-    } else if (verifyOtpAPIResponse?.isSuccess) {
+    if (verifyOtpAPIResponse?.isSuccess) {
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (!isLoginScreen) {
-        // Only allow email on login screen
-        if (sellerDetails.isEmail && isLoginScreen) {
-          onUpdateValue('emailId', loginVal || '');
-        } else {
-          // For non-login screens, always use mobile
-          onUpdateValue('phoneNumber', loginVal || '');
-        }
-        const encodedData = btoa(JSON.stringify(verifyOtpAPIResponse?.data));
-        localStorage.setItem('encodedData', encodedData);
-        onOtpVerified();
       } else if (isLoginScreen) {
         // Encrypt sensitive data before redirect
+        if (sellerDetails.isEmail) {
+          onUpdateValue('emailId', loginVal || '');
+        }
+
+        // Update user roles
+        !isEmpty(verifyOtpAPIResponse?.data?.workspaceRoles) &&
+          dispatch(
+            updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
+          );
+
+        if (verifyOtpAPIResponse?.data?.role === 'admin') {
+          dispatch(authenticate());
+          navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+        } else {
+          if (
+            !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
+          ) {
+            getUserPermissions()?.then((res) => {
+              console.log('permissions res from use-signup-now: ', res);
+            });
+          } else {
+            console.log('getUserPermissions called from use-signup-now');
+            getUserPermissions();
+          }
+        }
+
         const dataToTransfer = verifyOtpAPIResponse?.data;
         dispatch(onAuthSuccess(dataToTransfer));
 
@@ -320,20 +308,10 @@ export const useSignUpNow = ({
         console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         dispatch(authenticate());
-        // TODO : Add the right route from sellerhub to navigate here.
+        navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
       }
     }
-  }, [verifyOtpAPIResponse, encodedAuthData]);
-
-  // useEffect(() => {
-  //   if (workspacesResponse.isSuccess && workspacesResponse.data) {
-  //     if (!isEmpty(workspacesResponse.data)) {
-  //       dispatch(authenticate());
-  //       // TODO : change this route to sellerhub langing page after login
-  //       // navigate(ALL_ROUTES.WELCOME_PAGE.path);
-  //     }
-  //   }
-  // }, [workspacesResponse]);
+  }, [verifyOtpAPIResponse]);
 
   useEffect(() => {
     // Only allow email on login screen
@@ -344,11 +322,13 @@ export const useSignUpNow = ({
       setOtpToLogin(otpFromStore);
     }
   }, [otpFromStore, emailOtpFromStore, isLoginScreen]);
+
   useEffect(() => {
     if (showOtpInput) {
       setErrorMessage('');
     }
   }, [showOtpInput]);
+
   useEffect(() => {
     if (!showOtpInput) {
       return () => {};
@@ -385,6 +365,7 @@ export const useSignUpNow = ({
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
+
   useEffect(() => {
     if (location.pathname === '/login') {
       setIsLoginScreen(true);

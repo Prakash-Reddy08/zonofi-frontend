@@ -1,3 +1,4 @@
+import { getUserPermissions } from '@zonofi/seller-rtk-store';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   ScreenOrientationType,
@@ -283,4 +284,9 @@ export const getEmailOtp = createSelector(
 export const getLogInTracked = createSelector(
   getUserAuthState,
   (state) => state.loginTracked
+);
+
+export const getUserAuthPermissions = createSelector(
+  getUserAuthState,
+  (state) => state.userPermissions
 );

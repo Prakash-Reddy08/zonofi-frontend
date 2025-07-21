@@ -48,6 +48,10 @@ import {
   useGetConfigDetailsMutation,
   ConfigModule,
   updateCatalogConfig,
+  getIsAuthenticated,
+  getUserAuthPermissions,
+  useLazyGetUserPermissionsQuery,
+  updateUserPermissions,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -59,6 +63,7 @@ const OrderRoutes = [
 ];
 
 export const AppNavigator: React.FC = () => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -69,6 +74,8 @@ export const AppNavigator: React.FC = () => {
   const token = useAppSelector(getToken);
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
+  const userPermissions = useAppSelector(getUserAuthPermissions);
+  const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const workspace = useAppSelector(getSellerWorkspaceId);
 
   const clearParams = () => {
@@ -97,13 +104,25 @@ export const AppNavigator: React.FC = () => {
 
   useEffect(() => {
     if (token && sellerWorkspaceId) {
+      if (isEmpty(userPermissions)) {
+        getUserPermissionsReq()?.then((response) => {
+          if (!isEmpty(response)) {
+            console.log('permissions response', response);
+            dispatch(updateUserPermissions(response?.data || []));
+          }
+        });
+      }
+
       fetchWorkspaces()
         .unwrap()
         .then((response) => {
           const workspace = response.find((x) => x.id === sellerWorkspaceId);
+          console.log('workspaces response : ', response);
           if (workspace) {
+            console.log('updating workspace : ', workspace);
             dispatch(updateWorkspace(workspace));
           } else {
+            console.log('going to unauthorized screen');
             navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
@@ -121,7 +140,7 @@ export const AppNavigator: React.FC = () => {
             });
         });
     }
-  }, [sellerWorkspaceId, token]);
+  }, [sellerWorkspaceId, token, userPermissions]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -160,7 +179,7 @@ export const AppNavigator: React.FC = () => {
 
   return (
     <Routes>
-      {!isEmpty(workspace) && (
+      {!isEmpty(workspace) && isAuthenticated && (
         <>
           {/* Customers route */}
           <Route
@@ -252,15 +271,19 @@ export const AppNavigator: React.FC = () => {
       )}
 
       {/* Unauthorized/No route */}
-      <Route
-        path={SELLER_WEBAPP_ROUTES.LOGIN}
-        element={<LoginSignupScreen />}
-      />
-      <Route
-        path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
-        element={<UnauthorizedScreen />}
-      />
-      <Route path={'*'} element={<UnauthorizedScreen />} />
+      {!isAuthenticated && (
+        <>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.LOGIN}
+            element={<LoginSignupScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
+            element={<UnauthorizedScreen />}
+          />
+          <Route path={'*'} element={<UnauthorizedScreen />} />
+        </>
+      )}
     </Routes>
   );
 };

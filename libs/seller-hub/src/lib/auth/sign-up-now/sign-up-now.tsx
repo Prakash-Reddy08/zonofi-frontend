@@ -45,12 +45,10 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendOTPInput,
     setErrorMessage,
     inputErrors,
-    setInputErrors,
     validateInput,
     isLoginScreen,
     setIsLoginScreen,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
-  const navigate = useNavigate();
 
   return (
     <SignUpContainer
@@ -65,34 +63,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           <span className="primary-font-semibold seller-font-size-heading heading">
             {isLoginScreen ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
           </span>
-          {/* {!isLoginScreen && (
-            <span className="primary-font-regular seller-font-size-medium sub-heading-with-icons">
-              {signupContent.map((content, index) => (
-                <span
-                  key={index}
-                  className="sub-heading-with-icons-item"
-                  style={{ background: content.background }}
-                >
-                  {' '}
-                  <img
-                    style={{
-                      width: content.imageWidth,
-                      height: content.imageHeight,
-                      marginRight: `${content.imageMargin / 2}px`,
-                      marginLeft: `${content.imageMargin / 2}px`,
-                      marginTop: `${content.imageMargin / 2}px`,
-                      marginBottom: `${content.imageMargin / 2}px`,
-                    }}
-                    src={content.icon}
-                    alt={content.text}
-                  />{' '}
-                  <span className="primary-font-regular sub-heading-with-icons-item-text">
-                    {content.text}
-                  </span>
-                </span>
-              ))}
-            </span>
-          )} */}
           {isLoginScreen && (
             <span className="primary-font-regular seller-font-size-medium sub-heading">
               {isLoginScreen
@@ -298,40 +268,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </button>
             )}
         </div>
-
-        {!isLoginScreen && (
-          <span
-            style={{
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            onClick={() => {
-              setShowOtpInput(false);
-              setErrorMessage('');
-              setInputErrors({
-                isError: false,
-                errorMsg: '',
-              });
-              navigate('/login');
-              setIsLoginScreen(true);
-            }}
-            className="sign-up-container-terms seller-font-size-regular"
-          >
-            Already have an account?
-            <a
-              target="_blank"
-              style={{
-                textDecoration: 'underline',
-                marginLeft: '4px',
-                cursor: 'pointer',
-              }}
-            >
-              Login
-            </a>
-          </span>
-        )}
       </div>
     </SignUpContainer>
   );
