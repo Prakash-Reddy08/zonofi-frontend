@@ -324,9 +324,7 @@ export const useCatalogScreen = () => {
               categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
             }
           : {}),
-        ...((inviteData?.isMember || inviteData?.seller) && !inviteData?.buyer
-          ? { customerId: customerId }
-          : {}),
+        ...(!inviteData?.buyer ? { customerId: customerId } : {}),
       },
     });
   };
