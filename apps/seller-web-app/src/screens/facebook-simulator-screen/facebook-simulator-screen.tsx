@@ -2,8 +2,10 @@ import React from 'react';
 import { SimulatorLayoutScreen } from '../simulator-layout-screen/simulator-layout-screen';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import './facebook-simulator-screen.scss';
+import { useNavigate } from 'react-router-dom';
 
 export const FacebookSimulatorScreen: React.FC = () => {
+  const navigate = useNavigate();
   return (
     <SimulatorLayoutScreen
       leftHeading={'Post Ad for CTWA'}
@@ -15,7 +17,13 @@ export const FacebookSimulatorScreen: React.FC = () => {
       rightHeading={'Buyer Journey on Facebook'}
       rightBody={
         <div className="facebook-simulator-screen-body-content">
-          <img src={SHARED_PNGS.FacebookPhone} alt="" />
+          <img
+            src={SHARED_PNGS.FacebookPhone}
+            alt=""
+            onClick={() => {
+              navigate(-1);
+            }}
+          />
         </div>
       }
     />
