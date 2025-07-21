@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CustomerItem } from './customer-item';
 import { LegendList } from '@legendapp/list';
 import { useGetThreadsList } from '../../../hooks';
-import { ChannelCustomType } from '@zonofi/chats-common';
+import { ChannelCustomType, getCustomerTagList } from '@zonofi/chats-common';
 import { RefreshControl } from 'react-native';
 import { BottomNavigationStackParamList } from '../../../navigation';
 import { ItemSeparator } from '../list-common/item-separator';
@@ -135,12 +135,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       id,
       beatPlanScheduleCustomerId,
       beatPlanScheduleRouteId,
+      activity,
     },
   }: {
     item: CustomerScheduleData;
   }) => (
     <CustomerItem
-      varient={'customer'}
+      varient={'thread'}
+      channelId={activity?.id}
       customerId={id}
       customerName={name}
       companyName={companyName}
@@ -150,6 +152,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       onActiveCheckIn={onActiveCheckIn}
       beatPlanScheduleCustomerId={beatPlanScheduleCustomerId}
       beatPlanScheduleRouteId={beatPlanScheduleRouteId}
+      latestMessage={activity?.latestMessage}
+      threadTags={getCustomerTagList(activity?.tags || [])}
+      latestMessageTimeToken={activity?.latestMessageTimeToken}
     />
   );
 
