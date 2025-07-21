@@ -166,8 +166,8 @@ export default class App {
             click: () => {
               try {
                 console.log('Logs menu item clicked!');
-                const appPath = path.dirname(process.execPath);
-                const logManager = initLogManager(appPath);
+                const userDataPath = ElectronApp.getPath('userData');
+                const logManager = initLogManager(userDataPath);
                 const logsFolderPath = logManager.getLogsFolder();
 
                 console.log('Opening logs folder:', logsFolderPath);
@@ -259,8 +259,8 @@ export default class App {
     // makes the code easier to write tests for
 
     // Initialize simple log manager
-    const appPath = path.dirname(process.execPath);
-    const logManager = initLogManager(appPath);
+    const logUserDataPath = app.getPath('userData');
+    const logManager = initLogManager(logUserDataPath);
 
     // Override console.log to use simple log rotation
     const originalConsoleLog = console.log;
@@ -2100,7 +2100,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
         console.log(
           `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
@@ -2195,7 +2195,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -2268,7 +2268,7 @@ export default class App {
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
-      const cronExpression = `0 */${frequencyInHours} * * *`;
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
@@ -2328,7 +2328,7 @@ export default class App {
     }
 
     function initializeCronJobsSyncNow(frequencyInMinutes, frequencyInHours) {
-      const cronExpression = `0 */${frequencyInHours} * * *`;
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
 
       if (currentCronJobSyncNow) {
         console.log(
