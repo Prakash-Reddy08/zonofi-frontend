@@ -321,27 +321,25 @@ export const SalesTeamContainer: React.FC = () => {
           }
         />
       )}
-      {openMemberDrawer.open && (
-        <AddSalesTeamDrawer
-          openMemberDrawer={openMemberDrawer}
-          addSalesTeamDetails={addSalesTeamDetails}
-          setAddSalesTeamDetails={setAddSalesTeamDetails}
-          setOpen={() => {
-            setOpenMemberDrawer({
-              open: false,
-              drawer: 'New',
-            });
-            setAddSalesTeamDetails((prev) => ({
-              ...prev,
-              name: '',
-              mobile: '',
-              email: '',
-              code: '',
-              role: '',
-            }));
-          }}
-        />
-      )}
+      <AddSalesTeamDrawer
+        openMemberDrawer={openMemberDrawer}
+        addSalesTeamDetails={addSalesTeamDetails}
+        setAddSalesTeamDetails={setAddSalesTeamDetails}
+        setOpen={() => {
+          setOpenMemberDrawer({
+            open: false,
+            drawer: 'New',
+          });
+          setAddSalesTeamDetails((prev) => ({
+            ...prev,
+            name: '',
+            mobile: '',
+            email: '',
+            code: '',
+            role: '',
+          }));
+        }}
+      />
       {actionToastData.visibility && (
         <ToastNew
           open={actionToastData.visibility}
