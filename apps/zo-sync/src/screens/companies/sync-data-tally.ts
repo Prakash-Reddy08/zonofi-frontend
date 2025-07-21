@@ -155,7 +155,7 @@ export const useSyncData = () => {
         sellerWorkspaceId
       );
       await handleManualSyncCompletion(isManual);
-      handleNavigationAfterSync(erpSystemCode, config, navigate);
+      handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
     } finally {
