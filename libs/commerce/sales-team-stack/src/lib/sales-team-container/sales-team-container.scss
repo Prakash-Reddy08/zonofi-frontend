@@ -6,10 +6,8 @@
   flex-direction: column;
   overflow: hidden;
   margin-top: 4px;
-  height: 82vh;
   &-table {
     display: flex;
-    height: 93%;
   }
 }
 
@@ -62,7 +60,7 @@
   text-align: center;
   font-size: 12px;
   cursor: pointer;
-  &-count{
+  &-count {
     font-size: 12px;
   }
 }
@@ -90,10 +88,10 @@
   &-each {
     padding: 10px;
     cursor: pointer;
-    border-radius: 4px; 
+    border-radius: 4px;
 
     &:hover {
-      background-color: #ebf6fd; 
+      background-color: #ebf6fd;
     }
   }
 }
