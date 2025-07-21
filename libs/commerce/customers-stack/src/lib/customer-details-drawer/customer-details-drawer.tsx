@@ -385,7 +385,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       }
                     />
                     {currentTourStepIndex === 3 && isTourActive && (
-                      <CustomBeacon style={{ top: '16.5%', left: '-125%' }} />
+                      <CustomBeacon style={{ top: '16.5%', left: '-30%' }} />
                     )}
                   </div>
                 </Tooltip>
