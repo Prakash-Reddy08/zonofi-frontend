@@ -154,7 +154,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         isTourActive &&
         productIndex === 0 &&
         variantIndex === 0 && (
-          <CustomBeacon style={{ top: '37%', left: '70%' }} />
+          <CustomBeacon style={{ top: '25%', left: '80%' }} />
         )}
     </div>
   );
