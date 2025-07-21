@@ -7,8 +7,15 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { store, getToken } from '@zonofi/zono-money-store';
+import {
+  store,
+  getToken,
+  getRefreshToken,
+  getSellerWorkspaceId,
+  onRefreshToken,
+} from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
+
 const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 const baseQuery = fetchBaseQuery({
@@ -16,10 +23,9 @@ const baseQuery = fetchBaseQuery({
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
 
-    if (accessToken) {
+    if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
-
     return headers;
   },
 });
@@ -31,12 +37,39 @@ export const baseQueryWithReAuth: BaseQueryFn<
   any,
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
-  const result = await baseQuery(args, api, extraOptions);
-  if (result?.error?.status === 401) {
+  let result = await baseQuery(args, api, extraOptions);
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+  const workspaceId = getSellerWorkspaceId(store.getState());
+  if (result?.error?.status === 401 && api.endpoint !== 'verifyOTP') {
     //using js redirect to /error-screen
-    if (window.location.pathname.includes('seller'))
-      window.location.href = '/seller/error-screen';
-    else window.location.href = '/error-screen';
+    if (window.location.pathname.includes('seller')) {
+      const refreshResult = await baseQuery(
+        {
+          url: 'regenerate/token',
+          method: 'POST',
+          body: {
+            refreshToken: refreshToken,
+            token: accessToken,
+            workspaceId: workspaceId,
+          },
+        },
+        api,
+        extraOptions
+      );
+      if (refreshResult.data) {
+        //@ts-ignore
+        const tokens: RefreshTokenResponse = refreshResult.data;
+        api.dispatch(onRefreshToken(tokens));
+        result = await baseQuery(args, api, extraOptions);
+      } else if (refreshResult?.error?.status === 401) {
+        window.location.href = '/seller/login';
+      } else {
+        window.location.href = '/seller/error-screen';
+      }
+    } else {
+      window.location.href = '/error-screen';
+    }
   }
   return result;
 };

@@ -1,7 +1,17 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ScreenOrientationType, Workspace } from './userAuth.interface';
+import {
+  ScreenOrientationType,
+  Workspace,
+  UserTokens,
+  UserData,
+  SendOTPResponse,
+  CreateUserResponse,
+  UserPermissionsResponse,
+  ResendOTPResponse,
+} from './userAuth.interface';
 import { RootState } from '../root/ReduxStore.store';
 import { CatalogueView, configApi } from '../config';
+import { userApi } from './userApi';
 
 export const USER_AUTH_FEATURE_KEY = 'userAuth';
 
@@ -11,17 +21,56 @@ export const USER_AUTH_FEATURE_KEY = 'userAuth';
 
 export interface UserAuthState {
   token: string;
+  userData: UserData;
+  refreshToken: string;
   catalogPreference: undefined | CatalogueView;
   catologueView: CatalogueView;
   screenOrientation: ScreenOrientationType;
   workspace: Workspace | null;
+  isAuthenticated: boolean;
+  otp: string;
+  emailOtp: string;
+  resendOtp: string;
+  userPermissions: string[];
+  loginTracked: boolean;
+  userRoles: string[];
 }
+
 export const initialUserAuthState: UserAuthState = {
   token: '',
+  refreshToken: '',
+  otp: '',
+  emailOtp: '',
+  resendOtp: '',
+  userPermissions: [],
+  userData: {
+    mobile: '',
+    firstName: '',
+    email: '',
+    lastName: '',
+    id: '',
+    role: '',
+    userType: '',
+    token: '',
+    refreshToken: '',
+    isVerified: false,
+    integrationToken: '',
+    userProfile: '',
+    workspaceRoles: [],
+    loggedInOnBehalfData: {
+      supportUserToken: '',
+      supportUserRefereshToken: '',
+      isLoggedInOnBehalf: false,
+      workspaceId: '',
+    },
+  },
+  loginTracked: false,
   catalogPreference: undefined,
   catologueView: CatalogueView.ListView,
   screenOrientation: ScreenOrientationType.PORTRAIT,
   workspace: null,
+  isAuthenticated: false,
+  userRoles: [],
 };
 
 export const userAuthSlice = createSlice({
@@ -30,6 +79,10 @@ export const userAuthSlice = createSlice({
   reducers: {
     OnGuestUserAuthenticated(state, action: PayloadAction<string>) {
       state.token = action.payload;
+    },
+    onRefreshToken(state, action: PayloadAction<UserTokens>) {
+      state.refreshToken = action.payload.refreshToken;
+      state.token = action.payload.token;
     },
     updateCatalogPreference(
       state,
@@ -49,6 +102,53 @@ export const userAuthSlice = createSlice({
     updateWorkspace(state, action: PayloadAction<Workspace>) {
       state.workspace = action.payload;
     },
+    authenticate(state) {
+      state.isAuthenticated = true;
+    },
+
+    onAuthSuccess(state, action: PayloadAction<UserData>) {
+      state.userData = {
+        ...action.payload,
+        inviteUserType:
+          action.payload.inviteUserType ||
+          action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
+      };
+      if (action.payload.temptoken) {
+        state.token = action.payload.temptoken;
+      } else {
+        state.token = action.payload.token;
+      }
+      state.refreshToken = action.payload.refreshToken;
+    },
+    onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
+      state.otp = action?.payload?.mobile?.otp?.toString();
+      state.emailOtp = action?.payload?.email?.otp?.toString();
+    },
+    onResendOTPSuccess(state, action: PayloadAction<ResendOTPResponse>) {
+      state.otp = action?.payload?.otp?.toString();
+      state.resendOtp = action?.payload?.otp?.toString();
+    },
+    updateOtp(state, action: PayloadAction<string>) {
+      state.otp = action.payload;
+    },
+    updateUser(state, action: PayloadAction<CreateUserResponse | UserData>) {
+      state.userData = { ...state.userData, ...action.payload };
+    },
+    updateUserPermissions(
+      state,
+      action: PayloadAction<UserPermissionsResponse[]>
+    ) {
+      state.userPermissions = action?.payload?.flatMap((item) =>
+        item?.permissions?.map((permission) => permission.slug)
+      );
+    },
+    updateUserRoles(state, action: PayloadAction<string[]>) {
+      state.userRoles = action.payload;
+      state.userData.workspaceRoles = action.payload;
+    },
+    updateLogInTracked(state, action: PayloadAction<boolean>) {
+      state.loginTracked = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -62,6 +162,41 @@ export const userAuthSlice = createSlice({
         }
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.sendOTP.matchFulfilled,
+      (state, action) => {
+        userAuthSlice.caseReducers.onSendOTPSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.resendOTP.matchFulfilled,
+      (state, action) => {
+        userAuthSlice.caseReducers.onResendOTPSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.verifyOTP.matchFulfilled,
+      (state, action) => {
+        userAuthSlice.caseReducers.onAuthSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.regenerateToken.matchFulfilled,
+      (state, action) =>
+        userAuthSlice.caseReducers.onRefreshToken(state, action)
+    );
+    builder.addMatcher(
+      userApi.endpoints.getUserPermissions.matchFulfilled,
+      (state, action) => {
+        userAuthSlice.caseReducers.updateUserPermissions(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.getUser.matchFulfilled,
+      (state, action) => {
+        userAuthSlice.caseReducers.updateUser(state, action);
+      }
+    );
   },
 });
 
@@ -73,6 +208,16 @@ export const {
   updateCatalogConfig,
   updateScreenOrientation,
   updateWorkspace,
+  onAuthSuccess,
+  authenticate,
+  onRefreshToken,
+  onSendOTPSuccess,
+  updateUser,
+  updateLogInTracked,
+  updateOtp,
+  updateUserRoles,
+  updateUserPermissions,
+  onResendOTPSuccess,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -81,6 +226,11 @@ export const getUserAuthState = (rootState: RootState): UserAuthState =>
 export const getToken = createSelector(
   getUserAuthState,
   (state) => state.token
+);
+
+export const getRefreshToken = createSelector(
+  getUserAuthState,
+  (state) => state.refreshToken
 );
 
 export const getCatalogPreference = createSelector(
@@ -106,4 +256,31 @@ export const getWorkspace = createSelector(
 export const getSellerWorkspaceId = createSelector(
   getUserAuthState,
   (state) => state?.workspace?.id || ''
+);
+
+export const getIsAuthenticated = createSelector(
+  getUserAuthState,
+  (state) => state.isAuthenticated
+);
+
+export const getUserData = createSelector(
+  getUserAuthState,
+  (state) => state.userData
+);
+
+export const getUserId = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.id
+);
+
+export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
+
+export const getEmailOtp = createSelector(
+  getUserAuthState,
+  (state) => state.emailOtp
+);
+
+export const getLogInTracked = createSelector(
+  getUserAuthState,
+  (state) => state.loginTracked
 );

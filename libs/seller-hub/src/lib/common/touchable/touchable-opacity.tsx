@@ -4,6 +4,7 @@ import './touchable-opacity.scss';
 interface TouchableOpacityProps {
   children?: ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   disabled?: boolean;
   onPress?: (event: MouseEvent<HTMLDivElement>) => void;
 }
@@ -11,6 +12,7 @@ interface TouchableOpacityProps {
 export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
   children,
   className = '',
+  style = {},
   disabled = false,
   onPress,
 }) => {
@@ -56,6 +58,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
       className={`touchable-opacity ${className} ${disabled ? 'disabled' : ''}`}
       onClick={handleClick}
       tabIndex={disabled ? -1 : 0}
+      style={style}
     >
       {children}
     </div>
