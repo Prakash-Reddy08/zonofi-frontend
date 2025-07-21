@@ -1,4 +1,5 @@
 import React from 'react';
+import './payment-card.scss';
 import { View } from '../common';
 import { Payment } from '@zonofi/zono-money-store';
 
@@ -11,5 +12,5 @@ export const PaymentCard: React.FC<PaymentCardProps> = ({
   data,
   onCardPress,
 }) => {
-  return <View></View>;
+  return <View className="payment-card-container"></View>;
 };

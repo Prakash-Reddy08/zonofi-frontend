@@ -80,9 +80,11 @@ export const AcceptPaymentsScreen: React.FC = () => {
         {isEmpty(paymentsData) && (
           <EmptyStateView imageSrc={''} message={'No Payments Found'} />
         )}
-        {paymentsData?.map((item, index) => (
-          <PaymentCard key={item.id} data={item} />
-        ))}
+        <View className="payment-view-content">
+          {paymentsData?.map((item, index) => (
+            <PaymentCard key={item.id} data={item} />
+          ))}
+        </View>
 
         <View ref={lastItemRef} />
         {pageNo > 1 && isPageLoading && <SpinnerLoader />}
