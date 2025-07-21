@@ -189,6 +189,7 @@ export const useBeatPlan = () => {
     selectedFolderId,
     pageNo,
     pageSize,
+    beatPlanViewType,
   ]);
 
   useEffect(() => {
