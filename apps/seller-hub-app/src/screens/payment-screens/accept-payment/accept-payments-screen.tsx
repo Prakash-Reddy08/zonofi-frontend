@@ -3,14 +3,19 @@ import './accept-payment-screen.scss';
 import {
   ChipFilters,
   DateRangeFilter,
+  EmptyStateView,
   FilterButton,
   FilterModal,
+  PaymentCard,
+  SpinnerLoader,
   useCustomDateRange,
   usePaymentList,
+  View,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { DateRangeState, FilterRoute } from '@zonofi/zono-money-store';
+import { isEmpty } from 'lodash';
 
 export const AcceptPaymentsScreen: React.FC = () => {
   const {
@@ -72,6 +77,15 @@ export const AcceptPaymentsScreen: React.FC = () => {
         screenProps={{ onScroll }}
       >
         <ChipFilters sections={chips} />
+        {isEmpty(paymentsData) && (
+          <EmptyStateView imageSrc={''} message={'No Payments Found'} />
+        )}
+        {paymentsData?.map((item, index) => (
+          <PaymentCard key={item.id} data={item} />
+        ))}
+
+        <View ref={lastItemRef} />
+        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
       </BaseLayout>
       <FilterModal
         route={FilterRoute.Payment}
