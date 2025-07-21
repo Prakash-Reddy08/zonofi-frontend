@@ -24,10 +24,11 @@ import {
   UnauthorizedScreen,
   ReadyToDispatchScreen,
   CreateInvoiceSucessScreen,
-  CustomerPricingScreen,
+  PricingScreen,
   ViewSelectedProductsScreen,
   SelectTemplateScreen,
   ProductShareScreen,
+  PricingProductScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -171,10 +172,6 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
-          <Route
-            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
-            element={<CustomerPricingScreen />}
-          />
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -213,21 +210,43 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE}
             element={<SelectTemplateScreen />}
           />
+
+          {/* Pricing Routes */}
           <Route
             path={SELLER_WEBAPP_ROUTES.PRICING}
             element={<GeneralPricingScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
+            element={<PricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}
+            element={<PricingProductScreen />}
+          >
+            <Route path=":customerId" element={<PricingProductScreen />} />
+          </Route>
+          {/* <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
+            element={<PricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING_PRODUCTS}
+            element={<PricingProductScreen />}
+          >
+            <Route path=":cfaId" element={<PricingProductScreen />} />
+          </Route> */}
           <Route
             path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
             element={<ReadyToDispatchScreen />}
           >
             <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
+
           <Route
             path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
             element={<CreateInvoiceSucessScreen />}
           />
-          F
         </>
       )}
 

@@ -9,6 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { weeklySalesDummyData } from '../utils/dummyData';
+import { formatIndianCurrency } from '../utils/commonFunctions';
 
 const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
@@ -71,6 +72,7 @@ export const useWeeklySalesTrends = () => {
   };
   const option: EChartsOption = {
     tooltip: {
+      show: (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       trigger: 'axis',
       backgroundColor: '#fff',
       borderColor: '#ddd',
@@ -116,27 +118,29 @@ export const useWeeklySalesTrends = () => {
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #00B96B; transform: rotate(45deg);"></div>
-              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">₹${toLakhs(
+              <span style="color: #000; font-size: 14px;">Total Sales - <span style="font-weight: 600;">${formatIndianCurrency(
                 safe(weekData.totalSalesValue)
-              )} Lakhs</span></span>
+              )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #A0D911; border-radius: 1px;"></div>
-              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">₹${toLakhs(
+              <span style="color: #000; font-size: 14px;">Total Field Sales - <span style="font-weight: 600;">${formatIndianCurrency(
                 safe(weekData.totalFieldSales)
-              )} Lakhs</span></span>
+              )}</span></span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 8px; height: 8px; background-color: #F95F53; border-radius: 50%;"></div>
-              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">₹${toLakhs(
+              <span style="color: #000; font-size: 14px;">Total Invoice Value - <span style="font-weight: 600;">${formatIndianCurrency(
                 safe(weekData.totalInvoiceValue)
-              )} Lakhs</span></span>
+              )}</span></span>
             </div>
           </div>
         `;
       },
     },
     legend: {
+      selectedMode:
+        (getWeeklySalesReportAPIResponse.data?.week?.length || 0) > 0,
       data: [
         'Meetings Planned',
         'Meetings Achieved',
