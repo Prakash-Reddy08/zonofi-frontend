@@ -32,7 +32,6 @@ import {
   updateTourProgress,
 } from '@zonofi/seller-tour-stack';
 import { Spinner } from '@zonofi/commerce-common';
-import form from 'libs/seller/components/src/lib/FirmDetails/form';
 
 interface TostMsg {
   toast: boolean;

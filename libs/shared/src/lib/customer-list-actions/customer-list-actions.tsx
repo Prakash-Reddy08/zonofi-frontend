@@ -1,5 +1,4 @@
 //@ts-nocheck
-import { useLinkTo } from '@react-navigation/native';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Popup from 'reactjs-popup';
@@ -30,8 +29,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   shareLinkHandler,
   onClickEdit,
 }) => {
-  const linkTo = useLinkTo();
-
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -236,12 +233,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
       >
         {inviteOptions(inviteId, senderWorkspaceId)}
       </Popup>
-    );
-  };
-
-  const onNavigationToGroup = (item: any) => {
-    linkTo(
-      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.senderUserId}&from=zonomoney`
     );
   };
 

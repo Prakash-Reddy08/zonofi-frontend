@@ -14,7 +14,7 @@ import {
   MultiToastType,
   ScreenNameEnums,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLazyGetAllSegmentsQuery } from '@zonofi/seller-rtk-store';
 import { segmentsConfig } from '../../config/segments';
@@ -22,7 +22,10 @@ import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
 import { convertUTCtoISTISOString } from '@zonofi/common';
-import { useUserViewPreferenceUtils } from '@zonofi/seller-utilities';
+import {
+  useReactTableCell,
+  useUserViewPreferenceUtils,
+} from '@zonofi/seller-utilities';
 
 interface SegmentsHookProps {}
 
@@ -207,14 +210,7 @@ export const useSegments = () => {
       title: '',
     },
   };
-  const columns = useReactTableCell(
-    updatedConfig,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  const columns = useReactTableCell(updatedConfig);
 
   const onDeleteSegment = (segmentId: string) => {
     deleteSegment({
