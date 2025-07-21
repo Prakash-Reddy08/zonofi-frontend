@@ -2100,7 +2100,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+        const cronExpression = `0 */${frequencyInHours} * * *`;
 
         console.log(
           `Initializing cron job with frequency: ${frequencyInHours} hr for Tally`
@@ -2195,7 +2195,7 @@ export default class App {
       frequencyInHours: number
     ) {
       try {
-        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+        const cronExpression = `0 */${frequencyInHours} * * *`;
 
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -2268,7 +2268,7 @@ export default class App {
       frequencyInMinutes: number,
       frequencyInHours: number
     ) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
@@ -2328,7 +2328,7 @@ export default class App {
     }
 
     function initializeCronJobsSyncNow(frequencyInMinutes, frequencyInHours) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobSyncNow) {
         console.log(

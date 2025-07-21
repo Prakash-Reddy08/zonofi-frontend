@@ -174,9 +174,11 @@ export const updateCompanyPreferences = async (
       companyName:
         typeof selectedCompany === 'string'
           ? selectedCompany
-          : selectedCompany?.name,
+          : selectedCompany?.name || preference?.settings?.companyName,
       companyGuid:
-        typeof selectedCompany === 'string' ? undefined : selectedCompany?.guid,
+        typeof selectedCompany === 'string'
+          ? undefined
+          : selectedCompany?.guid || preference?.settings?.companyGuid,
     },
   });
 };
