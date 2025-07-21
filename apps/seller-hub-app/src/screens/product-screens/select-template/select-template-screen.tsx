@@ -1,14 +1,14 @@
 import React from 'react';
 import './select-template-screen.scss';
-import { BaseLayout } from '../../layout';
 import {
   CommonModal,
   GeneratePDFContent,
   SelectedTemplate,
   SVGS,
+  useSelectTemplate,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import { useSelectTemplate } from './useSelectTemplate';
+import { BaseLayout } from '../../../layout';
 
 export const SelectTemplateScreen = () => {
   const navigate = useNavigate();

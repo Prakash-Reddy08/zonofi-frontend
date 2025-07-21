@@ -29,6 +29,7 @@ import {
   SelectTemplateScreen,
   ProductShareScreen,
   PricingProductScreen,
+  AcceptPaymentsScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -189,11 +190,17 @@ export const AppNavigator: React.FC = () => {
             <Route path=":orderId" element={<AddProductScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
-            element={<SurveyFormScreen />}
+            path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
+            element={<ReadyToDispatchScreen />}
           >
-            <Route path=":formId" element={<SurveyFormScreen />} />
+            <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
+
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
+            element={<CreateInvoiceSucessScreen />}
+          />
+
           <Route
             path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
             element={<ProductAvailablityScreen />}
@@ -220,36 +227,38 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
             element={<PricingScreen />}
           />
-          <Route
-            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
-            element={<PricingScreen />}
-          />
+
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}
             element={<PricingProductScreen />}
           >
             <Route path=":customerId" element={<PricingProductScreen />} />
           </Route>
+          {/* <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
+            element={<PricingScreen />}
+          />
           <Route
             path={SELLER_WEBAPP_ROUTES.CFA_PRICING_PRODUCTS}
             element={<PricingProductScreen />}
           >
             <Route path=":cfaId" element={<PricingProductScreen />} />
-          </Route>
-          <Route
-            path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
-            element={<ReadyToDispatchScreen />}
-          >
-            <Route path=":orderId" element={<ReadyToDispatchScreen />} />
-          </Route>
+          </Route> */}
 
+          {/* Payment Routes */}
           <Route
-            path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
-            element={<CreateInvoiceSucessScreen />}
+            path={SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS}
+            element={<AcceptPaymentsScreen />}
           />
         </>
       )}
 
+      <Route
+        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+        element={<SurveyFormScreen />}
+      >
+        <Route path=":formId" element={<SurveyFormScreen />} />
+      </Route>
       {/* Unauthorized/No route */}
       <Route
         path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
