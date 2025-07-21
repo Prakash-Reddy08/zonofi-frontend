@@ -221,21 +221,21 @@ export const AppNavigator: React.FC = () => {
             element={<PricingScreen />}
           />
           <Route
-            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
-            element={<PricingScreen />}
-          />
-          <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}
             element={<PricingProductScreen />}
           >
             <Route path=":customerId" element={<PricingProductScreen />} />
           </Route>
+          {/* <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
+            element={<PricingScreen />}
+          />
           <Route
             path={SELLER_WEBAPP_ROUTES.CFA_PRICING_PRODUCTS}
             element={<PricingProductScreen />}
           >
             <Route path=":cfaId" element={<PricingProductScreen />} />
-          </Route>
+          </Route> */}
           <Route
             path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
             element={<ReadyToDispatchScreen />}

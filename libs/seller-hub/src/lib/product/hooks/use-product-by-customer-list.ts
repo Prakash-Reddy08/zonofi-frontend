@@ -19,6 +19,7 @@ import {
   useCreatePriceListMutation,
   CriteriaEnum,
   CreatePriceListRequest,
+  updateSelectedProducts,
 } from '@zonofi/zono-money-store';
 import { OrderProductActionType, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
@@ -367,6 +368,22 @@ export const useProductByCustomerList = () => {
 
   useEffect(() => {
     if (createUpdatePriceListres.isSuccess && createUpdatePriceListres.data) {
+      const updatedProductVariantIds = Object.keys(updatedProducts).map(Number);
+      const matchedProducts = productsData
+        .filter((product) =>
+          updatedProductVariantIds.includes(product.productVariantId)
+        )
+        .map((product) => {
+          const update = updatedProducts[product.productVariantId];
+          return {
+            ...product,
+            price: update.price,
+            PTR: update.ptr ?? 0,
+          };
+        });
+
+      dispatch(updateSelectedProducts(matchedProducts));
+
       setSuccessState(true);
       setUpdatedProducts({});
     } else if (createUpdatePriceListres.isError) {
