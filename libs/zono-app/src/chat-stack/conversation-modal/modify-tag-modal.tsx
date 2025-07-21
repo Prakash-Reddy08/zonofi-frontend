@@ -233,8 +233,9 @@ export const ModifyTagModal = forwardRef<BottomSheetModal, ModifyTagModal>(
               globalStyles.pV8,
             ]}
           >
-            {tagsList.map(({ title, isSelected }) => (
+            {tagsList.map(({ title, isSelected }, idx) => (
               <Pressable
+                key={idx}
                 style={[
                   globalStyles.flexRowAlCenter,
                   globalStyles.mV8,

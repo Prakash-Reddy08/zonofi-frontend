@@ -101,13 +101,15 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     React.useEffect(() => {
       setIsAddressLoading(true);
       // Reverse geocode to get the address
-      Geocoder.from(location.latitude!, location.longitude!)
-        .then((json) => {
-          const address = json.results[0].formatted_address;
-          setAddress(address);
-        })
-        .catch((error) => console.warn('Error getting address: ', error))
-        .finally(() => setIsAddressLoading(false));
+      if (location.latitude && location.latitude) {
+        Geocoder.from(location.latitude, location.latitude)
+          .then((json) => {
+            const address = json.results[0].formatted_address;
+            setAddress(address);
+          })
+          .catch((error) => console.warn('Error getting address: ', error))
+          .finally(() => setIsAddressLoading(false));
+      }
     }, [location]);
 
     React.useEffect(() => {

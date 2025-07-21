@@ -1,7 +1,7 @@
 import { TotalWorkingHours } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
-import BackgroundTimer from 'react-native-background-timer';
+import { AppState, AppStateStatus } from 'react-native';
 
 export const useGetWorkedHours = (
   clockinTime: string,
@@ -10,53 +10,88 @@ export const useGetWorkedHours = (
   date = moment().format('YYYY-MM-DD')
 ) => {
   const [currentTime, setCurrentTime] = React.useState({ hours: 0, mins: 0 });
-  const currentTimeRef = React.useRef<number>(null);
+  const intervalRef = React.useRef<NodeJS.Timeout | null>(null);
+  const appStateRef = React.useRef(AppState.currentState);
+
   const isToday = React.useMemo(
     () => moment(date).isSame(moment(), 'day'),
     [date]
   );
+
   const getTime = () => {
     const startTime = moment(clockinTime);
-    const currentTime = moment();
-    const endTime = moment(clockoutTime ? clockoutTime : currentTime);
+    const now = moment();
+    const endTime = clockoutTime ? moment(clockoutTime) : now;
     const duration = moment.duration(endTime.diff(startTime));
 
     const totalMinutes =
-      ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) % 60;
+      ((duration.minutes() || 0) + (totalWorkingHours?.minutes || 0)) % 60;
 
     return {
-      hours: Math.floor(duration?.asHours() || 0),
+      hours: Math.floor(duration.asHours() || 0),
       mins: totalMinutes,
     };
   };
 
-  React.useEffect(() => {
-    const performOperation = () => {
-      //  if not today
-      if (!isToday) {
-        if (clockinTime && clockoutTime) {
-          setCurrentTime(getTime());
-        }
-        return;
-      }
-
-      //  if  today
-      currentTimeRef.current = BackgroundTimer.setInterval(() => {
+  const startTimer = () => {
+    if (!intervalRef.current) {
+      intervalRef.current = setInterval(() => {
         setCurrentTime(getTime());
       }, 1000);
+    }
+  };
 
-      if (clockoutTime) {
+  const stopTimer = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  React.useEffect(() => {
+    if (!isToday) {
+      if (clockinTime && clockoutTime) {
         setCurrentTime(getTime());
-        BackgroundTimer.clearInterval(currentTimeRef.current);
       }
+      return;
+    }
+
+    if (clockoutTime) {
+      setCurrentTime(getTime());
+      return;
+    }
+
+    // Start the timer
+    startTimer();
+
+    return () => stopTimer();
+  }, [clockinTime, clockoutTime, isToday]);
+
+  React.useEffect(() => {
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (
+        appStateRef.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
+        if (isToday && !clockoutTime) {
+          startTimer();
+        }
+      } else {
+        stopTimer();
+      }
+      appStateRef.current = nextAppState;
     };
 
-    performOperation();
+    const subscription = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
 
     return () => {
-      BackgroundTimer.clearInterval(currentTimeRef.current);
+      subscription.remove();
+      stopTimer();
     };
-  }, [clockinTime, clockoutTime]);
+  }, [isToday, clockoutTime]);
 
   return {
     hours: currentTime.hours,

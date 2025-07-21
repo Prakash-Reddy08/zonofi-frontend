@@ -101,12 +101,12 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = ({
     const range = appliedFilters?.dateRange;
     if (!customerId && range)
       return {
-        startDate: moment(range?.startDate).toString(),
-        endDate: moment(range?.endDate).toString(),
+        startDate: moment(range?.startDate).toISOString(),
+        endDate: moment(range?.endDate).toISOString(),
       };
     return {
-      startDate: moment().subtract(30, 'days').toString(),
-      endDate: moment().endOf('day').add(1, 'days').toString(),
+      startDate: moment().subtract(30, 'days').toISOString(),
+      endDate: moment().endOf('day').add(1, 'days').toISOString(),
     };
   }, [appliedFilters?.dateRange, customerId]);
 

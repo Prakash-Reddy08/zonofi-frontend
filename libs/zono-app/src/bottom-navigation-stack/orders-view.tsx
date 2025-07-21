@@ -176,15 +176,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           includeCFA: true,
           includeDivision: true,
           includeStatus: true,
-          startDate: moment(dateRange?.startDate?.toString())
+          startDate: moment(dateRange?.startDate?.toISOString())
             .startOf('day')
             .format(),
           endDate: dateRange?.endDate
-            ? moment(dateRange?.endDate?.toString())
+            ? moment(dateRange?.endDate?.toISOString())
                 .add(1, 'days')
                 .startOf('day')
                 .format()
-            : moment(dateRange?.startDate?.toString())
+            : moment(dateRange?.startDate?.toISOString())
                 .add(1, 'days')
                 .startOf('day')
                 .format(),

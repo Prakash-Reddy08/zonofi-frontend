@@ -216,7 +216,6 @@ export const groupsApi = Api.injectEndpoints({
     getGroupCustomerListFilters: builder.query<GroupMembersFilterResponse, any>(
       {
         query(arg) {
-          console.log('arg : ', arg);
           return {
             url: `/hub/orgs/api/customer-group/filters/${arg?.groupId}`,
             method: 'GET',
