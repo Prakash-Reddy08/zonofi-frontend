@@ -618,11 +618,18 @@ import BotIcon from './svgs/bot-icon.svg';
 import PieIcon from './svgs/pie-icon.svg';
 import PreviewFlowImage from './pngs/preview-flow-image.png';
 import AddCircleWhite from './svgs/add-circle-white.svg';
+import ParentVariantView from './pngs/parent-variant-view.png';
+import ThumbnailView from './pngs/thumbnail-view.png';
+import ExcelView from './pngs/excel-view.png';
+import GenerationFailedImage from './pngs/generation-failed-image.png';
+import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
+  LoadingAnimationLottie,
   OfferDiscountLottie,
-  TopUpSuccessLottie,
   TopUpFailureLottie,
+  TopUpSuccessLottie,
 };
 
 export const SHARED_GIFS = {
@@ -734,6 +741,10 @@ export const SHARED_PNGS = {
   ProductsTooltipImage,
   WelcomeScreenMask,
   PreviewFlowImage,
+  ExcelView,
+  ThumbnailView,
+  ParentVariantView,
+  GenerationFailedImage,
 };
 
 export const SHARED_SVGS = {
