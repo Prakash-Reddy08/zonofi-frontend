@@ -168,10 +168,6 @@ export const useBeatPlan = () => {
   };
 
   useEffect(() => {
-    fetchTeamMembers({
-      workspaceId,
-      includeTeamCustomersMapping: true,
-    });
     getAllRoutes({
       sellerWorkspaceId: workspaceId,
       customerGroupType: 'ROUTE',
@@ -183,7 +179,9 @@ export const useBeatPlan = () => {
   }, []);
 
   useEffect(() => {
-    fetchBeatPlanFilter();
+    if (beatPlanViewType !== BeatPlanViewType.CALENDAR_VIEW) {
+      fetchBeatPlanFilter();
+    }
   }, [
     dateRange,
     currentMonth,
