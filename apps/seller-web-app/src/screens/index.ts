@@ -22,3 +22,6 @@ export * from './ai-agent/ai-agent';
 export * from './beat-upload/beat-upload';
 export * from './welcome-screen/welcome-screen';
 export * from './preview-flow-screen/preview-flow-screen';
+export * from './test-simulator-screen/test-simulator-screen';
+export * from './whatsapp-simulator-screen/whatsapp-simulator-screen';
+export * from './facebook-simulator-screen/facebook-simulator-screen';

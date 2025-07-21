@@ -1,6 +1,11 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { SalesTeamScreen } from '@zonofi/seller-components';
 import { lazy } from 'react';
+import {
+  FacebookSimulatorScreen,
+  TestSimulatorScreen,
+  WhatsappSimulatorScreen,
+} from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
   import('../../../screens').then((m) => ({
@@ -145,6 +150,21 @@ const settingsRoutes = [
     value: ALL_ROUTES.PREVIEW_FLOW.path,
     element: PreviewFlowScreen,
     permissions: ALL_ROUTES.PREVIEW_FLOW.permissions,
+  },
+  {
+    value: ALL_ROUTES.SIMULATOR_PAGE.path,
+    element: TestSimulatorScreen,
+    permissions: ALL_ROUTES.SIMULATOR_PAGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.path,
+    element: WhatsappSimulatorScreen,
+    permissions: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.path,
+    element: FacebookSimulatorScreen,
+    permissions: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.permissions,
   },
 ];
 
