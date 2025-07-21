@@ -382,7 +382,7 @@ export const PendingSubmittedOrders: React.FC = () => {
     //   logZoAIAction(payload2);
     // };
     return () => {
-      const messageId = uuid.v4() as string;
+      const messageId = uuidv4() as string;
 
       const textMessage = `${acceptedOrderIds.length} Orders have been accepted`;
       const message: MessagePayload = {

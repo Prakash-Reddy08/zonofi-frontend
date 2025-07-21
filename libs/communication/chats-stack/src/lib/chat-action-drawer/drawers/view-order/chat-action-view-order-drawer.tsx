@@ -711,6 +711,7 @@ const extractDataFromOrder = (
       uploadedQuantity: uploadedQty,
       lineDiscount,
       assets,
+      facetValues: productVariant?.facetValues || [],
     };
   });
 

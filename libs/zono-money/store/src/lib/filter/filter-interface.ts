@@ -6,6 +6,7 @@ export enum SortDirection {
 export enum FilterRoute {
   Order = 'Order',
   Product = 'Product',
+  Pricing = 'Pricing',
 }
 
 export enum SortOptionKey {

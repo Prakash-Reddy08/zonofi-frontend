@@ -28,13 +28,13 @@
     justify-content: space-between;
     align-items: center;
     background: #fff;
-    padding: 10px 16px;
+    padding: 10px 12px;
 
     .nav {
       display: flex;
       align-items: center;
       border-radius: 4px;
-      padding: 4px 6px;
+      padding: 4px 12px;
       gap: 8px;
       border: 1px solid #d9d9d9;
 
@@ -91,7 +91,6 @@
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     overflow: scroll;
-    max-height: 80vh;
     .day-name {
       text-align: center;
       font-size: 12px;
@@ -169,6 +168,7 @@
   border: 1px solid #d9d9d9;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1) !important;
   padding: 24px !important;
+  overflow: unset;
 }
 
 .popover-content {
@@ -193,6 +193,7 @@
   .popover-list {
     max-height: 245px;
     overflow-y: auto;
+    scrollbar-width: none;
 
     .MuiListItem-root {
       padding-top: 8px;

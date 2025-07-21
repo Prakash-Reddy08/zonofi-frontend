@@ -19,7 +19,6 @@ import {
   getTourDataFromFirbase,
   getJTBDDataFromFirebase,
   JTBDTourData,
-  useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -58,11 +57,9 @@ export const HomeLayout: React.FC = () => {
   const [newSellerName, setNewSellerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
-  const [isJtbd3Completed, setIsJtbd3Completed] = useState<boolean>(false);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
-  const [fetchEventsReq, fetchEventsRes] = useFetchEventsMutation();
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -162,28 +159,6 @@ export const HomeLayout: React.FC = () => {
     };
     setJtbdData(jtbdData);
   }, [jtbdDataFromFirebase]);
-
-  useEffect(() => {
-    fetchEventsReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: {
-        events: events,
-      },
-    });
-  }, [events]);
-
-  useEffect(() => {
-    if (fetchEventsRes?.isSuccess && fetchEventsRes?.data) {
-      const eventSet = new Set(fetchEventsRes?.data?.map((res) => res.event));
-      const validEvents = events?.filter((event) => event != null) || [];
-      const allPresent = validEvents.every((expectedEvent) =>
-        eventSet.has(expectedEvent)
-      );
-      setIsJtbd3Completed(allPresent);
-    }
-  }, [events, fetchEventsRes]);
 
   useEffect(() => {
     if (Notification.permission === 'granted') {

@@ -129,7 +129,7 @@ export const SalesTeamContainer: React.FC = () => {
             ) : (
               <span>
                 {eachSales?.beatPlansCount > 0 ? (
-                  <span className="sales-team-beat-plan primary-font-semibold">
+                  <span className="sales-team-beat-plan-count primary-font-regular">
                     {eachSales?.beatPlansCount}
                   </span>
                 ) : (
@@ -153,6 +153,7 @@ export const SalesTeamContainer: React.FC = () => {
                     contentStyle={{ maxHeight: 350 }}
                     closeOnDocumentClick
                     nested
+                    arrow={false}
                   >
                     {selectedId === eachSales?.id && (
                       <div className="sales-team-assign-plan-container">
@@ -164,7 +165,7 @@ export const SalesTeamContainer: React.FC = () => {
                             );
                           }}
                         >
-                          By Routes
+                          Add BeatPlan By Routes
                         </span>
                         <span
                           className="sales-team-assign-plan-container-each  primary-font-regular"
@@ -174,7 +175,7 @@ export const SalesTeamContainer: React.FC = () => {
                             )
                           }
                         >
-                          By Customers
+                          Add BeatPlan By Customers
                         </span>
                       </div>
                     )}
@@ -255,9 +256,9 @@ export const SalesTeamContainer: React.FC = () => {
     );
   };
   return (
-    <div className="sales-team-container">
+    <>
       <CustomHeader
-        left={['heading']}
+        left={[]}
         right={[
           'search',
           'filter',
@@ -284,7 +285,7 @@ export const SalesTeamContainer: React.FC = () => {
           pageSize: pageSize,
         }}
         search={{
-          placeholderText: 'Search by Team Member',
+          placeholderText: 'Search by Team Member, Mobile Number',
           searchActiveScreen: 'campaignScreen',
         }}
         headingStyle={{
@@ -292,10 +293,6 @@ export const SalesTeamContainer: React.FC = () => {
           marginLeft: 12,
           lineHeight: 20,
           color: '#595959',
-        }}
-        heading={{
-          text: 'Last Updated at 7th July, 2025 05:14:17 AM',
-          fontSize: 14,
         }}
         refreshOnClickEvent={fetchTeamMembersApi}
         extraJSXElements={[
@@ -310,21 +307,19 @@ export const SalesTeamContainer: React.FC = () => {
           <TableSkeleton columnCount={4} />
         </div>
       ) : (
-        <div className="sales-team-container-table">
-          <AllInclusiveTable
-            columns={columns}
-            data={getColumnData() || []}
-            overrideCellWidth={true}
-            headerPaddingLeft={28}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-            wrapperClassName={
-              'fixActionColumn product-data-table tour-campaign-data-table'
-            }
-          />
-        </div>
+        <AllInclusiveTable
+          columns={columns}
+          data={getColumnData() || []}
+          overrideCellWidth={true}
+          headerPaddingLeft={28}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+          wrapperClassName={
+            'fixActionColumn product-data-table tour-campaign-data-table'
+          }
+        />
       )}
       <AddSalesTeamDrawer
         openMemberDrawer={openMemberDrawer}
@@ -345,34 +340,32 @@ export const SalesTeamContainer: React.FC = () => {
           }));
         }}
       />
-      <div style={{ zIndex: '999999' }}>
-        {actionToastData.visibility && (
-          <ToastNew
-            open={actionToastData.visibility}
-            type={actionToastData.type}
-            onClose={() => dispatch(updateActionToastDataVisibility(false))}
-            message={actionToastData.title}
-          />
-        )}
-        <WarningModal
-          open={warningModal?.open}
-          onClose={() => setWarningModal({ ...warningModal, open: false })}
-          heading={warningModal?.heading}
-          content={warningModal?.description}
-          primaryButton={{
-            text: 'Delete',
-            onPress: () => {
-              warningModal?.onClick && warningModal?.onClick();
-              setWarningModal({ ...warningModal, open: false });
-            },
-          }}
-          cancelButton={{
-            text: 'Cancel',
-            onPress: () => setWarningModal({ ...warningModal, open: false }),
-          }}
-          warningIcon={SHARED_PNGS.Delete}
+      {actionToastData.visibility && (
+        <ToastNew
+          open={actionToastData.visibility}
+          type={actionToastData.type}
+          onClose={() => dispatch(updateActionToastDataVisibility(false))}
+          message={actionToastData.title}
         />
-      </div>
-    </div>
+      )}
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: 'Delete',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={SHARED_PNGS.Delete}
+      />
+    </>
   );
 };

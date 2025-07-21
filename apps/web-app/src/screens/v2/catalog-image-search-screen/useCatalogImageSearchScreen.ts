@@ -1,4 +1,3 @@
-import { getDocumentAsync } from '@zonofi/shared';
 import {
   getCustomerInvite,
   useParseImageToProductsMutation,
@@ -6,6 +5,7 @@ import {
 import { useNavigate } from 'react-router';
 import { WEBROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import { useEffect, useRef, useState } from 'react';
+import { uploader } from './catalog-image-search-uploader';
 
 export const useCatalogImageSearchScreen = () => {
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ export const useCatalogImageSearchScreen = () => {
   };
 
   const onOpenUpload = () => {
-    getDocumentAsync({ type: 'image/*' }).then((result) => {
+    uploader({ type: 'image/*' }).then((result) => {
       console.log(result);
       setUploadedFile(result?.output[0]?.file);
       const file = result?.output[0]?.file;

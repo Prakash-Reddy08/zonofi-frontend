@@ -60,7 +60,7 @@
     }
   }
 
-  .formatting-buttons {
+  &-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -81,12 +81,14 @@
   }
 }
 
-.highlighted-variable {
-  color: #1e855a; // Yellow background for highlighted variables
-  font-weight: bold; // Make variables bold
+.wmde-markdown-color code .code-line .token.italic .token.content {
+  color: #000 !important;
+  font-weight: 600;
+  font-family: 'Segoe-UI-VF' !important;
 }
 
-.active-variable {
-  color: #1e855a; // Yellow background for highlighted variables
-  font-weight: bold; // Make variables bold
+.wmde-markdown-color code .code-line .token.bold .token.content {
+  color: #000 !important;
+  font-style: italic;
+  font-family: 'Segoe-UI-VF' !important;
 }

@@ -85,6 +85,8 @@ export const BeatPlanScreen: React.FC = () => {
     selectedFolderId,
     setSelectedFolderId,
     additionalColumns,
+    setBeatPlanListConfig,
+    beatPlanListConfig,
   } = useBeatPlan();
 
   const renderHeaderLeftContent = () => {
@@ -316,6 +318,7 @@ export const BeatPlanScreen: React.FC = () => {
       {beatPlanViewType === BeatPlanViewType.CALENDAR_VIEW ? (
         <BeatPlanCalendarView
           eventsByRoute={beatPlanByRoute?.data}
+          isDataLoading={beatPlanByRoute?.isLoading}
           routesList={routesList}
           onFetchByRoute={fetchBeatPlanByRoute}
           routesData={routesData}
@@ -325,7 +328,12 @@ export const BeatPlanScreen: React.FC = () => {
         />
       ) : (
         <div
-          style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColumn,
+            flex: 1,
+            overflow: 'hidden',
+          }}
         >
           <FieldsOpsHeader />
           <div className="beat-plan-screen">
@@ -382,12 +390,13 @@ export const BeatPlanScreen: React.FC = () => {
                 columnsFilter={{
                   columns: additionalColumns,
                   setColumns: (val) => {
-                    // dispatch(
-                    //   updateColumnToggleState({
-                    //     key: `${loginType}Invoice`,
-                    //     toggleColumn: val.key,
-                    //   })
-                    // );
+                    setBeatPlanListConfig({
+                      ...beatPlanListConfig,
+                      [val.key]: {
+                        ...beatPlanListConfig[val.key],
+                        isVisible: !beatPlanListConfig[val.key]?.isVisible,
+                      },
+                    });
                   },
                 }}
                 SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}

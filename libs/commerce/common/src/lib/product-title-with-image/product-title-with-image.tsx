@@ -1,6 +1,11 @@
 import React from 'react';
 import './product-title-with-image.scss';
-import { ProductImage, TexWithTruncate, getTagItem } from '@zonofi/shared';
+import {
+  ProductImage,
+  TexWithTruncate,
+  Tooltip,
+  getTagItem,
+} from '@zonofi/shared';
 import {
   ProductVariants,
   Scheme,
@@ -57,19 +62,51 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
       </div>
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title" style={titleStyles}>
-          <span className="product-title-with-image-sku  primary-font-regular">
-            <TexWithTruncate
-              title={`SKU: ${
-                product?.sku ||
-                schemeItem?.sku ||
-                JSON.parse(schemeItem?.productVariantIds || '["-"]')[0] ||
-                '-'
-              }`}
-              truncateValue={28}
-              color="#595959"
-              fontSize={11}
-            />
-          </span>
+          <div className="sku-and-facets">
+            <span className="product-title-with-image-sku primary-font-regular">
+              <TexWithTruncate
+                title={`SKU: ${
+                  product?.sku ||
+                  schemeItem?.sku ||
+                  JSON.parse(schemeItem?.productVariantIds || '["-"]')[0] ||
+                  '-'
+                }`}
+                truncateValue={28}
+                color="#595959"
+                fontSize={11}
+              />
+            </span>
+            {(product && 'facets' in product ? product?.facets : [])?.length !==
+              0 && (
+              <span className="dot-separator primary-font-regular">•</span>
+            )}
+            <Tooltip
+              title={(product && 'facets' in product ? product?.facets : [])
+                ?.map(
+                  (item) =>
+                    `${'facetName' in item ? item?.facetName : item?.name}: ${
+                      'facetValue' in item
+                        ? item?.facetValue
+                        : item?.values?.[0]?.facetValue
+                    }`
+                )
+                .join(' • ')}
+            >
+              <span className="primary-font-regular product-title-with-image-facets">
+                {(product && 'facets' in product ? product?.facets : [])?.map(
+                  (item, i, arr) => {
+                    return `${
+                      'facetName' in item ? item?.facetName : item?.name
+                    }: ${
+                      'facetValue' in item
+                        ? item?.facetValue
+                        : item?.values?.[0]?.facetValue
+                    }${i < arr.length - 1 ? ' • ' : ''}`;
+                  }
+                )}
+              </span>
+            </Tooltip>
+          </div>
           {product &&
           'promotions' in product &&
           product?.promotions?.length !== 0 ? (

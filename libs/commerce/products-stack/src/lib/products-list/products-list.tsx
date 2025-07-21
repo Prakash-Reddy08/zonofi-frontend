@@ -46,6 +46,7 @@ export interface ProductsListProps {
   onClickParentSKU?: (productId: number) => void;
   selectedVariantsIds?: number[];
   setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
+  shareCatalogueOpen?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -75,8 +76,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   onClickParentSKU,
   selectedVariantsIds,
   setSelectedVariantIds,
+  shareCatalogueOpen,
 }) => {
-  const { columns, tableParams, getRowCellDataMap, getProductRowCellDataMap } =
+  const { columns, tableParams, getRowCellDataMap, getGroupedProductTableMap } =
     useProductsList({
       data,
       onOpenDrawer,
@@ -103,13 +105,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       productsResponse,
       selectedVariantsIds,
       setSelectedVariantIds,
+      shareCatalogueOpen,
     });
 
   if (productsResponse) {
     return (
       <ProductsTable
         columns={columns}
-        data={getProductRowCellDataMap(productsResponse ?? [])}
+        data={getGroupedProductTableMap(productsResponse ?? [])}
         onClickParentSKU={onClickParentSKU}
       />
     );

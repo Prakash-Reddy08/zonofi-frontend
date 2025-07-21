@@ -412,6 +412,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -531,7 +537,8 @@ export const TourTooltipData = (
         },
       },
       {
-        target: '.products-table table tbody tr td:nth-child(1) div',
+        target:
+          '.products-table table tbody tr:nth-child(2) td:nth-child(1) div',
         spotlightPadding: 5,
         disableBeacon: false,
         offset: 0,
@@ -875,6 +882,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -901,7 +914,6 @@ export const TourTooltipData = (
           step: 3,
           totalSteps: 3,
           tooltip: true,
-          arrowDirection: 'right-start',
           showBorder: true,
           tooltipButton: "I'll Fill it",
           onTooltipClick: (

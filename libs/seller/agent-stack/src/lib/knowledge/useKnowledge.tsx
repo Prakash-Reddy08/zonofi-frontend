@@ -8,9 +8,10 @@ import {
   useListZoFilePrefixesMutation,
   useUpdateZoFileObjectsMutation,
 } from '@zonofi/seller-rtk-store';
-import { Chips, SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { Chips, SHARED_SVGS } from '@zonofi/shared';
 import { getDocumentIcon } from './utilities';
 import { KebabMenu } from '@zonofi/zo-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useKnowledge = (setIsOpenDrawer: (val: boolean) => void) => {
   const columnConfig = useAppSelector(

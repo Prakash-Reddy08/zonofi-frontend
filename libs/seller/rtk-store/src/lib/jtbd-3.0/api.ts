@@ -1,5 +1,4 @@
 import { Api } from '../api/root-api';
-import { useAppSelector } from '../root';
 import {
   FetchEventRequest,
   FetchEventResponse,
@@ -10,7 +9,7 @@ import {
   UpsertEventRequest,
   UpsertEventResponse,
 } from './model';
-import { getJTBDEvents, updateFetchEventsResponse } from './slice';
+import { updateJTBDDataFromFirebase } from './slice';
 
 export const JTBDApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -23,9 +22,23 @@ export const JTBDApi = Api.injectEndpoints({
           params: args.params,
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         queryFulfilled.then((response) => {
-          dispatch(updateFetchEventsResponse(response.data));
+          const events = response.data?.map((item) => item.event);
+          dispatch(
+            updateJTBDDataFromFirebase(
+              (getState() as any)?.jtbd?.jtbdDataFromFirebase.map((tour) => ({
+                ...tour,
+                groups: tour.groups.map((group) => ({
+                  ...group,
+                  items: group.items.map((item) => ({
+                    ...item,
+                    isCompleted: events.includes(item.event),
+                  })),
+                })),
+              }))
+            )
+          );
         });
       },
     }),

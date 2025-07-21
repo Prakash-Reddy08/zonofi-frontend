@@ -83,7 +83,7 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
     navigateToBeatPlans: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
+      navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
     },
     navigateToSalesTeam: () => {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_SALES_TEAM);

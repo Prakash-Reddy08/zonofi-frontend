@@ -22,6 +22,7 @@ import {
   updateSearchActive,
   useGetBeatPlansMutation,
   useGetCalenderBeatPlansMutation,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -76,6 +77,9 @@ export const useBeatPlan = () => {
 
   const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
   const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
+  const [beatPlanListConfig, setBeatPlanListConfig] = useState<
+    Record<any, ColumnConfig>
+  >(beatPlanListViewConfig);
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -164,10 +168,6 @@ export const useBeatPlan = () => {
   };
 
   useEffect(() => {
-    fetchTeamMembers({
-      workspaceId,
-      includeTeamCustomersMapping: true,
-    });
     getAllRoutes({
       sellerWorkspaceId: workspaceId,
       customerGroupType: 'ROUTE',
@@ -179,7 +179,9 @@ export const useBeatPlan = () => {
   }, []);
 
   useEffect(() => {
-    fetchBeatPlanFilter();
+    if (beatPlanViewType !== BeatPlanViewType.CALENDAR_VIEW) {
+      fetchBeatPlanFilter();
+    }
   }, [
     dateRange,
     currentMonth,
@@ -187,7 +189,12 @@ export const useBeatPlan = () => {
     selectedFolderId,
     pageNo,
     pageSize,
+    beatPlanViewType,
   ]);
+
+  useEffect(() => {
+    onSelectPage(10);
+  }, [selectedRouteIds, selectedFolderId, currentMonth]);
 
   useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
@@ -247,7 +254,7 @@ export const useBeatPlan = () => {
   };
 
   const columns = useReactTableCell(
-    beatPlanListViewConfig,
+    beatPlanListConfig,
     () => {},
     '',
     () => {},
@@ -317,10 +324,10 @@ export const useBeatPlan = () => {
     }
   }, [deleteBeatPlanRes]);
 
-  const additionalColumns = Object.keys(beatPlanListViewConfig)
-    .filter((key) => beatPlanListViewConfig[key].isAdditional)
+  const additionalColumns = Object.keys(beatPlanListConfig)
+    .filter((key) => beatPlanListConfig[key].isAdditional)
     .map((filteredKey) => ({
-      ...beatPlanListViewConfig[filteredKey],
+      ...beatPlanListConfig[filteredKey],
       key: filteredKey,
     }));
 
@@ -367,5 +374,7 @@ export const useBeatPlan = () => {
     selectedFolderId,
     setSelectedFolderId,
     additionalColumns,
+    beatPlanListConfig,
+    setBeatPlanListConfig,
   };
 };

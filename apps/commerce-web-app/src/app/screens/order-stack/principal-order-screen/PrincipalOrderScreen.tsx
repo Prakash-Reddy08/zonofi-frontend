@@ -687,7 +687,7 @@ export const PrincipalOrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
+        <div>
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['newTabs']}
@@ -791,8 +791,8 @@ export const PrincipalOrderScreen: React.FC = () => {
                 : null
             }
           />
-          {selectedTab !== 3 && <AppliedSmartFilterView />}
-        </View>
+        </div>
+        {selectedTab !== 3 && <AppliedSmartFilterView />}
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isUninitialized ||
           response?.isLoading ||

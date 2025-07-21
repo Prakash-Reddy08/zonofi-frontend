@@ -43,7 +43,8 @@ export const usePaginatedList = <T>({
         !isLoading &&
         !isPageLoading &&
         hasMoreDataRef.current &&
-        !justReset
+        !justReset &&
+        !fetchedPagesRef.current.has(pageNo + 1)
       ) {
         const rect = node.getBoundingClientRect();
         const reachedBottom = rect.bottom - 50 <= window.innerHeight;
@@ -96,6 +97,7 @@ export const usePaginatedList = <T>({
 
   const resetAll = () => {
     setPageNo(1);
+    setIsPageLoading(false);
     fetchedPagesRef.current.clear();
     hasMoreDataRef.current = true;
   };

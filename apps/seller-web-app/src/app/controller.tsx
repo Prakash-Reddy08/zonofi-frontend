@@ -11,6 +11,6 @@ export const Controller = () => {
     case 'order_management':
       return <JTBDTourController />;
     default:
-      return null;
+      return <TourController />;
   }
 };

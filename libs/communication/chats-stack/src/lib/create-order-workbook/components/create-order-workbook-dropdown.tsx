@@ -1,5 +1,5 @@
 import { getFormattedAmount } from '@zonofi/common';
-import { highlight, SHARED_SVGS } from '@zonofi/shared';
+import { highlight, SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
@@ -123,6 +123,24 @@ export const CreateOrderWorkbookDropdown: React.FC<
                         highlight(item?.productVariants?.[0]?.name, searchKey)
                       )}
                     </span>
+                    <Tooltip
+                      title={(item?.productVariants?.[0]?.facets || [])
+                        ?.map(
+                          (item) =>
+                            `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                        )
+                        .join(' • ')}
+                    >
+                      <span className="primary-font-regular product-title-with-image-facets">
+                        {(item?.productVariants?.[0]?.facets || [])?.map(
+                          (item, i, arr) => {
+                            return `${item?.name}: ${
+                              item?.values?.[0]?.facetValue
+                            }${i < arr.length - 1 ? ' • ' : ''}`;
+                          }
+                        )}
+                      </span>
+                    </Tooltip>
                     <div className="product-promotion primary-font-regular">
                       {productVariant?.promotions &&
                         productVariant?.promotions?.length !== 0 &&
