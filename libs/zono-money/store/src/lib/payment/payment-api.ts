@@ -86,6 +86,7 @@ export const paymentApi = zonoApi.injectEndpoints({
       },
     }),
   }),
+  overrideExisting: true,
 });
 export const { useLazyGetPaymentListQuery, useGetPaymentFilterMutation } =
   paymentApi;
