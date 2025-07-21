@@ -3,6 +3,7 @@ import {
   getWorkspace,
   useAppSelector,
   CampaignDataProps,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
@@ -28,6 +29,7 @@ interface MobilePreviewProps {
   fileUploaded: boolean;
   openUploadModal: boolean;
   uploadedFileDetails?: File;
+  productsData?: Product[];
 }
 
 export const processText = (
@@ -125,6 +127,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   fileUploaded,
   openUploadModal,
   uploadedFileDetails,
+  productsData,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const { theme } = useContext(ThemeContext);
@@ -137,14 +140,19 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     backgroundColor: '#E6F0FF',
   };
 
-  const renderCarousItem = (product: {
-    imgUrl: string;
-    productDescription: string;
-    messages: {
-      id: string;
-      value: string;
-    }[];
-  }) => {
+  const renderCarousItem = (
+    templateProduct: {
+      imgUrl: string;
+      productDescription: string;
+      carouselButtons: string[];
+      messages: {
+        id: string;
+        value: string;
+      }[];
+    },
+    item?: Product
+  ) => {
+    const product = item?.productVariants?.[0];
     return (
       <div
         className="campaign-mobile-preview-msg-template"
@@ -159,24 +167,27 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             border: 'none',
           }}
         >
-          {/* <img
-            src={product?.imgUrl}
-            alt="Uploaded"
-            style={{
-              width: '80%',
-              height: '100%',
-              borderRadius: 16,
-            }}
-          /> */}
-          <img
-            src={SHARED_SVGS.Image}
-            alt="Uploaded"
-            style={{
-              width: '100%',
-              height: '100%',
-              borderRadius: 8,
-            }}
-          />
+          {product?.assets?.[0]?.redirectUrl ? (
+            <img
+              src={product?.assets?.[0]?.redirectUrl}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 8,
+              }}
+            />
+          ) : (
+            <img
+              src={SHARED_SVGS.DefaultProduct}
+              alt="Uploaded"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: 8,
+              }}
+            />
+          )}
         </div>
 
         <div
@@ -186,16 +197,19 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             ...globalStyles.mT4,
           }}
         >
-          <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
-          {/* <div>
-            {processProductText(
-              {
-                messages: product?.messages?.map((x) => x?.value),
-                productDescription: product?.productDescription ?? '',
-              },
-              theme
-            )}
-          </div> */}
+          {_.isUndefined(product) ? (
+            <img src={SHARED_SVGS.Loader} style={{ width: '100%' }} />
+          ) : (
+            <div>
+              {processProductText(
+                {
+                  messages: [product?.name, product?.price?.toString()],
+                  productDescription: templateProduct?.productDescription ?? '',
+                },
+                theme
+              )}
+            </div>
+          )}
         </div>
         <div
           className="campaign-mobile-preview-hr-line"
@@ -209,7 +223,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.ArrowLeftIcon} />
-          <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {templateProduct?.carouselButtons?.[0]
+              ? templateProduct?.carouselButtons?.[0]
+              : 'Order Now'}
+          </span>
         </div>
         <div className="campaign-mobile-preview-hr-line" />
         <div
@@ -221,7 +239,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           }}
         >
           <img src={SHARED_SVGS.View} />
-          <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+          <span style={{ ...globalStyles.mL3 }}>
+            {templateProduct?.carouselButtons?.[1]
+              ? templateProduct?.carouselButtons?.[1]
+              : 'View Catalogue'}
+          </span>
         </div>
       </div>
     );
@@ -549,8 +571,19 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               </div>
 
               <div className="campaign-mobile-preview-carousel-container">
-                {campaignData?.productList &&
-                campaignData?.productList?.length > 0
+                {productsData && productsData?.length > 0
+                  ? productsData
+                      ?.slice(0, campaignData?.productList?.length)
+                      ?.map((product, index) => {
+                        return campaignData?.productList
+                          ? renderCarousItem(
+                              campaignData?.productList?.[index],
+                              product
+                            )
+                          : null;
+                      })
+                  : campaignData?.productList &&
+                    campaignData?.productList?.length > 0
                   ? campaignData?.productList?.map((product) =>
                       renderCarousItem(product)
                     )
