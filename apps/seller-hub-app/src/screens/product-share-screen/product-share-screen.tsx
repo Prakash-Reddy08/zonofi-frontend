@@ -67,7 +67,7 @@ export const ProductShareScreen: React.FC = () => {
         isPageLoading={isPageLoading}
         variant={ProductCardVariant.SHARE_PRODUCT}
         total={total}
-        searchKey={searchKey}
+        searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}

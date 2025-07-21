@@ -323,6 +323,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
                 ? Number(item?.promotionIds[0])
                 : 0
             }
+            facets={item?.productVariant?.facetValues || []}
             discountDetails={
               //@ts-ignore
               item?.productVariantId &&

@@ -188,7 +188,6 @@ export function useBeatPlanCalendar({
     //     ?.format('YYYY-MM-DD')
     //     ?.toString(),
     //   endDate: moment(hoveredEvents?.[0]?.date)
-    //     ?.add(1, 'day')
     //     ?.format('YYYY-MM-DD')
     //     .toString(),
     // });
@@ -275,7 +274,6 @@ export function useBeatPlanCalendar({
         ?.format('YYYY-MM-DD')
         ?.toString(),
       endDate: moment(hoveredEvents?.[0]?.date)
-        ?.add(1, 'day')
         ?.format('YYYY-MM-DD')
         .toString(),
     });

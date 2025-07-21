@@ -86,7 +86,7 @@ export const ProductList: React.FC<ProductListProps> = ({
           <ListSkeleton />
         ) : (
           <>
-            {searchKey.length > 0 && total > 0 && (
+            {searchKey?.length > 0 && total > 0 && (
               <Text className="product-list-total-text font-semibold">{`${total} Products Found`}</Text>
             )}
             <View className="product-card-container" onScroll={onScroll}>
