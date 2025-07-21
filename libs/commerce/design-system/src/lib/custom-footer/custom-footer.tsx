@@ -7,12 +7,14 @@ export interface CustomFooterProps {
   left: JSX.Element;
   right: JSX.Element;
   top?: DimensionValue;
+  bgColor?: string;
 }
 
 export const CustomFooter: React.FC<CustomFooterProps> = ({
   left,
   right,
   top,
+  bgColor,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,7 +36,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           width: '98%',
           height: 55,
           borderRadius: 12,
-          backgroundColor: theme.feed.background,
+          backgroundColor: bgColor ?? theme.feed.background,
           justifyContent: 'space-between',
           paddingHorizontal: 10,
           flexDirection: 'row',
