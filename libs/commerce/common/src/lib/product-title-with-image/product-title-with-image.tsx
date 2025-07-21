@@ -83,16 +83,25 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             <Tooltip
               title={(product && 'facets' in product ? product?.facets : [])
                 ?.map(
-                  (item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                  (item) =>
+                    `${'facetName' in item ? item?.facetName : item?.name}: ${
+                      'facetValue' in item
+                        ? item?.facetValue
+                        : item?.values?.[0]?.facetValue
+                    }`
                 )
                 .join(' • ')}
             >
               <span className="primary-font-regular product-title-with-image-facets">
                 {(product && 'facets' in product ? product?.facets : [])?.map(
                   (item, i, arr) => {
-                    return `${item?.name}: ${item?.values?.[0]?.facetValue}${
-                      i < arr.length - 1 ? ' • ' : ''
-                    }`;
+                    return `${
+                      'facetName' in item ? item?.facetName : item?.name
+                    }: ${
+                      'facetValue' in item
+                        ? item?.facetValue
+                        : item?.values?.[0]?.facetValue
+                    }${i < arr.length - 1 ? ' • ' : ''}`;
                   }
                 )}
               </span>
