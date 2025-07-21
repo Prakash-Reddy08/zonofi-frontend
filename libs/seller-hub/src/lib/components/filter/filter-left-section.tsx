@@ -63,11 +63,13 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
           )}
         </TouchableOpacity>
       )}
-      <View className="filter-modal-left-box-selected">
-        <Text className="filter-modal-left-box--filter-text font-semibold">
-          {'FILTER'}
-        </Text>
-      </View>
+      {allFilters?.length > 0 && (
+        <View className="filter-modal-left-box-selected">
+          <Text className="filter-modal-left-box--filter-text font-semibold">
+            {'FILTER'}
+          </Text>
+        </View>
+      )}
       {allFilters.map((item, index) => {
         const updatedIndex = hasSortFilters ? index + 1 : index;
         const isActive = currentIndex === updatedIndex;

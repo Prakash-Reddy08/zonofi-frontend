@@ -1,18 +1,27 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CFA_COMMERCE_APP_ROUTES, SHARED_PNGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
 import './welcome-screen.scss';
 import {
   dispatch,
   getCurrentStepId,
   getJTBDDataFromFirebase,
+  getJTBDEvents,
+  getTourDataFromFirbase,
+  getWorkspaceId,
+  JTBDTourData,
+  updateCurrentJTBDEvent,
+  updateCurrentStepId,
+  updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
   updateIsJTBDTourActive,
   updateIsTourActive,
+  updateJTBDEvents,
   useAppSelector,
+  useFetchEventsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
+import { WelcomeHighlightCard } from '@zonofi/seller-components';
 
 interface WelcomeHighlight {
   heading: string;
@@ -30,7 +39,11 @@ type Status = 'in-progress' | 'not-started' | 'completed';
 export const WelcomeScreen = () => {
   const navigate = useNavigate();
   const currentStepId = useAppSelector(getCurrentStepId);
-  const jtbdData = useAppSelector(getJTBDDataFromFirebase);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
+  const tourData = useAppSelector(getTourDataFromFirbase);
+  const jtbdEvents = useAppSelector(getJTBDEvents);
+  const [fetchEventReq] = useFetchEventsMutation();
 
   const WELCOME_HIGHLIGHTS: WelcomeHighlight[] = [
     {
@@ -40,7 +53,11 @@ export const WelcomeScreen = () => {
       imageClass: 'card3-image',
       imageUrl: SHARED_PNGS.SmartCampaignsImage,
       btnText: 'View',
-      status: 'in-progress',
+      status: tourData?.every((item) => item?.status === 'completed')
+        ? 'completed'
+        : tourData?.every((item) => item?.status === 'pending')
+        ? 'not-started'
+        : 'in-progress',
       onBtnClick: () => {
         dispatch(updateCurrentTourId('user_tour'));
         dispatch(updateIsTourActive(true));
@@ -54,14 +71,31 @@ export const WelcomeScreen = () => {
       imageClass: 'card1-image',
       imageUrl: SHARED_PNGS.CaptureOrdersImage,
       btnText: 'View',
-      status: 'completed',
+      status: jtbdDataFromFirebase?.[0]?.groups
+        .flatMap((group) => group.items)
+        ?.every((item) => item?.isCompleted)
+        ? 'completed'
+        : jtbdDataFromFirebase?.[0]?.groups
+            .flatMap((group) => group.items)
+            ?.every((item) => !item?.isCompleted)
+        ? 'not-started'
+        : 'in-progress',
       onBtnClick: () => {
-        const allItems = jtbdData?.[0]?.groups.flatMap((group) => group.items);
+        const allItems = jtbdDataFromFirebase?.[0]?.groups.flatMap(
+          (group) => group.items
+        );
         const item = allItems.find((item) => item.stepId === currentStepId);
         dispatch(updateCurrentTourId('order_management'));
         dispatch(updateCurrentTooltipIndex(0));
         dispatch(updateIsJTBDTourActive(true));
-        navigate(item?.navigateUrl);
+        if (item?.navigateUrl) {
+          navigate(item?.navigateUrl);
+        } else {
+          dispatch(updateCurrentJTBDEvent('view-products'));
+          dispatch(updateCurrentStepId('view-products'));
+          dispatch(updateCurrentTooltipId('view-products'));
+          navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+        }
       },
     },
     {
@@ -99,18 +133,16 @@ export const WelcomeScreen = () => {
     },
   ];
 
-  const renderBtnText = (status: Status) => {
-    switch (status) {
-      case 'completed':
-        return 'View';
-      case 'not-started':
-        return 'Start Tour';
-      case 'in-progress':
-        return 'Resume';
-      default:
-        return '';
-    }
-  };
+  useEffect(() => {
+    fetchEventReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        events: jtbdEvents,
+      },
+    });
+  }, []);
 
   return (
     <div
@@ -150,31 +182,7 @@ export const WelcomeScreen = () => {
         </div>
         <div className="welcome-screen-container-body">
           {WELCOME_HIGHLIGHTS.map((item) => {
-            return (
-              <div
-                className="welcome-highlight-card"
-                style={{
-                  ...(item?.pending ? { filter: 'grayScale(1)' } : {}),
-                }}
-              >
-                <div className={`card-image ${item.imageClass}`}>
-                  <img src={item.imageUrl} alt="" />
-                </div>
-                <div className="card-body">
-                  <div className="card-body-text">
-                    <span className="body-heading primary-font-semibold">
-                      {item.heading}
-                    </span>
-                    <span className="body-description">{item.description}</span>
-                  </div>
-                  <ZoButton
-                    className="card-body-button"
-                    label={renderBtnText(item?.status)}
-                    onClick={item.onBtnClick}
-                  />
-                </div>
-              </div>
-            );
+            return <WelcomeHighlightCard item={item} />;
           })}
         </div>
       </div>

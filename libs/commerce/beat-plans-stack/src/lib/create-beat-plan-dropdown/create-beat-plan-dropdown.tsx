@@ -120,7 +120,13 @@ export const CreateBeatPlanDropdown: React.FC<CreateBeatPlanProps> = ({
       {popup && (
         <div
           className="primary-font-regular create-customer-pop-up"
-          style={{ position: 'absolute', top: '100%', right: 0, zIndex: 10 }}
+          style={{
+            position: 'absolute',
+            top: '100%',
+            right: 0,
+            zIndex: 10,
+            marginLeft: '-22px',
+          }}
         >
           <div
             className="create-customer-pop-up-item customer-list-add-customer-button-text"

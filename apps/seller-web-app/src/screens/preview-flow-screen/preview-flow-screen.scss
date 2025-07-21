@@ -1,0 +1,84 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.preview-flow-screen {
+  @include flexGap(column, 12px);
+  padding: 24px 32px;
+  border-radius: 24px;
+  align-items: flex-start;
+  background-color: #ffffff;
+  flex: 1;
+  margin: 8px;
+
+  &-header {
+    @include flexGap(row, 0px);
+
+    &-text {
+      color: #262626;
+      font-size: 20px;
+      line-height: 28px;
+    }
+  }
+
+  &-body {
+    @include flexGap(row, 12px);
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    width: 100%;
+
+    &-cards {
+      @include flexGap(column, 28px);
+      padding: 0px 12px;
+      justify-content: center;
+      align-items: flex-start;
+
+      .preview-card {
+        @include flexGap(column, 10px);
+        padding: 12px;
+        border-radius: 6px;
+        align-items: flex-start;
+        width: 280px;
+
+        &.card-1 {
+          background-color: #ccefe0;
+        }
+
+        &.card-2 {
+          background-color: #c2dbff;
+        }
+
+        &.card-3 {
+          background-color: #ffdb91;
+        }
+
+        &.card-4 {
+          background-color: #f7cfc5;
+        }
+
+        &.card-5 {
+          background-color: #e3d0ff;
+        }
+
+        &.card-6 {
+          background-color: #d1f0ff;
+        }
+      }
+    }
+  }
+
+  &-footer {
+    @include flexGap(row, 0px);
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+
+    &-button {
+      width: 108px;
+      padding: 12px 16px;
+    }
+  }
+}

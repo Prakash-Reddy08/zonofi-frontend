@@ -53,6 +53,7 @@ export const useOrderList = () => {
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
   const [showFilter, setShowFilter] = useState(false);
+  const [filterIndex, setFilterIndex] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
   const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
@@ -263,7 +264,6 @@ export const useOrderList = () => {
     data: ordersData,
     pageNo,
     lastItemRef,
-    resetAll,
     isPageLoading,
     onScroll,
   } = usePaginatedList<OrderDataResponse>({
@@ -358,5 +358,7 @@ export const useOrderList = () => {
     isLoading:
       pageNo === 1 &&
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
+    filterIndex,
+    setFilterIndex,
   };
 };

@@ -512,7 +512,8 @@ export const SchemesScreen: React.FC = () => {
                 </View>
                 {currentTooltipIndex === 0 &&
                   currentTooltipId === 'add-schemes' &&
-                  isJTBDTourActive && (
+                  isJTBDTourActive &&
+                  !isEmpty(schemesData) && (
                     <CustomBeacon style={{ top: '30%', left: '80%' }} />
                   )}
                 <Text

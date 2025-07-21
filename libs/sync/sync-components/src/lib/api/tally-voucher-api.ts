@@ -2,6 +2,7 @@ import { toast } from 'react-toastify';
 import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -28,7 +29,7 @@ const hasVoucher = (response: string) =>
 const hasLedger = (response: string) =>
   response &&
   /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
-  /<LEDGERNAME\b[^>]*>/.test(
+  /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
     response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
   );
 
@@ -332,7 +333,6 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          // toast.info(`Total ${ranges.length} batches generated for processing.`);
           //@ts-ignore
           pref = await window.electron?.getPreferences();
           // @ts-ignore
@@ -534,7 +534,7 @@ export const TallyVoucherAPI = async ({
     console.log('trialBalanceResponse: ', trialBalanceResponse);
 
     if (trialBalanceResponse) {
-      trialBalanceResponse = await replaceXmlSpecialCharacters(
+      trialBalanceResponse = await replaceSpecialCharsForNameTags(
         trialBalanceResponse
       );
       console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
@@ -566,7 +566,11 @@ export const TallyVoucherAPI = async ({
     );
   }
 
-  return { voucherGroupsResponse, vouchersResponse, trialBalanceResponse };
+  return {
+    voucherGroupsResponse,
+    vouchersResponse,
+    trialBalanceResponse: null,
+  };
 };
 
 const generateRanges = (start: number, end: number, interval: number) => {

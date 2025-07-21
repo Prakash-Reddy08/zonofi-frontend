@@ -40,6 +40,9 @@ export const useLoginSignupScreen = () => {
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+    utmSource: '',
+    utmCampaign: '',
+    utmMedium: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -179,6 +182,9 @@ export const useLoginSignupScreen = () => {
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
             sequence: '1',
+            utmSource: sellerDetails?.utmSource || '',
+            utmMedium: sellerDetails?.utmMedium || '',
+            utmCampaign: sellerDetails?.utmCampaign || '',
           }),
         }
       );
@@ -315,5 +321,6 @@ export const useLoginSignupScreen = () => {
     step,
     handleLaunchApp,
     isLaunching: regenerateTokenAPIResponse?.isLoading,
+    setSellerDetails,
   };
 };

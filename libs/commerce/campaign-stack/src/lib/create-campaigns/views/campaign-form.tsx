@@ -1296,7 +1296,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                     type: 'text',
                   }}
                   placeholder="Enter"
-                  required={true}
+                  required={false}
                   onFocus={() => {}}
                   onBlur={() => {}}
                   extraTitle={

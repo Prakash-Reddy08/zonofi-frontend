@@ -49,6 +49,7 @@ import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { finService } from '@zonofi/seller-rtk-store';
+import CategoriesModal from './components/categories-modal';
 
 interface UseProductsListProps {
   data: any;
@@ -281,7 +282,8 @@ export const useProductsList = ({
     item: ProductVariants,
     key: string,
     truncate: number,
-    maxLimit: number
+    maxLimit: number,
+    productId?: number
   ) => {
     let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
@@ -402,7 +404,10 @@ export const useProductsList = ({
               fontSize: 16,
             }}
           >
-            -
+            <CategoriesModal
+              categoryActionType={'assign'}
+              productId={productId || 0}
+            />
           </Text>
         )}
       </View>
@@ -528,7 +533,7 @@ export const useProductsList = ({
   };
 
   console.log('enableDisable', enableProducts, disableProducts, categoryEdit);
-  const getProductRowCellDataMap = (productsResponse: Product[]) => {
+  const getGroupedProductTableMap = (productsResponse: Product[]) => {
     const rows: { type: string; parentSku?: string; productId?: number }[] = [];
 
     productsResponse?.forEach((product, productIndex) => {
@@ -618,7 +623,7 @@ export const useProductsList = ({
                             selectedIds.filter((x) => x !== product.id)
                           );
                           setSelectedVariantIds?.((prev) =>
-                            prev.filter((x) => x !== variant.productVariantId)
+                            prev.filter((x) => x !== variant?.productId)
                           );
                           setSelectedRows(
                             selectedRows.filter(
@@ -649,7 +654,7 @@ export const useProductsList = ({
                             if (variant.productVariantId) {
                               setSelectedVariantIds?.((prev) => [
                                 ...prev,
-                                variant.productVariantId!,
+                                variant?.productId!,
                               ]);
                             }
                           } else {
@@ -705,6 +710,8 @@ export const useProductsList = ({
                         );
                         console.log('product678', product);
                       }}
+                      productIndex={productIndex}
+                      variantIndex={index}
                     />
                   </View>
                 ) : (
@@ -727,6 +734,8 @@ export const useProductsList = ({
                         updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                       );
                     }}
+                    productIndex={productIndex}
+                    variantIndex={index}
                   />
                 ),
               skuCode: categoryEdit ? (
@@ -811,7 +820,8 @@ export const useProductsList = ({
                   {variant?.sku}
                   {activeTourTooltipIndex === 1 &&
                     isTourActive &&
-                    productIndex === 0 && (
+                    productIndex === 0 &&
+                    index === 0 && (
                       <CustomBeacon style={{ top: '15%', left: '120%' }} />
                     )}
                 </div>
@@ -1066,7 +1076,8 @@ export const useProductsList = ({
                     variant,
                     'categoryName',
                     20,
-                    2
+                    2,
+                    product?.id
                   )}
                 </View>
               ),
@@ -1708,7 +1719,8 @@ export const useProductsList = ({
               product,
               'categoryName',
               20,
-              2
+              2,
+              product.id
             )}
           </View>
         ),
@@ -2002,7 +2014,7 @@ export const useProductsList = ({
     columns,
     tableParams,
     getRowCellDataMap,
-    getProductRowCellDataMap,
+    getGroupedProductTableMap,
   };
 };
 

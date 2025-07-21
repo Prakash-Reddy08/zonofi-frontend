@@ -27,6 +27,9 @@ export const useSalesTeamContainer = () => {
   const [pageNo, setPageNo] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const searchText = useAppSelector(getSearchKey);
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
       name: '',
@@ -35,7 +38,7 @@ export const useSalesTeamContainer = () => {
       code: '',
       role: '',
     });
-
+  const [popup, setPopup] = useState(false);
   const [warningModal, setWarningModal] = useState({
     open: false,
     heading: '',
@@ -43,6 +46,7 @@ export const useSalesTeamContainer = () => {
     onClick: () => {},
     varient: '',
   });
+  const [selectedId, setSelectedId] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -114,6 +118,26 @@ export const useSalesTeamContainer = () => {
     fetchTeamMembersApi();
   }, [pageNo, pageSize]);
 
+  useEffect(() => {
+    if (fetchTeamMembersResponse?.isSuccess) {
+      const {
+        page = 0,
+        pageSize = 0,
+        totalRecords = 0,
+      } = fetchTeamMembersResponse.data || {};
+
+      const startRecordCal = page
+        ? page > 1
+          ? (page - 1) * pageSize + 1
+          : 1
+        : 0;
+
+      const endRecordCal = Math.min(page * pageSize, totalRecords);
+      setStartRecord(startRecordCal);
+      setEndRecord(endRecordCal);
+    }
+  }, [fetchTeamMembersResponse]);
+
   return {
     columns,
     openMemberDrawer,
@@ -130,5 +154,11 @@ export const useSalesTeamContainer = () => {
     fetchTeamMembersApi,
     setWarningModal,
     warningModal,
+    popup,
+    setPopup,
+    selectedId,
+    setSelectedId,
+    startRecord,
+    endRecord,
   };
 };

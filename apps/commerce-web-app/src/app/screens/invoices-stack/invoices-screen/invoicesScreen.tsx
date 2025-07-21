@@ -295,7 +295,7 @@ export const InvoicesScreen: React.FC = () => {
         )} 00:00:00`,
         ...(inviteId ? { inviteId } : []),
       },
-      workspaceId: selectedPrincipal.sellerId,
+      workspaceId: selectedPrincipal.sellerId || workspaceId,
     });
   };
 

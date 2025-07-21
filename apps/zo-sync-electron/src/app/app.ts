@@ -28,6 +28,7 @@ import * as fs from 'fs';
 import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
 import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
+import { initLogManager, writeLog } from './logging';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -160,21 +161,23 @@ export default class App {
             },
           },
           {
-            label: 'Log',
+            label: 'Logs',
             accelerator: 'CmdOrCtrl+L',
             click: () => {
               try {
-                console.log('Log menu item clicked!');
-                const userDataPath = App.application.getPath('userData');
-                const logFile = path.join(userDataPath, 'app.log');
-                console.log('Opening log file:', logFile);
-                shell.openPath(logFile);
+                console.log('Logs menu item clicked!');
+                const appPath = path.dirname(process.execPath);
+                const logManager = initLogManager(appPath);
+                const logsFolderPath = logManager.getLogsFolder();
+
+                console.log('Opening logs folder:', logsFolderPath);
+                shell.openPath(logsFolderPath);
               } catch (error) {
-                console.error('Error opening log file:', error);
+                console.error('Error opening logs folder:', error);
                 dialog.showMessageBox(App.mainWindow, {
                   type: 'error',
-                  title: 'Error Opening Log',
-                  message: `Could not open log file: ${error.message}`,
+                  title: 'Error Opening Logs Folder',
+                  message: `Could not open logs folder: ${error.message}`,
                 });
               }
             },
@@ -255,19 +258,27 @@ export default class App {
     // so this class has no dependencies. This
     // makes the code easier to write tests for
 
-    // Define log file location
-    const logFilePath = path.join(app.getPath('userData'), 'app.log');
+    // Initialize simple log manager
+    const appPath = path.dirname(process.execPath);
+    const logManager = initLogManager(appPath);
 
-    // Ensure log file exists
-    fs.writeFileSync(logFilePath, '', { flag: 'a' });
-
-    // Override console.log
+    // Override console.log to use simple log rotation
     const originalConsoleLog = console.log;
     console.log = (...args) => {
-      const logMessage = `[${new Date().toISOString()}] ${args.join(' ')}\n`;
+      const now = new Date();
+      const istTime = now.toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      });
+      const logMessage = `[${istTime}] ${args.join(' ')}\n`;
 
-      // Write to file
-      fs.appendFileSync(logFilePath, logMessage);
+      // Write to simple log file
+      writeLog(logMessage);
 
       // Print to console as well
       originalConsoleLog(...args);
@@ -283,6 +294,47 @@ export default class App {
     App.application.on('window-all-closed', App.onWindowAllClosed); // Quit when all windows are closed.
     App.application.on('ready', App.onReady); // App is ready to load data
     App.application.on('activate', App.onActivate); // App is activated
+
+    function initializeCronJobsOnStartup() {
+      try {
+        console.log('Initializing cron jobs on app startup...');
+        const savedPreferences = loadPreferences();
+
+        if (
+          savedPreferences?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferences?.settings?.frequency > 0
+        ) {
+          console.log(
+            'Found automatic sync configuration, initializing cron jobs...'
+          );
+
+          const selectedErpType = savedPreferences?.userData?.selectedErpType;
+          if (selectedErpType === 'TALLY') {
+            console.log('Initializing TALLY cron jobs...');
+            initializeSyncJob();
+            initializeTallySalesOrderSync();
+          } else if (selectedErpType === 'CUSTOM') {
+            console.log('Initializing CUSTOM cron jobs...');
+            initializeSyncNowJob();
+            initializeCustomSalesOrderSync();
+          } else {
+            console.log('Unknown ERP type:', selectedErpType);
+          }
+
+          console.log('Cron jobs initialized successfully on startup');
+        } else {
+          console.log(
+            'No automatic sync configuration found or frequency is 0, skipping cron job initialization'
+          );
+        }
+      } catch (error) {
+        console.error('Error initializing cron jobs on startup:', error);
+      }
+    }
+
+    setTimeout(() => {
+      initializeCronJobsOnStartup();
+    }, 2000);
 
     ipcMain.handle(
       'getVoucherAlterIds',
@@ -1693,6 +1745,9 @@ export default class App {
     });
 
     ipcMain.handle('initializeAutomaticSync', () => {
+      // This is called manually from the renderer when settings are saved
+      // It reinitializes cron jobs with current settings
+      console.log('Manual cron job initialization triggered from renderer');
       initializeSyncJob();
       initializeSyncNowJob();
       initializeTallySalesOrderSync();
@@ -2316,6 +2371,126 @@ export default class App {
       }
     }
 
+    ipcMain.handle(
+      'saveSalesOrdersJson',
+      async (_event, { syncType, orders }) => {
+        try {
+          console.log('inside');
+          console.log('syncType', syncType);
+          console.log('orders', orders);
+
+          const savedPreferencesconfig = loadPreferences();
+          const latestDateTimeStamp = savedPreferencesconfig?.settings
+            ?.latestAuditLogDate
+            ? new Date(
+                savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
+                  ? savedPreferencesconfig?.settings?.latestAuditLogDate
+                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+              )
+                .toISOString()
+                .replace('T', '_')
+                .replace(/:/g, '-')
+                .replace('Z', '')
+            : '';
+
+          const userDataPath = app.getPath('userData');
+          const salesOrderFolderPath = path.join(
+            userDataPath,
+            `salesOrderHistory${syncType}`
+          );
+
+          if (!fs.existsSync(salesOrderFolderPath)) {
+            fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+          }
+
+          const jsonFileName = `${latestDateTimeStamp}.json`;
+          const jsonFilePath = path.join(salesOrderFolderPath, jsonFileName);
+          fs.writeFileSync(
+            jsonFilePath,
+            JSON.stringify(orders, null, 2),
+            'utf8'
+          );
+
+          const metaDataFilePath = path.join(
+            salesOrderFolderPath,
+            'metaData.json'
+          );
+
+          let metaData: { timestamp: string }[] = [];
+          if (fs.existsSync(metaDataFilePath)) {
+            const existingData = fs.readFileSync(metaDataFilePath, 'utf8');
+            metaData = JSON.parse(existingData);
+          }
+
+          if (
+            !metaData.some((entry) => entry.timestamp === latestDateTimeStamp)
+          ) {
+            metaData.push({ timestamp: latestDateTimeStamp });
+          }
+
+          fs.writeFileSync(
+            metaDataFilePath,
+            JSON.stringify(metaData, null, 2),
+            'utf8'
+          );
+
+          console.log(`Sales order JSON file saved at: ${jsonFilePath}`);
+          console.log(`MetaData JSON file updated at: ${metaDataFilePath}`);
+
+          return { success: true, jsonFilePath, metaDataFilePath };
+        } catch (error) {
+          console.error('Error saving files:', error);
+          return { success: false, error: error.message };
+        }
+      }
+    );
+
+    ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
+      const savedPreferencesconfig = loadPreferences();
+      console.log('savedPreferencesconfiged', savedPreferencesconfig);
+      const selectedFolderPath =
+        savedPreferencesconfig?.settings?.salesFolderPath;
+      const latestAuditLogDate =
+        savedPreferencesconfig?.settings?.latestAuditLogDate;
+      console.log('SalesselectedFolderPath', selectedFolderPath);
+
+      if (!selectedFolderPath) {
+        return { success: false, error: 'No folder selected' };
+      }
+
+      try {
+        const salesOrderFolderPath = path.join(
+          selectedFolderPath,
+          'Sales Order'
+        );
+
+        if (!fs.existsSync(salesOrderFolderPath)) {
+          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+        }
+
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const csvContent = XLSX.utils.sheet_to_csv(worksheet);
+
+        const timestamp = new Date()
+          .toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false })
+          .replace(/[/:]/g, '-')
+          .replace(/,/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        console.log('timestamp', timestamp);
+        const temp = `SalesOrders_${timestamp}.csv`;
+        const filePath = path.join(salesOrderFolderPath, temp);
+
+        fs.writeFileSync(filePath, csvContent, 'utf8');
+
+        return { success: true, filePath };
+      } catch (error) {
+        console.error('Error saving CSV file:', error);
+        return { success: false, error: error.message };
+      }
+    });
+
     ipcMain.handle('get-metadata', async (_, erpSystemCode) => {
       try {
         console.log('Fetching metadata for:', erpSystemCode);
@@ -2340,5 +2515,53 @@ export default class App {
         return [];
       }
     });
+
+    ipcMain.handle(
+      'createExcelFile',
+      async (event, uploadStatus: { fileName: string; status: string }[]) => {
+        try {
+          const worksheetData = uploadStatus.map(({ fileName, status }) => ({
+            FileName: fileName,
+            Status: status,
+          }));
+
+          const timestamp = new Date().toISOString().split('T')[0];
+          const userDataPath = app.getPath('userData');
+          const savePath = path.join(
+            userDataPath,
+            `upload_status_${timestamp}.xlsx`
+          );
+          console.log('savePath', savePath);
+
+          let existingData: any[] = [];
+
+          if (fs.existsSync(savePath)) {
+            const workbook = XLSX.readFile(savePath);
+            const worksheet = workbook.Sheets['Upload Status'];
+
+            if (worksheet) {
+              existingData = XLSX.utils.sheet_to_json(worksheet);
+            }
+          }
+
+          const combinedData = [...existingData, ...worksheetData];
+
+          const newWorksheet = XLSX.utils.json_to_sheet(combinedData);
+          const newWorkbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(
+            newWorkbook,
+            newWorksheet,
+            'Upload Status'
+          );
+
+          XLSX.writeFile(newWorkbook, savePath);
+
+          return { success: true, path: savePath };
+        } catch (error) {
+          console.error('Error generating Excel file:', error);
+          return { success: false, error: error.message };
+        }
+      }
+    );
   }
 }

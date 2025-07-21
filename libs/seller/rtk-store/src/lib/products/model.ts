@@ -164,6 +164,16 @@ export interface Facet {
     facetValue?: string;
     facetValueCode?: string;
   }[];
+  facetValues?: {
+    createdAt: string;
+    updatedAt: string;
+    code: string;
+    id: number;
+    productVariantsCount: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
   facetCode: string;
   name: string;
 }
@@ -289,6 +299,12 @@ export interface Promotion {
   minQtyASC: number;
   freeQtyASC: number;
   promotion: string;
+  slab?: {
+    to: number;
+    from: number;
+    discount?: number;
+    freeQuantity?: number;
+  }[];
 }
 
 interface ProductsTaxCategory {

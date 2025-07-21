@@ -132,10 +132,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
           <CustomBeacon style={{ top: '5%', left: '50%' }} />
         )}
         {currentTooltipIndex === 0 &&
-          (currentTooltipId === 'add-product' ||
-            currentTooltipId === 'manage-prices') &&
+          currentTooltipId === 'add-product' &&
           isJTBDTourActive && (
-            <CustomBeacon style={{ top: '30%', left: '80%' }} />
+            <CustomBeacon style={{ top: '30%', left: '63%' }} />
           )}
       </div>
       {popup && (
@@ -189,6 +188,11 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 fill: '#000',
               }}
             />
+            {currentTooltipIndex === 0 &&
+              currentTooltipId === 'manage-prices' &&
+              isJTBDTourActive && (
+                <CustomBeacon style={{ top: '30%', left: '80%' }} />
+              )}
             <Text
               style={[
                 {

@@ -9,19 +9,16 @@ import { BeatPlanHeaderTools } from '../beat-plan-header-tools/beat-plan-header-
 
 import './beat-plan-calendar-view.scss';
 import {
-  BeatPlanTypeEnum,
-  GetBeatPlanByRouteResponse,
-  GetBeatPlanByTeamMemberResponse,
-  TeamMember,
-  CustomerGroupListItem,
   BeatPlanViewType,
   FolderItem,
   BeatPlanCalenderItem,
 } from '@zonofi/seller-rtk-store';
 import {
   AvatarNew,
+  ChartSkeleton,
   CustomSvg,
   SHARED_SVGS,
+  Tooltip,
   globalStyles,
 } from '@zonofi/shared';
 import TimeLine from './timeline';
@@ -50,6 +47,7 @@ interface BeatPlanCalendarViewProps {
   beatPlanViewType: BeatPlanViewType;
   setBeatPlanViewType: React.Dispatch<React.SetStateAction<BeatPlanViewType>>;
   FieldsOpsHeader: React.FC<{}>;
+  isDataLoading: boolean;
 }
 
 export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
@@ -60,6 +58,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   beatPlanViewType,
   setBeatPlanViewType,
   FieldsOpsHeader,
+  isDataLoading,
 }) => {
   const {
     currentMonth,
@@ -96,6 +95,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
     getUserActivity,
     updateCustomer,
     selectedTeamMembers,
+    selectedRoute,
+    selectedMember,
+    setSelectedMember,
   } = useBeatPlanCalendar({
     eventsByRoute,
     routesList,
@@ -120,13 +122,8 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
   const badgeBorderColor = '#002E73';
   const badgeBgColor = '#EBF6FD';
 
-  const gerCustomerCount = (routeId: string) => {
-    const selectedRoute = routesList?.find((y) => y.id === routeId);
-    return selectedRoute?.label;
-  };
-
   return (
-    <div style={{ ...globalStyles.displayFlex }}>
+    <div style={{ ...globalStyles.displayFlex, flex: 1, overflow: 'hidden' }}>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -149,7 +146,7 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                   <button
                     className="nav-arrow"
                     onClick={prevMonth}
-                    style={{ marginRight: -2 }}
+                    style={{ marginRight: -4 }}
                   >
                     <ArrowBackIos
                       fontSize="small"
@@ -218,6 +215,18 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                   >
                     {day && <div className="label">{day}</div>}
 
+                    {isDataLoading ? (
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          width: '100px',
+                          height: '42px',
+                        }}
+                      >
+                        <ChartSkeleton />
+                      </div>
+                    ) : null}
+
                     {events.slice(0, 2).map((ev) => (
                       <div
                         key={ev.id}
@@ -253,12 +262,12 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
               }}
               sx={{
                 maxHeight: '380px',
+                overflow: 'unset',
               }}
               classes={{ paper: 'cell-popover' }}
               disableRestoreFocus
               PaperProps={{
                 onMouseEnter: () => {},
-
                 style: { pointerEvents: 'auto' },
               }}
             >
@@ -302,11 +311,26 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                         )}
                         fontColor="#595959"
                       />
-                      <GetString
-                        text={`Route: blaw blaw`}
-                        fontColor="#595959"
-                        fontSize="12px"
-                      />
+                      {/* <Tooltip
+                        title={`Routes: ${hoveredEvents?.[0]?.resource?.route
+                          ?.slice(0, 3)
+                          ?.map((x) => x?.name)
+                          ?.join(',')} ${
+                          hoveredEvents?.[0]?.resource?.route?.length > 3
+                            ? `+ ${
+                                hoveredEvents?.[0]?.resource?.route?.length - 3
+                              }`
+                            : ''
+                        }`}
+                      >
+                        <GetString
+                          text={`${hoveredEvents?.[0]?.resource?.route
+                            ?.map((x) => x?.name)
+                            ?.join(',')}`}
+                          fontColor="#595959"
+                          fontSize="12px"
+                        />
+                      </Tooltip> */}
                     </div>
                   </div>
                   <img
@@ -314,7 +338,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                     alt=""
                     style={{ cursor: 'pointer' }}
                     onClick={() => {
-                      getUserActivity();
+                      getUserActivity(
+                        hoveredEvents?.[0]?.resource?.member?.teamMemberId ?? ''
+                      );
                       setIsOpenActivities(true);
                       setAnchorEl(null);
                     }}
@@ -326,96 +352,130 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
                   text={`Team Member(${hoveredEvents?.length})`}
                   fontColor="#262626"
                   fontStyle="semibold"
+                  style={{ ...globalStyles.mB4 }}
                 />
-                {hoveredEvents?.map((ev) => {
-                  const { member, route } = ev.resource;
-                  return (
-                    <>
-                      <div
-                        style={{
-                          ...globalStyles.displayFlex,
-                          ...globalStyles.flexColumn,
-                        }}
-                      >
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexColumn,
+                    overflow: 'scroll',
+                    height: 300,
+                  }}
+                >
+                  {hoveredEvents?.map((ev) => {
+                    const { member, route } = ev.resource;
+                    return (
+                      <>
                         <div
                           style={{
                             ...globalStyles.displayFlex,
-                            ...globalStyles.flexRowAlCenterJcSpaceBetn,
-                            width: '100%',
+                            ...globalStyles.flexColumn,
                           }}
                         >
-                          <GetString
-                            text={member?.teamMemberName ?? 'N/A'}
-                            fontColor="#262626"
-                            fontSize="14px"
-                          />
-                          <GetString
-                            text={`Customers: ${member?.customers?.length})}`}
-                            fontColor="#595959"
-                            fontSize="12px"
-                          />
-                        </div>
-                        {member?.customers?.length > 0 && (
-                          <List className="popover-list">
-                            {member?.customers?.map((customer) => (
-                              <ListItem key={ev.id}>
-                                <div
-                                  style={{
-                                    ...globalStyles.displayFlex,
-                                    ...globalStyles.flexRowAlCenter,
-                                  }}
-                                >
-                                  <AvatarNew
-                                    cfa
-                                    size={32}
-                                    title={customer.customerName ?? 'N/A'}
-                                  />
+                          <div
+                            style={{
+                              ...globalStyles.displayFlex,
+                              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+                              width: '100%',
+                              gap: 10,
+                            }}
+                          >
+                            <div
+                              style={{
+                                ...globalStyles.displayFlex,
+                                ...globalStyles.flexColumn,
+                              }}
+                            >
+                              <GetString
+                                text={member?.teamMemberName ?? 'N/A'}
+                                fontColor="#262626"
+                                fontSize="14px"
+                              />
+
+                              <GetString
+                                text={`Routes: ${route
+                                  ?.slice(0, 3)
+                                  ?.map((x) => x?.name)
+                                  ?.join(', ')} ${
+                                  route?.length > 3
+                                    ? `+ ${route?.length - 3}`
+                                    : ''
+                                }`}
+                                fontColor="#595959"
+                                fontSize="12px"
+                                style={{ lineBreak: 'anywhere' }}
+                              />
+                            </div>
+
+                            <GetString
+                              text={`Customers: ${member?.customers?.length}`}
+                              fontColor="#595959"
+                              fontSize="12px"
+                              style={{ width: 'max-content' }}
+                            />
+                          </div>
+                          {member?.customers?.length > 0 && (
+                            <List className="popover-list">
+                              {member?.customers?.map((customer) => (
+                                <ListItem key={ev.id}>
                                   <div
                                     style={{
                                       ...globalStyles.displayFlex,
-                                      ...globalStyles.flexColumn,
-                                      ...globalStyles.mL8,
+                                      ...globalStyles.flexRowAlCenter,
                                     }}
                                   >
-                                    <GetString
-                                      text={
-                                        customer?.customerName ??
-                                        '<Not-Available>'
-                                      }
-                                      fontSize="14px"
+                                    <AvatarNew
+                                      cfa
+                                      size={32}
+                                      title={customer.customerName ?? 'N/A'}
                                     />
                                     <div
                                       style={{
                                         ...globalStyles.displayFlex,
-                                        ...globalStyles.alignItemsCenter,
+                                        ...globalStyles.flexColumn,
+                                        ...globalStyles.mL8,
                                       }}
                                     >
                                       <GetString
                                         text={
-                                          customer?.customerPhone ??
-                                          '+91 XXXXX XXXXX'
+                                          customer?.customerName ??
+                                          '<Not-Available>'
                                         }
-                                        fontColor="#8C8C8C"
-                                        fontSize="12px"
+                                        fontSize="14px"
                                       />
-                                      <GetString
-                                        text={`• ${customer?.customerEmail}`}
-                                        fontColor="#8C8C8C"
-                                        fontSize="12px"
-                                        style={{ ...globalStyles.mL4 }}
-                                      />
+                                      <div
+                                        style={{
+                                          ...globalStyles.displayFlex,
+                                          ...globalStyles.alignItemsCenter,
+                                        }}
+                                      >
+                                        <GetString
+                                          text={
+                                            customer?.customerPhone ??
+                                            '+91 XXXXX XXXXX'
+                                          }
+                                          fontColor="#8C8C8C"
+                                          fontSize="12px"
+                                        />
+                                        <GetString
+                                          text={`• ${customer?.customerCompanyName}`}
+                                          fontColor="#8C8C8C"
+                                          fontSize="12px"
+                                          style={{ ...globalStyles.mL4 }}
+                                        />
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </ListItem>
-                            ))}
-                          </List>
-                        )}
-                      </div>
-                      <Divider />
-                    </>
-                  );
-                })}
+                                </ListItem>
+                              ))}
+                            </List>
+                          )}
+                        </div>
+                        <Divider />
+                      </>
+                    );
+                  })}
+                </div>
               </div>
             </Popover>
           </div>
@@ -431,6 +491,9 @@ export const BeatPlanCalendarView: React.FC<BeatPlanCalendarViewProps> = ({
           closeActivities={() => {
             setIsOpenActivities(false);
           }}
+          selectedMember={selectedMember}
+          setSelectedMember={setSelectedMember}
+          routes={selectedRoute}
         />
       )}
     </div>

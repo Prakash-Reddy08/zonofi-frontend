@@ -123,6 +123,41 @@
       }
     }
 
+    .alter-id-warning-tooltip {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 8px;
+      padding: 12px 16px;
+      cursor: pointer;
+      max-width: 300px;
+      animation: fadeInOut 3s ease-in-out;
+
+      .tooltip-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        font-size: 13px;
+        font-weight: 500;
+      }
+    }
+
+    @keyframes fadeInOut {
+      0%,
+      100% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      20%,
+      80% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
     .react-datepicker__input-container {
       position: relative;
     }

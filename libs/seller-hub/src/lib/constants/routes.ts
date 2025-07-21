@@ -14,12 +14,14 @@ export const SELLER_WEBAPP_ROUTES = {
   PRODUCT_AVAILABILITY: '/product/availability',
   SHARE_PRODUCTS: '/product/share',
   PRICING: '/pricing',
-  CUSTOMER_PRICING: '/pricing/customer-pricing',
-  CFA_PRICING: '/pricing/cfa-pricing',
+  CUSTOMER_PRICING: '/pricing/customer',
+  CFA_PRICING: '/pricing/cfa',
+  CUSTOMER_PRICING_PRODUCTS: '/pricing/customer/products',
+  CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
 };
 
 export const SELLER_WEBAPP_SHARE_ROUTES = {
-  SHARE_AVAILABILTY: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-availability}`,
-  VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected}`,
-  SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template}`,
+  SHARE_AVAILABILTY: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/catalog`,
+  VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected`,
+  SELECT_SHARE_TEMPLATE: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/share-template`,
 };

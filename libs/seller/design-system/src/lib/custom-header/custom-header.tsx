@@ -950,6 +950,7 @@ const styles = StyleSheet.create({
     maxWidth: '110vw',
     paddingVertical: 5,
     width: '100%',
+    zIndex: 100,
   },
   heading: {
     marginRight: 10,

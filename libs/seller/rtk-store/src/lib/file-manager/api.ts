@@ -39,6 +39,9 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
           body: args.body,
         };
       },
+      invalidatesTags: (result, error, arg) => [
+        { type: 'FileList', id: `${arg.params.sellerWorkspaceId}-knowledge` },
+      ],
     }),
     updateZoFileObjects: builder.mutation<
       updateZoFileResponse,
@@ -52,6 +55,12 @@ export const ListZoFilePrefixes = Api.injectEndpoints({
           body: args.body,
         };
       },
+      invalidatesTags: (result, error, arg) => [
+        {
+          type: 'FileList',
+          id: `${arg.params.sellerWorkspaceId}-${arg.body.request[0]?.documentType}`,
+        },
+      ],
     }),
     embedFile: builder.mutation<embedFilesResponse, embedFilesRequest>({
       query(args) {

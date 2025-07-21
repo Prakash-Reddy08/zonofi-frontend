@@ -93,7 +93,7 @@ export const useAgentSetupScreen = () => {
         completedTasks: 0,
         heading: 'Deploy Agent',
         description:
-          'Deploy the agent to start interacting with real customers on your WhatsApp Business account using the trained knowledge.',
+          'Enable WhatsApp Business integration to provide 24/7 automated customer service',
         btnText:
           agentDataFromFirebase?.find(
             (i): i is AgentFlowStep => 'order' in i && i?.order === 3

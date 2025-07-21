@@ -12,10 +12,23 @@ interface ViewProps {
   onPress?: MouseEventHandler<HTMLDivElement>;
   onScroll?: UIEventHandler<HTMLDivElement>;
   style?: React.CSSProperties;
+  onMouseEnter?: React.MouseEventHandler<HTMLDivElement>;
+  onMouseLeave?: React.MouseEventHandler<HTMLDivElement>;
 }
 
 export const View = forwardRef<HTMLDivElement, ViewProps>(
-  ({ children, className = '', onPress, onScroll, style }, ref) => {
+  (
+    {
+      children,
+      className = '',
+      onPress,
+      onScroll,
+      style,
+      onMouseEnter,
+      onMouseLeave,
+    },
+    ref
+  ) => {
     return (
       <div
         ref={ref}
@@ -23,6 +36,8 @@ export const View = forwardRef<HTMLDivElement, ViewProps>(
         onClick={onPress}
         onScroll={onScroll}
         style={style}
+        onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
       >
         {children}
       </div>

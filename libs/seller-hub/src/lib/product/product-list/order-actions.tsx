@@ -10,6 +10,7 @@ import { OrderProductActionType } from '../../constants';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { getActionLabelByVariant } from '../helper';
+import { onlyDigits } from '@zonofi/common/functions/validation-rules';
 
 interface OrderActionsProps {
   variant: ProductCardVariant;
@@ -40,7 +41,7 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
   );
 
   const productMOQ = matchedItem?.productMOQ ?? 0;
-  const [quantity, setQuantity] = useState(matchedItem?.quantity ?? 0);
+  const [quantity, setQuantity] = useState(matchedItem?.quantity ?? 1);
 
   useEffect(() => {
     setQuantity(matchedItem?.quantity ?? 0);
@@ -79,7 +80,11 @@ export const OrderActions: React.FC<OrderActionsProps> = ({
             type="text"
             className="product-matched-edit-input font-semibold"
             value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value))}
+            onChange={(e) =>
+              onlyDigits(e.target.value)?.success
+                ? setQuantity(Number(e.target.value) || 1)
+                : setQuantity((prev) => prev)
+            }
             onBlur={() =>
               onProductRemoveAndUpdate?.(
                 { ...product, newQty: quantity },

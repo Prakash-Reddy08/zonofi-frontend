@@ -266,7 +266,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         volume: productVariant.volume,
         warrentyInformation: productVariant.warrentyInformation || '',
         condition: productVariant.condition,
-        facets: productVariant.facets || [],
+        facets: (productVariant.facets || []).map(({ values, ...rest }) => ({
+          ...rest,
+          values: values,
+          facetValues: values,
+        })),
         MRP: productVariant.MRP,
         PTR: productVariant.PTR || 0,
         price: productVariant.price,
