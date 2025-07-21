@@ -173,6 +173,7 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
+
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -195,12 +196,12 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
-
           <Route
             path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
             element={<CreateInvoiceSucessScreen />}
           />
 
+          {/* Product routes */}
           <Route
             path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
             element={<ProductAvailablityScreen />}
@@ -227,7 +228,6 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
             element={<PricingScreen />}
           />
-
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}
             element={<PricingProductScreen />}
@@ -253,13 +253,13 @@ export const AppNavigator: React.FC = () => {
         </>
       )}
 
+      {/* Extra/No route */}
       <Route
         path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
         element={<SurveyFormScreen />}
       >
         <Route path=":formId" element={<SurveyFormScreen />} />
       </Route>
-      {/* Unauthorized/No route */}
       <Route
         path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
         element={<UnauthorizedScreen />}

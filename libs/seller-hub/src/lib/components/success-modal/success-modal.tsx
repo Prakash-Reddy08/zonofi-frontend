@@ -1,9 +1,10 @@
-import { SwipeableDrawer } from '@mui/material';
 import React from 'react';
 import './success-modal.scss';
+import { SwipeableDrawer } from '@mui/material';
 import { SVGS } from '../../assets';
 import { CommonButton } from '../button';
 import { dispatch, updateSelectedProducts } from '@zonofi/zono-money-store';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 
 interface SuccessModalProps {
   open: boolean;
@@ -63,7 +64,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
             onPress={onShare}
             buttonStyle="share-btn"
             textStyle="share-btn"
-            startIcon={SVGS.Share}
+            startIcon={<ShareIcon />}
           />
         )}
       </div>
