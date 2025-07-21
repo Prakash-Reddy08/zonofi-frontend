@@ -335,7 +335,6 @@ const MobilePreview = ({
     }
   ) => {
     const product = item.productVariants?.[0];
-    console.log('check47', product);
     return (
       <div
         className="campaign-mobile-preview-msg-template"
