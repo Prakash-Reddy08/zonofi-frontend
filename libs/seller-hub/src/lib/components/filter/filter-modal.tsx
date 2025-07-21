@@ -38,6 +38,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
     route,
     open,
   });
+
   const { updateRange } = useUrlDateRange();
 
   useEffect(() => {

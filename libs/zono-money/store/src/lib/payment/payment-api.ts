@@ -1,0 +1,91 @@
+import { camelCase, startCase } from 'lodash';
+import { zonoApi } from '../api';
+import {
+  FilterRoute,
+  FilterValue,
+  ListFilterKey,
+  ListFiltersMap,
+  updateFiltersByRoute,
+} from '../filter';
+import {
+  PaymentFilterRequest,
+  PaymentFilterResponse,
+  PaymentsRequest,
+  PaymentsResponse,
+} from './payment-model';
+import { PaymentDoctypeEnum, PaymentModeEnum } from '@zonofi/seller-hub';
+
+export const paymentApi = zonoApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getPaymentList: builder.query<PaymentsResponse, PaymentsRequest>({
+      query(params: PaymentsRequest) {
+        return {
+          url: `invoiceservice/payments`,
+          method: 'GET',
+          params,
+        };
+      },
+    }),
+    getPaymentFilter: builder.mutation<
+      PaymentFilterResponse,
+      PaymentFilterRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/payments/filters`,
+          method: 'POST',
+          body: params,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const paymentType: FilterValue[] = (data?.docType || []).map(
+            (item) => ({
+              id: PaymentDoctypeEnum[item as keyof typeof PaymentDoctypeEnum],
+              label: startCase(camelCase(item)),
+              selected: false,
+            })
+          );
+
+          const paymentMode: FilterValue[] = (data?.paymentMode || []).map(
+            (item) => ({
+              id: PaymentModeEnum[item as keyof typeof PaymentModeEnum],
+              label: startCase(camelCase(item)),
+              selected: false,
+            })
+          );
+
+          const listFilter: Partial<ListFiltersMap> = {};
+
+          if (paymentType.length > 0) {
+            listFilter[ListFilterKey.PaymentType] = {
+              multiSelect: false,
+              values: paymentType,
+            };
+          }
+
+          if (paymentMode.length > 0) {
+            listFilter[ListFilterKey.PaymentMode] = {
+              multiSelect: false,
+              values: paymentMode,
+            };
+          }
+
+          dispatch(
+            updateFiltersByRoute({
+              route: FilterRoute.Payment,
+              filter: {
+                listFilter,
+              },
+            })
+          );
+        } catch (err) {
+          console.log(err);
+        }
+      },
+    }),
+  }),
+});
+export const { useLazyGetPaymentListQuery, useGetPaymentFilterMutation } =
+  paymentApi;

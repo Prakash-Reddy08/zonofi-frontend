@@ -25,3 +25,9 @@ export enum DateRangeKeys {
   ThisMonth = 'This Month',
   Last3Months = 'Last 3 Months',
 }
+
+export interface ChipDataItem {
+  id: string;
+  value: string;
+  selected: boolean;
+}
