@@ -29,7 +29,6 @@ interface MobilePreviewProps {
   fileUploaded: boolean;
   openUploadModal: boolean;
   uploadedFileDetails?: File;
-  productsData?: Product[];
 }
 
 export const processText = (
@@ -127,7 +126,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   fileUploaded,
   openUploadModal,
   uploadedFileDetails,
-  productsData,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const { theme } = useContext(ThemeContext);
@@ -174,7 +172,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               style={{
                 width: '100%',
                 height: '100%',
-                borderRadius: 8,
+                borderRadius: 16,
               }}
             />
           ) : (
@@ -184,7 +182,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               style={{
                 width: '100%',
                 height: '100%',
-                borderRadius: 8,
+                borderRadius: 16,
               }}
             />
           )}
@@ -312,28 +310,27 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 className="campaign-mobile-preview-hr-line"
                 style={globalStyles.mT12}
               />
-              <div
-                className="campaign-mobile-preview-bottom-button"
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  ...globalStyles.font14,
-                }}
-              >
-                <img src={SHARED_SVGS.ArrowLeftIcon} />
-                <span style={{ ...globalStyles.mL3 }}>Know More</span>
-              </div>
-              <div className="campaign-mobile-preview-hr-line" />
-              <div
-                className="campaign-mobile-preview-bottom-button"
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  ...globalStyles.font14,
-                  ...globalStyles.mB10,
-                }}
-              >
-                <img src={SHARED_SVGS.ArrowLeftIcon} />
-                <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-              </div>
+
+              {campaignData?.buttons?.map((text, index) => (
+                <>
+                  <div
+                    className="campaign-mobile-preview-bottom-button"
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      ...globalStyles.font14,
+                      ...(campaignData?.buttons?.length === index + 1
+                        ? { ...globalStyles.mB12 }
+                        : {}),
+                    }}
+                  >
+                    <img src={SHARED_SVGS.ArrowLeftIcon} />
+                    <span style={{ ...globalStyles.mL3 }}>{text}</span>
+                  </div>
+                  {campaignData?.buttons?.length === index + 1 ? null : (
+                    <div className="campaign-mobile-preview-hr-line" />
+                  )}
+                </>
+              ))}
             </div>
           ) : campaignData.productView === 'CUSTOM' ? (
             <div className="campaign-mobile-preview-msg-template">
@@ -571,8 +568,9 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               </div>
 
               <div className="campaign-mobile-preview-carousel-container">
-                {productsData && productsData?.length > 0
-                  ? productsData
+                {campaignData?.productsData &&
+                campaignData?.productsData?.length > 0
+                  ? campaignData?.productsData
                       ?.slice(0, campaignData?.productList?.length)
                       ?.map((product, index) => {
                         return campaignData?.productList

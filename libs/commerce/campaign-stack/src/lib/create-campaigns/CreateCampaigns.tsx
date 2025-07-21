@@ -254,7 +254,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                     })
                   );
                 }}
-                // productsData={}
               />
             </div>
           </>

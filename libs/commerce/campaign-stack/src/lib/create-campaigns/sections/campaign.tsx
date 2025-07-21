@@ -42,7 +42,6 @@ interface CampaignProps {
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   getCampaignFrequencyText: () => string;
-  productsData?: Product[];
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -69,7 +68,6 @@ export const Campaign: React.FC<CampaignProps> = ({
   openProductsDrawer,
   addProductSuccess,
   getCampaignFrequencyText,
-  productsData,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -119,7 +117,6 @@ export const Campaign: React.FC<CampaignProps> = ({
             fileUploaded={fileUploaded}
             openUploadModal={openUploadModal}
             uploadedFileDetails={uploadedFileDetails}
-            productsData={productsData}
           />
         </div>
       )}
