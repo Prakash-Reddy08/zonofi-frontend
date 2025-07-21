@@ -24,6 +24,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
+  useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -101,8 +102,10 @@ export const useCatalogScreen = () => {
     useGetCampaignProductsMutation();
   const [addToCartAPI, addToCartAPIResponse] =
     useAddItemToActiveOrderMutation();
-  const [listProductsAPI, listProductsAPIResponse] =
+  const [listProductsForCustomerAPI, listProductsForCustomerAPIResponse] =
     useGetProductsByCustomerMutation();
+  const [listProductsForMemberAPI, listProductsForMemberAPIResponse] =
+    useGetProductsMutation();
   const [pricelistDetailsAPI, pricelistDetailsAPIResponse] =
     useLazyPriceListDetailsQuery();
   const [fetchOrderDetailsAPI, fetchOrderDetailAPIResponse] =
@@ -112,6 +115,25 @@ export const useCatalogScreen = () => {
   const [addItemToSubmittedOrderAPI, addItemToSubmittedOrderAPIResponse] =
     useEditOrderMutation();
   const userCatalogueView = useAppSelector(getCatalogPreference);
+
+  const { listProductsAPI, listProductsAPIResponse } = useMemo(() => {
+    if (inviteData?.isMember) {
+      return {
+        listProductsAPI: listProductsForMemberAPI,
+        listProductsAPIResponse: listProductsForMemberAPIResponse,
+      };
+    }
+    return {
+      listProductsAPI: listProductsForCustomerAPI,
+      listProductsAPIResponse: listProductsForCustomerAPIResponse,
+    };
+  }, [
+    inviteData?.isMember,
+    listProductsForMemberAPI,
+    listProductsForCustomerAPI,
+    listProductsForMemberAPIResponse,
+    listProductsForCustomerAPIResponse,
+  ]);
 
   const isParentView = useMemo(() => {
     return (
