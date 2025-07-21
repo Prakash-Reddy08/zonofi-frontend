@@ -9,6 +9,7 @@ import {
   CampaignActionType,
   CampaignCustomer,
   CampaignDataProps,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { TemplatePreview } from '@zonofi/shared';
 import _ from 'lodash';

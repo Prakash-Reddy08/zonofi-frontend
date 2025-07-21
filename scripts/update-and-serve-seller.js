@@ -1,13 +1,11 @@
-const remotes = require('./remotes.json');
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
 
 const envFiles = {
   qa: 'config/web/.env.seller.zono-digital.qa',
   prod: 'config/web/.env.seller.zono-digital.prod',
 };
-
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
 
 const args = process.argv.slice(2);
 
@@ -51,40 +49,17 @@ const shouldUpdate =
   !areArraysEqual(staticRemotes, existingSkipRemotes);
 
 // 1. Update remotes-map.ts
-const remotesMapPath = path.resolve(
-  __dirname,
-  '../apps/seller-web-app/remotes-map.json'
-);
-
-const getHostUrl = (CDN) => {
-  return `https://${CDN}.cloudfront.net/remoteEntry.js`;
-};
-
-const getLocalhostUrl = (port) => {
-  return `http://localhost:${port}/remoteEntry.js`;
-};
-
-const generateRemotesMapContent = () => {
-  const remotesMap = {};
-
-  // Add dev remotes
-  for (const remote of devRemotes) {
-    remotesMap[remote] = getLocalhostUrl(remotes['localhost'][remote]);
-  }
-
-  // Add static remotes
-  for (const remote of staticRemotes) {
-    remotesMap[remote] = getHostUrl(remotes[env][remote]);
-  }
-
-  // Pretty-print the object like a JSON file (2-space indentation)
-  return JSON.stringify(remotesMap, null, 2);
-};
-
-fs.writeFileSync(remotesMapPath, generateRemotesMapContent());
-console.log(
-  `Updated remotes-map.json with devRemotes: ${devRemotes.join(', ')}`
-);
+try {
+  execSync(
+    `node scripts/update-remotes.js ${envArgs} ${
+      devRemotesArg ? devRemotesArg : ''
+    }`,
+    { stdio: 'inherit' }
+  );
+  console.log('Updated remotes-map.json');
+} catch (error) {
+  console.error('❌ Error updating remotes:', error);
+}
 
 if (shouldUpdate) {
   // 2. Update host/project.json serve target

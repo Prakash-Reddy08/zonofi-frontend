@@ -11,9 +11,9 @@ import {
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { ReportsDateSelectionOptionsArray } from './helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
-import { DateFilter } from '../Dashboard/enum';
+import { DateFilter } from './enum';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
