@@ -48,7 +48,10 @@ export const GeneratingFailedModal: React.FC<GeneratingFailedModalProps> = ({
             </span>
           </div>
           <ZoButton
-            onClick={retry}
+            onClick={() => {
+              retry();
+              onClose();
+            }}
             label={'Retry'}
             className="generating-failed-modal-body-button"
           />
