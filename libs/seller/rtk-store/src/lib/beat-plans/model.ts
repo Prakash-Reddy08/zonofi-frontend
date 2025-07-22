@@ -1,4 +1,5 @@
 import { CustomerGroupType } from '../groups';
+import { ThreadListChannel } from '../thread';
 
 export enum BeatPlanFrequency {
   Weekly = 'Weekly',
@@ -356,6 +357,7 @@ export interface CustomerScheduleData {
   beatPlanId: string;
   beatPlanScheduleRouteId: string;
   beatPlanScheduleCustomerId: string;
+  activity?: ThreadListChannel;
 }
 
 export interface RouteScheduleResponse {

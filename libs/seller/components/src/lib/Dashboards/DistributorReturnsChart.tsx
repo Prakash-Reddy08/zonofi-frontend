@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Animated } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
-import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { ReportsDateSelectionOptionsArray } from './helpers';
 import {
   ResponsiveContainer,
   BarChart,

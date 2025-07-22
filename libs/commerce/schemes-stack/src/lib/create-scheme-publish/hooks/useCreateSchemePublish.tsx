@@ -1,22 +1,21 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { titleTruncate } from '@zonofi/common';
 import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetCustomerListQuery,
   getWorkspaceId,
-  CustomerData,
   Location,
   ColumnConfig,
   CreateSchemeInitialState,
   CustomerSchemeSummary,
 } from '@zonofi/seller-rtk-store';
-import { CustomSvg, TexWithTruncate, useReactTableCell } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import { CustomSvg, TexWithTruncate } from '@zonofi/shared';
+import { useEffect, useMemo, useState } from 'react';
 import { cfaColumnConfig } from '../../configs/cfas';
 import { customerColumnConfig } from '../../configs/customers';
 import { Chips, ChipsListItem } from '../components/chips';
 import { ZoAvatar, AvatarSizeVariants } from '@zonofi/zo-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface CreateSchemePublishProps {
   createSchemeData: CreateSchemeInitialState;

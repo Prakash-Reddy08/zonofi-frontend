@@ -8,7 +8,6 @@ export * from './constants/searchParams';
 export * from './assits/currency-formatter';
 export * from './assits/functions';
 export * from './assits/zcoins-provider';
-export * from './utils/navigation-service';
 export * from './hooks/useReduxHooks';
 export * from './hooks/usePagination';
 export * from './utils/file-share-service';

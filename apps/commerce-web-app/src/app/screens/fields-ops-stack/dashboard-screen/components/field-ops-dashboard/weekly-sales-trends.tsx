@@ -75,14 +75,22 @@ export const WeeklySalesTrends: React.FC = () => {
         <div className="weekly-sales-trends-chart">
           <ReactECharts
             option={option}
-            style={{ height: '400px', width: '100%', opacity: 0.4 }}
-          />
-          <EmptyViewMessage
-            onClick={() => {
-              navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
+            style={{
+              height: '400px',
+              width: '100%',
+              opacity: getWeeklySalesReportAPIResponse.data?.week?.length
+                ? 1
+                : 0.4,
             }}
-            type="weekly"
           />
+          {!getWeeklySalesReportAPIResponse.data?.week?.length && (
+            <EmptyViewMessage
+              onClick={() => {
+                navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
+              }}
+              type="weekly"
+            />
+          )}
         </div>
       )}
     </div>

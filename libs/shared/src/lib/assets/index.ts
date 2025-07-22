@@ -618,11 +618,25 @@ import BotIcon from './svgs/bot-icon.svg';
 import PieIcon from './svgs/pie-icon.svg';
 import PreviewFlowImage from './pngs/preview-flow-image.png';
 import AddCircleWhite from './svgs/add-circle-white.svg';
+import ParentVariantView from './pngs/parent-variant-view.png';
+import ThumbnailView from './pngs/thumbnail-view.png';
+import ExcelView from './pngs/excel-view.png';
+import GenerationFailedImage from './pngs/generation-failed-image.png';
+import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
+import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
+import PublishOnCtwa from './pngs/publish-on-ctwa.png';
+import FacebookWhiteIcon from './svgs/facebook-icon.svg';
+import WhatsappBlackIcon from './svgs/whatsapp-black.svg';
+import LeftArrowBlack from './svgs/left-arrow-black.svg';
+import WhatsappPhone from './pngs/whatsapp-phone.png';
+import FacebookPhone from './pngs/facebook-phone.png';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
+  LoadingAnimationLottie,
   OfferDiscountLottie,
-  TopUpSuccessLottie,
   TopUpFailureLottie,
+  TopUpSuccessLottie,
 };
 
 export const SHARED_GIFS = {
@@ -734,6 +748,14 @@ export const SHARED_PNGS = {
   ProductsTooltipImage,
   WelcomeScreenMask,
   PreviewFlowImage,
+  ExcelView,
+  ThumbnailView,
+  ParentVariantView,
+  GenerationFailedImage,
+  PublishOnWhatsapp,
+  PublishOnCtwa,
+  WhatsappPhone,
+  FacebookPhone,
 };
 
 export const SHARED_SVGS = {
@@ -1242,6 +1264,9 @@ export const SHARED_SVGS = {
   BotIcon,
   PieIcon,
   AddCircleWhite,
+  FacebookWhiteIcon,
+  WhatsappBlackIcon,
+  LeftArrowBlack,
 };
 
 export * from './svgs/sidebar-icons';
