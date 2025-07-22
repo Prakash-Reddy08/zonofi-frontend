@@ -22,3 +22,6 @@ export * from './ai-agent/ai-agent';
 export * from './beat-upload/beat-upload';
 export * from './welcome-screen/welcome-screen';
 export * from './preview-flow-screen/preview-flow-screen';
+export * from './campaign-type-selection-screen/campaign-type-selection-screen';
+export * from './campaign-jtbd-whatsapp-simulator-screen/campaign-jtbd-whatsapp-simulator-screen';
+export * from './campaign-jtbd-facebook-simulator-screen/campaign-jtbd-facebook-simulator-screen';
