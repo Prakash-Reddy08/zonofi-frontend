@@ -45,8 +45,7 @@ export const SelectTemplateScreen = () => {
         <CommonModal
           showHeader={false}
           showDivider={false}
-          isVisible={showPDFDrawer}
-          onClose={() => setShowPDFDrawer(false)}
+          onLeftAction={() => setShowPDFDrawer(false)}
           children={
             <GeneratePDFContent
               generatePdfApiResponse={generatePDFResponse}

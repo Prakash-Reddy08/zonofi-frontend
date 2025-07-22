@@ -10,6 +10,8 @@ import {
   TouchableOpacity,
   CommonButton,
   usePaymentDetails,
+  SuccessModal,
+  CommonModal,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -25,6 +27,12 @@ export const PaymentDetailsScreen: React.FC = () => {
     onAcceptPress,
     onRejectPress,
     acceptLoader,
+    successState,
+    setSuccessState,
+    onWhatsAppPress,
+    onThreeDotPress,
+    showMedia,
+    setShowMedia,
   } = usePaymentDetails();
 
   return (
@@ -80,7 +88,10 @@ export const PaymentDetailsScreen: React.FC = () => {
                       {media.name}
                     </Text>
                   </View>
-                  <TouchableOpacity className="media-main-view--dot">
+                  <TouchableOpacity
+                    className="media-main-view--dot"
+                    onPress={() => setShowMedia(true)}
+                  >
                     <img src={SVGS.ThreeDot} />
                   </TouchableOpacity>
                 </View>
@@ -159,6 +170,25 @@ export const PaymentDetailsScreen: React.FC = () => {
             loading={acceptLoader}
           />
         </View>
+      )}
+      <SuccessModal
+        open={successState}
+        onClose={() => setSuccessState(false)}
+        message={'Payment Accepted!'}
+        description={'You have successfully accepted the payment.'}
+        showShareButton={false}
+        onMainTextPress={onWhatsAppPress}
+        mainText="Go to WhatsApp"
+      />
+      {showMedia && (
+        <CommonModal
+          title="Media"
+          leftText="Close"
+          rightText=""
+          onLeftAction={() => setShowMedia(false)}
+          children={<></>}
+          showDivider
+        />
       )}
     </ScreenWrapper>
   );

@@ -3,6 +3,7 @@ import {
   ConfirmPaymentTransactionRequest,
   dispatch,
   ErrorVariants,
+  getCustomerInvite,
   getPaymentCustomerInfo,
   getSellerWorkspaceId,
   showToast,
@@ -12,14 +13,17 @@ import {
 } from '@zonofi/zono-money-store';
 import { useParams } from 'react-router-dom';
 import { useMappedDetails } from './use-mapped-details';
-import { PaymentDetailsState } from '../../types';
+import { MediaItem, PaymentDetailsState } from '../../types';
 import { convertToISTDateTime } from '../helper';
 import { PaymentStatusEnum } from '../../constants';
+import { onClickBackToWhatsapp } from '../../helper';
 
 export function usePaymentDetails() {
   const { paymentId } = useParams();
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const inviteDetails = useAppSelector(getCustomerInvite);
+  const { seller, waConfig } = inviteDetails;
 
   const { detailsDataMapping } = useMappedDetails();
   const [getPaymentDetailsById, paymentDetailsByIdResponse] =
@@ -27,6 +31,8 @@ export function usePaymentDetails() {
   const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
     useConfirmPaymentTransactionMutation();
 
+  const [successState, setSuccessState] = useState(false);
+  const [showMedia, setShowMedia] = useState(false);
   const [paymentCustInfo, setPaymentCustInfo] = useState({
     paymentRefCode: '',
     customerName: '',
@@ -133,7 +139,7 @@ export function usePaymentDetails() {
 
   useEffect(() => {
     if (confirmPaymentTransactionAPIResponse.isSuccess) {
-      // navigate(-1);
+      setSuccessState(true);
     } else if (confirmPaymentTransactionAPIResponse.isError) {
       dispatch(
         showToast({
@@ -148,6 +154,17 @@ export function usePaymentDetails() {
 
   const onRejectPress = () => {};
 
+  const onWhatsAppPress = () => {
+    onClickBackToWhatsapp({
+      whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+      workspaceId: seller?.workspaceId,
+    });
+  };
+
+  const onThreeDotPress = (media: MediaItem) => {
+    setShowMedia(true);
+  };
+
   return {
     paymentCustInfo,
     mappedPaymentDetails,
@@ -155,5 +172,11 @@ export function usePaymentDetails() {
     onAcceptPress,
     onRejectPress,
     acceptLoader: confirmPaymentTransactionAPIResponse?.isLoading,
+    setSuccessState,
+    successState,
+    onWhatsAppPress,
+    onThreeDotPress,
+    setShowMedia,
+    showMedia,
   };
 }
