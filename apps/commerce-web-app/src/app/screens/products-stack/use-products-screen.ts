@@ -1042,10 +1042,8 @@ export const useProductScreen = ({ extraComponents }) => {
   useEffect(() => {
     if (generateCatalogPDFRes?.isSuccess) {
       setIsGenerationFailed(false);
-      setIsGenerationSuccess(true);
     } else if (generateCatalogPDFRes?.isError) {
       setIsGenerationSuccess(false);
-      setIsGenerationFailed(true);
     }
   }, [generateCatalogPDFRes]);
 
