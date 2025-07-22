@@ -1,4 +1,3 @@
-import { getUserPermissions } from '@zonofi/seller-rtk-store';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   ScreenOrientationType,
@@ -278,7 +277,7 @@ export const getUserData = createSelector(
   (state) => state.userData
 );
 
-export const getUserId = createSelector(
+export const getUserAuthId = createSelector(
   getUserAuthState,
   (state) => state.userData?.id
 );
