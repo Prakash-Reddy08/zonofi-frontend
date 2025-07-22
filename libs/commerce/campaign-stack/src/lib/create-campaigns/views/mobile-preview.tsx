@@ -19,7 +19,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import './image-upload-modal-content.scss';
-import { getFileNameFromUrl } from '@zonofi/common';
+import { getFileNameFromUrl, titleTruncate } from '@zonofi/common';
 import { ChatMobileLayout } from '@zonofi/seller-design-system';
 
 interface MobilePreviewProps {
@@ -112,7 +112,11 @@ export const processProductText = (
         <div
           key={index}
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
-          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+          style={{
+            ...theme.fontConfig.regular,
+            ...globalStyles.font14,
+            lineHeight: '24px',
+          }}
         />
       );
     });
@@ -163,6 +167,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             marginTop: 6,
             backgroundColor: 'transparent',
             border: 'none',
+            borderRadius: 16,
+            overflow: 'hidden',
           }}
         >
           {product?.assets?.[0]?.redirectUrl ? (
@@ -171,7 +177,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                height: '100%',
                 borderRadius: 16,
               }}
             />
@@ -201,7 +206,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             <div>
               {processProductText(
                 {
-                  messages: [product?.name, product?.price?.toString()],
+                  messages: [
+                    titleTruncate(product?.name, 28),
+                    product?.price?.toString(),
+                  ],
                   productDescription: templateProduct?.productDescription ?? '',
                 },
                 theme
