@@ -65,3 +65,92 @@ export interface PaymentFilterResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface PaymentDetailsByiIdRequest {
+  paymentId: string;
+  includeSettlement: boolean;
+  workspaceId: string;
+  sellerWorkspaceId?: string;
+}
+
+export interface PaymentDetailsByiIdResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: string;
+  proofOfPayment: string;
+  approvedBy: string;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  bankCode: string;
+  upiId: string;
+  narration: string;
+  source: string;
+  isAllocated: boolean;
+  teamMemberId: string;
+  paymentInvoiceMap: PaymentInvoiceMap[];
+  paymentSettleMent: any;
+  teamMemberName: string;
+  statusCode: number;
+  responseStatus: string;
+  clearingDate: string;
+  doctype: string;
+  url: string;
+  files?: {
+    fileName: string;
+    url: string;
+  }[];
+}
+
+export interface PaymentInvoiceMap {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  amountCleared: number;
+  invoiceId: string;
+  paymentTransactionId: string;
+  invoice: InvoiceMap;
+}
+
+export interface InvoiceMap {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: any;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: any;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}

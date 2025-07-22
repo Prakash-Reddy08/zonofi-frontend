@@ -8,6 +8,8 @@ import {
   updateFiltersByRoute,
 } from '../filter';
 import {
+  PaymentDetailsByiIdRequest,
+  PaymentDetailsByiIdResponse,
   PaymentFilterRequest,
   PaymentFilterResponse,
   PaymentsRequest,
@@ -85,8 +87,23 @@ export const paymentApi = zonoApi.injectEndpoints({
         }
       },
     }),
+    getPaymentDetailsById: builder.query<
+      PaymentDetailsByiIdResponse,
+      PaymentDetailsByiIdRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/payments/find`,
+          method: 'GET',
+          params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
-export const { useLazyGetPaymentListQuery, useGetPaymentFilterMutation } =
-  paymentApi;
+export const {
+  useLazyGetPaymentListQuery,
+  useGetPaymentFilterMutation,
+  useLazyGetPaymentDetailsByIdQuery,
+} = paymentApi;

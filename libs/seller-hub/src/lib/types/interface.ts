@@ -1,3 +1,5 @@
+import { Invoice } from '@zonofi/zono-money-store';
+
 export interface PriceUpdatedProduct {
   productId: number;
   pvId: number;
@@ -30,4 +32,22 @@ export interface ChipDataItem {
   id: string;
   value: string;
   selected: boolean;
+}
+
+export interface FieldState {
+  key: string;
+  label: string;
+}
+
+export interface MediaItem {
+  id: number;
+  path: string;
+  name: string;
+  mime: string;
+}
+
+export interface PaymentDetailsState {
+  paymentDetails: FieldState[];
+  paymentMedia: MediaItem[];
+  paymentInvoice: Invoice[];
 }
