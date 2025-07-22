@@ -39,12 +39,12 @@ import MinusBlueIcon from './minus-blue-icon.svg';
 import PlusBlueIcon from './plus-blue-icon.svg';
 import NoProductIcon from './no-products-icon.svg';
 import ReplaceIcon from './replace-icon.svg';
-import InputInfoError from './InputInfo_error.svg';
-import InputInfo from './InputInfo.svg';
+import InputInfoError from './input-info-error.svg';
+import InputInfo from './input-info.svg';
 import UploadFile from './upload_file.svg';
 import FileUploadImg from './file-upload-img.svg';
 import KebabMenu from './kebab-menu.svg';
-import SuccesIcon from './SuccessIcon.svg';
+import SuccesIcon from './success-icon.svg';
 import Share from './share.svg';
 import Assets from './assets.svg';
 import Weight from './weight.svg';
@@ -70,9 +70,11 @@ import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
 import Download from './download.svg';
 import Retry from './retry.svg';
-import SelectedRadio from './selectedRadio.svg';
+import SelectedRadio from './selected-radio.svg';
+import ProductCardIcon from './payment-card-icon.svg';
 
 export const SVGS = {
+  ProductCardIcon,
   SelectedRadio,
   DiscountRedIcon,
   ReplaceIcon,

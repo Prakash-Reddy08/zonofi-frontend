@@ -19,7 +19,6 @@ import {
   FilterRoute,
   ListFilterKey,
 } from '@zonofi/zono-money-store';
-import { getOrderStatus } from '../../helper';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
 import { SVGS } from '../../assets';
@@ -27,6 +26,7 @@ import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
 import { shallowEqual } from 'react-redux';
+import { getOrderStatusText } from '../../helper';
 
 export const useOrderList = () => {
   const navigate = useNavigate();
@@ -198,7 +198,7 @@ export const useOrderList = () => {
         .sort((a, b) => b.statusCount - a.statusCount)
         .map(({ status, statusCount }) => ({
           id: status,
-          value: `${getOrderStatus(status)} (${statusCount})`,
+          value: `${getOrderStatusText(status)} (${statusCount})`,
           selected: appliedStatus.includes(status),
         })) || [];
     filters.unshift({

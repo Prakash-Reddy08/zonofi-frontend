@@ -4,7 +4,6 @@ import {
   SVGS,
   View,
   Text,
-  OrderStatusBadge,
   OrderInfoCard,
   ProductLineCard,
   CommonButton,
@@ -16,6 +15,9 @@ import {
   DiscountModal,
   OrderDiscountLevel,
   OrderStatusEnum,
+  StatusBadge,
+  getOrderStatusStyle,
+  getOrderStatusText,
 } from '@zonofi/seller-hub';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -161,7 +163,10 @@ export const OrderDetailsScreen: React.FC = () => {
         >
           <View className="order-details-summary-card">
             {poDetailsData?.orderState && (
-              <OrderStatusBadge status={poDetailsData?.orderState ?? ''} />
+              <StatusBadge
+                status={getOrderStatusText(poDetailsData?.orderState ?? '')}
+                style={getOrderStatusStyle(poDetailsData?.status ?? '')}
+              />
             )}
             <Text className="order-details-summary-card-heading font-semibold">
               {`Order from ${poDetailsData?.customerFirmName ?? 'N/A'}`}

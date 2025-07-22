@@ -82,12 +82,12 @@ export const usePaymentList = () => {
         appliedFilters.listFilter?.[ListFilterKey.PaymentMode];
 
       getPaymentListApi({
-        startDate: `${moment(appliedDateRange?.startDate).format(
-          'YYYY-MM-DD'
-        )} 00:00:00`,
         endDate: `${moment(appliedDateRange?.endDate).format(
           'YYYY-MM-DD'
         )} 23:59:59`,
+        startDate: `${moment(appliedDateRange?.startDate).format(
+          'YYYY-MM-DD'
+        )} 00:00:00`,
         sellerWorkspaceId,
         includeSettlement: true,
         ...(!isEmpty(appliedStatus) ? { status: appliedStatus } : {}),
@@ -165,5 +165,9 @@ export const usePaymentList = () => {
     pageNo,
     lastItemRef,
     isPageLoading,
+    isLoading:
+      pageNo === 1 &&
+      (getPaymentListApiResponse?.isUninitialized ||
+        getPaymentListApiResponse?.isLoading),
   };
 };

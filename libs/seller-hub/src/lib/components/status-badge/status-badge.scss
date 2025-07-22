@@ -1,11 +1,11 @@
-.order-status-badge {
+.status-badge {
   padding: 4px 7px;
   border-radius: 2px;
   flex-shrink: 0;
   align-self: flex-start;
 }
 
-.order-status-text {
+.status-text {
   font-size: 14px;
 }
 
@@ -39,7 +39,7 @@
 }
 
 .status-approved-text {
-  color: #135439;
+  color: #2abb7f;
 }
 
 .status-cancelled-bg {

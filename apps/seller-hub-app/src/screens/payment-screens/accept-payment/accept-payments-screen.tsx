@@ -6,6 +6,7 @@ import {
   EmptyStateView,
   FilterButton,
   FilterModal,
+  ListSkeleton,
   PaymentCard,
   SpinnerLoader,
   useCustomDateRange,
@@ -32,6 +33,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
     pageNo,
     lastItemRef,
     isPageLoading,
+    isLoading,
   } = usePaymentList();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -76,18 +78,27 @@ export const AcceptPaymentsScreen: React.FC = () => {
         }}
         screenProps={{ onScroll }}
       >
-        <ChipFilters sections={chips} />
-        {isEmpty(paymentsData) && (
-          <EmptyStateView imageSrc={''} message={'No Payments Found'} />
+        {isLoading ? (
+          <ListSkeleton />
+        ) : (
+          <>
+            <ChipFilters sections={chips} />
+            {isEmpty(paymentsData) && (
+              <EmptyStateView imageSrc={''} message={'No Payments Found'} />
+            )}
+            <View className="payment-view-content">
+              {paymentsData?.map((payment) => (
+                <PaymentCard
+                  key={payment.id}
+                  item={payment}
+                  onCardPress={() => {}}
+                />
+              ))}
+            </View>
+            <View ref={lastItemRef} />
+            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+          </>
         )}
-        <View className="payment-view-content">
-          {paymentsData?.map((item, index) => (
-            <PaymentCard key={item.id} data={item} />
-          ))}
-        </View>
-
-        <View ref={lastItemRef} />
-        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
       </BaseLayout>
       <FilterModal
         route={FilterRoute.Payment}
