@@ -22,7 +22,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { CampaignFunnel } from './campaign-funnel';
-import { getFileNameFromUrl } from '@zonofi/common';
+import { getFileNameFromUrl, titleTruncate } from '@zonofi/common';
 
 interface AnalyticsProps {
   data: {
@@ -93,7 +93,6 @@ export const Analytics: React.FC<AnalyticsProps> = ({
   };
 
   const funnel = data?.data?.campaignFunnel;
-  console.log(funnel, 'funnel funnel funnel');
   useEffect(() => {
     if (data?.data) {
       const data_ = data.data;
@@ -335,7 +334,6 @@ const MobilePreview = ({
     }
   ) => {
     const product = item.productVariants?.[0];
-    console.log('check47', product);
     return (
       <div
         className="campaign-mobile-preview-msg-template"
@@ -348,6 +346,8 @@ const MobilePreview = ({
             marginTop: 6,
             backgroundColor: 'transparent',
             border: 'none',
+            borderRadius: 16,
+            overflow: 'hidden',
             ...(product?.assets?.[0]?.redirectUrl ? { height: '140px' } : {}),
           }}
         >
@@ -357,7 +357,6 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                height: '100%',
                 borderRadius: 16,
               }}
             />
@@ -385,7 +384,10 @@ const MobilePreview = ({
           <div>
             {processProductText(
               {
-                messages: [product?.name, product?.price?.toString()],
+                messages: [
+                  titleTruncate(product?.name, 28),
+                  product?.price?.toString(),
+                ],
                 productDescription: templateProduct?.productDescription ?? '',
               },
               theme
@@ -705,11 +707,6 @@ const MobilePreview = ({
               ? renderCarousItem(product, campaignData?.productList?.[index])
               : null;
           })}
-        {/* {campaignData?.productList && campaignData?.productList?.length > 0
-          ? campaignData?.productList?.map((product) =>
-              renderCarousItem(product)
-            )
-          : null} */}
       </div>
     </div>
   );

@@ -730,6 +730,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
           price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
           ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
+          facets: pvItems.facets || [],
         };
       });
     setColumnData(data);
@@ -753,6 +754,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           price: ((items.mPrice || 0) / 100)?.toString() || '',
           ptr: ((items.mPTR || 0) / 100)?.toString() || '',
           isPreviouslyModified: true,
+          facets: items.facets || [],
         }));
 
       setModifiedData(previousModifiedData);

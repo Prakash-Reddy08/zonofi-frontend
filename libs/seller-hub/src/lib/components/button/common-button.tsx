@@ -11,6 +11,7 @@ interface CommonButtonProps {
   loading?: boolean;
   buttonStyle?: string;
   spinnerStyle?: string;
+  style?: React.CSSProperties;
   textStyle?: string;
   spinnerColor?: string;
   startIcon?: string | JSX.Element;
@@ -24,6 +25,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
   disabled = false,
   loading = false,
   buttonStyle = '',
+  style = {},
   spinnerStyle = '',
   textStyle = '',
   spinnerColor = '',
@@ -36,6 +38,7 @@ export const CommonButton: React.FC<CommonButtonProps> = ({
       className={`button-view ${buttonStyle}`}
       onPress={onPress}
       disabled={disabled}
+      style={style}
     >
       {loading ? (
         <SpinnerLoader
