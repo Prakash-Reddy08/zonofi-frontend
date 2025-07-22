@@ -1910,8 +1910,8 @@ export const useProductsList = ({
   };
 
   const getCheckBoxIcon = () => {
-    if (selectedIds?.length > 0) {
-      if (selectedIds?.length === data?.length) {
+    if (selectedVariantsIds?.length ?? 0 > 0) {
+      if (selectedVariantsIds?.length === data?.length) {
         return SVGS.Checked;
       } else if (
         categoryEdit &&
@@ -1924,7 +1924,7 @@ export const useProductsList = ({
               (x: ProductVariants) =>
                 x?.categories && x?.categories?.length > 0 && x
             )
-            ?.map((x: any) => x?.id)?.length === selectedIds?.length
+            ?.map((x: any) => x?.id)?.length === selectedVariantsIds?.length
         ) {
           return SVGS.Checked;
         }
@@ -1960,8 +1960,10 @@ export const useProductsList = ({
         const temp = productsResponse?.map((x: any) => x?.id) || [];
         if (selectedIds?.length !== 0) {
           setSelectedIds([]);
+          setSelectedVariantIds && setSelectedVariantIds([]);
         } else {
           setSelectedIds(temp);
+          setSelectedVariantIds && setSelectedVariantIds(temp);
         }
       } else if (enableProducts || disableProducts) {
         let ids: number[] = [];
