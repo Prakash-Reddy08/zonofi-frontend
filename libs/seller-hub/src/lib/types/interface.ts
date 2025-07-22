@@ -37,6 +37,7 @@ export interface ChipDataItem {
 export interface FieldState {
   key: string;
   label: string;
+  value?: string;
 }
 
 export interface MediaItem {

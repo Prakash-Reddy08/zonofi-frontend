@@ -1,5 +1,5 @@
 import CalenderIcon from './calendar-icon.svg';
-import CalenderIconBlack from './calendarIcon.svg';
+import CalenderIconBlack from './calendar-icon-black.svg';
 import DrawerIcon from './drawer-icon.svg';
 import CircleSelected from './circle-selected.svg';
 import CircleUnselected from './circle-unselected.svg';
@@ -55,7 +55,7 @@ import DriverIcon from './driver.svg';
 import Steering from './steering.svg';
 import CityIcon from './city.svg';
 import Pincode from './pincode.svg';
-import CheckBoxZonoBlue from './checked.svg';
+import CheckBoxBlue from './checked.svg';
 import UncheckedBox from './unchecked_checkbox.svg';
 import DefaultProduct from './default-product.svg';
 import CameraIcon from './camera.svg';
@@ -73,8 +73,14 @@ import Retry from './retry.svg';
 import SelectedRadio from './selected-radio.svg';
 import ProductCardIcon from './payment-card-icon.svg';
 import NoPaymentIcon from './no-payments-icon.svg';
+import CheckGreen from './check-green.svg';
+import ThreeDot from './three-dot.svg';
+import CloseWhite from './close-white.svg';
 
 export const SVGS = {
+  CloseWhite,
+  ThreeDot,
+  CheckGreen,
   NoPaymentIcon,
   ProductCardIcon,
   SelectedRadio,
@@ -136,7 +142,7 @@ export const SVGS = {
   Steering,
   CityIcon,
   Pincode,
-  CheckBoxZonoBlue,
+  CheckBoxBlue,
   UncheckedBox,
   DefaultProduct,
   CameraIcon,

@@ -253,6 +253,7 @@ export const OrderDetailsScreen: React.FC = () => {
                     buttonStyle="cancel-button-view"
                     onPress={onCancelOrder}
                     spinnerColor={'white'}
+                    endIcon={SVGS.CloseWhite}
                     spinnerStyle="cancel-button-view-spinner"
                     loading={cancelOrderRes.isLoading}
                     spinnerSize={20}

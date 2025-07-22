@@ -76,7 +76,7 @@ export const usePaymentDetails = () => {
             break;
 
           case PaymentFieldKeys.AMOUNT_PAID:
-            value = value ? `₹ ${getFormattedAmount(value)}` : '₹ 0';
+            value = value ? getFormattedAmount(value) : '₹ 0';
             break;
 
           case PaymentFieldKeys.PAYMENT_DATE:

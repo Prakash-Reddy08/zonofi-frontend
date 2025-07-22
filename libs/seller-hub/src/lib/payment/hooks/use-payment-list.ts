@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  dispatch,
   FilterRoute,
   getAppliedFilters,
   getSearchKey,
   getSellerWorkspaceId,
   ListFilterKey,
   Payment,
+  updatePaymentCustomerInfo,
   useAppSelector,
   useGetPaymentFilterMutation,
   useLazyGetPaymentListQuery,
@@ -152,6 +154,13 @@ export const usePaymentList = () => {
   );
 
   const onPaymentCardPress = (item: Payment) => {
+    dispatch(
+      updatePaymentCustomerInfo({
+        paymentRefCode: item?.paymentRefCode,
+        customerName: item?.customerName,
+        status: item?.status,
+      })
+    );
     navigate(`${SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}/${item?.id}`);
   };
 
