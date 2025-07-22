@@ -1,22 +1,22 @@
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
-import './test-simulator-screen.scss';
+import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 
-interface TestSimulatorScreenProps {
+interface CampaignTypeSelectionScreenProps {
   dummy?: never;
 }
 
-export const TestSimulatorScreen: React.FC<TestSimulatorScreenProps> = ({
-  dummy,
-}) => {
+export const CampaignTypeSelectionScreen: React.FC<
+  CampaignTypeSelectionScreenProps
+> = ({ dummy }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="test-simulator-screen">
-      <div className="test-simulator-screen-header">
-        <div className="test-simulator-screen-header-line1">
+    <div className="campaign-type-selection-screen">
+      <div className="campaign-type-selection-screen-header">
+        <div className="campaign-type-selection-screen-header-line1">
           <span className="line1-text primary-font-bold">
             Seems no plan is active.{' '}
           </span>
@@ -24,7 +24,7 @@ export const TestSimulatorScreen: React.FC<TestSimulatorScreenProps> = ({
             Select your plan
           </span>
         </div>
-        <div className="test-simulator-screen-header-line2">
+        <div className="campaign-type-selection-screen-header-line2">
           <span className="line2-text primary-font-bold">
             Let us still publish the test campaign and review the customer
             experience here{' '}
@@ -34,12 +34,12 @@ export const TestSimulatorScreen: React.FC<TestSimulatorScreenProps> = ({
           </span>
         </div>
       </div>
-      <div className="test-simulator-screen-body">
-        <span className="test-simulator-screen-body-header primary-font-bold">
+      <div className="campaign-type-selection-screen-body">
+        <span className="campaign-type-selection-screen-body-header primary-font-bold">
           How would you want to publish the campaign?
         </span>
-        <div className="test-simulator-screen-body-cards">
-          <div className="test-simulator-screen-body-cards-card">
+        <div className="campaign-type-selection-screen-body-cards">
+          <div className="campaign-type-selection-screen-body-cards-card">
             <img
               src={SHARED_PNGS.PublishOnWhatsapp}
               alt=""
@@ -64,7 +64,7 @@ export const TestSimulatorScreen: React.FC<TestSimulatorScreenProps> = ({
               startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
             />
           </div>
-          <div className="test-simulator-screen-body-cards-card">
+          <div className="campaign-type-selection-screen-body-cards-card">
             <img
               src={SHARED_PNGS.PublishOnCtwa}
               alt=""

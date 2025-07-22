@@ -1,13 +1,13 @@
 import React from 'react';
-import { SimulatorLayoutScreen } from '../simulator-layout-screen/simulator-layout-screen';
+import { SimulatorLayout } from '../simulator-layout/simulator-layout';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import './facebook-simulator-screen.scss';
+import './campaign-jtbd-facebook-simulator-screen.scss';
 import { useNavigate } from 'react-router-dom';
 
-export const FacebookSimulatorScreen: React.FC = () => {
+export const CampaignJTBDFacebookSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
   return (
-    <SimulatorLayoutScreen
+    <SimulatorLayout
       leftHeading={'Post Ad for CTWA'}
       leftHeadingIcon={<img src={SHARED_SVGS.LeftArrowBlack} alt="" />}
       leftBodyHeading={'View Campaign'}
@@ -16,7 +16,7 @@ export const FacebookSimulatorScreen: React.FC = () => {
       }
       rightHeading={'Buyer Journey on Facebook'}
       rightBody={
-        <div className="facebook-simulator-screen-body-content">
+        <div className="campaign-jtbd-facebook-simulator-screen-body-content">
           <img
             src={SHARED_PNGS.FacebookPhone}
             alt=""

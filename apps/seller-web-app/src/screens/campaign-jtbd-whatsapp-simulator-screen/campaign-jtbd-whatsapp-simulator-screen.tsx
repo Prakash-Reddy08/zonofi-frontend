@@ -1,13 +1,13 @@
 import React from 'react';
-import { SimulatorLayoutScreen } from '../simulator-layout-screen/simulator-layout-screen';
+import { SimulatorLayout } from '../simulator-layout/simulator-layout';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import './whatsapp-simulator-screen.scss';
+import './campaign-jtbd-whatsapp-simulator-screen.scss';
 import { useNavigate } from 'react-router-dom';
 
-export const WhatsappSimulatorScreen: React.FC = () => {
+export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
   return (
-    <SimulatorLayoutScreen
+    <SimulatorLayout
       leftHeading={'Publish on WhatsApp'}
       leftHeadingIcon={
         <img
@@ -24,7 +24,7 @@ export const WhatsappSimulatorScreen: React.FC = () => {
       }
       rightHeading={'Buyer Journey on WhatsApp'}
       rightBody={
-        <div className="whatsapp-simulator-screen-body-content">
+        <div className="campaign-jtbd-whatsapp-simulator-screen-body-content">
           <img src={SHARED_PNGS.WhatsappPhone} alt="" />
         </div>
       }

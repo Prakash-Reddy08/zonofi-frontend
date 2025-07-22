@@ -4,7 +4,7 @@
   gap: $gap;
 }
 
-.simulator-layout-screen {
+.simulator-layout {
   @include flexGap(row, 12px);
   padding: 24px 40px;
   flex: 1;
