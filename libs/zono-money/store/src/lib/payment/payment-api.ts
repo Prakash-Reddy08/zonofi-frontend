@@ -8,6 +8,7 @@ import {
   updateFiltersByRoute,
 } from '../filter';
 import {
+  ConfirmPaymentTransactionRequest,
   PaymentDetailsByiIdRequest,
   PaymentDetailsByiIdResponse,
   PaymentFilterRequest,
@@ -99,6 +100,19 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+
+    confirmPaymentTransaction: builder.mutation<
+      any,
+      ConfirmPaymentTransactionRequest
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/confirm',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -106,4 +120,5 @@ export const {
   useLazyGetPaymentListQuery,
   useGetPaymentFilterMutation,
   useLazyGetPaymentDetailsByIdQuery,
+  useConfirmPaymentTransactionMutation,
 } = paymentApi;

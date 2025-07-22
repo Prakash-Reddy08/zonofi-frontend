@@ -18,8 +18,14 @@ import { isEmpty } from 'lodash';
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
-  const { paymentCustInfo, mappedPaymentDetails, isPermittedToAcceptReject } =
-    usePaymentDetails();
+  const {
+    paymentCustInfo,
+    mappedPaymentDetails,
+    isPermittedToAcceptReject,
+    onAcceptPress,
+    onRejectPress,
+    acceptLoader,
+  } = usePaymentDetails();
 
   return (
     <ScreenWrapper
@@ -130,30 +136,30 @@ export const PaymentDetailsScreen: React.FC = () => {
           </View>
         )}
       </View>
-      <View className="payment-details-buttons-view">
-        <CommonButton
-          text="Reject"
-          buttonStyle="reject-button-view"
-          onPress={() => {}}
-          endIcon={SVGS.CloseWhite}
-          spinnerColor={'white'}
-          spinnerStyle="reject-button-view-spinner"
-          loading={false}
-          spinnerSize={20}
-        />
-        {!isPermittedToAcceptReject && (
+      {isPermittedToAcceptReject && (
+        <View className="payment-details-buttons-view">
+          <CommonButton
+            text="Reject"
+            buttonStyle="reject-button-view"
+            onPress={onRejectPress}
+            endIcon={SVGS.CloseWhite}
+            spinnerColor={'white'}
+            spinnerStyle="reject-button-view-spinner"
+            loading={false}
+            spinnerSize={20}
+          />
           <CommonButton
             text="Accept"
             buttonStyle="accept-button-view"
-            onPress={() => {}}
+            onPress={onAcceptPress}
             endIcon={SVGS.ArrowRightWhite}
             spinnerStyle="accept-button-view-spinner"
             spinnerColor={'white'}
             spinnerSize={20}
-            loading={false}
+            loading={acceptLoader}
           />
-        )}
-      </View>
+        </View>
+      )}
     </ScreenWrapper>
   );
 };

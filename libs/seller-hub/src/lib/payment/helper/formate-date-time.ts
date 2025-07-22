@@ -1,3 +1,5 @@
+import moment from 'moment-timezone';
+
 export function formatTimeIST(dateString?: string): string {
   if (!dateString) return 'N/A';
 
@@ -31,3 +33,16 @@ export function formatDate(value: any): string {
     return 'N/A';
   }
 }
+
+export const convertToISTDateTime = (date: string, time?: string): string => {
+  if (!date) return '';
+
+  const [day, month, year] = date.split('/');
+  const formattedTime = time && time !== 'N/A' ? time : '00:00 AM';
+
+  const fullDateTime = `${day}/${month}/${year} ${formattedTime}`;
+
+  return moment
+    .tz(fullDateTime, 'DD/MM/YYYY hh:mm A', 'Asia/Kolkata')
+    .format('YYYY-MM-DDTHH:mm:ssZ');
+};

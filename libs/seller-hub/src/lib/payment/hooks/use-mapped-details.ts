@@ -17,7 +17,6 @@ export const useMappedDetails = () => {
         paymentMedia: [],
         paymentInvoice: [],
       },
-      paymentType: '',
     };
 
     if (!paymentData) return defaultDetailsData;
@@ -53,8 +52,6 @@ export const useMappedDetails = () => {
     const additionalFields =
       mode && paymentTypeFields[mode] ? paymentTypeFields[mode] : [];
 
-    let paymentType = '';
-
     const paymentDetails = [...defaultPaymentDetails, ...additionalFields].map(
       (field) => {
         const responseKey = Object.keys(paymentData).find(
@@ -80,10 +77,6 @@ export const useMappedDetails = () => {
           case PaymentFieldKeys.PAYMENT_DATE:
             value = formatDate(value);
             break;
-
-          case PaymentFieldKeys.PAYMENT_TYPE:
-            paymentType = String(value);
-            break;
         }
 
         return {
@@ -99,7 +92,6 @@ export const useMappedDetails = () => {
         paymentMedia: updates.paymentMedia || [],
         paymentInvoice: updates.paymentInvoice || [],
       },
-      paymentType,
     };
   };
 

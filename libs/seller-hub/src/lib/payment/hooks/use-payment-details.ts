@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ConfirmPaymentTransactionRequest,
+  dispatch,
+  ErrorVariants,
   getPaymentCustomerInfo,
   getSellerWorkspaceId,
+  showToast,
   useAppSelector,
+  useConfirmPaymentTransactionMutation,
   useLazyGetPaymentDetailsByIdQuery,
 } from '@zonofi/zono-money-store';
 import { useParams } from 'react-router-dom';
 import { useMappedDetails } from './use-mapped-details';
 import { PaymentDetailsState } from '../../types';
+import { convertToISTDateTime } from '../helper';
+import { PaymentStatusEnum } from '../../constants';
 
 export function usePaymentDetails() {
   const { paymentId } = useParams();
@@ -17,6 +24,8 @@ export function usePaymentDetails() {
   const { detailsDataMapping } = useMappedDetails();
   const [getPaymentDetailsById, paymentDetailsByIdResponse] =
     useLazyGetPaymentDetailsByIdQuery();
+  const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
+    useConfirmPaymentTransactionMutation();
 
   const [paymentCustInfo, setPaymentCustInfo] = useState({
     paymentRefCode: '',
@@ -61,12 +70,90 @@ export function usePaymentDetails() {
   }, [paymentDetailsByIdResponse]);
 
   const isPermittedToAcceptReject = useMemo(() => {
-    return paymentDetailsByIdResponse.data?.status === 'SNT';
+    return (
+      paymentDetailsByIdResponse.data?.status !== PaymentStatusEnum.CONFIRMED
+    );
   }, [paymentDetailsByIdResponse.data?.status]);
+
+  const createPaymentPayload = (paymentDetails: Record<string, string>) => {
+    const paymentDate = convertToISTDateTime(
+      paymentDetails.paymentDate ?? '',
+      paymentDetails.paymentTime ?? ''
+    );
+
+    const {
+      inviteId,
+      createdBy,
+      amountPaid,
+      paymentMode,
+      bankReference,
+      paymentRefCode,
+      bankName,
+      bankAccountNumber,
+      upiId,
+      paymentType,
+      narration,
+    } = paymentDetailsByIdResponse?.data || {};
+
+    return {
+      sellerWorkspaceId,
+      buyerWorkspaceId: '',
+      inviteId,
+      createdBy,
+      paymentDate,
+      amountPaid,
+      currencyCode: 'INR',
+      paymentMode,
+      bankReference,
+      paymentRefCode,
+      bankName,
+      bankAccountNumber,
+      upiId,
+      paymentType,
+      narration,
+      doctype: 'PYMNT',
+      invoices: [],
+    };
+  };
+
+  const onAcceptPress = () => {
+    const paymentDetailsArray = mappedPaymentDetails.paymentDetails;
+    if (!paymentDetailsArray || paymentDetailsArray.length === 0) return;
+    const paymentDetailsMap = paymentDetailsArray.reduce(
+      (acc, { key, value }) => {
+        acc[key] = value ?? '';
+        return acc;
+      },
+      {} as Record<string, string>
+    );
+
+    const payload = createPaymentPayload(paymentDetailsMap);
+    confirmPaymentTransactionAPI(payload as ConfirmPaymentTransactionRequest);
+  };
+
+  useEffect(() => {
+    if (confirmPaymentTransactionAPIResponse.isSuccess) {
+      // navigate(-1);
+    } else if (confirmPaymentTransactionAPIResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Something went wrong',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'ERROR',
+        })
+      );
+    }
+  }, [confirmPaymentTransactionAPIResponse]);
+
+  const onRejectPress = () => {};
 
   return {
     paymentCustInfo,
     mappedPaymentDetails,
     isPermittedToAcceptReject,
+    onAcceptPress,
+    onRejectPress,
+    acceptLoader: confirmPaymentTransactionAPIResponse?.isLoading,
   };
 }

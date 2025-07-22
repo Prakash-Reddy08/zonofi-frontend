@@ -154,3 +154,29 @@ export interface InvoiceMap {
   inviteId: string;
   linkedWorkspacesId: string;
 }
+
+export interface ConfirmPaymentTransactionRequest {
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  createdBy: string;
+  paymentDate: string;
+  amountPaid: number;
+  currencyCode: string;
+  paymentMode: string;
+  upiId?: string;
+  paymentType: string;
+  doctype: string;
+  paymentRefCode?: string;
+  instrumentNumber?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  cardType?: string;
+  paymentProvider?: string;
+  cardNumber?: string;
+  narration?: string;
+  invoices: {
+    docNumber: string;
+  }[];
+}
