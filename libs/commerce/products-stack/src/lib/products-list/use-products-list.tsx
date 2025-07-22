@@ -13,6 +13,7 @@ import {
   SHARED_SVGS,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CustomBeacon,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -1610,6 +1611,19 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
+          <Tooltip
+            title={(product?.facets || [])
+              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+              .join(' • ')}
+          >
+            <span className="primary-font-regular product-title-with-image-facets">
+              {(product?.facets || [])?.map((item, i, arr) => {
+                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                  i < arr.length - 1 ? ' • ' : ''
+                }`;
+              })}
+            </span>
+          </Tooltip>,
           !_.isEmpty(allOffers) ? (
             <div
               style={{
