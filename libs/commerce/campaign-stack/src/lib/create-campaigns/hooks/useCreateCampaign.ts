@@ -705,6 +705,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           );
         }
       } else {
+        //@ts-ignore
         formData.append('isRecurring', false);
       }
     }
