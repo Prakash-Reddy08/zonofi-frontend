@@ -13,6 +13,7 @@ import {
   updateActionToastData,
   MultiToastType,
   updateActionToastDataVisibility,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
@@ -33,6 +34,7 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  productsData?: Product[];
 }
 
 export enum RepeatTypeEnum {
@@ -56,6 +58,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   successModal,
   setPublishNow,
   setCampaignId,
+  productsData,
 }) => {
   const {
     currentStep,
@@ -118,6 +121,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setSuccessModal,
     successModal,
     setCampaignId,
+    productsData,
   });
 
   return (
