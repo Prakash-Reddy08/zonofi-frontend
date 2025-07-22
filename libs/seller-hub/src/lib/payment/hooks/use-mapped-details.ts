@@ -5,16 +5,14 @@ import { formatDate, formatTimeIST } from '../helper';
 import { defaultPaymentDetails, paymentTypeFields } from '../constant';
 import { PaymentDetailsState } from '../../types';
 
-interface UsePaymentDetailsProps {
+interface useMappedDetailsProps {
   paymentData?: PaymentDetailsByiIdResponse;
 }
 
-export const usePaymentDetails = () => {
-  const paymentDetailsDataMapping = ({
-    paymentData,
-  }: UsePaymentDetailsProps) => {
+export const useMappedDetails = () => {
+  const detailsDataMapping = ({ paymentData }: useMappedDetailsProps) => {
     const defaultDetailsData = {
-      mappedPaymentDetails: {
+      mappedDetails: {
         paymentDetails: [],
         paymentMedia: [],
         paymentInvoice: [],
@@ -96,7 +94,7 @@ export const usePaymentDetails = () => {
     );
 
     return {
-      mappedPaymentDetails: {
+      mappedDetails: {
         paymentDetails,
         paymentMedia: updates.paymentMedia || [],
         paymentInvoice: updates.paymentInvoice || [],
@@ -105,5 +103,5 @@ export const usePaymentDetails = () => {
     };
   };
 
-  return { paymentDetailsDataMapping };
+  return { detailsDataMapping };
 };

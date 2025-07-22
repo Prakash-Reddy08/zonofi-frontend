@@ -1,2 +1,2 @@
 export * from './use-payment-list';
-export * from './use-payment-details';
+export * from './use-mapped-details';

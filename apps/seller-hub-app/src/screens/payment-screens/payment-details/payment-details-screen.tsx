@@ -3,7 +3,7 @@ import './payment-details-screen.scss';
 import {
   PaymentDetailsState,
   SVGS,
-  usePaymentDetails,
+  useMappedDetails,
   View,
   Text,
   StatusBadge,
@@ -41,7 +41,7 @@ export const PaymentDetailsScreen: React.FC = () => {
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
 
-  const { paymentDetailsDataMapping } = usePaymentDetails();
+  const { detailsDataMapping } = useMappedDetails();
   const [getPaymentDetailsById, paymentDetailsByIdResponse] =
     useLazyGetPaymentDetailsByIdQuery();
 
@@ -67,11 +67,11 @@ export const PaymentDetailsScreen: React.FC = () => {
       paymentDetailsByIdResponse.isSuccess &&
       paymentDetailsByIdResponse.data
     ) {
-      const { mappedPaymentDetails } = paymentDetailsDataMapping({
+      const { mappedDetails } = detailsDataMapping({
         paymentData: paymentDetailsByIdResponse.data,
       });
 
-      setMappedPaymentDetails(mappedPaymentDetails);
+      setMappedPaymentDetails(mappedDetails);
     }
   }, [paymentDetailsByIdResponse]);
 
