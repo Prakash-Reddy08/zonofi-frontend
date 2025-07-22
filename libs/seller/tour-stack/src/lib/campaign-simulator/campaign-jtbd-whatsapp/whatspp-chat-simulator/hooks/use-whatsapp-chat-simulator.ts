@@ -37,7 +37,7 @@ export const useWhatsappChatSimulator = () => {
   }, [groupedMessages]);
 
   return {
-    groupedMessages,
+    groupedMessages: DUMMY_MESSAGES,
   };
 };
 
