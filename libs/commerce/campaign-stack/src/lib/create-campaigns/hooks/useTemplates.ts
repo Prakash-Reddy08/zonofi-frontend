@@ -104,13 +104,19 @@ export const useTemplates = () => {
             const carouselBody_ = x?.components?.find(
               (y) => y?.type === 'BODY'
             );
+
             const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
+            const carouselButtons =
+              x?.components
+                ?.find((y) => y?.type === 'BUTTONS')
+                ?.buttons?.map((x) => x?.text) ?? [];
             const productDescription =
               x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
 
             return {
               imgUrl,
               productDescription: productDescription,
+              carouselButtons,
               messages: bodyTextValues?.map((x, index) => ({
                 id: `message${index}`,
                 value: x,

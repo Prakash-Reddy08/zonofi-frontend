@@ -147,7 +147,9 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
 
           <div className="column-filter-list">
             {filteredItems.length === 0 ? (
-              <div className="empty-items">No items found</div>
+              <div className="empty-items" style={theme.fontConfig.regular}>
+                No items found
+              </div>
             ) : (
               filteredItems.map((item) => {
                 const itemId = item.key;

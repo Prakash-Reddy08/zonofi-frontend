@@ -83,6 +83,7 @@ const campaignInitialState: CampaignDataProps = {
   totalCustomers: 0,
   totalProducts: 0,
   productList: [],
+  productsData: [],
   dateError: '',
   buttons: [],
   headerDetails: {

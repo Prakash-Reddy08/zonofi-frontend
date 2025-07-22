@@ -57,6 +57,10 @@ export default defineConfig({
   server: {
     host: true,
     port: 4200,
+    https: {
+      key: readFileSync(path.resolve(__dirname, './cert.key')),
+      cert: readFileSync(path.resolve(__dirname, './cert.crt')),
+    },
     fs: {
       allow: [
         path.resolve(__dirname, '../../libs'),
