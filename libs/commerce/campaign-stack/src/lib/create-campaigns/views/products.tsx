@@ -104,7 +104,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <img
               src={
                 assignedParsedProductIds?.includes(
-                  item?.productVariants?.[0]?.id
+                  item?.productVariants?.[0]?.id ?? 0
                 )
                   ? SHARED_SVGS.CheckBoxBlueSVG
                   : SHARED_SVGS.UncheckedBox

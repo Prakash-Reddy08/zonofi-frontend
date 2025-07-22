@@ -1,12 +1,9 @@
 import React from 'react';
 import './zotokapis-install-view.scss';
-import {
-  AllInclusiveTable,
-  useReactTableCell,
-  TableSkeleton,
-} from '@zonofi/shared';
+import { AllInclusiveTable, TableSkeleton } from '@zonofi/shared';
 import { zotokApisTableConfig } from './zotokapis-table-config';
 import { EmptyView } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface ZotokApisInstallViewProps {
   isLoading?: boolean;

@@ -5,8 +5,7 @@ import {
   useEmbeddedSignupCallbackMutation,
 } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
-import { PNGS } from '@zonofi/zono-money-design-system';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { PNGS, SVGS } from '@zonofi/zono-money-design-system';
 import { getConfigValue } from '@zonofi/common';
 import { dispatch, updateUserId, getUserId } from '@zonofi/zono-money-store';
 import {
@@ -292,7 +291,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
       <header className="header">
         <div className="header__content">
           <img
-            src={SHARED_SVGS.ZotokLogo}
+            src={SVGS.ZotokNewLogo}
             alt="Zotok Logo"
             className="header__logo"
           />
@@ -335,7 +334,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
               <div className="card__logo-wrapper-inner">
                 <div className="card__logo">
                   <img
-                    src={isSuccess ? SHARED_SVGS.SuccessTick : PNGS.Whatsapp3D}
+                    src={isSuccess ? SVGS.SuccessTick : PNGS.Whatsapp3D}
                     width={120}
                     height={120}
                     alt="WhatsApp Logo"

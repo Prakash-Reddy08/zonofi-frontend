@@ -1,14 +1,11 @@
 import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import {
   ChannelDetails,
-  CustomerScheduleData,
   getMobileAppliedFilterByScreen,
   getUserData,
-  getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetCustomerScheduleQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CustomerItem } from './customer-item';
@@ -21,8 +18,8 @@ import { ItemSeparator } from '../list-common/item-separator';
 import { ThreadsListLoader } from '../list-common/threads-list-loader';
 import { ListEmptyComponent } from '../list-common/list-empty-component';
 import { FooterLoader } from '../list-common/footer-loader';
-import { isEmpty, isUndefined, uniqBy } from 'lodash';
-import { usePagination } from '../../../helpers';
+import { isUndefined } from 'lodash';
+import { useGetSalesCustomers } from './get-sales-customers';
 
 interface CustomersListProps {
   onActiveCheckIn?: () => void;
@@ -35,18 +32,11 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     useRoute<RouteProp<BottomNavigationStackParamList, 'ThreadsScreen'>>();
 
   const loggedInUser = useGetLoggedInUserType();
-  const [fetchCustomerSchedule, customerScheduleResponse] =
-    useLazyGetCustomerScheduleQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
-  const [customers, setCustomers] = useState<CustomerScheduleData[]>([]);
-
-  const { config, nextPage, pageNo, paginate, resetPageNo, stopPagination } =
-    usePagination();
 
   const isSalesList = useMemo(
     () => loggedInUser === 'sales' && !isUndefined(teamMemberId),
@@ -58,6 +48,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
     setTimeout(() => setRefreshing(false), 1000);
   }, []);
 
+  const {
+    customers,
+    fetchSalesCustomer,
+    onSaleListEnd,
+    isSalesCustomerLoading,
+    pageNo,
+    isPageLoading,
+  } = useGetSalesCustomers();
+
   const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
     useGetThreadsList({
       screen: MobileSiftScreen.CUSTOMER_THREADS,
@@ -65,12 +64,7 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
   const getData = ({ refresh }: { refresh?: boolean }) => {
     if (isSalesList) {
-      fetchCustomerSchedule({
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: teamMemberId || '',
-        pageNo: pageNo,
-        pageSize: 20,
-      });
+      fetchSalesCustomer({ refresh });
     } else {
       fetchThreadsList({ type: ChannelCustomType.CustomerThread, refresh });
     }
@@ -84,74 +78,17 @@ export const CustomersList: React.FC<CustomersListProps> = ({
 
   useEffect(() => {
     if (refreshing || params?.refetch) {
-      if (isSalesList) resetPageNo();
       getData({ refresh: true });
     }
   }, [refreshing, params?.refetch]);
 
-  const parseData = useCallback(() => {
-    const customerGroupMembers = customerScheduleResponse?.data?.data || [];
-    setCustomers((prevData) => {
-      const mergedData =
-        pageNo === 1
-          ? customerGroupMembers
-          : [...prevData, ...customerGroupMembers];
-      if (!customerScheduleResponse?.data?.pagination?.hasNextPage)
-        stopPagination();
-      return uniqBy(mergedData, 'id');
-    });
-  }, [customerScheduleResponse?.data]);
-
   const onEndReached = () => {
     if (isSalesList) {
-      if (
-        customerScheduleResponse.data?.pagination &&
-        !isEmpty(customerScheduleResponse.data?.pagination)
-      ) {
-        const pagination = customerScheduleResponse.data?.pagination;
-        if (pagination.hasNextPage) nextPage();
-        else stopPagination();
-      }
+      onSaleListEnd();
     } else if (threads.length !== 0) {
       getData({ refresh: false });
     }
   };
-
-  useEffect(() => {
-    paginate(
-      customerScheduleResponse,
-      customerScheduleResponse?.data?.data || [],
-      parseData
-    );
-  }, [customerScheduleResponse]);
-
-  const renderCustomerItem = ({
-    item: {
-      companyName,
-      isActive,
-      name,
-      phone,
-      physicalAddress,
-      id,
-      beatPlanScheduleCustomerId,
-      beatPlanScheduleRouteId,
-    },
-  }: {
-    item: CustomerScheduleData;
-  }) => (
-    <CustomerItem
-      varient={'customer'}
-      customerId={id}
-      customerName={name}
-      companyName={companyName}
-      isActive={isActive}
-      mobile={phone}
-      address={physicalAddress}
-      onActiveCheckIn={onActiveCheckIn}
-      beatPlanScheduleCustomerId={beatPlanScheduleCustomerId}
-      beatPlanScheduleRouteId={beatPlanScheduleRouteId}
-    />
-  );
 
   const renderThreadItem = ({
     item: {
@@ -175,15 +112,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       latestMessage={latestMessage}
       threadTags={threadTags}
       latestMessageTimeToken={latestMessageTimeToken}
+      onActiveCheckIn={onActiveCheckIn}
     />
   );
 
   if (
     isSalesList
-      ? pageNo === 1 &&
-        (customerScheduleResponse.isUninitialized ||
-          customerScheduleResponse.isFetching ||
-          customerScheduleResponse.isLoading)
+      ? pageNo === 1 && isSalesCustomerLoading
       : threads.length === 0 && isLoadingThreads
   )
     return <ThreadsListLoader />;
@@ -193,16 +128,14 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       <LegendList
         data={customers}
         estimatedItemSize={180}
-        renderItem={renderCustomerItem}
+        renderItem={renderThreadItem}
         keyExtractor={(item) => item.id}
         ItemSeparatorComponent={ItemSeparator}
         ListEmptyComponent={<ListEmptyComponent />}
         recycleItems
         onEndReachedThreshold={0.5}
         onEndReached={onEndReached}
-        ListFooterComponent={
-          <FooterLoader isLoading={config.paginatedLoading} />
-        }
+        ListFooterComponent={<FooterLoader isLoading={isPageLoading} />}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

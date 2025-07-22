@@ -289,6 +289,7 @@
     "react-native-tab-view": "^3.3.0",
     "react-native-ultimate-config": "^6.0.1",
     "react-native-vector-icons": "^9.2.0",
+    "react-native-video": "^6.16.1",
     "react-native-web": "^0.18.10",
     "react-native-web-hover": "^0.2.9",
     "react-native-web-linear-gradient": "^1.1.2",

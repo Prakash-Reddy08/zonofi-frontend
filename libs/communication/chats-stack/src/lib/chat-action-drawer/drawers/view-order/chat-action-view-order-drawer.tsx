@@ -808,6 +808,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): OrderData => {
       lineDiscount,
       cfaId,
       assets,
+      facetValues: productVariant?.facetValues || [],
     };
   });
 

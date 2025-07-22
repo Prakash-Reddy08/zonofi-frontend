@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { Button } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import './order-successfull.scss';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
@@ -10,7 +9,6 @@ import { useSearchParams } from 'react-router-dom';
 import { onClickBackToWhatsapp } from '@zonofi/zono-money-whatsapp-stack';
 
 export const OrderSuccessfull: React.FC = () => {
-  const { theme } = useContext(ThemeContext);
   const inviteDetails = useAppSelector(getCustomerInvite);
   const [params] = useSearchParams();
   const skuCount = Number(params?.get('skuCount'));
@@ -19,14 +17,14 @@ export const OrderSuccessfull: React.FC = () => {
 
   return (
     <div
-      className="order_successfull"
-      style={{ background: '#fff', ...theme.fontConfig.regular }}
+      className="order_successfull font-primary"
+      style={{ background: '#fff' }}
     >
       <div className="icon">
         <img className="svg-icon" height={120} src={SVGS.OrderSuccess} />
       </div>
       <div className="content">
-        <h4 style={{ ...theme.fontConfig.condensedSemiBold }}>
+        <h4 className="font-primary-semibold">
           {successType === 'orderUpdated'
             ? 'Order updated successfully!'
             : 'Order submitted successfully!'}
@@ -45,8 +43,7 @@ export const OrderSuccessfull: React.FC = () => {
           disableFocusRipple
           disableElevation
           sx={{ all: 'unset' }}
-          className="backto_whatsapp"
-          style={{ ...theme.fontConfig.condensedSemiBold }}
+          className="backto_whatsapp font-primary-semibold"
           onClick={() =>
             onClickBackToWhatsapp({
               whatsappPhoneNo: waConfig?.whatsappPhoneNo,
