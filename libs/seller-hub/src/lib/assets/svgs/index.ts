@@ -72,8 +72,10 @@ import Download from './download.svg';
 import Retry from './retry.svg';
 import SelectedRadio from './selected-radio.svg';
 import ProductCardIcon from './payment-card-icon.svg';
+import NoPaymentIcon from './no-payments-icon.svg';
 
 export const SVGS = {
+  NoPaymentIcon,
   ProductCardIcon,
   SelectedRadio,
   DiscountRedIcon,

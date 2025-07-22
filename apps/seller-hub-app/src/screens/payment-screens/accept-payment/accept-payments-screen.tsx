@@ -9,6 +9,7 @@ import {
   ListSkeleton,
   PaymentCard,
   SpinnerLoader,
+  SVGS,
   useCustomDateRange,
   usePaymentList,
   View,
@@ -85,7 +86,10 @@ export const AcceptPaymentsScreen: React.FC = () => {
           <>
             <ChipFilters sections={chips} />
             {isEmpty(paymentsData) && (
-              <EmptyStateView imageSrc={''} message={'No Payments Found'} />
+              <EmptyStateView
+                imageSrc={SVGS.NoPaymentIcon}
+                message={'No Payments Found'}
+              />
             )}
             <View className="payment-view-content">
               {paymentsData?.map((payment) => (
