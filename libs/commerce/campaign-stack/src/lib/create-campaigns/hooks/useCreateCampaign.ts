@@ -18,6 +18,7 @@ import {
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -41,6 +42,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  productsData?: Product[];
 }
 
 export interface fileData {
@@ -120,6 +122,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSuccessModal,
     successModal,
     setCampaignId,
+    productsData,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -171,7 +174,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
-  } = useTemplates();
+  } = useTemplates(actionType);
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -417,6 +420,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
 
       setCampaignData({
+        ...campaignData,
         campaignName: data_?.campaignName ?? '',
         campaignDescription: campaignDescription ?? '',
         messages,
@@ -475,9 +479,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : { endTime: '' }),
         template: campaign,
         dateError,
+        ...(productsData && { productsData }),
       });
     }
   }, [getCampaignDetailsResponse]);
+  console.log('campaignData47', campaignData);
 
   useEffect(() => {
     let dateError = '';
@@ -698,6 +704,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             }` || ''
           );
         }
+      } else {
+        formData.append('isRecurring', false);
       }
     }
 

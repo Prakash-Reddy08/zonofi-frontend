@@ -1,10 +1,8 @@
 import React, { useContext } from 'react';
-import { useTemplates } from '../hooks/useTemplates';
 import { TemplateHeader } from '../sections/template-header';
 import {
   getWorkspace,
   useAppSelector,
-  CampaignActionType,
   CampaignTemplate,
   SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
@@ -13,14 +11,11 @@ import {
   globalStyles,
   SHARED_SVGS,
   SHARED_PNGS,
-  TableSkeleton,
   TexWithTruncate,
   ThemeContext,
-  ChartSkeleton,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
-import { ChatSVGS } from '@zonofi/chats-common';
 import { Skeleton } from '@mui/material';
 
 interface TemplatesProps {
