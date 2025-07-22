@@ -430,6 +430,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/beat/upload',
     permissions: [],
   },
+  CAMPAIGN_JTBD_CREATION: {
+    path: '/admin/campaign/create',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
