@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createBlobObj } from '../../helper';
 
-export const useGeneratePdfContent = (onClose: () => void) => {
+export const useGeneratePdfContent = (generatePdfApiRes: any) => {
   const [downloading, setIsDownloading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [blobObj, setBlobObj] = useState<Blob | null>(null);
 
   const handleDownloadPdf = async (
     pdfApiUrl: string,
@@ -44,10 +46,23 @@ export const useGeneratePdfContent = (onClose: () => void) => {
     }
   };
 
+  useEffect(() => {
+    if (generatePdfApiRes?.isSuccess && generatePdfApiRes?.data) {
+      createBlobObj(generatePdfApiRes?.data)
+        ?.then((res) => {
+          res && setBlobObj(res);
+        })
+        .catch((err) => {
+          console.error('Error creating blob object:', err);
+        });
+    }
+  }, [generatePdfApiRes]);
+
   return {
     downloading,
     copied,
     setCopied,
     handleDownloadPdf,
+    blobObj,
   };
 };
