@@ -5,6 +5,7 @@ import {
   getSearchKey,
   getSellerWorkspaceId,
   ListFilterKey,
+  Payment,
   useAppSelector,
   useGetPaymentFilterMutation,
   useLazyGetPaymentListQuery,
@@ -12,14 +13,18 @@ import {
 import {
   getTextFromRange,
   PaymentStatusEnum,
+  SELLER_WEBAPP_ROUTES,
   usePaginatedList,
   useUrlDateRange,
 } from '@zonofi/seller-hub';
 import moment from 'moment';
 import { camelCase, debounce, isEmpty, startCase } from 'lodash';
 import { shallowEqual } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 export const usePaymentList = () => {
+  const navigate = useNavigate();
+
   const [filterIndex, setFilterIndex] = useState(0);
   const [showFilter, setShowFilter] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -146,6 +151,10 @@ export const usePaymentList = () => {
     [appliedDateRange, statusFilters]
   );
 
+  const onPaymentCardPress = (item: Payment) => {
+    navigate(`${SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}/${item?.id}`);
+  };
+
   return {
     // UI State
     filterIndex,
@@ -169,5 +178,6 @@ export const usePaymentList = () => {
       pageNo === 1 &&
       (getPaymentListApiResponse?.isUninitialized ||
         getPaymentListApiResponse?.isLoading),
+    onPaymentCardPress,
   };
 };

@@ -30,6 +30,7 @@ import {
   ProductShareScreen,
   PricingProductScreen,
   AcceptPaymentsScreen,
+  PaymentDetailsScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -250,6 +251,12 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS}
             element={<AcceptPaymentsScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}
+            element={<PaymentDetailsScreen />}
+          >
+            <Route path=":paymentId" element={<PaymentDetailsScreen />} />
+          </Route>
         </>
       )}
 

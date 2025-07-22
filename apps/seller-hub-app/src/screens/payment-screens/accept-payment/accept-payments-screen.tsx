@@ -34,6 +34,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
     lastItemRef,
     isPageLoading,
     isLoading,
+    onPaymentCardPress,
   } = usePaymentList();
   const { applyNewDateRange } = useCustomDateRange();
 
@@ -91,7 +92,7 @@ export const AcceptPaymentsScreen: React.FC = () => {
                 <PaymentCard
                   key={payment.id}
                   item={payment}
-                  onCardPress={() => {}}
+                  onCardPress={onPaymentCardPress}
                 />
               ))}
             </View>
