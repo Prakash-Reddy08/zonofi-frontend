@@ -1,9 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import './payment-details-screen.scss';
 import {
-  PaymentDetailsState,
   SVGS,
-  useMappedDetails,
   View,
   Text,
   StatusBadge,
@@ -11,75 +9,18 @@ import {
   getPaymentStatusStyle,
   TouchableOpacity,
   CommonButton,
+  usePaymentDetails,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
-import { useNavigate, useParams } from 'react-router-dom';
-import {
-  getPaymentCustomerInfo,
-  getSellerWorkspaceId,
-  useAppSelector,
-  useLazyGetPaymentDetailsByIdQuery,
-} from '@zonofi/zono-money-store';
+import { useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { paymentId } = useParams();
-  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
-  const [mappedPaymentDetails, setMappedPaymentDetails] =
-    useState<PaymentDetailsState>({
-      paymentDetails: [],
-      paymentMedia: [],
-      paymentInvoice: [],
-    });
-  const [paymentCustInfo, setPaymentCustInfo] = useState({
-    paymentRefCode: '',
-    customerName: '',
-    status: '',
-  });
+  const { paymentCustInfo, mappedPaymentDetails, isPermittedToAcceptReject } =
+    usePaymentDetails();
 
-  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
-
-  const { detailsDataMapping } = useMappedDetails();
-  const [getPaymentDetailsById, paymentDetailsByIdResponse] =
-    useLazyGetPaymentDetailsByIdQuery();
-
-  useEffect(() => {
-    if (paymentCustomerInfo) {
-      setPaymentCustInfo(paymentCustomerInfo);
-    }
-  }, [paymentCustomerInfo]);
-
-  useEffect(() => {
-    if (paymentId) {
-      getPaymentDetailsById({
-        paymentId,
-        includeSettlement: true,
-        workspaceId: sellerWorkspaceId,
-        sellerWorkspaceId,
-      });
-    }
-  }, [paymentId]);
-
-  useEffect(() => {
-    if (
-      paymentDetailsByIdResponse.isSuccess &&
-      paymentDetailsByIdResponse.data
-    ) {
-      const { mappedDetails } = detailsDataMapping({
-        paymentData: paymentDetailsByIdResponse.data,
-      });
-
-      setMappedPaymentDetails(mappedDetails);
-    }
-  }, [paymentDetailsByIdResponse]);
-
-  const isPermittedToAcceptReject = useMemo(() => {
-    return paymentDetailsByIdResponse.data?.status === 'SNT';
-  }, [paymentDetailsByIdResponse.data?.status]);
-
-  console.log('mappedPaymentDetails::', mappedPaymentDetails.paymentDetails);
   return (
     <ScreenWrapper
       headerProps={{
@@ -125,7 +66,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             </View>
 
             <View className="payment-details-media-container">
-              {mappedPaymentDetails.paymentMedia?.map((media, index) => (
+              {mappedPaymentDetails.paymentMedia?.map((media) => (
                 <View key={media.id} className="media-main-view">
                   <View className="media-main-view--left">
                     <img src={SVGS.CheckGreen} />
@@ -179,6 +120,12 @@ export const PaymentDetailsScreen: React.FC = () => {
               <Text className="payment-detail-sub-header font-regular">
                 {'Linked payment to outstanding invoices'}
               </Text>
+            </View>
+
+            <View className="payment-details-invoice-container">
+              {mappedPaymentDetails.paymentInvoice?.map((item) => (
+                <View></View>
+              ))}
             </View>
           </View>
         )}
