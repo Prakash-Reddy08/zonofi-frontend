@@ -77,6 +77,7 @@ interface UseProductsListProps {
   productsResponse: any;
   selectedVariantsIds?: number[];
   setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
+  shareCatalogueOpen?: boolean;
 }
 
 export const useProductsList = ({
@@ -105,6 +106,7 @@ export const useProductsList = ({
   productsResponse,
   selectedVariantsIds,
   setSelectedVariantIds,
+  shareCatalogueOpen,
 }: UseProductsListProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -607,7 +609,10 @@ export const useProductsList = ({
             ...{
               id: variant.id,
               productWithImage:
-                categoryEdit || enableProducts || disableProducts ? (
+                categoryEdit ||
+                enableProducts ||
+                disableProducts ||
+                shareCatalogueOpen ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <TouchableOpacity
                       onPress={() => {
@@ -1298,7 +1303,10 @@ export const useProductsList = ({
       return {
         id: product.id,
         productWithImage:
-          categoryEdit || enableProducts || disableProducts ? (
+          categoryEdit ||
+          enableProducts ||
+          disableProducts ||
+          shareCatalogueOpen ? (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <TouchableOpacity
                 onPress={() => {

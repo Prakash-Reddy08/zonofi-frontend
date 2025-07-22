@@ -171,26 +171,26 @@ export enum IssueTransactionType {
 
 export interface ChannelDetails {
   id: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   channelName: string;
-  linkedWorkspaceId: string;
-  accessType: string;
+  linkedWorkspaceId?: string;
+  accessType?: string;
   profilePic?: string;
-  updatedBy: null;
-  emojiId: string;
-  description: string;
+  updatedBy?: null;
+  emojiId?: string;
+  description?: string;
   ownerId?: string | null;
   isDefault?: boolean;
-  appId: string;
-  channelType: string;
+  appId?: string;
+  channelType?: string;
   channelSubType?: string;
   customerId?: string;
   customerName?: string;
   companyName?: string;
   transactionType?: IssueTransactionType;
   channelRole?: string;
-  workspaceId: string;
+  workspaceId?: string;
   folderId?: string;
   role?: ChannelMemberRole;
   customers?: ChannelCustomer[];
@@ -200,12 +200,12 @@ export interface ChannelDetails {
   latestMessageTimeToken?: string;
   latestTransactionMessage?: string;
   type: string;
-  isActive: boolean;
+  isActive?: boolean;
   latestWaMessageTimeToken?: string;
   status?: boolean;
   sellerWorkspaceId?: string;
   action?: string;
-  unreadCount: number;
+  unreadCount?: number;
   isLockedCustomer?: boolean;
   customerInfo?: CustomerSearchResponse;
   customerIsLoading?: boolean;
@@ -217,6 +217,8 @@ export interface ChannelDetails {
   optedOut?: boolean;
   customerCode?: string;
   lastVisitedTimeToken: string;
+  beatPlanScheduleCustomerId?: string;
+  beatPlanScheduleRouteId?: string;
 }
 
 export interface ThreadTagListItem {

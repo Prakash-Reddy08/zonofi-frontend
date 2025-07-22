@@ -3,7 +3,7 @@ import { SortTerm, WrapperChartComponent } from './WrapperComponent';
 import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext, colors, LoadingSpinner } from '@zonofi/shared';
 import { PieChart } from './PieChart';
-import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { ReportsDateSelectionOptionsArray } from './helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
 import {
   ListInputItemOptions,

@@ -50,7 +50,7 @@ const colorsCommon = {
   buttermilk: '#FFF5CC',
   softCyan: '#C6F7FF',
   catalinaBlue: '#002E73',
-  mountainMeadow: '##2ABB7F',
+  mountainMeadow: '#2ABB7F',
 };
 
 export const colors = {

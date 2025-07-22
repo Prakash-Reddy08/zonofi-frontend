@@ -7,7 +7,6 @@ import {
   SchemeTypes,
 } from '@zonofi/zono-money-store';
 import './catalogue.scss';
-import { ThemeContext } from '@zonofi/shared';
 
 interface ProductCatalogueWithoutPriceProps {
   listData: CatalogListData[];
@@ -34,7 +33,6 @@ export const ProductCatalogueWithoutPrice: React.FC<
   buttonText,
   showImage,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
   btnDisabled = false;
 
@@ -160,7 +158,7 @@ export const ProductCatalogueWithoutPrice: React.FC<
           </div>
         </div>
         {item?.moqError && (
-          <span style={theme.fontConfig.regular} className="catalog_moq_error">
+          <span className="catalog_moq_error font-primary">
             Qty cannot be less than MOQ
           </span>
         )}

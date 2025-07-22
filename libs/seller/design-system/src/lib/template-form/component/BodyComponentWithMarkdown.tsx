@@ -64,7 +64,7 @@ export const BodyComponentWithMarkdown: React.FC<{
       return;
     setIsEmojiPickerOpen(false);
   });
-
+  const isInitialMount = React.useRef(true);
   const foundComponentBody = useMemo(() => {
     return components?.find(
       (c) => c.type === ComponentTypeEnum.BODY
@@ -333,12 +333,15 @@ export const BodyComponentWithMarkdown: React.FC<{
 
   useEffect(() => {
     if (
+      (screen === 'edit' || screen === 'view') &&
       markdownValue?.length === 0 &&
       foundComponentBody &&
       'text' in foundComponentBody &&
-      foundComponentBody.text.length
+      foundComponentBody.text.length &&
+      isInitialMount.current
     ) {
       setMarkdownValue(foundComponentBody.text);
+      isInitialMount.current = false;
     }
   }, [foundComponentBody]);
 

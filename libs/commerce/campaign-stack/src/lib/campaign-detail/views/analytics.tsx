@@ -335,7 +335,6 @@ const MobilePreview = ({
     }
   ) => {
     const product = item.productVariants?.[0];
-    console.log('check47', product);
     return (
       <div
         className="campaign-mobile-preview-msg-template"
@@ -465,7 +464,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
@@ -633,7 +633,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
@@ -690,7 +691,8 @@ const MobilePreview = ({
               messages: campaignData?.messages,
               templateDescription: campaignData?.templateDescription ?? '',
             },
-            theme
+            theme,
+            true
           )}
         </div>
       </div>
