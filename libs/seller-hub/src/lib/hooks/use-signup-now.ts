@@ -3,7 +3,6 @@ import {
   authenticate,
   getEmailOtp,
   getOtp,
-  getUserData,
 
   // Auth API
   useResendOTPMutation,
@@ -15,12 +14,11 @@ import {
   useAppSelector,
 
   // Workspace
-  getSellerWorkspaceId,
   onAuthSuccess,
   AuthChannel,
   updateUserRoles,
   useLazyGetUserPermissionsQuery,
-  useLazyGetWorkspaceQuery,
+  OnGuestUserAuthenticated,
 } from '@zonofi/zono-money-store';
 import { SellerDetails } from '@zonofi/zo-types';
 
@@ -171,14 +169,14 @@ export const useSignUpNow = ({
       payload = {
         authChannel: 'email' as AuthChannel,
         email: loginVal,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        isSelfOnboarding: false,
       };
     } else {
       // For non-login screens, always use mobile
       payload = {
         authChannel: 'mobile' as AuthChannel,
         mobile: `091${loginVal}`,
-        isSelfOnboarding: !isLoginScreen ? true : false,
+        isSelfOnboarding: false,
       };
     }
     if (isValid) {
@@ -239,6 +237,9 @@ export const useSignUpNow = ({
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
+          dispatch(
+            OnGuestUserAuthenticated(sendOtpAPIResponse?.data?.temptoken)
+          );
         } else if (sendOtpAPIResponse?.data?.email?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
         } else if (sendOtpAPIResponse?.data?.message) {
@@ -249,6 +250,9 @@ export const useSignUpNow = ({
           setShowOtpInput(true);
           setTimer(120);
           setResendEnabled(false);
+          dispatch(
+            OnGuestUserAuthenticated(sendOtpAPIResponse?.data?.temptoken)
+          );
         } else if (sendOtpAPIResponse?.data?.mobile?.message) {
           setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
         } else if (sendOtpAPIResponse?.data?.message) {

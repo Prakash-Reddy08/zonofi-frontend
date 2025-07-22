@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import {
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -9,6 +10,7 @@ import {
 import {
   CatalogueView,
   defaultDateRangeValue,
+  SELLER_HUB_LOGIN_ROUTES,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -52,6 +54,7 @@ import {
   getUserAuthPermissions,
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
+  authenticate,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -92,6 +95,8 @@ export const AppNavigator: React.FC = () => {
   useEffect(() => {
     if (queryToken) {
       dispatch(OnGuestUserAuthenticated(queryToken));
+      dispatch(authenticate());
+      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -103,20 +108,22 @@ export const AppNavigator: React.FC = () => {
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
-    if (token && sellerWorkspaceId) {
+    if (token && (sellerWorkspaceId || isAuthenticated)) {
       if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()?.then((response) => {
-          if (!isEmpty(response)) {
-            console.log('permissions response', response);
-            dispatch(updateUserPermissions(response?.data || []));
-          }
-        });
+        getUserPermissionsReq()
+          ?.unwrap()
+          ?.then((response) => {
+            if (!isEmpty(response)) {
+              console.log('permissions response', response);
+              dispatch(updateUserPermissions(response || []));
+            }
+          });
       }
 
       fetchWorkspaces()
         .unwrap()
         .then((response) => {
-          const workspace = response.find((x) => x.id === sellerWorkspaceId);
+          const workspace = response?.[0];
           console.log('workspaces response : ', response);
           if (workspace) {
             console.log('updating workspace : ', workspace);
@@ -181,6 +188,26 @@ export const AppNavigator: React.FC = () => {
     <Routes>
       {!isEmpty(workspace) && isAuthenticated && (
         <>
+          <Route
+            path={'/'}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                replace
+                state={{ from: location }}
+              />
+            }
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.LOGIN}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                replace
+                state={{ from: location }}
+              />
+            }
+          />
           {/* Customers route */}
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
@@ -281,7 +308,16 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
             element={<UnauthorizedScreen />}
           />
-          <Route path={'*'} element={<UnauthorizedScreen />} />
+          <Route
+            path={'*'}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.LOGIN}
+                replace
+                state={{ from: location }}
+              />
+            }
+          />
         </>
       )}
     </Routes>

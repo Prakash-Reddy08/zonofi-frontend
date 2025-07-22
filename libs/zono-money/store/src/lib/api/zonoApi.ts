@@ -13,6 +13,7 @@ import {
   getRefreshToken,
   getSellerWorkspaceId,
   onRefreshToken,
+  logOut,
 } from '@zonofi/zono-money-store';
 import { getConfigValue } from '@zonofi/common/functions/get-config-value/get-config-value';
 
@@ -22,6 +23,8 @@ const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
+
+    console.log('accessToken', accessToken);
 
     if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
@@ -62,10 +65,9 @@ export const baseQueryWithReAuth: BaseQueryFn<
         const tokens: RefreshTokenResponse = refreshResult.data;
         api.dispatch(onRefreshToken(tokens));
         result = await baseQuery(args, api, extraOptions);
-      } else if (refreshResult?.error?.status === 401) {
-        window.location.href = '/seller/login';
       } else {
-        window.location.href = '/seller/error-screen';
+        api.dispatch(logOut());
+        window.location.href = '/seller/login';
       }
     } else {
       window.location.href = '/error-screen';

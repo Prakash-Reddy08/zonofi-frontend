@@ -21,6 +21,11 @@ export const SELLER_WEBAPP_ROUTES = {
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
 };
 
+export const SELLER_HUB_LOGIN_ROUTES = {
+  LOGIN: '/login',
+  VERIFY_OTP: '/verifyOtp',
+};
+
 export const SELLER_WEBAPP_SHARE_ROUTES = {
   SHARE_AVAILABILTY: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/catalog`,
   VIEW_SELECTED_PRODUCTS: `${SELLER_WEBAPP_ROUTES.SHARE_PRODUCTS}/view-selected`,

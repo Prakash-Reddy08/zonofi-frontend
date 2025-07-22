@@ -150,6 +150,14 @@ export const userAuthSlice = createSlice({
     updateLogInTracked(state, action: PayloadAction<boolean>) {
       state.loginTracked = action.payload;
     },
+    logOut(state) {
+      state.isAuthenticated = initialUserAuthState.isAuthenticated;
+      state.otp = initialUserAuthState.otp;
+      state.emailOtp = initialUserAuthState.emailOtp;
+      state.token = initialUserAuthState.token;
+      state.refreshToken = initialUserAuthState.refreshToken;
+      state.userData = initialUserAuthState.userData;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -219,6 +227,7 @@ export const {
   updateUserRoles,
   updateUserPermissions,
   onResendOTPSuccess,
+  logOut,
 } = userAuthSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>

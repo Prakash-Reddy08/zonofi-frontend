@@ -61,15 +61,11 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading heading">
-            {isLoginScreen ? 'Login to ZöTok!' : 'Sign up on ZöTok!'}
+            Login to ZöTok!
           </span>
-          {isLoginScreen && (
-            <span className="primary-font-regular seller-font-size-medium sub-heading">
-              {isLoginScreen
-                ? 'You can do much more than just bulk messages on WhatsApp'
-                : 'Just enter your email or phone number. Try it free for 15 days.'}
-            </span>
-          )}
+          <span className="primary-font-regular seller-font-size-medium sub-heading">
+            You can do much more than just bulk messages on WhatsApp
+          </span>
         </div>
         <div className="sign-up-now-inputs">
           {!showOtpInput && (
