@@ -11,7 +11,7 @@ interface CommonButtonProps {
   loading?: boolean;
   buttonStyle?: string;
   spinnerStyle?: string;
-  style: React.CSSProperties;
+  style?: React.CSSProperties;
   textStyle?: string;
   spinnerColor?: string;
   startIcon?: string | JSX.Element;
