@@ -112,9 +112,7 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
         <CommonModal
           title={'Date Selection'}
           leftText={'Close'}
-          onClose={() => setShowCalender(false)}
           rightText={'Reset'}
-          isVisible={showCalender}
           onRightAction={() => {
             setShowCalender(false);
             setDateRangeSelection(null);
