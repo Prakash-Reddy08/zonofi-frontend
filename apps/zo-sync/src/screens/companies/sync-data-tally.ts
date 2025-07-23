@@ -87,18 +87,6 @@ export const useSyncData = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      const companyGuidPrev = pref?.settings?.companyGuidPrev;
-      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
-      const isDisconnectedCompany = disconnectedCompanies.some(
-        (company) => company.guid === companyGuidPrev
-      );
-
-      if (isDisconnectedCompany) {
-        console.log('Company is disconnected, skipping sync');
-        setIsSyncing(false);
-        return;
-      }
-
       if (!selectedCompany && !pref?.settings?.companyName) {
         try {
           const { name, guid } = await getActiveCompanyInfo(pref);
@@ -136,6 +124,21 @@ export const useSyncData = () => {
       const finalSelectedCompany = await handleCompanySelection(
         selectedCompany
       );
+
+      // Check if the selected company is disconnected
+      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
+      const isDisconnectedCompany =
+        finalSelectedCompany &&
+        disconnectedCompanies.some(
+          (company) => company.guid === finalSelectedCompany.guid
+        );
+
+      if (isDisconnectedCompany) {
+        console.log('Selected company is disconnected, skipping sync');
+        setIsSyncing(false);
+        return;
+      }
+
       const { name: activeCompanyName, guid: activeCompanyGUID } =
         await getActiveCompanyInfo(pref);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
@@ -214,20 +217,6 @@ export const useSyncData = () => {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
 
-      // Check if current company is disconnected
-      const companyNamePrev = configOrder?.settings?.companyNamePrev;
-      const disconnectedCompanies =
-        configOrder?.settings?.disconnectedCompanies || [];
-      const isDisconnectedCompany = disconnectedCompanies.some(
-        (company) => company.name === companyNamePrev
-      );
-
-      if (isDisconnectedCompany) {
-        console.log('Company is disconnected, skipping sync');
-        setIsSyncing(false);
-        return;
-      }
-
       if (!selectedCompany && !configOrder?.settings?.companyName) {
         try {
           const { name, guid } = await getActiveCompanyInfo(configOrder);
@@ -270,6 +259,22 @@ export const useSyncData = () => {
       const finalSelectedCompany = await handleCompanySelection(
         selectedCompany
       );
+
+      // Check if the selected company is disconnected
+      const disconnectedCompanies =
+        configOrder?.settings?.disconnectedCompanies || [];
+      const isDisconnectedCompany =
+        finalSelectedCompany &&
+        disconnectedCompanies.some(
+          (company) => company.guid === finalSelectedCompany.guid
+        );
+
+      if (isDisconnectedCompany) {
+        console.log('Selected company is disconnected, skipping sync');
+        setIsSyncing(false);
+        return;
+      }
+
       const { name: activeCompanyName, guid: activeCompanyGUID } =
         await getActiveCompanyInfo(configOrder);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
