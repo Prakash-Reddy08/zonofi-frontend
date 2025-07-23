@@ -19,7 +19,7 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   onRetry,
   onClose,
 }) => {
-  const { downloading, copied, setCopied, handleDownloadPdf } =
+  const { downloading, copied, setCopied, handleDownloadPdf, blobObj } =
     useGeneratePdfContent(generatePdfApiResponse);
 
   return (

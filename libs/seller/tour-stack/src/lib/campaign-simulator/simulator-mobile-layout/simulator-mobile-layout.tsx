@@ -1,11 +1,7 @@
-import React from 'react';
+import React, { PropsWithChildren } from 'react';
 import './simulator-mobile-layout.scss';
 
-interface SimulatorMobileLayoutProps {
-  children: React.ReactNode | React.ReactNode[];
-}
-
-export const SimulatorMobileLayout: React.FC<SimulatorMobileLayoutProps> = ({
+export const SimulatorMobileLayout: React.FC<PropsWithChildren> = ({
   children,
 }) => {
   return (

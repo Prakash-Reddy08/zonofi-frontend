@@ -1,0 +1,25 @@
+.whatsapp-chat-item {
+  background-color: #ffffff;
+  width: 250px;
+  border-radius: 12px 12px 0px 12px;
+
+  &.sender {
+    border-radius: 12px 12px 12px 0px;
+  }
+
+  &.flexColumnAlEnd {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-end;
+  }
+
+  &.flexColumnAlStart {
+    display: flex;
+    flex-direction: column;
+    align-self: flex-start;
+  }
+
+  .message-item .image-wrapper {
+    margin-top: 0px !important;
+  }
+}

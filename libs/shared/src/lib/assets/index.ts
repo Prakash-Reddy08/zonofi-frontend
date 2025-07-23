@@ -613,6 +613,7 @@ import GreenSquareOutlined from './svgs/green-square-outlined.svg';
 import GreenDiamondFill from './svgs/green-diamond-fill.svg';
 import YellowCircleFill from './svgs/yellow-circle-fill.svg';
 import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
+import DeleteFilesImage from './pngs/delete-files-image.png';
 import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
 import PieIcon from './svgs/pie-icon.svg';
@@ -638,7 +639,9 @@ import ProfileIcon from './pngs/profile-icon.png';
 import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
 import StickersBlueIcon from './svgs/stickers-blue-icon.svg';
 import AddMediaIcon from './svgs/add-blue-icon.svg';
-
+import EmptyProfile from './pngs/empty-profile.png';
+import FacebookLikes from './pngs/facebook-likes.png';
+import FacebookIcons from './pngs/facebook-icons.png';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -755,6 +758,7 @@ export const SHARED_PNGS = {
   CaptureOrdersImage,
   ProductsTooltipImage,
   WelcomeScreenMask,
+  DeleteFilesImage,
   PreviewFlowImage,
   ExcelView,
   ThumbnailView,
@@ -767,6 +771,9 @@ export const SHARED_PNGS = {
   StatusBarIcons,
   ProfileIcon,
   MobileWhatsappBackground,
+  EmptyProfile,
+  FacebookLikes,
+  FacebookIcons,
 };
 
 export const SHARED_SVGS = {

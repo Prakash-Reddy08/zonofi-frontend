@@ -3,6 +3,7 @@ import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './mobile-whatsapp-simulator.scss';
 import { ZoInputText } from '@zonofi/zo-components';
+import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 
 interface MobileWhatsappSimulatorProps {
   dummy?: never;
@@ -70,7 +71,9 @@ export const MobileWhatsappSimulator: React.FC<
         style={{
           background: `url(${SHARED_PNGS.MobileWhatsappBackground})`,
         }}
-      ></div>
+      >
+        <WhatsappChatSimulator />
+      </div>
       <div className="mobile-whatsapp-simulator-footer">
         <div className="chat-bar">
           <img src={SHARED_SVGS.AddMediaIcon} alt="" className="chat-bar-add" />

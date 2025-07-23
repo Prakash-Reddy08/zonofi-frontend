@@ -1,15 +1,21 @@
+export const createBlobObj = async (pdfApiUrl: string) => {
+  try {
+    const response = await fetch(pdfApiUrl);
+    const blob = await response.blob();
+    console.log('createBlobObj : blob created', blob);
+    return blob;
+  } catch (error) {
+    console.error('Error creating blob object:', error);
+  }
+};
+
 export const handleShare = async (
-  url: string,
+  blobObj: Blob,
   title?: string,
-  execs?: Function[]
+  execs?: (() => void)[]
 ) => {
   try {
-    const redirectResponse = await fetch(url);
-    console.log('response', redirectResponse);
-    // const response = await fetch(redirectResponse?.url);
-    // console.log('response', response);
-    const blob = await redirectResponse?.blob();
-    console.log('response blob', blob);
+    const blob = blobObj;
     const file = new File([blob], 'product_cataloge.pdf', {
       type: 'application/pdf',
     });

@@ -43,6 +43,7 @@ import {
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
+  WhatsappWebhookRequest,
 } from './model';
 import {
   commsSlice,
@@ -748,6 +749,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    whatsappWebhook: builder.mutation<
+      {
+        message: string;
+      },
+      WhatsappWebhookRequest
+    >({
+      query: (args) => ({
+        url: `bot/api/v1/redington-webhook`,
+        method: 'POST',
+        body: args,
+      }),
+    }),
   }),
 });
 
@@ -788,4 +801,5 @@ export const {
   useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
+  useWhatsappWebhookMutation,
 } = communicationApi;

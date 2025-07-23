@@ -156,13 +156,13 @@ export const OrderListScreen: React.FC = () => {
         ) : (
           <>
             <ChipFilters sections={chips} />
+            {isEmpty(ordersData) && (
+              <EmptyStateView
+                imageSrc={emptyStateMap[lastPath as string]?.image}
+                message={emptyStateMap[lastPath as string]?.message}
+              />
+            )}
             <View className="order-list-content">
-              {isEmpty(ordersData) && (
-                <EmptyStateView
-                  imageSrc={emptyStateMap[lastPath as string]?.image}
-                  message={emptyStateMap[lastPath as string]?.message}
-                />
-              )}
               {searchParameter?.parameterId === 'searchKeyword' &&
                 searchParameter?.value.length > 0 &&
                 searchResult && (

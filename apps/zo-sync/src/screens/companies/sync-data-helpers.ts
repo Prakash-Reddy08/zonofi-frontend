@@ -174,9 +174,11 @@ export const updateCompanyPreferences = async (
       companyName:
         typeof selectedCompany === 'string'
           ? selectedCompany
-          : selectedCompany?.name,
+          : selectedCompany?.name || preference?.settings?.companyName,
       companyGuid:
-        typeof selectedCompany === 'string' ? undefined : selectedCompany?.guid,
+        typeof selectedCompany === 'string'
+          ? undefined
+          : selectedCompany?.guid || preference?.settings?.companyGuid,
     },
   });
 };
@@ -472,11 +474,13 @@ export const handleManualSyncCompletion = async (
 export const handleNavigationAfterSync = (
   erpSystemCode: string,
   config: any,
-  navigate: any
+  navigate: any,
+  isManual?: boolean
 ): void => {
   if (
     erpSystemCode === getErpSystem(ErpSystem.TALLY) &&
-    config.syncType === getSyncMode(SyncMode.MANUAL_SYNC)
+    config.syncType === 'Automatic Sync' &&
+    isManual === true
   ) {
     navigate('/home?screen=syncHistory');
   }
