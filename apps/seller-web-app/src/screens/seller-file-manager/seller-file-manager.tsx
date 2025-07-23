@@ -1,5 +1,4 @@
 import {
-  ChonkyActions,
   FileBrowser,
   FileContextMenu,
   FileList,
@@ -29,6 +28,7 @@ export const ZoFileManager: React.FC = () => {
     addTagsDrawerOpen,
     setAddTagsDrawerOpen,
     documentType,
+    subType,
     loading,
     selectedTags,
     setSelectedTags,
@@ -83,6 +83,7 @@ export const ZoFileManager: React.FC = () => {
         onSave={handleAddTags}
         isLoading={areTagsBeingAdded}
         documentType={documentType}
+        subType={subType}
       />
       <ZoToast
         displayToast={toastObj.displayToast}
