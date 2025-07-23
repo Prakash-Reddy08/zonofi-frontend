@@ -550,6 +550,7 @@ export type ThreadsStackParamList = {
   };
   RouteCustomersScreen: {
     id: string;
+    scheduleId: string;
     name: string;
     newCustomer?: {
       name: string;

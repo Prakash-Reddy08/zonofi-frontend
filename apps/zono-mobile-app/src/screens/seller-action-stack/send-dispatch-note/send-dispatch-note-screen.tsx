@@ -26,7 +26,7 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import uuid from 'react-native-uuid';
+import { v4 as uuidv4 } from 'uuid';
 import { MessagePayload, MessageType, isIos } from '@zonofi/common';
 import moment from 'moment';
 import { usePublishMessage } from '@zonofi/chats-common';
@@ -61,7 +61,7 @@ export const SendDispatchNoteScreen: React.FC<
 
   const sendDispatchNotePress = async () => {
     setLoading(true);
-    const messageId = uuid.v4() as string;
+    const messageId = uuidv4() as string;
     const data = allDispatchNoteItems.map((item) => ({
       dispatchDate: item?.dispatchDate,
       dispatchDocNumber: item?.dispatchDocNumber,

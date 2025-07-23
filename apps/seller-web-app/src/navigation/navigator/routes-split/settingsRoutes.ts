@@ -1,6 +1,11 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import { SalesTeamScreen } from '@zonofi/seller-components';
 import { lazy } from 'react';
+import {
+  CampaignJTBDFacebookSimulatorScreen,
+  CampaignTypeSelectionScreen,
+  CampaignJTBDWhatsappSimulatorScreen,
+} from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
   import('../../../screens').then((m) => ({
@@ -45,6 +50,9 @@ const ZoFileManager = lazy(() =>
 );
 const AiAgentScreen = lazy(() =>
   import('../../../screens').then((m) => ({ default: m.AiAgentScreen }))
+);
+const PreviewFlowScreen = lazy(() =>
+  import('../../../screens').then((m) => ({ default: m.PreviewFlowScreen }))
 );
 
 const settingsRoutes = [
@@ -137,6 +145,26 @@ const settingsRoutes = [
     value: ALL_ROUTES.WHATSAPP_TEMPLATE_MANAGER.path,
     element: WhatsappTemplateManagerScreen,
     permissions: ALL_ROUTES.WHATSAPP_TEMPLATE_MANAGER.permissions,
+  },
+  {
+    value: ALL_ROUTES.PREVIEW_FLOW.path,
+    element: PreviewFlowScreen,
+    permissions: ALL_ROUTES.PREVIEW_FLOW.permissions,
+  },
+  {
+    value: ALL_ROUTES.SIMULATOR_PAGE.path,
+    element: CampaignTypeSelectionScreen,
+    permissions: ALL_ROUTES.SIMULATOR_PAGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.path,
+    element: CampaignJTBDWhatsappSimulatorScreen,
+    permissions: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.path,
+    element: CampaignJTBDFacebookSimulatorScreen,
+    permissions: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.permissions,
   },
 ];
 

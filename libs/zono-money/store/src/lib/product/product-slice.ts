@@ -1,19 +1,27 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ProductCardVariant, ProductRootState } from './product-model';
+import {
+  ProductCardVariant,
+  ProductRootState,
+  ProductVariant,
+  SelectedTemplateType,
+} from './product-model';
 
 export const PRODUCT_FEATURE_KEY = 'productData';
 
 export interface ProductState {
   orderDetails: {
     customerName: string;
-    orderRefCode: string;
     customerId: string;
-    variantType: ProductCardVariant;
+    orderRefCode?: string;
+    variantType?: ProductCardVariant;
     productVariantId?: number;
     poFileId?: string;
     poFileLineId?: string;
     orderLineId?: number;
   };
+  selectedProducts: ProductVariant[];
+  selectedProductsIds: number[];
+  selectedTemplate: SelectedTemplateType;
   productLineItems: {
     productVariantId: number;
     quantity: number;
@@ -29,6 +37,9 @@ export const initialProductState: ProductState = {
     customerId: '',
     variantType: ProductCardVariant.ORDER_ADD,
   },
+  selectedProducts: [],
+  selectedProductsIds: [],
+  selectedTemplate: SelectedTemplateType.PARENT_PRODUCT_CATALOGUE,
   productLineItems: [],
 };
 
@@ -41,6 +52,40 @@ export const productSlice = createSlice({
       action: PayloadAction<ProductState['orderDetails']>
     ) => {
       state.orderDetails = action.payload;
+    },
+    updateSelectedProductIds: (
+      state,
+      action: PayloadAction<ProductVariant['id']>
+    ) => {
+      state.selectedProductsIds.push(action.payload);
+    },
+    removeSelectedProductIds: (
+      state,
+      action: PayloadAction<ProductVariant['id']>
+    ) => {
+      state.selectedProductsIds = state.selectedProductsIds.filter(
+        (productId) => productId !== action.payload
+      );
+    },
+    updateSelectedProducts: (
+      state,
+      action: PayloadAction<ProductState['selectedProducts']>
+    ) => {
+      state.selectedProducts = action.payload;
+    },
+    removeSelectedProducts: (
+      state,
+      action: PayloadAction<ProductVariant['id']>
+    ) => {
+      state.selectedProducts = state.selectedProducts.filter(
+        (product) => product.id !== action.payload
+      );
+    },
+    updateSelectedTemplate: (
+      state,
+      action: PayloadAction<ProductState['selectedTemplate']>
+    ) => {
+      state.selectedTemplate = action.payload;
     },
     updateProductLineItems: (
       state,
@@ -100,8 +145,15 @@ export const productSlice = createSlice({
 
 export const productReducer = productSlice.reducer;
 
-export const { updateOrderDetails, updateProductLineItems } =
-  productSlice.actions;
+export const {
+  updateOrderDetails,
+  updateProductLineItems,
+  updateSelectedProductIds,
+  removeSelectedProductIds,
+  updateSelectedProducts,
+  removeSelectedProducts,
+  updateSelectedTemplate,
+} = productSlice.actions;
 
 export const getproductsSliceState = (
   rootState: ProductRootState
@@ -115,4 +167,13 @@ export const getOrderDetails = createSelector(
 export const getProductLineItems = createSelector(
   getproductsSliceState,
   (state) => state.productLineItems
+);
+
+export const getSelectedProducts = createSelector(
+  getproductsSliceState,
+  (state) => state.selectedProducts
+);
+export const getSelectedTemplate = createSelector(
+  getproductsSliceState,
+  (state) => state.selectedTemplate
 );

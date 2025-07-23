@@ -45,7 +45,6 @@ export const replaceXmlSpecialCharacters = async (
     return rebuilt;
   } catch (error) {
     console.error('Error processing XML:', error);
-    // Fallback to original XML string if parsing fails
     return xmlData;
   }
 };
@@ -81,7 +80,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
           const ledgerName = ledgerNameElement.textContent?.trim();
           if (ledgerName) {
             ledgerNamesSet.add(ledgerName);
-            console.log('Added ledger name:', ledgerName);
           }
         }
       }
@@ -98,7 +96,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
         const ledgerName = match[1].trim();
         if (ledgerName) {
           ledgerNamesSet.add(ledgerName);
-          console.log('Added ledger name (regex):', ledgerName);
         }
       }
     }
@@ -118,7 +115,6 @@ export const extractLedgerNamesFromVouchers = (xmlData: string): string[] => {
       const ledgerName = match[1].trim();
       if (ledgerName) {
         ledgerNamesSet.add(ledgerName);
-        console.log('Added ledger name (regex fallback):', ledgerName);
       }
     }
 
@@ -195,9 +191,11 @@ export const addTrialBalanceTags = (
         .slice(0, 10)
         .replace(/-/g, '');
 
+      const formattedDate = date.replace(/-/g, '');
+
       const tagsToInsert = `
-        <TYPE>TRAIL BALANCE</TYPE>
-        <FROMDATE>${date}</FROMDATE>
+        <TYPE>LEDGER_TRIAL_BALANCE</TYPE>
+        <FROMDATE>${formattedDate}</FROMDATE>
         <TODATE>${currentDate}</TODATE>`;
 
       return beforeData + tagsToInsert + afterData;
@@ -223,7 +221,7 @@ export const addStockItemTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `<TYPE>STOCK ITEMS</TYPE>`;
+      const tagsToInsert = `<TYPE>STOCK_ITEMS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -273,8 +271,7 @@ export const addVoucherTags = (xmlResponse: string): string => {
       const beforeData = xmlResponse.substring(0, dataTagEnd);
       const afterData = xmlResponse.substring(dataTagEnd);
 
-      const tagsToInsert = `
-<TYPE>VOUCHERS</TYPE>`;
+      const tagsToInsert = `<TYPE>VOUCHERS</TYPE>`;
 
       return beforeData + tagsToInsert + afterData;
     } else {
@@ -299,24 +296,24 @@ export const combineCustomerGroupsAndTrialBalance = (
     // Extract content from customer groups response
     if (customerGroupsResponse) {
       const dataMatch = customerGroupsResponse.match(
-        /<DATA[^>]*>([\s\S]*?)<\/DATA>/
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/
       );
-      if (dataMatch && dataMatch[1]) {
-        combinedContent += dataMatch[1].trim();
+      if (dataMatch && dataMatch[0]) {
+        combinedContent += dataMatch[0].trim();
       }
     }
 
     // Extract content from trial balance response
     if (trialBalanceResponse) {
       const dataMatch = trialBalanceResponse.match(
-        /<DATA[^>]*>([\s\S]*?)<\/DATA>/
+        /<DATA[^>]*>[\s\S]*?<\/DATA>/
       );
-      if (dataMatch && dataMatch[1]) {
-        combinedContent += dataMatch[1].trim();
+      if (dataMatch && dataMatch[0]) {
+        combinedContent += dataMatch[0].trim();
       }
     }
 
-    return `<ENVELOPE><BODY><DATA>${combinedContent}</DATA></BODY></ENVELOPE>`;
+    return `<ENVELOPE><BODY>${combinedContent}</BODY></ENVELOPE>`;
   } catch (error) {
     console.error('Error combining responses:', error);
     return trialBalanceResponse || '';

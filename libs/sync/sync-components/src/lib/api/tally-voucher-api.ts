@@ -2,6 +2,7 @@ import { toast } from 'react-toastify';
 import {
   tallyInvoicesGroupRequestPayload,
   tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
 } from '../helpers/constants';
 import {
   getTallyVoucherAlterIdsWithinDateRange,
@@ -22,6 +23,13 @@ const hasVoucher = (response: string) =>
   response &&
   /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
   /<VOUCHER\b[^>]*>/.test(
+    response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
+  );
+
+const hasLedger = (response: string) =>
+  response &&
+  /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/.test(response) &&
+  /<(LEDGERNAME|LEDGER)\b[^>]*>/.test(
     response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/)?.[1] || ''
   );
 
@@ -173,7 +181,8 @@ export const TallyVoucherAPI = async ({
             xmlReqData: getTallyVouchersWithinAlterIds(
               ranges[i]?.start?.toString(),
               ranges[i]?.end?.toString(),
-              voucherTypeNames
+              voucherTypeNames,
+              companyName || preferences?.settings?.companyNamePrev
             ),
             workspaceId,
             companyName: companyName || preferences?.settings?.companyNamePrev,
@@ -324,7 +333,6 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          // toast.info(`Total ${ranges.length} batches generated for processing.`);
           //@ts-ignore
           pref = await window.electron?.getPreferences();
           // @ts-ignore
@@ -363,7 +371,8 @@ export const TallyVoucherAPI = async ({
               xmlReqData: getTallyVouchersWithinAlterIds(
                 ranges[i]?.start?.toString(),
                 ranges[i]?.end?.toString(),
-                voucherTypeNames
+                voucherTypeNames,
+                companyName || preferences?.settings?.companyNamePrev
               ),
               workspaceId,
               companyName: companyName || pref?.settings?.companyNamePrev,
@@ -525,27 +534,31 @@ export const TallyVoucherAPI = async ({
     console.log('trialBalanceResponse: ', trialBalanceResponse);
 
     if (trialBalanceResponse) {
-      trialBalanceResponse = await replaceXmlSpecialCharacters(
+      trialBalanceResponse = await replaceSpecialCharsForNameTags(
         trialBalanceResponse
       );
       console.log('trialBalanceResponseAfterReplacement', trialBalanceResponse);
 
-      const modifiedTrialBalanceResponse = addTrialBalanceTags(
-        trialBalanceResponse,
-        trialBalanceDate
-      );
-      console.log(
-        'Modified trial balance response with tags:',
-        modifiedTrialBalanceResponse
-      );
+      if (hasLedger(trialBalanceResponse)) {
+        const modifiedTrialBalanceResponse = addTrialBalanceTags(
+          trialBalanceResponse,
+          trialBalanceDate
+        );
+        console.log(
+          'Modified trial balance response with tags:',
+          modifiedTrialBalanceResponse
+        );
 
-      const combinedResponse = combineCustomerGroupsAndTrialBalance(
-        customerGroupsResponse,
-        modifiedTrialBalanceResponse
-      );
-      console.log('Combined response:', combinedResponse);
+        const combinedResponse = combineCustomerGroupsAndTrialBalance(
+          customerGroupsResponse,
+          modifiedTrialBalanceResponse
+        );
+        console.log('Combined response:', combinedResponse);
 
-      await uploadVoucherDataCallback(combinedResponse);
+        await uploadVoucherDataCallback(combinedResponse);
+      } else {
+        console.log('Empty trial balance response...');
+      }
     }
   } else {
     console.log(
@@ -553,7 +566,11 @@ export const TallyVoucherAPI = async ({
     );
   }
 
-  return { voucherGroupsResponse, vouchersResponse, trialBalanceResponse };
+  return {
+    voucherGroupsResponse,
+    vouchersResponse,
+    trialBalanceResponse: null,
+  };
 };
 
 const generateRanges = (start: number, end: number, interval: number) => {

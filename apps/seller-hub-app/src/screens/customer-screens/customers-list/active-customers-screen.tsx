@@ -57,8 +57,7 @@ export const ActiveCustomersScreen: React.FC = () => {
     onSuccessCall: () => dispatch(clearSelectedItemIds()),
   });
 
-  const { dateRangeSelection: appliedDateRange, resetRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange, resetRange } = useUrlDateRange();
 
   return (
     <>
@@ -72,10 +71,9 @@ export const ActiveCustomersScreen: React.FC = () => {
             excludedCustomerIds?.length > 0
               ? ''
               : getTextFromRange(appliedDateRange),
-          rightIcons: [SVGS.CalenderIcon],
-          onRightPress: (index) => {
-            if (index === 0) setShowCalender(true);
-          },
+          rightIcons: [
+            { icon: SVGS.CalenderIcon, onPress: () => setShowCalender(true) },
+          ],
         }}
         screenProps={{ onScroll }}
       >
@@ -97,6 +95,9 @@ export const ActiveCustomersScreen: React.FC = () => {
               onCustomerSelect={onCustomerItemPress}
               isFirst={index === 0}
               isLast={index === activeCustomer.length - 1}
+              selectionMode="multiple"
+              titleKey="customerName"
+              fallbackKeys={['companyName']}
             />
           ))}
           <View ref={lastItemRef} />

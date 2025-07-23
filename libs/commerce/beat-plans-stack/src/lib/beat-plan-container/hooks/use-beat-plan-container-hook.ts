@@ -65,6 +65,9 @@ export const useBeatPlanRouteContainerHook = () => {
   const [toastType, setToastType] = useState<ToastType>('beatPlanCustomer');
 
   const location = useLocation();
+  const searchParams = new URLSearchParams(location?.search);
+  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+  const teamMemberIdQueryParams = searchParams.get('teamMemberId');
 
   const [beatPlanType, setBeatPlanType] = useState<string>('');
 
@@ -92,7 +95,10 @@ export const useBeatPlanRouteContainerHook = () => {
   const [fetchTeamMembers, teamMemberResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [teamMembersList, setTeamMemberList] = useState<ListInputItem[]>([]);
-  const lastPath = location?.pathname.split('/').filter(Boolean).pop();
+
+  const [fetchTeamMemberQueryParams, fetchTeamMemberQueryParamsResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const selectedDateRange = useAppSelector(
@@ -723,27 +729,64 @@ export const useBeatPlanRouteContainerHook = () => {
       }),
     },
   ]);
+
+  useEffect(() => {
+    if (fetchTeamMemberQueryParamsResponse?.isSuccess) {
+      const deserveTeamData =
+        fetchTeamMemberQueryParamsResponse?.data?.data.map((each) => {
+          return {
+            id: each?.id,
+            value: each?.name,
+            label: each?.name,
+            mobile: each?.mobile,
+          };
+        });
+      if (deserveTeamData) {
+        setBeatPlanningState((prev) => ({
+          ...prev,
+          teamMember: deserveTeamData[0],
+        }));
+      }
+    }
+  }, [fetchTeamMemberQueryParamsResponse]);
+
   useEffect(() => {
     if (teamMemberResponse?.isSuccess) {
-      const deserveTeamData = teamMemberResponse?.data?.data
-        ?.filter((item) => item?.userType === 'Sales')
-        ?.map((eachTeamMember) => {
-          return {
+      const deserveTeamData = teamMemberResponse?.data?.data?.map(
+        (eachTeamMember) => {
+          const eachTeamMemberObj = {
             id: eachTeamMember?.id,
             value: eachTeamMember?.name,
             label: eachTeamMember?.name,
             mobile: eachTeamMember?.mobile,
           };
-        });
+          return eachTeamMemberObj;
+        }
+      );
       setTeamMemberList(deserveTeamData);
     }
   }, [teamMemberResponse]);
 
+  const getTeamMembers = (searchKey?: string) => {
+    if (teamMemberIdQueryParams) {
+      fetchTeamMemberQueryParams({
+        workspaceId,
+        userType: ['Sales'],
+        includePendingInvites: true,
+        inviteIds: teamMemberIdQueryParams ?? '',
+      });
+    } else {
+      fetchTeamMembers({
+        workspaceId,
+        userType: ['Sales'],
+        includePendingInvites: true,
+        ...(!_.isUndefined(searchKey) ? { searchKey } : {}),
+      });
+    }
+  };
+
   useEffect(() => {
-    fetchTeamMembers({
-      workspaceId,
-      includeTeamCustomersMapping: true,
-    });
+    getTeamMembers();
   }, []);
 
   type GroupedByDate = Array<{ [date: string]: GetBeatPlanScheduleItem[] }>;
@@ -931,5 +974,7 @@ export const useBeatPlanRouteContainerHook = () => {
     getValidDatesList,
     beatNonPeroidicChangesList,
     AddDeleteNonPeriodicRow,
+    getTeamMembers,
+    teamMemberIdQueryParams,
   };
 };

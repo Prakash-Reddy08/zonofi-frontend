@@ -40,6 +40,9 @@ export const useLoginSignupScreen = () => {
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+    utmSource: '',
+    utmCampaign: '',
+    utmMedium: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -179,6 +182,9 @@ export const useLoginSignupScreen = () => {
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
             sequence: '1',
+            utmSource: sellerDetails?.utmSource || '',
+            utmMedium: sellerDetails?.utmMedium || '',
+            utmCampaign: sellerDetails?.utmCampaign || '',
           }),
         }
       );
@@ -193,19 +199,9 @@ export const useLoginSignupScreen = () => {
   };
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
-  useEffect(() => {
-    if (stepFromPath === 'gstDetails') {
-      if (isProduction) {
-        regenerateTokenAPIFn();
-      }
-    }
-  }, [stepFromPath]);
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
-      if (isProduction) {
-        regenerateTokenAPIFn();
-      }
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
@@ -219,6 +215,7 @@ export const useLoginSignupScreen = () => {
         trackEvent(JTBDEventType.SIGNUP_COMPLETE, { ...sellerDetails });
         // goToStep(SignUpStepEnum.LAUNCH);
         navigate('/launch');
+        if (isProduction) regenerateTokenAPIFn();
       }
     } else if (registerSellerAPIResponse.isError) {
       const error = registerSellerAPIResponse?.error as {
@@ -324,5 +321,6 @@ export const useLoginSignupScreen = () => {
     step,
     handleLaunchApp,
     isLaunching: regenerateTokenAPIResponse?.isLoading,
+    setSellerDetails,
   };
 };

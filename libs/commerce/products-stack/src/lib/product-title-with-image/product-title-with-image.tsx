@@ -9,6 +9,7 @@ import {
   CustomBeacon,
 } from '@zonofi/shared';
 import {
+  Facet,
   getActiveTourTooltipIndex,
   getIsTourActive,
   ProductVariants,
@@ -17,16 +18,21 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
+import CategoriesModal from '../products-list/components/categories-modal';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;
   onClick: () => any;
+  productIndex?: number;
+  variantIndex?: number;
 }
 
 export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   product,
   onClick,
+  productIndex,
+  variantIndex,
 }) => {
   const additionalOffers = product?.promotions?.slice(2);
 
@@ -68,6 +74,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
         />
       </div>
       <div className="product-title-with-image-info">
+        <span className="product-title-with-image-name primary-font-semibold">
+          {product?.name}
+        </span>
         <div className="product-title-with-image-title">
           <div className="sku-and-facets">
             <span className="product-title-with-image-sku  primary-font-regular">
@@ -82,9 +91,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               <span className="product-title-with-image-sku-dot">•</span>
             )}
             <span className="primary-font-regular product-title-with-image-facets">
-              {product?.facets?.map((item: any, i) => {
-                return `${item?.name}: ${item?.values[0]?.facetValue} ${
-                  i < (product?.facets || [])?.length - 1 ? '•' : ''
+              {product?.facets?.map((item: Facet, i) => {
+                return `${item?.name}: ${item?.values?.[0]?.facetValue} ${
+                  i < (product?.facets || [])?.length - 1 ? '• ' : ''
                 }`;
               })}
             </span>
@@ -118,9 +127,6 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-name primary-font-semibold">
-          {product?.name}
-        </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"
           style={{ gap: '4px' }}
@@ -130,6 +136,9 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               item &&
               getTagItem(item['categoryName'], 20, false, false, () => null)
           )} */}
+          {isEmpty(visibleTags) && (
+            <CategoriesModal productId={product?.productId || 0} />
+          )}
           {visibleTags.map((item, index) =>
             item ? (
               <TagItem
@@ -141,9 +150,12 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
         </span>
       </div>
-      {activeTourTooltipIndex === 1 && isTourActive && (
-        <CustomBeacon style={{ top: '37%', left: '70%' }} />
-      )}
+      {activeTourTooltipIndex === 1 &&
+        isTourActive &&
+        productIndex === 0 &&
+        variantIndex === 0 && (
+          <CustomBeacon style={{ top: '25%', left: '80%' }} />
+        )}
     </div>
   );
 };

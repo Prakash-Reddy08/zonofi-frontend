@@ -209,3 +209,27 @@ export interface UpsertEventRequest {
     event: string;
   };
 }
+
+export interface JTBDTourData {
+  title: string;
+  groups: JTBDGroupData[];
+}
+
+export interface JTBDGroupData {
+  title: string;
+  order: number;
+  items: JTBDItemData[];
+}
+
+export interface JTBDItemData {
+  title: string;
+  order: number;
+  event: string;
+  moduleId?: string;
+  stepId?: string;
+  isCompleted?: boolean;
+  navigateUrl?: string;
+  tooltipConfig?: string;
+}
+
+export type JTBDStatus = 'in-progress' | 'not-started' | 'completed';

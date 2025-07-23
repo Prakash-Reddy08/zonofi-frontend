@@ -45,6 +45,8 @@ interface BeatPropsPalanning {
   beatPlanType: string;
   onCreateBeatPlan: () => void;
   onUpdateBeatPlan: () => void;
+  getTeamMembers: (searchKey?: string | undefined) => void;
+  teamMemberIdQueryParams?: string;
 }
 
 export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
@@ -64,6 +66,8 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   beatPlanType,
   onCreateBeatPlan,
   onUpdateBeatPlan,
+  getTeamMembers,
+  teamMemberIdQueryParams,
 }) => {
   const dateButtonRef = useRef<HTMLDivElement | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -71,7 +75,11 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const goToBeatPlans = () => {
-    navigateFunctions.navigateToBeatPlans();
+    if (teamMemberIdQueryParams) {
+      navigateFunctions?.navigateToSalesTeam();
+    } else {
+      navigateFunctions.navigateToBeatPlans();
+    }
   };
 
   useEffect(() => {
@@ -193,11 +201,15 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             }))}
             required={true}
             showAvatar={true}
+            onSearchKeyEnter={(text: string) => {
+              getTeamMembers(text);
+            }}
             value={beatPlanningState?.teamMember?.value}
             onSelectValue={(value) => {
               const findSelectedId = teamMembersList?.find(
                 (eachTeam) => eachTeam?.value === value
               );
+
               onChange('teamMember', {
                 id: findSelectedId?.id,
                 name: findSelectedId?.value,
@@ -208,7 +220,7 @@ export const BeatPlanning: React.FC<BeatPropsPalanning> = ({
             }}
             placeholder={'Select'}
             isSearch
-            disabled={isUpdate}
+            disabled={isUpdate || (teamMemberIdQueryParams?.length ?? 0) > 0}
             customMenuStyles={{ maxHeight: '400px' }}
           />
 

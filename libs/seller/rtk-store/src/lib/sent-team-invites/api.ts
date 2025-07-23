@@ -25,6 +25,7 @@ import {
   GetTeamMemberDetailResponse,
   AddPrincipalUserRequest,
   AddPrincipalUserResponse,
+  DeleteTeaMemberRequest,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -35,11 +36,25 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       TeamMembersResponse,
       TeamMembersRequest
     >({
-      query: (args) => ({
-        url: `hub/orgs/api/team/list`,
-        params: { sellerWorkspaceId: args.workspaceId, ...args },
-        method: 'GET',
-      }),
+      query: (args) => {
+        const { userType, workspaceId, ...rest } = args;
+        const params = new URLSearchParams();
+
+        if (workspaceId) params.append('sellerWorkspaceId', workspaceId);
+        Object.entries(rest).forEach(([key, value]) => {
+          if (typeof value !== 'undefined') {
+            params.append(key, String(value));
+          }
+        });
+
+        userType?.forEach((type) => params.append('userType', type));
+
+        return {
+          url: `hub/orgs/api/team/list?${params.toString()}`,
+          method: 'GET',
+          cache: 'no-cache',
+        };
+      },
       providesTags: ['TeamInvites', 'teamMemberList'],
 
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -86,6 +101,15 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
       invalidatesTags: ['TeamInvites'],
+    }),
+    deleteTeamMember: builder.mutation<any, DeleteTeaMemberRequest>({
+      query(args) {
+        return {
+          url: `hub/orgs/api/team/${args.teamId}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
     }),
     addSupportUser: builder.mutation<any, any>({
       query(params) {
@@ -265,4 +289,5 @@ export const {
   useLazyTeamsSearchQuery,
   useLazyGetTeamMemberDetailQuery,
   useCretePrincipalUserMutation,
+  useDeleteTeamMemberMutation,
 } = sentTeamsInvitesApi;

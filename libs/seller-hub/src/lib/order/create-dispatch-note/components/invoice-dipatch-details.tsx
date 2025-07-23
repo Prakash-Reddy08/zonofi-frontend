@@ -6,7 +6,7 @@ import { SVGS } from '../../../assets';
 import { DispatchNoteState } from '@zonofi/zono-money-store';
 import { switcherStyles } from '../../../constants';
 import dayjs from 'dayjs';
-import { onlyDigits } from '@zonofi/common';
+import { onlyDigits } from '@zonofi/common/functions/validation-rules';
 import { Text, View } from '../../../common';
 import { getImageIcon } from './getImageIcon';
 
@@ -93,7 +93,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
             error={errorInput === 'awbLrDocketNumber' || false}
             inputFieldProps={{
               style: {
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontSize: '14px',
                 color: '#091E42',
                 padding: '6px 0px',
@@ -135,7 +135,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               }}
               inputFieldProps={{
                 style: {
-                  fontFamily: 'TTHoves-Regular',
+                  fontFamily: 'Segoe-UI-VF',
                   fontSize: '14px',
                   color: '#091E42',
                   padding: '6px 8px',
@@ -168,7 +168,7 @@ const InvoiceDispatchDetails = (props: DispatchDetailsProps) => {
               startAdornment={getImageIcon(SVGS.Weight, '0px')}
               inputFieldProps={{
                 style: {
-                  fontFamily: 'TTHoves-Regular',
+                  fontFamily: 'Segoe-UI-VF',
                   fontSize: '14px',
                   color: '#091E42',
                   padding: '6px 8px',

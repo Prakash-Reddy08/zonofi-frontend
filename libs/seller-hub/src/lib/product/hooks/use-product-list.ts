@@ -2,74 +2,97 @@ import {
   CategoryTreeItem,
   dispatch,
   ErrorVariants,
+  FilterRoute,
+  getAppliedFilters,
   getSearchKey,
   getSellerWorkspaceId,
   ProductVariant,
   showToast,
+  updateSelectedProducts,
   useAppSelector,
+  useBulkUpdateProductsMutation,
   useCreateUpdateProductMutation,
   useGetProductsMutation,
 } from '@zonofi/zono-money-store';
-import { debounce, isNil } from 'lodash';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { SortDirection } from '../../constants';
+import { debounce, isEmpty, isNil } from 'lodash';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SELLER_WEBAPP_SHARE_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList } from '../../hooks';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import { shallowEqual } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
 export const useProductList = () => {
+  const location = useLocation();
+  const path = location.pathname;
+
   const searchKey = useAppSelector(getSearchKey);
   const [getProductsList, productsResponse] = useGetProductsMutation();
   const [updateProduct, updateProductResponse] =
     useCreateUpdateProductMutation();
+  const [buldUpdateProduct, bulkUpdateProductResponse] =
+    useBulkUpdateProductsMutation();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
-  const [categoryTree, setCategoryTree] = useState<CategoryTreeItem>();
+  const appliedFilters = useAppSelector(
+    getAppliedFilters(FilterRoute.Product),
+    shallowEqual
+  );
+
+  const [sharing, setSharing] = useState<boolean>(
+    path === SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY ? true : false
+  );
+  const [filterIndex, setFilterIndex] = useState(0);
+  const [successState, setSuccessState] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryTreeItem[]
   >([]);
-  const searchKeyRef = useRef(searchKey);
+  const prevCategoryTreeRef = useRef<CategoryTreeItem | undefined>();
   const totalRef = useRef<number | null>(null);
-  const fetchProductsRef = useRef<ReturnType<typeof debounce>>();
+  const initialLoadRef = useRef<boolean>(true);
+
   const [updatedProducts, setUpdatedProducts] = useState<ProductPriceUpdateMap>(
     {}
   );
+  const [selectedProducts, setSelectedProducts] = useState<Set<number>>(
+    new Set()
+  );
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+  const [showFilter, setShowFilter] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchValue(value);
+      }, 500),
+    []
+  );
 
   useEffect(() => {
-    fetchProductsRef.current = debounce(
-      (pageParams: { pageNo: number; pageSize: number }) => {
-        getProductsList({
-          workspaceId: sellerWorkspaceId,
-          params: pageParams,
-          body: {
-            ...(searchKeyRef.current
-              ? { searchKey: searchKeyRef.current }
-              : {}),
-            sortBy: 'sortOrder',
-            sortDirection: SortDirection.ASCENDING,
-            includeCategoryTreeList: true,
-            ...(searchKeyRef.current?.length === 0
-              ? {
-                  categoryCodes: selectedCategories?.map(
-                    (i) => i?.categoryCode
-                  ),
-                }
-              : {}),
-            statusFilter: 'ACTIVE',
-          },
-        });
-      },
-      500
-    );
-  }, [selectedCategories, sellerWorkspaceId]);
-
-  // Use it like this:
-  const fetchProducts = (params: { pageNo: number; pageSize: number }) => {
-    fetchProductsRef.current?.(params);
-  };
-
-  useEffect(() => {
-    searchKeyRef.current = searchKey;
-    totalRef.current = null;
+    debouncedFunction(searchKey);
   }, [searchKey]);
+
+  const categoryTree = useMemo(() => {
+    const rootCategory = productsResponse?.data?.categoryTree?.find(
+      (category) => category?.categoryCode === '__root_category__'
+    );
+    if (!rootCategory || !isEmpty(selectedCategories))
+      return prevCategoryTreeRef?.current;
+
+    const hasSingleChildWithChildren =
+      rootCategory?.children?.length === 1 &&
+      rootCategory?.children[0]?.children?.length > 0;
+
+    const hasMultipleChildren = rootCategory?.children?.length > 1;
+
+    if (hasSingleChildWithChildren || hasMultipleChildren) {
+      const newValue = rootCategory;
+      prevCategoryTreeRef.current = newValue;
+      return newValue;
+    }
+
+    return prevCategoryTreeRef.current;
+  }, [productsResponse?.data?.categoryTree, selectedCategories]);
 
   const memoizedProducts = useMemo(() => {
     return (
@@ -79,14 +102,52 @@ export const useProductList = () => {
     );
   }, [productsResponse?.data?.products]);
 
-  useEffect(() => {
-    if (
-      productsResponse.data?.categoryTree &&
-      productsResponse.data?.categoryTree?.[0]?.children?.length > 0
-    ) {
-      setCategoryTree(productsResponse.data?.categoryTree?.[0]);
-    }
-  }, [productsResponse.data?.categoryTree]);
+  // const schemeType = appliedFilters?.listFilter?.[ListFilterKey.Schemes] || [];
+
+  const onSelectProduct = (productId: number) => {
+    setSelectedProducts((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(productId)) {
+        newSet.delete(productId);
+      } else {
+        newSet.add(productId);
+      }
+      return newSet;
+    });
+  };
+
+  const fetchProducts = useCallback(
+    (pageParams: { pageNo: number; pageSize: number }) => {
+      if (pageParams.pageNo === 1 && !initialLoadRef.current) {
+        return;
+      }
+
+      const categoryCodes = selectedCategories
+        ?.map((i) => i?.categoryCode)
+        .filter(Boolean);
+
+      getProductsList({
+        workspaceId: sellerWorkspaceId,
+        params: pageParams,
+        body: {
+          ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
+          sortBy: appliedFilters?.sortOptions?.field ?? 'sortOrder',
+          sortDirection:
+            appliedFilters?.sortOptions?.direction ?? SortDirection.ASCENDING,
+          includeFacets: true,
+          includeCategoryTreeList: true,
+          ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
+          statusFilter: 'ACTIVE',
+          // schemeType,
+        },
+      });
+
+      if (pageParams.pageNo === 1) {
+        initialLoadRef.current = false;
+      }
+    },
+    [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]
+  );
 
   useEffect(() => {
     if (
@@ -110,87 +171,109 @@ export const useProductList = () => {
     apiResponseData: memoizedProducts,
     isLoading: productsResponse.isLoading,
     uniqueKey: 'id',
-    dependencies: [searchKey, selectedCategories],
+    dependencies: [debouncedSearchValue, selectedCategories, appliedFilters],
     isError: productsResponse.isError,
   });
 
   useEffect(() => {
-    if (searchKeyRef.current?.length !== 0) {
+    if (debouncedSearchValue?.length !== 0) {
       setSelectedCategories([]);
     }
-  }, []);
+  }, [debouncedSearchValue]);
 
   const onSearchCancel = () => {
-    searchKeyRef.current = '';
+    setDebouncedSearchValue('');
   };
 
-  const toggleProductAvaiablity = (product: ProductVariant) => {
+  useEffect(() => {
+    initialLoadRef.current = true;
+  }, [debouncedSearchValue, selectedCategories, appliedFilters?.sortOptions]);
+
+  const toggleProductAvaiablity = async (product: ProductVariant) => {
     const { parentProductId, id, stock } = product;
-    updateProduct({
+    const updatedStock = !isNil(stock) && stock > 0 ? 0 : 1;
+    const response = await updateProduct({
       workspaceId: sellerWorkspaceId,
       id: parentProductId,
       productVariants: [
         {
           id,
-          stockOnHand: !isNil(stock) && stock > 0 ? 0 : 1,
+          stockOnHand: updatedStock,
           price: product.price,
         },
       ],
-    });
+    }).unwrap();
+    const isSuccess = response.message === 'success';
+    if (isSuccess) {
+      const index = productsData.findIndex((x) => x.id === id);
+      productsData[index].stock = updatedStock;
+    }
+    return isSuccess;
   };
 
   const onSavePrices = () => {
     const productsToUpdate = Object.values(updatedProducts);
-    const promises = productsToUpdate.map(
-      async ({ ptr, price, productId, pvId }) =>
-        await updateProduct({
-          workspaceId: sellerWorkspaceId,
-          id: productId,
-          productVariants: [
-            {
-              id: pvId,
-              PTR: ptr,
-              price: price,
-            },
-          ],
-        }).unwrap()
+    const products = productsToUpdate.map(({ price, productId, pvId }) => ({
+      id: productId,
+      productVariants: [
+        {
+          id: pvId,
+          price: price,
+        },
+      ],
+    }));
+    const selectedProductVariantIds = products?.map(
+      (product) => product?.productVariants?.[0]?.id
     );
-    Promise.all(promises)
-      .then((response) => {
-        dispatch(
-          showToast({
-            message: 'Prices updated successfully',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-        setUpdatedProducts({});
-      })
-      .catch(() =>
-        dispatch(
-          showToast({
-            message: 'Error updating prices',
-            type: ErrorVariants.DANGER,
-            canDisplay: true,
-            responseStatus: 'Danger',
-          })
-        )
-      );
+    const selectedProducts = productsData
+      ?.filter((product) => selectedProductVariantIds?.includes(product?.id))
+      ?.map((x) => {
+        return {
+          ...x,
+          price:
+            products?.find(
+              (product) =>
+                product?.productVariants?.[0]?.id === x?.productVariantId
+            )?.productVariants?.[0]?.price || x?.price,
+        };
+      });
+    console.log('selected products with updated price : ', selectedProducts);
+    dispatch(updateSelectedProducts(selectedProducts));
+    buldUpdateProduct({ sellerWorkspaceId, items: products });
   };
 
   const onUpdatePrice = (item: PriceUpdatedProduct) => {
-    const { ptr, price, pvId } = item;
+    const { price, pvId } = item;
     const id = String(pvId);
     if (!updatedProducts[id]) {
       setUpdatedProducts((prev) => ({ ...prev, [id]: item }));
     } else {
       setUpdatedProducts((prev) => ({
         ...prev,
-        [id]: { ...prev[id], price, ptr },
+        [id]: { ...prev[id], price },
       }));
     }
   };
+
+  useEffect(() => {
+    if (bulkUpdateProductResponse.isSuccess && bulkUpdateProductResponse.data) {
+      setSuccessState(true);
+      setUpdatedProducts({});
+    } else if (bulkUpdateProductResponse.isError) {
+      dispatch(
+        showToast({
+          message: 'Error updating prices',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Danger',
+        })
+      );
+    }
+  }, [bulkUpdateProductResponse]);
+
+  useEffect(() => {
+    dispatch(updateSelectedProducts([]));
+  }, []);
 
   return {
     productsData,
@@ -203,11 +286,27 @@ export const useProductList = () => {
     categoryTree,
     setSelectedCategories,
     onSearchCancel,
-    searchKey: searchKeyRef.current,
+    searchKey: debouncedSearchValue,
     toggleProductAvaiablity,
     onSavePrices,
     onUpdatePrice,
     updatedProducts,
     updateLoading: updateProductResponse.isLoading,
+    successState,
+    setSuccessState,
+    isLoading:
+      pageNo === 1 &&
+      (productsResponse?.isUninitialized || productsResponse?.isLoading),
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
+    selectedProducts,
+    onSelectProduct: onSelectProduct,
+    setSelectedProducts,
+    filterIndex,
+    setFilterIndex,
+    sharing,
+    setSharing,
   };
 };

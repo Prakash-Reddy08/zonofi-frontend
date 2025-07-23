@@ -112,18 +112,36 @@ const SPLASH_SCREENS: {
 interface SignupSplashScreenProps {
   onUpdateValue?: (key: string, value: string | boolean) => void;
   sellerDetails?: SellerDetails;
+  setSellerDetails?: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
 
 export const SignupSplashScreen: React.FC<SignupSplashScreenProps> = ({
   onUpdateValue,
   sellerDetails,
+  setSellerDetails,
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [screenNumber, setScreenNumber] = useState<number>(0);
   const splashScreen = SPLASH_SCREENS[screenNumber];
   const path = location.pathname;
+  const searchParams = new URLSearchParams(location.search);
+
+  const utmSource = searchParams.get('utm_source');
+  const utmMedium = searchParams.get('utm_medium');
+  const utmCampaign = searchParams.get('utm_campaign');
   const stepFromPath = useMemo(() => path.split('/').pop(), [path]);
+
+  React.useEffect(() => {
+    setSellerDetails((prev) => {
+      return {
+        ...prev,
+        utmSource: utmSource || '',
+        utmMedium: utmMedium || '',
+        utmCampaign: utmCampaign || '',
+      };
+    });
+  }, []);
 
   const goBack = () => {
     screenNumber === 0

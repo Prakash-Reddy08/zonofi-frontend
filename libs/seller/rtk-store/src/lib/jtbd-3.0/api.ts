@@ -9,6 +9,7 @@ import {
   UpsertEventRequest,
   UpsertEventResponse,
 } from './model';
+import { updateJTBDDataFromFirebase } from './slice';
 
 export const JTBDApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -20,6 +21,25 @@ export const JTBDApi = Api.injectEndpoints({
           body: args.body,
           params: args.params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        queryFulfilled.then((response) => {
+          const events = response.data?.map((item) => item.event);
+          dispatch(
+            updateJTBDDataFromFirebase(
+              (getState() as any)?.jtbd?.jtbdDataFromFirebase.map((tour) => ({
+                ...tour,
+                groups: tour.groups.map((group) => ({
+                  ...group,
+                  items: group.items.map((item) => ({
+                    ...item,
+                    isCompleted: events.includes(item.event),
+                  })),
+                })),
+              }))
+            )
+          );
+        });
       },
     }),
     mixpanelEvent: builder.mutation<
@@ -56,6 +76,18 @@ export const JTBDApi = Api.injectEndpoints({
           body: args.body,
           params: args.params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        queryFulfilled.then((response) => {
+          dispatch(
+            JTBDApi.endpoints.fetchEvents.initiate({
+              params: request.params,
+              body: {
+                events: (getState() as any)?.jtbd?.jtbdEvents ?? [],
+              },
+            })
+          );
+        });
       },
     }),
   }),

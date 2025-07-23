@@ -2,12 +2,8 @@ import React, { forwardRef, Ref, useState } from 'react';
 import { ChatActionType, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
-  BannerTypeKeys,
   ChatSVGS,
-  FileParams,
   MessageTemplateProps,
-  MessageVariant,
-  TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
   useRenderComponent,
@@ -19,22 +15,15 @@ import {
   useGetTagActions,
   TemplateButtonTypeEnum,
 } from '@zonofi/chats-common';
-import { DocumentView } from './document-view';
 import { Button } from '@mui/material';
-import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
-import { MessageBody } from './message-body';
-import { Banner } from './banner';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
-  getUserInviteId,
-  getWorkspaceId,
   updateChatActionDrawer,
   useAppSelector,
-  usePublishToBotMutation,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
@@ -42,11 +31,10 @@ import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
 import { ActionsOptionsPopover } from './actions-options-popover';
-import { v4 as uuidv4 } from 'uuid';
-import { VideoView } from './video-view';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
+import { TemplateComponents } from './template-components';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -61,9 +49,6 @@ const MessageTemplateView = forwardRef(
     const {
       chat: { message: msgTheme },
     } = theme;
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const userInviteId = useAppSelector(getUserInviteId);
-    const [publishToBotAPI] = usePublishToBotMutation();
 
     const {
       variant,
@@ -144,31 +129,14 @@ const MessageTemplateView = forwardRef(
       tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
       actionEvents: {
         createOrder: () => {
-          const activity = {
-            type: 'create',
-            intent: 'order',
-            conversation: { id: uuidv4() },
-            channelId: channelId,
-            inviteId: customerId,
-            workspaceId: workspaceId,
-            sellerInviteId: userInviteId,
-            text,
-          };
-          const formData = new FormData();
-          formData.append('activity', JSON.stringify(activity));
-          publishToBotAPI({
-            body: { formData: formData, sellerWorkspaceId: workspaceId },
-          })
-            .unwrap()
-            .then((res: any) => {
-              dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.CREATE_ORDER,
-                  customerId,
-                })
-              );
-            });
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.CREATE_ORDER,
+              customerId,
+              orderText: text,
+            })
+          );
         },
       },
     });
@@ -337,8 +305,7 @@ const MessageTemplateView = forwardRef(
             (
               {
                 text,
-                onPress,
-                color = theme.text.highlight,
+                color,
                 isLoading = false,
                 disabled = false,
                 navigateTo,
@@ -352,13 +319,13 @@ const MessageTemplateView = forwardRef(
                   key={index}
                   style={{
                     color: disabled ? theme.text.secondary : color,
-                    cursor: disabled ? 'not-allowed' : 'pointer',
                   }}
                   onClick={() => {
                     if (navigateTo) window.open(navigateTo, '_target');
-                    else onPress();
                   }}
-                  className="comms-font-size-regular primary-font-semibold"
+                  className={`template-button comms-font-size-regular primary-font-semibold ${
+                    disabled ? 'disabled' : ''
+                  }`}
                   disabled={disabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
@@ -504,83 +471,6 @@ const MessageTemplateView = forwardRef(
     );
   }
 );
-
-const TemplateComponents = (
-  variant: MessageVariant
-): TemplateComponentsProps => ({
-  header: (_: string, text: string) => (
-    <div
-      className={`message-header message-header-${variant} comms-font-size-regular`}
-      style={chatStyles.fontSemiBold14Primary}
-    >
-      {text}
-    </div>
-  ),
-  image: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
-      {text.length > 0 && (
-        <div
-          className={`message-header message-header-${variant} comms-font-size-regular`}
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-      )}
-      {file?.map(({ link, filename, caption, generateLinkParams }, index) => (
-        <ImageView
-          key={index}
-          link={link}
-          filename={filename}
-          templateName={templateName}
-          caption={caption}
-          generateLinkParams={generateLinkParams}
-        />
-      ))}
-    </div>
-  ),
-  video: (_: string, text: string, file?: FileParams[]) => {
-    return (
-      <div>
-        {text.length > 0 && (
-          <div
-            className={`message-header message-header-${variant} comms-font-size-regular`}
-            style={theme.fontConfig.semiBold}
-          >
-            {text}
-          </div>
-        )}
-        {file?.map(({ link }, index) => (
-          <VideoView key={index} link={link} />
-        ))}
-      </div>
-    );
-  },
-  body: (_: string, text: string) => <MessageBody text={text} />,
-  footer: (_: string, text: string) => <MessageBody text={text} />,
-  document: (templateName: string, text: string, file?: FileParams[]) => (
-    <div>
-      {text.length > 0 && (
-        <div
-          className="message-header comms-font-size-medium"
-          style={theme.fontConfig.semiBold}
-        >
-          {text}
-        </div>
-      )}
-      {file?.map(({ filename, generateLinkParams }, index) => (
-        <DocumentView
-          key={index}
-          filename={filename || templateName}
-          generateLinkParams={generateLinkParams}
-        />
-      ))}
-    </div>
-  ),
-  banner: (type: string, text: string) => (
-    <Banner type={type as BannerTypeKeys} timetoken={text} />
-  ),
-  button: (_x: string, _y: string) => null,
-});
 
 export const MessageTemplate = React.memo(MessageTemplateView);
 

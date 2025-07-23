@@ -1,12 +1,9 @@
 import {
   BeatPlanSchedules,
-  BulkImportDataMdmerror,
   BulkImportDataRecord,
   BulkImportStatus,
-  BulkRecordMappingStatus,
   BulkRecordMappingStatusEnum,
   ColumnConfig,
-  ERPMappingSuggested,
   ErrorVariants,
   MasterEnum,
   dispatch,
@@ -19,24 +16,14 @@ import {
   useUpdateProcessingStatusMutation,
 } from '@zonofi/seller-rtk-store';
 import { Chips, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useReactTableCell } from '@zonofi/shared';
-import {
-  MappingStatusTag,
-  TextPair,
-  confirmModalDataCustomer,
-} from '@zonofi/seller-erp-stack';
+import { TextPair, confirmModalDataCustomer } from '@zonofi/seller-erp-stack';
 import { getTaskTag } from './getTaskStatus';
 import { ERPDataSyncBeatPlanConfig } from '../configs/beatPlans';
 import moment from 'moment';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);
@@ -136,15 +123,6 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
       const { checkBox, ...rest } = ERPDataSyncBeatPlanConfig;
       temp = rest;
     }
-    if (
-      erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED &&
-      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
-      erpBatchStatus !== BulkImportStatus.PROCESSING
-    ) {
-      const { taskStatus, reason, ...rest } = temp;
-      return rest;
-    }
     return temp;
   }, [erpBatchStatus, isBatchEditable]);
 
@@ -154,7 +132,7 @@ export const useErpBeatplanView = (onContinue, uploadBatchId, isLastPage) => {
       setColumnsToBeRendered([3, 4, 5, 6, 7, 8, 9]);
     } else {
       setColumnIndicesAllowedToBeSpanned([1, 2, 3]);
-      setColumnsToBeRendered([0, 4, 5, 6, 7, 8]);
+      setColumnsToBeRendered([0, 4, 5, 6, 7, 8, 9, 10]);
     }
   }, [isBatchEditable]);
   const columns = useReactTableCell(

@@ -10,6 +10,7 @@ import {
   WabaCopyShortLink,
   WabaFailure,
   SkipWABASetupScreen,
+  DeployAgentBotAdvantages,
 } from '@zonofi/gandalf-components';
 import { useWabaSetupScreen } from '@zonofi/gandalf-utilities';
 import React, { useEffect, useState } from 'react';
@@ -186,6 +187,14 @@ export const WabaSetupScreen: React.FC = () => {
         return <WabaFailure onBackClick={goToWabaRequirements} />;
       case 'skipLaunch':
         return <SkipWABASetupScreen />;
+      case 'botAdvantages':
+        return (
+          <DeployAgentBotAdvantages
+            onBackClick={navigateToHome}
+            onSkipClick={navigateToSkipLauchPage}
+            onContinueClick={() => navigateToSkipLauchPage()}
+          />
+        );
       default:
         return null;
     }

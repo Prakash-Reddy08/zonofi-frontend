@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import './header.scss';
 import {
   SVGS,
@@ -9,18 +9,27 @@ import {
 } from '@zonofi/seller-hub';
 import { isString } from 'lodash';
 import { ReactComponent as BackIcon } from '@zonofi/svg-icons/arrow_left.svg';
+import { dispatch, updateSearchKey } from '@zonofi/zono-money-store';
+
+interface RightIconsProps {
+  icon: string | JSX.Element;
+  onPress?: () => void;
+  allowCustomStyle?: boolean;
+}
 
 export interface HeaderProps {
   title?: string;
   leftIcon?: string | JSX.Element;
   onLeftPress?: () => void;
   subtitle?: string;
-  rightIcons?: (string | JSX.Element)[];
-  onRightPress?: (index: number) => void;
-  rightComponent?: React.ReactNode;
+  rightIcons?: RightIconsProps[];
   showSearch?: boolean;
+  showSearchWindow?: boolean;
+  setShowSearchWindow?: (val: boolean) => void;
   placeholderText?: string;
   onSearchLeft?: () => void;
+  searchElement?: ReactNode;
+  searchResults?: ReactNode;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -29,53 +38,85 @@ export const Header: React.FC<HeaderProps> = ({
   onLeftPress,
   subtitle = '',
   rightIcons = [],
-  onRightPress,
-  rightComponent,
   showSearch = false,
   placeholderText = '',
   onSearchLeft,
+  searchElement,
+  searchResults,
+  showSearchWindow,
+  setShowSearchWindow,
 }) => {
-  return (
-    <View className="header-container">
-      {showSearch ? (
-        <SearchBar
-          leftIcon={<BackIcon color="#000" />}
-          placeholderText={placeholderText}
-          onLeftClick={onSearchLeft}
-        />
-      ) : (
-        <>
-          <View className="header-container-left">
-            <TouchableOpacity onPress={onLeftPress}>
-              {isString(leftIcon) ? <img src={leftIcon} alt="" /> : leftIcon}
-            </TouchableOpacity>
-            <View className="header-container-left-text">
-              <Text className="header-title font-semibold">{title}</Text>
-              {subtitle && (
-                <Text className="header-subtitle font-regular">{subtitle}</Text>
-              )}
-            </View>
-          </View>
+  const SearchCompoment = searchElement ?? (
+    <SearchBar
+      leftIcon={<BackIcon color="#000" />}
+      placeholderText={placeholderText}
+      onLeftClick={onSearchLeft}
+      handleFocus={(e) => {
+        e.preventDefault();
+        setShowSearchWindow?.(true);
+      }}
+      handleClick={(e) => {
+        e.preventDefault();
+        setShowSearchWindow?.(true);
+      }}
+      handleClear={(e) => {
+        e.preventDefault();
+        dispatch(updateSearchKey(''));
+        setShowSearchWindow?.(true);
+      }}
+    />
+  );
 
-          {rightIcons.length > 0 && (
-            <View className="header-container-right">
-              {rightIcons.map((icon, index) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => onRightPress?.(index)}
-                >
-                  {isString(icon) ? (
-                    <img src={icon} alt={`right-icon-${index}`} />
-                  ) : (
-                    icon
-                  )}
-                </TouchableOpacity>
-              ))}
+  useEffect(() => {
+    console.log('showSearchWindow', showSearchWindow);
+  }, [showSearchWindow]);
+
+  return (
+    <React.Fragment>
+      <View className="header-container">
+        {showSearch ? (
+          SearchCompoment
+        ) : (
+          <>
+            <View className="header-container-left">
+              <TouchableOpacity onPress={onLeftPress}>
+                {isString(leftIcon) ? <img src={leftIcon} alt="" /> : leftIcon}
+              </TouchableOpacity>
+              <View className="header-container-left-text">
+                <Text className="header-title font-semibold">{title}</Text>
+                {subtitle && (
+                  <Text className="header-subtitle font-regular">
+                    {subtitle}
+                  </Text>
+                )}
+              </View>
             </View>
-          )}
-          {rightComponent && rightComponent}
-        </>
-      )}
-    </View>
+
+            {rightIcons.length > 0 && (
+              <View className="header-container--right">
+                {rightIcons.map(
+                  ({ icon, onPress, allowCustomStyle = false }, index) => (
+                    <TouchableOpacity
+                      className={
+                        allowCustomStyle ? '' : 'header-container--right_icons'
+                      }
+                      key={index}
+                      onPress={onPress}
+                    >
+                      {isString(icon) ? (
+                        <img src={icon} alt={`right-icon-${index}`} />
+                      ) : (
+                        icon
+                      )}
+                    </TouchableOpacity>
+                  )
+                )}
+              </View>
+            )}
+          </>
+        )}
+      </View>
+      {showSearchWindow && searchResults}
+    </React.Fragment>
   );
 };

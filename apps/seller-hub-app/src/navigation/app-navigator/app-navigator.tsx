@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import {
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -9,7 +10,10 @@ import {
 import {
   CatalogueView,
   defaultDateRangeValue,
+  LoadingScreen,
+  SELLER_HUB_LOGIN_ROUTES,
   SELLER_WEBAPP_ROUTES,
+  SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
 import {
   ActiveCustomersScreen,
@@ -23,7 +27,14 @@ import {
   UnauthorizedScreen,
   ReadyToDispatchScreen,
   CreateInvoiceSucessScreen,
-  CustomerPricingScreen,
+  PricingScreen,
+  ViewSelectedProductsScreen,
+  SelectTemplateScreen,
+  ProductShareScreen,
+  PricingProductScreen,
+  AcceptPaymentsScreen,
+  PaymentDetailsScreen,
+  LoginSignupScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -42,6 +53,11 @@ import {
   useGetConfigDetailsMutation,
   ConfigModule,
   updateCatalogConfig,
+  getIsAuthenticated,
+  getUserAuthPermissions,
+  useLazyGetUserPermissionsQuery,
+  updateUserPermissions,
+  authenticate,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -53,6 +69,7 @@ const OrderRoutes = [
 ];
 
 export const AppNavigator: React.FC = () => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -61,10 +78,17 @@ export const AppNavigator: React.FC = () => {
   const teamMemberId = searchParams.get('teamMemberId');
   const customerId = searchParams.get('customerId');
   const token = useAppSelector(getToken);
-  const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, fetchWorkspacesRes] = useLazyGetWorkspaceQuery();
   const [getConfigAPI] = useGetConfigDetailsMutation();
+  const userPermissions = useAppSelector(getUserAuthPermissions);
+  const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const workspace = useAppSelector(getSellerWorkspaceId);
 
+  console.log('Navigator State:', {
+    isAuthenticated,
+    isLoading: fetchWorkspacesRes.isLoading,
+    workspace,
+  });
   const clearParams = () => {
     const newParams = new URLSearchParams(searchParams);
 
@@ -79,6 +103,8 @@ export const AppNavigator: React.FC = () => {
   useEffect(() => {
     if (queryToken) {
       dispatch(OnGuestUserAuthenticated(queryToken));
+      // dispatch(authenticate());
+      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -90,14 +116,27 @@ export const AppNavigator: React.FC = () => {
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
-    if (token && sellerWorkspaceId) {
-      fetchWorkspaces()
-        .unwrap()
-        .then((response) => {
-          const workspace = response.find((x) => x.id === sellerWorkspaceId);
-          if (workspace) {
-            dispatch(updateWorkspace(workspace));
+    if (token && isAuthenticated) {
+      if (isEmpty(userPermissions)) {
+        getUserPermissionsReq()
+          ?.unwrap()
+          ?.then((response) => {
+            if (!isEmpty(response)) {
+              console.log('permissions response', response);
+              dispatch(updateUserPermissions(response || []));
+            }
+          });
+      }
+
+      (async () => {
+        if (isEmpty(workspace)) {
+          const workspaces = await fetchWorkspaces().unwrap();
+          if (workspaces && !isEmpty(workspaces)) {
+            console.log('workspaces response : ', workspaces);
+            dispatch(updateWorkspace(workspaces[0]));
+            console.log('authenticating user : ', workspaces);
           } else {
+            console.log('going to unauthorized screen');
             navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
@@ -113,9 +152,10 @@ export const AppNavigator: React.FC = () => {
                 )
               );
             });
-        });
+        }
+      })();
     }
-  }, [sellerWorkspaceId, token]);
+  }, [sellerWorkspaceId, token, userPermissions, isAuthenticated]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -152,10 +192,41 @@ export const AppNavigator: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    console.log('isAuthenticated, workspace : ', {
+      isAuthenticated,
+      workspace,
+    });
+  }, [isAuthenticated, workspace]);
+
+  if (fetchWorkspacesRes.isLoading && !isAuthenticated && isEmpty(workspace)) {
+    return <LoadingScreen />;
+  }
+
   return (
     <Routes>
-      {!isEmpty(workspace) && (
+      {!isEmpty(workspace) && isAuthenticated && (
         <>
+          <Route
+            path={'/'}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                replace
+                state={{ from: location }}
+              />
+            }
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.LOGIN}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                replace
+                state={{ from: location }}
+              />
+            }
+          />
           {/* Customers route */}
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
@@ -167,10 +238,7 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
-          <Route
-            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
-            element={<CustomerPricingScreen />}
-          />
+
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -188,20 +256,6 @@ export const AppNavigator: React.FC = () => {
             <Route path=":orderId" element={<AddProductScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
-            element={<SurveyFormScreen />}
-          >
-            <Route path=":formId" element={<SurveyFormScreen />} />
-          </Route>
-          <Route
-            path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
-            element={<ProductAvailablityScreen />}
-          />
-          <Route
-            path={SELLER_WEBAPP_ROUTES.PRICING}
-            element={<GeneralPricingScreen />}
-          />
-          <Route
             path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
             element={<ReadyToDispatchScreen />}
           >
@@ -211,16 +265,98 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
             element={<CreateInvoiceSucessScreen />}
           />
-          F
+
+          {/* Product routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
+            element={<ProductAvailablityScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS}
+            element={<ViewSelectedProductsScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY}
+            element={<ProductShareScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE}
+            element={<SelectTemplateScreen />}
+          />
+
+          {/* Pricing Routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PRICING}
+            element={<GeneralPricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING}
+            element={<PricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING_PRODUCTS}
+            element={<PricingProductScreen />}
+          >
+            <Route path=":customerId" element={<PricingProductScreen />} />
+          </Route>
+          {/* <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING}
+            element={<PricingScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CFA_PRICING_PRODUCTS}
+            element={<PricingProductScreen />}
+          >
+            <Route path=":cfaId" element={<PricingProductScreen />} />
+          </Route> */}
+
+          {/* Payment Routes */}
+          <Route
+            path={SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS}
+            element={<AcceptPaymentsScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}
+            element={<PaymentDetailsScreen />}
+          >
+            <Route path=":paymentId" element={<PaymentDetailsScreen />} />
+          </Route>
         </>
       )}
 
-      {/* Unauthorized/No route */}
+      {/* Extra/No route */}
       <Route
-        path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
-        element={<UnauthorizedScreen />}
-      />
-      <Route path={'*'} element={<UnauthorizedScreen />} />
+        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+        element={<SurveyFormScreen />}
+      >
+        <Route path=":formId" element={<SurveyFormScreen />} />
+      </Route>
+      {/* {fetchWorkspacesRes?.isLoading && (
+          <Route path={'*'} element={<LoadingScreen />} />
+        )} */}
+
+      {!isAuthenticated && (
+        <>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.LOGIN}
+            element={<LoginSignupScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
+            element={<UnauthorizedScreen />}
+          />
+          <Route
+            path={'*'}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.LOGIN}
+                replace
+                state={{ from: location }}
+              />
+            }
+          />
+        </>
+      )}
     </Routes>
   );
 };

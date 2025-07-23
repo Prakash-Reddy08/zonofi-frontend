@@ -2,9 +2,11 @@ import React, { useEffect } from 'react';
 import './ready-to-dispatch-screen.scss';
 import { BaseLayout } from '../../../layout';
 import {
+  CommonModal,
   InvoiceForm,
   SVGS,
   UploadInvoice,
+  UploadInvoiceActions,
   useReadyToDispatch,
   View,
 } from '@zonofi/seller-hub';
@@ -48,6 +50,8 @@ export const ReadyToDispatchScreen: React.FC = () => {
     invoiceDetails,
     setInvoiceDetails,
     onUpload,
+    showUploadInvoiceDrawer,
+    setShowUploadInvoiceDrawer,
   } = useReadyToDispatch(orderId, orderNumber, customerFirmName);
   console.log(
     'orderNumber',
@@ -71,44 +75,57 @@ export const ReadyToDispatchScreen: React.FC = () => {
   }, []);
 
   return (
-    <BaseLayout
-      headerProps={{
-        title: 'Ready To Dispatch',
-        subtitle: `${customerFirmName} • #${orderNumber}`,
-        leftIcon: SVGS.BackArrow,
-        onLeftPress: () => {
-          navigate(-1);
-        },
-      }}
-      screenProps={{}}
-    >
-      <View className="ready-to-dispatch-container">
-        <UploadInvoice files={uploadedFiles} onUpload={onUpload} />
-        <InvoiceForm
-          orderId={orderId!}
-          orderNumId={orderNumId}
-          orderNo={orderNumber}
-          refOrderNo={refOrderNo}
-          customerId={customerId}
-          uploadedFiles={uploadedFiles}
-          setUploadedFiles={setUploadedFiles}
-          activeSelectOption={activeSelectOption}
-          setActiveSelectionOption={setActiveSelectionOption}
-          errorInput={errorInput}
-          setErrorInput={setErrorInput}
-          uploadError={uploadError}
-          setUploadError={setUploadError}
-          listOptions={listOptions}
-          setListOptions={setListOptions}
-          uploadedFileDetails={uploadedFileDetails}
-          setUploadedFileDetails={setUploadedFileDetails}
-          dispatchNoteData={dispatchNoteData}
-          setDispatchNoteData={setDispatchNoteData}
-          invoiceDetails={invoiceDetails}
-          setInvoiceDetails={setInvoiceDetails}
-          channelDetailsApiResponse={channelDetailsResponse?.data}
+    <>
+      <BaseLayout
+        headerProps={{
+          title: 'Ready To Dispatch',
+          subtitle: `${customerFirmName} • #${orderNumber}`,
+          leftIcon: SVGS.BackArrow,
+          onLeftPress: () => {
+            navigate(-1);
+          },
+        }}
+        screenProps={{}}
+      >
+        <View className="ready-to-dispatch-container">
+          <UploadInvoice
+            files={uploadedFiles}
+            setShowUploadInvoiceDrawer={setShowUploadInvoiceDrawer}
+          />
+          <InvoiceForm
+            orderId={orderId!}
+            orderNumId={orderNumId}
+            orderNo={orderNumber}
+            refOrderNo={refOrderNo}
+            customerId={customerId}
+            uploadedFiles={uploadedFiles}
+            setUploadedFiles={setUploadedFiles}
+            activeSelectOption={activeSelectOption}
+            setActiveSelectionOption={setActiveSelectionOption}
+            errorInput={errorInput}
+            setErrorInput={setErrorInput}
+            uploadError={uploadError}
+            setUploadError={setUploadError}
+            listOptions={listOptions}
+            setListOptions={setListOptions}
+            uploadedFileDetails={uploadedFileDetails}
+            setUploadedFileDetails={setUploadedFileDetails}
+            dispatchNoteData={dispatchNoteData}
+            setDispatchNoteData={setDispatchNoteData}
+            invoiceDetails={invoiceDetails}
+            setInvoiceDetails={setInvoiceDetails}
+            channelDetailsApiResponse={channelDetailsResponse?.data}
+          />
+        </View>
+      </BaseLayout>
+      {showUploadInvoiceDrawer && (
+        <CommonModal
+          title={'Upload Invoice'}
+          leftText={'Close'}
+          onLeftAction={() => setShowUploadInvoiceDrawer(false)}
+          children={<UploadInvoiceActions onUpload={onUpload} />}
         />
-      </View>
-    </BaseLayout>
+      )}
+    </>
   );
 };

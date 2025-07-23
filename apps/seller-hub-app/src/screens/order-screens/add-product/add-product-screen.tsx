@@ -4,11 +4,18 @@ import {
   OrderProductActionType,
   ProductList,
   getTitleByVariant,
+  FilterButton,
 } from '@zonofi/seller-hub';
 import { useNavigate } from 'react-router-dom';
-import { useAppSelector, getOrderDetails } from '@zonofi/zono-money-store';
+import {
+  useAppSelector,
+  getOrderDetails,
+  FilterRoute,
+  ProductCardVariant,
+} from '@zonofi/zono-money-store';
 import { ScreenWrapper } from '../../../layout';
 import { ReactComponent as CrossIcon } from '@zonofi/svg-icons/cross-icon.svg';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const AddProductScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -28,15 +35,39 @@ export const AddProductScreen: React.FC = () => {
     onSearchCancel,
     searchKey,
     onScroll,
+    isLoading,
+    setShowFilter,
+    showFilter,
+    setShowSearch,
+    showSearch,
   } = useProductByCustomerList();
 
   return (
     <ScreenWrapper
       headerProps={{
-        title: getTitleByVariant(orderInfo.variantType, orderInfo.customerName),
+        title: getTitleByVariant(
+          orderInfo?.variantType as ProductCardVariant,
+          orderInfo.customerName
+        ),
         subtitle: `Order ID: #${orderInfo.orderRefCode}`,
         onLeftPress: () => navigate(-1),
         leftIcon: <CrossIcon color="#ffffff" />,
+        showSearch,
+        placeholderText: 'Search for Products',
+        onSearchLeft: () => {
+          setShowSearch(false);
+          onSearchCancel();
+        },
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+          {
+            icon: <FilterButton route={FilterRoute.Product} />,
+            onPress: () => setShowFilter(true),
+          },
+        ],
       }}
     >
       <ProductList
@@ -45,11 +76,9 @@ export const AddProductScreen: React.FC = () => {
         pageNo={pageNo}
         onScroll={onScroll}
         isPageLoading={isPageLoading}
-        variant={orderInfo?.variantType}
-        searchPlaceholder={'Search for Product'}
+        variant={orderInfo?.variantType as ProductCardVariant}
         total={total}
-        searchKey={searchKey}
-        onSearchCancel={onSearchCancel}
+        searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         onAddProductPress={onAddProductPress}
@@ -57,6 +86,9 @@ export const AddProductScreen: React.FC = () => {
           onProductRemoveAndUpdate(item, type as OrderProductActionType)
         }
         onReplaceProductPress={onReplaceProductPress}
+        isLoading={isLoading}
+        setShowFilter={setShowFilter}
+        showFilter={showFilter}
       />
     </ScreenWrapper>
   );

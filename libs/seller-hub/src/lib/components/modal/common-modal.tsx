@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { CSSProperties, useCallback, useEffect, useState } from 'react';
 import './common-modal.scss';
 import { TouchableOpacity, View, Text } from '../../common';
 import { Divider } from '../divider';
@@ -6,9 +6,9 @@ import { CommonButton } from '../button';
 import { DividerColorVariant } from '../../constants';
 
 interface CommonModalProps {
-  title: string;
-  leftText: string;
-  onLeftAction: () => void;
+  title?: string;
+  leftText?: string;
+  onLeftAction?: () => void;
   children: React.ReactNode;
   dividerColor?: DividerColorVariant;
   rightText?: string;
@@ -16,12 +16,16 @@ interface CommonModalProps {
   onRightAction?: () => void;
   bottomButton?: string;
   onBottomAction?: () => void;
+  showHeader?: boolean;
+  modalContainerStyles?: CSSProperties;
+  modalChildrenStyles?: CSSProperties;
 }
 
 export const CommonModal: React.FC<CommonModalProps> = ({
+  showHeader = true,
   title = '',
   leftText = '',
-  onLeftAction,
+  onLeftAction = () => {},
   children,
   rightText,
   showDivider = true,
@@ -29,35 +33,47 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   dividerColor = DividerColorVariant.DEFAULT,
   bottomButton = '',
   onBottomAction,
+  modalContainerStyles = {},
+  modalChildrenStyles = {},
 }) => {
   return (
     <>
-      <View className="modal-overlay" onPress={onLeftAction} />
-      <View className="modal-container">
-        <View className="modal-container-bar" />
+      <View className={'modal-overlay'} onPress={onLeftAction} />
+      <View className={`modal-container`} style={modalContainerStyles}>
+        <View className="modal-container-bar" onPress={onLeftAction} />
         {/* Top Header component */}
-        <View className="modal-header-view">
-          <TouchableOpacity onPress={onLeftAction}>
-            <Text className="modal-header-view-text font-semibold">
-              {leftText}
-            </Text>
-          </TouchableOpacity>
-
-          <Text className="modal-header-view-title font-semibold">{title}</Text>
-
-          {rightText && (
-            <TouchableOpacity onPress={onRightAction}>
+        {showHeader && (
+          <View className="modal-header-view">
+            <TouchableOpacity
+              onPress={() => {
+                onLeftAction?.();
+              }}
+            >
               <Text className="modal-header-view-text font-semibold">
-                {rightText}
+                {leftText}
               </Text>
             </TouchableOpacity>
-          )}
-        </View>
+
+            <Text className="modal-header-view-title font-semibold">
+              {title}
+            </Text>
+
+            {rightText && (
+              <TouchableOpacity onPress={onRightAction}>
+                <Text className="modal-header-view-text font-semibold">
+                  {rightText}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
         {showDivider && <Divider colorVariant={dividerColor} />}
 
         {/* Children component */}
-        <View className="modal-container-component">{children}</View>
+        <View className="modal-container-component" style={modalChildrenStyles}>
+          {children}
+        </View>
 
         {/* Bottom button component */}
         {bottomButton && (

@@ -1,14 +1,13 @@
-import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
+import {
+  tallyCustomersGroupRequestPayload,
+  replaceSpecialCharsForNameTags,
+} from '../helpers/constants';
 import {
   getTallyCustomerWithDateRange,
   getTallyCustomersWithAlterId,
 } from '../helpers/tally-customer-payload';
 import { toast } from 'react-toastify';
-import {
-  replaceXmlSpecialCharacters,
-  addLedgerTags,
-} from '../helpers/xml-helpers';
-
+import { addLedgerTags } from '../helpers/xml-helpers';
 interface TallyCustomerAPIProps {
   CUSTOMER_ALTERID: string;
   hostname: string;
@@ -71,6 +70,22 @@ export const TallyCustomerAPI = async ({
     });
     console.log('customersResponse', customersResponse);
   } else {
+    const getCustomerGroupsRequestPayload = tallyCustomersGroupRequestPayload(
+      companyName || pref?.settings?.companyNamePrev
+    );
+    console.log(
+      'Request Payload Customers Group: ',
+      getCustomerGroupsRequestPayload
+    );
+    //@ts-ignore
+    customerGroupsResponse = await window.electron.getCustomerGroups({
+      hostname,
+      xmlReqData: getCustomerGroupsRequestPayload,
+    });
+    console.log('customerGroupsResponse', customerGroupsResponse);
+    groupNames = await extractGroupNames(customerGroupsResponse);
+    console.log('groupNames', groupNames);
+
     console.log(
       'Request Payload Customers(Ledger): ',
       getTallyCustomerWithDateRange(
@@ -94,12 +109,12 @@ export const TallyCustomerAPI = async ({
 
   // Process XML responses
   if (customersResponse) {
-    customersResponse = await replaceXmlSpecialCharacters(customersResponse);
+    customersResponse = replaceSpecialCharsForNameTags(customersResponse);
     customersResponse = addLedgerTags(customersResponse);
   }
 
   if (customerGroupsResponse) {
-    customerGroupsResponse = await replaceXmlSpecialCharacters(
+    customerGroupsResponse = replaceSpecialCharsForNameTags(
       customerGroupsResponse
     );
   }

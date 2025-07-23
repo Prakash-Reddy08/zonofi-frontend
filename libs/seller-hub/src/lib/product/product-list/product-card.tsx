@@ -1,25 +1,28 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import './product-card.scss';
 import {
   CatalogueView,
+  dispatch,
   getCatalogConfig,
-  getProductLineItems,
   ProductCardVariant,
   ProductVariant,
+  removeSelectedProducts,
   useAppSelector,
 } from '@zonofi/zono-money-store';
-import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
-import { TouchableOpacity, View, Text } from '../../common';
+import { View, Text } from '../../common';
 import { SVGS } from '../../assets';
-import {
-  PromotionTag,
-  RupeeInputField,
-  Switcher,
-  TagChip,
-} from '../../components';
+import { PromotionTag } from '../../components';
 import { CategoryTags } from '../category-tags';
 import { OrderProductActionType } from '../../constants';
-import { getActionLabelByVariant } from '../helper';
 import { PriceUpdatedProduct, ProductPriceUpdateMap } from '../../types';
+import { OrderActions } from './order-actions';
+import { StockToggle } from './stock-toggle';
+import { EditPriceFields } from './edit-price-fields';
+import { ProductMeta } from './product-meta';
+import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import { ShareProductCheckbox } from './share-product-checkbox';
+import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
+import { startCase } from 'lodash';
 
 export interface ProductCardProps {
   variant: ProductCardVariant;
@@ -30,9 +33,11 @@ export interface ProductCardProps {
     productVariant: ProductVariant,
     type?: OrderProductActionType
   ) => void;
-  toggleProductAvaiablity?: (val: ProductVariant) => void;
+  toggleProductAvaiablity?: (val: ProductVariant) => Promise<boolean>;
   updatedProducts?: ProductPriceUpdateMap;
   onUpdatePrice?: (item: PriceUpdatedProduct) => void;
+  selectedProducts?: Set<number>;
+  onSelectProduct?: (val: number) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -44,55 +49,61 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   toggleProductAvaiablity,
   updatedProducts,
   onUpdatePrice,
+  selectedProducts,
+  onSelectProduct,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
+
+  const [additionalFacets, setAdditionalFacets] = useState<boolean>(false);
+  const facetOptionsRef = useRef<HTMLDivElement | null>(null);
+  const toggleButtonRef = useRef<HTMLDivElement | null>(null);
+
   const showImage = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
     [catalogueConfig]
   );
   const imageUrl = useMemo(() => product?.assets?.[0]?.redirectUrl, [product]);
 
-  // order related
-  const productLineItems = useAppSelector(getProductLineItems);
-  const matchedItem = useMemo(() => {
-    return productLineItems.find(
-      (item) => item.productVariantId === product?.productVariantId
-    );
-  }, [productLineItems, product?.productVariantId]);
-
-  const productMOQ = useMemo(() => matchedItem?.productMOQ ?? 0, [matchedItem]);
-
-  const [inputState, setInputState] = useState({ quantity: 0 });
-
-  useEffect(() => {
-    setInputState({
-      quantity: Number(matchedItem?.quantity),
-    });
-  }, [matchedItem?.quantity]);
-
   // pricing
   const currentProduct = updatedProducts?.[product.id.toString()];
   const initialPrice = (
     (currentProduct ? currentProduct?.price : product?.price) / 100
   ).toString();
-  const initialMargin = (
-    (currentProduct ? currentProduct?.ptr : Number(product?.PTR)) / 100
-  ).toString();
 
-  const [price, setPrice] = useState(initialPrice);
-  const [margin, setMargin] = useState(initialMargin);
+  useEffect(() => {
+    const handleClickOutside = (event: any) => {
+      if (
+        facetOptionsRef.current &&
+        !facetOptionsRef.current.contains(event.target) &&
+        toggleButtonRef.current &&
+        !toggleButtonRef.current.contains(event.target)
+      ) {
+        setAdditionalFacets(false);
+      }
+    };
 
-  const update = () => {
-    onUpdatePrice?.({
-      pvId: product.id,
-      productId: product?.parentProductId || 0,
-      price: Number(price) * 100,
-      ptr: Number(margin) * 100,
-    });
-  };
+    // Add event listener when menu is open
+    if (additionalFacets) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    // Cleanup function
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [additionalFacets]);
 
   return (
-    <View key={product.id} className="product-card-view">
+    <View
+      key={product.id}
+      className={`product-card-view ${
+        (variant === ProductCardVariant.EDIT_PRICE ||
+          variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) &&
+        'edit-price'
+      }`}
+    >
       {showImage && (
         <View
           className={`product-image-view ${
@@ -107,158 +118,36 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </View>
       )}
 
-      <View className="product-details-view edit-price">
+      <View className="product-details-view">
         <View className="product-details-view-heading">
-          <Text className="product-details-view-title font-medium">
+          <Text className={`product-details-view-title  font-medium`}>
             {product?.name}
           </Text>
           {(variant === ProductCardVariant.ORDER_ADD ||
             variant === ProductCardVariant.ORDER_REPLACE ||
-            variant === ProductCardVariant.ORDER_MAP) &&
-            (matchedItem ? (
-              <View className="product-matched-view">
-                <TouchableOpacity
-                  onPress={() =>
-                    onProductRemoveAndUpdate?.(
-                      product,
-                      OrderProductActionType.REMOVE
-                    )
-                  }
-                  className="product-matched-remove"
-                >
-                  <img src={SVGS.DeleteIcon} alt="" />
-                </TouchableOpacity>
-
-                <View className="product-matched-edit-view">
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (inputState.quantity - productMOQ >= productMOQ) {
-                        onProductRemoveAndUpdate?.(
-                          {
-                            ...product,
-                            newQty: inputState?.quantity - productMOQ,
-                          },
-                          OrderProductActionType.EDIT
-                        );
-                      }
-                    }}
-                    className="product-matched-edit-minus"
-                    disabled={inputState.quantity <= productMOQ}
-                  >
-                    <img src={SVGS.MinusBlueIcon} alt="" />
-                  </TouchableOpacity>
-
-                  <input
-                    type="text"
-                    className="product-matched-edit-input font-semibold"
-                    value={inputState?.quantity}
-                    onChange={(e) => {
-                      setInputState({
-                        quantity: Number(e.target.value),
-                      });
-                    }}
-                    onBlur={() =>
-                      onProductRemoveAndUpdate?.(
-                        {
-                          ...product,
-                          newQty: inputState?.quantity,
-                        },
-                        OrderProductActionType.EDIT
-                      )
-                    }
-                  />
-
-                  <TouchableOpacity
-                    onPress={() => {
-                      onProductRemoveAndUpdate?.(
-                        {
-                          ...product,
-                          newQty: inputState?.quantity + productMOQ,
-                        },
-                        OrderProductActionType.EDIT
-                      );
-                    }}
-                    className="product-matched-edit-plus"
-                  >
-                    <img src={SVGS.PlusBlueIcon} alt="" />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ) : (
-              <TouchableOpacity
-                onPress={() => {
-                  variant === ProductCardVariant.ORDER_ADD
-                    ? onAddProductPress?.(product)
-                    : onReplaceProductPress?.(product);
-                }}
-                className="product-add-card-view"
-              >
-                <Text className="product-add-card-view-text font-medium">
-                  {getActionLabelByVariant(variant)}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          {variant === ProductCardVariant.STOCK && (
-            <div className="product-card-stock">
-              <Switcher
-                checked={product.stock < 0}
-                onChange={() => toggleProductAvaiablity?.(product)}
-              />
-              <div className="product-card-stock-text font-regular">
-                {'Stock'}
-              </div>
-            </div>
+            variant === ProductCardVariant.ORDER_MAP) && (
+            <OrderActions
+              variant={variant}
+              product={product}
+              onAddProductPress={onAddProductPress}
+              onReplaceProductPress={onReplaceProductPress}
+              onProductRemoveAndUpdate={onProductRemoveAndUpdate}
+            />
           )}
         </View>
 
-        {!!product?.categories?.length &&
-          variant !== ProductCardVariant.EDIT_PRICE && (
-            <CategoryTags categories={product.categories} />
-          )}
-
-        {variant === ProductCardVariant.EDIT_PRICE ? (
-          <View className="product-edit-price-view">
-            <View>
-              <Text className="edit-title font-medium">{'Price'}</Text>
-              <RupeeInputField
-                value={price}
-                onChange={(text) => setPrice(text)}
-                onInputBlur={update}
-                inputWidth={100}
-                inputHeight={30}
-              />
-            </View>
-
-            <View>
-              <Text className="edit-title font-medium">
-                {'Price with Margin'}
-              </Text>
-              <RupeeInputField
-                value={margin}
-                onChange={(text) => setMargin(text)}
-                onInputBlur={update}
-                inputWidth={100}
-                inputHeight={30}
-                inputColor="#8C3CFF"
-              />
-            </View>
-          </View>
-        ) : (
+        {(variant === ProductCardVariant.ORDER_ADD ||
+          variant === ProductCardVariant.ORDER_REPLACE ||
+          variant === ProductCardVariant.ORDER_MAP) && (
           <>
-            <View className="product-price-view">
-              <Text className="title title-color font-medium">{'Price:'}</Text>
-              <Text className="title price-color font-medium">
-                {getFormattedAmount(Number(price))}
-              </Text>
-              <Text className="dot-view">{'•'}</Text>
-              <Text className="title title-color font-medium">{'Margin:'}</Text>
-              <Text className="title margin-color font-medium">
-                {getFormattedAmount(
-                  Number(product?.PTR) - Number(product?.price)
-                )}
-              </Text>
-            </View>
-
+            {!!product?.categories?.length && (
+              <CategoryTags categories={product.categories} />
+            )}
+            <ProductMeta
+              variant={variant}
+              product={product}
+              price={Number(initialPrice)}
+            />
             {!!product?.promotions?.length && (
               <View className="product-promotion-view">
                 {product.promotions.map((promotion) => (
@@ -274,7 +163,110 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             )}
           </>
         )}
+        {(variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) && (
+          <Text className="stock-price font-semibold">
+            Price:{' '}
+            <Text className="stock-price-amount">
+              {getFormattedAmount(Number(initialPrice))}
+            </Text>
+          </Text>
+        )}
+        {(variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.EDIT_PRICE ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) && (
+          <View className="product-facets">
+            {product?.facets?.length > 0 && (
+              <Text className="facet font-semibold">
+                {product?.facets?.[0]?.name}:{' '}
+                <Text className="facet value font-semibold">
+                  {product?.facets?.[0]?.values?.[0]?.facetValue}
+                </Text>
+              </Text>
+            )}
+            {product?.facets?.length > 1 && (
+              <>
+                <Text className="facet font-semibold">•</Text>
+                <View className="facets-menu-wrapper">
+                  <Text
+                    ref={toggleButtonRef}
+                    className="extra-btn font-semibold"
+                    onPress={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setAdditionalFacets((prev) => !prev);
+                    }}
+                  >
+                    +{product?.facets.length - 1}
+                  </Text>
+                  {additionalFacets && (
+                    <View
+                      className="additional-facets"
+                      ref={facetOptionsRef}
+                      key={product?.productVariantId}
+                    >
+                      {product?.facets?.map((facet) => (
+                        <View
+                          className="additional-facets-item"
+                          key={facet?.code}
+                        >
+                          <Text className="additional-facets-item-name font-semibold">
+                            {startCase(facet?.name)}:{' '}
+                            <Text className="additional-facets-item-name-value font-medium">
+                              {facet.values?.[0]?.facetValue}
+                            </Text>
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              </>
+            )}
+          </View>
+        )}
       </View>
+      {variant === ProductCardVariant.EDIT_PRICE && (
+        <>
+          <View className="product-edit-price-view--divider" />
+          <EditPriceFields
+            product={product}
+            updatedProducts={updatedProducts}
+            onUpdatePrice={onUpdatePrice}
+          />
+        </>
+      )}
+      {variant === ProductCardVariant.STOCK && (
+        <>
+          <View className="product-card-stock--divider" />
+          <StockToggle
+            product={product}
+            toggleProductAvaiablity={toggleProductAvaiablity}
+          />
+        </>
+      )}
+      {variant === ProductCardVariant.SHARE_PRODUCT && (
+        <>
+          <View className="product-card-stock--divider" />
+          <ShareProductCheckbox
+            product={product}
+            selectedProducts={selectedProducts!}
+            onSelectProduct={onSelectProduct!}
+          />
+        </>
+      )}
+      {variant === ProductCardVariant.VIEW_PRODUCT && (
+        <View
+          className="product-card-view-delete"
+          onPress={() => {
+            dispatch(removeSelectedProducts(product.id));
+          }}
+        >
+          <DeleteIcon color="#DD360C" />
+        </View>
+      )}
     </View>
   );
 };

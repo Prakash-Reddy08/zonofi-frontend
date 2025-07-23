@@ -15,7 +15,7 @@ interface SearchableDropdownProps {
   className?: string;
   value?: { id: string; title: string } | null;
   disabled?: boolean;
-
+  startIcon?: string;
   // Generic fetcher function
   fetchOptions: (search: string) => Promise<GenericOption[]>;
 }
@@ -27,6 +27,7 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
   value = null,
   disabled = false,
   fetchOptions,
+  startIcon,
 }) => {
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.searchable-dropdown')) return;
@@ -100,22 +101,16 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
           onClick={() => setIsOpen(true)}
           disabled={disabled}
         />
-        <button
-          type="button"
-          className="searchable-dropdown__toggle-button"
-          onClick={() => setIsOpen(!isOpen)}
-          disabled={disabled}
-        >
-          <img
-            className={`searchable-dropdown__toggle-icon ${
-              isOpen ? 'searchable-dropdown__toggle-icon--open' : ''
-            }`}
-            src={SHARED_SVGS.SelectArrowUp}
-            width={16}
-            height={16}
-            alt=""
-          />
-        </button>
+        <img
+          className={`searchable-dropdown__toggle-icon ${
+            isOpen ? 'searchable-dropdown__toggle-icon--open' : ''
+          }`}
+          src={SHARED_SVGS.SelectArrowUp}
+          width={16}
+          height={16}
+          alt=""
+          onClick={() => setIsOpen((prev) => !prev)}
+        />
       </div>
 
       {isOpen && (
@@ -133,14 +128,11 @@ export const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
                 }`}
                 onClick={() => handleSelect(option)}
               >
-                <div className="searchable-dropdown__icon">
-                  <img
-                    src={SHARED_SVGS.PriceList}
-                    width="24"
-                    height="24"
-                    alt="icon"
-                  />
-                </div>
+                {startIcon && (
+                  <div className="searchable-dropdown__icon">
+                    <img src={startIcon} width="24" height="24" alt="icon" />
+                  </div>
+                )}
                 <div className="searchable-dropdown__content">
                   <div className="searchable-dropdown__title primary-font-regular">
                     {option.title}

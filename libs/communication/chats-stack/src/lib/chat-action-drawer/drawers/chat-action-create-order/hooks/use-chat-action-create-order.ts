@@ -22,8 +22,10 @@ import {
   showToast,
   ErrorVariants,
   updateSelectedMessage,
-  getUserRoles,
-  getUserData,
+  getIsJTBDTourActive,
+  getCurrentTooltipId,
+  getCurrentTooltipIndex,
+  updateCurrentTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -33,13 +35,11 @@ import {
   CheckoutScreenData,
   CurrentPage,
   FooterFocusedAction,
-  CheckoutScreenDataTypeEnum,
 } from './interface';
 import { getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { downloadOrder } from '@zonofi/commerce-orders-stack';
 
 export const useChatActionCreateOrder = () => {
@@ -53,6 +53,9 @@ export const useChatActionCreateOrder = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
   const { entityId: orderId, orderStatus } = actionDrawer;
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
@@ -99,6 +102,7 @@ export const useChatActionCreateOrder = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [cancelOrder, cancelOrderResponse] = useCancelOrderMutation();
   const [showCancelPopup, setShowCancelPopup] = useState(false);
+
   const currentPage: CurrentPage = useMemo(() => {
     const pathName = window.location.pathname;
     if (pathName.includes('customers/manual'))
@@ -108,6 +112,7 @@ export const useChatActionCreateOrder = () => {
     }
     return CurrentPage.THREADS;
   }, []);
+
   const customerId = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -139,6 +144,7 @@ export const useChatActionCreateOrder = () => {
     setIsFirstCall,
     onChangePrice,
   } = useGetOrderOrCartData({ customerId });
+
   const isOpen = useMemo(
     () =>
       currentPage === CurrentPage.THREADS
@@ -151,6 +157,7 @@ export const useChatActionCreateOrder = () => {
         : false,
     [actionDrawer, cartModalState, currentPage]
   );
+
   const tabs = useMemo(() => {
     if (campaignId) {
       return [
@@ -317,6 +324,13 @@ export const useChatActionCreateOrder = () => {
             });
           }
         });
+    }
+    if (
+      isJTBDTourActive &&
+      currentTooltipId === 'manage-accept-order' &&
+      currentTooltipIndex === 2
+    ) {
+      dispatch(updateCurrentTooltipIndex(10));
     }
   };
   const onCancelConfirmation = () => {
@@ -661,6 +675,7 @@ export const useChatActionCreateOrder = () => {
       }
     }
   }, [orderOrCartAPIResponse]);
+
   useEffect(() => {
     if (cancelOrderResponse?.isSuccess) {
       dispatch(
@@ -675,6 +690,7 @@ export const useChatActionCreateOrder = () => {
       onCloseDrawer();
     }
   }, [cancelOrderResponse]);
+
   return {
     isOpen,
     tabs,

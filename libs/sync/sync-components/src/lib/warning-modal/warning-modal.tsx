@@ -1,13 +1,22 @@
 import React from 'react';
 import './warning-modal.scss';
 
-export const WarningModal = ({ message, onConfirm, onCancel }) => {
+export const WarningModal = ({
+  message,
+  onConfirm,
+  onCancel,
+  hideWarning = false,
+}) => {
   return (
     <div className="warning-modal-overlay">
       <div className="warning-modal">
         <div className="warning-header">
-          <span className="warning-icon">⚠️</span>
-          <h2>Warning</h2>
+          {!hideWarning && (
+            <>
+              <span className="warning-icon">⚠️</span>
+              <h2>Warning</h2>
+            </>
+          )}
         </div>
         <p>{message}</p>
         <div className="warning-actions">

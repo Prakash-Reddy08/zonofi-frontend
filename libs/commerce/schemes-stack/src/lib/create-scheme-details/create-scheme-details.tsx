@@ -4,13 +4,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
-  CustomSvg,
   SHARED_LOTTIES,
   SHARED_SVGS,
   Tag,
   Tooltip,
   globalStyles,
-  useReactTableCell,
 } from '@zonofi/shared';
 import { DualButton, GetString, ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
@@ -25,6 +23,7 @@ import { CreateSchemePublish } from '../create-scheme-publish/create-scheme-publ
 import { Player } from '@lottiefiles/react-lottie-player';
 import { useCreateSchemeDetails } from './hooks/use-create-scheme-deatais';
 import '../create-scheme-publish/create-scheme-publish.scss';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface CreateSchemeDetailsProps {
   createSchemeData: CreateSchemeInitialState;
@@ -49,14 +48,7 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
   fromSchemeEdit,
   schemeFormRef,
 }) => {
-  const columns = useReactTableCell(
-    productList,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  const columns = useReactTableCell(productList);
 
   const {
     onSearchProducts,
@@ -267,7 +259,12 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                       setIsInputFocused(false);
                                     }}
                                   >
-                                    <div>
+                                    <div
+                                      style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                      }}
+                                    >
                                       <div className="scheme-drawer-search-card-heading">
                                         <span className="scheme-drawer-search-card-sku primary-font-regular">
                                           {option?.name || '-'}
@@ -282,6 +279,26 @@ export const CreateSchemeDetails: React.FC<CreateSchemeDetailsProps> = ({
                                           option?.packSize ?? '1'
                                         }`}
                                       </span>
+                                      <Tooltip
+                                        title={(option?.facets || [])
+                                          ?.map(
+                                            (item) =>
+                                              `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                                          )
+                                          .join(' • ')}
+                                      >
+                                        <div className="primary-font-regular product-title-with-image-facets">
+                                          {(option?.facets || [])?.map(
+                                            (item, i, arr) => {
+                                              return `${item?.name}: ${
+                                                item?.values?.[0]?.facetValue
+                                              }${
+                                                i < arr.length - 1 ? ' • ' : ''
+                                              }`;
+                                            }
+                                          )}
+                                        </div>
+                                      </Tooltip>
                                     </div>
                                     <div className="scheme-drawer-search-card-select">
                                       <Radio

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ALL_ROUTES, Strings, SUPPORT_USER_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SUPPORT_USER_ROUTES } from '@zonofi/shared';
 import { PopoverItem } from '../popover-item';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -18,7 +18,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AccountIcon } from '@zonofi/seller-components';
 import { isEmpty } from 'lodash';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
 import { Tooltip } from '../tooltip';
 
@@ -95,38 +95,39 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
     }
     pubnub.unsubscribeAll();
   };
-
+  const location = useLocation();
   return (
     <div className="profile-options">
-      <PopoverItem
-        anchorEl={anchorEl.help}
-        trigger={
-          <Tooltip title="Help">
-            <Z_SVGS.Help
-              color="#DCDFE4"
-              height={'24px'}
-              width={'24px'}
-              cursor="pointer"
-            />
-          </Tooltip>
+      <div
+        onClick={() => {
+          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+        }}
+        className={
+          location.pathname === ALL_ROUTES.WELCOME_PAGE.path
+            ? 'is-selected'
+            : ''
         }
-        handleOpen={(e) => handleOpen(e, 'help')}
-        handleClose={() => handleClose('help')}
       >
-        <div className="help-content">
-          <span className="heading-text primary-font-semibold">
-            Contact us:
-          </span>
-          <div className="content-row">
-            <span className="content-text">{`Email: ${Strings.ZONO_DIGITAL_EMAIL}`}</span>
-            <Copy text={Strings.ZONO_DIGITAL_EMAIL} />
-          </div>
-          <div className="content-row">
-            <span className="content-text">{`Phone: ${Strings.ZONO_DIGITAL_CONTACT}`}</span>
-            <Copy text={Strings.ZONO_DIGITAL_CONTACT} />
-          </div>
-        </div>
-      </PopoverItem>
+        <img
+          src={Z_SVGS.Book}
+          alt="book"
+          height={'24px'}
+          width={'24px'}
+          style={{ cursor: 'pointer' }}
+        />
+      </div>
+      <div
+        onClick={() => {
+          navigate(ALL_ROUTES.WELCOME_PAGE.path);
+        }}
+      >
+        <Z_SVGS.Help
+          color="#DCDFE4"
+          height={'24px'}
+          width={'24px'}
+          cursor="pointer"
+        />
+      </div>
       {!['super-admin', 'support'].includes(loggedInUserType) && (
         <Tooltip title="Feeds">
           <img
@@ -202,27 +203,6 @@ export const ProfileOptions: React.FC<ProfileOptionsProps> = ({
           />
         </div>
       </PopoverItem>
-    </div>
-  );
-};
-
-const Copy: React.FC<{ text: string }> = ({ text }) => {
-  const handleCopy = async (text: string) => {
-    navigator.clipboard.writeText(text);
-  };
-
-  return (
-    <div
-      onClick={() => handleCopy(text)}
-      style={{
-        height: '20px',
-        width: '20px',
-        marginLeft: '5px',
-        marginTop: '5px',
-        cursor: 'pointer',
-      }}
-    >
-      <img src={Z_SVGS.Copy} alt="copy" style={{ height: 16, width: 13 }} />
     </div>
   );
 };

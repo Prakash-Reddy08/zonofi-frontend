@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './invoice-form.scss';
 import { Text, View } from '../../common';
 import { ZoHubInputText } from '../../components';
@@ -10,7 +10,6 @@ import dayjs from 'dayjs';
 import {
   ChannelDetails,
   dispatch,
-  dispatchNoteInitialState,
   DispatchNoteState,
   ErrorVariants,
   getSellerWorkspaceId,
@@ -19,12 +18,12 @@ import {
   showToast,
   useAppSelector,
   useCreateInvoiceMutation,
-  useLazyGetChannelDetailsQuery,
   useLazyGetInvoiceParsedDataQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
-import _, { isEmpty, isNil } from 'lodash';
-import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
+import { isEmpty, isNil, isUndefined } from 'lodash';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 import { parseDate } from '../../helper';
 import { InvoiceDetailsProps } from '../hooks';
 import { TextField } from '@mui/material';
@@ -47,8 +46,8 @@ interface InvoiceFormProps {
   setUploadError: (val: string) => void;
   listOptions: InvoiceLine[];
   setListOptions: (val: InvoiceLine[]) => void;
-  uploadedFileDetails: File | undefined;
-  setUploadedFileDetails: (val: File | undefined) => void;
+  uploadedFileDetails: FileUploadOutput | undefined;
+  setUploadedFileDetails: (val: FileUploadOutput | undefined) => void;
   dispatchNoteData: DispatchNoteState;
   setDispatchNoteData: React.Dispatch<React.SetStateAction<DispatchNoteState>>;
   invoiceDetails: InvoiceDetailsProps;
@@ -93,7 +92,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
   const workspaceId = useAppSelector(getSellerWorkspaceId);
 
   useEffect(() => {
-    if (!_.isEmpty(uploadedFiles) && channelDetailsApiResponse) {
+    if (!isEmpty(uploadedFiles) && channelDetailsApiResponse) {
       const formData = new FormData();
       const activity = {
         type: 'upload',
@@ -104,7 +103,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         text: 'Upload Invoice',
       };
       formData.append('activity', JSON.stringify(activity));
-      formData.append('file', uploadedFileDetails!);
+      formData.append('file', uploadedFileDetails!.file);
       fetchInvoiceParsedData({
         sellerWorkspaceId: workspaceId,
         body: formData,
@@ -137,7 +136,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
 
       setInvoiceDetails({
         ...invoiceDetails,
-        invoiceNumber: !_.isUndefined(
+        invoiceNumber: !isUndefined(
           invoiceParsedDataResponse?.data?.invoiceNumber
         )
           ? invoiceParsedDataResponse?.data?.invoiceNumber
@@ -145,18 +144,18 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         invoiceAmount: amount,
         invoiceDate: invoiceDate ?? '-',
         dueDate: dueDate ?? '-',
-        note: !_.isUndefined(invoiceParsedDataResponse?.data?.note)
+        note: !isUndefined(invoiceParsedDataResponse?.data?.note)
           ? invoiceParsedDataResponse?.data?.note
           : '',
       });
       setDispatchNoteData({
         ...dispatchNoteData,
-        awbLrDocketNumber: !_.isUndefined(
+        awbLrDocketNumber: !isUndefined(
           invoiceParsedDataResponse?.data?.dispatchDocNo
         )
           ? invoiceParsedDataResponse?.data?.dispatchDocNo
           : '',
-        dispatchDate: !_.isUndefined(
+        dispatchDate: !isUndefined(
           invoiceParsedDataResponse?.data?.deliveryNoteDate
         )
           ? invoiceParsedDataResponse?.data?.deliveryNoteDate
@@ -164,7 +163,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         totalBox: '',
         totalWeight: '',
         transporterName: '',
-        vehicleNumber: !_.isUndefined(
+        vehicleNumber: !isUndefined(
           invoiceParsedDataResponse?.data?.motorVehicleNo
         )
           ? invoiceParsedDataResponse?.data?.motorVehicleNo
@@ -172,16 +171,14 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         driverName: '',
         driverPhoneNumber: '',
         city: '',
-        pincode: !_.isUndefined(invoiceParsedDataResponse?.data?.Pincode)
+        pincode: !isUndefined(invoiceParsedDataResponse?.data?.Pincode)
           ? invoiceParsedDataResponse?.data?.Pincode
           : '',
-        fullAddress: !_.isUndefined(
-          invoiceParsedDataResponse?.data?.destination
-        )
+        fullAddress: !isUndefined(invoiceParsedDataResponse?.data?.destination)
           ? invoiceParsedDataResponse?.data?.destination
           : '',
         customerMaster: false,
-        deliveryTerms: !_.isUndefined(
+        deliveryTerms: !isUndefined(
           invoiceParsedDataResponse?.data?.termsOfDelivery
         )
           ? invoiceParsedDataResponse?.data?.termsOfDelivery
@@ -271,11 +268,12 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     let errorOccured = false;
     let presignedUrls: string[] = [];
     const uploadPromises = uploadedFiles.map(async (item, index) => {
+      console.log('uploaded file : ', item);
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'invoice',
         entityId: invoiceId,
-        mimeType: item?.file?.type,
+        mimeType: item?.type,
         subType: 'official',
         // sequenceNo: (index + 1).toString(),
       }).unwrap();
@@ -523,11 +521,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -552,11 +550,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -582,11 +580,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               fontSize: '16px',
               lineHeight: '22px',
               fontWeight: 500,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
             },
           }}
           customZoInputContainerStyle={{
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
           }}
           inputLabelProps={{
             className: 'invoice-form-container-input-label font-regular',
@@ -625,7 +623,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               width: '100%',
               borderRadius: 8,
               flex: 1,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
               '& .MuiFormLabel-root': {
                 fontSize: 13,
               },
@@ -633,7 +631,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
                 height: 42,
                 padding: '6px',
                 fontSize: 14,
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: 500,
                 color: `rgb(${9}, ${30}, ${66})`,
                 borderRadius: '8px',
@@ -662,7 +660,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
               width: '100%',
 
               flex: 1,
-              fontFamily: 'TTHoves-Regular',
+              fontFamily: 'Segoe-UI-VF',
               '& .MuiFormLabel-root': {
                 fontSize: 13,
               },
@@ -670,7 +668,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
                 height: 42,
                 padding: '6px',
                 fontSize: 14,
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontWeight: 500,
                 color: `rgb(${9}, ${30}, ${66})`,
                 borderRadius: '8px',
@@ -698,7 +696,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
           onChange={(e) => onChange(e?.target?.value, 'note')}
           style={{
             flex: 1,
-            fontFamily: 'TTHoves-Regular',
+            fontFamily: 'Segoe-UI-VF',
             width: '100%',
           }}
         />

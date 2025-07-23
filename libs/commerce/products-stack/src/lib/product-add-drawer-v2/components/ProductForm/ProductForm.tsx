@@ -17,6 +17,7 @@ import {
   updateActiveTourTooltipIndex,
   updateShowChecklistCompletionModal,
   useAppSelector,
+  useLazyGetAllFacetsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -78,17 +79,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
-  useEffect(() => {
-    // Fetch categories when component mounts
-    listCategoriesAPI({
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-      toplevelOnly: false,
-      includeProductCount: true,
-    });
-  }, []);
+  const [getAllFacetsAPI, getAllFacetsAPIResponse] = useLazyGetAllFacetsQuery();
 
+  const workspaceId = useAppSelector(getWorkspaceId);
   const userId = useAppSelector(getUserId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -121,19 +114,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     return /^(\d*)?(\.\d{0,2})?$/.test(cleanValue);
   };
 
-  const [displayPrice, setDisplayPrice] = useState(
-    formatCurrency(formData.price || '')
-  );
-  const [displayPTR, setDisplayPTR] = useState(
-    formatCurrency(formData.ptr || '')
-  );
+  const [displayPrice, setDisplayPrice] = useState(formData.price || '');
+  const [displayPTR, setDisplayPTR] = useState(formData.ptr || '');
 
   useEffect(() => {
     if (!displayPTR) {
-      setDisplayPTR(formatCurrency(formData.ptr || ''));
+      setDisplayPTR(formData.ptr || '');
     }
     if (!displayPrice) {
-      setDisplayPrice(formatCurrency(formData.price || ''));
+      setDisplayPrice(formData.price || '');
     }
   }, [formData.price, formData.ptr]);
   useEffect(() => {
@@ -210,24 +199,45 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const showCFAError = formData.division && formData.cfas?.length === 0;
 
   console.log('formData', formData);
+
   const handleFacetsChange = (
     facets: {
       name: string;
       value: string;
     }[]
   ) => {
-    if (
-      facets.length === 1 &&
-      facets[0].name.trim() === '' &&
-      facets[0].value.trim() === ''
-    ) {
-      return;
-    }
+    console.log('facets: ', facets);
+    // if (
+    //   facets.length === 1 &&
+    //   facets[0].name.trim() === '' &&
+    //   facets[0].value.trim() === ''
+    // ) {
+    //   return;
+    // }
     setFormData({
       ...formData,
       facets: facets,
     });
   };
+
+  const onAddFacets = () => {
+    handleFacetsChange([...formData.facets, { name: '', value: '' }]);
+    setIsAddFacets(true);
+  };
+
+  useEffect(() => {
+    // Fetch categories when component mounts
+    listCategoriesAPI({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+    getAllFacetsAPI({
+      workspaceId: workspaceId,
+    });
+  }, []);
+
   if (isLoading || isLoadingProduct) {
     return (
       <div
@@ -517,10 +527,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                       }
                     },
                   }}
-                  onBlur={() => {
-                    const formatted = formatCurrency(displayPrice);
-                    setDisplayPrice(formatted);
-                  }}
+                  onBlur={() => {}}
                   error={!!errors.price}
                   helperText={errors.price}
                   showIcon
@@ -548,10 +555,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   error={!!errors.priceWithMargin}
                   showIcon
                   helperText={errors?.priceWithMargin}
-                  onBlur={() => {
-                    const formatted = formatCurrency(displayPTR);
-                    setDisplayPTR(formatted);
-                  }}
+                  onBlur={() => {}}
                   required={false}
                   startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                   onFocus={() => setIsFocused(true)}
@@ -585,49 +589,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 />
               </div>
               <div style={{ marginBottom: 20 }}>
-                {/* 
-            <ProductCategoryMap
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              fetchProducts={getProducts}
-              setCategoryEdit={setCategoryEdit}
-              setToastMsg={setToastMsg}
-              categoryActionType={categoryActionType}
-              selectedCategories={productsData
-                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
-                ?.map((y) => y?.categories)
-                ?.flat()}
-            />
-             */}
                 <CategorySelector
                   selectedCategories={formData.categories}
                   onChange={handleCategoryChange}
                   availableCategories={categories}
                   isLoading={listCategoriesAPIResponse.isLoading}
                 />
-                {/* <MultiSelect
-                title="Choose a Category"
-                options={categories.map((category) => ({
-                  name: category.name,
-                  id: category.id,
-                })) ?? []}
-                value={formData.categories}
-                onSelectValue={(selectedCategories) =>
-                  handleCategoryChange(selectedCategories)
-                }
-                limitTag={4}
-                required={false}
-                placeholder="Select categories"
-                customInputStyle={{
-                  height: '40px', // Adjust height as needed
-                  width: '100%',  // Ensure it spans full width
-                }}
-              /> */}
               </div>
               <ZoInputText
                 title="Parent SKU Code"
                 placeholder="Enter Parent SKU Code"
-                disabled={isEdit}
                 containerStyles={{ marginBottom: '24px' }}
                 inputFieldProps={{
                   name: 'parentSkuCode',
@@ -650,18 +621,27 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 name="parentSkuCode"
               />
             </div>
-            <div className="facets-section">
-              {isAddFacets || formData?.facets?.length !== 0 ? (
+            <div className="facet-section">
+              {isAddFacets ||
+              (formData?.facets && formData?.facets?.length !== 0) ? (
                 <FacetCreator
-                  availableFacets={formData?.facets}
+                  facets={formData?.facets}
                   onFacetsChange={handleFacetsChange}
+                  facetNames={getAllFacetsAPIResponse?.data?.items?.map(
+                    (i) => i?.name
+                  )}
+                  facetValues={getAllFacetsAPIResponse?.data?.items?.flatMap(
+                    (i) => {
+                      return i?.values?.map((v) => v?.code);
+                    }
+                  )}
                 />
               ) : (
-                <div className="facets-section-add-text primary-font-regular">
+                <div className="facet-section-add-text primary-font-regular seller-font-size-regular">
                   If this product has facets, click{' '}
                   <span
-                    className="facets-section-add-text-action primary-font-semibold"
-                    onClick={() => setIsAddFacets(true)}
+                    className="facet-section-add-text-action primary-font-semibold"
+                    onClick={onAddFacets}
                   >
                     Add Facets
                   </span>{' '}

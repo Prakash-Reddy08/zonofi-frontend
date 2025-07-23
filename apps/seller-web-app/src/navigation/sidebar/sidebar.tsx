@@ -9,14 +9,16 @@ import {
   SellerPrimarySidebar,
 } from './helpers/seller-primary';
 import {
+  getCurrentTourId,
+  getIsJTBDTourActive,
   getIsTourActive,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { useGetSelectedSidebarKey } from './helpers/get-selected-sidebar-key';
 import { AdminSidebar } from './admin-sidebar/admin-sidebar';
-import { useLocation } from 'react-router-dom';
 import { JTBDChecklistDrawer } from './jtbd-checklist-drawer/jtbd-checklist-drawer';
+import { ChecklistDrawer } from './checklist-drawer/checklist-drawer';
 
 export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -29,6 +31,8 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
 
   const selectedKey = useGetSelectedSidebarKey(sidebarItems);
   const isTourActive = useAppSelector(getIsTourActive);
+  const isJtbdTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTourId = useAppSelector(getCurrentTourId);
 
   if (['super-admin', 'support'].includes(loggedInUserType))
     return <AdminSidebar {...props} />;
@@ -37,7 +41,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
     <div
       className="sidebar-root"
       style={
-        isTourActive
+        isJtbdTourActive || isTourActive
           ? {
               margin: 0,
               borderRadius: 0,
@@ -45,9 +49,10 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           : {}
       }
     >
-      {isTourActive ? (
-        // <ChecklistDrawer />
+      {isJtbdTourActive ? (
         <JTBDChecklistDrawer />
+      ) : isTourActive ? (
+        <ChecklistDrawer />
       ) : (
         <SidebarPrimary
           {...props}
@@ -55,7 +60,7 @@ export const Sidebar: React.FC<ProfileOptionsProps> = (props) => {
           selectedKey={selectedKey}
         />
       )}
-      {selectedKey !== 'home' && !isTourActive && (
+      {selectedKey !== 'home' && !isJtbdTourActive && !isTourActive && (
         <SidebarSecondary selectedKey={selectedKey} />
       )}
     </div>

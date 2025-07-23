@@ -7,11 +7,13 @@ import {
   flexRender,
   ColumnDef,
 } from '@tanstack/react-table';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const ProductsTable: React.FC<{
   columns: ColumnDef<ProductVariants, any>[];
   data: any[];
-}> = ({ columns, data }) => {
+  onClickParentSKU?: (productId: number) => void;
+}> = ({ columns, data, onClickParentSKU }) => {
   const table = useReactTable({
     data: data,
     columns: columns,
@@ -59,28 +61,63 @@ export const ProductsTable: React.FC<{
         </tr>
 
         {rows.map((row) => {
+          const onlyOneVariant = row?.length === 2;
           return (
             <>
               <tbody className="products-table-container">
-                {row.map((subRow) => {
+                {row.map((subRow, subRowIndex) => {
                   if (subRow.original.type === 'parent') {
                     return (
-                      <tr id={subRow.id}>
+                      <tr
+                        id={subRow.id}
+                        className={
+                          onlyOneVariant
+                            ? 'products-table-container-hide-parent'
+                            : ''
+                        }
+                        onClick={() =>
+                          onClickParentSKU &&
+                          onClickParentSKU(subRow?.original?.productId)
+                        }
+                      >
                         <td
                           colSpan={columns.length}
                           className="seller-font-size-small primary-font-semibold"
                         >
-                          {subRow?.original?.parentSku
-                            ? `SKU: ${subRow?.original?.parentSku}`
-                            : 'Parent SKU'}
+                          <div className="products-table-parent">
+                            <span>
+                              {subRow?.original?.parentSku
+                                ? `SKU: ${subRow?.original?.parentSku}`
+                                : ''}
+                            </span>
+                            {' - '}
+                            <div className="products-table-link">
+                              <span>Preview </span>
+                              <img src={SHARED_SVGS.ExternalLinkBlueIcon} />
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     );
                   }
                   return (
-                    <tr key={subRow.id}>
+                    <tr
+                      key={subRow.id}
+                      className={
+                        onlyOneVariant
+                          ? 'products-table-container-only-variant-row'
+                          : ''
+                      }
+                    >
                       {subRow.getVisibleCells().map((cell: any) => (
-                        <td key={cell.id}>
+                        <td
+                          key={cell.id}
+                          className={
+                            onlyOneVariant
+                              ? 'products-table-container-only-variant'
+                              : ''
+                          }
+                        >
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext()
@@ -98,56 +135,6 @@ export const ProductsTable: React.FC<{
             </>
           );
         })}
-
-        {/* <tbody className="products-table-container">
-          <tr>
-            <td
-              colSpan={columns.length}
-              className="seller-font-size-small primary-font-semibold"
-            >
-              SKU: US0000
-            </td>
-          </tr>
-          {Array.from({ length: 3 })?.map(() => {
-            return (
-              <tr>
-                <td>Image</td>
-                <td>Title + SKU + Tags</td>
-                <td>Tax</td>
-                <td>Price</td>
-                <td>Margin</td>
-                <td>Count</td>
-                <td>Status</td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tr>
-          <td colSpan={columns.length}></td>
-        </tr>
-        <tbody className="products-table-container">
-          <tr>
-            <td
-              colSpan={columns.length}
-              className="seller-font-size-small primary-font-semibold"
-            >
-              SKU: BH0000
-            </td>
-          </tr>
-          {Array.from({ length: 4 })?.map(() => {
-            return (
-              <tr>
-                <td>Image</td>
-                <td>Title + SKU + Tags</td>
-                <td>Tax</td>
-                <td>Price</td>
-                <td>Margin</td>
-                <td>Count</td>
-                <td>Status</td>
-              </tr>
-            );
-          })}
-        </tbody> */}
       </table>
     </div>
   );

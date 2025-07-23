@@ -1,7 +1,10 @@
 import { zonoApi } from '../api';
 import {
+  BulkProductUpdateRequest,
   CreateProductRequest,
   CreateProductResponse,
+  GenerateProductCatalogPDFRequest,
+  GenerateProductCatalogPDFResponse,
   getProductDetailsRequest,
   getProductDetailsResponse,
   ParseImageToProductsRequest,
@@ -100,6 +103,31 @@ const ProductApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    bulkUpdateProducts: builder.mutation<
+      CreateProductResponse[],
+      BulkProductUpdateRequest
+    >({
+      query: ({ sellerWorkspaceId, ...body }) => ({
+        url: `hub/commerce-v2/products/bulk/${sellerWorkspaceId}`,
+        method: 'POST',
+        body,
+        params: { sellerWorkspaceId },
+      }),
+    }),
+    generateProductCatalogPDF: builder.mutation<
+      GenerateProductCatalogPDFResponse,
+      GenerateProductCatalogPDFRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/catalogue/generate/pdf/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
@@ -110,4 +138,6 @@ export const {
   useParseImageToProductsMutation,
   useGetProductDetailsMutation,
   useCreateUpdateProductMutation,
+  useBulkUpdateProductsMutation,
+  useGenerateProductCatalogPDFMutation,
 } = ProductApi;

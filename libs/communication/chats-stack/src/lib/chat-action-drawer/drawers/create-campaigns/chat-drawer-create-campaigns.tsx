@@ -14,6 +14,7 @@ import {
   ActiveCampaignView,
   CampaignMessage,
   MultiToastType,
+  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
 import { ProductDetails } from './product-details';
@@ -153,7 +154,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
-  } = useTemplates();
+  } = useTemplates(CampaignActionType.TEMPLATE_VIEW);
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (

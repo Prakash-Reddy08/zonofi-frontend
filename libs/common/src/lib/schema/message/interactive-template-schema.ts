@@ -61,7 +61,7 @@ const flowActionParameterSchema = z.object({
     .optional(),
 });
 
-const flowActionSchema = z.object({
+export const flowActionSchema = z.object({
   name: z.string(),
   parameters: flowActionParameterSchema,
 });
@@ -96,7 +96,7 @@ const parametersSchema = z.object({
   url: z.string(),
 });
 
-const ctaUrlSchema = z.object({
+export const ctaUrlSchema = z.object({
   name: z.string(),
   parameters: parametersSchema,
 });

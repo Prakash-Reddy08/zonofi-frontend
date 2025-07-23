@@ -1,6 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { usePushNotificationService } from '@zonofi/seller-utilities';
-import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import {
   dispatch,
   getIsAuthenticated,
@@ -16,8 +15,10 @@ import {
   getUserId,
   getWorkspaces,
   getWorkspace,
-  updateIsTourActive,
+  updateIsJTBDTourActive,
   getTourDataFromFirbase,
+  getJTBDDataFromFirebase,
+  JTBDTourData,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -29,8 +30,9 @@ import {
   getTourProgress,
   initializeUserChecklist,
   initializeUserWorkspace,
+  fetchJTBDData,
 } from '@zonofi/seller-tour-stack';
-import { fetchJTBDData, WelcomeModal } from '@zonofi/seller-tour-stack';
+import { LoadingSpinner } from '@zonofi/shared';
 
 declare global {
   interface Window {
@@ -47,6 +49,7 @@ export const HomeLayout: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const dataFromFirebase = useAppSelector(getTourDataFromFirbase);
+  const jtbdDataFromFirebase = useAppSelector(getJTBDDataFromFirebase);
 
   const userId = useAppSelector(getUserId);
   const [updateFCMToken] = useUpdateFCMTokenMutation();
@@ -54,7 +57,7 @@ export const HomeLayout: React.FC = () => {
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
   const [newSellerName, setNewSellerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
-  const [openWelcomeModal, setOpenWelcomeModal] = useState<boolean>(true);
+  const [jtbdData, setJtbdData] = useState<JTBDTourData>(null);
 
   const workspace = useAppSelector(getWorkspace);
   const workspaces = useAppSelector(getWorkspaces);
@@ -74,6 +77,14 @@ export const HomeLayout: React.FC = () => {
     }
     return false;
   }, [dataFromFirebase]);
+
+  const events = useMemo(
+    () =>
+      jtbdData?.groups?.flatMap((group) =>
+        group?.items?.map((item) => item?.event)
+      ),
+    [jtbdData]
+  );
 
   const showHomeScreenTour = useMemo(() => {
     if (workspace && workspaces && USER_ID) {
@@ -127,6 +138,30 @@ export const HomeLayout: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    const data = jtbdDataFromFirebase?.[0];
+    const jtbdData = {
+      title: data?.title,
+      groups: data?.groups?.map((group) => {
+        return {
+          title: group?.title,
+          order: group?.order,
+          items: group?.items?.map((item) => {
+            return {
+              title: item?.title,
+              event: item?.event,
+              order: item?.order,
+              stepId: item?.stepId,
+              tooltipConfig: item?.tooltipConfig,
+              navigateUrl: item?.navigateUrl,
+            };
+          }),
+        };
+      }),
+    };
+    setJtbdData(jtbdData);
+  }, [jtbdDataFromFirebase]);
+
+  useEffect(() => {
     if (Notification.permission === 'granted') {
       updateToken();
     }
@@ -138,43 +173,36 @@ export const HomeLayout: React.FC = () => {
         try {
           await initializeUserChecklist(userId);
           await initializeUserWorkspace(userId);
-          fetchJTBDData().then((data) => {
-            console.log('JTBD Data:', data);
-          });
+          fetchJTBDData();
           setIsLoading(false);
+          console.log('fetching data for tour from firebase');
           getTourProgress();
         } catch (error) {
           console.error('Error fetching data:', error);
           setIsLoading(false);
           getTourProgress();
-          fetchJTBDData().then((data) => {
-            console.log('JTBD Data:', data);
-          });
+          fetchJTBDData();
         }
       };
 
       fetchData();
       console.log('making tour false in useChecklistCard for home-screen');
-      dispatch(updateIsTourActive(false));
+      dispatch(updateIsJTBDTourActive(false));
     }
   }, []);
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="app-loading">
+          <LoadingSpinner size={'large'} />
+        </div>
+      }
+    >
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
       ) : showHomeScreenTour ? (
-        <>
-          {openWelcomeModal && (
-            <WelcomeModal
-              onClose={() => {
-                setOpenWelcomeModal(false);
-              }}
-              tradeName={workspace?.spaceName ?? ''}
-            />
-          )}
-          <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
-        </>
+        <HomeScreenNew newSellerName={newSellerName} isLoading={isLoading} />
       ) : (
         <CompanyHome />
       )}

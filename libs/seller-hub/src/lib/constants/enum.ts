@@ -13,6 +13,7 @@ export enum OrderStatusEnum {
 export enum DividerColorVariant {
   DEFAULT = 'default',
   PRIMARY = 'primary',
+  SECONDARY = 'secondary',
 }
 
 export enum CatalogueView {
@@ -37,5 +38,65 @@ export enum PromotionTypes {
   BUYXGETY = 'buy_x_get_y_free',
 }
 
+export enum PricingType {
+  CUSTOMER = 'customer',
+  CFA = 'cfa',
+}
+
+export enum PaymentStatusEnum {
+  SENT = 'SNT',
+  CONFIRMED = 'CNF',
+  PAID = 'P',
+  FAILED = 'F',
+  CANCELLED = 'N',
+}
+
+export enum PaymentDoctypeEnum {
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+}
+
+export enum PaymentModeEnum {
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
+}
+
+export enum PaymentModeType {
+  CHQ = 'Cheque',
+  DD = 'Demand Draft',
+  BNTR = 'Bank Transfer',
+  CASH = 'Cash',
+  UPI = 'UPI',
+  CREDIT_CARD = 'Credit/Debit Card',
+}
+
+export enum PaymentFieldKeys {
+  PAYMENT_MODE = 'paymentMode',
+  PAYMENT_DATE = 'paymentDate',
+  AMOUNT_PAID = 'amountPaid',
+  PAYMENT_TIME = 'paymentTime',
+  PAYMENT_REFERENCE_CODE = 'paymentRefCode',
+  BANK_NAME = 'bankName',
+  BANK_ACCOUNT_NUMBER = 'bankAccountNumber',
+  NARRATION = 'narration',
+  UPI_ID = 'upiId',
+  INSTRUMENT_NUMBER = 'instrumentNumber',
+  PAYMENT_TYPE = 'paymentType',
+  BANK_REFERENCE = 'bankReference',
+  CARD_NUMBER = 'cardNumber',
+  CARD_TYPE = 'cardType',
+  PAYMENT_PROVIDER = 'paymentProvider',
+}
+
 export type DiscountType = 'percent' | 'direct';
 export type OrderDiscountLevel = 'item' | 'order';
+export type SelectionModeType = 'single' | 'multiple';

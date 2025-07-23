@@ -140,6 +140,16 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  facetValues: {
+    id: number;
+    code: string;
+    name: string;
+    facet: {
+      id: number;
+      code: string;
+      name: string;
+    };
+  }[];
 }
 
 export interface TaxLine {
@@ -196,6 +206,11 @@ export interface POLineData {
   assetUrl: string;
   freeQuantity: number;
   promotionName: string;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
 export interface PoFile {
@@ -889,6 +904,7 @@ export interface ListOrderRequest {
     startDate?: string;
     endDate?: string;
     includeSummary?: boolean;
+    orderLine?: any[];
     filterModel?: {
       divisionIds?: string[];
       headDivisionIds?: string[];
@@ -1060,6 +1076,7 @@ export interface OrderFilterRequest {
 export interface OrderFilterResponse {
   status: {
     status: string;
+    statusCount: number;
   }[];
   divisions: {
     divisionId: string;
@@ -1087,4 +1104,10 @@ export interface OrderFilterResponse {
   userType: {
     [key: string]: string;
   };
+}
+
+export interface OrderSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
 }

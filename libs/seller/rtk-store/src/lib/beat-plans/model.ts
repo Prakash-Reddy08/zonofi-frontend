@@ -1,4 +1,5 @@
 import { CustomerGroupType } from '../groups';
+import { ThreadListChannel } from '../thread';
 
 export enum BeatPlanFrequency {
   Weekly = 'Weekly',
@@ -340,6 +341,8 @@ interface CustomerSchedulePagination {
   hasPreviousPage: boolean;
   startIndex: number;
   endIndex: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface CustomerScheduleData {
@@ -354,6 +357,7 @@ export interface CustomerScheduleData {
   beatPlanId: string;
   beatPlanScheduleRouteId: string;
   beatPlanScheduleCustomerId: string;
+  activity?: ThreadListChannel;
 }
 
 export interface RouteScheduleResponse {
@@ -461,12 +465,12 @@ export interface GetBeatPlanScheduleItem {
     name: string;
     description: string;
     workspaceId: string;
-    customerGroupType: string;
+    customerGroupType: CustomerGroupType;
     parentId: string;
     emojiId: string;
   };
   routes?: {
-    customerGroupType: string;
+    customerGroupType: CustomerGroupType;
     emojiId: string;
     id: string;
     name: string;
@@ -517,4 +521,123 @@ export interface GetBeatBlanByIdResponse {
 export interface GetBeatBlanByIdRequest {
   beatPlanId: string;
   sellerWorkspaceId: string;
+}
+
+export interface BeatPlanItem {
+  id: string;
+  beatPlanId: string;
+  scheduleDate: string;
+  dayName: string;
+  scheduleStatus: string;
+  visitOrder: number;
+  notes: null;
+  scheduleTime: null;
+  customerId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  customerCompanyName: string;
+  customerPhysicalAddress: null;
+  customerCode: null;
+  customerGstin: null;
+  customerIsActive: boolean;
+  teamMemberId: string;
+  teamMemberName: string;
+  teamMemberPhone: string;
+  teamMemberEmail: string;
+  teamMemberEmployeeCode: string;
+  teamMemberDesignation: null;
+  teamMemberHQCode: null;
+  dynamicSegments: {
+    segmentId: string;
+    segmentName: string;
+  }[];
+  visit: {
+    id: string;
+    status: string;
+    customerId: string;
+    checkInTime: string;
+    checkOutTime: string;
+    date: string;
+  }[];
+  customerGroupRoutes: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: CustomerGroupType;
+    emojiId: string;
+  }[];
+  customerGroupSegments: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: CustomerGroupType;
+    emojiId: string;
+  }[];
+}
+
+export interface GetBeatPlansResponse {
+  data: BeatPlanItem[];
+  pagination: {
+    currentPage: number;
+    pageSize: number;
+    totalItems: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+    startRecord: number;
+    endRecord: number;
+  };
+}
+
+export interface GetBeatPlansRequest {
+  sellerWorkspaceId: string;
+  body: {
+    startDate: string;
+    endDate: string;
+    pageNo?: number;
+    pageSize?: number;
+    folderId?: string;
+    customerGroupRouteIds?: string[];
+    customerIds?: string[];
+    teamMemberIds?: string[];
+    customerGroupSegmentIds?: string[];
+    isSendListView: boolean;
+  };
+}
+
+export interface BeatPlanCalenderTeamMember {
+  teamMemberId: string;
+  teamMemberName: string;
+  teamMemberPhone: string;
+  teamMemberEmail: string;
+  teamMemberEmployeeCode: string;
+  teamMemberDesignation: string;
+  teamMemberHQCode: string;
+  Routes: {
+    id: string;
+    name: string;
+    description: string;
+    customerGroupType: string;
+    emojiId: string;
+  }[];
+  customers: {
+    customerCode: string;
+    customerCompanyName: string;
+    customerEmail: string;
+    customerId: string;
+    customerName: string;
+    customerPhone: string;
+    scheduleStatus: string;
+    visitOrder: number;
+  }[];
+}
+
+export interface BeatPlanCalenderItem {
+  date: string;
+  teamMemberData: BeatPlanCalenderTeamMember[];
+}
+
+export interface GetBeatPlanCalenderResponse {
+  data: BeatPlanCalenderItem[];
 }

@@ -37,6 +37,8 @@ export interface ProductsRequestBody {
   sortBy?: string;
   customerId?: string;
   productVariantIds?: number[];
+  groupByProduct?: boolean;
+  schemeType?: string[];
 }
 
 export interface CategoryFilterItem {
@@ -247,6 +249,9 @@ export interface CatalogListData {
   isLoading?: boolean;
   categories?: ProductVariantCategory[];
   productId: number;
+  pvIds: number[];
+  accQty: number;
+  facets: Facets[];
 }
 
 export interface ProductVariantCategory {
@@ -388,6 +393,8 @@ export enum ProductCardVariant {
   ORDER_REPLACE = 'order-replace',
   STOCK = 'stock',
   EDIT_PRICE = 'edit-price',
+  SHARE_PRODUCT = 'share-product',
+  VIEW_PRODUCT = 'view-product',
 }
 
 export interface CreateProductResponse {
@@ -509,4 +516,23 @@ interface Categories {
 interface ProductAttribute {
   baseUom: string;
   packSize: number;
+}
+
+export interface BulkProductUpdateRequest {
+  sellerWorkspaceId: string;
+  items: Omit<CreateProductRequest, 'workspaceId'>[];
+}
+
+export enum SelectedTemplateType {
+  PARENT_PRODUCT_CATALOGUE = 'parent_product_catalogue',
+  PRODUCT_CATALOGUE = 'product_catalogue',
+  CATALOGUE_LIST_VIEW = 'catalogue_List_View',
+}
+
+export type GenerateProductCatalogPDFResponse = string;
+export interface GenerateProductCatalogPDFRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: { templateName: SelectedTemplateType; productVariantIds: string[] };
 }

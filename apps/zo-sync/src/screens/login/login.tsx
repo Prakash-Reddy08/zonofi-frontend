@@ -16,7 +16,7 @@ import {
   updateSelectedErpType,
   useGetErpColumnMappingMutation,
 } from '@zonofi/sync-store';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
 import TimerComponent from '../otp/timeComponent';
 import { View, StyleSheet } from 'react-native';
@@ -92,7 +92,7 @@ export const Login: React.FC = () => {
     }
   };
 
-  const fetchBatchDetails = (sellerWorkspaceId) => {
+  const fetchBatchDetails = async (sellerWorkspaceId) => {
     try {
       erpSettings({ params: { sellerWorkspaceId } })
         ?.unwrap()
@@ -126,14 +126,29 @@ export const Login: React.FC = () => {
             }, 100);
 
             if (res?.erpSystemCode === 'TALLY') {
-              navigate('/home?screen=companies');
+              // @ts-ignore
+              window.electron
+                ?.getPreferences()
+                .then((preferences) => {
+                  const ipAddress = preferences?.settings?.ipAddress;
+
+                  if (isEmpty(ipAddress)) {
+                    navigate('/home?screen=settings');
+                  } else {
+                    navigate('/home?screen=companies');
+                  }
+                })
+                .catch((error) => {
+                  console.error('Error fetching preferences:', error);
+                  navigate('/home?screen=companies');
+                });
             } else if (res?.erpSystemCode === 'CUSTOM') {
               fetchMasterMappings(sellerWorkspaceId)
                 ?.then((result) => {
                   if (result) {
                     navigate('/home?screen=syncHistory');
                   } else {
-                    navigate('/CustomInstruction');
+                    navigate('/syncfile');
                   }
                 })
                 ?.catch((err) => {

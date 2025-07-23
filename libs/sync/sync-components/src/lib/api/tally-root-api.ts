@@ -140,6 +140,9 @@ export const TallyAPIProductsCustomers = async ({
         productsResponse = data.productsResponse;
       }
     }
+    if (customerGroupsResponse) {
+      productCustomerResponses.push(customerGroupsResponse);
+    }
 
     if (customersResponse) {
       productCustomerResponses.push(customersResponse);

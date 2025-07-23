@@ -305,7 +305,11 @@ export const useCustomersList = (props: CustomersListProps) => {
 
   useEffect(() => {
     getCustomerList();
-  }, [pageNo, pageSize, !openCampaignDrawer ? appliedFilters : null]);
+  }, [
+    pageNo,
+    pageSize,
+    !_.isUndefined(appliedFilters) ? appliedFilters : null,
+  ]);
 
   useEffect(() => {
     setPageNo(1);
