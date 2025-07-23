@@ -87,6 +87,44 @@ export const useSyncData = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
+      const companyGuidPrev = pref?.settings?.companyGuidPrev;
+      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
+      const isDisconnectedCompany = disconnectedCompanies.some(
+        (company) => company.guid === companyGuidPrev
+      );
+
+      if (isDisconnectedCompany) {
+        console.log('Company is disconnected, skipping sync');
+        setIsSyncing(false);
+        return;
+      }
+
+      if (!selectedCompany && !pref?.settings?.companyName) {
+        try {
+          const { name, guid } = await getActiveCompanyInfo(pref);
+          if (name && guid) {
+            // @ts-ignore
+            await window.electron?.setPreferences({
+              ...pref,
+              settings: {
+                ...pref?.settings,
+                companyName: name,
+                companyGuid: guid,
+              },
+            });
+            // @ts-ignore
+            pref.settings = (await window.electron?.getPreferences()).settings;
+            selectedCompany = { name, guid };
+          } else {
+            setIsSyncing(false);
+            return;
+          }
+        } catch (error) {
+          setIsSyncing(false);
+          return;
+        }
+      }
+
       if (!pref?.settings?.companyGuidPrev && fromButton) {
         const companyName = pref?.settings?.companyName;
         setCompanyNameFromPref(companyName);
@@ -175,6 +213,49 @@ export const useSyncData = () => {
     try {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
+
+      // Check if current company is disconnected
+      const companyNamePrev = configOrder?.settings?.companyNamePrev;
+      const disconnectedCompanies =
+        configOrder?.settings?.disconnectedCompanies || [];
+      const isDisconnectedCompany = disconnectedCompanies.some(
+        (company) => company.name === companyNamePrev
+      );
+
+      if (isDisconnectedCompany) {
+        console.log('Company is disconnected, skipping sync');
+        setIsSyncing(false);
+        return;
+      }
+
+      if (!selectedCompany && !configOrder?.settings?.companyName) {
+        try {
+          const { name, guid } = await getActiveCompanyInfo(configOrder);
+          if (name && guid) {
+            // @ts-ignore
+            await window.electron?.setPreferences({
+              ...configOrder,
+              settings: {
+                ...configOrder?.settings,
+                companyName: name,
+                companyGuid: guid,
+              },
+            });
+            configOrder.settings = // @ts-ignore
+              (await window.electron?.getPreferences()).settings;
+            selectedCompany = { name, guid };
+          } else {
+            toast.error(
+              'No active company found in Tally. Please ensure Tally is running and a company is open.'
+            );
+            setIsSyncing(false);
+            return;
+          }
+        } catch (error) {
+          setIsSyncing(false);
+          return;
+        }
+      }
 
       if (!configOrder?.settings?.companyGuidPrev && fromButton) {
         const companyName = configOrder?.settings?.companyName;
