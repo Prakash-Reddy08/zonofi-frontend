@@ -177,10 +177,10 @@ export const useSyncData = () => {
       const configOrder = await window.electron?.getPreferences();
 
       if (!configOrder?.settings?.companyGuidPrev && fromButton) {
-        toast.error('hi', {
-          position: 'top-right',
-          autoClose: 3000,
-        });
+        const companyName = configOrder?.settings?.companyName;
+        setCompanyNameFromPref(companyName);
+        setShowCompanyGuidDialog(true);
+        setIsSyncing(false);
         return;
       }
 
