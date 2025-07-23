@@ -37,7 +37,10 @@ export interface ChipDataItem {
 export interface FieldState {
   key: string;
   label: string;
+  type?: string;
+  prefix?: string;
   value?: string;
+  required?: boolean;
 }
 
 export interface MediaItem {
@@ -52,3 +55,6 @@ export interface PaymentDetailsState {
   paymentMedia: MediaItem[];
   paymentInvoice: Invoice[];
 }
+
+export type PaymentDetailValue = string | number | undefined;
+export type PaymentDetailsMap = Record<string, PaymentDetailValue>;

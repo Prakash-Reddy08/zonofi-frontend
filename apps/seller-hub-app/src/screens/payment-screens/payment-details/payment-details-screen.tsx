@@ -3,16 +3,15 @@ import './payment-details-screen.scss';
 import {
   SVGS,
   View,
-  Text,
-  TouchableOpacity,
   CommonButton,
   usePaymentDetails,
-  SuccessModal,
-  CommonModal,
   PaymentDetailsSkeleton,
   PaymentCustomerInfo,
   PaymentMediaCard,
   PaymentDetailsCard,
+  PaymentModalGroup,
+  MediaItem,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -47,7 +46,14 @@ export const PaymentDetailsScreen: React.FC = () => {
         title: 'Payment Details',
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.BackArrow,
-        rightIcons: [{ icon: <ThreeDot color="#ffffff" />, onPress: () => {} }],
+        rightIcons: [
+          {
+            icon: <ThreeDot color="#ffffff" />,
+            onPress: () => {
+              navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
+            },
+          },
+        ],
       }}
     >
       {isLoading ? (
@@ -115,47 +121,17 @@ export const PaymentDetailsScreen: React.FC = () => {
           />
         </View>
       )}
-      <SuccessModal
-        open={successState}
-        onClose={() => setSuccessState(false)}
-        message={'Payment Accepted!'}
-        description={'You have successfully accepted the payment.'}
-        showShareButton={false}
-        onMainTextPress={onWhatsAppPress}
-        mainText="Go to WhatsApp"
-      />
-      <CommonModal
-        isVisible={showThreeDotModal}
-        title="Media File"
-        leftText="Close"
-        rightText="Cancel"
-        onLeftAction={() => setShowThreeDotModal(false)}
-        onRightAction={() => setShowThreeDotModal(false)}
-        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
-        children={
-          <View
-            className={`modal-image-container ${
-              modalState.showImage && 'image-centre'
-            }`}
-          >
-            {modalState?.showOption ? (
-              <TouchableOpacity
-                onPress={() =>
-                  setModalState({ showOption: false, showImage: true })
-                }
-                className="modal-view-image"
-              >
-                <img src={SVGS.ViewImage} />
-                <Text className="modal-view-image--text font-semibold">
-                  {'View Image'}
-                </Text>
-              </TouchableOpacity>
-            ) : (
-              <img src={selectedMedia?.path} className="modal-image" />
-            )}
-          </View>
+      <PaymentModalGroup
+        successState={successState}
+        threeDotState={showThreeDotModal}
+        selectedMedia={selectedMedia as MediaItem}
+        modalState={modalState}
+        onWhatsAppPress={onWhatsAppPress}
+        onCloseMediaModal={() => setShowThreeDotModal(false)}
+        onCloseSuccessModal={() => setSuccessState(false)}
+        onViewImagePress={() =>
+          setModalState({ showOption: false, showImage: true })
         }
-        showDivider
       />
     </ScreenWrapper>
   );
