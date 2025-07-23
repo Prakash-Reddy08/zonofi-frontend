@@ -8,9 +8,7 @@ export class SimpleLogManager {
   private lastWeek: string = '';
 
   constructor(userDataPath: string) {
-    // Use the app's installation directory for logs
-    const appPath = path.dirname(process.execPath);
-    this.logsFolder = path.join(appPath, 'Logs');
+    this.logsFolder = path.join(userDataPath, 'Logs');
     this.ensureLogsFolder();
     this.currentLogFile = this.getCurrentLogFile();
   }

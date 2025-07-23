@@ -54,6 +54,8 @@ export const useSyncData = () => {
       open: false,
       type: 'order',
     });
+  const [showCompanyGuidDialog, setShowCompanyGuidDialog] = useState(false);
+  const [companyNameFromPref, setCompanyNameFromPref] = useState('');
   const [orderLoading, setOrderLoading] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
@@ -75,7 +77,8 @@ export const useSyncData = () => {
   const SyncData = async (
     isManual?: boolean,
     skipCompanyCheck?: boolean,
-    selectedCompany?: Company
+    selectedCompany?: Company,
+    fromButton?: boolean
   ): Promise<void> => {
     console.log(`SyncData called at ${getCurrentTimestamp()} IST`);
     setIsSyncing(true);
@@ -83,6 +86,14 @@ export const useSyncData = () => {
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
+
+      if (!pref?.settings?.companyGuidPrev && fromButton) {
+        const companyName = pref?.settings?.companyName;
+        setCompanyNameFromPref(companyName);
+        setShowCompanyGuidDialog(true);
+        setIsSyncing(false);
+        return;
+      }
 
       const finalSelectedCompany = await handleCompanySelection(
         selectedCompany
@@ -144,7 +155,7 @@ export const useSyncData = () => {
         sellerWorkspaceId
       );
       await handleManualSyncCompletion(isManual);
-      handleNavigationAfterSync(erpSystemCode, config, navigate);
+      handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
     } catch (error) {
       console.error('Error in API calls or combining XML data:', error);
     } finally {
@@ -156,13 +167,22 @@ export const useSyncData = () => {
   const SyncOrder = async (
     isManual?: boolean,
     skipCompanyCheck?: boolean,
-    selectedCompany?: Company
+    selectedCompany?: Company,
+    fromButton?: boolean
   ): Promise<void> => {
     console.log(`SyncOrder called at ${getCurrentTimestamp()} IST sync_Order`);
 
     try {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
+
+      if (!configOrder?.settings?.companyGuidPrev && fromButton) {
+        toast.error('hi', {
+          position: 'top-right',
+          autoClose: 3000,
+        });
+        return;
+      }
 
       validateSalesOrderSettings(configOrder);
 
@@ -309,19 +329,19 @@ export const useSyncData = () => {
   };
 
   const handleCancelSync = async (): Promise<void> => {
-    // @ts-ignore
-    const pref = await window.electron?.getPreferences();
-
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...pref,
-      settings: {
-        ...pref?.settings,
-        companyName: pref?.settings?.companyNamePrev,
-      },
-    });
-
     setShowSyncConfirmation({ open: false, type: 'order' });
+    setIsSyncing(false);
+    setOrderLoading(false);
+  };
+
+  const handleCompanyGuidDialogConfirm = async (): Promise<void> => {
+    setShowCompanyGuidDialog(false);
+    await SyncData(true, false, null, false);
+  };
+
+  const handleCompanyGuidDialogCancel = (): void => {
+    setShowCompanyGuidDialog(false);
+    setIsSyncing(false);
   };
 
   return {
@@ -333,8 +353,12 @@ export const useSyncData = () => {
     checkCompanyName,
     orderLoading,
     showSyncConfirmation,
+    showCompanyGuidDialog,
+    companyNameFromPref,
     confirmCompany,
     setShowSyncConfirmation,
     handleCancelSync,
+    handleCompanyGuidDialogConfirm,
+    handleCompanyGuidDialogCancel,
   };
 };
