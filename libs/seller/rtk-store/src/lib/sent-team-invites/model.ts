@@ -218,6 +218,12 @@ export interface TeamInvitesRequest {
   senderWorkspaceId: string;
   invites: TeamInvites[];
 }
+export interface DeleteTeaMemberRequest {
+  teamId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
 
 export interface TeamInvites {
   name: string;
