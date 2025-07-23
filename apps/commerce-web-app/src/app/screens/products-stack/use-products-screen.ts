@@ -48,6 +48,8 @@ import {
   getSearchActive,
   ScreenNameEnums,
   isOpenDrawerParentProps,
+  useGenerateCatalogPDFMutation,
+  SelectedTemplateType,
 } from '@zonofi/seller-rtk-store';
 import { HeaderFeatures, ToastType } from '@zonofi/seller-design-system';
 import {
@@ -93,6 +95,8 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const [downloadProductsListFile, downloadProductsListFileResponse] =
     useLazyDownloadGeneratedProductListQuery();
+  const [generateCatalogPDFReq, generateCatalogPDFRes] =
+    useGenerateCatalogPDFMutation();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -157,8 +161,15 @@ export const useProductScreen = ({ extraComponents }) => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
+  const [shareCatalogueOpen, setShareCatalogueOpen] = useState<boolean>(false);
+  const [openTemplateDrawer, setOpenTemplateDrawer] = useState<boolean>(false);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const [categoryActionType, setCategoryActionType] = useState<string>('');
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<SelectedTemplateType | null>(null);
+  const [isGenerationSuccess, setIsGenerationSuccess] =
+    useState<boolean>(false);
+  const [isGenerationFailed, setIsGenerationFailed] = useState<boolean>(false);
   const loggedInUserType = useGetLoggedInUserType();
   const tabs = [
     { tabName: 'Products', tabIcon: '' },
@@ -275,6 +286,33 @@ export const useProductScreen = ({ extraComponents }) => {
   const onSelectPage = (pageSize: number) => {
     // dispatch(updatePaginationKey(pageSize));
     updatePreferences({ pageSize, pageNo: 1 });
+  };
+
+  const onOpenTemplateDrawer = () => {
+    setOpenTemplateDrawer(true);
+  };
+
+  const onCloseTemplateDrawer = () => {
+    setOpenTemplateDrawer(false);
+  };
+
+  const closeTemplateFooter = () => {
+    setShareCatalogueOpen(false);
+  };
+
+  const generateCataloguePDF = () => {
+    const productVariantIds = selectedIds.map((num) => num.toString());
+
+    generateCatalogPDFReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        templateName: selectedTemplate,
+        productVariantIds: productVariantIds,
+      },
+    });
+    setOpenTemplateDrawer(false);
   };
 
   const postAddToCartItems = () => {
@@ -999,7 +1037,15 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [disableEnableProductResponse]);
   useEffect(() => {
     setSelectedIds([]);
-  }, [enableProducts, disableProducts]);
+  }, [enableProducts, disableProducts, shareCatalogueOpen]);
+
+  useEffect(() => {
+    if (generateCatalogPDFRes?.isSuccess) {
+      setIsGenerationSuccess(true);
+    } else if (generateCatalogPDFRes?.isError) {
+      setIsGenerationFailed(true);
+    }
+  }, [generateCatalogPDFRes]);
 
   return {
     searchKey,
@@ -1085,5 +1131,21 @@ export const useProductScreen = ({ extraComponents }) => {
     onClickParentSKU,
     selectedVariantsIds,
     setSelectedVariantsIds,
+    shareCatalogueOpen,
+    setShareCatalogueOpen,
+    openTemplateDrawer,
+    setOpenTemplateDrawer,
+    onOpenTemplateDrawer,
+    onCloseTemplateDrawer,
+    generateCataloguePDF,
+    closeTemplateFooter,
+    selectedTemplate,
+    setSelectedTemplate,
+    isGeneratingPDF: generateCatalogPDFRes?.isLoading,
+    isGenerationSuccess,
+    isGenerationFailed,
+    setIsGenerationFailed,
+    setIsGenerationSuccess,
+    generatedPdfLink: generateCatalogPDFRes?.data,
   };
 };
