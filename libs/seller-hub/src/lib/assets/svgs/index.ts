@@ -71,6 +71,8 @@ import CopyIcon from './copy-icon.svg';
 import Download from './download.svg';
 import Retry from './retry.svg';
 import SelectedRadio from './selectedRadio.svg';
+import InvoicePending from './pending-invoice.svg';
+import Seen from './seen.svg';
 
 export const SVGS = {
   SelectedRadio,
@@ -146,4 +148,6 @@ export const SVGS = {
   CopyIcon,
   Download,
   Retry,
+  InvoicePending,
+  Seen,
 };

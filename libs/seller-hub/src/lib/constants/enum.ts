@@ -43,6 +43,24 @@ export enum PricingType {
   CFA = 'cfa',
 }
 
+export enum InvoiceStatusEnum {
+  PENDING = 'pending',
+  PARTIAL = 'partial',
+  PAID = 'paid',
+  CANCELLED = 'cancelled',
+}
+
+export enum IssueStatusEnum {
+  OPEN = 'open',
+  CLOSED = 'closed',
+}
+
+export enum InvoiceInteractionStatus {
+  SEEN = 'seen',
+  ENGAGED = 'engaged',
+  SENT = 'sent',
+}
+
 export type DiscountType = 'percent' | 'direct';
 export type OrderDiscountLevel = 'item' | 'order';
 export type SelectionModeType = 'single' | 'multiple';

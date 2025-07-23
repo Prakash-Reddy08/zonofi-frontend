@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   Navigate,
   Route,
@@ -11,7 +11,6 @@ import {
   CatalogueView,
   defaultDateRangeValue,
   LoadingScreen,
-  SELLER_HUB_LOGIN_ROUTES,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -33,6 +32,7 @@ import {
   ProductShareScreen,
   PricingProductScreen,
   LoginSignupScreen,
+  InvoiceListScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -56,6 +56,7 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
+  logOut,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -100,9 +101,9 @@ export const AppNavigator: React.FC = () => {
 
   useEffect(() => {
     if (queryToken) {
+      dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
-      // dispatch(authenticate());
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      dispatch(authenticate());
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -138,7 +139,7 @@ export const AppNavigator: React.FC = () => {
             navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
-            workspaceId: String(sellerWorkspaceId),
+            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
             module: ConfigModule.CATALOGUE,
             rollback: false,
           })
@@ -306,6 +307,11 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
+
+          <Route
+            path={SELLER_WEBAPP_ROUTES.INVOICES_LIST}
+            element={<InvoiceListScreen />}
+          />
 
           <Route
             path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}

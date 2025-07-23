@@ -4,6 +4,7 @@ import IconButton from '@mui/material/IconButton';
 import CloseIcon from '@mui/icons-material/Close';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
+import PaymentsIcon from '@zonofi/svg-icons/payments.svg';
 import './side-drawer.scss';
 import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import {
