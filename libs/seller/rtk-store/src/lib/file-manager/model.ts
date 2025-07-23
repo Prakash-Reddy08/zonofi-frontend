@@ -67,6 +67,7 @@ export interface updateObj {
   action: string;
   type: string;
   suffix?: string;
+  subType?: string;
   documentType: string;
   tags?: string[];
   targetPath?: string;

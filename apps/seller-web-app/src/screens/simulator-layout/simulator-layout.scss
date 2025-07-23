@@ -1,0 +1,93 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.simulator-layout {
+  @include flexGap(row, 12px);
+  padding: 24px 40px;
+  flex: 1;
+
+  &-left {
+    @include flexGap(column, 16px);
+    padding: 24px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    width: 342px;
+
+    &-header {
+      @include flexGap(row, 16px);
+      align-items: center;
+
+      &-text {
+        font-size: 14px;
+        line-height: 20px;
+        color: #000000;
+      }
+
+      &-icon {
+        padding: 8px;
+        cursor: pointer;
+      }
+    }
+
+    &-seperator {
+      height: 1px;
+      width: 100%;
+      background-color: #d9d9d9;
+    }
+
+    &-body {
+      @include flexGap(column, 4px);
+      flex: 1;
+
+      &-heading {
+        color: #000000;
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      &-description {
+        font-size: 14px;
+        color: #595959;
+        line-height: 20px;
+        font-style: italic;
+      }
+    }
+  }
+
+  &-right {
+    @include flexGap(column, 36px);
+    border-radius: 16px;
+    padding: 24px;
+    background-color: #ffffff;
+    flex: 1;
+
+    &-header {
+      @include flexGap(row, 0px);
+      justify-content: space-between;
+      align-items: center;
+
+      &-text {
+        font-size: 16px;
+        color: #262626;
+        line-height: 22px;
+      }
+
+      &-chip {
+        font-size: 14px;
+        background-color: #1e855a;
+        padding: 8px 10px;
+        border-radius: 50px;
+        color: #ffffff;
+      }
+    }
+
+    &-body {
+      @include flexGap(column, 0px);
+      flex: 1;
+      align-items: center;
+    }
+  }
+}

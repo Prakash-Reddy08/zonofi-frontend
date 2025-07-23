@@ -411,6 +411,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
       );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
+      onChange('productsData', productsData);
     }
   }, [campaignProductsResponse]);
 

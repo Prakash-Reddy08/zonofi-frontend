@@ -15,8 +15,11 @@ export const principalUserConfig: Record<PrincipalUserColumnKey, ColumnConfig> =
     gst: {
       name: 'GST',
     },
+    accountStatus: {
+      name: 'Account Status',
+    },
     action: {
-      name: 'Workspace Auth Token',
+      name: 'Action',
       field: 'component',
       alignment: 'flex-end',
     },

@@ -5,6 +5,7 @@ import { AppNavigator } from '../navigation';
 import { persistor, store } from '@zonofi/zono-money-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { BrowserRouter } from 'react-router-dom';
+import { LoadingScreen } from '@zonofi/seller-hub';
 
 export function App() {
   let deferredPrompt: any;
@@ -29,7 +30,6 @@ export function App() {
       const { outcome } = await deferredPrompt.userChoice;
 
       console.log(`User response to the install prompt: ${outcome}`);
-      alert(`User response to the install prompt: ${outcome}`);
 
       // Clear the stored prompt
       deferredPrompt = null;
@@ -38,7 +38,7 @@ export function App() {
 
   return (
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
+      <PersistGate loading={<LoadingScreen />} persistor={persistor}>
         <BrowserRouter basename="/seller">
           <AppNavigator />
         </BrowserRouter>

@@ -53,6 +53,13 @@ interface CampaignFormProps {
   currentStep: string;
   actionType: CampaignActionType;
   getCampaignFrequencyText: () => string;
+  isTrialCampaign: boolean;
+  setSelectedTrialImage: React.Dispatch<React.SetStateAction<string>>;
+  selectedTrialImage: string;
+  trialImages: {
+    id: string;
+    uri: string;
+  }[];
 }
 
 export const CampaignForm: React.FC<CampaignFormProps> = ({
@@ -69,6 +76,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   currentStep,
   actionType,
   getCampaignFrequencyText,
+  isTrialCampaign,
+  setSelectedTrialImage,
+  selectedTrialImage,
+  trialImages,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -122,9 +133,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               </div>
             </div>
             <img
-              src={SHARED_SVGS.CloseCrossIcon}
+              src={SHARED_SVGS.TrashIcon}
               onClick={cancelUpload}
-              style={{ cursor: 'pointer', height: 12, width: 12 }}
+              style={{ cursor: 'pointer', height: 20, width: 20 }}
             />
           </div>
         );
@@ -135,15 +146,19 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             className="image-modal-uploaded-container"
             style={{
               backgroundImage: `url(${
-                fileData?.uri ? fileData?.uri : campaignData.imageUri
+                isTrialCampaign
+                  ? selectedTrialImage
+                  : fileData?.uri
+                  ? fileData?.uri
+                  : campaignData.imageUri
               })`,
             }}
           >
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CloseCrossIcon}
+                src={SHARED_SVGS.TrashIcon}
                 onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 12, width: 12 }}
+                style={{ cursor: 'pointer', height: 20, width: 20 }}
               />
             </div>
           </div>
@@ -160,12 +175,12 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </video>
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CloseCrossIcon}
+                src={SHARED_SVGS.TrashIcon}
                 onClick={cancelUpload}
                 style={{
                   cursor: 'pointer',
-                  height: 12,
-                  width: 12,
+                  height: 20,
+                  width: 20,
                   zIndex: 9999999,
                 }}
               />
@@ -394,6 +409,47 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Image" fontStyle="semibold" />
             </div>
             {renderUploadButton()}
+            {isTrialCampaign && _.isEmpty(selectedTrialImage) && (
+              <>
+                <div
+                  style={{
+                    backgroundColor: '#D9D9D9',
+                    height: 1,
+                    width: '100%',
+                    margin: '16px 0px',
+                  }}
+                />
+                <GetString
+                  text="Or use this sample images. Click to select"
+                  fontSize="12px"
+                  fontColor="#8C8C8C"
+                />
+                <div
+                  style={{
+                    ...globalStyles.displayFlex,
+                    ...globalStyles.flexRowAlCenter,
+                    gap: 16,
+                    ...globalStyles.mT12,
+                  }}
+                >
+                  {trialImages?.map((x) => (
+                    <img
+                      src={x?.uri}
+                      style={{
+                        height: 82,
+                        width: 126,
+                        border: '2px solid #D9D9D9',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => {
+                        setSelectedTrialImage(x?.uri);
+                      }}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
             <GetString
               text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
               fontSize="12px"

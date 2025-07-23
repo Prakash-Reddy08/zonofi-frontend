@@ -10,6 +10,7 @@ import {
   ChannelDetailsRequest,
   DispatchNoteParsedDataResponse,
   DispatchNoteParsedDataRequest,
+  InvoiceListRequest,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -19,6 +20,16 @@ export const invoiceApi = zonoApi.injectEndpoints({
         const { invoiceId, ...params } = arg;
         return {
           url: `invoiceservice/invoice/${invoiceId}?includePayment=true`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getInvoiceList: builder.query<InvoiceList, InvoiceListRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `invoiceservice/invoices/${workspaceId}`,
           method: 'GET',
           params: params,
         };
@@ -114,6 +125,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
 
 export const {
   useLazyGetInvoiceDetailsQuery,
+  useLazyGetInvoiceListQuery,
   useGetAllInvoiceMutation,
   useDownloadOrderInvoiceMutation,
   useCreateInvoiceMutation,

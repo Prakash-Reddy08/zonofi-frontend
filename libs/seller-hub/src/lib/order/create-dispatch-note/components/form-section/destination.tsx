@@ -161,7 +161,7 @@ const Destination = (props: DestinationProps) => {
           >
             {getImageIcon(
               dispatchNoteData.customerMaster
-                ? SVGS.CheckBoxZonoBlue
+                ? SVGS.CheckBoxBlue
                 : SVGS.UncheckedBox,
               '0px',
               '14px'

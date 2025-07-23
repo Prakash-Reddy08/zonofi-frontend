@@ -165,6 +165,7 @@ export const ZoTimePicker = (props: TimePickerProps) => {
               borderRadius: '6px',
             },
           },
+          width: '100%',
         }}
         shouldDisableTime={(val, view) =>
           enableAllMinutes ? false : !filterAvailableTime(val, view)

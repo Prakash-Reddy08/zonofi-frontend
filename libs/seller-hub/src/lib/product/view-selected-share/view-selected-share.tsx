@@ -37,18 +37,20 @@ export const ViewSelectedShare: React.FC<ViewShareSelectedProps> = () => {
           })}
         </View>
       </View>
-      <View className="view-selected-share-footer">
-        <View
-          className="view-selected-share-footer-btn"
-          onPress={() => {
-            navigate(SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE);
-          }}
-        >
-          <Text className="view-selected-share-footer-btn-text font-semibold">
-            Select Template
-          </Text>
+      {selectedProducts.length > 0 && (
+        <View className="view-selected-share-footer">
+          <View
+            className="view-selected-share-footer-btn"
+            onPress={() => {
+              navigate(SELLER_WEBAPP_SHARE_ROUTES.SELECT_SHARE_TEMPLATE);
+            }}
+          >
+            <Text className="view-selected-share-footer-btn-text font-semibold">
+              Select Template
+            </Text>
+          </View>
         </View>
-      </View>
+      )}
     </View>
   );
 };

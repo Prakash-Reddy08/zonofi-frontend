@@ -10,7 +10,6 @@ import {
   useGetAllInvoiceMutation,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/shared';
 import {
   AllInclusiveTable,
   LoadingSpinner,
@@ -24,6 +23,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { Z_SVGS } from '../assets';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface PendingInvoiceListProps {
   onContinue?: (
@@ -113,14 +113,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     },
   };
 
-  const columns = useReactTableCell(
-    tableConfig,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  const columns = useReactTableCell(tableConfig);
 
   const onCheckBoxPress = (item: Invoice) => {
     const selected = selectedInvoices.map((x) => x.id);

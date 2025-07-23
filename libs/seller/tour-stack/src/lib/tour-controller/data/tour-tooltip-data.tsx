@@ -412,6 +412,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -876,6 +882,12 @@ export const TourTooltipData = (
         offset: 0,
         floaterProps: {
           hideArrow: true,
+          styles: {
+            floaterOpening: {
+              left: '9px',
+              top: '0px',
+            },
+          },
         },
         content: (
           <div className="tour-guide-popup-container-content">
@@ -902,7 +914,6 @@ export const TourTooltipData = (
           step: 3,
           totalSteps: 3,
           tooltip: true,
-          arrowDirection: 'right-start',
           showBorder: true,
           tooltipButton: "I'll Fill it",
           onTooltipClick: (

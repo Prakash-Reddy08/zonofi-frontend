@@ -12,6 +12,7 @@ interface AddTagsDrawerProps {
   onSave: () => void;
   isLoading: boolean;
   documentType: string;
+  subType: string;
 }
 
 export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
@@ -22,6 +23,7 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
   onSave,
   isLoading,
   documentType,
+  subType,
 }) => {
   const documentTypeTags = {
     products: [
@@ -35,8 +37,18 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
       { label: 'Catalogs', id: 'catalogs' },
       { label: 'Scheme Flyers', id: 'schemeflyers' },
       { label: 'MSDS', id: 'msds' },
+      ...(subType === 'catalogue'
+        ? [
+            { label: 'Public Catalogue', id: 'public_catalogue' },
+            { label: 'Wholesale Catalogue', id: 'wholesale_catalogue' },
+            { label: 'Price List', id: 'price_list' },
+            { label: 'Retail Price List', id: 'retail_price_list' },
+            { label: 'Dealer Price List', id: 'dealer_price_list' },
+            { label: 'B2B Price List', id: 'b2b_price_list' },
+          ]
+        : []),
     ],
-    invoices: [
+    invoice: [
       { label: 'Sales Invoice', id: 'salesinvoice' },
       { label: 'Purchase Invoice', id: 'purchaseinvoice' },
       { label: 'Debit Note', id: 'debitnote' },
@@ -44,7 +56,7 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
       { label: 'Invoice Summary', id: 'invoicesummary' },
       { label: 'Tax Invoice', id: 'taxinvoice' },
     ],
-    payments: [
+    payment: [
       { label: 'Bank Receipt', id: 'bankreceipt' },
       { label: 'UPI Confirmation', id: 'upiconfirmation' },
       { label: 'Payment Advice', id: 'paymentadvice' },
@@ -64,10 +76,15 @@ export const AddTagsDrawer: React.FC<AddTagsDrawerProps> = ({
       { label: 'Index', id: 'index' },
       { label: 'User Guide', id: 'userguide' },
       { label: 'Private', id: 'private' },
+      { label: 'Public Catalogue', id: 'public_catalogue' },
+      { label: 'Wholesale Catalogue', id: 'wholesale_catalogue' },
+      { label: 'Price List', id: 'price_list' },
+      { label: 'Retail Price List', id: 'retail_price_list' },
+      { label: 'Dealer Price List', id: 'dealer_price_list' },
+      { label: 'B2B Price List', id: 'b2b_price_list' },
     ],
   };
-  console.log('documentType: ', documentType);
-  console.log('documentTypeTags: ', documentTypeTags[documentType]);
+
   return (
     <Drawer
       open={open}

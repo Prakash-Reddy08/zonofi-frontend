@@ -11,6 +11,15 @@ export const searchCriterias: SearchCriteriaItems[] = [
     },
   },
   {
+    id: 'invoiceId',
+    name: 'Invoices',
+    placeholder: 'Search by invoice number',
+    searchResults: [],
+    onSearch: () => {
+      console.log('Search by userId or Team Member');
+    },
+  },
+  {
     id: 'customerId',
     name: 'Customer',
     placeholder: 'Search by customer',
@@ -38,3 +47,19 @@ export const searchCriterias: SearchCriteriaItems[] = [
     },
   },
 ];
+
+export const searchCriteriasScreenMap: Record<string, string> = {
+  orders: 'searchKeyword',
+  invoices: 'invoiceId',
+  customers: 'customerId',
+  users: 'userId',
+  products: 'productVariantIds',
+};
+
+export const getSearchCriterias = (
+  screen: keyof typeof searchCriteriasScreenMap
+) => {
+  return searchCriterias.filter(
+    (criteria) => criteria.id === searchCriteriasScreenMap[screen]
+  );
+};

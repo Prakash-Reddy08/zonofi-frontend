@@ -16,6 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
+import PaymentIcon from '../../assets/svgs/payment.svg';
 import moment from 'moment';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
@@ -220,6 +221,25 @@ const DRAWER_ITEMS: DrawerItems[] = [
       {
         label: 'Share Catalog',
         route: SELLER_WEBAPP_SHARE_ROUTES.SHARE_AVAILABILTY,
+      },
+      {
+        label: 'Customer Pricing',
+        route: SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING,
+      },
+    ],
+  },
+  {
+    label: 'Payments',
+    icon: PaymentIcon,
+    isExpanded: false,
+    children: [
+      {
+        label: 'Accept Payment',
+        route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
+      },
+      {
+        label: 'Send Invoices',
+        route: SELLER_WEBAPP_ROUTES.INVOICES_LIST,
       },
     ],
   },

@@ -1075,6 +1075,7 @@ export interface GetCredentialsResponse {
     createdAt: string;
     updatedAt: string;
     clientId: string;
+    clientSecret: string;
     userId: string;
     teamMember?: {
       employeeName: string;

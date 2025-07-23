@@ -40,4 +40,5 @@ export const WABA_SETUP_ROUTES = {
   WABA_GENERATE_LINK: { path: '/wabaSetup/generateLink' },
   WABA_COPY_SHORT_LINK: { path: '/wabaSetup/copyShortLink' },
   WABA_SKIP_LAUNCH: { path: '/wabaSetup/skipLaunch' },
+  DEPLOY_AGENT_BOT_ADVANTAGES: { path: '/wabaSetup/botAdvantages' },
 };

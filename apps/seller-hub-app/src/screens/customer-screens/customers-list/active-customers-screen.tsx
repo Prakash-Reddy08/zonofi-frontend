@@ -95,6 +95,9 @@ export const ActiveCustomersScreen: React.FC = () => {
               onCustomerSelect={onCustomerItemPress}
               isFirst={index === 0}
               isLast={index === activeCustomer.length - 1}
+              selectionMode="multiple"
+              titleKey="customerName"
+              fallbackKeys={['companyName']}
             />
           ))}
           <View ref={lastItemRef} />
@@ -120,7 +123,6 @@ export const ActiveCustomersScreen: React.FC = () => {
           leftText="Close"
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
-          isVisible={showCalender}
           onRightAction={() => {
             resetRange();
             setDateRangeSelection(null);
