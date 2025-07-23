@@ -75,12 +75,12 @@ export const useOrderList = () => {
     orders: [],
   };
 
-  const { fetchSearchListApi } = useSearchListApi(
+  const { fetchSearchListApi } = useSearchListApi({
     fetchOrderSearchApi,
-    getCustomerSearchApi,
-    getTeamMemberSearchApi,
-    fetchProductSearchApi
-  );
+    fetchCustomerSearchApi: getCustomerSearchApi,
+    fetchTeamMemberSearchApi: getTeamMemberSearchApi,
+    fetchProductSearchApi,
+  });
 
   const updateStatusFilter = (status: string) => {
     setAppliedStatus(status ? [status] : []);

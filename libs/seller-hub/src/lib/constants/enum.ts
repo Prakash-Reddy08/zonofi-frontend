@@ -67,6 +67,7 @@ export enum PaymentStatusEnum {
   PAID = 'P',
   FAILED = 'F',
   CANCELLED = 'N',
+  DEFAULT = '',
 }
 
 export enum PaymentDoctypeEnum {

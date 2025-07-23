@@ -74,7 +74,7 @@ export const usePaymentList = () => {
     }));
 
     filters.unshift({
-      id: '',
+      id: PaymentStatusEnum.DEFAULT,
       value: 'All',
       selected: appliedStatus.length === 0,
     });
