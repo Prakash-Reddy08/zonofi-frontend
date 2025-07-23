@@ -1,4 +1,5 @@
 export const SELLER_WEBAPP_ROUTES = {
+  LOGIN: '/login',
   SURVEY_FORM: '/form',
   ERROR_SCREEN: '/error-screen',
   CUSTOMERS_LIST: '/active-customers',
@@ -20,6 +21,11 @@ export const SELLER_WEBAPP_ROUTES = {
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
+};
+
+export const SELLER_HUB_LOGIN_ROUTES = {
+  LOGIN: '/login',
+  VERIFY_OTP: '/verifyOtp',
 };
 
 export const SELLER_WEBAPP_SHARE_ROUTES = {

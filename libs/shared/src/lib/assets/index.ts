@@ -623,7 +623,24 @@ import ThumbnailView from './pngs/thumbnail-view.png';
 import ExcelView from './pngs/excel-view.png';
 import GenerationFailedImage from './pngs/generation-failed-image.png';
 import LoadingAnimationLottie from './lotties/loading_animation_lottie.json';
-
+import PublishOnWhatsapp from './pngs/publish-on-whatsapp.png';
+import PublishOnCtwa from './pngs/publish-on-ctwa.png';
+import FacebookWhiteIcon from './svgs/facebook-icon.svg';
+import WhatsappBlackIcon from './svgs/whatsapp-black.svg';
+import LeftArrowBlack from './svgs/left-arrow-black.svg';
+import WhatsappPhone from './pngs/whatsapp-phone.png';
+import FacebookPhone from './pngs/facebook-phone.png';
+import StatusBarIcons from './pngs/status-bar-icons.png';
+import BackBlueIcon from './svgs/back-blue-icon.svg';
+import VideoCallIcon from './svgs/video-call-icon.svg';
+import AudioCallIcon from './svgs/audio-call-icon.svg';
+import ProfileIcon from './pngs/profile-icon.png';
+import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
+import StickersBlueIcon from './svgs/stickers-blue-icon.svg';
+import AddMediaIcon from './svgs/add-blue-icon.svg';
+import EmptyProfile from './pngs/empty-profile.png';
+import FacebookLikes from './pngs/facebook-likes.png';
+import FacebookIcons from './pngs/facebook-icons.png';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -745,6 +762,16 @@ export const SHARED_PNGS = {
   ThumbnailView,
   ParentVariantView,
   GenerationFailedImage,
+  PublishOnWhatsapp,
+  PublishOnCtwa,
+  WhatsappPhone,
+  FacebookPhone,
+  StatusBarIcons,
+  ProfileIcon,
+  MobileWhatsappBackground,
+  EmptyProfile,
+  FacebookLikes,
+  FacebookIcons,
 };
 
 export const SHARED_SVGS = {
@@ -1253,6 +1280,14 @@ export const SHARED_SVGS = {
   BotIcon,
   PieIcon,
   AddCircleWhite,
+  FacebookWhiteIcon,
+  WhatsappBlackIcon,
+  LeftArrowBlack,
+  VideoCallIcon,
+  AudioCallIcon,
+  BackBlueIcon,
+  StickersBlueIcon,
+  AddMediaIcon,
 };
 
 export * from './svgs/sidebar-icons';

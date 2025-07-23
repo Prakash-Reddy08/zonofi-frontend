@@ -268,11 +268,12 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     let errorOccured = false;
     let presignedUrls: string[] = [];
     const uploadPromises = uploadedFiles.map(async (item, index) => {
+      console.log('uploaded file : ', item);
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'invoice',
         entityId: invoiceId,
-        mimeType: item?.file?.type,
+        mimeType: item?.type,
         subType: 'official',
         // sequenceNo: (index + 1).toString(),
       }).unwrap();

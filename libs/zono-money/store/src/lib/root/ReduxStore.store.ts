@@ -26,6 +26,9 @@ const persistConfig = {
 };
 
 const rootReducer = (state: any, action: any) => {
+  if (action.type === 'userAuth/logOut') {
+    return appReducer(undefined, action);
+  }
   return appReducer(state, action);
 };
 

@@ -5,3 +5,4 @@ export * from './survey-form-screen';
 export * from './pricing-screens';
 export * from './product-screens';
 export * from './payment-screens';
+export * from './login-screen';
