@@ -25,6 +25,8 @@ import {
   GetTeamMemberDetailResponse,
   AddPrincipalUserRequest,
   AddPrincipalUserResponse,
+  DeleteTeaMemberRequest,
+  DeleteTeamMemberResponse,
 } from './model';
 import { sentTeamInvitesSlice } from './slice';
 
@@ -100,6 +102,18 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
       invalidatesTags: ['TeamInvites'],
+    }),
+    deleteTeamMember: builder.mutation<
+      DeleteTeamMemberResponse,
+      DeleteTeaMemberRequest
+    >({
+      query(args) {
+        return {
+          url: `hub/orgs/api/team/${args.teamId}`,
+          method: 'DELETE',
+          params: args.params,
+        };
+      },
     }),
     addSupportUser: builder.mutation<any, any>({
       query(params) {
@@ -279,4 +293,5 @@ export const {
   useLazyTeamsSearchQuery,
   useLazyGetTeamMemberDetailQuery,
   useCretePrincipalUserMutation,
+  useDeleteTeamMemberMutation,
 } = sentTeamsInvitesApi;
