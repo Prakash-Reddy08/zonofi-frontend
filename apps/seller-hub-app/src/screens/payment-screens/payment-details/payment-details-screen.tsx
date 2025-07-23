@@ -12,6 +12,7 @@ import {
   usePaymentDetails,
   SuccessModal,
   CommonModal,
+  PaymentDetailsSkeleton,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -31,9 +32,12 @@ export const PaymentDetailsScreen: React.FC = () => {
     setSuccessState,
     onWhatsAppPress,
     onThreeDotPress,
-    showMedia,
-    setShowMedia,
+    showThreeDotModal,
+    setShowThreeDotModal,
     selectedMedia,
+    modalState,
+    setModalState,
+    isLoading,
   } = usePaymentDetails();
 
   return (
@@ -44,92 +48,95 @@ export const PaymentDetailsScreen: React.FC = () => {
         leftIcon: SVGS.BackArrow,
       }}
     >
-      <View className="payment-details-container">
-        {!isEmpty(paymentCustInfo) && (
-          <View className="payment-card-view">
-            <View className="payment-card-view--left">
-              <img src={SVGS.ProductCardIcon} />
-              <View className="payment-card-text">
-                <Text className="payment-card-text--ref font-semibold">
-                  {paymentCustInfo?.paymentRefCode ?? 'N/A'}
+      {isLoading ? (
+        <PaymentDetailsSkeleton />
+      ) : (
+        <View className="payment-details-container">
+          {!isEmpty(paymentCustInfo) && (
+            <View className="payment-card-view">
+              <View className="payment-card-view--left">
+                <img src={SVGS.ProductCardIcon} />
+                <View className="payment-card-text">
+                  <Text className="payment-card-text--ref font-semibold">
+                    {paymentCustInfo?.paymentRefCode ?? 'N/A'}
+                  </Text>
+                  {paymentCustInfo?.customerName && (
+                    <Text className="payment-card-text--customer font-semibold">{`By ${
+                      paymentCustInfo?.customerName ?? 'N/A'
+                    }`}</Text>
+                  )}
+                </View>
+              </View>
+              <StatusBadge
+                status={getPaymentStatusText(paymentCustInfo?.status ?? '')}
+                style={getPaymentStatusStyle(paymentCustInfo?.status ?? '')}
+              />
+            </View>
+          )}
+
+          {!isEmpty(mappedPaymentDetails.paymentMedia) && (
+            <View>
+              <View>
+                <Text className="payment-detail-header font-semibold">
+                  {'UPLOAD PAYMENT RECEIPT'}
                 </Text>
-                {paymentCustInfo?.customerName && (
-                  <Text className="payment-card-text--customer font-semibold">{`By ${
-                    paymentCustInfo?.customerName ?? 'N/A'
-                  }`}</Text>
-                )}
+                <Text className="payment-detail-sub-header font-regular">
+                  {
+                    'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
+                  }
+                </Text>
+              </View>
+
+              <View className="payment-details-media-container">
+                {mappedPaymentDetails.paymentMedia?.map((media) => (
+                  <View key={media.id} className="media-main-view">
+                    <View className="media-main-view--left">
+                      <img src={SVGS.CheckGreen} />
+                      <Text className="media-main-view--text font-regular">
+                        {media.name}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      className="media-main-view--dot"
+                      onPress={() => onThreeDotPress?.(media)}
+                    >
+                      <img src={SVGS.ThreeDot} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
               </View>
             </View>
-            <StatusBadge
-              status={getPaymentStatusText(paymentCustInfo?.status ?? '')}
-              style={getPaymentStatusStyle(paymentCustInfo?.status ?? '')}
-            />
-          </View>
-        )}
+          )}
 
-        {!isEmpty(mappedPaymentDetails.paymentMedia) && (
-          <View>
+          {!isEmpty(mappedPaymentDetails.paymentDetails) && (
             <View>
-              <Text className="payment-detail-header font-semibold">
-                {'UPLOAD PAYMENT RECEIPT'}
-              </Text>
-              <Text className="payment-detail-sub-header font-regular">
-                {
-                  'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
-                }
-              </Text>
-            </View>
+              <View>
+                <Text className="payment-detail-header font-semibold">
+                  {'PARSED PAYMENT DETAILS'}
+                </Text>
+                <Text className="payment-detail-sub-header font-regular">
+                  {
+                    'The information below is pre-populated from the uploaded image'
+                  }
+                </Text>
+              </View>
 
-            <View className="payment-details-media-container">
-              {mappedPaymentDetails.paymentMedia?.map((media) => (
-                <View key={media.id} className="media-main-view">
-                  <View className="media-main-view--left">
-                    <img src={SVGS.CheckGreen} />
-                    <Text className="media-main-view--text font-regular">
-                      {media.name}
+              <View className="payment-details-info-container">
+                {mappedPaymentDetails.paymentDetails?.map((item) => (
+                  <View key={item.key}>
+                    <Text className="payment-details-info-container--label font-semibold">
+                      {item?.label}
+                    </Text>
+                    <Text className="payment-details-info-container--value font-semibold">
+                      {item?.value}
                     </Text>
                   </View>
-                  <TouchableOpacity
-                    className="media-main-view--dot"
-                    onPress={() => onThreeDotPress?.(media)}
-                  >
-                    <img src={SVGS.ThreeDot} />
-                  </TouchableOpacity>
-                </View>
-              ))}
+                ))}
+              </View>
             </View>
-          </View>
-        )}
+          )}
 
-        {!isEmpty(mappedPaymentDetails.paymentDetails) && (
-          <View>
-            <View>
-              <Text className="payment-detail-header font-semibold">
-                {'PARSED PAYMENT DETAILS'}
-              </Text>
-              <Text className="payment-detail-sub-header font-regular">
-                {
-                  'The information below is pre-populated from the uploaded image'
-                }
-              </Text>
-            </View>
-
-            <View className="payment-details-info-container">
-              {mappedPaymentDetails.paymentDetails?.map((item) => (
-                <View key={item.key}>
-                  <Text className="payment-details-info-container--label font-semibold">
-                    {item?.label}
-                  </Text>
-                  <Text className="payment-details-info-container--value font-semibold">
-                    {item?.value}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
+          {/* {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
           <View>
             <View>
               <Text className="payment-detail-header font-semibold">
@@ -146,9 +153,10 @@ export const PaymentDetailsScreen: React.FC = () => {
               ))}
             </View>
           </View>
-        )}
-      </View>
-      {isPermittedToAcceptReject && (
+        )} */}
+        </View>
+      )}
+      {!isLoading && isPermittedToAcceptReject && (
         <View className="payment-details-buttons-view">
           <CommonButton
             text="Reject"
@@ -181,13 +189,37 @@ export const PaymentDetailsScreen: React.FC = () => {
         onMainTextPress={onWhatsAppPress}
         mainText="Go to WhatsApp"
       />
-      {showMedia && (
+      {showThreeDotModal && (
         <CommonModal
-          title="Media"
+          title="Media File"
           leftText="Close"
-          rightText=""
-          onLeftAction={() => setShowMedia(false)}
-          children={<View></View>}
+          rightText="Cancel"
+          onLeftAction={() => setShowThreeDotModal(false)}
+          onRightAction={() => setShowThreeDotModal(false)}
+          modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
+          children={
+            <View
+              className={`modal-image-container ${
+                modalState.showImage && 'image-centre'
+              }`}
+            >
+              {modalState?.showOption ? (
+                <TouchableOpacity
+                  onPress={() =>
+                    setModalState({ showOption: false, showImage: true })
+                  }
+                  className="modal-view-image"
+                >
+                  <img src={SVGS.ViewImage} />
+                  <Text className="modal-view-image--text font-semibold">
+                    {'View Image'}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <img src={selectedMedia?.path} className="modal-image" />
+              )}
+            </View>
+          }
           showDivider
         />
       )}

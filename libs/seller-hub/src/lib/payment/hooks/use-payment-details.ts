@@ -31,8 +31,13 @@ export function usePaymentDetails() {
   const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
     useConfirmPaymentTransactionMutation();
 
+  const [isLoading, setisLoading] = useState(true);
   const [successState, setSuccessState] = useState(false);
-  const [showMedia, setShowMedia] = useState(false);
+  const [showThreeDotModal, setShowThreeDotModal] = useState(false);
+  const [modalState, setModalState] = useState({
+    showOption: false,
+    showImage: false,
+  });
   const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
   const [paymentCustInfo, setPaymentCustInfo] = useState({
     paymentRefCode: '',
@@ -73,6 +78,7 @@ export function usePaymentDetails() {
       });
 
       setMappedPaymentDetails(mappedDetails);
+      setisLoading(false);
     }
   }, [paymentDetailsByIdResponse]);
 
@@ -164,7 +170,8 @@ export function usePaymentDetails() {
 
   const onThreeDotPress = (media: MediaItem) => {
     setSelectedMedia(media);
-    setShowMedia(true);
+    setShowThreeDotModal(true);
+    setModalState({ showOption: true, showImage: false });
   };
 
   return {
@@ -178,8 +185,11 @@ export function usePaymentDetails() {
     successState,
     onWhatsAppPress,
     onThreeDotPress,
-    setShowMedia,
-    showMedia,
+    setShowThreeDotModal,
+    showThreeDotModal,
     selectedMedia,
+    modalState,
+    setModalState,
+    isLoading: isLoading || paymentDetailsByIdResponse.isLoading,
   };
 }

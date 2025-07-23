@@ -18,6 +18,7 @@ interface CommonModalProps {
   onBottomAction?: () => void;
   showHeader?: boolean;
   modalContainerStyles?: CSSProperties;
+  modalChildrenStyles?: CSSProperties;
 }
 
 export const CommonModal: React.FC<CommonModalProps> = ({
@@ -33,6 +34,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   bottomButton = '',
   onBottomAction,
   modalContainerStyles = {},
+  modalChildrenStyles = {},
 }) => {
   return (
     <>
@@ -69,7 +71,9 @@ export const CommonModal: React.FC<CommonModalProps> = ({
         {showDivider && <Divider colorVariant={dividerColor} />}
 
         {/* Children component */}
-        <View className="modal-container-component">{children}</View>
+        <View className="modal-container-component" style={modalChildrenStyles}>
+          {children}
+        </View>
 
         {/* Bottom button component */}
         {bottomButton && (

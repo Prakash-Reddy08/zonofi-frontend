@@ -76,8 +76,10 @@ import NoPaymentIcon from './no-payments-icon.svg';
 import CheckGreen from './check-green.svg';
 import ThreeDot from './three-dot.svg';
 import CloseWhite from './close-white.svg';
+import ViewImage from './view-image.svg';
 
 export const SVGS = {
+  ViewImage,
   CloseWhite,
   ThreeDot,
   CheckGreen,
