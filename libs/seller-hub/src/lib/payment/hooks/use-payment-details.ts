@@ -33,6 +33,7 @@ export function usePaymentDetails() {
 
   const [successState, setSuccessState] = useState(false);
   const [showMedia, setShowMedia] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
   const [paymentCustInfo, setPaymentCustInfo] = useState({
     paymentRefCode: '',
     customerName: '',
@@ -162,6 +163,7 @@ export function usePaymentDetails() {
   };
 
   const onThreeDotPress = (media: MediaItem) => {
+    setSelectedMedia(media);
     setShowMedia(true);
   };
 
@@ -178,5 +180,6 @@ export function usePaymentDetails() {
     onThreeDotPress,
     setShowMedia,
     showMedia,
+    selectedMedia,
   };
 }

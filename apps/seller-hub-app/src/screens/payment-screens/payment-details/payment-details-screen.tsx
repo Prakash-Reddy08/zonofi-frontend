@@ -33,6 +33,7 @@ export const PaymentDetailsScreen: React.FC = () => {
     onThreeDotPress,
     showMedia,
     setShowMedia,
+    selectedMedia,
   } = usePaymentDetails();
 
   return (
@@ -90,7 +91,7 @@ export const PaymentDetailsScreen: React.FC = () => {
                   </View>
                   <TouchableOpacity
                     className="media-main-view--dot"
-                    onPress={() => setShowMedia(true)}
+                    onPress={() => onThreeDotPress?.(media)}
                   >
                     <img src={SVGS.ThreeDot} />
                   </TouchableOpacity>
@@ -186,7 +187,7 @@ export const PaymentDetailsScreen: React.FC = () => {
           leftText="Close"
           rightText=""
           onLeftAction={() => setShowMedia(false)}
-          children={<></>}
+          children={<View></View>}
           showDivider
         />
       )}
