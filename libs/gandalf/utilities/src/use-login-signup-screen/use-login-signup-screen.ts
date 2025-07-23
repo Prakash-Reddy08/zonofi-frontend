@@ -60,6 +60,7 @@ export const useLoginSignupScreen = () => {
 
   const [validateGSTAPI, validateGSTAPIResponse] =
     useLazyValidateGSTDetailsQuery();
+  const [tagIds, setTagIds] = useState([11, 13]);
 
   const [registerSellerAPI, registerSellerAPIResponse] =
     useCreateSellerMutation();
@@ -200,7 +201,6 @@ export const useLoginSignupScreen = () => {
   };
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
-  let tagIds = [11, 13];
 
   useEffect(() => {
     const tagMap: Record<string, number[]> = {
@@ -250,7 +250,11 @@ export const useLoginSignupScreen = () => {
 
       return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
     };
-    tagIds = getTagIds(sellerDetails?.utmMedium, sellerDetails?.utmSource);
+    const tagIdsRes = getTagIds(
+      sellerDetails?.utmMedium,
+      sellerDetails?.utmSource
+    );
+    setTagIds(tagIdsRes);
   }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
 
   useEffect(() => {
