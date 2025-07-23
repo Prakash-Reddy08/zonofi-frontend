@@ -43,6 +43,24 @@ export enum PricingType {
   CFA = 'cfa',
 }
 
+export enum InvoiceStatusEnum {
+  PENDING = 'pending',
+  PARTIAL = 'partial',
+  PAID = 'paid',
+  CANCELLED = 'cancelled',
+}
+
+export enum IssueStatusEnum {
+  OPEN = 'open',
+  CLOSED = 'closed',
+}
+
+export enum InvoiceInteractionStatus {
+  SEEN = 'seen',
+  ENGAGED = 'engaged',
+  SENT = 'sent',
+}
+
 export enum PaymentStatusEnum {
   SENT = 'SNT',
   CONFIRMED = 'CNF',

@@ -98,6 +98,22 @@ export interface InvoiceDetailsRequest {
   customerId: string;
 }
 
+export interface InvoiceListRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string;
+  searchKey?: string;
+  dispatchFilter?: boolean;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
+  filterPending?: boolean;
+}
+
 export interface InvoiceList {
   invoices: Invoice[];
   totalInvoices: number;

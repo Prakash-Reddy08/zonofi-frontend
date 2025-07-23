@@ -7,6 +7,7 @@ export enum FilterRoute {
   Order = 'Order',
   Product = 'Product',
   Pricing = 'Pricing',
+  Invoice = 'Invoice',
   Payment = 'Payment',
 }
 
