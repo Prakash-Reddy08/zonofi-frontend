@@ -48,18 +48,17 @@ export const searchCriterias: SearchCriteriaItems[] = [
   },
 ];
 
-export const searchCriteriasScreenMap: Record<string, string> = {
-  orders: 'searchKeyword',
-  invoices: 'invoiceId',
-  customers: 'customerId',
-  users: 'userId',
-  products: 'productVariantIds',
+export const searchCriteriasScreenMap: Record<string, string[]> = {
+  orders: ['searchKeyword', 'customerId', 'productVariantIds', 'userId'],
+  invoices: ['invoiceId', 'customerId'],
 };
 
 export const getSearchCriterias = (
   screen: keyof typeof searchCriteriasScreenMap
 ) => {
-  return searchCriterias.filter(
-    (criteria) => criteria.id === searchCriteriasScreenMap[screen]
+  return searchCriterias.filter((criteria) =>
+    searchCriteriasScreenMap[screen].includes(
+      criteria.id as keyof typeof searchCriteriasScreenMap
+    )
   );
 };

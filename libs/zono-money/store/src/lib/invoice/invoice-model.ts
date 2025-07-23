@@ -421,3 +421,9 @@ export interface DispatchNoteParsedDataResponse {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface InvoiceSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
+}

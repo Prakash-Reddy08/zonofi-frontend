@@ -44,10 +44,10 @@ export enum PricingType {
 }
 
 export enum InvoiceStatusEnum {
-  PENDING = 'pending',
-  PARTIAL = 'partial',
-  PAID = 'paid',
-  CANCELLED = 'cancelled',
+  PENDING = 'P',
+  PARTIAL = 'PP',
+  PAID = 'PD',
+  CANCELLED = 'C',
 }
 
 export enum IssueStatusEnum {
