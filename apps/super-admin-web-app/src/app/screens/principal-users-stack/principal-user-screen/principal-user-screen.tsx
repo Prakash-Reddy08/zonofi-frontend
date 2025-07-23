@@ -121,13 +121,13 @@ export const PrincipalUserScreen: React.FC = () => {
             lastPage: (principalsRes.data?.total ?? 0) / pageSize,
           }}
           search={{
-            searchData: principalsSearchRes.data?.workspaces ?? [],
-            isLoading: principalsSearchRes.isFetching,
-            handleKeyEnter,
-            showSearchCard: showSearchCard,
-            renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            renderSearchCard: () => null,
+            searchData: principalsSearchRes?.data?.workspaces ?? [],
+            showSearchCard: false,
+            isLoading: principalsSearchRes?.isLoading,
+            showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
           }}
           extraJSXElements={[
             <AddPrincipalUserAction
