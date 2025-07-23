@@ -55,10 +55,6 @@ export const AppNavigator = () => {
           {Object.values(WABA_SETUP_ROUTES).map((route) => (
             <Route path={route.path} element={<WabaSetupScreen />} />
           ))}
-          <Route
-            path={WABA_SETUP_ROUTES.WABA_LOADER.path}
-            element={<WabaSetupScreen />}
-          />
           {Object.values(TEST_AGENT_ROUTES).map((route) => (
             <Route path={route.path} element={<TestAgentScreen />} />
           ))}

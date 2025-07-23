@@ -6,3 +6,4 @@ export * from './get-promotion-details';
 export * from './parse-date';
 export * from './file-upload';
 export * from './show-date-filter';
+export * from './handle-native-share';

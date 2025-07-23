@@ -1,47 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createBlobObj } from '../../helper';
 
-export const useGeneratePdfContent = (
-  generatePdfApiResponse: any,
-  onClose: () => void
-) => {
+export const useGeneratePdfContent = (generatePdfApiRes: any) => {
   const [downloading, setIsDownloading] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
-  const handleShare = async () => {
-    const pdfUrl = generatePdfApiResponse?.data;
-    try {
-      const redirectResponse = await fetch(pdfUrl);
-      console.log('response', redirectResponse);
-      // const response = await fetch(redirectResponse?.url);
-      // console.log('response', response);
-      const blob = await redirectResponse?.blob();
-      console.log('response blob', blob);
-      const file = new File([blob], 'product_cataloge.pdf', {
-        type: 'application/pdf',
-      });
-      console.log('response file', file);
-      // Check file sharing support
-      let canShareFiles = false;
-      if (navigator.canShare) {
-        try {
-          canShareFiles = navigator.canShare({ files: [file] });
-        } catch (e) {
-          console.log('canShare check failed:', e);
-        }
-      }
-      if (canShareFiles) {
-        // Share the actual file
-        await navigator.share({
-          title: 'Product Catalogue',
-          files: [file],
-        });
-      } else {
-        alert(`cannot share file: ${file}`);
-      }
-      onClose();
-    } catch (e) {
-      console.error('error getting pdf response : ', e);
-    }
-  };
+  const [blobObj, setBlobObj] = useState<Blob | null>(null);
 
   const handleDownloadPdf = async (
     pdfApiUrl: string,
@@ -83,11 +46,23 @@ export const useGeneratePdfContent = (
     }
   };
 
+  useEffect(() => {
+    if (generatePdfApiRes?.isSuccess && generatePdfApiRes?.data) {
+      createBlobObj(generatePdfApiRes?.data)
+        ?.then((res) => {
+          res && setBlobObj(res);
+        })
+        .catch((err) => {
+          console.error('Error creating blob object:', err);
+        });
+    }
+  }, [generatePdfApiRes]);
+
   return {
     downloading,
     copied,
     setCopied,
-    handleShare,
     handleDownloadPdf,
+    blobObj,
   };
 };

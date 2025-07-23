@@ -48,6 +48,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     validateInput,
     isLoginScreen,
     setIsLoginScreen,
+    isLoading,
   } = useSignUpNow({ onOtpVerified, onUpdateValue, sellerDetails });
 
   return (
@@ -57,13 +58,14 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
       setShowOtpInput={() => {}}
       otpScreen={true}
       setIsLoginScreen={setIsLoginScreen}
+      isLoading={isLoading}
     >
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-semibold seller-font-size-heading heading">
+          <span className="font-semibold seller-font-size-heading heading">
             Login to ZöTok!
           </span>
-          <span className="primary-font-regular seller-font-size-medium sub-heading">
+          <span className="font-regular seller-font-size-medium sub-heading">
             You can do much more than just bulk messages on WhatsApp
           </span>
         </div>
@@ -117,22 +119,22 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           )}
           {showOtpInput && (
             <div className="sign-up-now-inputs-change">
-              <span className="sign-up-now-inputs-change-heading primary-font-regular">
+              <span className="sign-up-now-inputs-change-heading font-regular">
                 Mobile Number / Email Id<span>*</span>
               </span>
               <div className="sign-up-now-inputs-change-number">
-                <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`${
+                <span className="sign-up-now-inputs-change-number-text font-regular">{`${
                   !isEmail ? '+91 ' : ''
                 }${loginVal}`}</span>
                 <Button
-                  className="sign-up-now-inputs-change-number-button primary-font-regular"
+                  className="sign-up-now-inputs-change-number-button font-regular"
                   variant="text"
                   onClick={() => {
                     setShowOtpInput(false);
                     setErrorMessage('');
                   }}
                 >
-                  <span className="primary-font-regular">Change</span>
+                  <span className="font-regular">Change</span>
                 </Button>
               </div>
             </div>
@@ -149,7 +151,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 loading={sendOtpAPIResponse?.isLoading}
                 text="Continue"
                 style={{ border: '0px', fontFamily: 'Segoe-UI-SemiBold' }}
-                buttonStyle="sign-up-now-btn primary-font-semibold"
+                buttonStyle="sign-up-now-btn font-semibold"
                 disabled={
                   isEmail
                     ? isEmpty(loginVal)
@@ -212,12 +214,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               </div>
               <div className="otp-resend-timer-wrapper">
                 {timer > 0 ? (
-                  <span className="otp-resend-timer-wrapper-text primary-font-regular seller-font-size-regular">
+                  <span className="otp-resend-timer-wrapper-text font-regular seller-font-size-regular">
                     Resend OTP in: {formatTime(timer)}
                   </span>
                 ) : (
                   <span
-                    className="primary-font-regular seller-font-size-regular"
+                    className="font-regular seller-font-size-regular"
                     style={{ color: '#8c8c8c' }}
                   >
                     Resend OTP in 0:00
@@ -227,12 +229,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   onClick={resendOTPInput}
                   disabled={!resendEnabled}
                   label={'Resend OTP'}
-                  className="resend-otp-btn primary-font-semibold"
+                  className="resend-otp-btn font-semibold"
                   variant="secondary"
                 />
               </div>
               {errorMessage && (
-                <span className="error-message primary-font-semibold">
+                <span className="error-message font-semibold">
                   {showOtpInput && errorMessage}
                 </span>
               )}
@@ -242,7 +244,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
                 }
                 label={'Verify OTP'}
-                className="sign-up-now-btn primary-font-semibold"
+                className="sign-up-now-btn font-semibold"
                 disabled={
                   isEmpty(otpToLogin) || verifyOtpAPIResponse?.isLoading
                 }

@@ -91,6 +91,9 @@ import Splash4 from './pngs/splash-4.png';
 import Splash5 from './pngs/splash-5.png';
 import FacebookIcon from './svgs/Facebook.svg';
 import Link_URL from './svgs/link_URL.svg';
+import BotAdvantage1 from './pngs/bot-advantage-1.png';
+import BotAdvantage2 from './pngs/bot-advantage-2.png';
+import BotAdvantage3 from './pngs/bot-advantage-3.png';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -185,6 +188,9 @@ export const PNGS = {
   Splash3,
   Splash4,
   Splash5,
+  BotAdvantage1,
+  BotAdvantage2,
+  BotAdvantage3,
 };
 export const GIFS = {
   DeployAgent,
