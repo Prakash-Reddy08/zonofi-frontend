@@ -61,6 +61,22 @@ export enum InvoiceInteractionStatus {
   SENT = 'sent',
 }
 
+export enum PaymentCodes {
+  All_Payments = '',
+  Pending = 'P',
+  PartiallyPaid = 'PP',
+  Paid = 'PD',
+  Cancelled = 'C',
+  OverDue = 'OD',
+  UnPaid = 'UD',
+}
+
+export enum MessageStatus {
+  MESSAGE_DELIVERED = 'MESSAGE_DELIVERED',
+  MESSAGE_SEEN = 'MESSAGE_SEEN',
+  MESSAGE_SENT = 'MESSAGE_SENT',
+}
+
 export enum PaymentStatusEnum {
   SENT = 'SNT',
   CONFIRMED = 'CNF',
@@ -68,25 +84,6 @@ export enum PaymentStatusEnum {
   FAILED = 'F',
   CANCELLED = 'N',
   DEFAULT = '',
-}
-
-export enum PaymentDoctypeEnum {
-  PAYMENT = 'PYMNT',
-  CREDIT_NOTE = 'CN',
-}
-
-export enum PaymentModeEnum {
-  CHEQUE = 'CHQ',
-  DEMAND_DRAFT = 'DD',
-  BANK_TRANSFER = 'BNTR',
-  ONLINE = 'ONLINE',
-  CASH = 'CASH',
-  UPI = 'UPI',
-  WALLET = 'WALLET',
-  NET_BANKING = 'NET_BANKING',
-  CREDIT_CARD = 'CREDIT_CARD',
-  TRANSFER = 'TF',
-  CREDIT_NOTE = 'CN',
 }
 
 export enum PaymentModeType {

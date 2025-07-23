@@ -72,6 +72,8 @@ import Download from './download.svg';
 import Retry from './retry.svg';
 import InvoicePending from './pending-invoice.svg';
 import Seen from './seen.svg';
+import Sent from './sent.svg';
+import Delivered from './delivered.svg';
 import SelectedRadio from './selected-radio.svg';
 import ProductCardIcon from './payment-card-icon.svg';
 import NoPaymentIcon from './no-payments-icon.svg';
@@ -162,4 +164,6 @@ export const SVGS = {
   Retry,
   InvoicePending,
   Seen,
+  Sent,
+  Delivered,
 };

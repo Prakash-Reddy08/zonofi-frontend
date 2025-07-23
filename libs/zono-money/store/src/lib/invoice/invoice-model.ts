@@ -36,6 +36,7 @@ export interface Invoice {
   erpOrderNmber?: string;
   description?: string;
   dueInDays?: number;
+  messageStatus?: any;
 }
 
 export interface InvoiceLine {

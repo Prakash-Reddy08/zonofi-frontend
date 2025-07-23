@@ -15,8 +15,9 @@ import {
   PaymentFilterResponse,
   PaymentsRequest,
   PaymentsResponse,
+  PaymentDoctypeEnum,
+  PaymentModeEnum,
 } from './payment-model';
-import { PaymentDoctypeEnum, PaymentModeEnum } from '@zonofi/seller-hub';
 
 export const paymentApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
