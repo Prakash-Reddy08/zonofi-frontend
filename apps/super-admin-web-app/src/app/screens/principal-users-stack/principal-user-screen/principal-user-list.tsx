@@ -156,6 +156,7 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
       mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
       email: item?.user?.email ?? '-',
       gst: item?.gstIn ?? '-',
+      accountStatus: '-',
       action: (
         <div
           style={{

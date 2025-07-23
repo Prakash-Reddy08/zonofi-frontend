@@ -123,7 +123,6 @@ export const ActiveCustomersScreen: React.FC = () => {
           leftText="Close"
           onLeftAction={() => setShowCalender(false)}
           rightText="Reset"
-          isVisible={showCalender}
           onRightAction={() => {
             resetRange();
             setDateRangeSelection(null);

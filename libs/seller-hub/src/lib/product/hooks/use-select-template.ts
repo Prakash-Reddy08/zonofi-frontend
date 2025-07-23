@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   dispatch,
   GenerateProductCatalogPDFRequest,
@@ -8,7 +9,6 @@ import {
   useAppSelector,
   useGenerateProductCatalogPDFMutation,
 } from '@zonofi/zono-money-store';
-import { useEffect, useState } from 'react';
 
 export const useSelectTemplate = () => {
   const workspaceId = useAppSelector(getSellerWorkspaceId);
@@ -29,7 +29,6 @@ export const useSelectTemplate = () => {
   };
 
   const handleGeneratePDF = () => {
-    console.log('Generate PDF');
     setShowPDFDrawer(true);
     const generatePdfPayload: GenerateProductCatalogPDFRequest = {
       params: {
@@ -48,9 +47,7 @@ export const useSelectTemplate = () => {
   };
 
   useEffect(() => {
-    console.log('Generate PDF Response: ', generatePDFResponse);
     if (generatePDFResponse?.isSuccess && generatePDFResponse?.data) {
-      console.log('Generated PDF: ', generatePDFResponse.data);
       setGeneratedPDF(generatePDFResponse.data);
     }
   }, [generatePDFResponse]);

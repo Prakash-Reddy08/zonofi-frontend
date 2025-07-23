@@ -1,5 +1,5 @@
 import CalenderIcon from './calendar-icon.svg';
-import CalenderIconBlack from './calendarIcon.svg';
+import CalenderIconBlack from './calendar-icon-black.svg';
 import DrawerIcon from './drawer-icon.svg';
 import CircleSelected from './circle-selected.svg';
 import CircleUnselected from './circle-unselected.svg';
@@ -39,12 +39,12 @@ import MinusBlueIcon from './minus-blue-icon.svg';
 import PlusBlueIcon from './plus-blue-icon.svg';
 import NoProductIcon from './no-products-icon.svg';
 import ReplaceIcon from './replace-icon.svg';
-import InputInfoError from './InputInfo_error.svg';
-import InputInfo from './InputInfo.svg';
+import InputInfoError from './input-info-error.svg';
+import InputInfo from './input-info.svg';
 import UploadFile from './upload_file.svg';
 import FileUploadImg from './file-upload-img.svg';
 import KebabMenu from './kebab-menu.svg';
-import SuccesIcon from './SuccessIcon.svg';
+import SuccesIcon from './success-icon.svg';
 import Share from './share.svg';
 import Assets from './assets.svg';
 import Weight from './weight.svg';
@@ -55,7 +55,7 @@ import DriverIcon from './driver.svg';
 import Steering from './steering.svg';
 import CityIcon from './city.svg';
 import Pincode from './pincode.svg';
-import CheckBoxZonoBlue from './checked.svg';
+import CheckBoxBlue from './checked.svg';
 import UncheckedBox from './unchecked_checkbox.svg';
 import DefaultProduct from './default-product.svg';
 import CameraIcon from './camera.svg';
@@ -70,11 +70,23 @@ import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
 import Download from './download.svg';
 import Retry from './retry.svg';
-import SelectedRadio from './selectedRadio.svg';
 import InvoicePending from './pending-invoice.svg';
 import Seen from './seen.svg';
+import SelectedRadio from './selected-radio.svg';
+import ProductCardIcon from './payment-card-icon.svg';
+import NoPaymentIcon from './no-payments-icon.svg';
+import CheckGreen from './check-green.svg';
+import ThreeDot from './three-dot.svg';
+import CloseWhite from './close-white.svg';
+import ViewImage from './view-image.svg';
 
 export const SVGS = {
+  ViewImage,
+  CloseWhite,
+  ThreeDot,
+  CheckGreen,
+  NoPaymentIcon,
+  ProductCardIcon,
   SelectedRadio,
   DiscountRedIcon,
   ReplaceIcon,
@@ -134,7 +146,7 @@ export const SVGS = {
   Steering,
   CityIcon,
   Pincode,
-  CheckBoxZonoBlue,
+  CheckBoxBlue,
   UncheckedBox,
   DefaultProduct,
   CameraIcon,

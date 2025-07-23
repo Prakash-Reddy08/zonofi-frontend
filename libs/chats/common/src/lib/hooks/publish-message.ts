@@ -14,14 +14,23 @@ import {
   useAppSelector,
   usePublishMessageMutation,
   usePublishToBotMutation,
+  useWhatsappWebhookMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { updateChannelMetaData } from '../functions';
+
+interface PublishWhatsapp {
+  name: string;
+  customerPhone: string;
+  text: string;
+  contextId: string;
+}
 
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
+  const [publishToWhatsapp] = useWhatsappWebhookMutation();
   const uuid = getUserId(store.getState());
   const allChannels = getAllChannelsAndThreads(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
@@ -98,5 +107,54 @@ export const usePublishMessage = () => {
       });
   };
 
-  return { publishMessage, publishBotMessage, publishToBotRes };
+  const publishWhatsappMessage = async ({
+    name,
+    customerPhone,
+    text,
+    contextId,
+  }: PublishWhatsapp) => {
+    publishToWhatsapp({
+      object: 'whatsapp_business_account',
+      entry: [
+        {
+          id: '',
+          changes: [
+            {
+              field: 'messages',
+              value: {
+                messaging_product: 'whatsapp',
+                metadata: {
+                  display_phone_number: '',
+                  phone_number_id: '482675131604344',
+                },
+                contacts: [
+                  {
+                    profile: { name },
+                    wa_id: customerPhone,
+                  },
+                ],
+                messages: [
+                  {
+                    from: customerPhone,
+                    id: `msg-${Date.now()}`,
+                    timestamp: `${Math.floor(Date.now() / 1000)}`,
+                    type: 'text',
+                    context: { id: contextId },
+                    text: { body: text },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+  };
+
+  return {
+    publishMessage,
+    publishBotMessage,
+    publishToBotRes,
+    publishWhatsappMessage,
+  };
 };

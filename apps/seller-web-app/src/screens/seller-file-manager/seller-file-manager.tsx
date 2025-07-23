@@ -1,5 +1,4 @@
 import {
-  ChonkyActions,
   FileBrowser,
   FileContextMenu,
   FileList,
@@ -11,7 +10,11 @@ import { ChonkyIconFA } from 'chonky-icon-fontawesome';
 import React from 'react';
 import './seller-file-manager.scss';
 import { useZoFileManager } from './hooks/use-zo-file-manager';
-import { AddTagsDrawer } from '@zonofi/seller-components';
+import {
+  AddTagsDrawer,
+  CreateFolderModal,
+  DeleteFilesModal,
+} from '@zonofi/seller-components';
 import { ZoButton, ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 
@@ -29,9 +32,20 @@ export const ZoFileManager: React.FC = () => {
     addTagsDrawerOpen,
     setAddTagsDrawerOpen,
     documentType,
+    subType,
     loading,
     selectedTags,
     setSelectedTags,
+    deleteModalOpen,
+    selectedFiles,
+    createFolderModalOpen,
+    createFolderName,
+    setCreateFolderName,
+    closeCreateFolderModal,
+    handleCreateFolder,
+    isCreatingFolder,
+    handleCloseDeleteModal,
+    handleZoFileDelete,
     handleAddTags,
     areTagsBeingAdded,
     toastObj,
@@ -83,11 +97,31 @@ export const ZoFileManager: React.FC = () => {
         onSave={handleAddTags}
         isLoading={areTagsBeingAdded}
         documentType={documentType}
+        subType={subType}
       />
       <ZoToast
         displayToast={toastObj.displayToast}
         toastMessage={toastObj.toastMessage}
         startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
+
+      <DeleteFilesModal
+        noOfFiles={selectedFiles?.length}
+        onClose={() => {
+          handleCloseDeleteModal();
+        }}
+        onDelete={() => {
+          handleZoFileDelete();
+        }}
+        open={deleteModalOpen}
+      />
+      <CreateFolderModal
+        folderName={createFolderName}
+        isCreatingFolder={isCreatingFolder}
+        onCreateFolder={handleCreateFolder}
+        open={createFolderModalOpen}
+        onPopupClose={closeCreateFolderModal}
+        setFolderName={setCreateFolderName}
       />
     </div>
   );

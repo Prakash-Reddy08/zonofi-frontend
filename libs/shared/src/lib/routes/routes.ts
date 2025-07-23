@@ -83,7 +83,14 @@ export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   WELCOME_PAGE: { path: '/admin/welcome', permissions: [] },
   PREVIEW_FLOW: { path: '/admin/preview', permissions: [] },
-  SIMULATOR_PAGE: { path: '/simulator', permissions: [] },
+  JTBD_CREATE_CAMPAIGN: {
+    path: '/admin/campaign-jtbd/create-campaign',
+    permissions: [],
+  },
+  SIMULATOR_PAGE: {
+    path: '/admin/campaign-jtbd/select-campaign',
+    permissions: [],
+  },
   WHATSAPP_SIMULATOR_PAGE: { path: '/simulator/whatsapp', permissions: [] },
   FACEBOOK_SIMULATOR_PAGE: { path: '/simulator/facebook', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },

@@ -1,6 +1,6 @@
 import React from 'react';
 import './view-selected-products-screen.scss';
-import { BaseLayout } from '../../layout';
+import { BaseLayout } from '../../../layout';
 import { ReactComponent as CloseIcon } from '@zonofi/svg-icons/close.svg';
 import { useNavigate } from 'react-router-dom';
 import { Text, View, ViewSelectedShare } from '@zonofi/seller-hub';
