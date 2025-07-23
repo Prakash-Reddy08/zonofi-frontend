@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import './payment-edit-screen.scss';
 import {
   SVGS,
@@ -11,9 +11,17 @@ import {
   PaymentModeType,
   FieldState,
   PaymentDetailsMap,
+  initialPaymentModeData,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
+import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+import dayjs from 'dayjs';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -27,21 +35,111 @@ export const PaymentEditScreen: React.FC = () => {
     paymentType: '',
   });
 
-  const renderInputField = (item: FieldState, index: number) => {
-    const currentValue = paymentDetails[item.key] ?? '';
-    const label = ` ${item.label}${item?.required ? '*' : ''} `;
+  const handleFieldChange = useCallback((key: string, value: any) => {
+    setPaymentDetails((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
 
-    switch (item.type) {
-      case 'dropdown':
-        return <></>;
-      case 'date':
-        return <></>;
-      case 'time':
-        return <></>;
-      default:
-        return <></>;
+    if (key === PaymentFieldKeys.PAYMENT_MODE) {
+      setPaymentState((prev) => ({
+        ...prev,
+        paymentMode: value as PaymentModeType,
+      }));
     }
-  };
+  }, []);
+
+  const renderInputField = useCallback(
+    (item: FieldState, index: number) => {
+      const currentValue = paymentDetails[item.key] ?? '';
+      const label = `${item.label}${item?.required ? '*' : ''} `;
+
+      switch (item.type) {
+        case 'dropdown':
+          return (
+            <TextField
+              key={`${item.key}-${index}`}
+              select
+              label={label}
+              value={currentValue}
+              onChange={(e) => handleFieldChange(item.key, e.target.value)}
+              fullWidth
+              margin="normal"
+              variant="outlined"
+            >
+              {initialPaymentModeData.map((opt) => (
+                <MenuItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </MenuItem>
+              ))}
+            </TextField>
+          );
+
+        case 'date':
+          return (
+            <LocalizationProvider
+              dateAdapter={AdapterDayjs}
+              key={`${item.key}-${index}`}
+            >
+              <DatePicker
+                label={label}
+                value={currentValue ? dayjs(currentValue) : null}
+                onChange={(newValue) =>
+                  handleFieldChange(
+                    item.key,
+                    newValue?.format('YYYY-MM-DD') ?? ''
+                  )
+                }
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    margin: 'normal',
+                    variant: 'outlined',
+                  },
+                }}
+              />
+            </LocalizationProvider>
+          );
+
+        case 'time':
+          return (
+            <LocalizationProvider
+              dateAdapter={AdapterDayjs}
+              key={`${item.key}-${index}`}
+            >
+              <TimePicker
+                label={label}
+                value={currentValue ? dayjs(currentValue, 'HH:mm') : null}
+                onChange={(newValue) =>
+                  handleFieldChange(item.key, newValue?.format('HH:mm') ?? '')
+                }
+                slotProps={{
+                  textField: {
+                    fullWidth: true,
+                    margin: 'normal',
+                    variant: 'outlined',
+                  },
+                }}
+              />
+            </LocalizationProvider>
+          );
+
+        default:
+          return (
+            <TextField
+              key={`${item.key}-${index}`}
+              label={label}
+              value={currentValue}
+              onChange={(e) => handleFieldChange(item.key, e.target.value)}
+              fullWidth
+              margin="normal"
+              variant="outlined"
+            />
+          );
+      }
+    },
+    [paymentDetails, handleFieldChange]
+  );
 
   const renderPaymentFields = useMemo(() => {
     const defaultFields = [...defaultPaymentDetails];
