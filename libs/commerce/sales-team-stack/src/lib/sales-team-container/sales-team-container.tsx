@@ -230,7 +230,7 @@ export const SalesTeamContainer: React.FC = () => {
 
                       onClick: () => {
                         updateTeamMemberAccessFn(
-                          eachSales?.employeeCode,
+                          eachSales?.id,
                           eachSales?.isActive,
                           'delete'
                         );
