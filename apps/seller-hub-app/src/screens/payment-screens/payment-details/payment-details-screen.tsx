@@ -4,15 +4,15 @@ import {
   SVGS,
   View,
   Text,
-  StatusBadge,
-  getPaymentStatusText,
-  getPaymentStatusStyle,
   TouchableOpacity,
   CommonButton,
   usePaymentDetails,
   SuccessModal,
   CommonModal,
   PaymentDetailsSkeleton,
+  PaymentCustomerInfo,
+  PaymentMediaCard,
+  PaymentDetailsCard,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -53,87 +53,20 @@ export const PaymentDetailsScreen: React.FC = () => {
       ) : (
         <View className="payment-details-container">
           {!isEmpty(paymentCustInfo) && (
-            <View className="payment-card-view">
-              <View className="payment-card-view--left">
-                <img src={SVGS.ProductCardIcon} />
-                <View className="payment-card-text">
-                  <Text className="payment-card-text--ref font-semibold">
-                    {paymentCustInfo?.paymentRefCode ?? 'N/A'}
-                  </Text>
-                  {paymentCustInfo?.customerName && (
-                    <Text className="payment-card-text--customer font-semibold">{`By ${
-                      paymentCustInfo?.customerName ?? 'N/A'
-                    }`}</Text>
-                  )}
-                </View>
-              </View>
-              <StatusBadge
-                status={getPaymentStatusText(paymentCustInfo?.status ?? '')}
-                style={getPaymentStatusStyle(paymentCustInfo?.status ?? '')}
-              />
-            </View>
+            <PaymentCustomerInfo paymentCustInfo={paymentCustInfo} />
           )}
 
           {!isEmpty(mappedPaymentDetails.paymentMedia) && (
-            <View>
-              <View>
-                <Text className="payment-detail-header font-semibold">
-                  {'UPLOAD PAYMENT RECEIPT'}
-                </Text>
-                <Text className="payment-detail-sub-header font-regular">
-                  {
-                    'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
-                  }
-                </Text>
-              </View>
-
-              <View className="payment-details-media-container">
-                {mappedPaymentDetails.paymentMedia?.map((media) => (
-                  <View key={media.id} className="media-main-view">
-                    <View className="media-main-view--left">
-                      <img src={SVGS.CheckGreen} />
-                      <Text className="media-main-view--text font-regular">
-                        {media.name}
-                      </Text>
-                    </View>
-                    <TouchableOpacity
-                      className="media-main-view--dot"
-                      onPress={() => onThreeDotPress?.(media)}
-                    >
-                      <img src={SVGS.ThreeDot} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            </View>
+            <PaymentMediaCard
+              mediaFile={mappedPaymentDetails.paymentMedia}
+              onThreeDotPress={onThreeDotPress}
+            />
           )}
 
           {!isEmpty(mappedPaymentDetails.paymentDetails) && (
-            <View>
-              <View>
-                <Text className="payment-detail-header font-semibold">
-                  {'PARSED PAYMENT DETAILS'}
-                </Text>
-                <Text className="payment-detail-sub-header font-regular">
-                  {
-                    'The information below is pre-populated from the uploaded image'
-                  }
-                </Text>
-              </View>
-
-              <View className="payment-details-info-container">
-                {mappedPaymentDetails.paymentDetails?.map((item) => (
-                  <View key={item.key}>
-                    <Text className="payment-details-info-container--label font-semibold">
-                      {item?.label}
-                    </Text>
-                    <Text className="payment-details-info-container--value font-semibold">
-                      {item?.value}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
+            <PaymentDetailsCard
+              paymentDetails={mappedPaymentDetails.paymentDetails}
+            />
           )}
 
           {/* {!isEmpty(mappedPaymentDetails.paymentInvoice) && (

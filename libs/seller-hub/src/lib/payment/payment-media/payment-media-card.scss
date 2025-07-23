@@ -1,0 +1,43 @@
+.payment-detail-header {
+  font-size: 10px;
+  color: #091e42;
+}
+
+.payment-detail-sub-header {
+  font-size: 12px;
+  color: #758195;
+  margin-top: 2px;
+}
+
+.payment-details-media-container {
+  margin-top: 12px;
+  background-color: var(--white);
+  padding: 16px;
+  border-radius: 12px;
+  gap: 12px;
+}
+
+.media-main-view {
+  padding: 8px;
+  border-radius: 4px;
+  background-color: #f5f5f5;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  &--left {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &--text {
+    font-size: 12px;
+    color: #262626;
+    margin-left: 4px;
+    text-align: center;
+  }
+
+  &--dot {
+    padding: 4px 2px;
+  }
+}

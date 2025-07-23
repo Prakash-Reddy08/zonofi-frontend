@@ -83,9 +83,7 @@ export function usePaymentDetails() {
   }, [paymentDetailsByIdResponse]);
 
   const isPermittedToAcceptReject = useMemo(() => {
-    return (
-      paymentDetailsByIdResponse.data?.status !== PaymentStatusEnum.CONFIRMED
-    );
+    return paymentDetailsByIdResponse.data?.status === PaymentStatusEnum.SENT;
   }, [paymentDetailsByIdResponse.data?.status]);
 
   const createPaymentPayload = (paymentDetails: Record<string, string>) => {
