@@ -17,6 +17,7 @@ import {
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
+import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ export const PaymentDetailsScreen: React.FC = () => {
         title: 'Payment Details',
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.BackArrow,
+        rightIcons: [{ icon: <ThreeDot color="#ffffff" />, onPress: () => {} }],
       }}
     >
       {isLoading ? (
@@ -122,40 +124,39 @@ export const PaymentDetailsScreen: React.FC = () => {
         onMainTextPress={onWhatsAppPress}
         mainText="Go to WhatsApp"
       />
-      {showThreeDotModal && (
-        <CommonModal
-          title="Media File"
-          leftText="Close"
-          rightText="Cancel"
-          onLeftAction={() => setShowThreeDotModal(false)}
-          onRightAction={() => setShowThreeDotModal(false)}
-          modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
-          children={
-            <View
-              className={`modal-image-container ${
-                modalState.showImage && 'image-centre'
-              }`}
-            >
-              {modalState?.showOption ? (
-                <TouchableOpacity
-                  onPress={() =>
-                    setModalState({ showOption: false, showImage: true })
-                  }
-                  className="modal-view-image"
-                >
-                  <img src={SVGS.ViewImage} />
-                  <Text className="modal-view-image--text font-semibold">
-                    {'View Image'}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <img src={selectedMedia?.path} className="modal-image" />
-              )}
-            </View>
-          }
-          showDivider
-        />
-      )}
+      <CommonModal
+        isVisible={showThreeDotModal}
+        title="Media File"
+        leftText="Close"
+        rightText="Cancel"
+        onLeftAction={() => setShowThreeDotModal(false)}
+        onRightAction={() => setShowThreeDotModal(false)}
+        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
+        children={
+          <View
+            className={`modal-image-container ${
+              modalState.showImage && 'image-centre'
+            }`}
+          >
+            {modalState?.showOption ? (
+              <TouchableOpacity
+                onPress={() =>
+                  setModalState({ showOption: false, showImage: true })
+                }
+                className="modal-view-image"
+              >
+                <img src={SVGS.ViewImage} />
+                <Text className="modal-view-image--text font-semibold">
+                  {'View Image'}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <img src={selectedMedia?.path} className="modal-image" />
+            )}
+          </View>
+        }
+        showDivider
+      />
     </ScreenWrapper>
   );
 };

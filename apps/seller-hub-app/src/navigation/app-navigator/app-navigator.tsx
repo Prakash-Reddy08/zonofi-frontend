@@ -35,6 +35,7 @@ import {
   AcceptPaymentsScreen,
   PaymentDetailsScreen,
   LoginSignupScreen,
+  PaymentEditScreen,
 } from '../../screens';
 import {
   dispatch,
