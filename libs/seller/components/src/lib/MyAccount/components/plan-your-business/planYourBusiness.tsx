@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { GetString, ZoButton } from '@zonofi/zo-components';
+import { GetString, ZoButton, Slider } from '@zonofi/zo-components';
 import './planYourBusiness.scss';
 import {
   getWorkspace,
@@ -10,7 +10,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
-import { Slider } from '../../../slider/slider';
 import moment from 'moment';
 
 interface PlanYourBusinessProps {
