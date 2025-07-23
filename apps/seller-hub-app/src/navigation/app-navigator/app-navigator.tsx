@@ -321,6 +321,10 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":paymentId" element={<PaymentDetailsScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}
+            element={<PaymentEditScreen />}
+          />
         </>
       )}
 

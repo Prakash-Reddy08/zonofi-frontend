@@ -21,6 +21,7 @@ export const SELLER_WEBAPP_ROUTES = {
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
+  EDIT_PAYMENTS: '/payment/edit',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
