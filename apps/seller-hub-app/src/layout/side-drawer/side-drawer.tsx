@@ -242,6 +242,10 @@ const DRAWER_ITEMS: DrawerItems[] = [
         label: 'Accept Payment',
         route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
       },
+      {
+        label: 'Send Invoices',
+        route: SELLER_WEBAPP_ROUTES.INVOICES_LIST,
+      },
     ],
   },
 ];

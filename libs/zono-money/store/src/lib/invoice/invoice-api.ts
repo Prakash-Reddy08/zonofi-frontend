@@ -1,5 +1,4 @@
 import { zonoApi } from '../api';
-import { getQueryParams } from '../helpers';
 import {
   InvoiceDetailsRequest,
   Invoice,
@@ -29,9 +28,8 @@ export const invoiceApi = zonoApi.injectEndpoints({
     getInvoiceList: builder.query<InvoiceList, InvoiceListRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
-        const queryParams = getQueryParams(params);
         return {
-          url: `invoiceservice/invoices/${workspaceId}?${queryParams}`,
+          url: `invoiceservice/invoices/${workspaceId}`,
           method: 'GET',
           params: params,
         };

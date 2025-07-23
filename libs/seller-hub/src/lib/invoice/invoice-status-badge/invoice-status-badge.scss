@@ -21,13 +21,13 @@
     line-height: 20px;
 
     &.status-pending-text {
-      background-color: #734d00;
+      color: #734d00;
     }
     &.status-partial-text {
-      background-color: #ea8066;
+      color: #ea8066;
     }
     &.status-paid-text {
-      background-color: #2abb7f;
+      color: #2abb7f;
     }
   }
 }
