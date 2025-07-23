@@ -16,6 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
+import PaymentIcon from '../../assets/svgs/payment.svg';
 import moment from 'moment';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
@@ -229,6 +230,17 @@ const DRAWER_ITEMS: DrawerItems[] = [
       //   label: 'CFA Pricing',
       //   route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
       // },
+    ],
+  },
+  {
+    label: 'Payments',
+    icon: PaymentIcon,
+    isExpanded: false,
+    children: [
+      {
+        label: 'Accept Payment',
+        route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
+      },
     ],
   },
 ];

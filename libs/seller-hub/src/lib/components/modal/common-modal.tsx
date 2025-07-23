@@ -9,7 +9,6 @@ interface CommonModalProps {
   title?: string;
   leftText?: string;
   onLeftAction?: () => void;
-  onClose?: () => void;
   children: React.ReactNode;
   dividerColor?: DividerColorVariant;
   rightText?: string;
@@ -17,9 +16,9 @@ interface CommonModalProps {
   onRightAction?: () => void;
   bottomButton?: string;
   onBottomAction?: () => void;
-  isVisible?: boolean;
   showHeader?: boolean;
   modalContainerStyles?: CSSProperties;
+  modalChildrenStyles?: CSSProperties;
 }
 
 export const CommonModal: React.FC<CommonModalProps> = ({
@@ -27,7 +26,6 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   title = '',
   leftText = '',
   onLeftAction = () => {},
-  onClose = () => {},
   children,
   rightText,
   showDivider = true,
@@ -35,45 +33,22 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   dividerColor = DividerColorVariant.DEFAULT,
   bottomButton = '',
   onBottomAction,
-  isVisible,
   modalContainerStyles = {},
+  modalChildrenStyles = {},
 }) => {
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  useEffect(() => {
-    if (isVisible) {
-      setIsAnimating(true);
-    }
-  }, [isVisible]);
-
-  const handleClose = useCallback(() => {
-    setIsAnimating(false);
-    setTimeout(() => {
-      onClose();
-    }, 300);
-  }, [isVisible]);
-
-  if (!isVisible && !isAnimating) return null;
-
   return (
     <>
-      <View
-        className={`modal-overlay ${
-          isAnimating ? 'modal-overlay-visible' : ''
-        }`}
-        onPress={handleClose}
-      />
-      <View
-        className={`modal-container ${
-          isAnimating ? 'modal-container-visible' : ''
-        }`}
-        style={modalContainerStyles}
-      >
-        <View className="modal-container-bar" onPress={handleClose} />
+      <View className={'modal-overlay'} onPress={onLeftAction} />
+      <View className={`modal-container`} style={modalContainerStyles}>
+        <View className="modal-container-bar" onPress={onLeftAction} />
         {/* Top Header component */}
         {showHeader && (
           <View className="modal-header-view">
-            <TouchableOpacity onPress={handleClose}>
+            <TouchableOpacity
+              onPress={() => {
+                onLeftAction?.();
+              }}
+            >
               <Text className="modal-header-view-text font-semibold">
                 {leftText}
               </Text>
@@ -96,7 +71,9 @@ export const CommonModal: React.FC<CommonModalProps> = ({
         {showDivider && <Divider colorVariant={dividerColor} />}
 
         {/* Children component */}
-        <View className="modal-container-component">{children}</View>
+        <View className="modal-container-component" style={modalChildrenStyles}>
+          {children}
+        </View>
 
         {/* Bottom button component */}
         {bottomButton && (

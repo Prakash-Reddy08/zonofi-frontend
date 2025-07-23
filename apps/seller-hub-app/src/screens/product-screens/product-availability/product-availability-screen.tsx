@@ -1,15 +1,17 @@
 import React from 'react';
+import { FilterButton, ProductList, useProductList } from '@zonofi/seller-hub';
+import { BaseLayout } from '../../../layout';
 import {
-  FilterButton,
-  FilterModal,
-  ProductList,
-  useProductList,
-} from '@zonofi/seller-hub';
-import { BaseLayout } from '../../layout';
-import { ProductCardVariant, FilterRoute } from '@zonofi/zono-money-store';
+  dispatch,
+  ProductCardVariant,
+  FilterRoute,
+  updateSelectedProducts,
+} from '@zonofi/zono-money-store';
+import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
 
-export const ProductShareScreen: React.FC = () => {
+export const ProductAvailablityScreen: React.FC = () => {
   const {
     productsData,
     pageNo,
@@ -29,14 +31,17 @@ export const ProductShareScreen: React.FC = () => {
     showSearch,
     selectedProducts,
     onSelectProduct,
+    setSelectedProducts,
     filterIndex,
     setFilterIndex,
+    sharing,
+    setSharing,
   } = useProductList();
 
   return (
     <BaseLayout
       headerProps={{
-        title: 'Share Availabilty',
+        title: sharing ? 'Share Availabilty' : 'Product Availability',
         rightIcons: [
           {
             icon: <SearchIcon color="#ffffff" />,
@@ -49,7 +54,23 @@ export const ProductShareScreen: React.FC = () => {
               setShowFilter(true);
             },
           },
+          ...(!sharing
+            ? [
+                {
+                  icon: <ShareIcon color="#ffffff" />,
+                  onPress: () => setSharing((prev) => !prev),
+                },
+              ]
+            : []),
         ],
+        ...(sharing && {
+          leftIcon: <BackArrow color="#ffffff" />,
+          onLeftPress: () => {
+            setSharing(false);
+            setSelectedProducts(new Set());
+            dispatch(updateSelectedProducts([]));
+          },
+        }),
         showSearch,
         placeholderText: 'Search for Product',
         onSearchLeft: () => {
@@ -65,15 +86,17 @@ export const ProductShareScreen: React.FC = () => {
         lastItemRef={lastItemRef}
         pageNo={pageNo}
         isPageLoading={isPageLoading}
-        variant={ProductCardVariant.SHARE_PRODUCT}
+        variant={
+          sharing ? ProductCardVariant.SHARE_PRODUCT : ProductCardVariant.STOCK
+        }
         total={total}
         searchKey={searchKey as string}
         categoryTree={categoryTree}
         updateSelectedCategories={setSelectedCategories}
         toggleProductAvaiablity={toggleProductAvaiablity}
-        isLoading={isLoading}
         filterIndex={filterIndex}
         setFilterIndex={setFilterIndex}
+        isLoading={isLoading}
         setShowFilter={setShowFilter}
         showFilter={showFilter}
         selectedProducts={selectedProducts}

@@ -38,6 +38,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
     route,
     open,
   });
+
   const { updateRange } = useUrlDateRange();
 
   useEffect(() => {
@@ -115,7 +116,12 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
             spinnerStyle="apply-button-view-spinner"
             loading={false}
             spinnerColor="white"
-            disabled={!hasSelectedFilters}
+            disabled={
+              !(
+                hasSelectedFilters ||
+                (dateRangeSelection?.startDate && dateRangeSelection?.endDate)
+              )
+            }
           />
         </View>
       </Box>

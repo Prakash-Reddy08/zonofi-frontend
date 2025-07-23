@@ -32,6 +32,8 @@ import {
   SelectTemplateScreen,
   ProductShareScreen,
   PricingProductScreen,
+  AcceptPaymentsScreen,
+  PaymentDetailsScreen,
   LoginSignupScreen,
 } from '../../screens';
 import {
@@ -236,6 +238,7 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":customerId" element={<CustomerDetailsScreen />} />
           </Route>
+
           {/* Orders route */}
           {OrderRoutes.map((path) => (
             <Route key={path} path={path} element={<OrderListScreen />} />
@@ -253,11 +256,17 @@ export const AppNavigator: React.FC = () => {
             <Route path=":orderId" element={<AddProductScreen />} />
           </Route>
           <Route
-            path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
-            element={<SurveyFormScreen />}
+            path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
+            element={<ReadyToDispatchScreen />}
           >
-            <Route path=":formId" element={<SurveyFormScreen />} />
+            <Route path=":orderId" element={<ReadyToDispatchScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
+            element={<CreateInvoiceSucessScreen />}
+          />
+
+          {/* Product routes */}
           <Route
             path={SELLER_WEBAPP_ROUTES.PRODUCT_AVAILABILITY}
             element={<ProductAvailablityScreen />}
@@ -300,25 +309,32 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":cfaId" element={<PricingProductScreen />} />
           </Route> */}
-          <Route
-            path={SELLER_WEBAPP_ROUTES.READY_TO_DISPATCH}
-            element={<ReadyToDispatchScreen />}
-          >
-            <Route path=":orderId" element={<ReadyToDispatchScreen />} />
-          </Route>
 
+          {/* Payment Routes */}
           <Route
-            path={SELLER_WEBAPP_ROUTES.CREATE_INVOICE_SUCCESS}
-            element={<CreateInvoiceSucessScreen />}
+            path={SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS}
+            element={<AcceptPaymentsScreen />}
           />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.PAYMENT_DETAILS}
+            element={<PaymentDetailsScreen />}
+          >
+            <Route path=":paymentId" element={<PaymentDetailsScreen />} />
+          </Route>
         </>
       )}
 
+      {/* Extra/No route */}
+      <Route
+        path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
+        element={<SurveyFormScreen />}
+      >
+        <Route path=":formId" element={<SurveyFormScreen />} />
+      </Route>
       {/* {fetchWorkspacesRes?.isLoading && (
           <Route path={'*'} element={<LoadingScreen />} />
         )} */}
 
-      {/* Unauthorized/No route */}
       {!isAuthenticated && (
         <>
           <Route
