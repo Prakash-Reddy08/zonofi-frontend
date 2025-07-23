@@ -9,6 +9,7 @@ import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import {
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
+  useInstaller,
 } from '@zonofi/seller-hub';
 import { useLocation, useNavigate } from 'react-router-dom';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -27,6 +28,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspace = useAppSelector(getWorkspace);
   const [items, setItems] = useState(DRAWER_ITEMS);
   const currentPath = location.pathname;
+  const { showInstallButton, handleInstallClick } = useInstaller();
 
   useEffect(() => {
     if (open) {
@@ -136,6 +138,16 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         </div>
       </div>
       <div className="side-drawer-footer font-regular">
+        <div className="side-drawer-list">
+          {showInstallButton && (
+            <div
+              className="install-btn font-semibold"
+              onClick={handleInstallClick}
+            >
+              Install as App
+            </div>
+          )}
+        </div>
         <div className="side-drawer-divider" />
         <div className="side-drawer-contact-label">Contact Us</div>
         <div className="contact-row">
