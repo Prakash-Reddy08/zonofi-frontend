@@ -225,6 +225,10 @@ export interface DeleteTeaMemberRequest {
   };
 }
 
+export interface DeleteTeamMemberResponse {
+  message: string;
+}
+
 export interface TeamInvites {
   name: string;
   phone: string;
