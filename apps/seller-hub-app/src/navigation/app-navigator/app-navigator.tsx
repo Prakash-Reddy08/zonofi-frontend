@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -85,6 +85,11 @@ export const AppNavigator: React.FC = () => {
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const workspace = useAppSelector(getSellerWorkspaceId);
 
+  const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
+    useState(false);
+  const [originalPathBeforeLogout, setOriginalPathBeforeLogout] =
+    useState<string>('');
+
   console.log('Navigator State:', {
     isAuthenticated,
     isLoading: fetchWorkspacesRes.isLoading,
@@ -98,13 +103,17 @@ export const AppNavigator: React.FC = () => {
     newParams.delete('sellerWorkspaceId');
 
     // Navigate to same path with cleaned query
-    navigate(`${location.pathname}?${newParams.toString()}`, { replace: true });
+    const targetPath = `${originalPathBeforeLogout}?${newParams.toString()}`;
+    console.log('Navigating to targetPath:', targetPath);
+    navigate(targetPath, { replace: true });
   };
 
   useEffect(() => {
     if (queryToken) {
+      setOriginalPathBeforeLogout(location?.pathname);
       dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
+      setShouldClearParamsAfterAuth(true);
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -112,7 +121,6 @@ export const AppNavigator: React.FC = () => {
     if (customerId) {
       dispatch(updateCustomerId(customerId));
     }
-    clearParams();
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
@@ -157,6 +165,13 @@ export const AppNavigator: React.FC = () => {
       }
     }
   }, [sellerWorkspaceId, token, userPermissions]);
+
+  useEffect(() => {
+    if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
+      clearParams();
+      setShouldClearParamsAfterAuth(false); // Reset the flag
+    }
+  }, [shouldClearParamsAfterAuth, isAuthenticated, workspace]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -211,6 +226,7 @@ export const AppNavigator: React.FC = () => {
               />
             }
           />
+          <Route path={'*'} element={<UnauthorizedScreen />} />
           <Route
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={
