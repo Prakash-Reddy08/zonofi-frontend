@@ -22,6 +22,8 @@ export interface SliderProps {
   setOrdersPerQuarter?: (value: number) => void;
   defaultValue?: number;
   onUpdatePlan?: (ordersPerQuarter: number) => void;
+  sliderMarkingFill?: string;
+  sliderPinClassName?: string;
 }
 
 export const Slider: React.FC<SliderProps> = ({
@@ -39,6 +41,8 @@ export const Slider: React.FC<SliderProps> = ({
   setOrdersPerQuarter,
   defaultValue,
   onUpdatePlan,
+  sliderMarkingFill,
+  sliderPinClassName,
 }) => {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(866);
@@ -191,7 +195,12 @@ export const Slider: React.FC<SliderProps> = ({
           </span>
         </React.Fragment>
       ))}
-
+      <div
+        className={sliderMarkingFill || ''}
+        style={{
+          width: `${pinPosition}px`,
+        }}
+      />
       {customSliderPin ? (
         React.cloneElement(customSliderPin, {
           style: {
@@ -202,7 +211,9 @@ export const Slider: React.FC<SliderProps> = ({
         })
       ) : (
         <div
-          className={`slider-pin ${isDragging ? 'dragging' : ''}`}
+          className={`slider-pin ${isDragging ? 'dragging' : ''} ${
+            sliderPinClassName || ''
+          }`}
           onMouseDown={handleMouseDown}
           style={{ left: `${pinPosition}px` }}
         >

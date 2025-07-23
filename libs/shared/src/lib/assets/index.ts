@@ -642,6 +642,17 @@ import AddMediaIcon from './svgs/add-blue-icon.svg';
 import EmptyProfile from './pngs/empty-profile.png';
 import FacebookLikes from './pngs/facebook-likes.png';
 import FacebookIcons from './pngs/facebook-icons.png';
+import WareHouse from './pngs/warehouse 1.png';
+import Shop from './pngs/shop 1.png';
+import StreetCoffeeStall from './pngs/street-coffee-stall 1.png';
+import BusinessmanSolvingCustomrDoubts from './pngs/businessman-is-solving-customer-doubts 1.png';
+import CampaignImg from './pngs/campaign.png';
+import BotImg from './pngs/bot.png';
+import InvoiceImg from './pngs/invoice.png';
+import PaymentImg from './pngs/payment.png';
+import RupeeImg from './pngs/rupee-coin.png';
+import CalendarImg from './pngs/calendar.png';
+import FreeImg from './pngs/free.png';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -774,6 +785,17 @@ export const SHARED_PNGS = {
   EmptyProfile,
   FacebookLikes,
   FacebookIcons,
+  WareHouse,
+  Shop,
+  StreetCoffeeStall,
+  BusinessmanSolvingCustomrDoubts,
+  CampaignImg,
+  BotImg,
+  InvoiceImg,
+  PaymentImg,
+  RupeeImg,
+  CalendarImg,
+  FreeImg,
 };
 
 export const SHARED_SVGS = {
