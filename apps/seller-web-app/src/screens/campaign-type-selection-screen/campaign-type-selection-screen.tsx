@@ -58,7 +58,7 @@ export const CampaignTypeSelectionScreen: React.FC<
             <ZoButton
               label={'Publish on WhatsApp'}
               onClick={() => {
-                navigate(ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.path);
+                navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
               }}
               className="card-button whatsapp-btn"
               startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
@@ -83,7 +83,7 @@ export const CampaignTypeSelectionScreen: React.FC<
             <ZoButton
               label={'Post Ad for CTWA'}
               onClick={() => {
-                navigate(ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.path);
+                navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
               }}
               className="card-button ctwa-btn"
               startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
