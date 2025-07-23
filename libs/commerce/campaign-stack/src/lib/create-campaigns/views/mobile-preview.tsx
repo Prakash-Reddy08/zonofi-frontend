@@ -624,7 +624,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             backgroundColor: _.isEmpty(selectedTrialImage) ? '#999' : '#32A7E8',
             borderRadius: '4px',
             font: 'semibold',
-            width: '169px',
+            width: '300px',
+            styles: {
+              marginTop: '12px',
+            },
           }}
           customClassName="tour-campaign-save-button"
         />
