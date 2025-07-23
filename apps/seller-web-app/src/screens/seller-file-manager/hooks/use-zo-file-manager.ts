@@ -11,7 +11,6 @@ import {
   embedFiles,
   getWorkspaceId,
   updateObj,
-  updateZoFileResponse,
   useAppSelector,
   useCreateZoFileObjectsMutation,
   useEmbedFileMutation,
@@ -30,7 +29,6 @@ interface MyCustomFileData extends FileData {
 
 export const useZoFileManager = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [error, setError] = useState<string | null>(null);
   const [folderPath, setFolderPath] = useState<{
     documentType: string;
     name: string;
@@ -48,6 +46,10 @@ export const useZoFileManager = () => {
   const [selectedFiles, setSelectedFiles] = useState<FileData[]>([]);
   const [addTagsDrawerOpen, setAddTagsDrawerOpen] = useState<boolean>(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
+  const [createFolderModalOpen, setCreateFolderModalOpen] =
+    useState<boolean>(false);
+  const [createFolderName, setCreateFolderName] = useState<string>('');
+  const [isCreatingFolder, setIsCreatingFolder] = useState<boolean>(false);
   const [toastObj, setToastObj] = useState<{
     displayToast: boolean;
     toastMessage: string;
@@ -61,7 +63,7 @@ export const useZoFileManager = () => {
   const [createZoFileObjects] = useCreateZoFileObjectsMutation();
   const [updateZoFileObjectsReq, updateZoFileObjectsRes] =
     useUpdateZoFileObjectsMutation();
-  const [embedFilesReq, embedFilesRes] = useEmbedFileMutation();
+  const [embedFilesReq] = useEmbedFileMutation();
 
   const extractS3Info = (presignedUrl: string) => {
     const url = new URL(presignedUrl);
@@ -75,14 +77,6 @@ export const useZoFileManager = () => {
 
     return { bucket, key };
   };
-
-  const ShowTagsAction = defineFileAction({
-    id: 'show_tags',
-    button: {
-      name: 'Tags',
-      icon: 'tags',
-    },
-  });
 
   const AddTagsAction = defineFileAction({
     id: 'add_tags',
@@ -315,9 +309,8 @@ export const useZoFileManager = () => {
           suffix: folderPath.suffix,
           subType: folderPath.subType,
         });
-      } catch (err: any) {
-        console.error(err);
-        setError(err.message || 'Upload failed');
+      } catch (err) {
+        toast.error('Upload failed');
       } finally {
         setLoading(false);
       }
@@ -384,7 +377,6 @@ export const useZoFileManager = () => {
         await Promise.all(
           urlDataList.map(async (urlObj, index) => {
             const file = filesArray[index];
-            const path = uploadReq[index].suffix;
             const object = extractS3Info(urlObj?.presignedUrl);
             extractedObjects.push(object);
 
@@ -418,9 +410,8 @@ export const useZoFileManager = () => {
           subType: folderPath.subType,
           suffix: folderPath.suffix,
         });
-      } catch (err: any) {
-        console.error(err);
-        setError(err.message || 'Upload failed');
+      } catch (err) {
+        toast.error('Upload failed');
       } finally {
         setLoading(false);
       }
@@ -429,34 +420,42 @@ export const useZoFileManager = () => {
     input.click();
   };
 
-  const handleCreateFolder = async () => {
+  const handleCreateFolderAction = () => {
     if (folderPath.documentType === 'drive') {
       alert('Cannot create a folder in the current folder.');
       return;
     }
-    const folderName = prompt('Enter folder name');
-    if (!folderName) return;
 
+    setCreateFolderModalOpen(true);
+  };
+
+  const closeCreateFolderModal = () => {
+    setCreateFolderModalOpen(false);
+    setCreateFolderName('');
+  };
+
+  const handleCreateFolder = async () => {
     const suffix = folderPath.suffix || '';
     const documentType = folderPath.documentType;
 
     const path = suffix
       ? suffix.endsWith('/')
-        ? suffix + folderName + '/'
-        : suffix + '/' + folderName + '/'
-      : folderName + '/';
+        ? suffix + createFolderName + '/'
+        : suffix + '/' + createFolderName + '/'
+      : createFolderName + '/';
 
     const uploadReq = [
       {
-        name: folderName,
+        name: createFolderName,
         ...(documentType !== 'drive' ? { suffix: path } : {}),
-        documentType: documentType === 'drive' ? folderName : documentType,
+        documentType:
+          documentType === 'drive' ? createFolderName : documentType,
         ...(folderPath.subType ? { subType: folderPath.subType } : {}),
         type: 'folder',
       },
     ];
 
-    setLoading(true);
+    setIsCreatingFolder(true);
 
     try {
       const response = await createZoFileObjects({
@@ -469,17 +468,17 @@ export const useZoFileManager = () => {
       }).unwrap();
 
       if (response && response.data) {
+        closeCreateFolderModal();
         fetchContent({
           documentType: folderPath.documentType,
           suffix: folderPath.suffix,
           subType: folderPath.subType,
         });
       }
-    } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Folder creation failed');
+    } catch (err) {
+      toast.error('Folder creation failed');
     } finally {
-      setLoading(false);
+      setIsCreatingFolder(false);
     }
   };
 
@@ -600,7 +599,7 @@ export const useZoFileManager = () => {
     documentType,
   }: {
     destination: string;
-    fileArray: any;
+    fileArray: FileData | FileData[];
     documentType: string;
   }) => {
     const request = fileArray?.map((item) => {
@@ -702,13 +701,13 @@ export const useZoFileManager = () => {
         handleUploadFolder();
       }
       if (data.id === CreateFolderAction.id) {
-        handleCreateFolder();
+        handleCreateFolderAction();
       }
     },
     [
       handleUploadFile,
       handleUploadFolder,
-      handleCreateFolder,
+      handleCreateFolderAction,
       handleZoFileViewOrDownload,
       handleTagActions,
       handleDeleteAction,
@@ -830,6 +829,12 @@ export const useZoFileManager = () => {
     handleFileAction,
     deleteModalOpen,
     handleCloseDeleteModal,
+    createFolderModalOpen,
+    createFolderName,
+    setCreateFolderName,
+    closeCreateFolderModal,
+    handleCreateFolder,
+    isCreatingFolder,
     handleZoFileDelete,
     AddTagsAction,
     UploadFileAction,

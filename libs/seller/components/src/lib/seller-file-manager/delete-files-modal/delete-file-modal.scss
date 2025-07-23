@@ -11,18 +11,9 @@
 }
 
 .delete-files-modal {
-  @extend %center-content;
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  left: 0;
-  background-color: #00000050;
-
   &-container {
     @include flexGap(column, 20px);
     @extend %center-content;
-    border-radius: 8px;
     padding: 24px;
     background-color: #ffffff;
     width: 397px;

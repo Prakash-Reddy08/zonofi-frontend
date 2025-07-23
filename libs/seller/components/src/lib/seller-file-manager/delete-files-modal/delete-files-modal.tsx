@@ -1,21 +1,32 @@
 import { SHARED_PNGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
+import Dialog from '@mui/material/Dialog';
 import './delete-file-modal.scss';
 
 interface DeleteFilesModalProps {
   noOfFiles: number;
   onClose: () => void;
   onDelete: () => void;
+  open: boolean;
 }
 export const DeleteFilesModal = ({
   noOfFiles,
   onClose,
   onDelete,
+  open,
 }: DeleteFilesModalProps) => {
   return (
-    <div className="delete-files-modal primary-font-regular">
-      <div className="delete-files-modal-container">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      PaperProps={{
+        sx: {
+          borderRadius: '8px',
+        },
+      }}
+    >
+      <div className="delete-files-modal-container primary-font-regular">
         <div className="delete-files-modal-container-image">
           <img src={SHARED_PNGS.DeleteFilesImage} alt="" />
         </div>
@@ -42,6 +53,6 @@ export const DeleteFilesModal = ({
           />
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };
