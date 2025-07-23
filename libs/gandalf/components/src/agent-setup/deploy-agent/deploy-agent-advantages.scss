@@ -1,0 +1,119 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+    display: flex;
+    flex-direction: $direction;
+    gap: $gap;
+  }
+  
+  .deploy-agent-advantages {
+    @include flexGap(column, 0px);
+    flex: 1;
+  
+    &-container {
+      @include flexGap(column, 32px);
+      padding: 24px;
+      padding-bottom: 8px;
+      background-color: #ffffff;
+      flex: 1;
+      padding-bottom: 70px;
+      align-items: center;
+  
+      &-header {
+        align-items: center;
+        @include flexGap(column, 16px);
+  
+        &-icon {
+          width: 107px;
+          height: 114px;
+        }
+  
+        &-text {
+          @include flexGap(column, 2px);
+  
+          &-heading {
+            text-align: center;
+            font-size: 18px;
+            color: #262626;
+          }
+  
+          &-description {
+            font-size: 14px;
+            color: #454545;
+            text-align: center;
+          }
+        }
+      }
+  
+      &-body {
+        @include flexGap(column, 12px);
+      }
+    }
+  
+    &-footer {
+      @include flexGap(column, 8px);
+      padding: 12px 16px;
+      border-top: 1px solid #d9d9d9;
+      box-shadow: 0px 0px 6px 0px #00000040;
+      position: fixed;
+      bottom: 0;
+      width: 100vw;
+      box-sizing: border-box;
+      background-color: #ffffff;
+  
+      &-buttons {
+        @include flexGap(row, 12px);
+  
+        &-back {
+          width: fit-content;
+          border: 1px solid #32a7e8;
+          background-color: transparent;
+          color: #32a7e8;
+  
+          &:hover {
+            background-color: #e6f0ff;
+          }
+        }
+  
+        &-continue {
+          flex: 1;
+          width: auto;
+          border: 0px;
+        }
+      }
+    }
+  }
+  
+  @media screen and (min-width: 600px) {
+    .deploy-agent-advantages {
+      &-container {
+        align-items: center;
+  
+        &-header {
+          align-items: center;
+  
+          &-text {
+            width: 1020px;
+            align-items: center;
+            text-align: center;
+          }
+        }
+  
+        &-body {
+          @include flexGap(row, 12px);
+          flex-wrap: wrap;
+          width: 1050px;
+        }
+      }
+  
+      &-footer {
+        &-buttons {
+          justify-content: space-between;
+  
+          &-continue {
+            width: fit-content;
+            flex: unset;
+          }
+        }
+      }
+    }
+  }
+  

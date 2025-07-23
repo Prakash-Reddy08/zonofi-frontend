@@ -333,6 +333,7 @@ export type PrincipalUserColumnKey =
   | 'mobile'
   | 'email'
   | 'gst'
+  | 'accountStatus'
   | 'action';
 export type MappingReportColumnKey =
   | 'sellername'

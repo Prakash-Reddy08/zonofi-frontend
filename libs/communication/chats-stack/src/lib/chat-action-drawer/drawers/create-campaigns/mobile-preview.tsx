@@ -278,7 +278,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>
@@ -466,7 +467,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>
@@ -521,7 +523,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     templateDescription:
                       selectedTemplate?.templateDescription ?? '',
                   },
-                  theme
+                  theme,
+                  true
                 )}
               </div>
             </div>

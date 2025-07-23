@@ -492,6 +492,7 @@ export const CampaignDetail = () => {
           setRecentAddedProductIds={setRecentAddedProductIds}
           setIsDetailsUpdated={setIsDetailsUpdated}
           setIsScheduled={setIsScheduled}
+          productsData={productsdata?.productList}
         />
       )}
 

@@ -59,6 +59,21 @@ const industry = [
   //   description: 'Perfumes',
   // },
   {
+    id: SellerDetailsIndustry.FASHION_AND_RETAIL,
+    title: 'Apparel & Lifestyle',
+    description: 'Fashion, Footwear, Jewellery',
+  },
+  {
+    id: SellerDetailsIndustry.HEALTHCARE,
+    title: 'Pharma & Wellness',
+    description: 'Medical Products, Ayurvedic, Health Equipment',
+  },
+  {
+    id: SellerDetailsIndustry.MANUFACTURING,
+    title: 'Auto & Industrial',
+    description: 'Auto Spares, Bearings, Lubricants',
+  },
+  {
     id: SellerDetailsIndustry.OTHERS,
     title: 'Commodities, Niche Trading and Others',
     description: 'Stationery, Bakery, Religious, Miscellaneous Products',
@@ -121,18 +136,34 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                   }`}
                   onClick={() => onUpdateValue('industry', ind.id)}
                 >
-                  <span className="radio-icon">
-                    {sellerDetails?.industry === ind.id ? (
-                      <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
-                    ) : (
-                      <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
-                    )}
-                  </span>
                   <div>
                     <div className="industry_sec-title primary-font-semibold">
                       {ind.title}
                     </div>
-                    <p>{ind.description}</p>
+                    <p
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <span>{ind.description}</span>
+                      <span className="radio-icon">
+                        {sellerDetails?.industry === ind.id ? (
+                          <img
+                            src={SVGS.RadioCheckedIcon}
+                            width={24}
+                            height={24}
+                          />
+                        ) : (
+                          <img
+                            src={SVGS.RadioUncheckIcon}
+                            width={24}
+                            height={24}
+                          />
+                        )}
+                      </span>
+                    </p>
                   </div>
                 </div>
               ))}

@@ -13,6 +13,7 @@ import {
   SHARED_SVGS,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CustomBeacon,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -77,6 +78,7 @@ interface UseProductsListProps {
   productsResponse: any;
   selectedVariantsIds?: number[];
   setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
+  shareCatalogueOpen?: boolean;
 }
 
 export const useProductsList = ({
@@ -105,6 +107,7 @@ export const useProductsList = ({
   productsResponse,
   selectedVariantsIds,
   setSelectedVariantIds,
+  shareCatalogueOpen,
 }: UseProductsListProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -607,7 +610,10 @@ export const useProductsList = ({
             ...{
               id: variant.id,
               productWithImage:
-                categoryEdit || enableProducts || disableProducts ? (
+                categoryEdit ||
+                enableProducts ||
+                disableProducts ||
+                shareCatalogueOpen ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <TouchableOpacity
                       onPress={() => {
@@ -1298,7 +1304,10 @@ export const useProductsList = ({
       return {
         id: product.id,
         productWithImage:
-          categoryEdit || enableProducts || disableProducts ? (
+          categoryEdit ||
+          enableProducts ||
+          disableProducts ||
+          shareCatalogueOpen ? (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <TouchableOpacity
                 onPress={() => {
@@ -1610,6 +1619,19 @@ export const useProductsList = ({
           ) : (
             '-'
           ),
+          <Tooltip
+            title={(product?.facets || [])
+              ?.map((item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`)
+              .join(' • ')}
+          >
+            <span className="primary-font-regular product-title-with-image-facets">
+              {(product?.facets || [])?.map((item, i, arr) => {
+                return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                  i < arr.length - 1 ? ' • ' : ''
+                }`;
+              })}
+            </span>
+          </Tooltip>,
           !_.isEmpty(allOffers) ? (
             <div
               style={{

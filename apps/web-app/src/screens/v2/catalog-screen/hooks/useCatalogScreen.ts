@@ -24,6 +24,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
   useGetProductsByCustomerMutation,
+  useGetProductsMutation,
 } from '@zonofi/zono-money-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -310,6 +311,7 @@ export const useCatalogScreen = () => {
       params: {
         pageNo: pageNo,
         pageSize: 20,
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
       body: {
         sortBy: 'sortOrder',
@@ -325,7 +327,6 @@ export const useCatalogScreen = () => {
             }
           : {}),
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
-        customerId: customerId,
       },
     });
   };
