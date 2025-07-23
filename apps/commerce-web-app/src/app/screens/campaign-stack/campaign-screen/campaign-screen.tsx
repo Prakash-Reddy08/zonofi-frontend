@@ -46,7 +46,6 @@ import {
   getActiveTourTooltipIndex,
   getIsTourActive,
   getTourDataFromFirbase,
-  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
@@ -481,13 +480,12 @@ export const CampaignScreen: React.FC<{}> = () => {
               setOpenCreateCampaign(false);
               getAllCampaignList();
             }}
-            // setCampaignId={setCampaignId}
-            actionType={CampaignActionType.CREATE_CAMPAIGN}
-            // setActionType={setActionType}
-            // setSuccessModal={setSuccessModal}
-            // successModal={successModal}
-            // setPublishNow={setPublishNow}
-            isTrialCampaign={true}
+            setCampaignId={setCampaignId}
+            actionType={actionType}
+            setActionType={setActionType}
+            setSuccessModal={setSuccessModal}
+            successModal={successModal}
+            setPublishNow={setPublishNow}
           />
         )}
       </div>
