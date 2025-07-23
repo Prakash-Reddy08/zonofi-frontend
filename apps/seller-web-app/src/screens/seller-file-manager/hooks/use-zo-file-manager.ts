@@ -57,6 +57,7 @@ export const useZoFileManager = () => {
   const [files, setFiles] = useState<FileArray>([]);
   const [nextToken, setNextToken] = useState<string>('');
   const [documentType, setDocumentType] = useState<string>('');
+  const [subType, setSubType] = useState<string>('');
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
   const [loadNextFilesReq, loadNextFilesRes] = useListZoFilePrefixesMutation();
@@ -488,26 +489,8 @@ export const useZoFileManager = () => {
       return;
     }
 
-    switch (selectedFiles[0]?.documentType) {
-      case 'products':
-        setDocumentType('products');
-        break;
-      case 'invoices':
-        setDocumentType('invoices');
-        break;
-      case 'payments':
-        setDocumentType('payments');
-        break;
-      case 'dispatch':
-        setDocumentType('dispatch');
-        break;
-      case 'knowledge':
-        setDocumentType('knowledge');
-        break;
-      default:
-        setDocumentType('null');
-        break;
-    }
+    setDocumentType(selectedFiles[0]?.documentType);
+    setSubType(selectedFiles[0]?.subType);
     setSelectedFiles(selectedFiles);
     setToastObj({ displayToast: false, toastMessage: '' });
     setAddTagsDrawerOpen(true);
@@ -534,8 +517,9 @@ export const useZoFileManager = () => {
       action: 'assign_tag',
       type: file.isDir ? 'folder' : 'file',
       ...(file.suffix
-        ? { suffix: file.isDir ? file.suffix + '/' : file.suffix }
+        ? { suffix: file.isDir ? file.file.suffix + '/' : file.suffix }
         : {}),
+      ...(file.subType ? { subType: file.subType } : {}),
       documentType: file.documentType,
       tags: selectedTags,
     }));
@@ -559,6 +543,7 @@ export const useZoFileManager = () => {
       {
         action,
         suffix: file.suffix,
+        ...(file?.subType ? { subType: file?.subType } : {}),
         documentType: file.documentType,
         type: 'file',
       },
@@ -579,6 +564,7 @@ export const useZoFileManager = () => {
       ...(file.suffix
         ? { suffix: file?.isDir ? file.suffix + '/' : file.suffix }
         : {}),
+      ...(file.subType ? { subType: file?.subType } : {}),
       type: file.isDir ? 'folder' : 'file',
       documentType: file.documentType,
     }));
@@ -673,9 +659,9 @@ export const useZoFileManager = () => {
           alert('Cannot move to the target location.');
           return;
         }
-        let target = `${destination?.documentType}${
+        let target = `${destination?.documentType}/${
           destination?.subType ? destination?.subType + '/' : ''
-        }/${
+        }${
           destination?.suffix ? destination?.suffix?.replace(/^\/+/, '') : ''
         }`;
         target = target.replace(/\/+$/, '');
@@ -768,6 +754,8 @@ export const useZoFileManager = () => {
             break;
         }
       }
+    } else if (updateZoFileObjectsRes?.isError) {
+      setLoading(false);
     }
   }, [updateZoFileObjectsRes]);
 
@@ -848,6 +836,7 @@ export const useZoFileManager = () => {
     setSelectedTags,
     handleAddTags,
     documentType,
+    subType,
     areTagsBeingAdded: updateZoFileObjectsRes?.isLoading,
     toastObj,
     loadMoreFiles,
