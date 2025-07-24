@@ -1,4 +1,4 @@
-import { MessagePayload } from '@zonofi/common';
+import { getConfigValue, MessagePayload } from '@zonofi/common';
 import {
   ChannelTypeEnum,
   dispatch,
@@ -124,7 +124,9 @@ export const usePublishMessage = () => {
               value: {
                 messaging_product: 'whatsapp',
                 metadata: {
-                  display_phone_number: '',
+                  display_phone_number: getConfigValue(
+                    'WAPP_PLATFORM_NUMBER'
+                  ).slice(1),
                   phone_number_id: '482675131604344',
                 },
                 contacts: [

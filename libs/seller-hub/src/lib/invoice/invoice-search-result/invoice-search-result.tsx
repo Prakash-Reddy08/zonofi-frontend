@@ -3,14 +3,14 @@ import './invoice-search-result.scss';
 import { Text, View } from '../../common';
 import {
   getSearchKey,
-  OrderSearchParameter,
+  InvoiceSearchParameter,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { Avatar, LoadingSpinner } from '../../components';
 
 interface InvoiceSearchResultProps {
   searchResults: any[];
-  searchParameter?: OrderSearchParameter;
+  searchParameter?: InvoiceSearchParameter;
   onUpdateSearchParameter?: (
     paramId: string,
     value: string,

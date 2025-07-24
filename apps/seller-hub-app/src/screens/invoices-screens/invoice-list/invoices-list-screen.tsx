@@ -47,7 +47,7 @@ export const InvoiceListScreen: React.FC = () => {
     setShowFilter,
     showSearch,
     setShowSearch,
-    isSearchListApiLoading,
+    isCustomerSearchApiLoading,
     isLoading,
     setFilterIndex,
   } = useInvoiceList();
@@ -60,7 +60,8 @@ export const InvoiceListScreen: React.FC = () => {
   const { applyNewDateRange } = useCustomDateRange();
 
   const dataToRender =
-    searchParameter?.parameterId === 'searchKeyword' && searchResult
+    ['invoiceId', 'customerId'].includes(searchParameter?.parameterId) &&
+    searchResult
       ? searchResult
       : invoiceData;
 
@@ -119,17 +120,19 @@ export const InvoiceListScreen: React.FC = () => {
             }}
           />
         ),
-        searchResults: searchResult &&
-          searchResult.length > 0 &&
-          searchParameter?.parameterId !== 'searchKeyword' && (
-            <InvoiceSearchResult
-              searchResults={searchResult}
-              searchParameter={searchParameter}
-              onUpdateSearchParameter={updateSearchParameter}
-              setShowSearchWindow={setShowSearchWindow}
-              isLoading={isSearchListApiLoading}
-            />
-          ),
+        // searchResults: searchResult &&
+        //   searchResult.length > 0 &&
+        //   ['invoiceId', 'customerId'].includes(
+        //     searchParameter?.parameterId
+        //   ) && (
+        //     <InvoiceSearchResult
+        //       searchResults={searchResult}
+        //       searchParameter={searchParameter}
+        //       onUpdateSearchParameter={updateSearchParameter}
+        //       setShowSearchWindow={setShowSearchWindow}
+        //       isLoading={isCustomerSearchApiLoading}
+        //     />
+        //   ),
       }}
       screenProps={{ onScroll }}
     >
@@ -145,7 +148,9 @@ export const InvoiceListScreen: React.FC = () => {
                 message={emptyStateMap[lastPath as string]?.message}
               />
             )}
-            {searchParameter?.parameterId === 'searchKeyword' &&
+            {['invoiceId', 'customerId'].includes(
+              searchParameter?.parameterId
+            ) &&
               searchParameter?.value.length > 0 &&
               searchResult && (
                 <Text className="invoice-list-content-search-result font-regular">

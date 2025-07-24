@@ -1192,9 +1192,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   uploadedFileDetails={uploadedFileDetails}
                   openUploadModal={openUploadModal}
                 />
-                {/* <ChatMobileLayout>
-                  <TemplatePreviewBubble />
-                </ChatMobileLayout> */}
               </div>
             </div>
           </div>
