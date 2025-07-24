@@ -30,6 +30,7 @@ import {
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
   const paymentData = useAppSelector(getEditPaymentDetails);
+
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
@@ -46,14 +47,27 @@ export const PaymentEditScreen: React.FC = () => {
       paymentData.paymentDetails.forEach((field) => {
         let value = field.value ?? '';
 
-        if (field.type === 'date' && typeof value === 'string') {
-          const [day, month, year] = value.split('/');
-          value = `${year}-${month}-${day}`;
-        } else if (field.type === 'time' && typeof value === 'string') {
-          const parsed = dayjs(value, ['h:mm A', 'H:mm']);
-          value = parsed.isValid() ? parsed.format('HH:mm') : value;
+        switch (field.key) {
+          case PaymentFieldKeys.PAYMENT_DATE:
+            if (typeof value === 'string') {
+              const [day, month, year] = value.split('/');
+              value = `${year}-${month}-${day}`;
+            }
+            break;
+          case PaymentFieldKeys.PAYMENT_TIME:
+            if (typeof value === 'string') {
+              const parsed = dayjs(value, ['h:mm A', 'H:mm']);
+              value = parsed.isValid() ? parsed.format('HH:mm') : value;
+            }
+            break;
+          case PaymentFieldKeys.AMOUNT_PAID:
+            if (typeof value === 'string') {
+              value = value.replace(/^₹\s?/, '');
+            }
+            break;
+          default:
+            break;
         }
-
         initialData[field.key] = value;
       });
 
@@ -71,7 +85,6 @@ export const PaymentEditScreen: React.FC = () => {
     }
   }, [paymentData]);
 
-  console.log('paymentDetails-==-=-=-<>>>>', paymentDetails);
   const handleFieldChange = useCallback((key: string, value: any) => {
     setPaymentDetails((prev) => ({
       ...prev,
@@ -171,6 +184,12 @@ export const PaymentEditScreen: React.FC = () => {
               fullWidth
               margin="normal"
               variant="outlined"
+              InputProps={{
+                startAdornment:
+                  item.key === PaymentFieldKeys.AMOUNT_PAID ? (
+                    <span style={{ marginRight: 2 }}>{item.prefix}</span>
+                  ) : undefined,
+              }}
             />
           );
       }
@@ -230,7 +249,7 @@ export const PaymentEditScreen: React.FC = () => {
           <TouchableOpacity className="upload-payment-media-pick">
             <img src={SVGS.UploadFile} alt="Upload icon" />
             <Text className="upload-payment-media-pick--text font-regular">
-              Upload
+              {'Upload'}
             </Text>
           </TouchableOpacity>
         </View>
