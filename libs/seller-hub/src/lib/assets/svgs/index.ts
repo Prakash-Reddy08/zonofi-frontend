@@ -81,8 +81,12 @@ import CheckGreen from './check-green.svg';
 import ThreeDot from './three-dot.svg';
 import CloseWhite from './close-white.svg';
 import ViewImage from './view-image.svg';
+import InvoiceBlack from './invoices-black.svg';
+import Engaged from './engaged.svg';
 
 export const SVGS = {
+  Engaged,
+  InvoiceBlack,
   ViewImage,
   CloseWhite,
   ThreeDot,

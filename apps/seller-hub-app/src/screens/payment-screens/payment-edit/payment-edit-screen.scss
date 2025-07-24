@@ -45,4 +45,24 @@
   padding: 16px;
   background-color: var(--white);
   border-radius: 12px;
+  margin-top: 12px;
+}
+
+.payment-invoice-content {
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px;
+  background-color: var(--white);
+  border-radius: 12px;
+  margin-top: 12px;
+
+  &--view {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &--text {
+    font-size: 18px;
+    color: #000000;
+  }
 }

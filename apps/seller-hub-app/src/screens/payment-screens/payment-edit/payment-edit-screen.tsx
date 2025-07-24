@@ -10,6 +10,7 @@ import {
   paymentTypeFields,
   PaymentModeType,
   initialPaymentModeData,
+  SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +27,7 @@ import {
   PaymentDetailsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
+import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -237,33 +239,62 @@ export const PaymentEditScreen: React.FC = () => {
     >
       <View className="edit-payment-container">
         <View>
-          <Text className="payment-detail-header font-semibold">
-            {'UPLOAD PAYMENT RECEIPT'}
-          </Text>
-          <Text className="payment-detail-sub-header font-regular">
-            {'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'}
-          </Text>
-        </View>
-
-        <View className="upload-payment-media">
-          <TouchableOpacity className="upload-payment-media-pick">
-            <img src={SVGS.UploadFile} alt="Upload icon" />
-            <Text className="upload-payment-media-pick--text font-regular">
-              {'Upload'}
+          <View>
+            <Text className="payment-detail-header font-semibold">
+              {'UPLOAD PAYMENT RECEIPT'}
             </Text>
-          </TouchableOpacity>
+            <Text className="payment-detail-sub-header font-regular">
+              {'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'}
+            </Text>
+          </View>
+
+          <View className="upload-payment-media">
+            <TouchableOpacity className="upload-payment-media-pick">
+              <img src={SVGS.UploadFile} alt="Upload icon" />
+              <Text className="upload-payment-media-pick--text font-regular">
+                {'Upload'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <View>
-          <Text className="payment-detail-header font-semibold">
-            {'PARSED PAYMENT Details'}
-          </Text>
-          <Text className="payment-detail-sub-header font-regular">
-            {'The information below is pre-populated from the uploaded image'}
-          </Text>
+          <View>
+            <Text className="payment-detail-header font-semibold">
+              {'PARSED PAYMENT DETAILS'}
+            </Text>
+            <Text className="payment-detail-sub-header font-regular">
+              {'The information below is pre-populated from the uploaded image'}
+            </Text>
+          </View>
+
+          <View className="payment-details-content">{renderPaymentFields}</View>
         </View>
 
-        <View className="payment-details-content">{renderPaymentFields}</View>
+        <View>
+          <View>
+            <Text className="payment-detail-header font-semibold">
+              {'SELECT INVOICES'}
+            </Text>
+            <Text className="payment-detail-sub-header font-regular">
+              {'Link payment to outstanding invoices'}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            className="payment-invoice-content"
+            onPress={() => navigate(SELLER_WEBAPP_ROUTES.SELECT_INVOICES)}
+          >
+            <View className="payment-invoice-content--view">
+              <img src={SVGS.InvoiceBlack} />
+              <Text className="payment-invoice-content--text font-regular">
+                {'Select Invoices'}
+              </Text>
+            </View>
+
+            <RightArrow />
+          </TouchableOpacity>
+        </View>
       </View>
     </ScreenWrapper>
   );
