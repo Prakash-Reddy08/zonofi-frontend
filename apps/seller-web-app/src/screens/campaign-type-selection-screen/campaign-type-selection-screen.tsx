@@ -1,6 +1,6 @@
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React from 'react';
+import React, { useState } from 'react';
 import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
@@ -13,7 +13,7 @@ export const CampaignTypeSelectionScreen: React.FC<
   CampaignTypeSelectionScreenProps
 > = ({ dummy }) => {
   const navigate = useNavigate();
-
+  const [open, setIsOpen] = useState(true);
   return (
     <>
       <div className="campaign-type-selection-screen">
@@ -94,7 +94,7 @@ export const CampaignTypeSelectionScreen: React.FC<
           </div>
         </div>
       </div>
-      <PaymentModal />
+      {open && <PaymentModal setIsOpen={setIsOpen} />}
     </>
   );
 };
