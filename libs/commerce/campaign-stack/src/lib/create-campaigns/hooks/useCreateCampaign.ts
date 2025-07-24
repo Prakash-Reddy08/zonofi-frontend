@@ -490,7 +490,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         isfooterIncludes,
         AddId: data_?.adId,
         postId: data_?.postId,
-        whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        whatsAddEnabled: data_.isCTWAEnabled,
         campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
           : false,
@@ -700,8 +700,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : campaignData?.productView
       );
       if (campaignData?.whatsAddEnabled) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
         formData.append('adId', campaignData?.AddId || '');
         formData.append('postId', campaignData?.postId || '');
+      } else {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', false);
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
