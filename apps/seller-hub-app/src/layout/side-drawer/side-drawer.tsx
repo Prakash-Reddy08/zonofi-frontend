@@ -9,10 +9,12 @@ import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
 import {
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
+  useInstaller,
 } from '@zonofi/seller-hub';
 import { useLocation, useNavigate } from 'react-router-dom';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import GetAppIcon from '@mui/icons-material/GetApp';
 import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
@@ -28,6 +30,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspace = useAppSelector(getWorkspace);
   const [items, setItems] = useState(DRAWER_ITEMS);
   const currentPath = location.pathname;
+  const { canInstall, handleInstall } = useInstaller();
 
   useEffect(() => {
     if (open) {
@@ -137,24 +140,34 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
         </div>
       </div>
       <div className="side-drawer-footer font-regular">
-        <div className="side-drawer-divider" />
-        <div className="side-drawer-contact-label">Contact Us</div>
-        <div className="contact-row">
-          <PhoneIcon height={16} width={16} />
-          <a href="tel:+917893051518" className="side-drawer-contact-link">
-            +91 - 7893051518
-          </a>
-          |
-          <EmailIcon height={16} width={16} />
-          <a
-            href="mailto:support@zotok.ai"
-            className="side-drawer-contact-link"
-          >
-            support@zotok.ai
-          </a>
+        <div className="side-drawer-list">
+          {canInstall && (
+            <div className="install-btn font-semibold" onClick={handleInstall}>
+              <GetAppIcon height={20} width={20} />
+              Install as App
+            </div>
+          )}
         </div>
-        <div className="side-drawer-powered">
-          Powered by <span>ZoTok</span>
+        <div className="side-drawer-divider" />
+        <div className="contact-container">
+          <div className="side-drawer-contact-label">Contact Us</div>
+          <div className="contact-row">
+            <PhoneIcon height={16} width={16} />
+            <a href="tel:+917893051518" className="side-drawer-contact-link">
+              +91 - 7893051518
+            </a>
+            |
+            <EmailIcon height={16} width={16} />
+            <a
+              href="mailto:support@zotok.ai"
+              className="side-drawer-contact-link"
+            >
+              support@zotok.ai
+            </a>
+          </div>
+          <div className="side-drawer-powered">
+            Powered by <span>ZoTok</span>
+          </div>
         </div>
       </div>
     </Drawer>
@@ -226,10 +239,6 @@ const DRAWER_ITEMS: DrawerItems[] = [
         label: 'Customer Pricing',
         route: SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING,
       },
-      // {
-      //   label: 'CFA Pricing',
-      //   route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
-      // },
     ],
   },
   {
@@ -240,6 +249,10 @@ const DRAWER_ITEMS: DrawerItems[] = [
       {
         label: 'Accept Payment',
         route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
+      },
+      {
+        label: 'Send Invoices',
+        route: SELLER_WEBAPP_ROUTES.INVOICES_LIST,
       },
     ],
   },

@@ -147,9 +147,7 @@ export const useCampaingScreen = () => {
   const navigate = useNavigate();
 
   const getBaseUrl = () => {
-    return getConfigValue('APP_ENV') === 'PROD'
-      ? 'https://mobile.zotok.ai'
-      : 'https://mobile-qa.zotok.ai';
+    return getConfigValue('BUYER_APP');
   };
 
   const shareUrll = (campaignId: string, name: string) => {

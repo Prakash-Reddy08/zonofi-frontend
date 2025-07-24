@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -11,7 +11,6 @@ import {
   CatalogueView,
   defaultDateRangeValue,
   LoadingScreen,
-  SELLER_HUB_LOGIN_ROUTES,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -35,6 +34,7 @@ import {
   AcceptPaymentsScreen,
   PaymentDetailsScreen,
   LoginSignupScreen,
+  InvoiceListScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -58,6 +58,7 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
+  logOut,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -84,6 +85,11 @@ export const AppNavigator: React.FC = () => {
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const workspace = useAppSelector(getSellerWorkspaceId);
 
+  const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
+    useState(false);
+  const [originalPathBeforeLogout, setOriginalPathBeforeLogout] =
+    useState<string>('');
+
   console.log('Navigator State:', {
     isAuthenticated,
     isLoading: fetchWorkspacesRes.isLoading,
@@ -97,14 +103,17 @@ export const AppNavigator: React.FC = () => {
     newParams.delete('sellerWorkspaceId');
 
     // Navigate to same path with cleaned query
-    navigate(`${location.pathname}?${newParams.toString()}`, { replace: true });
+    const targetPath = `${originalPathBeforeLogout}?${newParams.toString()}`;
+    console.log('Navigating to targetPath:', targetPath);
+    navigate(targetPath, { replace: true });
   };
 
   useEffect(() => {
     if (queryToken) {
+      setOriginalPathBeforeLogout(location?.pathname);
+      dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
-      // dispatch(authenticate());
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      setShouldClearParamsAfterAuth(true);
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -112,35 +121,25 @@ export const AppNavigator: React.FC = () => {
     if (customerId) {
       dispatch(updateCustomerId(customerId));
     }
-    clearParams();
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
-    if (token && isAuthenticated) {
-      if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()
-          ?.unwrap()
-          ?.then((response) => {
-            if (!isEmpty(response)) {
-              console.log('permissions response', response);
-              dispatch(updateUserPermissions(response || []));
-            }
-          });
-      }
-
+    if (token) {
       (async () => {
         if (isEmpty(workspace)) {
+          console.log('calling workspace API with token : ', token);
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
             console.log('workspaces response : ', workspaces);
-            dispatch(updateWorkspace(workspaces[0]));
+            dispatch(updateWorkspace(workspaces?.[0]));
+            dispatch(authenticate());
             console.log('authenticating user : ', workspaces);
           } else {
             console.log('going to unauthorized screen');
             navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
-            workspaceId: String(sellerWorkspaceId),
+            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
             module: ConfigModule.CATALOGUE,
             rollback: false,
           })
@@ -154,8 +153,25 @@ export const AppNavigator: React.FC = () => {
             });
         }
       })();
+      if (isEmpty(userPermissions)) {
+        getUserPermissionsReq()
+          ?.unwrap()
+          ?.then((response) => {
+            if (!isEmpty(response)) {
+              console.log('permissions response', response);
+              dispatch(updateUserPermissions(response || []));
+            }
+          });
+      }
     }
-  }, [sellerWorkspaceId, token, userPermissions, isAuthenticated]);
+  }, [sellerWorkspaceId, token, userPermissions]);
+
+  useEffect(() => {
+    if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
+      clearParams();
+      setShouldClearParamsAfterAuth(false); // Reset the flag
+    }
+  }, [shouldClearParamsAfterAuth, isAuthenticated, workspace]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -192,13 +208,6 @@ export const AppNavigator: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    console.log('isAuthenticated, workspace : ', {
-      isAuthenticated,
-      workspace,
-    });
-  }, [isAuthenticated, workspace]);
-
   if (fetchWorkspacesRes.isLoading && !isAuthenticated && isEmpty(workspace)) {
     return <LoadingScreen />;
   }
@@ -217,6 +226,7 @@ export const AppNavigator: React.FC = () => {
               />
             }
           />
+          <Route path={'*'} element={<UnauthorizedScreen />} />
           <Route
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={
@@ -321,6 +331,10 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":paymentId" element={<PaymentDetailsScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.INVOICES_LIST}
+            element={<InvoiceListScreen />}
+          />
         </>
       )}
 

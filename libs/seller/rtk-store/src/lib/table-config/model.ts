@@ -1394,6 +1394,7 @@ export type SupportUserManageAccessColumnKey =
   | 'access'
   | 'role'
   | 'expiryDate'
+  | 'accountStatus'
   | 'action';
 export type CommsCustomersColumnKey =
   | 'customerName'

@@ -598,6 +598,7 @@
   flex: 0.5;
   display: flex;
   justify-content: flex-start !important;
+  flex-direction: column;
 
   &-msg-template {
     display: flex;
