@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { groupMessagesByDay, useGetChannelDetails } from '@zonofi/chats-common';
 import { MessageEnvelope, MessageType } from '@zonofi/common';
 import {
@@ -76,8 +75,8 @@ export const useMobileWhatsappSimulator = () => {
   useEffect(() => {
     if (getCustomersApiRes?.isSuccess) {
       const customer = getCustomersApiRes?.data?.customers?.[0];
-      setCustomer(customer);
-      getChannelDetailsByCustomer(customer?.id, 'C');
+      setCustomer(customer ?? null);
+      getChannelDetailsByCustomer(customer?.id ?? '', 'C');
     }
   }, [getCustomersApiRes]);
 

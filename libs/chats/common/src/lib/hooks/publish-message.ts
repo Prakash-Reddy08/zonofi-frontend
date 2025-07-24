@@ -146,7 +146,7 @@ export const usePublishMessage = () => {
                   messages: [
                     {
                       from: customerPhone,
-                      id: uuidv4(),
+                      id: `campaign-jtbd-${uuidv4()}`,
                       timestamp: `${Math.floor(Date.now() / 1000)}`,
                       type: 'text',
                       ...(contextId ? { context: { id: contextId } } : {}),

@@ -18,7 +18,6 @@ import { tourSlice } from '../tour';
 import { store as signupStore } from './signupStore';
 import createDebugger from 'redux-flipper';
 import { jtbdTourSlice } from '../jtbd-3.0';
-import { msgSlice } from '../message';
 
 // ✅ Redux Persist Config
 const persistConfig = {
@@ -35,7 +34,6 @@ const persistConfig = {
     tripSlice.name,
     tourSlice.name,
     jtbdTourSlice.name,
-    msgSlice.name,
   ],
   blacklist: ['messagesData', miscellaneousSlice.name, Api.reducerPath],
   // stateReconciler: autoMergeLevel2,

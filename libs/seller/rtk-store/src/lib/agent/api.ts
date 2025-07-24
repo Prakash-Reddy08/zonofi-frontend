@@ -7,8 +7,6 @@ import {
   AudienceRequest,
   AudienceResponse,
   UpdateAudienceRequest,
-  SendWhatsappMessageRequest,
-  SendWhatsappMessageResponse,
 } from './model';
 
 export const agentApi = Api.injectEndpoints({
@@ -53,17 +51,6 @@ export const agentApi = Api.injectEndpoints({
         body: { inviteIds },
       }),
     }),
-    sendWhatsappMessage: builder.mutation<
-      SendWhatsappMessageResponse,
-      SendWhatsappMessageRequest
-    >({
-      query: (args) => ({
-        url: `hub/bot/api/v1/zotok-mock`,
-        method: 'POST',
-        params: args.params,
-        body: args.body,
-      }),
-    }),
   }),
 });
 
@@ -72,5 +59,4 @@ export const {
   useUpdateAgentSettingsMutation,
   useLazyGetAgentAudienceQuery,
   useUpdateAgentAudienceMutation,
-  useSendWhatsappMessageMutation,
 } = agentApi;
