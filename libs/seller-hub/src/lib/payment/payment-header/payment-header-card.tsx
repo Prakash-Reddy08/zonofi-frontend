@@ -1,5 +1,5 @@
 import React from 'react';
-import './payment-header.scss';
+import './payment-header-card.scss';
 import { View, Text } from '../../common';
 
 interface PaymentHeaderCardProps {

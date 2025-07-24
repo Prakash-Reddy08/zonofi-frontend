@@ -30,6 +30,7 @@ import {
   getEditPaymentDetails,
   getSelectedItems,
   Invoice,
+  MediaItem,
   PaymentDetailsMap,
   PaymentDetailsState,
   updateSelectedItemsMap,
@@ -45,6 +46,7 @@ export const PaymentEditScreen: React.FC = () => {
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
+  const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
     paymentType: string;
@@ -101,6 +103,10 @@ export const PaymentEditScreen: React.FC = () => {
           paymentMode: modeField.value as PaymentModeType,
         }));
       }
+    }
+
+    if (paymentData?.paymentMedia?.length > 0) {
+      setUploadedMedia(paymentData.paymentMedia);
     }
 
     if (paymentData?.paymentInvoice?.length > 0) {
