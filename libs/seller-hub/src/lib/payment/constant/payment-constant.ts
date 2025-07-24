@@ -20,6 +20,7 @@ export const defaultPaymentDetails = [
     key: PaymentFieldKeys.AMOUNT_PAID,
     label: 'Amount Paid',
     required: true,
+    prefix: '₹',
   },
   {
     key: PaymentFieldKeys.PAYMENT_DATE,

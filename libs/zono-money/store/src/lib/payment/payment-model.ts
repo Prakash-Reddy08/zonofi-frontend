@@ -199,3 +199,28 @@ export interface ConfirmPaymentTransactionRequest {
     docNumber: string;
   }[];
 }
+
+export interface FieldState {
+  key: string;
+  label: string;
+  type?: string;
+  prefix?: string;
+  value?: string;
+  required?: boolean;
+}
+
+export interface MediaItem {
+  id: number;
+  path: string;
+  name: string;
+  mime: string;
+}
+
+export interface PaymentDetailsState {
+  paymentDetails: FieldState[];
+  paymentMedia: MediaItem[];
+  paymentInvoice: InvoiceMap[];
+}
+
+export type PaymentDetailValue = string | number | undefined;
+export type PaymentDetailsMap = Record<string, PaymentDetailValue>;

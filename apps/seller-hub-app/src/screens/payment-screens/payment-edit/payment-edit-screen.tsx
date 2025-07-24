@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import './payment-edit-screen.scss';
 import {
   SVGS,
@@ -9,8 +9,6 @@ import {
   PaymentFieldKeys,
   paymentTypeFields,
   PaymentModeType,
-  FieldState,
-  PaymentDetailsMap,
   initialPaymentModeData,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
@@ -22,10 +20,16 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import dayjs from 'dayjs';
+import {
+  FieldState,
+  getEditPaymentDetails,
+  PaymentDetailsMap,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
-
+  const paymentData = useAppSelector(getEditPaymentDetails);
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
@@ -35,6 +39,39 @@ export const PaymentEditScreen: React.FC = () => {
     paymentType: '',
   });
 
+  useEffect(() => {
+    if (paymentData?.paymentDetails?.length > 0) {
+      const initialData: PaymentDetailsMap = {};
+
+      paymentData.paymentDetails.forEach((field) => {
+        let value = field.value ?? '';
+
+        if (field.type === 'date' && typeof value === 'string') {
+          const [day, month, year] = value.split('/');
+          value = `${year}-${month}-${day}`;
+        } else if (field.type === 'time' && typeof value === 'string') {
+          const parsed = dayjs(value, ['h:mm A', 'H:mm']);
+          value = parsed.isValid() ? parsed.format('HH:mm') : value;
+        }
+
+        initialData[field.key] = value;
+      });
+
+      setPaymentDetails(initialData);
+
+      const modeField = paymentData.paymentDetails.find(
+        (field) => field.key === PaymentFieldKeys.PAYMENT_MODE
+      );
+      if (modeField?.value) {
+        setPaymentState((prev) => ({
+          ...prev,
+          paymentMode: modeField.value as PaymentModeType,
+        }));
+      }
+    }
+  }, [paymentData]);
+
+  console.log('paymentDetails-==-=-=-<>>>>', paymentDetails);
   const handleFieldChange = useCallback((key: string, value: any) => {
     setPaymentDetails((prev) => ({
       ...prev,

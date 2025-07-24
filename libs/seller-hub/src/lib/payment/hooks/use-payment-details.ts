@@ -6,6 +6,8 @@ import {
   getCustomerInvite,
   getPaymentCustomerInfo,
   getSellerWorkspaceId,
+  MediaItem,
+  PaymentDetailsState,
   showToast,
   useAppSelector,
   useConfirmPaymentTransactionMutation,
@@ -13,7 +15,6 @@ import {
 } from '@zonofi/zono-money-store';
 import { useParams } from 'react-router-dom';
 import { useMappedDetails } from './use-mapped-details';
-import { MediaItem, PaymentDetailsState } from '../../types';
 import { convertToISTDateTime } from '../helper';
 import { PaymentStatusEnum } from '../../constants';
 import { onClickBackToWhatsapp } from '../../helper';

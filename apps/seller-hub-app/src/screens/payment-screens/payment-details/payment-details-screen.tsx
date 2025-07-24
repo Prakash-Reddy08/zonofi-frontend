@@ -10,13 +10,17 @@ import {
   PaymentMediaCard,
   PaymentDetailsCard,
   PaymentModalGroup,
-  MediaItem,
   SELLER_WEBAPP_ROUTES,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
 import { ReactComponent as ThreeDot } from '@zonofi/svg-icons/three-dot.svg';
+import {
+  dispatch,
+  MediaItem,
+  updateEditPaymentDetails,
+} from '@zonofi/zono-money-store';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -51,6 +55,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             {
               icon: <ThreeDot color="#ffffff" />,
               onPress: () => {
+                dispatch(updateEditPaymentDetails(mappedPaymentDetails));
                 navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
               },
             },
