@@ -92,12 +92,13 @@ export const SupportUserManageAccessScreen: React.FC = () => {
             lastPage: Math.ceil(customersResponse.data?.total / pageSize),
           }}
           search={{
-            searchData: customersSearchResponse?.data?.workspaces,
-            renderSearchCard: renderSearchCard,
             handleKeyEnter: handleKeyEnter,
-            showSearchCard: showSearchCard,
+            renderSearchCard: () => null,
+            searchData: customersSearchResponse?.data?.workspaces ?? [],
+            showSearchCard: false,
+            isLoading: customersSearchResponse?.isLoading,
+            showEnterIcon: true,
             placeholderText: 'Search by user, mobile number and email Id',
-            searchKeyboardHandler: false,
           }}
         />
       </div>
