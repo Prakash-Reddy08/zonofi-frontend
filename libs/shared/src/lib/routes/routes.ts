@@ -91,8 +91,14 @@ export const ALL_ROUTES: any = {
     path: '/admin/campaign-jtbd/select-campaign',
     permissions: [],
   },
-  WHATSAPP_SIMULATOR_PAGE: { path: '/simulator/whatsapp', permissions: [] },
-  FACEBOOK_SIMULATOR_PAGE: { path: '/simulator/facebook', permissions: [] },
+  WHATSAPP_CAMPAIGN_SIMULATOR_PAGE: {
+    path: '/campaign-jtbd/whatsapp-campaign-simulator',
+    permissions: [],
+  },
+  FACEBOOK_CAMPAIGN_SIMULATOR_PAGE: {
+    path: '/campaign-jtbd/facebook-campaign-simulator',
+    permissions: [],
+  },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
   SUPPORT_REPORTS_LIST: { path: '/support/reports', permissions: [] },
