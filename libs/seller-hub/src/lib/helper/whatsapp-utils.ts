@@ -9,10 +9,8 @@ export const onClickBackToWhatsapp = ({
 }) => {
   if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
     window.location.href = `https://wa.me/${whatsappPhoneNo}`;
-  } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
-    window.location.href = getConfigValue('WAPP_REDIRECT_BJ_GROUP');
   } else {
-    window.location.href = getConfigValue('WAPP_REDIRECT');
+    window.location.href = `https://wa.me/${getConfigValue('WAPP_SELLER_HUB')}`;
   }
 };
 
@@ -30,11 +28,7 @@ export const onClickRaiseRequest = ({
   );
   if (whatsappPhoneNo && whatsappPhoneNo?.trim()) {
     window.location.href = `https://wa.me/${whatsappPhoneNo}?text=${encodedMessage}`;
-  } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
-    window.location.href =
-      getConfigValue('WAPP_REDIRECT_BJ_GROUP') + '?text=' + encodedMessage;
   } else {
-    window.location.href =
-      getConfigValue('WAPP_REDIRECT') + '?text=' + encodedMessage;
+    window.location.href = `https://wa.me/${getConfigValue('WAPP_SELLER_HUB')}`;
   }
 };

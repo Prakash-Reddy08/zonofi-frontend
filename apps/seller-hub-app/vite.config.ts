@@ -36,9 +36,9 @@ export const manifestForPlugIn = {
     ],
     theme_color: '#ffffff',
     background_color: '#ffffff',
+    start_url: '/seller/',
+    scope: '/seller/',
     display: 'standalone',
-    scope: '/',
-    start_url: '/',
     orientation: 'portrait',
   },
   devOptions: {

@@ -32,18 +32,6 @@ export function useInstaller() {
       return;
     }
 
-    if (isIos) {
-      setPlatform('ios');
-      setCanInstall(true); // Show custom guide
-      return;
-    }
-
-    if (isFirefox) {
-      setPlatform('firefox');
-      setCanInstall(true); // Show custom guide
-      return;
-    }
-
     if (isChromium) {
       const handleBeforeInstallPrompt = (e: Event) => {
         e.preventDefault();
@@ -59,6 +47,18 @@ export function useInstaller() {
           handleBeforeInstallPrompt
         );
       };
+    }
+
+    if (isIos) {
+      setPlatform('ios');
+      setCanInstall(true); // Show custom guide
+      return;
+    }
+
+    if (isFirefox) {
+      setPlatform('firefox');
+      setCanInstall(true); // Show custom guide
+      return;
     }
 
     setPlatform('unsupported');
