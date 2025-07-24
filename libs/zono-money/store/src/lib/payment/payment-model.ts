@@ -1,3 +1,5 @@
+import { Invoice } from '../invoice';
+
 export interface PaymentsRequest {
   endDate?: string;
   startDate?: string;
@@ -219,7 +221,7 @@ export interface MediaItem {
 export interface PaymentDetailsState {
   paymentDetails: FieldState[];
   paymentMedia: MediaItem[];
-  paymentInvoice: InvoiceMap[];
+  paymentInvoice: Invoice[];
 }
 
 export type PaymentDetailValue = string | number | undefined;

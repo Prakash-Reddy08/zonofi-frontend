@@ -4,21 +4,40 @@ import { Text, TouchableOpacity, View } from '../../common';
 import { SVGS } from '../../assets';
 import { Divider, StatusBadge } from '../../components';
 import { DividerColorVariant, MessageStatus } from '../../constants';
-import { Invoice } from '@zonofi/zono-money-store';
+import {
+  getSelectedItems,
+  Invoice,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { InvoiceSeenStatus } from '../invoice-seen-status';
 import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
+import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
+import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
 
 interface InvoiceCardProps {
   invoiceItem: Invoice;
-  onInvoiceItemPress?: (invoiceItem: any) => void;
+  showSelection?: boolean;
+  showDeletion?: boolean;
+  isDisable?: boolean;
+  onInvoiceItemPress?: (invoiceItem: Invoice) => void;
+  onDeletePress?: (invoiceItem: Invoice) => void;
 }
 
 export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   invoiceItem,
+  showSelection = false,
+  showDeletion = false,
+  isDisable = false,
   onInvoiceItemPress = () => {},
+  onDeletePress = () => {},
 }) => {
+  const selctedInvoiceItems = useAppSelector(getSelectedItems);
+  const isSelected = selctedInvoiceItems.some(
+    (selected) => selected.id === invoiceItem.id
+  );
+
   const statusPriority: {
     field: string;
     status: MessageStatus;
@@ -37,7 +56,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   return (
     <TouchableOpacity
       className="invoice-card"
-      onPress={() => onInvoiceItemPress(invoiceItem)}
+      onPress={() => onInvoiceItemPress?.(invoiceItem)}
+      disabled={isDisable}
     >
       {/* {false && (
         <View className="invoice-card-issue">
@@ -54,7 +74,18 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
         <View className="invoice-card-content-header">
           <View className="invoice-card-content-header-top">
             <View className="invoice-card-content-header-top-left">
-              <img src={SVGS.UncheckedBox} />
+              {showSelection &&
+                (isSelected ? (
+                  <Checked
+                    className="invoice-card-content-header-top-left-checkbox"
+                    color={'#000000'}
+                  />
+                ) : (
+                  <Checkbox
+                    className="invoice-card-content-header-top-left-checkbox"
+                    color={'#ffffff'}
+                  />
+                ))}
               <img
                 src={SVGS.InvoicePending}
                 alt="invoice pending"
@@ -75,6 +106,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                 status={getInvoiceStatus(invoiceItem?.invoiceStatus ?? '')}
                 style={getInvoiceStatusStyle(invoiceItem?.invoiceStatus ?? '')}
               />
+              {showDeletion && (
+                <TouchableOpacity
+                  className="invoice-card-content-header-top-right-img"
+                  onPress={() => onDeletePress?.(invoiceItem)}
+                >
+                  <img src={SVGS.DeleteIcon} />
+                </TouchableOpacity>
+              )}
             </View>
           </View>
           <View className="invoice-card-content-header-bottom">

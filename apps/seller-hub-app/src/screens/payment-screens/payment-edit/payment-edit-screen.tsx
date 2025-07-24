@@ -11,6 +11,7 @@ import {
   PaymentModeType,
   initialPaymentModeData,
   SELLER_WEBAPP_ROUTES,
+  InvoiceCard,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -22,16 +23,25 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import dayjs from 'dayjs';
 import {
+  clearSelectedItemsMap,
+  dispatch,
   FieldState,
   getEditPaymentDetails,
+  getSelectedItems,
+  Invoice,
   PaymentDetailsMap,
+  PaymentDetailsState,
+  updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
-  const paymentData = useAppSelector(getEditPaymentDetails);
+  const paymentData: PaymentDetailsState = useAppSelector(
+    getEditPaymentDetails
+  );
+  const selctedInvoiceItems = useAppSelector(getSelectedItems);
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [paymentState, setPaymentState] = useState<{
@@ -41,6 +51,12 @@ export const PaymentEditScreen: React.FC = () => {
     paymentMode: null,
     paymentType: '',
   });
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearSelectedItemsMap());
+    };
+  }, []);
 
   useEffect(() => {
     if (paymentData?.paymentDetails?.length > 0) {
@@ -84,6 +100,12 @@ export const PaymentEditScreen: React.FC = () => {
           paymentMode: modeField.value as PaymentModeType,
         }));
       }
+    }
+
+    if (paymentData?.paymentInvoice?.length > 0) {
+      paymentData.paymentInvoice.forEach((invoice) => {
+        dispatch(updateSelectedItemsMap(invoice));
+      });
     }
   }, [paymentData]);
 
@@ -291,9 +313,24 @@ export const PaymentEditScreen: React.FC = () => {
                 {'Select Invoices'}
               </Text>
             </View>
-
             <RightArrow />
           </TouchableOpacity>
+
+          {selctedInvoiceItems?.length > 0 && (
+            <View className="payment-invoice-list-content">
+              {selctedInvoiceItems.map((invoiceItem: Invoice) => (
+                <InvoiceCard
+                  key={invoiceItem.id}
+                  invoiceItem={invoiceItem}
+                  showDeletion
+                  onDeletePress={(item) =>
+                    dispatch(updateSelectedItemsMap(item))
+                  }
+                  isDisable
+                />
+              ))}
+            </View>
+          )}
         </View>
       </View>
     </ScreenWrapper>

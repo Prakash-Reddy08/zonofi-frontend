@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import './select-invoice-screen.scss';
 import {
+  CommonButton,
   EmptyStateView,
   InvoiceCard,
   ListSkeleton,
@@ -14,9 +15,12 @@ import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import {
+  dispatch,
   getSearchKey,
+  getSelectedItems,
   getSellerWorkspaceId,
   Invoice,
+  updateSelectedItemsMap,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/zono-money-store';
@@ -25,6 +29,7 @@ import { debounce, isEmpty } from 'lodash';
 export const SelectInvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
 
+  const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
 
@@ -77,7 +82,9 @@ export const SelectInvoicesScreen: React.FC = () => {
     isError: invoicesApiResponse.isError,
   });
 
-  const onInvoiceItemPress = () => {};
+  const onInvoiceItemPress = (item: Invoice) => {
+    dispatch(updateSelectedItemsMap(item));
+  };
 
   return (
     <ScreenWrapper
@@ -114,10 +121,22 @@ export const SelectInvoicesScreen: React.FC = () => {
               key={invoiceItem.id}
               invoiceItem={invoiceItem}
               onInvoiceItemPress={onInvoiceItemPress}
+              showSelection
             />
           ))}
           <View ref={lastItemRef} />
           {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+        </View>
+      )}
+      {selctedInvoiceItems.length > 0 && (
+        <View className="invoice-list-button-view">
+          <CommonButton
+            text="Continue"
+            onPress={() => navigate(-1)}
+            spinnerStyle="invoice-list-button-view-spinner"
+            loading={false}
+            spinnerColor={'white'}
+          />
         </View>
       )}
     </ScreenWrapper>

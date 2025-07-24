@@ -1,7 +1,8 @@
 import React from 'react';
 import './payment-details-card.scss';
-import { View, Text, FieldState } from '@zonofi/seller-hub';
+import { View, Text, PaymentFieldKeys } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
+import { FieldState } from '@zonofi/zono-money-store';
 
 interface PaymentDetailsCardProps {
   paymentDetails: FieldState[];
@@ -11,6 +12,12 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
   paymentDetails,
 }) => {
   if (isEmpty(paymentDetails)) return null;
+
+  const sortedPaymentDetails = [...paymentDetails].sort((a, b) => {
+    if (a.label.toLowerCase() === PaymentFieldKeys.NARRATION) return 1;
+    if (b.label.toLowerCase() === PaymentFieldKeys.NARRATION) return -1;
+    return 0;
+  });
 
   return (
     <View>
@@ -22,7 +29,7 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       </Text>
 
       <View className="payment-details-info-container">
-        {paymentDetails.map((item) => (
+        {sortedPaymentDetails?.map((item) => (
           <View key={item.key}>
             <Text className="payment-details-info-container--label font-semibold">
               {item.label}

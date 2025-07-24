@@ -1,13 +1,8 @@
 import React from 'react';
 import './payment-media-card.scss';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  SVGS,
-  MediaItem,
-} from '@zonofi/seller-hub';
+import { View, Text, TouchableOpacity, SVGS } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
+import { MediaItem } from '@zonofi/zono-money-store';
 
 interface PaymentMediaCardProps {
   mediaFile: MediaItem[];

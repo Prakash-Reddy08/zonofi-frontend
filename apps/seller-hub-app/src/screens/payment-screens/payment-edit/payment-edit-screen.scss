@@ -54,7 +54,7 @@
   padding: 18px 16px;
   background-color: var(--white);
   border-radius: 12px;
-  margin-top: 12px;
+  margin: 12px 0;
 
   &--view {
     flex-direction: row;
@@ -65,4 +65,9 @@
     font-size: 18px;
     color: #000000;
   }
+}
+
+.payment-invoice-list-content {
+  align-items: center;
+  gap: 10px;
 }

@@ -11,6 +11,7 @@ import {
   PaymentDetailsCard,
   PaymentModalGroup,
   SELLER_WEBAPP_ROUTES,
+  PaymentInvoiceCard,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -84,24 +85,11 @@ export const PaymentDetailsScreen: React.FC = () => {
             />
           )}
 
-          {/* {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
-          <View>
-            <View>
-              <Text className="payment-detail-header font-semibold">
-                {'SELECT INVOICES'}
-              </Text>
-              <Text className="payment-detail-sub-header font-regular">
-                {'Linked payment to outstanding invoices'}
-              </Text>
-            </View>
-
-            <View className="payment-details-invoice-container">
-              {mappedPaymentDetails.paymentInvoice?.map((item) => (
-                <View></View>
-              ))}
-            </View>
-          </View>
-        )} */}
+          {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
+            <PaymentInvoiceCard
+              paymentInvoice={mappedPaymentDetails.paymentInvoice}
+            />
+          )}
         </View>
       )}
       {!isLoading && isPermittedToAcceptReject && (
