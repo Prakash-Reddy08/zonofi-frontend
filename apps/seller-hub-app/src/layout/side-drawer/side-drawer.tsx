@@ -30,7 +30,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
   const workspace = useAppSelector(getWorkspace);
   const [items, setItems] = useState(DRAWER_ITEMS);
   const currentPath = location.pathname;
-  const { showInstallButton, handleInstallClick } = useInstaller();
+  const { canInstall, handleInstall } = useInstaller();
 
   useEffect(() => {
     if (open) {
@@ -141,11 +141,8 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
       </div>
       <div className="side-drawer-footer font-regular">
         <div className="side-drawer-list">
-          {showInstallButton && (
-            <div
-              className="install-btn font-semibold"
-              onClick={handleInstallClick}
-            >
+          {canInstall && (
+            <div className="install-btn font-semibold" onClick={handleInstall}>
               <GetAppIcon height={20} width={20} />
               Install as App
             </div>
