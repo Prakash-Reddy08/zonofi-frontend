@@ -46,14 +46,16 @@ export const PaymentDetailsScreen: React.FC = () => {
         title: 'Payment Details',
         onLeftPress: () => navigate(-1),
         leftIcon: SVGS.BackArrow,
-        rightIcons: [
-          {
-            icon: <ThreeDot color="#ffffff" />,
-            onPress: () => {
-              navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
+        ...(isPermittedToAcceptReject && {
+          rightIcons: [
+            {
+              icon: <ThreeDot color="#ffffff" />,
+              onPress: () => {
+                navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
+              },
             },
-          },
-        ],
+          ],
+        }),
       }}
     >
       {isLoading ? (
