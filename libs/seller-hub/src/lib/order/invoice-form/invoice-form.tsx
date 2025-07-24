@@ -273,7 +273,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
         workspaceId: workspaceId,
         documentType: 'invoice',
         entityId: invoiceId,
-        mimeType: item?.type,
+        mimeType: item?.file?.type,
         subType: 'official',
         // sequenceNo: (index + 1).toString(),
       }).unwrap();
