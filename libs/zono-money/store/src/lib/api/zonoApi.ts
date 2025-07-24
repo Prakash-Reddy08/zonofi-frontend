@@ -67,7 +67,6 @@ export const baseQueryWithReAuth: BaseQueryFn<
         result = await baseQuery(args, api, extraOptions);
       } else {
         api.dispatch(logOut());
-        window.location.href = '/seller/login';
       }
     } else {
       window.location.href = '/error-screen';
