@@ -10,6 +10,7 @@ export const getDocumentAsync = async ({
   multiple?: boolean;
   maxFileSize?: number;
 }) => {
+  console.log('type', type);
   const input = document.createElement('input');
   input.style.display = 'none';
   input.setAttribute('type', 'file');
@@ -57,6 +58,7 @@ export const getDocumentAsync = async ({
 
             reader.onerror = (error) => {
               console.error('Error reading file:', error);
+              alert('failed to read file');
               reject(
                 new Error(
                   'Failed to read the selected media because the operation failed.'

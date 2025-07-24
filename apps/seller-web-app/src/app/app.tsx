@@ -4,7 +4,11 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
-import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContextProvider,
+  loadFacebookSDK,
+} from '@zonofi/shared';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -83,7 +87,13 @@ const App: React.FC = () => {
   if (!i18nReady) return <div>Loading...</div>;
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="app-loading">
+          <LoadingSpinner size={'large'} />
+        </div>
+      }
+    >
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>

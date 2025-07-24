@@ -309,7 +309,6 @@ export const useCatalogScreen = () => {
     listProductsAPI({
       workspaceId,
       params: {
-        customerId,
         pageNo: pageNo,
         pageSize: 20,
         ...(inviteData?.isMember ? { customerId: customerId } : {}),

@@ -10,6 +10,7 @@ import {
   AllInclusiveTable,
   Button,
   LoadingSpinner,
+  SHARED_SVGS,
   Theme,
   ThemeContext,
   colors,
@@ -19,6 +20,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import _ from 'lodash';
+import { KebabMenu } from '@zonofi/zo-components';
 
 interface PrincipaltUserList {
   userList: PrincipalWorkspace[];
@@ -156,49 +158,74 @@ export const PrincipalUserList: React.FC<PrincipaltUserList> = ({
       mobile: item?.user?.mobile ? `+91 ${item?.user?.mobile.slice(3)}` : '-',
       email: item?.user?.email ?? '-',
       gst: item?.gstIn ?? '-',
+      accountStatus: '-',
       action: (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
+        <KebabMenu
+          options={[
+            {
+              icon: SHARED_SVGS.EditIcon,
+              text: 'Edit',
+              onClick: () => {},
+              fontColor: 'black',
+            },
+            {
+              icon: SHARED_SVGS.DeleteIcon,
+              text: 'Delete',
+              onClick: () => {},
+              fontColor: '#DD360C',
+            },
+          ]}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right',
           }}
-        >
-          <Popup
-            trigger={
-              <span
-                style={{
-                  color: '#9295a5',
-                  fontSize: 24,
-                  cursor: 'pointer',
-                }}
-              >
-                <Icon
-                  type="material-community"
-                  name="key-variant"
-                  color="#8f9093"
-                  size={16}
-                />
-              </span>
-            }
-            open={popup}
-            onOpen={() => {
-              setPopup(true);
-              setSelectedId(item?.id);
-              getWorkspaceAuth({ workspaceId: item?.id });
-            }}
-            onClose={() => {
-              setPopup(false);
-              setSelectedId('');
-            }}
-            position={['left top']}
-            on={['hover']}
-            contentStyle={{ maxHeight: 350 }}
-            closeOnDocumentClick
-            nested
-          >
-            {selectedId === item.id && getAuthTokenPopup(item?.id)}
-          </Popup>
-        </div>
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: 'right',
+          }}
+        />
+        // <div
+        //   style={{
+        //     display: 'flex',
+        //     justifyContent: 'center',
+        //   }}
+        // >
+        //   <Popup
+        //     trigger={
+        //       <span
+        //         style={{
+        //           color: '#9295a5',
+        //           fontSize: 24,
+        //           cursor: 'pointer',
+        //         }}
+        //       >
+        //         <Icon
+        //           type="material-community"
+        //           name="key-variant"
+        //           color="#8f9093"
+        //           size={16}
+        //         />
+        //       </span>
+        //     }
+        //     open={popup}
+        //     onOpen={() => {
+        //       setPopup(true);
+        //       setSelectedId(item?.id);
+        //       getWorkspaceAuth({ workspaceId: item?.id });
+        //     }}
+        //     onClose={() => {
+        //       setPopup(false);
+        //       setSelectedId('');
+        //     }}
+        //     position={['left top']}
+        //     on={['hover']}
+        //     contentStyle={{ maxHeight: 350 }}
+        //     closeOnDocumentClick
+        //     nested
+        //   >
+        //     {selectedId === item.id && getAuthTokenPopup(item?.id)}
+        //   </Popup>
+        // </div>
       ),
     }));
   };

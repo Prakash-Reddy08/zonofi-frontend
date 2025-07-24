@@ -110,31 +110,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     customerList: [],
   });
 
-  const [fetchAssignedCustomers, fetchAssignedCustomerResponse] =
-    useLazyGetTeamMemberCustomersQuery();
-
   /* ... assigned customers to a team member related prps START ...*/
-  const [assignedCustomerToTeamMember, setAssignedCustomerToTeamMember] =
-    useState<{
-      teamMemberId: string;
-      name: string;
-      actionType: 'Remove' | 'Assign';
-      customerList: AssignedCustomer[];
-    }>({
-      teamMemberId: '',
-      actionType: 'Remove',
-      name: '',
-      customerList: [],
-    });
 
   /* ... assigned customers to a team member related props END...*/
-
-  const toggleAssignedCustomerToMemberAction = () => {
-    setAssignedCustomerToTeamMember((prev) => ({
-      ...prev,
-      actionType: prev.actionType === 'Assign' ? 'Remove' : 'Assign',
-    }));
-  };
 
   React.useEffect(() => {
     if (toast) {
@@ -149,16 +127,25 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   );
 
   React.useEffect(() => {
-    if (
-      !isEmpty(teamInvitesList) &&
-      assignedCustomerToTeamMember.teamMemberId
-    ) {
-      setTeamMemberDetails((prev) => ({
-        ...prev,
-        customerList: [],
-      }));
+    setOpenWarningModal(false);
+    if (deleteTeamMemberResponse?.isSuccess) {
+      setOpenOptionsId('');
+      setToastMessage({
+        message: 'delete member successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+      fetchTeams();
+    } else {
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
     }
-  }, [teamInvitesList]);
+  }, [deleteTeamMemberResponse]);
+
   React.useEffect(() => {
     setOpenWarningModal(false);
     if (deleteTeamMemberResponse?.isSuccess) {
@@ -229,34 +216,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         return '';
     }
   };
-
-  const teamMemberAssignFn = useCallback((id) => {
-    fetchAssignedCustomers({
-      params: {
-        teamMemberId: id,
-        includePendingInvites: true,
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, []);
-
-  React.useEffect(() => {
-    if (fetchAssignedCustomerResponse?.isSuccess) {
-      setTeamMemberDetails({
-        teamMemberId: teamMemberDetails?.teamMemberId,
-        actionType: teamMemberDetails?.actionType ? 'Remove' : 'Assign',
-        name: teamMemberDetails?.name ?? '',
-        customerList: fetchAssignedCustomerResponse?.data?.data,
-      });
-    } else {
-      setTeamMemberDetails({
-        teamMemberId: teamMemberDetails?.teamMemberId,
-        actionType: 'Assign',
-        name: '',
-        customerList: [],
-      });
-    }
-  }, [fetchAssignedCustomerResponse]);
 
   const updateTeamMember = (
     actionType: ActionType,
@@ -747,13 +706,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           value: item?.teamCustomers,
           hide: item?.inviteType === 'teamowner',
           onPress: () => {
-            teamMemberAssignFn(item?.id);
             setTeamMemberDetails({
               teamMemberId: item.id,
               actionType: 'Assign',
               name: item?.name ?? '',
               customerList: [],
             });
+
             setToastMsg({
               toast: false,
               toastType: ToastType.SUCCESS,
@@ -788,7 +747,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   const AddActionSubHeader = () => {
     const firstText =
-      assignedCustomerToTeamMember.actionType === 'Assign'
+      teamMemberDetails.actionType === 'Assign'
         ? 'to team member'
         : 'from team member';
     const textStyle = {
@@ -800,12 +759,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     return (
       <div style={styles.addActionSubHeaderContainer}>
         <div style={textStyle}>{firstText}</div>
-        <Avatar
-          size={24}
-          cfa={true}
-          title={assignedCustomerToTeamMember.name}
-        />
-        <div style={textStyle}>{assignedCustomerToTeamMember.name}</div>
+        <Avatar size={24} cfa={true} title={teamMemberDetails.name} />
+        <div style={textStyle}>{teamMemberDetails.name}</div>
       </div>
     );
   };
@@ -878,13 +833,12 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember
-          assignedCustomerList={teamMemberDetails.customerList}
           teamMemberId={teamMemberDetails.teamMemberId}
           actionType={teamMemberDetails?.actionType}
           handlePostAction={fetchTeams}
           setToastMsg={setToastMsg}
-          teamMemberAssignFn={teamMemberAssignFn}
           toastMsg={toastMsg}
+          openAddActionModal={openAddActionModal}
         />
       </AddActionModal>
     </>

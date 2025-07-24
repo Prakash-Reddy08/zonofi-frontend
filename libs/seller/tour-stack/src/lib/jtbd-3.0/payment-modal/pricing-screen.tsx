@@ -1,0 +1,245 @@
+import React from 'react';
+import { Feature, Plan } from './payment-modal';
+import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
+
+type PricingScreenProps = {
+  setIsOpen: (open: boolean) => void;
+  currency: 'INR' | 'USD';
+  setCurrency: (currency: 'INR' | 'USD') => void;
+  activeCustomers: number;
+  setActiveCustomers: (count: number) => void;
+  plans: Plan[];
+  formatPrice: (inr: number, usd: number) => string;
+  handlePlanSelect: (plan: Plan) => void;
+  features: Feature[];
+};
+
+export const PricingScreen: React.FC<PricingScreenProps> = ({
+  setIsOpen,
+  currency,
+  setCurrency,
+  activeCustomers,
+  setActiveCustomers,
+  plans,
+  formatPrice,
+  handlePlanSelect,
+  features,
+}) => {
+  const formatLabel = (value: number): string => {
+    if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
+    if (value > 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+    if (value > 1_000) return `${(value / 1_000).toFixed(1)}k`;
+    return `${Math.round(value).toFixed(0)}`;
+  };
+  return (
+    <div className="pricing-modal-content">
+      <div className="modal-header">
+        <h2 className="primary-font-bold">
+          Simple pricing. Single product. Unlimited users
+        </h2>
+        <img
+          src={SHARED_SVGS.CloseCrossIcon}
+          width={16}
+          onClick={() => setIsOpen(false)}
+          alt=""
+          className="close-btn"
+        />
+      </div>
+      <div className="plan-content">
+        <div className="plan-content-top">
+          <div className="plan-selector">
+            <h3 className="primary-font-semibold">Choose your Plan</h3>
+            <ZoSelect
+              value={currency}
+              onSelectValue={(value) => setCurrency(value as 'INR' | 'USD')}
+              options={[
+                { value: 'INR', label: 'INR' },
+                { value: 'USD', label: 'USD' },
+              ]}
+              placeholder="Select Currency"
+              customInputStyle={{
+                width: 'max-content',
+                backgroundColor: '#FFFFFF',
+              }}
+              customZoContainerStyle={{
+                width: 'max-content',
+              }}
+              startAdornment={
+                <div className="primary-font-regular seller-font-regular">
+                  ₹
+                </div>
+              }
+            />
+          </div>
+          <div className="customer-slider">
+            <div className="custom-slider-top">
+              <h4 className="primary-font-semibold">
+                No.of active customers per month
+              </h4>
+              <p className="primary-font-regular">
+                Active Customer = Any inbound or outbound communication on ZöTok
+                in a month - excluding Marketing Campaigns.
+              </p>
+            </div>
+            <div className="pricing-screen-slider">
+              <Slider
+                divisions={6}
+                maxValue={12000}
+                disableFloat={true}
+                sliderClassName="slider-pricing-screen"
+                sliderMarkingsClassName="slider-markings-pricing-screen"
+                sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
+                sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
+                formatLabel={formatLabel}
+                setOrdersPerQuarter={() => {}}
+                defaultValue={0}
+                onUpdatePlan={() => {}}
+                sliderMarkingFill="slider-markings-fill-pricing-screen"
+                sliderPinClassName="slider-pin-pricing-screen"
+              />
+            </div>
+          </div>
+          <div className="plans-grid">
+            {plans.map((plan) => (
+              <div
+                key={plan.id}
+                className={`plan-card ${plan.suggested ? 'suggested' : ''}`}
+              >
+                {plan.suggested && (
+                  <div className="suggested-badge primary-font-regular">
+                    Suggested
+                  </div>
+                )}
+                {plan.discount && (
+                  <div className="discount-badge primary-font-regular">
+                    {plan.discount}
+                  </div>
+                )}
+                <img className="plan-icon" src={plan.icon} alt="" />
+                <div className="plan-details">
+                  <h4 className="primary-font-semibold">{plan.name}</h4>
+                  <p className="primary-font-regular">{plan.description}</p>
+                  <div className="plan-price">
+                    {plan.id === 'corporate' ? (
+                      <div className="primary-font-bold">
+                        Set Up + Monthly Fee
+                      </div>
+                    ) : (
+                      <div className="primary-font-bold">
+                        {formatPrice(plan.priceINR, plan.priceUSD)}
+                        <span className="primary-font-regular">/month</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="plan-card-bottom">
+                  {plan.id === 'corporate' ? (
+                    <div className="primary-font-regular plan-card-bottom-extra-details">
+                      <p>Avg ₹2.5/ conversation</p>
+                      <p>Customer workflow/integration</p>
+                      <p>Implementation support</p>
+                    </div>
+                  ) : null}
+                  <ZoButton
+                    label={
+                      plan.id === 'corporate'
+                        ? 'Contact Us'
+                        : 'Choose This Plan'
+                    }
+                    onClick={() => handlePlanSelect(plan)}
+                    variant="primary"
+                    className={`plan-btn ${
+                      plan.suggested ? 'btn-suggested' : ''
+                    }`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="additional-info">
+            <div className="info-item right-bordered">
+              <img
+                className="info-icon"
+                width={32}
+                alt=""
+                src={SHARED_PNGS.RupeeImg}
+              />
+              <div>
+                <span className="primary-font-regular">
+                  *Additional usage billed ₹10/ active customer/month.{' '}
+                </span>
+                <a href="#" className="primary-font-regular">
+                  Fair usage policy apply
+                </a>
+              </div>
+            </div>
+
+            <div className="info-item right-bordered">
+              <img
+                className="info-icon"
+                width={32}
+                alt=""
+                src={SHARED_PNGS.FreeImg}
+              />
+              <div className="primary-font-regular">
+                <strong>WABA set up charges - zero.</strong> Facebook / Meta
+                charges on Actuals.
+              </div>
+            </div>
+
+            <div className="info-item">
+              <img
+                className="info-icon"
+                width={32}
+                alt=""
+                src={SHARED_PNGS.CalendarImg}
+              />
+              <div className="primary-font-regular">
+                Monthly billing starts 15 day after payment.{' '}
+                <strong>No questions asked refund within this period.</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="features-section">
+          <h3 className="primary-font-bold">What you get!</h3>
+          <div className="features-grid">
+            {features.map((feature, index) => (
+              <div key={index} className="feature-item">
+                <img
+                  className="feature-icon"
+                  width={32}
+                  src={feature.icon}
+                  alt=""
+                />
+                <span className="primary-font-semibold">{feature.title}</span>
+                {feature.description && (
+                  <span className="primary-font-regular">
+                    {feature.description}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="trial-section">
+          <div className="trial-content">
+            <p className="primary-font-semibold">
+              Still unsure? Send a test campaign and see exactly how customers
+              place orders in the simulator — you'll even receive the order
+              yourself. Click "Try Now" to experience it firsthand.
+            </p>
+            <ZoButton
+              className="try-now-btn"
+              onClick={() => {}}
+              label={'Try Now'}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

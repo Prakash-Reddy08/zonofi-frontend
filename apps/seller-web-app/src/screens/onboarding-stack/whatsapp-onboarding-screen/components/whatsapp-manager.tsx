@@ -21,7 +21,7 @@ import {
   Api,
   useDeleteWabaAccountMutation,
 } from '@zonofi/seller-rtk-store';
-import { WabaSetupDrawer } from '@zonofi/seller-components';
+import { BookSlotDrawer, WabaSetupDrawer } from '@zonofi/seller-components';
 
 import {
   ALL_ROUTES,
@@ -109,6 +109,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
   const [wabaSetupFailed, setWabaSetupFailed] = useState(false);
 
   const [isWabaSetupDrawerOpen, setIsWabaSetupDrawerOpen] = useState(false);
+  const [bookSlotDrawerOpen, setBookSlotDrawerOpen] = useState(false);
 
   const tourDataFromFirebase = useAppSelector(getTourDataFromFirbase);
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -846,18 +847,26 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               fontStyle="semibold"
             />
           </div> */}
-          <WabaSetupDrawer
-            isOpen={isWabaSetupDrawerOpen}
-            onClose={() => {
-              setIsWabaSetupDrawerOpen(false);
-            }}
-            setWabaSetupStarted={setWabaSetupStarted}
-            wabaSetupStarted={wabaSetupStarted}
-            wabaSetupDone={wabaSetupDone}
-            wabaSetupFailed={wabaSetupFailed}
-            setWabaSetupFailed={setWabaSetupFailed}
-            setWabaSetupDone={setWabaSetupDone}
-          />
+          {isWabaSetupDrawerOpen && (
+            <WabaSetupDrawer
+              isOpen={isWabaSetupDrawerOpen}
+              onClose={() => {
+                setIsWabaSetupDrawerOpen(false);
+              }}
+              setWabaSetupStarted={setWabaSetupStarted}
+              wabaSetupStarted={wabaSetupStarted}
+              wabaSetupDone={wabaSetupDone}
+              wabaSetupFailed={wabaSetupFailed}
+              setWabaSetupFailed={setWabaSetupFailed}
+              setWabaSetupDone={setWabaSetupDone}
+            />
+          )}
+          {bookSlotDrawerOpen && (
+            <BookSlotDrawer
+              isOpen={bookSlotDrawerOpen}
+              onClose={() => setBookSlotDrawerOpen(false)}
+            />
+          )}
         </div>
         <div
           className="whatsapp-manager__accounts-table"

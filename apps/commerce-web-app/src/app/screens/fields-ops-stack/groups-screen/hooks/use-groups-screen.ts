@@ -21,11 +21,12 @@ import {
   useLazyGetCustomerFilterQuery,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS, useReactTableCell } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { searchAddCustomersConfig } from '../configs/search-add-customers';
 import _ from 'lodash';
 import { useLocation } from 'react-router-dom';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useGroups = () => {
   const [selectedTab, setSelectedTab] = useState(1);

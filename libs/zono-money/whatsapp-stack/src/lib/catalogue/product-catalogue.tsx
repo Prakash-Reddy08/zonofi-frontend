@@ -1,6 +1,5 @@
 import { Button } from '@mui/material';
 import { getFormattedAmount } from '@zonofi/common';
-import { ThemeContext } from '@zonofi/shared';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
 import {
   CatalogListData,
@@ -33,7 +32,6 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
   buttonText,
   showImage,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
   btnDisabled = false;
 
@@ -61,11 +59,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
     console.log('price data : ', item.pts, item?.mrp);
 
     return (
-      <div
-        className="product_item_list"
-        key={index}
-        style={theme.fontConfig.semiBold}
-      >
+      <div className="product_item_list font-primary-semibold" key={index}>
         {showImage && (
           <img
             src={item?.productImage ? item?.productImage : SVGS.DefaultProduct}
@@ -200,10 +194,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
             </div>
           </div>
           {item?.moqError && (
-            <span
-              style={theme.fontConfig.regular}
-              className="catalog_moq_error"
-            >
+            <span className="catalog_moq_error font-primary">
               Qty cannot be less than MOQ
             </span>
           )}
