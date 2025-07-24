@@ -1,4 +1,10 @@
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, {
+  useMemo,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 import './payment-edit-screen.scss';
 import {
   SVGS,
@@ -51,6 +57,9 @@ export const PaymentEditScreen: React.FC = () => {
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
+  const hiddenFileInputRef = useRef<HTMLInputElement | null>(null);
+  const hiddenCameraInputRef = useRef<HTMLInputElement | null>(null);
+
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
     paymentType: string;
@@ -146,6 +155,23 @@ export const PaymentEditScreen: React.FC = () => {
       }));
     }
   }, []);
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (files) {
+      const newMedia: MediaItem[] = Array.from(files).map((file, index) => ({
+        id: Date.now() + index,
+        name: file.name,
+        path: URL.createObjectURL(file),
+        mime: file.type,
+      }));
+
+      setUploadedMedia((prev) => [...prev, ...newMedia]);
+    }
+
+    setShowUploadActionModal(false);
+    event.target.value = '';
+  };
 
   const renderInputField = useCallback(
     (item: FieldState, index: number) => {
@@ -311,13 +337,17 @@ export const PaymentEditScreen: React.FC = () => {
       icon: SVGS.ImageFrame,
       text: 'Choose from Photos',
       textClass: 'text-black',
-      onPress: () => {},
+      onPress: () => {
+        hiddenFileInputRef.current?.click();
+      },
     },
     {
       icon: SVGS.CameraIcon,
       text: 'Take Photo',
       textClass: 'text-black',
-      onPress: () => {},
+      onPress: () => {
+        hiddenCameraInputRef.current?.click();
+      },
     },
   ];
 
@@ -330,7 +360,6 @@ export const PaymentEditScreen: React.FC = () => {
       }}
     >
       <View className="edit-payment-container">
-        {/* media */}
         <View>
           <PaymentHeaderCard
             title={'UPLOAD PAYMENT RECEIPT'}
@@ -454,6 +483,23 @@ export const PaymentEditScreen: React.FC = () => {
       >
         <ActionListView actions={uploadMediaAction} />
       </CommonModal>
+
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        ref={hiddenFileInputRef}
+        style={{ display: 'none' }}
+        onChange={handleFileSelect}
+      />
+      <input
+        type="file"
+        accept="image/*"
+        capture="environment"
+        ref={hiddenCameraInputRef}
+        style={{ display: 'none' }}
+        onChange={handleFileSelect}
+      />
     </ScreenWrapper>
   );
 };
