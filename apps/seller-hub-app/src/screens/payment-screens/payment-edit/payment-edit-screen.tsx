@@ -12,6 +12,7 @@ import {
   initialPaymentModeData,
   SELLER_WEBAPP_ROUTES,
   InvoiceCard,
+  PaymentHeaderCard,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -260,15 +261,14 @@ export const PaymentEditScreen: React.FC = () => {
       }}
     >
       <View className="edit-payment-container">
+        {/* media */}
         <View>
-          <View>
-            <Text className="payment-detail-header font-semibold">
-              {'UPLOAD PAYMENT RECEIPT'}
-            </Text>
-            <Text className="payment-detail-sub-header font-regular">
-              {'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'}
-            </Text>
-          </View>
+          <PaymentHeaderCard
+            title={'UPLOAD PAYMENT RECEIPT'}
+            subtitle={
+              'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
+            }
+          />
 
           <View className="upload-payment-media">
             <TouchableOpacity className="upload-payment-media-pick">
@@ -280,29 +280,23 @@ export const PaymentEditScreen: React.FC = () => {
           </View>
         </View>
 
+        {/* render payment fields */}
         <View>
-          <View>
-            <Text className="payment-detail-header font-semibold">
-              {'PARSED PAYMENT DETAILS'}
-            </Text>
-            <Text className="payment-detail-sub-header font-regular">
-              {'The information below is pre-populated from the uploaded image'}
-            </Text>
-          </View>
-
+          <PaymentHeaderCard
+            title={'PARSED PAYMENT DETAILS'}
+            subtitle={
+              'The information below is pre-populated from the uploaded image'
+            }
+          />
           <View className="payment-details-content">{renderPaymentFields}</View>
         </View>
 
+        {/* invoice */}
         <View>
-          <View>
-            <Text className="payment-detail-header font-semibold">
-              {'SELECT INVOICES'}
-            </Text>
-            <Text className="payment-detail-sub-header font-regular">
-              {'Link payment to outstanding invoices'}
-            </Text>
-          </View>
-
+          <PaymentHeaderCard
+            title={'SELECT INVOICES'}
+            subtitle={'Link payment to outstanding invoices'}
+          />
           <TouchableOpacity
             className="payment-invoice-content"
             onPress={() => navigate(SELLER_WEBAPP_ROUTES.SELECT_INVOICES)}

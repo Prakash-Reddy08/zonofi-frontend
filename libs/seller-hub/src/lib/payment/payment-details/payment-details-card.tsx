@@ -1,8 +1,10 @@
 import React from 'react';
 import './payment-details-card.scss';
-import { View, Text, PaymentFieldKeys } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { FieldState } from '@zonofi/zono-money-store';
+import { PaymentFieldKeys } from '../../constants';
+import { View, Text } from '../../common';
+import { PaymentHeaderCard } from '../payment-header';
 
 interface PaymentDetailsCardProps {
   paymentDetails: FieldState[];
@@ -21,13 +23,12 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
 
   return (
     <View>
-      <Text className="payment-detail-header font-semibold">
-        {'PARSED PAYMENT DETAILS'}
-      </Text>
-      <Text className="payment-detail-sub-header font-regular">
-        {'The information below is pre-populated from the uploaded image'}
-      </Text>
-
+      <PaymentHeaderCard
+        title={'PARSED PAYMENT DETAILS'}
+        subtitle={
+          'The information below is pre-populated from the uploaded image'
+        }
+      />
       <View className="payment-details-info-container">
         {sortedPaymentDetails?.map((item) => (
           <View key={item.key}>

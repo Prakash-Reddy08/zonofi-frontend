@@ -1,8 +1,10 @@
 import React from 'react';
 import './payment-media-card.scss';
-import { View, Text, TouchableOpacity, SVGS } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
 import { MediaItem } from '@zonofi/zono-money-store';
+import { View, Text, TouchableOpacity } from '../../common';
+import { PaymentHeaderCard } from '../payment-header';
+import { SVGS } from '../../assets';
 
 interface PaymentMediaCardProps {
   mediaFile: MediaItem[];
@@ -17,14 +19,12 @@ export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
 
   return (
     <View>
-      <View>
-        <Text className="payment-detail-header font-semibold">
-          {'UPLOAD PAYMENT RECEIPT'}
-        </Text>
-        <Text className="payment-detail-sub-header font-regular">
-          {'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'}
-        </Text>
-      </View>
+      <PaymentHeaderCard
+        title={'UPLOAD PAYMENT RECEIPT'}
+        subtitle={
+          'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'
+        }
+      />
 
       <View className="payment-details-media-container">
         {mediaFile?.map((media) => (
