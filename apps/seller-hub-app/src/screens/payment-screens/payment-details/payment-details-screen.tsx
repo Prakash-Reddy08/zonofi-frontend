@@ -64,34 +64,37 @@ export const PaymentDetailsScreen: React.FC = () => {
         }),
       }}
     >
-      {isLoading ? (
-        <PaymentDetailsSkeleton />
-      ) : (
-        <View className="payment-details-container">
-          {!isEmpty(paymentCustInfo) && (
-            <PaymentCustomerInfo paymentCustInfo={paymentCustInfo} />
-          )}
+      <View className="payment-details-scrollable">
+        {isLoading ? (
+          <PaymentDetailsSkeleton />
+        ) : (
+          <View className="payment-details-container">
+            {!isEmpty(paymentCustInfo) && (
+              <PaymentCustomerInfo paymentCustInfo={paymentCustInfo} />
+            )}
 
-          {!isEmpty(mappedPaymentDetails.paymentMedia) && (
-            <PaymentMediaCard
-              mediaFile={mappedPaymentDetails.paymentMedia}
-              onThreeDotPress={onThreeDotPress}
-            />
-          )}
+            {!isEmpty(mappedPaymentDetails.paymentMedia) && (
+              <PaymentMediaCard
+                mediaFile={mappedPaymentDetails.paymentMedia}
+                onThreeDotPress={onThreeDotPress}
+              />
+            )}
 
-          {!isEmpty(mappedPaymentDetails.paymentDetails) && (
-            <PaymentDetailsCard
-              paymentDetails={mappedPaymentDetails.paymentDetails}
-            />
-          )}
+            {!isEmpty(mappedPaymentDetails.paymentDetails) && (
+              <PaymentDetailsCard
+                paymentDetails={mappedPaymentDetails.paymentDetails}
+              />
+            )}
 
-          {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
-            <PaymentInvoiceCard
-              paymentInvoice={mappedPaymentDetails.paymentInvoice}
-            />
-          )}
-        </View>
-      )}
+            {!isEmpty(mappedPaymentDetails.paymentInvoice) && (
+              <PaymentInvoiceCard
+                paymentInvoice={mappedPaymentDetails.paymentInvoice}
+              />
+            )}
+          </View>
+        )}
+      </View>
+
       {!isLoading && isPermittedToAcceptReject && (
         <View className="payment-details-buttons-view">
           <CommonButton
@@ -99,7 +102,7 @@ export const PaymentDetailsScreen: React.FC = () => {
             buttonStyle="reject-button-view"
             onPress={onRejectPress}
             endIcon={SVGS.CloseWhite}
-            spinnerColor={'white'}
+            spinnerColor="white"
             spinnerStyle="reject-button-view-spinner"
             loading={false}
             spinnerSize={20}
@@ -110,12 +113,13 @@ export const PaymentDetailsScreen: React.FC = () => {
             onPress={onAcceptPress}
             endIcon={SVGS.ArrowRightWhite}
             spinnerStyle="accept-button-view-spinner"
-            spinnerColor={'white'}
+            spinnerColor="white"
             spinnerSize={20}
             loading={acceptLoader}
           />
         </View>
       )}
+
       <PaymentModalGroup
         successState={successState}
         threeDotState={showThreeDotModal}
