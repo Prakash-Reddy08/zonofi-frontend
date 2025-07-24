@@ -450,6 +450,7 @@ export interface CampaignDetails {
     scheduleId: string;
   };
   imagePreview: string;
+  isCTWAEnabled: boolean;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
