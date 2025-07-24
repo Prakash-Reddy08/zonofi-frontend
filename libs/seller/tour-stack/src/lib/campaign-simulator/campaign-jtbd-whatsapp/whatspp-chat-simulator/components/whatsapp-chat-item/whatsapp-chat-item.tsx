@@ -66,6 +66,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
     >
       <div className="message-template">
         {renderedComponents}
+        <span className="whatsapp-chat-item-time primary-font-regular">
+          {msgTime}
+        </span>
         <div className="button-container">
           {buttons?.map(
             (

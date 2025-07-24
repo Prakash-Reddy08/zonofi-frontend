@@ -1,17 +1,48 @@
-import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect } from 'react';
 import './mobile-whatsapp-simulator.scss';
-import { ZoInputText } from '@zonofi/zo-components';
+import { ZoInputTextArea } from '@zonofi/zo-components';
 import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
+import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
+import { isEmpty } from 'lodash';
+import { usePublishMessage } from '@zonofi/chats-common';
 
-interface MobileWhatsappSimulatorProps {
-  dummy?: never;
-}
-export const MobileWhatsappSimulator: React.FC<
-  MobileWhatsappSimulatorProps
-> = ({ dummy }) => {
-  const workspace = useAppSelector(getWorkspace);
+export const MobileWhatsappSimulator: React.FC = () => {
+  const {
+    chatContainerRef,
+    chatInputBorderRadius,
+    customer,
+    firmName,
+    groupedMessages,
+    msgText,
+    scrollToBottom,
+    setMsgText,
+  } = useMobileWhatsappSimulator();
+
+  const { publishWhatsappMessage } = usePublishMessage();
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter') {
+      if (e.shiftKey) {
+        return;
+      } else {
+        e.preventDefault();
+        if (!isEmpty(msgText.trim())) {
+          publishWhatsappMessage({
+            name: customer?.name || '',
+            customerPhone: customer?.mobile?.slice(1) || '',
+            text: msgText.trim(),
+          });
+          setMsgText('');
+        }
+      }
+    }
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [groupedMessages]);
+
   return (
     <div className="mobile-whatsapp-simulator primary-font-regular">
       <div className="mobile-whatsapp-simulator-header">
@@ -44,7 +75,7 @@ export const MobileWhatsappSimulator: React.FC<
               />
               <div className="profile-bar-left-data-details">
                 <span className="details-heading primary-font-semibold">
-                  {workspace?.spaceName ?? '-'}
+                  {firmName}
                 </span>
                 <span className="details-description">
                   tap here for contact info
@@ -72,21 +103,48 @@ export const MobileWhatsappSimulator: React.FC<
           background: `url(${SHARED_PNGS.MobileWhatsappBackground})`,
         }}
       >
-        <WhatsappChatSimulator />
+        <WhatsappChatSimulator
+          chatContainerRef={chatContainerRef}
+          groupedMessages={groupedMessages}
+        />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
         <div className="chat-bar">
           <img src={SHARED_SVGS.AddMediaIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
-            <ZoInputText
-              name=""
-              onBlur={() => {}}
-              placeholder="Ask me anything"
-              endAdornment={<img src={SHARED_SVGS.StickersBlueIcon} alt="" />}
+            <ZoInputTextArea
+              value={msgText}
+              onChange={(e) => {
+                setMsgText(e.target.value);
+              }}
+              minRows={1}
+              maxRows={4}
+              inputTextAreaStyle={{
+                borderRadius: chatInputBorderRadius,
+              }}
+              inputFieldProps={{
+                onKeyDown: handleKeyDown,
+              }}
+              placeholder="Message"
             />
           </div>
+          <img
+            src={SHARED_SVGS.SendBlueIcon}
+            alt=""
+            className="chat-bar-send"
+            onClick={() => {
+              publishWhatsappMessage({
+                name: customer?.name || '',
+                customerPhone: customer?.mobile?.slice(1) || '',
+                text: msgText.trim(),
+              });
+              setMsgText('');
+            }}
+          />
         </div>
-        <div className="footer-navigation" />
+        <div className="footer-navigation">
+          <div className="footer-navigation-bar" />
+        </div>
       </div>
     </div>
   );
