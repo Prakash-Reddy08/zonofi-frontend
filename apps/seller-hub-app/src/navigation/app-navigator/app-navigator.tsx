@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -95,17 +95,22 @@ export const AppNavigator: React.FC = () => {
     isLoading: fetchWorkspacesRes.isLoading,
     workspace,
   });
-  const clearParams = () => {
-    const newParams = new URLSearchParams(searchParams);
 
+  const targetPath = useMemo(() => {
+    const newParams = new URLSearchParams(searchParams);
     // Remove the ones you don’t want
     newParams.delete('token');
     newParams.delete('sellerWorkspaceId');
 
     // Navigate to same path with cleaned query
-    const targetPath = `${originalPathBeforeLogout}?${newParams.toString()}`;
-    console.log('Navigating to targetPath:', targetPath);
-    navigate(targetPath, { replace: true });
+    const targetPath = isEmpty(originalPathBeforeLogout)
+      ? undefined
+      : `${originalPathBeforeLogout}?${newParams.toString()}`;
+    return targetPath;
+  }, [originalPathBeforeLogout]);
+
+  const clearParams = () => {
+    if (targetPath) navigate(targetPath, { replace: true });
   };
 
   useEffect(() => {
@@ -221,7 +226,7 @@ export const AppNavigator: React.FC = () => {
             path={'/'}
             element={
               <Navigate
-                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                to={targetPath ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST}
                 replace
                 state={{ from: location }}
               />
@@ -231,7 +236,7 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={
               <Navigate
-                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                to={targetPath ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST}
                 replace
                 state={{ from: location }}
               />
