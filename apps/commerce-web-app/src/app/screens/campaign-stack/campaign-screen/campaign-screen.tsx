@@ -486,6 +486,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             setSuccessModal={setSuccessModal}
             successModal={successModal}
             setPublishNow={setPublishNow}
+            // isTrialCampaign={true}
           />
         )}
       </div>

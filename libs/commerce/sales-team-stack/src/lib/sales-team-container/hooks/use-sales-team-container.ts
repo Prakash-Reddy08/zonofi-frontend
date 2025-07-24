@@ -6,6 +6,7 @@ import {
   getSearchKey,
   getWorkspaceId,
   useAppSelector,
+  useDeleteTeamMemberMutation,
   useLazyGetChannelMembersSentInviteQuery,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
@@ -57,6 +58,9 @@ export const useSalesTeamContainer = () => {
   const [updateTeamMemberAccess, updateTeamMemberAccessResponse] =
     useUpdateTeamMemberInviteMutation();
 
+  const [deleteTeamMember, deleteTeamMemberResponse] =
+    useDeleteTeamMemberMutation();
+
   const columns = useReactTableCell(
     salesTeamConfig,
     () => {},
@@ -84,14 +88,23 @@ export const useSalesTeamContainer = () => {
     isActive: boolean,
     action: string = 'update'
   ) => {
-    updateTeamMemberAccess({
-      workspaceId: workspaceId,
-      teamMemberDetails: {
-        employeeCode: empCode,
-      },
-      ...(action === 'update' && { isActive: !isActive }),
-      ...(action !== 'update' && { isArchive: true }),
-    });
+    if (action === 'delete') {
+      deleteTeamMember({
+        teamId: empCode,
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    } else {
+      updateTeamMemberAccess({
+        workspaceId: workspaceId,
+        teamMemberDetails: {
+          employeeCode: empCode,
+        },
+        ...(action === 'update' && { isActive: !isActive }),
+        ...(action !== 'update' && { isArchive: true }),
+      });
+    }
   };
 
   const debounceSearch = useCallback(

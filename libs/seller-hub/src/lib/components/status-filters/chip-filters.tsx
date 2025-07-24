@@ -1,6 +1,7 @@
 import React from 'react';
-import { ChipDataItem, ChipFilterItem } from './chip-filter-item';
+import { ChipFilterItem } from './chip-filter-item';
 import './chip-filter.scss';
+import { ChipDataItem } from '../../types';
 
 interface ChipFilterSection {
   items: ChipDataItem[];

@@ -70,7 +70,7 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
           </Text>
         </View>
       )}
-      {allFilters.map((item, index) => {
+      {allFilters?.map((item, index) => {
         const updatedIndex = hasSortFilters ? index + 1 : index;
         const isActive = currentIndex === updatedIndex;
         return (

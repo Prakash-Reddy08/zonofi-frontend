@@ -44,4 +44,5 @@ export const SORT_FILTERS: Record<FilterRoute, SortOptionsMap> = {
     },
   },
   [FilterRoute.Pricing]: {},
+  [FilterRoute.Payment]: {},
 };

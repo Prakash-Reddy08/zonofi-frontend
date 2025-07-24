@@ -33,6 +33,7 @@ import {
   dispatch,
   updateSearchKey,
   useLazyGetTeamMemberCustomersQuery,
+  useDeleteTeamMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import { isEmpty } from 'lodash';
@@ -88,6 +89,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [modal, setModal] = useState(false);
   const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
+  const [deleteTeamMember, deleteTeamMemberResponse] =
+    useDeleteTeamMemberMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
@@ -125,43 +128,46 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
 
   React.useEffect(() => {
     setOpenWarningModal(false);
+    if (deleteTeamMemberResponse?.isSuccess) {
+      setOpenOptionsId('');
+      setToastMessage({
+        message: 'delete member successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+      fetchTeams();
+    } else {
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
+    }
+  }, [deleteTeamMemberResponse]);
+
+  React.useEffect(() => {
+    setOpenWarningModal(false);
     if (
       updateTeamResponse?.data &&
       updateTeamResponse?.isSuccess &&
       updateTeamResponse?.data?.status === 'updated'
     ) {
       setOpenOptionsId('');
-      if (actionType === ActionType.DELETE_USER) {
-        setToastMessage({
-          message: 'delete member successfully',
-          title: ToastType.SUCCESS,
-        });
-        setToast(true);
-      } else if (actionType === ActionType.SUSPEND_ACCESS) {
-        setToastMessage({
-          message: updateTeamResponse?.data?.teamMember?.invite?.isActive
-            ? 'Re-Activate member successfully'
-            : 'Suspend member successfully',
-          title: ToastType.SUCCESS,
-        });
-        setToast(true);
-      }
+      setToastMessage({
+        message: updateTeamResponse?.data?.teamMember?.invite?.isActive
+          ? 'Re-Activate member successfully'
+          : 'Suspend member successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
     } else {
-      if (actionType === ActionType.DELETE_USER) {
-        setToastMessage({
-          //@ts-ignore
-          message: updateTeamResponse?.error?.data?.message,
-          title: ToastType.ERROR,
-        });
-        setToast(true);
-      } else if (actionType === ActionType.SUSPEND_ACCESS) {
-        setToastMessage({
-          //@ts-ignore
-          message: updateTeamResponse?.error?.data?.message,
-          title: ToastType.ERROR,
-        });
-        setToast(true);
-      }
+      setToastMessage({
+        //@ts-ignore
+        message: updateTeamResponse?.error?.data?.message,
+        title: ToastType.ERROR,
+      });
+      setToast(true);
     }
   }, [updateTeamResponse]);
 
@@ -198,13 +204,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
-        updateTeam({
-          workspaceId,
-          teamMemberDetails: {
-            employeeCode: teamMember?.employeeCode,
+        deleteTeamMember({
+          teamId: teamMember?.id,
+          params: {
+            sellerWorkspaceId: workspaceId,
           },
-          isArchive: true,
         });
+
         break;
       case ActionType.SUSPEND_ACCESS:
         updateTeam({
