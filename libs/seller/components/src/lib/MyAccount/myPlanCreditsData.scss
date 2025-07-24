@@ -3,12 +3,22 @@
   margin: 0;
 
   .myPlan_sec {
-    padding: 20px;
+    padding: 0px;
     margin: 0 0 20px;
     background-color: #fff;
     border-radius: 8px;
     box-sizing: border-box;
-    border-top: 8px solid #ceabff;
+    // border-top: 8px solid #ceabff;
+    border: 1px solid #d9d9d9;
+
+    &::before {
+      content: "";
+      background: #ceabff;
+      height: 8px;
+      display: block;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
 
     .topSec {
       display: flex;
@@ -16,7 +26,7 @@
       align-items: center;
       padding-bottom: 22px;
       border-bottom: 1px solid #d9d9d9d9;
-      margin-bottom: 22px;
+      margin: 20px 20px 22px 20px;
 
       .left {
         display: flex;
@@ -67,7 +77,7 @@
       justify-content: space-between;
       padding-bottom: 22px;
       border-bottom: 1px solid #d9d9d9;
-      margin-bottom: 22px;
+      margin: 0 20px 22px;
 
       .left_sec {
         display: flex;
@@ -132,7 +142,7 @@
 
     .planIncludes_sec {
       padding: 0;
-      margin: 0;
+      margin: 0 20px 20px;
 
       .content {
         font-size: 14px;
@@ -161,12 +171,21 @@
   }
 
   .credit_sec {
-    padding: 20px;
+    padding: 0px;
     margin: 0 0 0px;
     background-color: #fff;
     border-radius: 8px;
     box-sizing: border-box;
-    border-top: 8px solid #a3e2c8;
+    border: 1px solid #d9d9d9;
+
+    &::before {
+      content: "";
+      background: #a3e2c8;
+      height: 8px;
+      display: block;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
 
     .topSec {
       display: flex;
@@ -174,7 +193,7 @@
       align-items: center;
       padding-bottom: 22px;
       border-bottom: 1px solid #d9d9d9d9;
-      margin-bottom: 22px;
+      margin: 20px 20px 22px;
 
       .left {
         display: flex;
@@ -224,7 +243,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 20px;
+      margin: 0 20px 20px;
 
       .MessagesCredits {
         display: flex;
@@ -288,7 +307,7 @@
       font-size: 12px;
       line-height: 16px;
       color: #8c8c8c;
-      margin-bottom: 20px;
+      margin: 0 20px 20px;
 
       .warning-icon-container {
         display: flex;
@@ -309,6 +328,7 @@
       flex-direction: column;
       gap: 20px;
       padding: 0;
+      margin: 0 20px 20px;
 
       &-container {
         display: flex;
