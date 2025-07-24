@@ -15,7 +15,7 @@ import {
   PaymentHeaderCard,
   MediaItemView,
   CommonModal,
-  Divider,
+  ActionListView,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -435,37 +435,11 @@ export const PaymentEditScreen: React.FC = () => {
         modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
         showDivider
       >
-        <View
-          className={`media-action-container ${
-            modalActionState.showImage && 'show-image'
-          }`}
-        >
-          <View className="media-action-inner">
-            {modalActionState.showActionOption ? (
-              mediaAction.map((item, index) => (
-                <React.Fragment key={index}>
-                  <TouchableOpacity
-                    className="media-action-view"
-                    onPress={item.onPress}
-                  >
-                    <img src={item.icon} />
-                    <Text
-                      className={`media-action-view--text font-regular ${item.textClass}`}
-                    >
-                      {item.text}
-                    </Text>
-                  </TouchableOpacity>
-                  {index < mediaAction.length - 1 && <Divider />}
-                </React.Fragment>
-              ))
-            ) : (
-              <img
-                src={selectedMedia?.path}
-                className="media-action-modal-image"
-              />
-            )}
-          </View>
-        </View>
+        <ActionListView
+          actions={mediaAction}
+          shouldShowImage={modalActionState.showImage}
+          imageSrc={selectedMedia?.path}
+        />
       </CommonModal>
 
       <CommonModal
@@ -478,26 +452,7 @@ export const PaymentEditScreen: React.FC = () => {
         modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
         showDivider
       >
-        <View className={`media-action-container`}>
-          <View className="media-action-inner">
-            {uploadMediaAction.map((item, index) => (
-              <React.Fragment key={index}>
-                <TouchableOpacity
-                  className="media-action-view"
-                  onPress={item.onPress}
-                >
-                  <img src={item.icon} width={20} height={20} />
-                  <Text
-                    className={`media-action-view--text font-regular ${item.textClass}`}
-                  >
-                    {item.text}
-                  </Text>
-                </TouchableOpacity>
-                {index < mediaAction.length - 1 && <Divider />}
-              </React.Fragment>
-            ))}
-          </View>
-        </View>
+        <ActionListView actions={uploadMediaAction} />
       </CommonModal>
     </ScreenWrapper>
   );
