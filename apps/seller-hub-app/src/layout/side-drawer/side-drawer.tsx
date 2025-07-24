@@ -66,7 +66,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '16px',
-          height: '100vh',
+          height: '100dvh',
           boxSizing: 'border-box',
         },
       }}
