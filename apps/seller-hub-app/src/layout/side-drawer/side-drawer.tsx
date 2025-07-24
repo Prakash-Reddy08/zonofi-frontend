@@ -66,7 +66,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '16px',
-          height: '100vh',
+          height: '100dvh',
           boxSizing: 'border-box',
         },
       }}
@@ -256,19 +256,19 @@ const DRAWER_ITEMS: DrawerItems[] = [
       },
     ],
   },
-  {
-    label: 'Payments',
-    icon: PaymentIcon,
-    isExpanded: false,
-    children: [
-      {
-        label: 'Accept Payment',
-        route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
-      },
-      {
-        label: 'Send Invoices',
-        route: SELLER_WEBAPP_ROUTES.INVOICES_LIST,
-      },
-    ],
-  },
+  // {
+  //   label: 'Payments',
+  //   icon: PaymentIcon,
+  //   isExpanded: false,
+  //   children: [
+  //     {
+  //       label: 'Accept Payment',
+  //       route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
+  //     },
+  //     {
+  //       label: 'Send Invoices',
+  //       route: SELLER_WEBAPP_ROUTES.INVOICES_LIST,
+  //     },
+  //   ],
+  // },
 ];
