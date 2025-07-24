@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ChatActions,
   ChatSVGS,
@@ -9,7 +9,13 @@ import Popup from 'reactjs-popup';
 import { colors, theme } from '@zonofi/common';
 import './chat-actions-menu.scss';
 import { PopupActions } from 'reactjs-popup/dist/types';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getIsJTBDTourActive,
+  getCurrentChannelId,
+  getCurrentTooltipIndex,
+  useAppSelector,
+  getCurrentTooltipId,
+} from '@zonofi/seller-rtk-store';
 
 interface ChatActionsMenuWebProps {
   onUploadMedia: () => void;
@@ -21,6 +27,9 @@ export const ChatActionsMenu: React.FC<ChatActionsMenuWebProps> = ({
   onCustomerLocked,
 }) => {
   const channelId = useAppSelector(getCurrentChannelId);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
   const actionEvents: Partial<Record<ChatActions, () => void>> = {
     media: onUploadMedia,
   };
@@ -36,6 +45,16 @@ export const ChatActionsMenu: React.FC<ChatActionsMenuWebProps> = ({
     setIconClass('');
     ref?.current?.close();
   };
+
+  useEffect(() => {
+    if (
+      isJTBDTourActive &&
+      currentTooltipIndex === 0 &&
+      currentTooltipId === 'send-invoice'
+    ) {
+      setIconClass('rotate-45');
+    }
+  }, [currentTooltipId, currentTooltipIndex, isJTBDTourActive]);
 
   return (
     <Popup

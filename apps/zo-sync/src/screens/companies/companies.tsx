@@ -18,6 +18,7 @@ export const Companies: React.FC = () => {
     previousGuid,
     config,
     matchedCompanyName,
+    onRefresh,
   } = useCompanies();
 
   const {
@@ -31,6 +32,10 @@ export const Companies: React.FC = () => {
     checkCompanyName,
     orderLoading,
     handleCancelSync,
+    showCompanyGuidDialog,
+    companyNameFromPref,
+    handleCompanyGuidDialogConfirm,
+    handleCompanyGuidDialogCancel,
   } = useSyncData();
 
   const [uploadedBatches, setUploadedBatches] = useState(0);
@@ -74,6 +79,15 @@ export const Companies: React.FC = () => {
             confirmCompany(checkCompanyGUID, checkCompanyName, selectedCompany)
           }
           onCancel={handleCancelSync}
+          hideWarning={false}
+        />
+      )}
+      {showCompanyGuidDialog && (
+        <WarningModal
+          message={`Do you wish to proceed with syncing the active company ${companyNameFromPref} from Tally?`}
+          onConfirm={handleCompanyGuidDialogConfirm}
+          onCancel={handleCompanyGuidDialogCancel}
+          hideWarning={true}
         />
       )}
 
@@ -133,7 +147,7 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncData(true, false)}
+                    onClick={() => SyncData(true, false, null, true)}
                     disabled={Syncing}
                   >
                     {Syncing ? 'Syncing...' : 'Import Data'}
@@ -149,7 +163,7 @@ export const Companies: React.FC = () => {
                   }
                 >
                   <button
-                    onClick={() => SyncOrder(true)}
+                    onClick={() => SyncOrder(true, false, null, true)}
                     disabled={orderLoading}
                   >
                     {orderLoading ? 'Exporting...' : 'Export Orders'}
@@ -160,7 +174,7 @@ export const Companies: React.FC = () => {
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
                 <ToolTip title="Click to get available company">
-                  <button onClick={fetchCompaniesData}>
+                  <button onClick={onRefresh}>
                     {Refreshing ? 'Refreshing...' : 'Refresh'}
                   </button>
                 </ToolTip>
@@ -211,7 +225,13 @@ export const Companies: React.FC = () => {
                         </span>
                       </div>
                       <div className="title">
-                        <h2>
+                        <h2
+                          className={
+                            company.name === companyNamePrev
+                              ? 'last-synced-company'
+                              : ''
+                          }
+                        >
                           {typeof company?.name === 'string'
                             ? company?.name
                             : ''}

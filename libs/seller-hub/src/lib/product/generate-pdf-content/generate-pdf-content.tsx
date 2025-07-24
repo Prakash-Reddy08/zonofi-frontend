@@ -1,113 +1,70 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './generate-pdf-content.scss';
 import { Text, View } from '../../common';
 import { PNGS, SVGS } from '../../assets';
+import { CommonButton } from '../../components';
+import { useGeneratePdfContent } from './use-generate-pdf-content';
+import Lottie from 'lottie-react';
+import loadingAnimation from '../../assets/lottie-loader.json';
+import { handleShare } from '../../helper';
 
 interface GeneratePDFContentProps {
   generatePdfApiResponse: any;
+  onRetry: () => void;
   onClose: () => void;
 }
 
 export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
   generatePdfApiResponse,
+  onRetry,
   onClose,
 }) => {
-  const [downloading, setIsDownloading] = useState<boolean>(false);
-  const handleShare = async () => {
-    const pdfUrl = generatePdfApiResponse?.data;
-    try {
-      const response = await fetch(pdfUrl);
-      console.log('response', response);
-      const blob = await response.blob();
-      console.log('response blob', blob);
-      const file = new File([blob], 'product_cataloge.pdf', {
-        type: 'application/pdf',
-      });
-      console.log('response file', file);
-      // Check file sharing support
-      let canShareFiles = false;
-      if (navigator.canShare) {
-        try {
-          canShareFiles = navigator.canShare({ files: [file] });
-        } catch (e) {
-          console.log('canShare check failed:', e);
-        }
-      }
-      if (canShareFiles) {
-        // Share the actual file
-        await navigator.share({
-          title: 'Product Catalogue',
-          files: [file],
-        });
-      } else {
-        alert(`cannot share file: ${file}`);
-      }
-      onClose();
-    } catch (e) {
-      alert(`error getting pdf response : ${e}`);
-      console.error('error getting pdf response : ', e);
-    }
-  };
-
-  const handleDownloadPdf = async (
-    pdfApiUrl: string,
-    filename = 'product_catalogue.pdf'
-  ) => {
-    setIsDownloading(true);
-
-    try {
-      // Fetch the PDF from API
-      const response = await fetch(pdfApiUrl);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const blob = await response.blob();
-
-      // Create a temporary URL for the blob
-      const tempUrl = URL.createObjectURL(blob);
-
-      // Create a temporary download link
-      const downloadLink = document.createElement('a');
-      downloadLink.href = tempUrl;
-      downloadLink.download = filename;
-      downloadLink.style.display = 'none';
-
-      // Append to body, click, and remove
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      document.body.removeChild(downloadLink);
-
-      // Clean up the temporary URL
-      URL.revokeObjectURL(tempUrl);
-    } catch (error) {
-      console.error('Error downloading PDF:', error);
-      alert('error downloading pdf');
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  const { downloading, copied, setCopied, handleDownloadPdf, blobObj } =
+    useGeneratePdfContent(generatePdfApiResponse);
 
   return (
     <View className="generate-pdf-content">
-      {!generatePdfApiResponse?.isSuccess && (
+      {!generatePdfApiResponse?.isSuccess &&
+        generatePdfApiResponse?.isLoading &&
+        !generatePdfApiResponse?.error && (
+          <View className="generate-pdf-content-loading-container">
+            <View className="generate-pdf-content-loading-container-image">
+              <Lottie
+                animationData={loadingAnimation}
+                loop={true}
+                width={197}
+                height={197}
+              />
+            </View>
+            <Text className="generate-pdf-content-loading-container-info-title font-semibold">
+              Pdf is generating, please wait...
+            </Text>
+          </View>
+        )}
+      {!generatePdfApiResponse?.isLoading && generatePdfApiResponse?.error && (
         <View className="generate-pdf-content-loading-container">
           <View className="generate-pdf-content-loading-container-image">
             <img
-              src={PNGS.LoadingSandTimer}
-              alt="generating-pdf-loading-indicator"
-              width={197}
-              height={197}
+              src={PNGS.Failed}
+              alt="failed to generate pdf icon"
+              width={200}
+              height={200}
             />
           </View>
           <View className="generate-pdf-content-loading-container-info">
             <Text className="generate-pdf-content-loading-container-info-title font-semibold">
-              PDF in Generating...
+              PDF generation failed!
             </Text>
             <Text className="generate-pdf-content-loading-container-info-description font-semibold">
-              Pdf is generating please wait for sometime...
+              You can retry generating the PDF.
             </Text>
+            <CommonButton
+              text="Retry"
+              onPress={onRetry}
+              startIcon={SVGS.Retry}
+              buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
+              textStyle="primary-txt"
+            />
           </View>
         </View>
       )}
@@ -138,35 +95,55 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
                 </Text>
                 <View
                   className="generate-pdf-content-success-container-link-container-image"
-                  onPress={() =>
-                    navigator.clipboard.writeText(generatePdfApiResponse?.data)
-                  }
+                  onPress={() => {
+                    navigator.clipboard.writeText(generatePdfApiResponse?.data);
+                    setCopied(true);
+                    setTimeout(() => {
+                      setCopied(false);
+                    }, 2000);
+                  }}
                 >
-                  <img
-                    src={SVGS.CopyIcon}
-                    alt="copy link button"
-                    width={20}
-                    height={20}
-                  />
+                  {!copied && (
+                    <img
+                      src={SVGS.CopyIcon}
+                      alt="copy link button"
+                      width={20}
+                      height={20}
+                    />
+                  )}
+                  {copied && (
+                    <Text className="generate-pdf-content-success-container-link-container-text font-regular">
+                      Copied!
+                    </Text>
+                  )}
                 </View>
               </View>
-              <View
-                className="generate-pdf-content-success-container-link-btn font-semibold"
+              <CommonButton
+                onPress={() =>
+                  handleShare(
+                    generatePdfApiResponse?.data,
+                    'Product Catalogue',
+                    [onClose]
+                  )
+                }
+                buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
+                text="Share"
+                textStyle="primary-txt"
+                startIcon={SVGS.Share}
+              />
+              <CommonButton
                 onPress={() =>
                   handleDownloadPdf(
                     generatePdfApiResponse?.data,
                     'product_catalogue.pdf'
                   )
                 }
-              >
-                {downloading ? 'Downloading...' : 'Download'}
-              </View>
-              <View
-                className="generate-pdf-content-success-container-link-btn font-semibold"
-                onPress={handleShare}
-              >
-                Share
-              </View>
+                buttonStyle="generate-pdf-content-success-container-link-btn secondary-bg font-semibold"
+                text="Download"
+                textStyle="secondary-txt"
+                startIcon={SVGS.Download}
+                loading={downloading}
+              />
             </View>
           </View>
         )}

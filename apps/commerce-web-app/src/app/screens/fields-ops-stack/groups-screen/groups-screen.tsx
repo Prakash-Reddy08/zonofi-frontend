@@ -62,6 +62,7 @@ export const GroupsScreen: React.FC = () => {
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
         overflow: 'hidden',
+        flex: 1,
       }}
     >
       {lastPath === 'routes' && <FieldsOpsHeader />}

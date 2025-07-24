@@ -24,7 +24,7 @@ export const StockToggle: React.FC<StockToggleProps> = ({
   return (
     <View className="product-card-stock">
       <Text className="product-card-stock-text font-regular">{`Stock ${
-        stock && !isNull(product.stock) ? 'in' : 'out'
+        stock && !isNull(product.stock) ? 'In' : 'Out'
       }`}</Text>
       <Switcher
         checked={stock}

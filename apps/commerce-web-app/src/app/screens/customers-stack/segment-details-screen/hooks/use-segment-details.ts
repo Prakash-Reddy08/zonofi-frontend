@@ -16,15 +16,14 @@ import {
   dispatch,
   updateActionToastData,
   MultiToastType,
-  DynamicSegmentRule,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
-import { useReactTableCell } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { customersConfig } from '../../config/customers';
 import { DropResult } from 'react-beautiful-dnd';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 const segmentDetailsInitialState = {
   name: '',
@@ -482,14 +481,7 @@ export const useSegmentDetails = () => {
     setPageNo(1);
   };
 
-  const columns = useReactTableCell(
-    customersConfig,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  const columns = useReactTableCell(customersConfig);
 
   const segmentCustomersData = {
     data: getSegmentCustomerResponse?.data?.customers,

@@ -34,13 +34,13 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
             heading={'Physical Address'}
             value={details?.physicalAddress?.address1}
           />
-          <View style={styles.row}>
+          <View style={{ flexDirection: 'row' }}>
             <View style={{ width: '50%' }}>
               <DetailsItem heading={'Pin Code'} value={details?.postalCode} />
             </View>
             <DetailsItem heading={'City'} value={details?.city?.name} />
           </View>
-          <View style={styles.row}>
+          <View style={{ flexDirection: 'row' }}>
             <View style={{ width: '50%' }}>
               <DetailsItem heading={'State'} value={details?.state?.name} />
             </View>
@@ -72,7 +72,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
     {
       heading: 'Divisions & Customers',
       value: (
-        <View style={styles.row}>
+        <View style={{ flexDirection: 'row' }}>
           <View style={{ width: '50%' }}>
             <DetailsItem
               heading={'No. Of Divisions'}
@@ -89,7 +89,7 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
     },
   ];
   return (
-    <ScrollView style={styles.container}>
+    <div className="cfa-details-drawer-details">
       {data.map((item) => (
         <DetailsSection
           heading={item.heading}
@@ -97,21 +97,6 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
           divider={item.divider}
         />
       ))}
-    </ScrollView>
+    </div>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-
-const styles = EStyleSheet.create({
-  container: {
-    paddingHorizontal: 20,
-    height: '80vh',
-  },
-  margin: { marginVertical: 25 },
-  row: {
-    flexDirection: 'row',
-  },
-});
-
-export default CfaDetails;

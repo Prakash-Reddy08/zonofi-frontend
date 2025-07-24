@@ -1,12 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-// eslint-disable-next-line @nx/enforce-module-boundaries
-import { useReactTableCell } from '@zonofi/shared';
 import {
   ConsumptionMetricsConfig,
   wabaTemplateConfig,
 } from './wabaTemplateConfig';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
-import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
   getAppliedFilters,
@@ -37,9 +35,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
-import { convertToCamelCase } from '@zonofi/common';
-import { useSelector } from 'react-redux';
 import moment from 'moment';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
@@ -219,21 +216,9 @@ export const useWhatsappTemplate = () => {
     }
   }, [selectedTab, metricPageNo, metricPageSize, metricDateSelectRange]);
 
-  const columns = useReactTableCell(
-    wabaTemplateConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
+  const columns = useReactTableCell(wabaTemplateConfig);
 
-  const metricsConfig = useReactTableCell(
-    ConsumptionMetricsConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
+  const metricsConfig = useReactTableCell(ConsumptionMetricsConfig);
   const appliedFilters = useAppSelector(getAppliedFilters);
 
   const getSelectedIds = useCallback(

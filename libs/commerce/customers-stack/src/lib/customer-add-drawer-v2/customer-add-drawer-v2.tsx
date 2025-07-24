@@ -776,6 +776,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     <Drawer
       open={isOpenDrawer?.open}
       onClose={() => onCloseAddCustomerDrawer(false)}
+      transitionDuration={0}
       anchor="right"
       PaperProps={{
         sx: {

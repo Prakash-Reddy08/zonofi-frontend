@@ -22,6 +22,9 @@ import {
   updateSearchActive,
   useGetBeatPlansMutation,
   useGetCalenderBeatPlansMutation,
+  ColumnConfig,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -45,8 +48,6 @@ export const useBeatPlan = () => {
   const [getBeatPlans, beatPlansResponse] = useGetBeatPlansMutation();
   const [getBeatPlanByRoute, beatPlanByRouteRes] =
     useGetCalenderBeatPlansMutation();
-  const [getBeatPlanByTeamMember, beatPlanByTeamMemberRes] =
-    useLazyGetBeatPlanByTeamMemberQuery();
   const searchText = useAppSelector(getSearchKey);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMemberResponse] =
@@ -78,6 +79,13 @@ export const useBeatPlan = () => {
 
   const monthStart = currentMonth.clone().startOf('month').format('YYYY-MM-DD');
   const monthEnd = currentMonth.clone().endOf('month').format('YYYY-MM-DD');
+  const [beatPlanListConfig, setBeatPlanListConfig] = useState<
+    Record<any, ColumnConfig>
+  >(beatPlanListViewConfig);
+
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN)
+  );
 
   const [warningModal, setWarningModal] = useState({
     open: false,
@@ -154,6 +162,8 @@ export const useBeatPlan = () => {
       body: {
         startDate: monthStart,
         endDate: monthEnd,
+        pageNo: pageNo,
+        pageSize: pageSize,
         isSendListView: true,
         ...(!_.isNull(selectedRouteIds)
           ? { customerGroupRouteIds: selectedRouteIds }
@@ -164,10 +174,6 @@ export const useBeatPlan = () => {
   };
 
   useEffect(() => {
-    fetchTeamMembers({
-      workspaceId,
-      includeTeamCustomersMapping: true,
-    });
     getAllRoutes({
       sellerWorkspaceId: workspaceId,
       customerGroupType: 'ROUTE',
@@ -179,8 +185,22 @@ export const useBeatPlan = () => {
   }, []);
 
   useEffect(() => {
-    fetchBeatPlanFilter();
-  }, [dateRange, currentMonth, selectedRouteIds, selectedFolderId]);
+    if (beatPlanViewType !== BeatPlanViewType.CALENDAR_VIEW) {
+      fetchBeatPlanFilter();
+    }
+  }, [
+    dateRange,
+    currentMonth,
+    selectedRouteIds,
+    selectedFolderId,
+    pageNo,
+    pageSize,
+    beatPlanViewType,
+  ]);
+
+  useEffect(() => {
+    onSelectPage(10);
+  }, [selectedRouteIds, selectedFolderId, currentMonth]);
 
   useEffect(() => {
     if (allRoutesResponse?.data && allRoutesResponse?.isSuccess) {
@@ -218,8 +238,8 @@ export const useBeatPlan = () => {
   useEffect(() => {
     if (beatPlansResponse?.data && beatPlansResponse?.isSuccess) {
       setTotalCount(beatPlansResponse?.data?.pagination?.totalItems);
-      // setStartRecord(beatPlansResponse?.data?.pagination?. startRecord);
-      // setEndRecord(beatPlansResponse?.data?.endRecord);
+      setStartRecord(beatPlansResponse?.data?.pagination?.startRecord);
+      setEndRecord(beatPlansResponse?.data?.pagination?.endRecord);
     }
   }, [beatPlansResponse]);
 
@@ -240,7 +260,7 @@ export const useBeatPlan = () => {
   };
 
   const columns = useReactTableCell(
-    beatPlanListViewConfig,
+    beatPlanListConfig,
     () => {},
     '',
     () => {},
@@ -310,10 +330,10 @@ export const useBeatPlan = () => {
     }
   }, [deleteBeatPlanRes]);
 
-  const additionalColumns = Object.keys(beatPlanListViewConfig)
-    .filter((key) => beatPlanListViewConfig[key].isAdditional)
+  const additionalColumns = Object.keys(beatPlanListConfig)
+    .filter((key) => beatPlanListConfig[key].isAdditional)
     .map((filteredKey) => ({
-      ...beatPlanListViewConfig[filteredKey],
+      ...beatPlanListConfig[filteredKey],
       key: filteredKey,
     }));
 
@@ -360,5 +380,7 @@ export const useBeatPlan = () => {
     selectedFolderId,
     setSelectedFolderId,
     additionalColumns,
+    beatPlanListConfig,
+    setBeatPlanListConfig,
   };
 };

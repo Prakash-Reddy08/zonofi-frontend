@@ -1,9 +1,14 @@
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import React, { useMemo } from 'react';
+import {
+  CustomSvg,
+  SHARED_PNGS,
+  SHARED_SVGS,
+  globalStyles,
+} from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import TimeLine from './timeline';
 import { isEmpty } from 'lodash';
-import { GetString } from '@zonofi/zo-components';
+import { GetString, ZoSelect } from '@zonofi/zo-components';
 import { UseActivityTabState, UseGoogleMapState } from './modal';
 import { List, ListSubheader } from '@mui/material';
 import './activity-view.scss';
@@ -14,9 +19,28 @@ interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
   visitId?: string;
+  getUserActivity: (teamMemberId?: string | undefined) => void;
+  selectedTeamMembers: {
+    value: string;
+    label: string;
+  }[];
+  closeActivities: () => void;
+  routes: string;
+  setSelectedMember: React.Dispatch<React.SetStateAction<string>>;
+  selectedMember: string;
 }
 export const ActivityView = (props: ActivityViewProps) => {
-  const { activityData, mapData, visitId } = props;
+  const {
+    activityData,
+    mapData,
+    visitId,
+    getUserActivity,
+    selectedTeamMembers,
+    closeActivities,
+    routes,
+    setSelectedMember,
+    selectedMember,
+  } = props;
   const { selectedDate, VisitsRes } = activityData;
 
   const teamColors = useMemo(() => {
@@ -45,18 +69,117 @@ export const ActivityView = (props: ActivityViewProps) => {
     }, {});
   }, [VisitsRes]);
 
+  const tmOptions =
+    selectedTeamMembers?.map((x) => ({
+      label: x?.label,
+      value: x?.label,
+    })) ?? [];
+
   return (
     <div className="beat-plans-calender-activity-view">
       <div className="beat-plans-calender-activity-header">
         <div className="beat-plans-calender-date-activity">
-          <GetString
-            text={`${moment(selectedDate).format('DD MMM YYYY')}`}
-            fontColor="#414854"
-            fontStyle="semibold"
-            fontSize="14px"
-          />
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              margin: '12px 16px',
+              width: '100%',
+            }}
+          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <img
+                src={SHARED_SVGS.CalendarIcon}
+                style={{ height: 20, ...globalStyles.mR8 }}
+              />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                }}
+              >
+                <GetString
+                  text={`${moment(selectedDate).format('DD MMM YYYY')}`}
+                  fontColor="#414854"
+                  fontStyle="semibold"
+                  fontSize="16px"
+                />
+
+                <GetString text={routes} fontColor="#595959" fontSize="12px" />
+              </div>
+            </div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: '8px',
+              }}
+            >
+              <CustomSvg
+                svg={SHARED_SVGS.GroupTabIconComponent}
+                colors={{
+                  fill: '#000',
+                }}
+                height={20}
+                width={20}
+              />
+              <img
+                src={SHARED_SVGS.CrossIcon}
+                alt=""
+                style={{ cursor: 'pointer', height: 20 }}
+                onClick={() => {
+                  closeActivities();
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
+      <div
+        style={{
+          padding: '8px 12px',
+          backgroundColor: '#fff',
+          borderBottom: '1px solid #D9D9D9',
+        }}
+      >
+        <ZoSelect
+          options={[
+            // { label: 'All Team Members', value: 'All Team Members' },
+            ...tmOptions,
+          ]}
+          value={
+            !_.isEmpty(selectedMember)
+              ? selectedMember
+              : selectedTeamMembers?.[0]?.label
+          }
+          onSelectValue={(val) => {
+            const id = selectedTeamMembers?.find(
+              (x) => x?.label === val
+            )?.value;
+            setSelectedMember(val);
+            if (val === 'All Team Members') {
+              getUserActivity();
+            } else {
+              getUserActivity(id);
+            }
+          }}
+          fontSize={14}
+          startAdornment={
+            <img src={SHARED_SVGS.MemberIcon} alt="" style={{ height: 20 }} />
+          }
+          isSearch
+          customMenuStyles={{ maxHeight: '400px' }}
+          selectInputStyle={{ fontSize: '14px' }}
+          placeholder={'select'}
+          singleSelect
+        />
+      </div>
+
       <List
         className="beat-plans-calender-timeline-wrapper"
         sx={{
@@ -117,7 +240,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                       >
                         <GetString
                           text={
-                            data?.visits?.[0]?.teamMemberDetails?.userType ??
+                            data?.visits?.[0]?.teamMemberDetails?.userRole ??
                             '<Not-Available>'
                           }
                           fontColor="#8C8C8C"
@@ -136,15 +259,13 @@ export const ActivityView = (props: ActivityViewProps) => {
                       clockinTime={
                         isEmpty(data.tripData?.clockintime)
                           ? '-'
-                          : moment(data.tripData?.clockintime).format(
-                              'DD/MM/YYYY hh:mm A'
-                            )
+                          : moment(data.tripData?.clockintime).format('hh:mm A')
                       }
                       clockOutTime={
                         isEmpty(data.tripData.clockouttime)
                           ? '-'
                           : moment(data.tripData?.clockouttime).format(
-                              'DD/MM/YYYY hh:mm A'
+                              'hh:mm A'
                             )
                       }
                       visits={data?.visits}
@@ -157,10 +278,22 @@ export const ActivityView = (props: ActivityViewProps) => {
           })
         ) : (
           <div className="visited-card-empty-view">
-            <img alt="" src={SHARED_SVGS.LocationNotAvilable} />
+            <img alt="" src={SHARED_PNGS.NoVisits} />
             <GetString
-              text="No clock in or checking to show"
-              fontColor="#414854"
+              text="No Data"
+              fontColor="#262626"
+              fontSize="14px"
+              fontStyle="semibold"
+            />
+            <GetString
+              text="there’s no data to display pls try with diffrent team member or date."
+              fontColor="#262626"
+              fontSize="14px"
+              style={{
+                width: '100%',
+                ...globalStyles.mT8,
+                textAlign: 'center',
+              }}
             />
           </div>
         )}

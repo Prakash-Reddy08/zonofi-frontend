@@ -20,6 +20,7 @@ interface MultiRouteSelectProps {
   setSelectedRouteIds?: React.Dispatch<React.SetStateAction<string[] | null>>;
   selectedFolderId?: string | null;
   setSelectedFolderId?: React.Dispatch<React.SetStateAction<string | null>>;
+  setSelectedFolderName?: React.Dispatch<React.SetStateAction<string | null>>;
   label?: string;
   placeholder?: string;
   existedIds?: string[];
@@ -32,6 +33,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
   setSelectedRouteIds,
   selectedFolderId = null,
   setSelectedFolderId,
+  setSelectedFolderName,
   label,
   placeholder,
   existedIds = [],
@@ -182,6 +184,7 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
             }}
             onClick={(e) => {
               setSelectedFolderId?.(node.id);
+              setSelectedFolderName?.(node.name);
               setSelectedRouteIds?.(null);
               toggleDropdown(e);
             }}
@@ -200,15 +203,17 @@ export const MultiRouteSelect: React.FC<MultiRouteSelectProps> = ({
                     key={group.id}
                     selected={selected}
                     disabled={isDisabled}
-                    onClick={() => {
+                    onClick={(e) => {
                       if (isDisabled) return;
                       setSelectedFolderId?.(null);
+                      setSelectedFolderName?.(null);
                       setSelectedRouteIds?.((prev) => {
                         const next = prev ? [...prev] : [];
                         return next.includes(group.id)
                           ? next.filter((i) => i !== group.id)
                           : [...next, group.id];
                       });
+                      toggleDropdown(e);
                     }}
                     sx={{
                       pl: (level + 1) * 2,

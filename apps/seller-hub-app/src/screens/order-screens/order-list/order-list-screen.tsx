@@ -58,6 +58,8 @@ export const OrderListScreen: React.FC = () => {
     setShowSearch,
     isSearchListApiLoading,
     isLoading,
+    filterIndex,
+    setFilterIndex,
   } = useOrderList();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
@@ -96,7 +98,10 @@ export const OrderListScreen: React.FC = () => {
             },
             {
               icon: <FilterButton route={FilterRoute.Order} />,
-              onPress: () => setShowFilter(true),
+              onPress: () => {
+                setFilterIndex(0);
+                setShowFilter(true);
+              },
             },
             {
               icon: (
@@ -106,6 +111,7 @@ export const OrderListScreen: React.FC = () => {
                     applyNewDateRange(datesRange as DateRangeState);
                   }}
                   handleCustomRange={() => {
+                    setFilterIndex(2);
                     setShowFilter(true);
                   }}
                 />
@@ -150,13 +156,13 @@ export const OrderListScreen: React.FC = () => {
         ) : (
           <>
             <ChipFilters sections={chips} />
+            {isEmpty(ordersData) && (
+              <EmptyStateView
+                imageSrc={emptyStateMap[lastPath as string]?.image}
+                message={emptyStateMap[lastPath as string]?.message}
+              />
+            )}
             <View className="order-list-content">
-              {isEmpty(ordersData) && (
-                <EmptyStateView
-                  imageSrc={emptyStateMap[lastPath as string]?.image}
-                  message={emptyStateMap[lastPath as string]?.message}
-                />
-              )}
               {searchParameter?.parameterId === 'searchKeyword' &&
                 searchParameter?.value.length > 0 &&
                 searchResult && (
@@ -190,6 +196,7 @@ export const OrderListScreen: React.FC = () => {
         route={FilterRoute.Order}
         onClose={() => setShowFilter(false)}
         open={showFilter}
+        openAtIndex={filterIndex}
       />
     </>
   );

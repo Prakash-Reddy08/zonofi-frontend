@@ -36,6 +36,7 @@ export interface Invoice {
   erpOrderNmber?: string;
   description?: string;
   dueInDays?: number;
+  messageStatus?: any;
 }
 
 export interface InvoiceLine {
@@ -96,6 +97,22 @@ export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
   customerId: string;
+}
+
+export interface InvoiceListRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  workspaceId: string;
+  inviteId?: string;
+  invoiceStatus?: string;
+  searchKey?: string;
+  dispatchFilter?: boolean;
+  body?: { invoiceIds?: string[]; docNumbers?: string[] };
+  filterPending?: boolean;
 }
 
 export interface InvoiceList {
@@ -403,4 +420,10 @@ export interface DispatchNoteParsedDataResponse {
   };
   statusCode: number;
   responseStatus: string;
+}
+
+export interface InvoiceSearchParameter {
+  parameterId: string;
+  value: string;
+  updateSearchValue?: string | string[];
 }

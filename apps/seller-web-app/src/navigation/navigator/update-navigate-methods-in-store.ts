@@ -12,6 +12,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
 } from '@zonofi/shared';
+
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export const useUpdateNavigateMethodsInStore = () => {
@@ -82,7 +83,10 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(ALL_ROUTES.CUSTOMERS_UPLOAD.path);
     },
     navigateToBeatPlans: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_BEAT_PLAN);
+      navigate(CFA_COMMERCE_APP_ROUTES.FIELD_OPS_PLANS);
+    },
+    navigateToSalesTeam: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_SALES_TEAM);
     },
     navigateToSyncCustomers: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.SYNC_CUSTOMERS);

@@ -18,6 +18,9 @@ import {
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
+  Product,
+  useGetCampaignCustomTemplatesMutation,
+  SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -26,6 +29,7 @@ import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile, uploadVideoToS3 } from '@zonofi/common';
 import dayjs from 'dayjs';
 import { useTemplates } from './useTemplates';
+import { getCampaignTemplateResponse } from './useTemplates';
 
 const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
@@ -41,6 +45,9 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  productsData?: Product[];
+  isTrialCampaign?: boolean;
+  onPublishTrialCampaign?: () => void;
 }
 
 export interface fileData {
@@ -83,6 +90,7 @@ const campaignInitialState: CampaignDataProps = {
   totalCustomers: 0,
   totalProducts: 0,
   productList: [],
+  productsData: [],
   dateError: '',
   buttons: [],
   headerDetails: {
@@ -105,6 +113,21 @@ const campaignInitialState: CampaignDataProps = {
   },
 };
 
+const trialImages = [
+  {
+    id: 'trial-1',
+    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-1.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIA4CMSZ232KBB7KNVM%2F20250723%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20250723T125419Z&X-Amz-Expires=300&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEO3%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiRzBFAiAhwYUp3FluYluwW4f1EdlXXpR3FcEOpR6Hq2gl%2F6zkJQIhAPs6nr7eN8iAzLDSoVVd7QjI3pgFOQZbFxJHt2aSMjh8Ku8CCBYQBBoMODI5NzczNDM2NjYwIgxImiBTT9oZbAZ4PaAqzAKDNUykQdk1T%2FErRIku%2FnQigRtej4axsmgxcmGczZS1I4IVxH4xjz4s2mMKmeVKz5%2BadE4JTyQAGsqtChXqHvvQQx6srCjNFXhpJDYYBeM7fSQbQ6XDeS2pcSAqDdIl0NN40xcM9AkXYCMYpv5hKQcKn2CcGGagTqkAy5ssMivlZd7jElRDkIQv5JzDj8kU9BCAzeGPgkjUs3oFwY%2FkS%2Fx8EwXT0%2BFt5lilQblFS98ZR0zsShFVueECkE4Gy9Bdw%2BlTP1wIN5W%2BgkysVWH%2F%2FnhCkspBr3TPlo7hATBsZRQDP9sCyviinsvCXkyIPqvk1Y0C06pKRmPaddMxu6P42QM61WFxey6uNUE9HVd%2BXwcvKFIPEB2UiWDmFp5ReNk%2FVSW5CLFQQAQwmrO2jjqss4cgeEgK%2F89Gucv%2Fsv8bWVxtpaDUWWhLw0ojsjXspDDR24LEBjqtAvNoKmde0NOv4tDLp4jG5N7RPpvV8LTWb%2FJdQHi7szFzBQ1ymjr8QcT8LWH40iYQH%2B%2FFmQ6ihmv2e12Yvfcs8IInwwivCj7S3XHssy9WCz9vgEknaW8xHyjr3KQJrr6sZHMeEYaESYuWx6a4odExUZZH8vEG96zERs5SzqIaBvRFgz5dhFE44y32PMcuZEkGv4ZSye6xHK7mq7ru4MTvfzKxJkYhkUHDMp7kZGQxtM2YgbCXH9qUjNXcgoEwLCR7%2FrhVYjXtvteWpPv48NAN0q2KXbIwB5GkH456YdnRocOIql5d87PRoABtwQSFZgZBUlppPYhPwpMiWO7URZc8B2L9G2cppeNUrYqBq5zTSxs5%2FF2psFLEZ0IRtBr4zfvz0Z9ZL8yHohHC2nzrsLo%3D&X-Amz-Signature=a7e05186fed55becdfd6b61a924824b0ef2a708040be5964dd86cccf2a32cb76&X-Amz-SignedHeaders=host&response-content-disposition=inline',
+  },
+  {
+    id: 'trial-2',
+    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-2.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIA4CMSZ232KBB7KNVM%2F20250723%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20250723T125511Z&X-Amz-Expires=300&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEO3%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiRzBFAiAhwYUp3FluYluwW4f1EdlXXpR3FcEOpR6Hq2gl%2F6zkJQIhAPs6nr7eN8iAzLDSoVVd7QjI3pgFOQZbFxJHt2aSMjh8Ku8CCBYQBBoMODI5NzczNDM2NjYwIgxImiBTT9oZbAZ4PaAqzAKDNUykQdk1T%2FErRIku%2FnQigRtej4axsmgxcmGczZS1I4IVxH4xjz4s2mMKmeVKz5%2BadE4JTyQAGsqtChXqHvvQQx6srCjNFXhpJDYYBeM7fSQbQ6XDeS2pcSAqDdIl0NN40xcM9AkXYCMYpv5hKQcKn2CcGGagTqkAy5ssMivlZd7jElRDkIQv5JzDj8kU9BCAzeGPgkjUs3oFwY%2FkS%2Fx8EwXT0%2BFt5lilQblFS98ZR0zsShFVueECkE4Gy9Bdw%2BlTP1wIN5W%2BgkysVWH%2F%2FnhCkspBr3TPlo7hATBsZRQDP9sCyviinsvCXkyIPqvk1Y0C06pKRmPaddMxu6P42QM61WFxey6uNUE9HVd%2BXwcvKFIPEB2UiWDmFp5ReNk%2FVSW5CLFQQAQwmrO2jjqss4cgeEgK%2F89Gucv%2Fsv8bWVxtpaDUWWhLw0ojsjXspDDR24LEBjqtAvNoKmde0NOv4tDLp4jG5N7RPpvV8LTWb%2FJdQHi7szFzBQ1ymjr8QcT8LWH40iYQH%2B%2FFmQ6ihmv2e12Yvfcs8IInwwivCj7S3XHssy9WCz9vgEknaW8xHyjr3KQJrr6sZHMeEYaESYuWx6a4odExUZZH8vEG96zERs5SzqIaBvRFgz5dhFE44y32PMcuZEkGv4ZSye6xHK7mq7ru4MTvfzKxJkYhkUHDMp7kZGQxtM2YgbCXH9qUjNXcgoEwLCR7%2FrhVYjXtvteWpPv48NAN0q2KXbIwB5GkH456YdnRocOIql5d87PRoABtwQSFZgZBUlppPYhPwpMiWO7URZc8B2L9G2cppeNUrYqBq5zTSxs5%2FF2psFLEZ0IRtBr4zfvz0Z9ZL8yHohHC2nzrsLo%3D&X-Amz-Signature=92a9e1b13ab4582749cdec88c291bfafc76f0400884ffe295b26ce4a9a46fcc5&X-Amz-SignedHeaders=host&response-content-disposition=inline',
+  },
+  {
+    id: 'trial-3',
+    uri: 'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/seller-web-app-images/trial-campaign-image-3.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=ASIA4CMSZ232KBB7KNVM%2F20250723%2Fap-south-1%2Fs3%2Faws4_request&X-Amz-Date=20250723T125614Z&X-Amz-Expires=300&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEO3%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FwEaCmFwLXNvdXRoLTEiRzBFAiAhwYUp3FluYluwW4f1EdlXXpR3FcEOpR6Hq2gl%2F6zkJQIhAPs6nr7eN8iAzLDSoVVd7QjI3pgFOQZbFxJHt2aSMjh8Ku8CCBYQBBoMODI5NzczNDM2NjYwIgxImiBTT9oZbAZ4PaAqzAKDNUykQdk1T%2FErRIku%2FnQigRtej4axsmgxcmGczZS1I4IVxH4xjz4s2mMKmeVKz5%2BadE4JTyQAGsqtChXqHvvQQx6srCjNFXhpJDYYBeM7fSQbQ6XDeS2pcSAqDdIl0NN40xcM9AkXYCMYpv5hKQcKn2CcGGagTqkAy5ssMivlZd7jElRDkIQv5JzDj8kU9BCAzeGPgkjUs3oFwY%2FkS%2Fx8EwXT0%2BFt5lilQblFS98ZR0zsShFVueECkE4Gy9Bdw%2BlTP1wIN5W%2BgkysVWH%2F%2FnhCkspBr3TPlo7hATBsZRQDP9sCyviinsvCXkyIPqvk1Y0C06pKRmPaddMxu6P42QM61WFxey6uNUE9HVd%2BXwcvKFIPEB2UiWDmFp5ReNk%2FVSW5CLFQQAQwmrO2jjqss4cgeEgK%2F89Gucv%2Fsv8bWVxtpaDUWWhLw0ojsjXspDDR24LEBjqtAvNoKmde0NOv4tDLp4jG5N7RPpvV8LTWb%2FJdQHi7szFzBQ1ymjr8QcT8LWH40iYQH%2B%2FFmQ6ihmv2e12Yvfcs8IInwwivCj7S3XHssy9WCz9vgEknaW8xHyjr3KQJrr6sZHMeEYaESYuWx6a4odExUZZH8vEG96zERs5SzqIaBvRFgz5dhFE44y32PMcuZEkGv4ZSye6xHK7mq7ru4MTvfzKxJkYhkUHDMp7kZGQxtM2YgbCXH9qUjNXcgoEwLCR7%2FrhVYjXtvteWpPv48NAN0q2KXbIwB5GkH456YdnRocOIql5d87PRoABtwQSFZgZBUlppPYhPwpMiWO7URZc8B2L9G2cppeNUrYqBq5zTSxs5%2FF2psFLEZ0IRtBr4zfvz0Z9ZL8yHohHC2nzrsLo%3D&X-Amz-Signature=3859face83fa2c5abcc3070ce2df7a2bb55ca2a63296a8c298992068a169cc66&X-Amz-SignedHeaders=host&response-content-disposition=inline',
+  },
+];
+
 export const useCreateCampaign = (props: CreateCampaignProps) => {
   const {
     onClose,
@@ -119,6 +142,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSuccessModal,
     successModal,
     setCampaignId,
+    productsData,
+    isTrialCampaign,
+    onPublishTrialCampaign,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -127,6 +153,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     useCreateCampaignMutation();
   const [getCampaign, getCampaignDetailsResponse] =
     useLazyGetCampaignDetailsQuery();
+  const [selectedTrialImage, setSelectedTrialImage] = useState('');
   const [openUploadModal, setOpenUploadModal] = useState(false);
   const [fileUploaded, setFileUploaded] = useState(false);
   const [campaignData, setCampaignData] =
@@ -148,6 +175,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     fileName: '',
   });
   const actionToastData = useAppSelector(getActionToastData);
+  const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
+    useGetCampaignCustomTemplatesMutation();
 
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
   const navigate = useNavigate();
@@ -170,7 +199,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
-  } = useTemplates();
+  } = useTemplates(actionType);
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -307,6 +336,31 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [actionType]);
 
   useEffect(() => {
+    if (isTrialCampaign) {
+      setCurrentStep('Details');
+      getCustomTemplatesAPI({
+        sellerWorkspaceId: workspace.id,
+        searchName: 'send_campaign_template',
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (
+      getCustomTemplatesResponse?.data &&
+      getCustomTemplatesResponse?.isSuccess
+    ) {
+      const data = getCampaignTemplateResponse(
+        getCustomTemplatesResponse?.data,
+        SelectedTemplate.ALL,
+        'en',
+        ''
+      );
+      setSelectedTemplate(data[0]);
+    }
+  }, [getCustomTemplatesResponse]);
+
+  useEffect(() => {
     if (
       getCampaignDetailsResponse?.data &&
       getCampaignDetailsResponse?.isSuccess
@@ -416,6 +470,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
 
       setCampaignData({
+        ...campaignData,
         campaignName: data_?.campaignName ?? '',
         campaignDescription: campaignDescription ?? '',
         messages,
@@ -435,7 +490,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         isfooterIncludes,
         AddId: data_?.adId,
         postId: data_?.postId,
-        whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        whatsAddEnabled: data_.isCTWAEnabled,
         campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
           : false,
@@ -474,6 +529,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : { endTime: '' }),
         template: campaign,
         dateError,
+        ...(productsData && { productsData }),
       });
     }
   }, [getCampaignDetailsResponse]);
@@ -552,6 +608,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
     }
   }, [selectedTemplate]);
+
+  useEffect(() => {
+    if (!_.isEmpty(selectedTrialImage)) {
+      setFileUploaded(true);
+    } else {
+      setFileUploaded(false);
+    }
+  }, [selectedTrialImage]);
 
   const UploadFileToS3 = (campaignId: string) => {
     let presignedUrl: string = '';
@@ -636,8 +700,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : campaignData?.productView
       );
       if (campaignData?.whatsAddEnabled) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
         formData.append('adId', campaignData?.AddId || '');
         formData.append('postId', campaignData?.postId || '');
+      } else {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', false);
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
@@ -697,6 +766,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             }` || ''
           );
         }
+      } else {
+        //@ts-ignore
+        formData.append('isRecurring', false);
       }
     }
 
@@ -998,6 +1070,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   const isSendCampaignLoading = createCampaignResponse?.isLoading;
 
+  const trialCampaignAction = () => {
+    onPublishTrialCampaign && onPublishTrialCampaign();
+  };
+
   return {
     steps,
     currentStep,
@@ -1053,5 +1129,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     getCampaignFrequencyText,
     actionToastData,
     isSendCampaignLoading,
+    trialImages,
+    selectedTrialImage,
+    setSelectedTrialImage,
+    trialCampaignAction,
   };
 };

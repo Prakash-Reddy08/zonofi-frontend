@@ -43,15 +43,19 @@ import {
   RedingtonMediaRequest,
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
+  WhatsappWebhookRequest,
 } from './model';
 import {
   commsSlice,
+  updateChannelGroups,
   updateChannelMemberRoleLoader,
+  updateZoaiChannel,
   upsertChannel,
 } from './slice';
 import { ErrorVariants, showToast } from '../toast';
 import { isWeb } from '@zonofi/common';
 import { updateShowRoutes } from '../thread';
+import { isNull } from 'lodash';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -643,6 +647,19 @@ export const communicationApi = Api.injectEndpoints({
           cache: 'no-cache',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
+        queryFulfilled
+          .then((response) => {
+            const userId = (getState() as any)?.userAuth?.userData
+              ?.id as string;
+            const data = response.data.filter((x) => !isNull(x)) || [];
+            const groups = data.filter((x) => x.includes(userId));
+            const zoai = data.find((x) => !x.includes(userId));
+            dispatch(updateChannelGroups(groups));
+            if (zoai) dispatch(updateZoaiChannel(zoai));
+          })
+          .catch((e) => console.error('getUserChannelGroups', e));
+      },
     }),
     getChannelByFolder: builder.query<
       ChannelByFolder[],
@@ -732,6 +749,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    whatsappWebhook: builder.mutation<
+      {
+        message: string;
+      },
+      WhatsappWebhookRequest
+    >({
+      query: (args) => ({
+        url: `bot/api/v1/redington-webhook`,
+        method: 'POST',
+        body: args,
+      }),
+    }),
   }),
 });
 
@@ -772,4 +801,5 @@ export const {
   useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
+  useWhatsappWebhookMutation,
 } = communicationApi;

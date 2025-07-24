@@ -22,6 +22,10 @@ import {
   showToast,
   ErrorVariants,
   updateSelectedMessage,
+  getIsJTBDTourActive,
+  getCurrentTooltipId,
+  getCurrentTooltipIndex,
+  updateCurrentTooltipIndex,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
@@ -49,6 +53,9 @@ export const useChatActionCreateOrder = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const isJTBDTourActive = useAppSelector(getIsJTBDTourActive);
+  const currentTooltipId = useAppSelector(getCurrentTooltipId);
+  const currentTooltipIndex = useAppSelector(getCurrentTooltipIndex);
   const { entityId: orderId, orderStatus } = actionDrawer;
   const [imageUploadOpen, setImageUploadOpen] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File>();
@@ -317,6 +324,13 @@ export const useChatActionCreateOrder = () => {
             });
           }
         });
+    }
+    if (
+      isJTBDTourActive &&
+      currentTooltipId === 'manage-accept-order' &&
+      currentTooltipIndex === 2
+    ) {
+      dispatch(updateCurrentTooltipIndex(10));
     }
   };
   const onCancelConfirmation = () => {

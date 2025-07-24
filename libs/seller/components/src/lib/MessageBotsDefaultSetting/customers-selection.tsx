@@ -10,16 +10,12 @@ import {
   useAppSelector,
   useLazyGetCustomerListQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  AllInclusiveTable,
-  SHARED_SVGS,
-  TableSkeleton,
-  useReactTableCell,
-} from '@zonofi/shared';
+import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import './customers-selection.scss';
 import { ZoCustomerDetails } from '@zonofi/zo-components';
 import _ from 'lodash';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
 interface CustomerSelectionProps {
   selectedCustomers: {

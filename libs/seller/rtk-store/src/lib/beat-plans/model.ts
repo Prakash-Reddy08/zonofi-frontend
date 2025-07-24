@@ -1,4 +1,5 @@
 import { CustomerGroupType } from '../groups';
+import { ThreadListChannel } from '../thread';
 
 export enum BeatPlanFrequency {
   Weekly = 'Weekly',
@@ -340,6 +341,8 @@ interface CustomerSchedulePagination {
   hasPreviousPage: boolean;
   startIndex: number;
   endIndex: number;
+  startRecord: number;
+  endRecord: number;
 }
 
 export interface CustomerScheduleData {
@@ -354,6 +357,7 @@ export interface CustomerScheduleData {
   beatPlanId: string;
   beatPlanScheduleRouteId: string;
   beatPlanScheduleCustomerId: string;
+  activity?: ThreadListChannel;
 }
 
 export interface RouteScheduleResponse {
@@ -544,6 +548,18 @@ export interface BeatPlanItem {
   teamMemberEmployeeCode: string;
   teamMemberDesignation: null;
   teamMemberHQCode: null;
+  dynamicSegments: {
+    segmentId: string;
+    segmentName: string;
+  }[];
+  visit: {
+    id: string;
+    status: string;
+    customerId: string;
+    checkInTime: string;
+    checkOutTime: string;
+    date: string;
+  }[];
   customerGroupRoutes: {
     id: string;
     name: string;
@@ -569,6 +585,8 @@ export interface GetBeatPlansResponse {
     totalPages: number;
     hasNextPage: boolean;
     hasPreviousPage: boolean;
+    startRecord: number;
+    endRecord: number;
   };
 }
 
@@ -577,6 +595,8 @@ export interface GetBeatPlansRequest {
   body: {
     startDate: string;
     endDate: string;
+    pageNo?: number;
+    pageSize?: number;
     folderId?: string;
     customerGroupRouteIds?: string[];
     customerIds?: string[];
@@ -602,12 +622,14 @@ export interface BeatPlanCalenderTeamMember {
     emojiId: string;
   }[];
   customers: {
-    id: string;
-    name: string;
-    phone: string;
-    email: string;
-    address: string;
-    customerGroupData: any[];
+    customerCode: string;
+    customerCompanyName: string;
+    customerEmail: string;
+    customerId: string;
+    customerName: string;
+    customerPhone: string;
+    scheduleStatus: string;
+    visitOrder: number;
   }[];
 }
 

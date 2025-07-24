@@ -28,6 +28,7 @@ export const EditPriceFields: React.FC<EditPriceFieldsProps> = ({
       pvId: product.id,
       productId: product.parentProductId ?? 0,
       price: Number(price) * 100,
+      ptr: Number(product.PTR) * 100,
     });
   };
 

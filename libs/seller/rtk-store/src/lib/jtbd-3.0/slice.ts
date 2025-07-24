@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { FetchEventResponse, JTBDTourData } from './model';
+import { JTBDTourData } from './model';
 
 export const JTBD_FEATURE_KEY = 'jtbd';
 
@@ -8,10 +8,10 @@ interface JTBDTourState {
   currentJtbdEvent: string;
   currentModuleId: string;
   currentStepId: string;
+  currentStepIndex: number;
   currentTooltipId: string;
   currentTooltipIndex: number;
   currentTourId: string;
-  fetchEventsResponse: FetchEventResponse;
   isJTBDTourActive: boolean;
   isSchemesEmpty: boolean;
   jtbdDataFromFirebase: JTBDTourData[];
@@ -22,10 +22,10 @@ export const initialJTBDTourState: JTBDTourState = {
   currentJtbdEvent: '',
   currentModuleId: '',
   currentStepId: '',
+  currentStepIndex: 0,
   currentTooltipId: '',
   currentTooltipIndex: 0,
   currentTourId: '',
-  fetchEventsResponse: [],
   isJTBDTourActive: false,
   isSchemesEmpty: false,
   jtbdDataFromFirebase: [],
@@ -45,6 +45,9 @@ export const jtbdTourSlice = createSlice({
     updateCurrentStepId(state, action: PayloadAction<string>) {
       state.currentStepId = action.payload;
     },
+    updateCurrentStepIndex(state, action: PayloadAction<number>) {
+      state.currentStepIndex = action.payload;
+    },
     updateCurrentTooltipId(state, action: PayloadAction<string>) {
       state.currentTooltipId = action.payload;
     },
@@ -53,12 +56,6 @@ export const jtbdTourSlice = createSlice({
     },
     updateCurrentTourId(state, action: PayloadAction<string>) {
       state.currentTourId = action.payload;
-    },
-    updateFetchEventsResponse(
-      state,
-      action: PayloadAction<FetchEventResponse>
-    ) {
-      state.fetchEventsResponse = action.payload;
     },
     updateIsJTBDTourActive(state, action: PayloadAction<boolean>) {
       state.isJTBDTourActive = action.payload;
@@ -79,10 +76,10 @@ export const {
   updateCurrentJTBDEvent,
   updateCurrentModuleId,
   updateCurrentStepId,
+  updateCurrentStepIndex,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
-  updateFetchEventsResponse,
   updateIsJTBDTourActive,
   updateIsSchemesEmpty,
   updateJTBDDataFromFirebase,
@@ -107,6 +104,11 @@ export const getCurrentStepId = createSelector(
   (state) => state.currentStepId
 );
 
+export const getCurrentStepIndex = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.currentStepIndex
+);
+
 export const getCurrentTooltipId = createSelector(
   getJTBDTourSliceState,
   (state) => state.currentTooltipId
@@ -120,11 +122,6 @@ export const getCurrentTooltipIndex = createSelector(
 export const getCurrentTourId = createSelector(
   getJTBDTourSliceState,
   (state) => state.currentTourId
-);
-
-export const getFetchEventsResponse = createSelector(
-  getJTBDTourSliceState,
-  (state) => state.fetchEventsResponse
 );
 
 export const getIsJTBDTourActive = createSelector(
