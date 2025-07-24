@@ -1,4 +1,4 @@
-import { getConfigValue, MessagePayload } from '@zonofi/common';
+import { MessagePayload } from '@zonofi/common';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChannelTypeEnum,
@@ -17,7 +17,6 @@ import {
   usePublishMessageMutation,
   usePublishToBotMutation,
   useSendWhatsappMessageMutation,
-  useWhatsappWebhookMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { updateChannelMetaData } from '../functions';
