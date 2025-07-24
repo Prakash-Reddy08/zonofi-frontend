@@ -12,6 +12,7 @@ import {
   dispatch,
   updateActionToastDataVisibility,
   updateColumnToggleState,
+  EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveTable,
@@ -380,6 +381,7 @@ export const BeatPlanScreen: React.FC = () => {
                 showEnterIcon: true,
                 placeholderText: 'Search by Segment Name',
               }}
+              SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}
               columnsFilter={{
                 columns: additionalColumns,
                 setColumns: (val) => {
@@ -392,10 +394,11 @@ export const BeatPlanScreen: React.FC = () => {
                   });
                 },
               }}
-              SiftScreenType={SiftScreenEnum.BEAT_PLANS_SCREEN}
               extraJSXElements={[renderHeaderLeftContent()]}
             />
-            <AppliedSiftFilterView />
+            <AppliedSiftFilterView
+              epochScreenType={EpochScreenType.BEAT_PLANS}
+            />
             {searchText && dispalySearchResult && (
               <div className="beat-plan-count-result-container">
                 <span className="beat-plan-count-result-container-text primary-font-regular">

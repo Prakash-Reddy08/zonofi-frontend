@@ -106,7 +106,7 @@ export const PricingProductScreen: React.FC = () => {
           setSuccessState(false);
         }}
         message={'Pricing Updated Successfully!'}
-        description={'Pricing for your products had been updated successfully'}
+        description={`Pricing has been updated for the customer “${customerName}” successfully`}
         onShare={() =>
           navigate(SELLER_WEBAPP_SHARE_ROUTES.VIEW_SELECTED_PRODUCTS)
         }

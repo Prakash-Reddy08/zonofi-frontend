@@ -43,31 +43,47 @@ export enum PricingType {
   CFA = 'cfa',
 }
 
+export enum InvoiceStatusEnum {
+  PENDING = 'P',
+  PARTIAL = 'PP',
+  PAID = 'PD',
+  CANCELLED = 'C',
+}
+
+export enum IssueStatusEnum {
+  OPEN = 'open',
+  CLOSED = 'closed',
+}
+
+export enum InvoiceInteractionStatus {
+  SEEN = 'seen',
+  ENGAGED = 'engaged',
+  SENT = 'sent',
+}
+
+export enum PaymentCodes {
+  All_Payments = '',
+  Pending = 'P',
+  PartiallyPaid = 'PP',
+  Paid = 'PD',
+  Cancelled = 'C',
+  OverDue = 'OD',
+  UnPaid = 'UD',
+}
+
+export enum MessageStatus {
+  MESSAGE_DELIVERED = 'MESSAGE_DELIVERED',
+  MESSAGE_SEEN = 'MESSAGE_SEEN',
+  MESSAGE_SENT = 'MESSAGE_SENT',
+}
+
 export enum PaymentStatusEnum {
   SENT = 'SNT',
   CONFIRMED = 'CNF',
   PAID = 'P',
   FAILED = 'F',
   CANCELLED = 'N',
-}
-
-export enum PaymentDoctypeEnum {
-  PAYMENT = 'PYMNT',
-  CREDIT_NOTE = 'CN',
-}
-
-export enum PaymentModeEnum {
-  CHEQUE = 'CHQ',
-  DEMAND_DRAFT = 'DD',
-  BANK_TRANSFER = 'BNTR',
-  ONLINE = 'ONLINE',
-  CASH = 'CASH',
-  UPI = 'UPI',
-  WALLET = 'WALLET',
-  NET_BANKING = 'NET_BANKING',
-  CREDIT_CARD = 'CREDIT_CARD',
-  TRANSFER = 'TF',
-  CREDIT_NOTE = 'CN',
+  DEFAULT = '',
 }
 
 export enum PaymentModeType {
