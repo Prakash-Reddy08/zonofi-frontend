@@ -45,9 +45,9 @@ export function useInstaller() {
     }
 
     if (isChromium) {
-      const handleBeforeInstallPrompt = (e) => {
+      const handleBeforeInstallPrompt = (e: Event) => {
         e.preventDefault();
-        setDeferredPrompt(e);
+        setDeferredPrompt(e as BeforeInstallPromptEvent);
         setCanInstall(true);
         setPlatform('chromium');
       };
