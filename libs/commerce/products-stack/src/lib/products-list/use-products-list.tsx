@@ -49,6 +49,7 @@ import './product-list.scss';
 import { KebabMenu } from '@zonofi/zo-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { finService } from '@zonofi/seller-rtk-store';
+import CategoriesModal from './components/categories-modal';
 
 interface UseProductsListProps {
   data: any;
@@ -74,6 +75,9 @@ interface UseProductsListProps {
   disableProducts: any;
   setIsOpenDetailsDrawer: any;
   productsResponse: any;
+  selectedVariantsIds?: number[];
+  setSelectedVariantIds?: React.Dispatch<React.SetStateAction<number[]>>;
+  shareCatalogueOpen?: boolean;
 }
 
 export const useProductsList = ({
@@ -100,6 +104,9 @@ export const useProductsList = ({
   disableProducts,
   setIsOpenDetailsDrawer,
   productsResponse,
+  selectedVariantsIds,
+  setSelectedVariantIds,
+  shareCatalogueOpen,
 }: UseProductsListProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -277,7 +284,8 @@ export const useProductsList = ({
     item: ProductVariants,
     key: string,
     truncate: number,
-    maxLimit: number
+    maxLimit: number,
+    productId?: number
   ) => {
     let limit = maxLimit;
     if (item?.id === selectedCategoryId) {
@@ -398,7 +406,10 @@ export const useProductsList = ({
               fontSize: 16,
             }}
           >
-            -
+            <CategoriesModal
+              categoryActionType={'assign'}
+              productId={productId || 0}
+            />
           </Text>
         )}
       </View>
@@ -475,7 +486,7 @@ export const useProductsList = ({
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
-  const getProductListActions = (product: any) => {
+  const getProductListActions = (product: ProductVariants) => {
     return [
       {
         icon: SHARED_SVGS.EditIcon,
@@ -516,7 +527,7 @@ export const useProductsList = ({
         size: 24,
         onClick: () => {
           onClickDisableEnable &&
-            onClickDisableEnable(product?.id, product?.productId);
+            onClickDisableEnable(product?.productVariantId, product?.productId);
         },
         fontColor: product?.enabled ? '#DD360C' : 'black',
       },
@@ -524,15 +535,16 @@ export const useProductsList = ({
   };
 
   console.log('enableDisable', enableProducts, disableProducts, categoryEdit);
-  const getProductRowCellDataMap = (productsResponse: Product[]) => {
-    const rows: { type: string; parentSku?: string }[] = [];
+  const getGroupedProductTableMap = (productsResponse: Product[]) => {
+    const rows: { type: string; parentSku?: string; productId?: number }[] = [];
 
-    productsResponse?.forEach((product) => {
+    productsResponse?.forEach((product, productIndex) => {
       const parentSku = product.parentSku;
 
       rows.push({
         type: 'parent',
         parentSku: parentSku,
+        productId: product?.id,
       });
 
       // Add variant rows
@@ -597,7 +609,10 @@ export const useProductsList = ({
             ...{
               id: variant.id,
               productWithImage:
-                categoryEdit || enableProducts || disableProducts ? (
+                categoryEdit ||
+                enableProducts ||
+                disableProducts ||
+                shareCatalogueOpen ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <TouchableOpacity
                       onPress={() => {
@@ -612,8 +627,15 @@ export const useProductsList = ({
                           setSelectedIds(
                             selectedIds.filter((x) => x !== product.id)
                           );
+                          setSelectedVariantIds?.((prev) =>
+                            prev.filter((x) => x !== variant?.productId)
+                          );
                           setSelectedRows(
-                            selectedRows.filter((x) => x?.id !== product.id)
+                            selectedRows.filter(
+                              (x) =>
+                                x?.id !== product.id ||
+                                x?.id !== variant.productVariantId
+                            )
                           );
                         } else if (
                           selectedIds?.includes(variant?.productVariantId)
@@ -634,6 +656,12 @@ export const useProductsList = ({
                           if (categoryEdit) {
                             if (index !== 0) return;
                             setSelectedIds([...selectedIds, product.id]);
+                            if (variant.productVariantId) {
+                              setSelectedVariantIds?.((prev) => [
+                                ...prev,
+                                variant?.productId!,
+                              ]);
+                            }
                           } else {
                             setSelectedIds([
                               ...selectedIds,
@@ -687,6 +715,8 @@ export const useProductsList = ({
                         );
                         console.log('product678', product);
                       }}
+                      productIndex={productIndex}
+                      variantIndex={index}
                     />
                   </View>
                 ) : (
@@ -709,6 +739,8 @@ export const useProductsList = ({
                         updateActiveTourTooltipIndex(activeTourTooltipIndex + 1)
                       );
                     }}
+                    productIndex={productIndex}
+                    variantIndex={index}
                   />
                 ),
               skuCode: categoryEdit ? (
@@ -793,6 +825,7 @@ export const useProductsList = ({
                   {variant?.sku}
                   {activeTourTooltipIndex === 1 &&
                     isTourActive &&
+                    productIndex === 0 &&
                     index === 0 && (
                       <CustomBeacon style={{ top: '15%', left: '120%' }} />
                     )}
@@ -1048,7 +1081,8 @@ export const useProductsList = ({
                     variant,
                     'categoryName',
                     20,
-                    2
+                    2,
+                    product?.id
                   )}
                 </View>
               ),
@@ -1269,7 +1303,10 @@ export const useProductsList = ({
       return {
         id: product.id,
         productWithImage:
-          categoryEdit || enableProducts || disableProducts ? (
+          categoryEdit ||
+          enableProducts ||
+          disableProducts ||
+          shareCatalogueOpen ? (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <TouchableOpacity
                 onPress={() => {
@@ -1690,7 +1727,8 @@ export const useProductsList = ({
               product,
               'categoryName',
               20,
-              2
+              2,
+              product.id
             )}
           </View>
         ),
@@ -1984,7 +2022,7 @@ export const useProductsList = ({
     columns,
     tableParams,
     getRowCellDataMap,
-    getProductRowCellDataMap,
+    getGroupedProductTableMap,
   };
 };
 

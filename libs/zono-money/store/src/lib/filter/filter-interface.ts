@@ -5,17 +5,20 @@ export enum SortDirection {
 
 export enum FilterRoute {
   Order = 'Order',
+  Product = 'Product',
 }
 
 export enum SortOptionKey {
   Date = 'By Date',
   OrderAmount = 'By Order Amount',
   OrderSavings = 'By Order Savings',
+  Price = 'By Price',
 }
 
 export enum ListFilterKey {
   Cfa = 'CFAs',
   OrderTags = 'Order Tags',
+  // Schemes = 'Schemes',
 }
 
 export interface SortOption {

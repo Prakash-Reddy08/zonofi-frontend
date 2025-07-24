@@ -5,52 +5,44 @@ import Box from '@mui/system/Box';
 import { View, Text, TouchableOpacity } from '../../common';
 import { Divider } from '../divider';
 import { DividerColorVariant } from '../../constants';
-import { isEmpty } from 'lodash';
 import { CommonButton } from '../button';
 import {
   applyFiltersByRoute,
   clearAppliedFilters,
+  DateRangeState,
   dispatch,
   FilterRoute,
-  FiltersPayload,
-  getFilterByRoute,
-  updateFiltersByRoute,
-  useAppSelector,
 } from '@zonofi/zono-money-store';
-import { SORT_FILTERS } from './sort-filters';
 import { FilterLeftSection } from './filter-left-section';
 import { FilterRightSection } from './filter-right-section';
+import { useInitializeFilters, useUrlDateRange } from '../../hooks';
 
 interface FilterModalInterface {
   onClose: () => void;
   open: boolean;
   route: FilterRoute;
+  openAtIndex?: number;
 }
 
 export const FilterModal: React.FC<FilterModalInterface> = ({
   open,
   onClose,
   route,
+  openAtIndex = 0,
 }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(openAtIndex);
+  const [dateRangeSelection, setDateRangeSelection] =
+    useState<DateRangeState | null>(null);
 
-  const initializeStaticFilters = () => {
-    const sortOptions = SORT_FILTERS[route];
-    dispatch(
-      updateFiltersByRoute({ loading: false, route, filter: { sortOptions } })
-    );
-  };
-
-  const { filters } = useAppSelector(getFilterByRoute(route));
-  const { sortOptions = {} } = filters;
+  const { filters, onUpdateFilter, hasSelectedFilters } = useInitializeFilters({
+    route,
+    open,
+  });
+  const { updateRange } = useUrlDateRange();
 
   useEffect(() => {
-    if (open && isEmpty(sortOptions)) initializeStaticFilters();
-  }, [open]);
-
-  const onUpdateFilter = (filter: FiltersPayload) => {
-    dispatch(updateFiltersByRoute({ route, filter }));
-  };
+    if (open) setCurrentIndex(openAtIndex);
+  }, [open, openAtIndex]);
 
   return (
     <SwipeableDrawer
@@ -67,19 +59,17 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
           <View className="filter-modal__container-header">
             <TouchableOpacity onPress={onClose}>
               <Text className="filter-modal__heading-subtext font-semibold">
-                Close
+                {'Close'}
               </Text>
             </TouchableOpacity>
             <Text className="filter-modal__heading-text font-semibold">
-              Filter
+              {'Filter'}
             </Text>
             <TouchableOpacity
-              onPress={() => {
-                dispatch(clearAppliedFilters({ route }));
-              }}
+              onPress={() => dispatch(clearAppliedFilters({ route }))}
             >
               <Text className="filter-modal__heading-subtext font-semibold">
-                Clear All
+                {'Clear All'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -93,6 +83,7 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               currentIndex={currentIndex}
               setCurrentIndex={setCurrentIndex}
               filters={filters}
+              route={route}
             />
             {/* Divider */}
             <View className="filter-modal-left-box-divider" />
@@ -102,6 +93,9 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
               currentIndex={currentIndex}
               filters={filters}
               onUpdateFilter={onUpdateFilter}
+              dateRangeSelection={dateRangeSelection}
+              setDateRangeSelection={setDateRangeSelection}
+              route={route}
             />
           </View>
         </View>
@@ -109,12 +103,19 @@ export const FilterModal: React.FC<FilterModalInterface> = ({
           <CommonButton
             text="Apply Filter"
             onPress={() => {
+              if (
+                dateRangeSelection?.startDate &&
+                dateRangeSelection?.endDate
+              ) {
+                updateRange(dateRangeSelection);
+              }
               dispatch(applyFiltersByRoute({ route }));
               onClose();
             }}
             spinnerStyle="apply-button-view-spinner"
             loading={false}
-            spinnerColor={'white'}
+            spinnerColor="white"
+            disabled={!hasSelectedFilters}
           />
         </View>
       </Box>

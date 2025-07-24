@@ -4,6 +4,8 @@ import { getFormattedAmount } from '@zonofi/common';
 import {
   DiscountType,
   cartSummary,
+  dispatch,
+  updateCurrentTooltipIndex,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
@@ -50,6 +52,7 @@ export const ChatActionCreateOrderFooter: React.FC<
   isCancellingOrder,
 }) => {
   const {
+    isJtbdTourActive,
     discountInputValue,
     setDiscountInputVaue,
     discountType,
@@ -394,7 +397,13 @@ export const ChatActionCreateOrderFooter: React.FC<
           />
         )}
         <ZoButton
-          onClick={onCheckout}
+          onClick={() => {
+            onCheckout();
+            if (isJtbdTourActive) {
+              dispatch(updateCurrentTooltipIndex(10));
+            }
+          }}
+          className="jtbd-order-checkout-button"
           endIcon={
             orderSummary?.totalSKUCount === 0 ? (
               <COMMS_SVGS.RightArrowBlack />

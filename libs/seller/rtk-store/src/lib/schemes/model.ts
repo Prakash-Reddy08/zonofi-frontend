@@ -140,6 +140,11 @@ export interface SchemeProduct {
   maxOrderQty: number;
   qtyMultiplier: number;
   assetUrl: string;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
 export interface Scheme {
@@ -336,3 +341,9 @@ export interface CreateSchemeInitialState {
   customers: CustomerSchemeSummary[];
   stateCodes: any[];
 }
+
+export interface CreateTrailSchemeRequest {
+  workspaceId: string;
+}
+
+export interface CreateTrailSchemeResponse {}

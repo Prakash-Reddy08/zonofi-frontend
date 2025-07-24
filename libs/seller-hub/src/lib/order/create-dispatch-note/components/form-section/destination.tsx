@@ -7,7 +7,7 @@ import {
 } from '../../../../components';
 import { SVGS } from '../../../../assets';
 import { DispatchNoteState } from '@zonofi/zono-money-store';
-import { pincodeValidate } from '../../../../helper/pincode-validate';
+import { pincodeValidate } from '@zonofi/common/functions/validation-rules';
 import { switcherStyles } from '../../../../constants';
 import { View } from '../../../../common';
 import { getImageIcon } from '../getImageIcon';
@@ -32,7 +32,7 @@ const Destination = (props: DestinationProps) => {
   //   }, [dispatchNoteData]);
 
   const styleInputContainer: React.CSSProperties = {
-    fontFamily: 'TTHoves-Regular',
+    fontFamily: 'Segoe-UI-VF',
     fontSize: '14px',
     color: '#091E42',
     padding: '6px 8px',

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import getString from '../getString';
 import { ZoDatePicker, ZoHubInputText } from '../../../../components';
-import { DispatchNoteState } from '../../create-dispatch-note';
+import { DispatchNoteState } from '@zonofi/zono-money-store';
 import dayjs from 'dayjs';
 import FileUpload from '../file-upload';
 import { Skeleton } from '@mui/material';
-import { onlyDigits } from '@zonofi/common';
+import { onlyDigits } from '@zonofi/common/functions/validation-rules';
 import { SVGS } from '../../../../assets';
 
 interface DispatchDetailsProps {
@@ -65,7 +65,7 @@ const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
             placeholder="AWB / LR / Docket Number"
             inputFieldProps={{
               style: {
-                fontFamily: 'TTHoves-Regular',
+                fontFamily: 'Segoe-UI-VF',
                 fontSize: '14px',
                 color: '#091E42',
                 padding: '6px 12px',
@@ -119,7 +119,7 @@ const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
               startAdornment={getImageIcon(SVGS.Assets)}
               inputFieldProps={{
                 style: {
-                  fontFamily: 'TTHoves-Regular',
+                  fontFamily: 'Segoe-UI-VF',
                   fontSize: '14px',
                   color: '#091E42',
                   padding: '6px 8px',
@@ -143,9 +143,10 @@ const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
             />
             <span
               style={{
-                fontFamily: 'TTHoves-Medium',
+                fontFamily: 'Segoe-UI-VF',
                 fontSize: '8px',
                 color: '#AAAAAA',
+                fontWeight: 500,
               }}
             >
               OR
@@ -157,7 +158,7 @@ const DispatchDetails: React.FC<DispatchDetailsProps> = (props) => {
               startAdornment={getImageIcon(SVGS.Weight)}
               inputFieldProps={{
                 style: {
-                  fontFamily: 'TTHoves-Regular',
+                  fontFamily: 'Segoe-UI-VF',
                   fontSize: '14px',
                   color: '#091E42',
                   padding: '6px 8px',

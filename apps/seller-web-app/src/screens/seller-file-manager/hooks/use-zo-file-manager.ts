@@ -54,6 +54,7 @@ export const useZoFileManager = () => {
   const [files, setFiles] = useState<FileArray>([]);
   const [nextToken, setNextToken] = useState<string>('');
   const [documentType, setDocumentType] = useState<string>('');
+  const [subType, setSubType] = useState<string>('');
   const [fetchZoFilePrefixesReq, fetchZoFilePrefixesRes] =
     useListZoFilePrefixesMutation();
   const [loadNextFilesReq, loadNextFilesRes] = useListZoFilePrefixesMutation();
@@ -238,6 +239,14 @@ export const useZoFileManager = () => {
 
     input.onchange = async () => {
       if (!input.files || input.files.length === 0) return;
+
+      if (input.files.length > 1000) {
+        alert(
+          `Cannot upload more than 1000 files. You have selected ${input.files.length} files`
+        );
+        return;
+      }
+
       const suffix = folderPath.suffix || '';
 
       const files = Array.from(input.files);
@@ -328,6 +337,13 @@ export const useZoFileManager = () => {
 
     input.onchange = async () => {
       if (!input.files || input.files.length === 0) return;
+
+      if (input.files.length > 1000) {
+        alert(
+          `Cannot upload more than 1000 files. You have selected ${input.files.length} files`
+        );
+        return;
+      }
 
       const filesArray = Array.from(input.files);
       const suffix = folderPath.suffix || '';
@@ -473,26 +489,8 @@ export const useZoFileManager = () => {
       return;
     }
 
-    switch (selectedFiles[0]?.documentType) {
-      case 'products':
-        setDocumentType('products');
-        break;
-      case 'invoices':
-        setDocumentType('invoices');
-        break;
-      case 'payments':
-        setDocumentType('payments');
-        break;
-      case 'dispatch':
-        setDocumentType('dispatch');
-        break;
-      case 'knowledge':
-        setDocumentType('knowledge');
-        break;
-      default:
-        setDocumentType('null');
-        break;
-    }
+    setDocumentType(selectedFiles[0]?.documentType);
+    setSubType(selectedFiles[0]?.subType);
     setSelectedFiles(selectedFiles);
     setToastObj({ displayToast: false, toastMessage: '' });
     setAddTagsDrawerOpen(true);
@@ -503,8 +501,9 @@ export const useZoFileManager = () => {
       action: 'assign_tag',
       type: file.isDir ? 'folder' : 'file',
       ...(file.suffix
-        ? { suffix: file.isDir ? file.suffix + '/' : file.suffix }
+        ? { suffix: file.isDir ? file.file.suffix + '/' : file.suffix }
         : {}),
+      ...(file.subType ? { subType: file.subType } : {}),
       documentType: file.documentType,
       tags: selectedTags,
     }));
@@ -528,6 +527,7 @@ export const useZoFileManager = () => {
       {
         action,
         suffix: file.suffix,
+        ...(file?.subType ? { subType: file?.subType } : {}),
         documentType: file.documentType,
         type: 'file',
       },
@@ -542,24 +542,22 @@ export const useZoFileManager = () => {
     });
   };
 
-  const handleZoFileDelete = async (file) => {
+  const handleZoFileDelete = async (files) => {
     if (folderPath.documentType === 'drive') {
       alert('Cannot delete a file or folder in the current folder.');
       return;
     }
-    if (!window.confirm(`Are you sure you want to delete "${file.name}"?`))
-      return;
+    if (!window.confirm(`Are you sure you want to delete the files?`)) return;
 
-    const payload = [
-      {
-        action: 'delete',
-        ...(file.suffix
-          ? { suffix: file?.isDir ? file.suffix + '/' : file.suffix }
-          : {}),
-        type: file.isDir ? 'folder' : 'file',
-        documentType: file.documentType,
-      },
-    ];
+    const payload = files.map((file) => ({
+      action: 'delete',
+      ...(file.suffix
+        ? { suffix: file?.isDir ? file.suffix + '/' : file.suffix }
+        : {}),
+      ...(file.subType ? { subType: file?.subType } : {}),
+      type: file.isDir ? 'folder' : 'file',
+      documentType: file.documentType,
+    }));
 
     updateZoFileObjectsReq({
       params: {
@@ -634,10 +632,10 @@ export const useZoFileManager = () => {
       }
 
       if (data.id === ChonkyActions.DeleteFiles.id) {
-        if (data.state.selectedFiles && data.state.selectedFiles.length === 1) {
-          handleZoFileDelete(data.state.selectedFiles[0]);
+        if (data.state.selectedFiles) {
+          handleZoFileDelete(data.state.selectedFiles);
         } else {
-          alert('Please select a single file or folder to delete.');
+          alert('Please select a file or folder to delete.');
         }
       }
 
@@ -651,9 +649,9 @@ export const useZoFileManager = () => {
           alert('Cannot move to the target location.');
           return;
         }
-        let target = `${destination?.documentType}${
+        let target = `${destination?.documentType}/${
           destination?.subType ? destination?.subType + '/' : ''
-        }/${
+        }${
           destination?.suffix ? destination?.suffix?.replace(/^\/+/, '') : ''
         }`;
         target = target.replace(/\/+$/, '');
@@ -745,6 +743,8 @@ export const useZoFileManager = () => {
             break;
         }
       }
+    } else if (updateZoFileObjectsRes?.isError) {
+      setLoading(false);
     }
   }, [updateZoFileObjectsRes]);
 
@@ -816,6 +816,7 @@ export const useZoFileManager = () => {
     setSelectedTags,
     handleAddTags,
     documentType,
+    subType,
     areTagsBeingAdded: updateZoFileObjectsRes?.isLoading,
     toastObj,
     loadMoreFiles,

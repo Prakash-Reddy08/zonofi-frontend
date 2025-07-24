@@ -589,44 +589,12 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 />
               </div>
               <div style={{ marginBottom: 20 }}>
-                {/* 
-            <ProductCategoryMap
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              fetchProducts={getProducts}
-              setCategoryEdit={setCategoryEdit}
-              setToastMsg={setToastMsg}
-              categoryActionType={categoryActionType}
-              selectedCategories={productsData
-                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
-                ?.map((y) => y?.categories)
-                ?.flat()}
-            />
-             */}
                 <CategorySelector
                   selectedCategories={formData.categories}
                   onChange={handleCategoryChange}
                   availableCategories={categories}
                   isLoading={listCategoriesAPIResponse.isLoading}
                 />
-                {/* <MultiSelect
-                title="Choose a Category"
-                options={categories.map((category) => ({
-                  name: category.name,
-                  id: category.id,
-                })) ?? []}
-                value={formData.categories}
-                onSelectValue={(selectedCategories) =>
-                  handleCategoryChange(selectedCategories)
-                }
-                limitTag={4}
-                required={false}
-                placeholder="Select categories"
-                customInputStyle={{
-                  height: '40px', // Adjust height as needed
-                  width: '100%',  // Ensure it spans full width
-                }}
-              /> */}
               </div>
               <ZoInputText
                 title="Parent SKU Code"
@@ -669,7 +637,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   )}
                 />
               ) : (
-                <div className="facet-section-add-text primary-font-regular">
+                <div className="facet-section-add-text primary-font-regular seller-font-size-regular">
                   If this product has facets, click{' '}
                   <span
                     className="facet-section-add-text-action primary-font-semibold"

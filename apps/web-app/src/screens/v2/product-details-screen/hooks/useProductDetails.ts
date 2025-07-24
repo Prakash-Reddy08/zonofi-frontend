@@ -18,6 +18,7 @@ export const useProductDetails = () => {
   const fromSource = searchParams.get('source');
   const sourceOrderId = searchParams.get('orderId');
   const pvId = searchParams.get('pvId');
+  const campaignId = searchParams.get('campaignId');
   const hideImages = searchParams.get('hImg') === 'true';
   const hidePrice = searchParams?.get('hp') === 'true';
 
@@ -65,8 +66,9 @@ export const useProductDetails = () => {
   const [showImageGallery, setShowImageGallery] = useState(false);
   const [isMoqError, setIsMoqError] = useState(false);
   const [facets, setFacets] = useState<ProductFacetMap>({});
-  const [activeProductVariantId, setActiveProductVariantId] =
-    useState<number>();
+  const [activeProductVariantId, setActiveProductVariantId] = useState<number>(
+    Number(pvId)
+  );
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(sourceOrderId));
@@ -95,7 +97,7 @@ export const useProductDetails = () => {
             if (i?.facetValue === facetValue) {
               return {
                 ...i,
-                isActive: !i?.isActive,
+                isActive: true,
               };
             }
 
@@ -133,6 +135,7 @@ export const useProductDetails = () => {
         sellerWorkspaceId: workspaceId,
         customerId,
         source: 'whatsapp',
+        campaignId: campaignId,
         ...(sourceOrderId ? { orderId: sourceOrderId } : {}),
         lines: [
           {
@@ -167,7 +170,7 @@ export const useProductDetails = () => {
   }, [editOrderResponse]);
 
   useEffect(() => {
-    if (productId) {
+    if (productId || activeProductVariantId) {
       getProductDetails({
         workspaceId: workspaceId,
         params: {
@@ -185,6 +188,24 @@ export const useProductDetails = () => {
       });
     }
   }, [productId]);
+
+  useEffect(() => {
+    if (!productId && activeProductVariantId) {
+      getProductDetails({
+        workspaceId: workspaceId,
+        params: {
+          customerId,
+          sellerWorkspaceId: workspaceId,
+        },
+        body: {
+          includeFacets: true,
+          includeDivisions: false,
+          includeCfas: false,
+          productVariantId: Number(activeProductVariantId),
+        },
+      });
+    }
+  }, [activeProductVariantId]);
 
   useEffect(() => {
     if (getProductDetailsResponse?.isSuccess) {

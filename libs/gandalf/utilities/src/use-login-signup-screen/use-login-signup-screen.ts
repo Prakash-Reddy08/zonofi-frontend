@@ -40,6 +40,9 @@ export const useLoginSignupScreen = () => {
     planCode: '',
     isEmail: false,
     selectedPlan: '',
+    utmSource: '',
+    utmCampaign: '',
+    utmMedium: '',
   });
 
   const [gstError, setGstError] = useState<string>('');
@@ -57,6 +60,7 @@ export const useLoginSignupScreen = () => {
 
   const [validateGSTAPI, validateGSTAPIResponse] =
     useLazyValidateGSTDetailsQuery();
+  const [tagIds, setTagIds] = useState([11, 13]);
 
   const [registerSellerAPI, registerSellerAPIResponse] =
     useCreateSellerMutation();
@@ -179,6 +183,10 @@ export const useLoginSignupScreen = () => {
             emailAddress: sellerDetails?.emailId,
             stage: 'S3',
             sequence: '1',
+            utmSource: sellerDetails?.utmSource || '',
+            utmMedium: sellerDetails?.utmMedium || '',
+            utmCampaign: sellerDetails?.utmCampaign || '',
+            tagIds: tagIds,
           }),
         }
       );
@@ -193,6 +201,61 @@ export const useLoginSignupScreen = () => {
   };
 
   const isProduction = getConfigValue('APP_ENV') === 'PROD';
+
+  useEffect(() => {
+    const tagMap: Record<string, number[]> = {
+      email: [11, 63], // Email Marketing
+      facebook: [11, 64], // Facebook / Meta
+      google: [65], // Google Ads
+      google_ads: [65], // Google Ads (alias)
+    };
+
+    const emailSources = new Set([
+      'email',
+      'e-mail',
+      'newsletter',
+      'mailchimp',
+      'constantcontact',
+    ]);
+
+    const facebookSources = new Set([
+      'facebook',
+      'instagram',
+      'ig',
+      'fb',
+      'an',
+      'messenger',
+      'mg',
+      'meta',
+      'fbads',
+      'insta',
+      'igads',
+    ]);
+
+    const googleSources = new Set([
+      'google',
+      'google_ads',
+      'gads',
+      'adwords',
+      'ga',
+      'gclid',
+    ]);
+    const getTagIds = (utm_medium?: string, utm_source?: string): number[] => {
+      const source = utm_source?.toLowerCase();
+      const medium = utm_medium?.toLowerCase();
+
+      if (source && emailSources.has(source)) return tagMap['email'];
+      if (source && facebookSources.has(source)) return tagMap['facebook'];
+      if (source && googleSources.has(source)) return tagMap['google'];
+
+      return tagMap[medium ?? ''] || tagMap[source ?? ''] || [11]; // Default fallback
+    };
+    const tagIdsRes = getTagIds(
+      sellerDetails?.utmMedium,
+      sellerDetails?.utmSource
+    );
+    setTagIds(tagIdsRes);
+  }, [sellerDetails?.utmMedium, sellerDetails?.utmSource]);
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
@@ -315,5 +378,6 @@ export const useLoginSignupScreen = () => {
     step,
     handleLaunchApp,
     isLaunching: regenerateTokenAPIResponse?.isLoading,
+    setSellerDetails,
   };
 };

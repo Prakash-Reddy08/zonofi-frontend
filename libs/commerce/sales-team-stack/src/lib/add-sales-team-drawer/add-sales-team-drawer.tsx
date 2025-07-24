@@ -11,7 +11,7 @@ import { SalesTeamDetailsList } from './interface';
 interface AddSalesTeamDrawerProps {
   openMemberDrawer: {
     open: boolean;
-    drawer: string;
+    drawer: 'New' | 'Edit';
   };
   setOpen: () => void;
   addSalesTeamDetails: SalesTeamDetailsList;
@@ -28,6 +28,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
     teamMemberOptions,
     updateSalesTeamDetails,
     teamMemberDataValidation,
+    updateTeamMemberDataValidation,
     submitForm,
   } = useAddSalesTeamDrawer(
     setOpen,
@@ -39,6 +40,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       open={openMemberDrawer?.open}
       onClose={() => {
         setOpen();
+        updateTeamMemberDataValidation();
       }}
       anchor="right"
       PaperProps={{
@@ -62,6 +64,7 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
       />
       <AddSalesMemberDetails
         addSalesTeamDetails={addSalesTeamDetails}
+        openMemberDrawer={openMemberDrawer}
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
       />
@@ -71,7 +74,11 @@ export const AddSalesTeamDrawer: React.FC<AddSalesTeamDrawerProps> = ({
         updateSalesTeamDetails={updateSalesTeamDetails}
         teamMemberDataValidation={teamMemberDataValidation}
       />
-      <AddSalesMemberFooter submitForm={submitForm} setOpen={setOpen} />
+      <AddSalesMemberFooter
+        submitForm={submitForm}
+        setOpen={setOpen}
+        drawerType={openMemberDrawer?.drawer}
+      />
     </Drawer>
   );
 };

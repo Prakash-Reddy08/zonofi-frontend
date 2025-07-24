@@ -1,8 +1,6 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import './order-list-screen.scss';
 import {
-  CommonModal,
-  DateRangeSelector,
   View,
   Text,
   OrderCard,
@@ -19,21 +17,19 @@ import {
   OrderSearchResult,
   ListSkeleton,
   FilterButton,
+  useCustomDateRange,
 } from '@zonofi/seller-hub';
 import { isEmpty } from 'lodash';
-import { FilterRoute, OrderDataResponse } from '@zonofi/zono-money-store';
+import {
+  DateRangeState,
+  FilterRoute,
+  OrderDataResponse,
+} from '@zonofi/zono-money-store';
 import { BaseLayout } from '../../../layout';
-import moment from 'moment';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 
 export const OrderListScreen: React.FC = () => {
   const {
-    showCalender,
-    setShowCalender,
-    dateRangeSelection,
-    setDateRangeSelection,
-    handleSelect,
-    applyNewDateRange,
     ordersData,
     pageNo,
     lastItemRef,
@@ -62,10 +58,12 @@ export const OrderListScreen: React.FC = () => {
     setShowSearch,
     isSearchListApiLoading,
     isLoading,
+    filterIndex,
+    setFilterIndex,
   } = useOrderList();
 
-  const { dateRangeSelection: appliedDateRange, resetRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
+  const { applyNewDateRange } = useCustomDateRange();
 
   const dataToRender =
     searchParameter?.parameterId === 'searchKeyword' && searchResult
@@ -100,18 +98,21 @@ export const OrderListScreen: React.FC = () => {
             },
             {
               icon: <FilterButton route={FilterRoute.Order} />,
-              onPress: () => setShowFilter(true),
+              onPress: () => {
+                setFilterIndex(0);
+                setShowFilter(true);
+              },
             },
             {
               icon: (
                 <DateRangeFilter
                   dateRange={appliedDateRange}
                   setDateRange={(datesRange) => {
-                    setDateRangeSelection(datesRange);
-                    applyNewDateRange(datesRange);
+                    applyNewDateRange(datesRange as DateRangeState);
                   }}
                   handleCustomRange={() => {
-                    setShowCalender(true);
+                    setFilterIndex(2);
+                    setShowFilter(true);
                   }}
                 />
               ),
@@ -191,41 +192,11 @@ export const OrderListScreen: React.FC = () => {
           </>
         )}
       </BaseLayout>
-
-      {showCalender && (
-        <CommonModal
-          title={'Date Selection'}
-          leftText={'Close'}
-          onLeftAction={() => setShowCalender(false)}
-          rightText={'Reset'}
-          isVisible={showCalender}
-          onRightAction={() => {
-            resetRange();
-            setDateRangeSelection(null);
-            setShowCalender(false);
-          }}
-          children={
-            <DateRangeSelector
-              dateState={[
-                {
-                  key: 'selection',
-                  startDate: moment(dateRangeSelection.startDate).toDate(),
-                  endDate: moment(dateRangeSelection.endDate).toDate(),
-                },
-              ]}
-              onDateChange={handleSelect}
-            />
-          }
-          showDivider
-          bottomButton={'Apply'}
-          onBottomAction={applyNewDateRange}
-        />
-      )}
-
       <FilterModal
         route={FilterRoute.Order}
         onClose={() => setShowFilter(false)}
         open={showFilter}
+        openAtIndex={filterIndex}
       />
     </>
   );

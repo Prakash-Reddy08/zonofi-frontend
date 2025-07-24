@@ -77,6 +77,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               fontSize: 20,
               color: theme.text.primary,
               ...headingStyle,
+              margin: 12,
             }}
           >
             {heading}
@@ -101,7 +102,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
               ...globalStyles.displayFlex,
               ...globalStyles.flexRowAlCenterJcSpaceBetn,
               ...globalStyles.flex1,
-              ...globalStyles.mT60,
+              ...globalStyles.mT40,
               cursor: 'pointer',
             }}
           >

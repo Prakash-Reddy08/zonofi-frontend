@@ -6,7 +6,14 @@ import { CommerceSalesTeamStack } from '@zonofi/sales-team-stack';
 
 export const SalesTeamScreen: React.FC = () => {
   return (
-    <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
+    <div
+      style={{
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColumn,
+        flex: 1,
+        overflow: 'hidden',
+      }}
+    >
       <FieldsOpsHeader />
       <div className="sales-team-screen">
         <CommerceSalesTeamStack />

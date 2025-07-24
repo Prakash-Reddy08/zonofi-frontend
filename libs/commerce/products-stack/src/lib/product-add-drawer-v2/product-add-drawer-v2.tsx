@@ -133,6 +133,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     netWeight: '',
     volume: '',
     facets: [],
+
+    additionalUOM: '',
+    weightUOM: '',
   });
 
   React.useEffect(() => {
@@ -186,6 +189,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         netWeight: '',
         volume: '',
         facets: [],
+        additionalUOM: '',
+        weightUOM: '',
       });
     }
   }, [isOpenDrawer]);
@@ -205,17 +210,20 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       );
       return;
     }
-    const updatedFacets = (formData?.facets || [])?.map((facet) => ({
-      name: facet?.name,
-      facetCode: `${facet?.name}Facet`,
-      facetValues: [
-        {
-          facetValue: facet?.value,
-          facetValueCode: facet?.value,
-        },
-      ],
-      facetValueCode: `${facet?.name}Value`,
-    }));
+
+    const updatedFacets = (formData?.facets || [])
+      ?.filter((f) => f?.name && f?.value)
+      ?.map((facet) => ({
+        name: facet?.name,
+        facetCode: `${facet?.name}Facet`,
+        facetValues: [
+          {
+            facetValue: facet?.value,
+            facetValueCode: facet?.value,
+          },
+        ],
+        facetValueCode: `${facet?.name}Value`,
+      }));
     try {
       // Create product variant with all fields
       let productVariant: ProductVariants = {
@@ -254,7 +262,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         manufacturingDate: '', // Add if needed
         bestBeforeOrAfter: formData?.expiryBeforeAfter?.value,
         bestAfter: formData?.period?.value,
-        quantity: Number(formData?.boxQty),
+        caseSize: Number(formData?.boxQty),
+        additionalUOM: formData?.additionalUOM,
+        weightUOM: formData?.weightUOM,
       };
 
       if (isOpenDrawer?.type === 'edit') {
@@ -483,7 +493,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           // Base unit and pack size
           baseUom: productDetails.baseUom || '',
           packSize: productDetails.packSize?.toString() || '',
-          boxQty: productDetails.quantity?.toString() || '',
+          boxQty: productDetails.caseSize?.toString() || '',
           uom: productDetails.erpUOM
             ? { value: productDetails.erpUOM, label: productDetails.erpUOM }
             : { value: '', label: '' },
@@ -512,6 +522,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           grossWeight: productDetails.grossWeight?.toString() || '',
           netWeight: productDetails.netWeight?.toString() || '',
           volume: productDetails.volume?.toString() || '',
+          weightUOM: productDetails.weightUOM?.toString() || '',
+          additionalUOM: productDetails.additionalUOM?.toString() || '',
         });
       }
     }
@@ -524,6 +536,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   return (
     <Drawer
       open={openAddDrawer}
+      transitionDuration={0}
       onClose={() => {
         onCloseAddProductDrawer(false);
         setOpenAddDrawer(false);

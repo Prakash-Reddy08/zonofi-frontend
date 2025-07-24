@@ -66,7 +66,7 @@ export const useAgentSetupScreen = () => {
         stepNo: 2,
         totalTasks: 2,
         completedTasks: 0,
-        heading: 'Test and Deploy Agent',
+        heading: 'Test Agent',
         description:
           'Before you activate agents for your customers, you can test it internally. It also helps you identify any obvious gaps in your training content.',
         btnText:
@@ -89,24 +89,24 @@ export const useAgentSetupScreen = () => {
       },
       {
         stepNo: 3,
-        totalTasks: 4,
+        totalTasks: 3,
         completedTasks: 0,
-        heading: 'Provide Access to WhatsApp API’s',
+        heading: 'Deploy Agent',
         description:
           'Enable WhatsApp Business integration to provide 24/7 automated customer service',
         btnText:
           agentDataFromFirebase?.find(
             (i): i is AgentFlowStep => 'order' in i && i?.order === 3
           )?.status === 'completed'
-            ? 'Completed'
-            : 'Setup Access',
+            ? 'Deployed'
+            : 'Deploy Now',
         isSelected: selectedStep === 3,
         isCompleted: !!(
           agentDataFromFirebase?.find(
             (i): i is AgentFlowStep => 'order' in i && i?.order === 3
           )?.status === 'completed'
         ),
-        image: PNGS.Whatsapp,
+        image: PNGS.DeployAgent,
         onBtnClick: () => {
           navigate(WABA_SETUP_ROUTES.WABA_REQUIREMENTS.path);
         },

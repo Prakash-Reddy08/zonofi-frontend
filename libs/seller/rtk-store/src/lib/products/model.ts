@@ -13,7 +13,6 @@ export interface Products {
   startRecord: number;
   endRecord: number;
   products: Product[];
-  facets: any[];
   categoryCodes: CategoryFilterItem[];
   categoryTree: CategoryTreeItem[];
   totalActive?: number;
@@ -164,6 +163,16 @@ export interface Facet {
     facetValue?: string;
     facetValueCode?: string;
   }[];
+  facetValues?: {
+    createdAt: string;
+    updatedAt: string;
+    code: string;
+    id: number;
+    productVariantsCount: number;
+    name: string;
+    facetValue?: string;
+    facetValueCode?: string;
+  }[];
   facetCode: string;
   name: string;
 }
@@ -254,6 +263,11 @@ export interface ProductVariants {
   isLocked?: boolean;
   redirectUrl?: string;
   stockQuantity?: string;
+  caseSize?: number;
+  additionalUOM?: string;
+  weightUOM?: string;
+  popularity?: number;
+  salesOrg?: any;
 
   // Unified assets
   assets?:
@@ -284,6 +298,12 @@ export interface Promotion {
   minQtyASC: number;
   freeQtyASC: number;
   promotion: string;
+  slab?: {
+    to: number;
+    from: number;
+    discount?: number;
+    freeQuantity?: number;
+  }[];
 }
 
 interface ProductsTaxCategory {
@@ -322,6 +342,7 @@ export interface ProductsRequestBody {
   pincode?: string[];
   priceListId?: string;
   groupByProduct?: boolean;
+  productIds?: number[];
 }
 
 interface ProductsRequestParams {
@@ -824,3 +845,18 @@ export interface GetAllFacetsResponse {
   }[];
   totalItems: number;
 }
+
+export enum SelectedTemplateType {
+  PARENT_PRODUCT_CATALOGUE = 'parent_product_catalogue',
+  PRODUCT_CATALOGUE = 'product_catalogue',
+  CATALOGUE_LIST_VIEW = 'catalogue_List_View',
+}
+
+export interface GenerateCataloguePdfRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: { templateName: SelectedTemplateType; productVariantIds: string[] };
+}
+
+export type GenerateCataloguePdfResponse = string;

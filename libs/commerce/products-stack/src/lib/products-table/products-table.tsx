@@ -7,11 +7,13 @@ import {
   flexRender,
   ColumnDef,
 } from '@tanstack/react-table';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const ProductsTable: React.FC<{
   columns: ColumnDef<ProductVariants, any>[];
   data: any[];
-}> = ({ columns, data }) => {
+  onClickParentSKU?: (productId: number) => void;
+}> = ({ columns, data, onClickParentSKU }) => {
   const table = useReactTable({
     data: data,
     columns: columns,
@@ -73,14 +75,27 @@ export const ProductsTable: React.FC<{
                             ? 'products-table-container-hide-parent'
                             : ''
                         }
+                        onClick={() =>
+                          onClickParentSKU &&
+                          onClickParentSKU(subRow?.original?.productId)
+                        }
                       >
                         <td
                           colSpan={columns.length}
                           className="seller-font-size-small primary-font-semibold"
                         >
-                          {subRow?.original?.parentSku
-                            ? `SKU: ${subRow?.original?.parentSku}`
-                            : ''}
+                          <div className="products-table-parent">
+                            <span>
+                              {subRow?.original?.parentSku
+                                ? `SKU: ${subRow?.original?.parentSku}`
+                                : ''}
+                            </span>
+                            {' - '}
+                            <div className="products-table-link">
+                              <span>Preview </span>
+                              <img src={SHARED_SVGS.ExternalLinkBlueIcon} />
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     );

@@ -1,9 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import './product-card.scss';
 import {
   CatalogueView,
+  dispatch,
   getCatalogConfig,
   ProductCardVariant,
   ProductVariant,
+  removeSelectedProducts,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { View, Text } from '../../common';
@@ -17,6 +20,9 @@ import { StockToggle } from './stock-toggle';
 import { EditPriceFields } from './edit-price-fields';
 import { ProductMeta } from './product-meta';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
+import { ShareProductCheckbox } from './share-product-checkbox';
+import { ReactComponent as DeleteIcon } from '@zonofi/svg-icons/delete.svg';
+import { startCase } from 'lodash';
 
 export interface ProductCardProps {
   variant: ProductCardVariant;
@@ -30,6 +36,8 @@ export interface ProductCardProps {
   toggleProductAvaiablity?: (val: ProductVariant) => Promise<boolean>;
   updatedProducts?: ProductPriceUpdateMap;
   onUpdatePrice?: (item: PriceUpdatedProduct) => void;
+  selectedProducts?: Set<number>;
+  onSelectProduct?: (val: number) => void;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -41,8 +49,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   toggleProductAvaiablity,
   updatedProducts,
   onUpdatePrice,
+  selectedProducts,
+  onSelectProduct,
 }) => {
   const catalogueConfig = useAppSelector(getCatalogConfig);
+
+  const [additionalFacets, setAdditionalFacets] = useState<boolean>(false);
+  const facetOptionsRef = useRef<HTMLDivElement | null>(null);
+  const toggleButtonRef = useRef<HTMLDivElement | null>(null);
+
   const showImage = useMemo(
     () => catalogueConfig === CatalogueView.ListWithImagesView,
     [catalogueConfig]
@@ -55,12 +70,37 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     (currentProduct ? currentProduct?.price : product?.price) / 100
   ).toString();
 
+  useEffect(() => {
+    const handleClickOutside = (event: any) => {
+      if (
+        facetOptionsRef.current &&
+        !facetOptionsRef.current.contains(event.target) &&
+        toggleButtonRef.current &&
+        !toggleButtonRef.current.contains(event.target)
+      ) {
+        setAdditionalFacets(false);
+      }
+    };
+
+    // Add event listener when menu is open
+    if (additionalFacets) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    // Cleanup function
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [additionalFacets]);
+
   return (
     <View
       key={product.id}
       className={`product-card-view ${
         (variant === ProductCardVariant.EDIT_PRICE ||
-          variant === ProductCardVariant.STOCK) &&
+          variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) &&
         'edit-price'
       }`}
     >
@@ -123,13 +163,69 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             )}
           </>
         )}
-        {variant === ProductCardVariant.STOCK && (
-          <div className="stock-price font-semibold">
+        {(variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) && (
+          <Text className="stock-price font-semibold">
             Price:{' '}
-            <div className="stock-price-amount">
+            <Text className="stock-price-amount">
               {getFormattedAmount(Number(initialPrice))}
-            </div>
-          </div>
+            </Text>
+          </Text>
+        )}
+        {(variant === ProductCardVariant.STOCK ||
+          variant === ProductCardVariant.EDIT_PRICE ||
+          variant === ProductCardVariant.SHARE_PRODUCT ||
+          variant === ProductCardVariant.VIEW_PRODUCT) && (
+          <View className="product-facets">
+            {product?.facets?.length > 0 && (
+              <Text className="facet font-semibold">
+                {product?.facets?.[0]?.name}:{' '}
+                <Text className="facet value font-semibold">
+                  {product?.facets?.[0]?.values?.[0]?.facetValue}
+                </Text>
+              </Text>
+            )}
+            {product?.facets?.length > 1 && (
+              <>
+                <Text className="facet font-semibold">•</Text>
+                <View className="facets-menu-wrapper">
+                  <Text
+                    ref={toggleButtonRef}
+                    className="extra-btn font-semibold"
+                    onPress={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setAdditionalFacets((prev) => !prev);
+                    }}
+                  >
+                    +{product?.facets.length - 1}
+                  </Text>
+                  {additionalFacets && (
+                    <View
+                      className="additional-facets"
+                      ref={facetOptionsRef}
+                      key={product?.productVariantId}
+                    >
+                      {product?.facets?.map((facet) => (
+                        <View
+                          className="additional-facets-item"
+                          key={facet?.code}
+                        >
+                          <Text className="additional-facets-item-name font-semibold">
+                            {startCase(facet?.name)}:{' '}
+                            <Text className="additional-facets-item-name-value font-medium">
+                              {facet.values?.[0]?.facetValue}
+                            </Text>
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              </>
+            )}
+          </View>
         )}
       </View>
       {variant === ProductCardVariant.EDIT_PRICE && (
@@ -150,6 +246,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             toggleProductAvaiablity={toggleProductAvaiablity}
           />
         </>
+      )}
+      {variant === ProductCardVariant.SHARE_PRODUCT && (
+        <>
+          <View className="product-card-stock--divider" />
+          <ShareProductCheckbox
+            product={product}
+            selectedProducts={selectedProducts!}
+            onSelectProduct={onSelectProduct!}
+          />
+        </>
+      )}
+      {variant === ProductCardVariant.VIEW_PRODUCT && (
+        <View
+          className="product-card-view-delete"
+          onPress={() => {
+            dispatch(removeSelectedProducts(product.id));
+          }}
+        >
+          <DeleteIcon color="#DD360C" />
+        </View>
       )}
     </View>
   );

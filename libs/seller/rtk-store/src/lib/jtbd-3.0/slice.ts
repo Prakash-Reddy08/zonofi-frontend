@@ -5,34 +5,48 @@ import { JTBDTourData } from './model';
 export const JTBD_FEATURE_KEY = 'jtbd';
 
 interface JTBDTourState {
+  currentJtbdEvent: string;
   currentModuleId: string;
   currentStepId: string;
+  currentStepIndex: number;
   currentTooltipId: string;
   currentTooltipIndex: number;
   currentTourId: string;
   isJTBDTourActive: boolean;
+  isSchemesEmpty: boolean;
   jtbdDataFromFirebase: JTBDTourData[];
+  jtbdEvents: string[];
 }
 
 export const initialJTBDTourState: JTBDTourState = {
+  currentJtbdEvent: '',
   currentModuleId: '',
   currentStepId: '',
+  currentStepIndex: 0,
   currentTooltipId: '',
   currentTooltipIndex: 0,
   currentTourId: '',
   isJTBDTourActive: false,
+  isSchemesEmpty: false,
   jtbdDataFromFirebase: [],
+  jtbdEvents: [],
 };
 
 export const jtbdTourSlice = createSlice({
   name: JTBD_FEATURE_KEY,
   initialState: initialJTBDTourState,
   reducers: {
+    updateCurrentJTBDEvent(state, action: PayloadAction<string>) {
+      state.currentJtbdEvent = action.payload;
+    },
     updateCurrentModuleId(state, action: PayloadAction<string>) {
       state.currentModuleId = action.payload;
     },
     updateCurrentStepId(state, action: PayloadAction<string>) {
       state.currentStepId = action.payload;
+    },
+    updateCurrentStepIndex(state, action: PayloadAction<number>) {
+      state.currentStepIndex = action.payload;
     },
     updateCurrentTooltipId(state, action: PayloadAction<string>) {
       state.currentTooltipId = action.payload;
@@ -46,24 +60,39 @@ export const jtbdTourSlice = createSlice({
     updateIsJTBDTourActive(state, action: PayloadAction<boolean>) {
       state.isJTBDTourActive = action.payload;
     },
+    updateIsSchemesEmpty(state, action: PayloadAction<boolean>) {
+      state.isSchemesEmpty = action.payload;
+    },
     updateJTBDDataFromFirebase(state, action: PayloadAction<JTBDTourData[]>) {
       state.jtbdDataFromFirebase = action.payload;
+    },
+    updateJTBDEvents(state, action: PayloadAction<string[]>) {
+      state.jtbdEvents = action.payload;
     },
   },
 });
 
 export const {
+  updateCurrentJTBDEvent,
   updateCurrentModuleId,
   updateCurrentStepId,
+  updateCurrentStepIndex,
   updateCurrentTooltipId,
   updateCurrentTooltipIndex,
   updateCurrentTourId,
   updateIsJTBDTourActive,
+  updateIsSchemesEmpty,
   updateJTBDDataFromFirebase,
+  updateJTBDEvents,
 } = jtbdTourSlice.actions;
 
 export const getJTBDTourSliceState = (rootState: RootState): JTBDTourState =>
   rootState[JTBD_FEATURE_KEY];
+
+export const getCurrentJTBDEvent = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.currentJtbdEvent
+);
 
 export const getCurrentModuleId = createSelector(
   getJTBDTourSliceState,
@@ -73,6 +102,11 @@ export const getCurrentModuleId = createSelector(
 export const getCurrentStepId = createSelector(
   getJTBDTourSliceState,
   (state) => state.currentStepId
+);
+
+export const getCurrentStepIndex = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.currentStepIndex
 );
 
 export const getCurrentTooltipId = createSelector(
@@ -95,7 +129,17 @@ export const getIsJTBDTourActive = createSelector(
   (state) => state.isJTBDTourActive
 );
 
+export const getIsSchemesEmpty = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.isSchemesEmpty
+);
+
 export const getJTBDDataFromFirebase = createSelector(
   getJTBDTourSliceState,
   (state) => state.jtbdDataFromFirebase
+);
+
+export const getJTBDEvents = createSelector(
+  getJTBDTourSliceState,
+  (state) => state.jtbdEvents
 );

@@ -1,24 +1,44 @@
 import React, { useMemo } from 'react';
 import { TouchableOpacity, View, Text } from '../../common';
-import { isEmpty } from 'lodash';
-import { FiltersPayload, ListFilterKey } from '@zonofi/zono-money-store';
+import { isEmpty, isUndefined } from 'lodash';
+import {
+  FilterRoute,
+  FiltersPayload,
+  ListFilterKey,
+} from '@zonofi/zono-money-store';
 import { countSelectedListFilter, hasSelectedSort } from './helpers';
+import { useUrlDateRange } from '../../hooks';
+import { showDateFilter } from '../../helper';
 
 interface FilterLeftSectionProps {
   currentIndex: number;
   setCurrentIndex: (val: number) => void;
   filters: FiltersPayload;
+  route?: FilterRoute;
 }
 
 export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
   currentIndex,
   setCurrentIndex,
   filters,
+  route,
 }) => {
   const { sortOptions = {}, listFilter = {} } = filters;
-  const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
+  const { dateRangeFromUrl = {} } = useUrlDateRange();
 
-  const allFilters = useMemo(() => Object.keys(listFilter), [listFilter]);
+  const hasSortFilters = useMemo(() => !isEmpty(sortOptions), [sortOptions]);
+  const hasDateRangeFilter = useMemo(
+    () => !isUndefined(dateRangeFromUrl),
+    [dateRangeFromUrl]
+  );
+
+  const allFilters = useMemo(() => {
+    const filters = [...Object.keys(listFilter)];
+    if (hasDateRangeFilter && showDateFilter(route as FilterRoute)) {
+      filters.push('Date Range');
+    }
+    return filters;
+  }, [hasDateRangeFilter, listFilter]);
 
   return (
     <View className="filter-modal-left-box">
@@ -43,11 +63,13 @@ export const FilterLeftSection: React.FC<FilterLeftSectionProps> = ({
           )}
         </TouchableOpacity>
       )}
-      <View className="filter-modal-left-box-selected">
-        <Text className="filter-modal-left-box--filter-text font-semibold">
-          FILTER
-        </Text>
-      </View>
+      {allFilters?.length > 0 && (
+        <View className="filter-modal-left-box-selected">
+          <Text className="filter-modal-left-box--filter-text font-semibold">
+            {'FILTER'}
+          </Text>
+        </View>
+      )}
       {allFilters.map((item, index) => {
         const updatedIndex = hasSortFilters ? index + 1 : index;
         const isActive = currentIndex === updatedIndex;

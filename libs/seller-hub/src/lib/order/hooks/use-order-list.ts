@@ -9,7 +9,6 @@ import {
   dispatch,
   updateOrderStatus,
   useOrdersFiltersMutation,
-  DateRangeState,
   OrderSearchParameter,
   useLazyGetCustomerListSearchQuery,
   useLazyGetTeamSearchQuery,
@@ -50,11 +49,11 @@ export const useOrderList = () => {
   const [fetchProductSearchApi, productSearchApiResponse] =
     useGetProductsMutation();
 
-  const { dateRangeSelection: appliedDateRange, updateRange } =
-    useUrlDateRange();
+  const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
   const [showFilter, setShowFilter] = useState(false);
+  const [filterIndex, setFilterIndex] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
   const [showSearchWindow, setShowSearchWindow] = useState<boolean>(false);
   const [selectedCriteria, setSelectedCriteria] = useState(
@@ -66,9 +65,6 @@ export const useOrderList = () => {
     value: '',
     updateSearchValue: '',
   });
-  const [dateRangeSelection, setDateRangeSelection] =
-    useState<DateRangeState | null>(null);
-  const [showCalender, setShowCalender] = useState(false);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
@@ -100,21 +96,6 @@ export const useOrderList = () => {
     const status = statusMap[lastPath as string]?.[0];
     if (status) updateStatusFilter(statusMap[lastPath as string]?.[0]);
   }, [lastPath]);
-
-  const handleSelect = (ranges: any) => {
-    const newRange: DateRangeState = {
-      key: 'selection',
-      startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
-      endDate: moment(ranges.selection.endDate).endOf('day').toDate(),
-    };
-    setDateRangeSelection(newRange);
-  };
-
-  const applyNewDateRange = (dateRange?: DateRangeState) => {
-    updateRange(dateRange ?? (dateRangeSelection as DateRangeState));
-    setShowCalender(false);
-    resetAll();
-  };
 
   const onOrderItemPress = (order: OrderDataResponse) => {
     dispatch(updateOrderStatus(order.status));
@@ -345,12 +326,6 @@ export const useOrderList = () => {
   }, [searchResult, searchKey]);
 
   return {
-    showCalender,
-    setShowCalender,
-    dateRangeSelection: dateRangeSelection ?? appliedDateRange,
-    setDateRangeSelection,
-    handleSelect,
-    applyNewDateRange,
     ordersData,
     pageNo,
     lastItemRef,
@@ -384,5 +359,7 @@ export const useOrderList = () => {
     isLoading:
       pageNo === 1 &&
       (ordersApiResponse?.isUninitialized || ordersApiResponse?.isLoading),
+    filterIndex,
+    setFilterIndex,
   };
 };

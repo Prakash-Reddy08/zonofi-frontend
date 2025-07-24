@@ -6,8 +6,11 @@ import {
   ValidationResult,
 } from '../interface';
 import {
+  dispatch,
   getWorkspaceId,
+  MultiToastType,
   Roles,
+  updateActionToastData,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -102,6 +105,9 @@ export const useAddSalesTeamDrawer = (
       ...(findRoleId && { roleIds: [findRoleId?.id] }),
     });
   };
+  const updateTeamMemberDataValidation = () => {
+    setTeamMemberDataValidation(ValidationTeamMemberVAlidationInitialState);
+  };
 
   const submitForm = () => {
     let hasErrors = false;
@@ -134,8 +140,26 @@ export const useAddSalesTeamDrawer = (
 
   useEffect(() => {
     if (createTeamMemberResponse?.isSuccess) {
-      setOpen(false);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Member Created',
+          description: 'The sale team Member has been successfully created',
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (createTeamMemberResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Creation Failed',
+          description:
+            'There was an issue creating the sales team member. Please try again.',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
+    setOpen(false);
   }, [createTeamMemberResponse]);
 
   const updateSalesTeamDetails = (name: string, value: string) => {
@@ -209,5 +233,6 @@ export const useAddSalesTeamDrawer = (
     updateSalesTeamDetails,
     teamMemberDataValidation,
     submitForm,
+    updateTeamMemberDataValidation,
   };
 };

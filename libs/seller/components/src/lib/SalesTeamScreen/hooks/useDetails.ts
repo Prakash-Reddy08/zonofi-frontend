@@ -19,9 +19,8 @@ interface UseDetailsProps {
 }
 
 const typeOption = [
-  { name: 'CFA', id: '1' },
-  { name: 'Sales', id: '2' },
-  { name: 'Member', id: '3' },
+  { label: 'CFA', value: 'CFA' },
+  { label: 'Member', value: 'Member' },
 ];
 export const useDetails = (props: UseDetailsProps) => {
   const { salesManData } = props;
@@ -33,10 +32,8 @@ export const useDetails = (props: UseDetailsProps) => {
   const [userMobile, setUserMobile] = useState(salesManData.mobile.slice(2));
   const [editDetails, setEditDetails] = useState(false);
   const [editPhnEmail, setEditPhnEmail] = useState(false);
-  const [userType, setUserType] = useState<{ id: string; name: string }>({
-    id: '',
-    name: '',
-  });
+  const [userType, setUserType] = useState<string>('');
+
   const [userRoleOption, setUserRoleOption] = useState<
     { id: string; name: string }[]
   >([]);
@@ -96,7 +93,7 @@ export const useDetails = (props: UseDetailsProps) => {
       teamMemberDetails: {
         employeeName: userName,
       },
-      userType: userType.name,
+      userType: userType === 'Member' ? 'M' : userType,
     });
 
     setEditDetails(false);
@@ -124,9 +121,11 @@ export const useDetails = (props: UseDetailsProps) => {
 
   useEffect(() => {
     if (salesManData.userType) {
-      setUserType(
-        typeOption.find((option) => salesManData.userType === option.name)
-      );
+      if (salesManData.userType === 'M') {
+        setUserType('Member');
+      } else {
+        setUserType(salesManData?.userType);
+      }
     }
 
     if (salesManData.name) {

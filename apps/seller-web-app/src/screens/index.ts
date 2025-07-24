@@ -20,3 +20,5 @@ export * from './survey-details-screen/survey-details-screen';
 export * from './survey-creator-screen/survey-creator-screen';
 export * from './ai-agent/ai-agent';
 export * from './beat-upload/beat-upload';
+export * from './welcome-screen/welcome-screen';
+export * from './preview-flow-screen/preview-flow-screen';
