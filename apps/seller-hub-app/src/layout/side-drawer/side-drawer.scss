@@ -47,29 +47,34 @@
 }
 
 .side-drawer-footer {
-  padding: 16px;
   text-align: center;
   display: flex;
   flex-direction: column;
   gap: 12px;
   font-size: 12px;
 
-  .contact-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    justify-content: center;
-  }
+  .contact-container {
+    padding: 16px;
 
-  .side-drawer-contact-link {
-    color: #fff;
-    text-decoration: none;
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .side-drawer-contact-link {
+      color: #fff;
+      text-decoration: none;
+    }
   }
 
   .install-btn {
     font-size: 14px;
     padding: 8px 4px;
     text-align: left;
+    gap: 8px;
+    display: flex;
   }
 }
 
@@ -81,5 +86,5 @@
     #ffffff 50%,
     #132c45 90%
   );
-  margin: 24px 0;
+  margin: 12px 0;
 }
