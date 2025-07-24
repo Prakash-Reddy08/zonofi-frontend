@@ -54,6 +54,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
         <View className="invoice-card-content-header">
           <View className="invoice-card-content-header-top">
             <View className="invoice-card-content-header-top-left">
+              <img src={SVGS.UncheckedBox} />
               <img
                 src={SVGS.InvoicePending}
                 alt="invoice pending"
