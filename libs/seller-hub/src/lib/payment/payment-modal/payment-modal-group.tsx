@@ -3,7 +3,7 @@ import './payment-modal-group.scss';
 import { CommonModal, SuccessModal } from '../../components';
 import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
-import { MediaItem } from '../../types';
+import { MediaItem } from '@zonofi/zono-money-store';
 
 interface PaymentModalGroupProps {
   successState: boolean;
@@ -43,7 +43,7 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
 
       <CommonModal
         isVisible={threeDotState}
-        title="Media File"
+        title="Actions"
         leftText="Close"
         rightText="Cancel"
         onLeftAction={onCloseMediaModal}
@@ -62,7 +62,7 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
               className="modal-view-image"
             >
               <img src={SVGS.ViewImage} />
-              <Text className="modal-view-image--text font-semibold">
+              <Text className="modal-view-image--text font-regular">
                 {'View Image'}
               </Text>
             </TouchableOpacity>

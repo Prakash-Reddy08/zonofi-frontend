@@ -14,6 +14,8 @@ import {
   InvoiceCard,
   PaymentHeaderCard,
   MediaItemView,
+  CommonModal,
+  Divider,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -273,6 +275,52 @@ export const PaymentEditScreen: React.FC = () => {
     ));
   }, [paymentState.paymentMode, renderInputField]);
 
+  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
+  const [modalActionState, setModalActionState] = useState({
+    showActionOption: false,
+    showImage: false,
+  });
+  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
+
+  const mediaAction = [
+    {
+      icon: SVGS.ViewImage,
+      text: 'View Image',
+      textClass: 'text-black',
+      onPress: () => {
+        setModalActionState({ showActionOption: false, showImage: true });
+      },
+    },
+    {
+      icon: SVGS.ParseIcon,
+      text: 'Parse',
+      textClass: 'text-black',
+      onPress: () => {},
+    },
+    {
+      icon: SVGS.DeleteIcon,
+      text: 'Delete',
+      textClass: 'text-red',
+      onPress: () => {},
+    },
+  ];
+
+  const uploadMediaAction = [
+    {
+      icon: SVGS.ImageFrame,
+      text: 'Choose from Photos',
+      textClass: 'text-black',
+      onPress: () => {},
+    },
+    {
+      icon: SVGS.CameraIcon,
+      text: 'Take Photo',
+      textClass: 'text-black',
+      onPress: () => {},
+    },
+  ];
+
   return (
     <ScreenWrapper
       headerProps={{
@@ -292,7 +340,10 @@ export const PaymentEditScreen: React.FC = () => {
           />
 
           <View className="upload-payment-media">
-            <TouchableOpacity className="upload-payment-media-pick">
+            <TouchableOpacity
+              className="upload-payment-media-pick"
+              onPress={() => setShowUploadActionModal(true)}
+            >
               <img src={SVGS.UploadFile} alt="Upload icon" />
               <Text className="upload-payment-media-pick--text font-regular">
                 {'Upload'}
@@ -303,8 +354,24 @@ export const PaymentEditScreen: React.FC = () => {
               <MediaItemView
                 key={media.id}
                 media={media}
-                onThreeDotPress={(item) => {}}
-                className={'upload-payment-media-pick--bg'}
+                onThreeDotPress={(item) => {
+                  setSelectedMedia(item);
+                  setShowMediaActionModal(true);
+                  setModalActionState({
+                    showActionOption: true,
+                    showImage: false,
+                  });
+                }}
+                className={`upload-payment-media-pick--bg ${
+                  selectedMedia?.id === media.id
+                    ? 'upload-payment-media-pick--selected'
+                    : ''
+                }`}
+                leftIcon={
+                  selectedMedia?.id === media.id
+                    ? SVGS.CheckGreen
+                    : SVGS.ImageFrame
+                }
               />
             ))}
           </View>
@@ -357,6 +424,81 @@ export const PaymentEditScreen: React.FC = () => {
           )}
         </View>
       </View>
+
+      <CommonModal
+        isVisible={showMediaActionModal}
+        title="Actions"
+        leftText="Close"
+        rightText="Cancel"
+        onLeftAction={() => setShowMediaActionModal(false)}
+        onRightAction={() => setShowMediaActionModal(false)}
+        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
+        showDivider
+      >
+        <View
+          className={`media-action-container ${
+            modalActionState.showImage && 'show-image'
+          }`}
+        >
+          <View className="media-action-inner">
+            {modalActionState.showActionOption ? (
+              mediaAction.map((item, index) => (
+                <React.Fragment key={index}>
+                  <TouchableOpacity
+                    className="media-action-view"
+                    onPress={item.onPress}
+                  >
+                    <img src={item.icon} />
+                    <Text
+                      className={`media-action-view--text font-regular ${item.textClass}`}
+                    >
+                      {item.text}
+                    </Text>
+                  </TouchableOpacity>
+                  {index < mediaAction.length - 1 && <Divider />}
+                </React.Fragment>
+              ))
+            ) : (
+              <img
+                src={selectedMedia?.path}
+                className="media-action-modal-image"
+              />
+            )}
+          </View>
+        </View>
+      </CommonModal>
+
+      <CommonModal
+        isVisible={showUploadActionModal}
+        title="Actions"
+        leftText="Close"
+        rightText="Cancel"
+        onLeftAction={() => setShowUploadActionModal(false)}
+        onRightAction={() => setShowUploadActionModal(false)}
+        modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
+        showDivider
+      >
+        <View className={`media-action-container`}>
+          <View className="media-action-inner">
+            {uploadMediaAction.map((item, index) => (
+              <React.Fragment key={index}>
+                <TouchableOpacity
+                  className="media-action-view"
+                  onPress={item.onPress}
+                >
+                  <img src={item.icon} width={20} height={20} />
+                  <Text
+                    className={`media-action-view--text font-regular ${item.textClass}`}
+                  >
+                    {item.text}
+                  </Text>
+                </TouchableOpacity>
+                {index < mediaAction.length - 1 && <Divider />}
+              </React.Fragment>
+            ))}
+          </View>
+        </View>
+      </CommonModal>
     </ScreenWrapper>
   );
 };

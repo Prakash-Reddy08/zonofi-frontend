@@ -83,9 +83,13 @@ import CloseWhite from './close-white.svg';
 import ViewImage from './view-image.svg';
 import InvoiceBlack from './invoices-black.svg';
 import Engaged from './engaged.svg';
+import ParseIcon from './parse-icon.svg';
+import ImageFrame from './image-frame.svg';
 
 export const SVGS = {
   Engaged,
+  ImageFrame,
+  ParseIcon,
   InvoiceBlack,
   ViewImage,
   CloseWhite,

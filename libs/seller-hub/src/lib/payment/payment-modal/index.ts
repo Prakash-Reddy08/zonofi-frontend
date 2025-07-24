@@ -1,1 +1,1 @@
-export * from './paymnet-modal-group';
+export * from './payment-modal-group';
