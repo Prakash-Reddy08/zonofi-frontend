@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -84,6 +84,7 @@ export const AppNavigator: React.FC = () => {
   const userPermissions = useAppSelector(getUserAuthPermissions);
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const workspace = useAppSelector(getSellerWorkspaceId);
+  const originalUrlPath = useRef<string | null>(null);
 
   const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
     useState(false);
@@ -103,9 +104,9 @@ export const AppNavigator: React.FC = () => {
     newParams.delete('sellerWorkspaceId');
 
     // Navigate to same path with cleaned query
-    const targetPath = isEmpty(originalPathBeforeLogout)
+    const targetPath = originalUrlPath?.current
       ? undefined
-      : `${originalPathBeforeLogout}?${newParams.toString()}`;
+      : `${originalUrlPath.current}?${newParams.toString()}`;
     return targetPath;
   }, [originalPathBeforeLogout]);
 
@@ -115,6 +116,9 @@ export const AppNavigator: React.FC = () => {
 
   useEffect(() => {
     if (queryToken) {
+      if (!originalUrlPath?.current) {
+        originalUrlPath.current = location?.pathname;
+      }
       setOriginalPathBeforeLogout(location?.pathname);
       dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
@@ -142,7 +146,7 @@ export const AppNavigator: React.FC = () => {
             console.log('authenticating user : ', workspaces);
           } else {
             console.log('going to unauthorized screen');
-            navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
+            // navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
             workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
@@ -226,9 +230,14 @@ export const AppNavigator: React.FC = () => {
             path={'/'}
             element={
               <Navigate
-                to={targetPath ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                to={
+                  originalUrlPath?.current ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST
+                }
                 replace
-                state={{ from: location }}
+                state={{
+                  replace: true,
+                  state: { refUrl: location.pathname + location.search },
+                }}
               />
             }
           />
@@ -236,9 +245,14 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={
               <Navigate
-                to={targetPath ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                to={
+                  originalUrlPath?.current ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST
+                }
                 replace
-                state={{ from: location }}
+                state={{
+                  replace: true,
+                  state: { refUrl: location.pathname + location.search },
+                }}
               />
             }
           />
@@ -379,7 +393,10 @@ export const AppNavigator: React.FC = () => {
               <Navigate
                 to={SELLER_WEBAPP_ROUTES.LOGIN}
                 replace
-                state={{ from: location }}
+                state={{
+                  replace: true,
+                  state: { refUrl: location.pathname + location.search },
+                }}
               />
             }
           />
