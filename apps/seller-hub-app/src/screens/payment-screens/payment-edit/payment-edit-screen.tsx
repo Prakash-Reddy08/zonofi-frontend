@@ -38,6 +38,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
+import { isEmpty } from 'lodash';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -56,9 +57,19 @@ export const PaymentEditScreen: React.FC = () => {
     paymentType: '',
   });
 
+  const handleBackState = () => {
+    dispatch(clearSelectedItemsMap());
+    navigate(-1);
+  };
+
   useEffect(() => {
+    const handleWindowBack = () => {
+      handleBackState();
+    };
+
+    window.addEventListener('popstate', handleWindowBack);
     return () => {
-      dispatch(clearSelectedItemsMap());
+      window.removeEventListener('popstate', handleWindowBack);
     };
   }, []);
 
@@ -106,14 +117,17 @@ export const PaymentEditScreen: React.FC = () => {
       }
     }
 
-    if (paymentData?.paymentMedia?.length > 0) {
-      setUploadedMedia(paymentData.paymentMedia);
-    }
-
-    if (paymentData?.paymentInvoice?.length > 0) {
-      paymentData.paymentInvoice.forEach((invoice) => {
+    if (
+      isEmpty(selctedInvoiceItems) &&
+      paymentData?.paymentInvoice?.length > 0
+    ) {
+      paymentData.paymentInvoice.forEach((invoice, index) => {
         dispatch(updateSelectedItemsMap(invoice));
       });
+    }
+
+    if (paymentData?.paymentMedia?.length > 0) {
+      setUploadedMedia(paymentData.paymentMedia);
     }
   }, [paymentData]);
 
@@ -263,7 +277,7 @@ export const PaymentEditScreen: React.FC = () => {
     <ScreenWrapper
       headerProps={{
         title: 'Edit Payment Details',
-        onLeftPress: () => navigate(-1),
+        onLeftPress: handleBackState,
         leftIcon: SVGS.BackArrow,
       }}
     >
@@ -290,6 +304,7 @@ export const PaymentEditScreen: React.FC = () => {
                 key={media.id}
                 media={media}
                 onThreeDotPress={(item) => {}}
+                className={'upload-payment-media-pick--bg'}
               />
             ))}
           </View>

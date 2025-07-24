@@ -120,7 +120,7 @@ export const SelectInvoicesScreen: React.FC = () => {
             <InvoiceCard
               key={invoiceItem.id}
               invoiceItem={invoiceItem}
-              onInvoiceItemPress={onInvoiceItemPress}
+              onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
               showSelection
             />
           ))}
