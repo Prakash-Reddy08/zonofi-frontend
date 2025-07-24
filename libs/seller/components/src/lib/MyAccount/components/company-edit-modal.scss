@@ -1,6 +1,7 @@
 .company-edit-wrapper {
   display: flex;
   flex-direction: column;
+
   .company-edit-inputs-2-cols {
     display: grid;
     grid-template-columns: auto auto;
@@ -8,6 +9,7 @@
     row-gap: 16px;
   }
 }
+
 .info-section {
   display: flex;
   gap: 8px;
@@ -24,12 +26,15 @@
   flex-direction: column;
   gap: 16px;
   margin-top: 24px;
+
   .company-edit-inputs-3-cols {
     display: grid;
-    grid-template-columns: auto auto auto;
+    // grid-template-columns: auto auto auto;
+    grid-template-columns: 1fr 1fr 1fr;
     column-gap: 12px;
     row-gap: 16px;
   }
+
   .company-address-title {
     display: flex;
     flex-direction: column;
@@ -37,20 +42,25 @@
     font-size: 14px;
   }
 }
+
 .input-with-error {
   display: flex;
   width: 100%;
   flex-direction: column;
 }
+
 .gst-container {
   display: flex;
+
   &-verify {
     display: flex;
     flex-direction: row;
     cursor: pointer;
+
     &-active {
       color: red;
     }
+
     &-Inactive {
       color: #b4b4b4;
     }
