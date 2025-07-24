@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import {
   Navigate,
   Route,
@@ -11,7 +11,6 @@ import {
   CatalogueView,
   defaultDateRangeValue,
   LoadingScreen,
-  SELLER_HUB_LOGIN_ROUTES,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -36,6 +35,7 @@ import {
   PaymentDetailsScreen,
   LoginSignupScreen,
   PaymentEditScreen,
+  InvoiceListScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -59,6 +59,7 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
+  logOut,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -103,9 +104,8 @@ export const AppNavigator: React.FC = () => {
 
   useEffect(() => {
     if (queryToken) {
+      dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
-      // dispatch(authenticate());
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -117,31 +117,22 @@ export const AppNavigator: React.FC = () => {
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
-    if (token && isAuthenticated) {
-      if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()
-          ?.unwrap()
-          ?.then((response) => {
-            if (!isEmpty(response)) {
-              console.log('permissions response', response);
-              dispatch(updateUserPermissions(response || []));
-            }
-          });
-      }
-
+    if (token) {
       (async () => {
         if (isEmpty(workspace)) {
+          console.log('calling workspace API with token : ', token);
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
             console.log('workspaces response : ', workspaces);
-            dispatch(updateWorkspace(workspaces[0]));
+            dispatch(updateWorkspace(workspaces?.[0]));
+            dispatch(authenticate());
             console.log('authenticating user : ', workspaces);
           } else {
             console.log('going to unauthorized screen');
             navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
-            workspaceId: String(sellerWorkspaceId),
+            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
             module: ConfigModule.CATALOGUE,
             rollback: false,
           })
@@ -155,8 +146,18 @@ export const AppNavigator: React.FC = () => {
             });
         }
       })();
+      if (isEmpty(userPermissions)) {
+        getUserPermissionsReq()
+          ?.unwrap()
+          ?.then((response) => {
+            if (!isEmpty(response)) {
+              console.log('permissions response', response);
+              dispatch(updateUserPermissions(response || []));
+            }
+          });
+      }
     }
-  }, [sellerWorkspaceId, token, userPermissions, isAuthenticated]);
+  }, [sellerWorkspaceId, token, userPermissions]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -192,13 +193,6 @@ export const AppNavigator: React.FC = () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, []);
-
-  useEffect(() => {
-    console.log('isAuthenticated, workspace : ', {
-      isAuthenticated,
-      workspace,
-    });
-  }, [isAuthenticated, workspace]);
 
   if (fetchWorkspacesRes.isLoading && !isAuthenticated && isEmpty(workspace)) {
     return <LoadingScreen />;
@@ -325,6 +319,10 @@ export const AppNavigator: React.FC = () => {
           <Route
             path={SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}
             element={<PaymentEditScreen />}
+          />
+          <Route
+            path={SELLER_WEBAPP_ROUTES.INVOICES_LIST}
+            element={<InvoiceListScreen />}
           />
         </>
       )}

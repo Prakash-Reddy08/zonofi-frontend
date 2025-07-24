@@ -107,7 +107,6 @@ export const DateFilterItem: React.FC<DateFilterItemProps> = ({
           })}
         </View>
       </View>
-
       <CommonModal
         title={'Date Selection'}
         leftText={'Close'}

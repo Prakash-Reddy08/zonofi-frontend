@@ -1,4 +1,4 @@
-import React, { CSSProperties, useCallback, useEffect, useState } from 'react';
+import React, { CSSProperties } from 'react';
 import './common-modal.scss';
 import { TouchableOpacity, View, Text } from '../../common';
 import { Divider } from '../divider';

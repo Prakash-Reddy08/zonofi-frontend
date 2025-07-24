@@ -64,6 +64,7 @@ export const processCompanies = async (
       companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
+      disconnectedCompanies: disconnectedCompanies,
     },
   });
 
@@ -75,6 +76,7 @@ export const processCompanies = async (
       companyGuid: activeCompanyGUID,
       companyNames: allCompanies.map((company) => company.name),
       companies: allCompanies,
+      disconnectedCompanies: disconnectedCompanies,
     })
   );
 

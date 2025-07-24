@@ -22,14 +22,16 @@ const LoginSignupScreen: React.FC = () => {
         className="sign-up-background"
         onLoad={() => setImageLoaded(true)}
       />
-      <SignUpNow
-        isWorkspaceApiLoading={false}
-        onUpdateValue={onUpdateValue}
-        sellerDetails={sellerDetails}
-        onOtpVerified={() => {
-          console.log('i am rendering otp verified');
-        }}
-      />
+      {imageLoaded && (
+        <SignUpNow
+          isWorkspaceApiLoading={false}
+          onUpdateValue={onUpdateValue}
+          sellerDetails={sellerDetails}
+          onOtpVerified={() => {
+            console.log('i am rendering otp verified');
+          }}
+        />
+      )}
     </div>
   );
 };

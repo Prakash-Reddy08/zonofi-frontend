@@ -1,0 +1,23 @@
+.invoice-seen-status {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  align-items: center;
+
+  &-text {
+    font-size: 14px;
+    line-height: 20px;
+
+    &-seen {
+      color: #0067ff;
+    }
+
+    &-sent {
+      color: #8c8c8c;
+    }
+
+    &-delivered {
+      color: #454545;
+    }
+  }
+}

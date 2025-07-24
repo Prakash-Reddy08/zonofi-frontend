@@ -226,10 +226,6 @@ const DRAWER_ITEMS: DrawerItems[] = [
         label: 'Customer Pricing',
         route: SELLER_WEBAPP_ROUTES.CUSTOMER_PRICING,
       },
-      // {
-      //   label: 'CFA Pricing',
-      //   route: SELLER_WEBAPP_ROUTES.CFA_PRICING,
-      // },
     ],
   },
   {
@@ -240,6 +236,10 @@ const DRAWER_ITEMS: DrawerItems[] = [
       {
         label: 'Accept Payment',
         route: SELLER_WEBAPP_ROUTES.ACCEPT_PAYMENTS,
+      },
+      {
+        label: 'Send Invoices',
+        route: SELLER_WEBAPP_ROUTES.INVOICES_LIST,
       },
     ],
   },
