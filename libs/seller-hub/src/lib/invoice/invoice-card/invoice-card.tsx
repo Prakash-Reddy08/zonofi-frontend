@@ -35,15 +35,17 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
       className="invoice-card"
       onPress={() => onInvoiceItemPress(invoiceItem)}
     >
-      <View className="invoice-card-issue">
-        <View className="invoice-card-issue-info">
-          <Text className="invoice-card-issue-info-text font-semibold">
-            Issue No: #6567
-          </Text>
-          <InvoiceIssueStatus invoiceStatus="open" />
+      {false && (
+        <View className="invoice-card-issue">
+          <View className="invoice-card-issue-info">
+            <Text className="invoice-card-issue-info-text font-semibold">
+              Issue No: #6567
+            </Text>
+            <InvoiceIssueStatus invoiceStatus="open" />
+          </View>
+          <ArrowRight color="#262626" width={16} height={16} />
         </View>
-        <ArrowRight color="#262626" width={16} height={16} />
-      </View>
+      )}
       <View className="invoice-card-content">
         <View className="invoice-card-content-header">
           <View className="invoice-card-content-header-top">

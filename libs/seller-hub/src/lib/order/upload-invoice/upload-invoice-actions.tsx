@@ -14,7 +14,7 @@ export const UploadInvoiceActions: React.FC<UploadInvoiceActionsProps> = ({
     {
       title: 'Upload File',
       icon: SVGS.UploadFile,
-      action: () => onUpload({ useDocumentApi: true, type: '*' }),
+      action: () => onUpload({ useDocumentAsync: true, type: '*' }),
     },
     {
       title: 'Take Photo',

@@ -104,9 +104,9 @@ export const useInvoiceList = () => {
 
     switch (searchParameter.parameterId) {
       case 'customerId':
-        return customerSearchApiResponse?.data?.customers ?? [];
       case 'invoiceId':
         return invoicesSearchApiResponse?.data?.invoices ?? [];
+      // return customerSearchApiResponse?.data?.customers ?? [];
       default:
         return [];
     }
@@ -116,7 +116,7 @@ export const useInvoiceList = () => {
     invoicesSearchApiResponse,
   ]);
 
-  const isSearchListApiLoading = useMemo(
+  const isCustomerSearchApiLoading = useMemo(
     () => customerSearchApiResponse?.isLoading,
     [customerSearchApiResponse]
   );
@@ -180,7 +180,7 @@ export const useInvoiceList = () => {
       !isEmpty(searchParameter.value)
     ) {
       fetchSearchListApi({
-        paramId: searchParameter.parameterId,
+        paramId: 'invoiceId' /*searchParameter.parameterId*/,
         value: searchKey,
         appliedDateRange: appliedDateRange,
       });
@@ -218,7 +218,7 @@ export const useInvoiceList = () => {
     setShowSearch,
     searchFilterKey,
     setSearchFilterKey,
-    isSearchListApiLoading,
+    isCustomerSearchApiLoading,
     isInvoiceSearchApiLoading,
     isInvoicesApiLoading,
     isLoading:
