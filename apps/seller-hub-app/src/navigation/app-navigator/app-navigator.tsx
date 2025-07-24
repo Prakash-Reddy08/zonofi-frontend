@@ -114,6 +114,7 @@ export const AppNavigator: React.FC = () => {
       dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
       setShouldClearParamsAfterAuth(true);
+      dispatch(authenticate());
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -124,9 +125,9 @@ export const AppNavigator: React.FC = () => {
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
-    if (token) {
+    if (token && isAuthenticated) {
       (async () => {
-        if (isEmpty(workspace)) {
+        if (!workspace || isEmpty(workspace)) {
           console.log('calling workspace API with token : ', token);
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
@@ -164,7 +165,7 @@ export const AppNavigator: React.FC = () => {
           });
       }
     }
-  }, [sellerWorkspaceId, token, userPermissions]);
+  }, [sellerWorkspaceId, token, userPermissions, workspace, isAuthenticated]);
 
   useEffect(() => {
     if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
@@ -226,7 +227,6 @@ export const AppNavigator: React.FC = () => {
               />
             }
           />
-          <Route path={'*'} element={<UnauthorizedScreen />} />
           <Route
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={
@@ -237,6 +237,7 @@ export const AppNavigator: React.FC = () => {
               />
             }
           />
+          <Route path={'*'} element={<UnauthorizedScreen />} />
           {/* Customers route */}
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
@@ -349,6 +350,14 @@ export const AppNavigator: React.FC = () => {
           <Route path={'*'} element={<LoadingScreen />} />
         )} */}
 
+      {isAuthenticated &&
+        isEmpty(workspace) &&
+        fetchWorkspacesRes?.isLoading && (
+          <Route
+            path={SELLER_WEBAPP_ROUTES.LOGIN}
+            element={<LoadingScreen />}
+          />
+        )}
       {!isAuthenticated && (
         <>
           <Route
