@@ -13,6 +13,7 @@ import {
   SELLER_WEBAPP_ROUTES,
   InvoiceCard,
   PaymentHeaderCard,
+  MediaItemView,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -283,6 +284,14 @@ export const PaymentEditScreen: React.FC = () => {
                 {'Upload'}
               </Text>
             </TouchableOpacity>
+
+            {uploadedMedia?.map((media) => (
+              <MediaItemView
+                key={media.id}
+                media={media}
+                onThreeDotPress={(item) => {}}
+              />
+            ))}
           </View>
         </View>
 
