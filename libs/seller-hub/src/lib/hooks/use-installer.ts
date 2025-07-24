@@ -5,44 +5,94 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
-export const useInstaller = () => {
+export function useInstaller() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [showInstallButton, setShowInstallButton] = useState(false);
+  const [canInstall, setCanInstall] = useState(false);
+  const [platform, setPlatform] = useState('unknown'); // ios | chromium | firefox | standalone | unsupported
 
   useEffect(() => {
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault(); // Stop the default mini-infobar
-      setDeferredPrompt(e as BeforeInstallPromptEvent); // Save the event for triggering later
-      setShowInstallButton(true); // Show your install button
-    };
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    const isIos = /iphone|ipad|ipod/.test(userAgent);
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true;
 
-    const handleAppInstalled = () => {
-      setDeferredPrompt(null);
-      setShowInstallButton(false);
-    };
+    // Detect Chromium
+    const isChromium =
+      window.matchMedia('(display-mode: browser)').matches &&
+      'onbeforeinstallprompt' in window;
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
+    // Detect Firefox (basic)
+    const isFirefox = userAgent.includes('firefox');
 
-    return () => {
-      window.removeEventListener(
-        'beforeinstallprompt',
-        handleBeforeInstallPrompt
-      );
-      window.removeEventListener('appinstalled', handleAppInstalled);
-    };
+    if (isStandalone) {
+      setPlatform('standalone');
+      setCanInstall(false);
+      return;
+    }
+
+    if (isIos) {
+      setPlatform('ios');
+      setCanInstall(true); // Show custom guide
+      return;
+    }
+
+    if (isFirefox) {
+      setPlatform('firefox');
+      setCanInstall(true); // Show custom guide
+      return;
+    }
+
+    if (isChromium) {
+      const handleBeforeInstallPrompt = (e) => {
+        e.preventDefault();
+        setDeferredPrompt(e);
+        setCanInstall(true);
+        setPlatform('chromium');
+      };
+
+      window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      return () => {
+        window.removeEventListener(
+          'beforeinstallprompt',
+          handleBeforeInstallPrompt
+        );
+      };
+    }
+
+    setPlatform('unsupported');
+    setCanInstall(false);
+    return;
   }, []);
 
-  const handleInstallClick = async () => {
+  const promptInstall = async () => {
     if (!deferredPrompt) return;
-
     deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log(`User response to the install prompt: ${outcome}`);
+    const choice = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
-    setShowInstallButton(false);
+    setCanInstall(false);
+    return choice;
   };
 
-  return { showInstallButton, handleInstallClick };
-};
+  const handleInstall = async () => {
+    if (platform === 'chromium' && promptInstall) {
+      await promptInstall();
+    } else if (platform === 'ios') {
+      alert(
+        'To install this app:\n\n1. Tap the Share button in Safari (bottom toolbar).\n2. Scroll down and tap "Add to Home Screen".'
+      );
+    } else if (platform === 'firefox') {
+      alert(
+        'To install this app:\n\n1. Tap the browser menu (three dots).\n2. Choose "Install" or "Add to Home Screen".'
+      );
+    } else {
+      alert('This device or browser does not support installing this PWA.');
+    }
+  };
+
+  return {
+    canInstall,
+    handleInstall,
+  };
+}
