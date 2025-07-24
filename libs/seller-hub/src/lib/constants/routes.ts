@@ -22,6 +22,7 @@ export const SELLER_WEBAPP_ROUTES = {
   INVOICES_LIST: '/invoices',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
+  LOADING_SCREEN: '/loading',
 };
 
 export const SELLER_HUB_LOGIN_ROUTES = {
