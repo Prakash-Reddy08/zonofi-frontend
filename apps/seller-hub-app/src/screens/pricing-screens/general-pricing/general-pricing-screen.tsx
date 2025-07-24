@@ -1,13 +1,13 @@
 import React from 'react';
 import './general-pricing-screen.scss';
 import {
+  View,
   CommonButton,
   FilterButton,
   ProductList,
   SELLER_WEBAPP_SHARE_ROUTES,
   SuccessModal,
   useProductList,
-  View,
 } from '@zonofi/seller-hub';
 import { BaseLayout } from '../../../layout';
 import {
