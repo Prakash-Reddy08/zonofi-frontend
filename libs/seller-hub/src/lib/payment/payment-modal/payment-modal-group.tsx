@@ -1,9 +1,8 @@
 import React from 'react';
-import './payment-modal-group.scss';
 import { CommonModal, SuccessModal } from '../../components';
-import { TouchableOpacity, View, Text } from '../../common';
 import { SVGS } from '../../assets';
 import { MediaItem } from '@zonofi/zono-money-store';
+import { ActionListView } from '../action-view';
 
 interface PaymentModalGroupProps {
   successState: boolean;
@@ -29,6 +28,15 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
   onCloseSuccessModal,
   onViewImagePress,
 }) => {
+  const mediaAction = [
+    {
+      icon: SVGS.ViewImage,
+      text: 'View Image',
+      textClass: 'text-black',
+      onPress: onViewImagePress,
+    },
+  ];
+
   return (
     <>
       <SuccessModal
@@ -51,25 +59,11 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
         modalChildrenStyles={{ backgroundColor: '#f0f0f0' }}
         showDivider
       >
-        <View
-          className={`modal-image-container ${
-            modalState.showImage && 'image-centre'
-          }`}
-        >
-          {modalState?.showOption ? (
-            <TouchableOpacity
-              onPress={onViewImagePress}
-              className="modal-view-image"
-            >
-              <img src={SVGS.ViewImage} />
-              <Text className="modal-view-image--text font-regular">
-                {'View Image'}
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <img src={selectedMedia?.path} className="modal-image" />
-          )}
-        </View>
+        <ActionListView
+          actions={mediaAction}
+          shouldShowImage={modalState.showImage}
+          imageSrc={selectedMedia?.path}
+        />
       </CommonModal>
     </>
   );
