@@ -15,7 +15,6 @@ export const handleShare = async (
   execs?: (() => void)[]
 ) => {
   try {
-    console.log('blobObj : ', blobObj);
     const blob = blobObj;
     const file = new File([blob], 'product_cataloge.pdf', {
       type: 'application/pdf',
