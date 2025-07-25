@@ -10,3 +10,4 @@ export * from './payment-modal';
 export * from './payment-invoice';
 export * from './payment-header';
 export * from './action-view';
+export * from './picker-input';

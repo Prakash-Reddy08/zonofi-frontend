@@ -22,6 +22,9 @@ import {
   MediaItemView,
   CommonModal,
   ActionListView,
+  CommonButton,
+  isSaveButtonDisabled,
+  PickerInputCard,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -55,11 +58,11 @@ export const PaymentEditScreen: React.FC = () => {
   );
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
 
+  const galleryRef = useRef<HTMLInputElement | null>(null);
+  const cameraRef = useRef<HTMLInputElement | null>(null);
+
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
-  const hiddenFileInputRef = useRef<HTMLInputElement | null>(null);
-  const hiddenCameraInputRef = useRef<HTMLInputElement | null>(null);
-
   const [paymentState, setPaymentState] = useState<{
     paymentMode: PaymentModeType | null;
     paymentType: string;
@@ -67,6 +70,14 @@ export const PaymentEditScreen: React.FC = () => {
     paymentMode: null,
     paymentType: '',
   });
+
+  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
+  const [modalActionState, setModalActionState] = useState({
+    showActionOption: false,
+    showImage: false,
+  });
+  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
 
   const handleBackState = () => {
     dispatch(clearSelectedItemsMap());
@@ -172,6 +183,56 @@ export const PaymentEditScreen: React.FC = () => {
     setShowUploadActionModal(false);
     event.target.value = '';
   };
+
+  const onMediaPress = (media: MediaItem) => {};
+
+  const onSavePrices = () => {};
+
+  const onParsePress = (media: MediaItem) => {};
+
+  const onDeletePress = (media: MediaItem) => {};
+
+  const mediaAction = [
+    {
+      icon: SVGS.ViewImage,
+      text: 'View Image',
+      textClass: 'text-black',
+      onPress: () => {
+        setModalActionState({ showActionOption: false, showImage: true });
+      },
+    },
+    {
+      icon: SVGS.ParseIcon,
+      text: 'Parse',
+      textClass: 'text-black',
+      onPress: () => onParsePress?.(selectedMedia as MediaItem),
+    },
+    {
+      icon: SVGS.DeleteIcon,
+      text: 'Delete',
+      textClass: 'text-red',
+      onPress: () => onDeletePress?.(selectedMedia as MediaItem),
+    },
+  ];
+
+  const uploadMediaAction = [
+    {
+      icon: SVGS.ImageFrame,
+      text: 'Choose from Photos',
+      textClass: 'text-black',
+      onPress: () => {
+        galleryRef.current?.click();
+      },
+    },
+    {
+      icon: SVGS.CameraIcon,
+      text: 'Take Photo',
+      textClass: 'text-black',
+      onPress: () => {
+        cameraRef.current?.click();
+      },
+    },
+  ];
 
   const renderInputField = useCallback(
     (item: FieldState, index: number) => {
@@ -301,56 +362,6 @@ export const PaymentEditScreen: React.FC = () => {
     ));
   }, [paymentState.paymentMode, renderInputField]);
 
-  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
-  const [modalActionState, setModalActionState] = useState({
-    showActionOption: false,
-    showImage: false,
-  });
-  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
-
-  const mediaAction = [
-    {
-      icon: SVGS.ViewImage,
-      text: 'View Image',
-      textClass: 'text-black',
-      onPress: () => {
-        setModalActionState({ showActionOption: false, showImage: true });
-      },
-    },
-    {
-      icon: SVGS.ParseIcon,
-      text: 'Parse',
-      textClass: 'text-black',
-      onPress: () => {},
-    },
-    {
-      icon: SVGS.DeleteIcon,
-      text: 'Delete',
-      textClass: 'text-red',
-      onPress: () => {},
-    },
-  ];
-
-  const uploadMediaAction = [
-    {
-      icon: SVGS.ImageFrame,
-      text: 'Choose from Photos',
-      textClass: 'text-black',
-      onPress: () => {
-        hiddenFileInputRef.current?.click();
-      },
-    },
-    {
-      icon: SVGS.CameraIcon,
-      text: 'Take Photo',
-      textClass: 'text-black',
-      onPress: () => {
-        hiddenCameraInputRef.current?.click();
-      },
-    },
-  ];
-
   return (
     <ScreenWrapper
       headerProps={{
@@ -360,6 +371,7 @@ export const PaymentEditScreen: React.FC = () => {
       }}
     >
       <View className="edit-payment-container">
+        {/* upload media */}
         <View>
           <PaymentHeaderCard
             title={'UPLOAD PAYMENT RECEIPT'}
@@ -401,6 +413,7 @@ export const PaymentEditScreen: React.FC = () => {
                     ? SVGS.CheckGreen
                     : SVGS.ImageFrame
                 }
+                onMediaPress={onMediaPress}
               />
             ))}
           </View>
@@ -417,7 +430,7 @@ export const PaymentEditScreen: React.FC = () => {
           <View className="payment-details-content">{renderPaymentFields}</View>
         </View>
 
-        {/* invoice */}
+        {/* select invoice */}
         <View>
           <PaymentHeaderCard
             title={'SELECT INVOICES'}
@@ -453,6 +466,18 @@ export const PaymentEditScreen: React.FC = () => {
           )}
         </View>
       </View>
+      <View className="payment-save-button-view">
+        <CommonButton
+          text="Save Prices"
+          onPress={onSavePrices}
+          loading={false}
+          spinnerColor={'white'}
+          disabled={isSaveButtonDisabled(
+            paymentDetails,
+            paymentDetails?.paymentMode as PaymentModeType
+          )}
+        />
+      </View>
 
       <CommonModal
         isVisible={showMediaActionModal}
@@ -484,21 +509,11 @@ export const PaymentEditScreen: React.FC = () => {
         <ActionListView actions={uploadMediaAction} />
       </CommonModal>
 
-      <input
-        type="file"
-        accept="image/*"
+      <PickerInputCard
+        galleryInputRef={galleryRef}
+        cameraInputRef={cameraRef}
+        onChange={handleFileSelect}
         multiple
-        ref={hiddenFileInputRef}
-        style={{ display: 'none' }}
-        onChange={handleFileSelect}
-      />
-      <input
-        type="file"
-        accept="image/*"
-        capture="environment"
-        ref={hiddenCameraInputRef}
-        style={{ display: 'none' }}
-        onChange={handleFileSelect}
       />
     </ScreenWrapper>
   );
