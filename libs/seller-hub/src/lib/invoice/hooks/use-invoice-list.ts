@@ -58,7 +58,7 @@ export const useInvoiceList = () => {
   });
 
   const onInvoiceItemPress = (invoice: Invoice) => {
-    navigate(SELLER_WEBAPP_ROUTES.INVOICE_DETAILS);
+    navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
