@@ -33,22 +33,3 @@ export interface ChipDataItem {
   value: string;
   selected: boolean;
 }
-
-export interface FieldState {
-  key: string;
-  label: string;
-  value?: string;
-}
-
-export interface MediaItem {
-  id: number;
-  path: string;
-  name: string;
-  mime: string;
-}
-
-export interface PaymentDetailsState {
-  paymentDetails: FieldState[];
-  paymentMedia: MediaItem[];
-  paymentInvoice: Invoice[];
-}

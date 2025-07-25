@@ -57,6 +57,13 @@
           flex-direction: row;
           gap: 8px;
           align-items: center;
+
+          &-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 6px;
+          }
+          
           &-info {
             flex-direction: column;
             display: flex;
@@ -76,9 +83,15 @@
         }
 
         &-right {
+          flex-direction: row;
           display: flex;
           align-items: center;
-          justify-content: center;
+          align-self: center;
+          gap: 10px;
+
+          &-img {
+            padding: 0 4px;
+          }
         }
       }
 

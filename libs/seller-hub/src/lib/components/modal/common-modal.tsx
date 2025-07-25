@@ -6,6 +6,7 @@ import { CommonButton } from '../button';
 import { DividerColorVariant } from '../../constants';
 
 interface CommonModalProps {
+  isVisible?: boolean;
   title?: string;
   leftText?: string;
   onLeftAction?: () => void;
@@ -22,6 +23,7 @@ interface CommonModalProps {
 }
 
 export const CommonModal: React.FC<CommonModalProps> = ({
+  isVisible = false,
   showHeader = true,
   title = '',
   leftText = '',
@@ -36,6 +38,8 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   modalContainerStyles = {},
   modalChildrenStyles = {},
 }) => {
+  if (!isVisible) return null;
+
   return (
     <>
       <View className={'modal-overlay'} onPress={onLeftAction} />

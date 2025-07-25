@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { store } from '../root/ReduxStore.store';
+import { PaymentDetailsState } from './payment-model';
 
 export const PAYMENT_FEATURE_SLICE = 'paymentData';
 
@@ -9,6 +10,7 @@ interface PaymentDataState {
     customerName: string;
     status: string;
   };
+  paymentEditData: PaymentDetailsState;
 }
 
 const initialPaymentDataState: PaymentDataState = {
@@ -16,6 +18,11 @@ const initialPaymentDataState: PaymentDataState = {
     paymentRefCode: '',
     customerName: '',
     status: '',
+  },
+  paymentEditData: {
+    paymentDetails: [],
+    paymentMedia: [],
+    paymentInvoice: [],
   },
 };
 
@@ -33,11 +40,18 @@ export const paymentSlice = createSlice({
     ) => {
       state.paymentCustomerInfo = action.payload;
     },
+    updateEditPaymentDetails: (
+      state,
+      action: PayloadAction<PaymentDetailsState>
+    ) => {
+      state.paymentEditData = action.payload;
+    },
   },
 });
 
 export const PaymentDataReducer = paymentSlice.reducer;
-export const { updatePaymentCustomerInfo } = paymentSlice.actions;
+export const { updatePaymentCustomerInfo, updateEditPaymentDetails } =
+  paymentSlice.actions;
 
 export const getPaymentDataSliceState = (
   rootState: ReturnType<typeof store.getState>
@@ -46,4 +60,9 @@ export const getPaymentDataSliceState = (
 export const getPaymentCustomerInfo = createSelector(
   getPaymentDataSliceState,
   (state) => state.paymentCustomerInfo
+);
+
+export const getEditPaymentDetails = createSelector(
+  getPaymentDataSliceState,
+  (state) => state.paymentEditData
 );
