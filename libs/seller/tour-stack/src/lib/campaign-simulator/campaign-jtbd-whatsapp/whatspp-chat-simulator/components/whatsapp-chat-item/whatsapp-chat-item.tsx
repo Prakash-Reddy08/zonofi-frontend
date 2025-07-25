@@ -11,13 +11,20 @@ import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
+import { MenuItem } from '../../../../common/interface';
 
 interface WhatsappChatItemProps {
+  changeToZonoMoneySimulator: (url: string) => void;
   envelope: MessageEnvelope;
+  publishQuickReply: (contextId: string, text: string) => void;
+  onMenuClick: (val: MenuItem[], msgId: string) => void;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
+  changeToZonoMoneySimulator,
   envelope,
+  publishQuickReply,
+  onMenuClick,
 }) => {
   const {
     variant,
@@ -79,23 +86,40 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 disabled = false,
                 navigateTo,
                 type,
+                menuItems,
               },
               index
             ) => {
+              let isDisabled = !(
+                type === TemplateButtonTypeEnum.QUICK_REPLY ||
+                type === TemplateButtonTypeEnum.URL ||
+                type === TemplateButtonTypeEnum.INTERACTIVE
+              );
               return (
                 <Button
                   variant="text"
                   key={index}
                   style={{
-                    color: disabled ? theme.text.secondary : color,
+                    color: isDisabled ? theme.text.secondary : color,
                   }}
                   onClick={() => {
-                    if (navigateTo) window.open(navigateTo, '_target');
+                    if (navigateTo) {
+                      changeToZonoMoneySimulator(navigateTo);
+                    }
+                    if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
+                      publishQuickReply(msgId, text);
+                      isDisabled = true;
+                    } else if (
+                      type === TemplateButtonTypeEnum.INTERACTIVE &&
+                      menuItems
+                    ) {
+                      onMenuClick(menuItems, msgId);
+                    }
                   }}
                   className={`template-button comms-font-size-regular primary-font-semibold ${
-                    disabled ? 'disabled' : ''
+                    isDisabled ? 'disabled' : ''
                   }`}
-                  disabled={disabled}
+                  disabled={isDisabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
                       <ReplyIcon fontSize="small" />

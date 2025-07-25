@@ -1,15 +1,43 @@
 import React from 'react';
 import { SimulatorLayout } from '../simulator-layout/simulator-layout';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import './campaign-jtbd-whatsapp-simulator-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import {
   MobileWhatsappSimulator,
   SimulatorMobileLayout,
+  ZonoMoneySimulator,
 } from '@zonofi/seller-tour-stack';
+import { useCampaignJTBDWhatsappSimulator } from './hooks/use-campaign-jtbd-whatsapp-simulator-screen';
+import { SimulatorScreenEnum } from './hooks/interface';
 
 export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
+  const {
+    changeToZonoMoneySimulator,
+    setSimulatorScreen,
+    simulatorScreen,
+    zonoMoneyUrl,
+  } = useCampaignJTBDWhatsappSimulator();
+
+  const renderSimulator = () => {
+    switch (simulatorScreen) {
+      case SimulatorScreenEnum.WHATSAPP:
+        return (
+          <MobileWhatsappSimulator
+            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+          />
+        );
+      case SimulatorScreenEnum.ZONOMONEY:
+        return <ZonoMoneySimulator zonoMoneyUrl={zonoMoneyUrl} />;
+      default:
+        return (
+          <MobileWhatsappSimulator
+            changeToZonoMoneySimulator={changeToZonoMoneySimulator}
+          />
+        );
+    }
+  };
   return (
     <SimulatorLayout
       leftHeading={'Publish on WhatsApp'}
@@ -18,7 +46,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
           src={SHARED_SVGS.LeftArrowBlack}
           alt=""
           onClick={() => {
-            navigate(-1);
+            setSimulatorScreen(SimulatorScreenEnum.WHATSAPP);
           }}
         />
       }
@@ -28,9 +56,7 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       }
       rightHeading={'Buyer Journey on WhatsApp'}
       rightBody={
-        <SimulatorMobileLayout>
-          <MobileWhatsappSimulator />
-        </SimulatorMobileLayout>
+        <SimulatorMobileLayout>{renderSimulator()}</SimulatorMobileLayout>
       }
     />
   );
