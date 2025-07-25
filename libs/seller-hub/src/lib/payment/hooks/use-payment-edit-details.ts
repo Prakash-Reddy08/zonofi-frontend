@@ -21,7 +21,7 @@ export const usePaymentEditDetails = () => {
   const paymentData: PaymentDetailsState = useAppSelector(
     getEditPaymentDetails
   );
-  const selctedInvoiceItems = useAppSelector(getSelectedItems);
+  const selectedInvoiceItems = useAppSelector(getSelectedItems);
 
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
   const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
@@ -78,7 +78,7 @@ export const usePaymentEditDetails = () => {
     }
 
     if (
-      isEmpty(selctedInvoiceItems) &&
+      isEmpty(selectedInvoiceItems) &&
       paymentData?.paymentInvoice?.length > 0
     ) {
       paymentData.paymentInvoice.forEach((invoice, index) => {
@@ -125,7 +125,7 @@ export const usePaymentEditDetails = () => {
     paymentDetails,
     uploadedMedia,
     paymentState,
-    selctedInvoiceItems,
+    selectedInvoiceItems,
     setUploadedMedia,
     handleFieldChange,
     handleBackState,

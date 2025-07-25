@@ -47,6 +47,7 @@ export const TouchableOpacity: React.FC<TouchableOpacityProps> = ({
 
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!disabled) {
+      event.stopPropagation();
       createRipple(event);
       onPress?.(event);
     }
