@@ -2,12 +2,9 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllGroupsQuery,
-  useLazyGetBeatPlanByRouteQuery,
-  useLazyGetBeatPlanByTeamMemberQuery,
   useLazyGetChannelMembersSentInviteQuery,
   CustomerGroupListItem,
   FolderItem,
-  getPaginationKey,
   getSearchKey,
   BeatPlanViewType,
   EpochScreenType,
@@ -23,6 +20,8 @@ import {
   useGetBeatPlansMutation,
   useGetCalenderBeatPlansMutation,
   ColumnConfig,
+  getAppliedFiltersByScreen,
+  SiftScreenEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   useReactTableCell,
@@ -80,6 +79,10 @@ export const useBeatPlan = () => {
   const [beatPlanListConfig, setBeatPlanListConfig] = useState<
     Record<any, ColumnConfig>
   >(beatPlanListViewConfig);
+
+  const appliedSiftFilters = useAppSelector(
+    getAppliedFiltersByScreen(SiftScreenEnum.BEAT_PLANS_SCREEN)
+  );
 
   const [warningModal, setWarningModal] = useState({
     open: false,

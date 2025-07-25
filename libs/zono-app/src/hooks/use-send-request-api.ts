@@ -11,6 +11,7 @@ import {
   useTrackEventMutation,
   TrackEventType,
   dispatch,
+  updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import { NavigationProp } from '@react-navigation/native';
 import { MessagePayload, MessageType } from '@zonofi/common';
@@ -18,7 +19,6 @@ import { usePublishMessage } from '@zonofi/chats-common';
 import { Strings } from '../constants';
 
 interface UseSendActionParams {
-  allSelectedItems: any[];
   navigation: NavigationProp<any>;
   successScreen?: string;
   trackeventType?: TrackEventType;
@@ -27,7 +27,6 @@ interface UseSendActionParams {
 }
 
 export const useSendAction = ({
-  allSelectedItems,
   navigation,
   successScreen = '',
   trackeventType,
@@ -82,9 +81,10 @@ export const useSendAction = ({
           type: ErrorVariants.WARNING,
         })
       );
+    } finally {
+      dispatch(updateAllSelectedItem({}));
     }
   }, [
-    allSelectedItems,
     channel,
     userDetails,
     dispatch,

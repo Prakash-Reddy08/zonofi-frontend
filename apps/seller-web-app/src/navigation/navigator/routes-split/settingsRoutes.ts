@@ -5,6 +5,7 @@ import {
   CampaignJTBDFacebookSimulatorScreen,
   CampaignTypeSelectionScreen,
   CampaignJTBDWhatsappSimulatorScreen,
+  CampaignJTBDCreation,
 } from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
@@ -152,19 +153,24 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.PREVIEW_FLOW.permissions,
   },
   {
+    value: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path,
+    element: CampaignJTBDCreation,
+    permissions: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.permissions,
+  },
+  {
     value: ALL_ROUTES.SIMULATOR_PAGE.path,
     element: CampaignTypeSelectionScreen,
     permissions: ALL_ROUTES.SIMULATOR_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.path,
+    value: ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path,
     element: CampaignJTBDWhatsappSimulatorScreen,
-    permissions: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.permissions,
+    permissions: ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.path,
+    value: ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path,
     element: CampaignJTBDFacebookSimulatorScreen,
-    permissions: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.permissions,
+    permissions: ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.permissions,
   },
 ];
 
