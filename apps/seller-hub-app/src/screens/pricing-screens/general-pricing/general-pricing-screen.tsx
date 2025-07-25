@@ -1,5 +1,7 @@
 import React from 'react';
+import './general-pricing-screen.scss';
 import {
+  View,
   CommonButton,
   FilterButton,
   ProductList,
@@ -14,7 +16,6 @@ import {
   ProductCardVariant,
   updateSelectedProducts,
 } from '@zonofi/zono-money-store';
-import './general-pricing-screen.scss';
 import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
 import { ReactComponent as BackArrow } from '@zonofi/svg-icons/back-arrow.svg';
 import { ReactComponent as ShareIcon } from '@zonofi/svg-icons/share.svg';
@@ -122,14 +123,14 @@ export const GeneralPricingScreen: React.FC = () => {
         onSelectProduct={onSelectProduct}
       />
       {Object.keys(updatedProducts).length > 0 && (
-        <div className="save-prices-btn">
+        <View className="save-general-prices-button">
           <CommonButton
             text="Save Prices"
             onPress={onSavePrices}
             loading={updateLoading}
             spinnerColor={'white'}
           />
-        </div>
+        </View>
       )}
       <SuccessModal
         open={successState}
