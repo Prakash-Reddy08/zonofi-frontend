@@ -21,8 +21,8 @@ export const useActiveCustomersList = () => {
     useLazyGetActiveCustomersQuery();
 
   const fetchActiveCustomers = useCallback(
-    ({ pageNo, pageSize }: { pageNo: number; pageSize: number }) => {
-      return getActiveCustomersApi({
+    (params: { pageNo: number; pageSize: number }) => {
+      getActiveCustomersApi({
         sellerWorkspaceId,
         startDate: moment(appliedDateRange.startDate)
           .startOf('day')
@@ -31,9 +31,8 @@ export const useActiveCustomersList = () => {
           .add(1, 'day')
           .startOf('day')
           .format('YYYY-MM-DD'),
-        pageNo,
-        pageSize,
-      }).unwrap();
+        ...params,
+      });
     },
     [appliedDateRange]
   );
@@ -57,8 +56,8 @@ export const useActiveCustomersList = () => {
     isError: activeCustomersApiResponse.isError,
     uniqueKey: 'inviteId',
     dependencies: [
-      appliedDateRange.startDate.toString(),
-      appliedDateRange.endDate.toString(),
+      appliedDateRange?.startDate.toString(),
+      appliedDateRange?.endDate.toString(),
     ],
   });
 

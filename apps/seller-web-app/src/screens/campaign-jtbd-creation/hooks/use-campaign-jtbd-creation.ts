@@ -537,6 +537,11 @@ export const useCampaignJtbdCreation = () => {
 
     if (campId && !_.isEmpty(campId)) {
       formData.append('id', campId);
+    } else if (
+      campaignData?.selectedCampaignId &&
+      !_.isEmpty(campaignData?.selectedCampaignId)
+    ) {
+      formData.append('id', campaignData?.selectedCampaignId);
     }
 
     //@ts-ignore
@@ -610,8 +615,10 @@ export const useCampaignJtbdCreation = () => {
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
+      onClickPublish(false);
       navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
     } else {
+      onClickPublish(false);
       setIsOpen(true);
     }
   };
