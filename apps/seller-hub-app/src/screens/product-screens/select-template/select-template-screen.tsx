@@ -41,20 +41,19 @@ export const SelectTemplateScreen = () => {
           generatePdfResponse={generatePDFResponse}
         />
       </BaseLayout>
-      {showPDFDrawer && (
-        <CommonModal
-          showHeader={false}
-          showDivider={false}
-          onLeftAction={() => setShowPDFDrawer(false)}
-          children={
-            <GeneratePDFContent
-              generatePdfApiResponse={generatePDFResponse}
-              onRetry={onGeneratePDF}
-              onClose={() => setShowPDFDrawer(false)}
-            />
-          }
-        />
-      )}
+      <CommonModal
+        isVisible={showPDFDrawer}
+        showHeader={false}
+        showDivider={false}
+        onLeftAction={() => setShowPDFDrawer(false)}
+        children={
+          <GeneratePDFContent
+            generatePdfApiResponse={generatePDFResponse}
+            onRetry={onGeneratePDF}
+            onClose={() => setShowPDFDrawer(false)}
+          />
+        }
+      />
     </>
   );
 };
