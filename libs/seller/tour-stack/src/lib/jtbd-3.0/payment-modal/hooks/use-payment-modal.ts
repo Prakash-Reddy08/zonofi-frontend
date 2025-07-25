@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { SHARED_PNGS } from '@zonofi/shared';
+import { SHARED_PNGS, TostMsg } from '@zonofi/shared';
 import {
+  ToastType,
   getWorkspaceId,
   useAppSelector,
   useLazyGetBusinessPlanDetailsQuery,
   useSubscribeMutation,
-  useUpgradePlanMutation,
 } from '@zonofi/seller-rtk-store';
 export interface Plan {
   id: string;
@@ -76,9 +76,18 @@ export const usePaymentModal = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [currentScreen, setCurrentScreen] =
     useState<SelectedScreen>('planSelection');
+  const [toastMsg, setToastMsg] = useState<
+    TostMsg & { extraComponents?: JSX.Element | null }
+  >({
+    toast: false,
+    toastType: ToastType.SUCCESS,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
   const [currency, setCurrency] = useState<AvailableCurrency>('INR');
   const [activeCustomers, setActiveCustomers] = useState(3000);
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>();
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
   const [subscribeAPI, subscribeAPIResponse] = useSubscribeMutation();
   const [plans, setPlans] = useState<Plan[]>(PLANS);
@@ -104,11 +113,6 @@ export const usePaymentModal = () => {
 
   const handlePlanSelect = (plan: Plan) => {
     setSelectedPlan(plan);
-    if (plan.id === 'corporate') {
-      // For corporate, just show contact us
-      return;
-    }
-    setCurrentScreen('purchasePlan');
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {
@@ -166,6 +170,10 @@ export const usePaymentModal = () => {
               plan.priceINR = currPlan?.price_brackets?.[0]?.price || 0;
               break;
             }
+            case 'corporate': {
+              plan.planCode = 'custom';
+              break;
+            }
             default:
               break;
           }
@@ -190,6 +198,35 @@ export const usePaymentModal = () => {
     });
   }, [selectedPlan]);
 
+  useEffect(() => {
+    if (!subscribeAPIResponse.isLoading && subscribeAPIResponse.isSuccess) {
+      if (
+        subscribeAPIResponse?.originalArgs?.body?.plan?.plan_code === 'custom'
+      ) {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.SUCCESS,
+          msg: subscribeAPIResponse?.data?.message || 'Email Sent Successful',
+          title: 'Success',
+        });
+      } else {
+        setCurrentScreen('purchasePlan');
+      }
+    } else if (
+      !subscribeAPIResponse.isLoading &&
+      subscribeAPIResponse.isError
+    ) {
+      console.log('subscribeAPIResponse: ', subscribeAPIResponse?.error);
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg:
+          (subscribeAPIResponse?.error as any)?.data?.message ||
+          'Something went wrong',
+        title: 'Error',
+      });
+    }
+  }, [subscribeAPIResponse]);
   return {
     currentScreen,
     setCurrentScreen,
@@ -205,5 +242,7 @@ export const usePaymentModal = () => {
     formatPrice,
     subscribeAPIResponse,
     handleSuggestPlan,
+    setToastMsg,
+    toastMsg,
   };
 };
