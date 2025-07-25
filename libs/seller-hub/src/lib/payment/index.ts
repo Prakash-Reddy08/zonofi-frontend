@@ -11,3 +11,4 @@ export * from './payment-invoice';
 export * from './payment-header';
 export * from './action-view';
 export * from './picker-input';
+export * from './payment-input';
