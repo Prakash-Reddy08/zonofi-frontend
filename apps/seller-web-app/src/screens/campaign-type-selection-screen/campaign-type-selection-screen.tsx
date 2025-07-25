@@ -10,7 +10,7 @@ import React, { useState } from 'react';
 import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
 
 interface CampaignTypeSelectionScreenProps {
   dummy?: never;
@@ -21,6 +21,7 @@ export const CampaignTypeSelectionScreen: React.FC<
 > = ({ dummy }) => {
   const navigate = useNavigate();
   const [open, setIsOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
   return (
     <>
@@ -101,6 +102,7 @@ export const CampaignTypeSelectionScreen: React.FC<
                       className="select-customers-container"
                       onClick={() => {
                         setIsPopupOpen(false);
+                        setDrawerOpen(true);
                       }}
                       style={{
                         ...globalStyles.flexColumnAlFlexStart,
@@ -128,6 +130,7 @@ export const CampaignTypeSelectionScreen: React.FC<
                       className="select-customers-container"
                       onClick={() => {
                         setIsPopupOpen(false);
+                        setDrawerOpen(true);
                       }}
                       style={{
                         ...globalStyles.flexColumnAlFlexStart,
@@ -183,6 +186,15 @@ export const CampaignTypeSelectionScreen: React.FC<
         </div>
       </div>
       {open && <PaymentModal setIsOpen={setIsOpen} />}
+      {drawerOpen && (
+        <SearchSelectCustomersDrawer
+          drawerOpen={drawerOpen}
+          onClose={() => {
+            setDrawerOpen(false);
+          }}
+          assignedCustomerIds={[]}
+        />
+      )}
     </>
   );
 };

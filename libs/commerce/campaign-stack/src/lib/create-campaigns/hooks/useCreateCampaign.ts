@@ -19,6 +19,7 @@ import {
   updateSearchActive,
   updateSearchKey,
   Product,
+  campaignInitialState,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -51,62 +52,6 @@ export interface fileData {
   data: any;
   fileName?: string;
 }
-
-const campaignInitialState: CampaignDataProps = {
-  customersIds: [],
-  selectedCampaignId: '',
-  draftCustomerIds: [],
-  draftProductIds: [],
-  productsIds: [],
-  assignedCustomerIds: [],
-  assignedProductIds: [],
-  assignedParsedCustomerIds: [],
-  assignedParsedProductIds: [],
-  campaignName: '',
-  campaignDescription: '',
-  templateDescription: '',
-  scheduleId: '',
-  campaignType: 'ORDER',
-  productView: 'LIST',
-  uri: '',
-  imageUri: '',
-  uploadFile: undefined,
-  fileError: false,
-  publishNow: false,
-  whatsAddEnabled: false,
-  scheduleEnable: false,
-  messages: [],
-  AddId: '',
-  postId: '',
-  startDate: '',
-  endDate: '',
-  startTime: '',
-  endTime: '',
-  totalCustomers: 0,
-  totalProducts: 0,
-  productList: [],
-  productsData: [],
-  dateError: '',
-  buttons: [],
-  headerDetails: {
-    campaignHeaderFormat: '',
-    headerText: '',
-    dataUrl: '',
-  },
-  footerText: '',
-  campaignFrequencyEnable: false,
-  campaignFrequency: {
-    startDate: '',
-    startTime: '',
-    repeatFrequency: '1',
-    repeatType: RepeatTypeEnum.DAY,
-    endDate: '',
-    weekDays: '',
-    triggerOnDay: '',
-    triggerOnWeekDay: '',
-    isTriggerOnDay: true,
-  },
-};
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
   const {
@@ -1031,7 +976,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setFileData,
     uploadedFileDetails,
     setUploadedFileDetails,
-    campaignInitialState,
     updatedCampaignId: createCampaignResponse?.data?.id,
     navigate,
     error,
