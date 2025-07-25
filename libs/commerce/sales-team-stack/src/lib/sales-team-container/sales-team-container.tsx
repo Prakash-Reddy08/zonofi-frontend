@@ -46,214 +46,213 @@ export const SalesTeamContainer: React.FC = () => {
     setSelectedId,
     startRecord,
     endRecord,
+    teamMemberList,
   } = useSalesTeamContainer();
 
   const navigate = useNavigate();
 
   const getColumnData = () => {
-    return fetchTeamMembersResponse?.data?.data?.map(
-      (eachSales: any, index) => {
-        const roleTitleRaw = eachSales?.teamMemberRole?.[0]?.title ?? '-';
+    return teamMemberList?.map((eachSales: any, index) => {
+      const roleTitleRaw = eachSales?.roletitle ?? '-';
 
-        const isValidRole = (Object.values(TeamRole) as string[]).includes(
-          roleTitleRaw
-        );
+      const isValidRole = (Object.values(TeamRole) as string[]).includes(
+        roleTitleRaw
+      );
 
-        const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
+      const roleTitle = isValidRole ? (roleTitleRaw as TeamRole) : null;
 
-        const roleColorClass = roleTitle
-          ? RoleStyles[roleTitle]
-          : {
-              backgroundColor: '#e5e7eb', // gray-200
-            };
+      const roleColorClass = roleTitle
+        ? RoleStyles[roleTitle]
+        : {
+            backgroundColor: '#e5e7eb', // gray-200
+          };
 
-        return {
-          sNo: (pageNo - 1) * pageSize + index + 1,
-          teamMember: (
-            <div className="sales-team-container-list">
-              <ZoAvatar
-                title={
-                  typeof eachSales?.name === 'string'
-                    ? eachSales?.name
-                    : 'Default Title'
-                }
-                shape="round"
-                variant={AvatarSizeVariants.LARGE}
-              />
-              <div className="sales-team-container-list-right">
-                <span className="sales-team-container-list-right-name primary-font-regular">
-                  {eachSales?.name}
+      return {
+        sNo: (pageNo - 1) * pageSize + index + 1,
+        teamMember: (
+          <div className="sales-team-container-list">
+            <ZoAvatar
+              title={
+                typeof eachSales?.name === 'string'
+                  ? eachSales?.name
+                  : 'Default Title'
+              }
+              shape="round"
+              variant={AvatarSizeVariants.LARGE}
+            />
+            <div className="sales-team-container-list-right">
+              <span className="sales-team-container-list-right-name primary-font-regular">
+                {eachSales?.name}
+              </span>
+              <div className="sales-team-container-list-right-below">
+                <span className="sales-team-container-list-right-below-mobile primary-font-regular">
+                  {`+91 ${eachSales?.mobile
+                    .replace(/^0/, '')
+                    .slice(2)
+                    .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
                 </span>
-                <div className="sales-team-container-list-right-below">
-                  <span className="sales-team-container-list-right-below-mobile primary-font-regular">
-                    {`+91 ${eachSales?.mobile
-                      .replace(/^0/, '')
-                      .slice(2)
-                      .replace(/(\d{5})(\d{5})/, '$1 $2')}`}
-                  </span>
-                  <span className="sales-team-container-list-right-below-code primary-font-regular">
-                    • Code:{eachSales?.employeeCode}
-                  </span>
-                </div>
+                <span className="sales-team-container-list-right-below-code primary-font-regular">
+                  • Code:{eachSales?.employeeCode}
+                </span>
               </div>
             </div>
-          ),
-          role: (
-            <span
-              className="sales-team-role primary-font-regular"
-              style={roleColorClass}
-            >
-              {eachSales?.teamMemberRole[0]?.title ?? '-'}
+          </div>
+        ),
+        role: (
+          <span
+            className="sales-team-role primary-font-regular"
+            style={roleColorClass}
+          >
+            {eachSales?.roletitle ?? '-'}
+          </span>
+        ),
+        plannedMeeting: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.plannedMeeting ?? '-'}
+          </span>
+        ),
+        achievedMeeting: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.acheivedMeeting ?? '-'}
+          </span>
+        ),
+        totalSales: (
+          <span className="sales-team-text primary-font-regular">
+            {eachSales?.TotalSales ?? '-'}
+          </span>
+        ),
+        beatPlan:
+          eachSales?.beatPlanning ?? 0 > 0 ? (
+            <span className="sales-team-beat-plan primary-font-semibold">
+              {eachSales?.beatPlanning ?? '-'}
             </span>
-          ),
-          plannedMeeting: (
-            <span className="sales-team-text primary-font-regular">
-              {eachSales?.plannedMeeting ?? '-'}
-            </span>
-          ),
-          achievedMeeting: (
-            <span className="sales-team-text primary-font-regular">
-              {eachSales?.acheivedMeeting ?? '-'}
-            </span>
-          ),
-          totalSales: (
-            <span className="sales-team-text primary-font-regular">
-              {eachSales?.TotalSales ?? '-'}
-            </span>
-          ),
-          beatPlan:
-            eachSales?.beatPlanning ?? 0 > 0 ? (
-              <span className="sales-team-beat-plan primary-font-semibold">
-                {eachSales?.beatPlanning ?? '-'}
-              </span>
-            ) : (
-              <span>
-                {eachSales?.beatPlansCount > 0 ? (
-                  <span className="sales-team-beat-plan-count primary-font-regular">
-                    {eachSales?.beatPlansCount}
-                  </span>
-                ) : (
-                  <Popup
-                    trigger={
-                      <span className="sales-team-beat-plan primary-font-semibold">
-                        +Assign
+          ) : (
+            <span>
+              {eachSales?.beatPlansCount > 0 ? (
+                <span className="sales-team-beat-plan-count primary-font-regular">
+                  {eachSales?.beatPlansCount}
+                </span>
+              ) : (
+                <Popup
+                  trigger={
+                    <span className="sales-team-beat-plan primary-font-semibold">
+                      +Assign
+                    </span>
+                  }
+                  open={popup}
+                  onOpen={() => {
+                    setPopup(true);
+                    setSelectedId(eachSales?.id);
+                    // getWorkspaceAuth({ workspaceId: item?.id });
+                  }}
+                  onClose={() => {
+                    setPopup(false);
+                  }}
+                  position={['bottom right']}
+                  on={['hover']}
+                  contentStyle={{ maxHeight: 350 }}
+                  closeOnDocumentClick
+                  nested
+                  arrow={false}
+                >
+                  {selectedId === eachSales?.id && (
+                    <div className="sales-team-assign-plan-container">
+                      <span
+                        className="sales-team-assign-plan-container-each primary-font-regular"
+                        onClick={() => {
+                          navigate(
+                            `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_ROUTE}?teamMemberId=${eachSales?.id}`
+                          );
+                        }}
+                      >
+                        Add BeatPlan By Routes
                       </span>
-                    }
-                    open={popup}
-                    onOpen={() => {
-                      setPopup(true);
-                      setSelectedId(eachSales?.id);
-                      // getWorkspaceAuth({ workspaceId: item?.id });
-                    }}
-                    onClose={() => {
-                      setPopup(false);
-                    }}
-                    position={['bottom right']}
-                    on={['hover']}
-                    contentStyle={{ maxHeight: 350 }}
-                    closeOnDocumentClick
-                    nested
-                    arrow={false}
-                  >
-                    {selectedId === eachSales?.id && (
-                      <div className="sales-team-assign-plan-container">
-                        <span
-                          className="sales-team-assign-plan-container-each primary-font-regular"
-                          onClick={() => {
-                            navigate(
-                              `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_ROUTE}?teamMemberId=${eachSales?.id}`
-                            );
-                          }}
-                        >
-                          Add BeatPlan By Routes
-                        </span>
-                        <span
-                          className="sales-team-assign-plan-container-each  primary-font-regular"
-                          onClick={() =>
-                            navigate(
-                              `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_CUSTOMER}?teamMemberId=${eachSales?.id}`
-                            )
-                          }
-                        >
-                          Add BeatPlan By Customers
-                        </span>
-                      </div>
-                    )}
-                  </Popup>
-                )}
-              </span>
-            ),
-          action: (
-            <KebabMenu
-              options={[
-                {
-                  icon: SHARED_SVGS.EditIcon,
-                  text: 'Edit',
-                  onClick: () => {
-                    setAddSalesTeamDetails((prev) => ({
-                      ...prev,
-                      name: eachSales?.name ?? '',
-                      mobile: eachSales?.mobile.slice(3) ?? '',
-                      email: eachSales?.email ?? '',
-                      code: eachSales?.employeeCode ?? '',
-                      role: eachSales?.teamMemberRole[0]?.title ?? '',
-                    }));
-                    setOpenMemberDrawer({
-                      open: true,
-                      drawer: 'Edit',
-                    });
-                  },
-                  fontColor: 'black',
-                  className: 'kebab-menu-each-option',
-                },
-                {
-                  icon: eachSales?.isActive
-                    ? SHARED_SVGS.SuspendAccessIcon
-                    : SHARED_SVGS?.GreenCheckIcon,
-                  text: eachSales?.isActive ? 'Suspend Access' : 'Re-Active',
-                  onClick: () => {
-                    updateTeamMemberAccessFn(
-                      eachSales?.employeeCode,
-                      eachSales?.isActive
-                    );
-                  },
-                  fontColor: eachSales?.isActive ? '#DD360C' : '#07bc0c',
-                },
-                {
-                  icon: SHARED_SVGS.DeleteIcon,
-                  text: 'Delete',
-                  onClick: () => {
-                    setWarningModal({
-                      open: true,
-                      heading: `Delete TeamMember`,
-                      description: `Are you sure you want to proceed delete ${eachSales?.name}?`,
-
-                      onClick: () => {
-                        updateTeamMemberAccessFn(
-                          eachSales?.id,
-                          eachSales?.isActive,
-                          'delete'
-                        );
-                      },
-                      varient: 'delete',
-                    });
-                  },
-                  fontColor: '#DD360C',
-                },
-              ]}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-              }}
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-              }}
-            />
+                      <span
+                        className="sales-team-assign-plan-container-each  primary-font-regular"
+                        onClick={() =>
+                          navigate(
+                            `${PRINCIPAL_COMMERCE_APP_ROUTES?.FIELD_OPS_BEAT_PLAN_CUSTOMER}?teamMemberId=${eachSales?.id}`
+                          )
+                        }
+                      >
+                        Add BeatPlan By Customers
+                      </span>
+                    </div>
+                  )}
+                </Popup>
+              )}
+            </span>
           ),
-        };
-      }
-    );
+        action: (
+          <KebabMenu
+            options={[
+              {
+                icon: SHARED_SVGS.EditIcon,
+                text: 'Edit',
+                onClick: () => {
+                  setAddSalesTeamDetails((prev) => ({
+                    ...prev,
+                    name: eachSales?.name ?? '',
+                    mobile: eachSales?.mobile.slice(3) ?? '',
+                    email: eachSales?.email ?? '',
+                    code: eachSales?.employeeCode ?? '',
+                    role: eachSales?.teamMemberRole[0]?.title ?? '',
+                  }));
+                  setOpenMemberDrawer({
+                    open: true,
+                    drawer: 'Edit',
+                  });
+                },
+                fontColor: 'black',
+                className: 'kebab-menu-each-option',
+              },
+              {
+                icon: eachSales?.isActive
+                  ? SHARED_SVGS.SuspendAccessIcon
+                  : SHARED_SVGS?.GreenCheckIcon,
+                text: eachSales?.isActive ? 'Suspend Access' : 'Re-Active',
+                onClick: () => {
+                  updateTeamMemberAccessFn(
+                    eachSales?.employeeCode,
+                    eachSales?.isActive
+                  );
+                },
+                fontColor: eachSales?.isActive ? '#DD360C' : '#07bc0c',
+              },
+              {
+                icon: SHARED_SVGS.DeleteIcon,
+                text: 'Delete',
+                onClick: () => {
+                  setWarningModal({
+                    open: true,
+                    heading: `Delete TeamMember`,
+                    description: `Are you sure you want to proceed delete ${eachSales?.name}?`,
+
+                    onClick: () => {
+                      updateTeamMemberAccessFn(
+                        eachSales?.id,
+                        eachSales?.isActive,
+                        'delete'
+                      );
+                    },
+                    varient: 'delete',
+                  });
+                },
+                fontColor: '#DD360C',
+              },
+            ]}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+          />
+        ),
+      };
+    });
   };
   return (
     <>
