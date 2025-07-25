@@ -14,7 +14,7 @@ export const manifestForPlugIn = {
     'apple-touch-icon.png',
   ],
   manifest: {
-    name: 'Zotok Seller Hub',
+    name: process.env['NX_SELLER_HUB_SHORTCUT'],
     short_name: 'Zotok Seller Hub',
     description: 'Seller Hub PWA App',
     icons: [
