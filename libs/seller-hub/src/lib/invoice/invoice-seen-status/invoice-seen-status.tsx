@@ -29,16 +29,17 @@ export const InvoiceSeenStatus: React.FC<{
         };
       default:
         return {
-          img: '-',
           text: '-',
-          classSuffix: '-',
+          classSuffix: 'default',
         };
     }
   }, [messageStatus]);
 
   return (
     <View className="invoice-seen-status">
-      <img src={statusDetails.img} alt="" />
+      {statusDetails?.img && (
+        <img src={statusDetails.img} alt={statusDetails.text} />
+      )}
       <Text
         className={`invoice-seen-status-text-${statusDetails.classSuffix} font-semibold`}
       >

@@ -50,6 +50,28 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
         <View className="invoice-card-content-header">
           <View className="invoice-card-content-header-top">
             <View className="invoice-card-content-header-top-left">
+              {showSelection &&
+                (isSelected ? (
+                  <Checked
+                    className="invoice-card-content-header-top-left-checkbox"
+                    color={'#000000'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(invoiceItem));
+                    }}
+                  />
+                ) : (
+                  <Checkbox
+                    className="invoice-card-content-header-top-left-checkbox"
+                    color={'#ffffff'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(invoiceItem));
+                    }}
+                  />
+                ))}
               <img
                 src={SVGS.InvoicePending}
                 alt="invoice pending"

@@ -50,6 +50,9 @@ export const InvoiceListScreen: React.FC = () => {
     isCustomerSearchApiLoading,
     isLoading,
     setFilterIndex,
+    selectInvoice,
+    setSelectInvoice,
+    handleSendBulkInvoice,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -136,46 +139,23 @@ export const InvoiceListScreen: React.FC = () => {
       }}
       screenProps={{ onScroll }}
     >
-      {isLoading ? (
-        <ListSkeleton />
-      ) : (
-        <>
-          <ChipFilters sections={chips} />
-          <View className="invoice-list-content">
-            {isEmpty(invoiceData) && (
-              <EmptyStateView
-                imageSrc={emptyStateMap[lastPath as string]?.image}
-                message={emptyStateMap[lastPath as string]?.message}
-              />
-            )}
-            {['invoiceId', 'customerId'].includes(
-              searchParameter?.parameterId
-            ) &&
-              searchParameter?.value.length > 0 &&
-              searchResult && (
-                <Text className="invoice-list-content-search-result font-regular">
-                  {searchResult?.length} result
-                  {searchResult?.length > 1 ? 's' : ''} found for "
-                  <Text className="font-semibold">
-                    {searchParameter?.value}
-                  </Text>
-                  "
-                </Text>
-              )}
-
-            {(dataToRender as Invoice[])?.map((invoiceItem: Invoice) => (
-              <InvoiceCard
-                key={invoiceItem.id}
-                invoiceItem={invoiceItem}
-                onInvoiceItemPress={onInvoiceItemPress}
-              />
-            ))}
-
-            <View ref={lastItemRef} />
-            {pageNo > 1 && isPageLoading && <SpinnerLoader />}
-          </View>
-        </>
-      )}
+      <InvoiceList
+        isLoading={isLoading}
+        invoiceData={invoiceData}
+        chips={chips}
+        emptyStateMap={emptyStateMap}
+        lastPath={lastPath}
+        searchParameter={searchParameter}
+        searchResult={searchResult}
+        dataToRender={dataToRender}
+        onInvoiceItemPress={onInvoiceItemPress}
+        lastItemRef={lastItemRef}
+        pageNo={pageNo}
+        isPageLoading={isPageLoading}
+        selectInvoice={selectInvoice}
+        setSelectInvoice={setSelectInvoice}
+        handleSendBulkInvoice={handleSendBulkInvoice}
+      />
     </BaseLayout>
   );
 };
