@@ -15,6 +15,9 @@ export const supportUserManageAccessConfig: Record<
   expiryDate: {
     name: 'Expiry Date',
   },
+  accountStatus: {
+    name: 'Account Status',
+  },
   action: {
     name: '',
     field: 'component',

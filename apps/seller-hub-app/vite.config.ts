@@ -4,7 +4,6 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 import path from 'path';
 import svgr from 'vite-plugin-svgr';
-import { readFileSync } from 'fs';
 
 export const manifestForPlugIn = {
   registerType: 'autoUpdate',
@@ -37,9 +36,9 @@ export const manifestForPlugIn = {
     ],
     theme_color: '#ffffff',
     background_color: '#ffffff',
+    start_url: '/seller/',
+    scope: '/seller/',
     display: 'standalone',
-    scope: '/',
-    start_url: '/',
     orientation: 'portrait',
   },
   devOptions: {
@@ -55,10 +54,6 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 4200,
-    https: {
-      key: readFileSync(path.resolve(__dirname, './cert.key')),
-      cert: readFileSync(path.resolve(__dirname, './cert.crt')),
-    },
     fs: {
       allow: [
         path.resolve(__dirname, '../../libs'),

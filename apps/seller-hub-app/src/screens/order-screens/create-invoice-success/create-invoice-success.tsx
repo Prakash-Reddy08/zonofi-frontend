@@ -63,7 +63,7 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
               Go To WhatsApp
             </Text>
           </View>
-          <View
+          {/* <View
             className="create-invoice-success-container-button-share"
             onPress={handleShare}
           >
@@ -71,7 +71,7 @@ export const CreateInvoiceSucessScreen: React.FC = () => {
             <Text className="create-invoice-success-container-button-share-text font-semibold">
               Share
             </Text>
-          </View>
+          </View> */}
         </View>
       </View>
     </View>

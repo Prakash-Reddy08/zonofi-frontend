@@ -39,6 +39,7 @@ export const AssignTeamMemberScreen: React.FC<
     isLoading,
     onListEndReached,
     totalTeamMembers,
+    resetPageNo,
   } = useAssignMember(inviteId);
 
   const onGoBack = () => {
@@ -47,6 +48,7 @@ export const AssignTeamMemberScreen: React.FC<
       screen: ZONOAPPROUTES.THREAD_SCREEN,
       params: { refetch: true },
     });
+    resetPageNo();
   };
 
   useEffect(() => {

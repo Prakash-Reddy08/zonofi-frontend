@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -11,7 +11,6 @@ import {
   CatalogueView,
   defaultDateRangeValue,
   LoadingScreen,
-  SELLER_HUB_LOGIN_ROUTES,
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
 } from '@zonofi/seller-hub';
@@ -35,6 +34,7 @@ import {
   AcceptPaymentsScreen,
   PaymentDetailsScreen,
   LoginSignupScreen,
+  InvoiceListScreen,
 } from '../../screens';
 import {
   dispatch,
@@ -58,6 +58,7 @@ import {
   useLazyGetUserPermissionsQuery,
   updateUserPermissions,
   authenticate,
+  logOut,
 } from '@zonofi/zono-money-store';
 import { isEmpty } from 'lodash';
 
@@ -83,28 +84,46 @@ export const AppNavigator: React.FC = () => {
   const userPermissions = useAppSelector(getUserAuthPermissions);
   const [getUserPermissionsReq] = useLazyGetUserPermissionsQuery();
   const workspace = useAppSelector(getSellerWorkspaceId);
+  const originalUrlPath = useRef<string | null>(null);
+
+  const [shouldClearParamsAfterAuth, setShouldClearParamsAfterAuth] =
+    useState(false);
+  const [originalPathBeforeLogout, setOriginalPathBeforeLogout] =
+    useState<string>('');
 
   console.log('Navigator State:', {
     isAuthenticated,
     isLoading: fetchWorkspacesRes.isLoading,
     workspace,
   });
-  const clearParams = () => {
-    const newParams = new URLSearchParams(searchParams);
 
+  const targetPath = useMemo(() => {
+    const newParams = new URLSearchParams(searchParams);
     // Remove the ones you don’t want
     newParams.delete('token');
     newParams.delete('sellerWorkspaceId');
 
     // Navigate to same path with cleaned query
-    navigate(`${location.pathname}?${newParams.toString()}`, { replace: true });
+    const targetPath = originalUrlPath?.current
+      ? undefined
+      : `${originalUrlPath.current}?${newParams.toString()}`;
+    return targetPath;
+  }, [originalPathBeforeLogout]);
+
+  const clearParams = () => {
+    if (targetPath) navigate(targetPath, { replace: true });
   };
 
   useEffect(() => {
     if (queryToken) {
+      if (!originalUrlPath?.current) {
+        originalUrlPath.current = location?.pathname;
+      }
+      setOriginalPathBeforeLogout(location?.pathname);
+      dispatch(logOut());
       dispatch(OnGuestUserAuthenticated(queryToken));
-      // dispatch(authenticate());
-      navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+      setShouldClearParamsAfterAuth(true);
+      dispatch(authenticate());
     }
     if (teamMemberId) {
       dispatch(updateTeamMemberId(teamMemberId));
@@ -112,35 +131,25 @@ export const AppNavigator: React.FC = () => {
     if (customerId) {
       dispatch(updateCustomerId(customerId));
     }
-    clearParams();
   }, [queryToken, teamMemberId, customerId]);
 
   useEffect(() => {
     if (token && isAuthenticated) {
-      if (isEmpty(userPermissions)) {
-        getUserPermissionsReq()
-          ?.unwrap()
-          ?.then((response) => {
-            if (!isEmpty(response)) {
-              console.log('permissions response', response);
-              dispatch(updateUserPermissions(response || []));
-            }
-          });
-      }
-
       (async () => {
-        if (isEmpty(workspace)) {
+        if (!workspace || isEmpty(workspace)) {
+          console.log('calling workspace API with token : ', token);
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
             console.log('workspaces response : ', workspaces);
-            dispatch(updateWorkspace(workspaces[0]));
+            dispatch(updateWorkspace(workspaces?.[0]));
+            dispatch(authenticate());
             console.log('authenticating user : ', workspaces);
           } else {
             console.log('going to unauthorized screen');
-            navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
+            // navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
-            workspaceId: String(sellerWorkspaceId),
+            workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
             module: ConfigModule.CATALOGUE,
             rollback: false,
           })
@@ -154,8 +163,25 @@ export const AppNavigator: React.FC = () => {
             });
         }
       })();
+      if (isEmpty(userPermissions)) {
+        getUserPermissionsReq()
+          ?.unwrap()
+          ?.then((response) => {
+            if (!isEmpty(response)) {
+              console.log('permissions response', response);
+              dispatch(updateUserPermissions(response || []));
+            }
+          });
+      }
     }
-  }, [sellerWorkspaceId, token, userPermissions, isAuthenticated]);
+  }, [sellerWorkspaceId, token, userPermissions, workspace, isAuthenticated]);
+
+  useEffect(() => {
+    if (shouldClearParamsAfterAuth && isAuthenticated && !isEmpty(workspace)) {
+      clearParams();
+      setShouldClearParamsAfterAuth(false); // Reset the flag
+    }
+  }, [shouldClearParamsAfterAuth, isAuthenticated, workspace]);
 
   useEffect(() => {
     const handleOrientationChange = () => {
@@ -192,13 +218,6 @@ export const AppNavigator: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    console.log('isAuthenticated, workspace : ', {
-      isAuthenticated,
-      workspace,
-    });
-  }, [isAuthenticated, workspace]);
-
   if (fetchWorkspacesRes.isLoading && !isAuthenticated && isEmpty(workspace)) {
     return <LoadingScreen />;
   }
@@ -211,9 +230,14 @@ export const AppNavigator: React.FC = () => {
             path={'/'}
             element={
               <Navigate
-                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                to={
+                  originalUrlPath?.current ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST
+                }
                 replace
-                state={{ from: location }}
+                state={{
+                  replace: true,
+                  state: { refUrl: location.pathname + location.search },
+                }}
               />
             }
           />
@@ -221,12 +245,18 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.LOGIN}
             element={
               <Navigate
-                to={SELLER_WEBAPP_ROUTES.ORDERS_LIST}
+                to={
+                  originalUrlPath?.current ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST
+                }
                 replace
-                state={{ from: location }}
+                state={{
+                  replace: true,
+                  state: { refUrl: location.pathname + location.search },
+                }}
               />
             }
           />
+          <Route path={'*'} element={<UnauthorizedScreen />} />
           {/* Customers route */}
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
@@ -321,6 +351,10 @@ export const AppNavigator: React.FC = () => {
           >
             <Route path=":paymentId" element={<PaymentDetailsScreen />} />
           </Route>
+          <Route
+            path={SELLER_WEBAPP_ROUTES.INVOICES_LIST}
+            element={<InvoiceListScreen />}
+          />
         </>
       )}
 
@@ -335,6 +369,14 @@ export const AppNavigator: React.FC = () => {
           <Route path={'*'} element={<LoadingScreen />} />
         )} */}
 
+      {isAuthenticated &&
+        isEmpty(workspace) &&
+        fetchWorkspacesRes?.isLoading && (
+          <Route
+            path={SELLER_WEBAPP_ROUTES.LOGIN}
+            element={<LoadingScreen />}
+          />
+        )}
       {!isAuthenticated && (
         <>
           <Route
@@ -351,7 +393,10 @@ export const AppNavigator: React.FC = () => {
               <Navigate
                 to={SELLER_WEBAPP_ROUTES.LOGIN}
                 replace
-                state={{ from: location }}
+                state={{
+                  replace: true,
+                  state: { refUrl: location.pathname + location.search },
+                }}
               />
             }
           />

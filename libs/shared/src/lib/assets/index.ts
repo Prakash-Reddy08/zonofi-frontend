@@ -613,6 +613,7 @@ import GreenSquareOutlined from './svgs/green-square-outlined.svg';
 import GreenDiamondFill from './svgs/green-diamond-fill.svg';
 import YellowCircleFill from './svgs/yellow-circle-fill.svg';
 import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
+import DeleteFilesImage from './pngs/delete-files-image.png';
 import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
 import PieIcon from './svgs/pie-icon.svg';
@@ -652,6 +653,8 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+import SendBlueIcon from './svgs/send-blue-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -768,6 +771,7 @@ export const SHARED_PNGS = {
   CaptureOrdersImage,
   ProductsTooltipImage,
   WelcomeScreenMask,
+  DeleteFilesImage,
   PreviewFlowImage,
   ExcelView,
   ThumbnailView,
@@ -1310,6 +1314,7 @@ export const SHARED_SVGS = {
   BackBlueIcon,
   StickersBlueIcon,
   AddMediaIcon,
+  SendBlueIcon,
 };
 
 export * from './svgs/sidebar-icons';
