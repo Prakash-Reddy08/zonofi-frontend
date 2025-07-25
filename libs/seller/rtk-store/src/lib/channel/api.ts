@@ -44,6 +44,8 @@ import {
   GetRoutesSegmentsResponse,
   GetRoutesSegmentsRequest,
   WhatsappWebhookRequest,
+  SendWhatsappMessageResponse,
+  SendWhatsappMessageRequest,
 } from './model';
 import {
   commsSlice,
@@ -749,16 +751,15 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
-    whatsappWebhook: builder.mutation<
-      {
-        message: string;
-      },
-      WhatsappWebhookRequest
+    sendWhatsappMessage: builder.mutation<
+      SendWhatsappMessageResponse,
+      SendWhatsappMessageRequest
     >({
       query: (args) => ({
-        url: `bot/api/v1/redington-webhook`,
+        url: `hub/bot/api/v1/zotok-mock`,
         method: 'POST',
-        body: args,
+        params: args.params,
+        body: args.body,
       }),
     }),
   }),
@@ -801,5 +802,5 @@ export const {
   useLazyGetDynamicSegmentsQuery,
   useLazyGetMediaFromRedingtonQuery,
   useLazyGetRoutesSegmentsQuery,
-  useWhatsappWebhookMutation,
+  useSendWhatsappMessageMutation,
 } = communicationApi;

@@ -1,16 +1,21 @@
 import React from 'react';
-import { useWhatsappChatSimulator } from './hooks/use-whatsapp-chat-simulator';
 import { chatStyles } from '@zonofi/chats-common';
-import { colors, displayDateTime } from '@zonofi/common';
+import { colors, displayDateTime, MessageEnvelope } from '@zonofi/common';
 import { WhatsappChatItem } from './components';
 import './whatsapp-chat-simulator.scss';
 
-export const WhatsappChatSimulator: React.FC = () => {
-  const { groupedMessages } = useWhatsappChatSimulator();
+interface WhatsappChatSimulatorProps {
+  chatContainerRef: React.MutableRefObject<HTMLDivElement | null>;
+  groupedMessages: any[];
+}
 
+export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
+  chatContainerRef,
+  groupedMessages,
+}) => {
   return (
-    <div className="whatsapp-chat-simulator">
-      {groupedMessages.map((item) => {
+    <div className="whatsapp-chat-simulator" ref={chatContainerRef}>
+      {groupedMessages.map((item: MessageEnvelope) => {
         if (typeof item === 'string') {
           return (
             <div
@@ -24,7 +29,6 @@ export const WhatsappChatSimulator: React.FC = () => {
             </div>
           );
         } else {
-          //return Custom MessageItem component
           return <WhatsappChatItem envelope={item} />;
         }
       })}

@@ -56,6 +56,7 @@ export const getInvoiceIssueStatus = (status: string) => {
       return startCase(status);
   }
 };
+
 export const getInvoiceIssueStatusStyle = (status: string) => {
   switch (status) {
     case IssueStatusEnum.OPEN:
