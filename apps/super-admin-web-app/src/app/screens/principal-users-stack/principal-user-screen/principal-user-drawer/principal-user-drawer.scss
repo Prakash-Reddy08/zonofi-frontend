@@ -1,0 +1,27 @@
+.principal-user-drawer-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  flex: 1;
+}
+.add-principal-modal-header {
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  align-items: center;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.add-principal-modal-super-body {
+  &-item {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    margin: 6px;
+  }
+}
