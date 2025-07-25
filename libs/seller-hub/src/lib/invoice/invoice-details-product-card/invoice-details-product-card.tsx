@@ -4,6 +4,7 @@ import { Text, View } from '../../common';
 import { InvoiceLine } from '@zonofi/zono-money-store';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { Divider } from '../../components';
+import { ReactComponent as OfferIcon } from '@zonofi/svg-icons/offer.svg';
 
 interface InvoiceDetailsProductCardProps {
   invoiceDetailsItem: InvoiceLine;
@@ -16,9 +17,12 @@ export const InvoiceDetailsProductCard: React.FC<
       <Text className="invoice-details-product-card-sku">
         {invoiceDetailsItem?.skuCode}
       </Text>
-      <Text className="invoice-details-product-card-title">
-        {invoiceDetailsItem?.productTitle}
-      </Text>
+      <View className="invoice-details-product-card-title">
+        <Text className="invoice-details-product-card-title-text font-semibold">
+          {invoiceDetailsItem?.productTitle}
+        </Text>
+        <OfferIcon width={16} height={16} />
+      </View>
       <View className="invoice-details-product-card-data">
         <Text className="invoice-details-product-card-data-bp font-regular">
           Buying Price:{' '}

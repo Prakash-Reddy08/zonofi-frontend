@@ -14,7 +14,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, style }) => {
   return (
     <View className={`status-badge ${style.backgroundClass}`}>
       <Text className={`status-text font-medium ${style.textClass}`}>
-        {status}
+        {status || ''}
       </Text>
     </View>
   );

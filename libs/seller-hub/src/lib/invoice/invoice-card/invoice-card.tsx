@@ -82,7 +82,9 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                   <Checked
                     className="invoice-card-content-header-top-left-checkbox"
                     color={'#000000'}
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       dispatch(updateSelectedItemsMap(invoiceItem));
                     }}
                   />
@@ -90,7 +92,9 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                   <Checkbox
                     className="invoice-card-content-header-top-left-checkbox"
                     color={'#ffffff'}
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       dispatch(updateSelectedItemsMap(invoiceItem));
                     }}
                   />
