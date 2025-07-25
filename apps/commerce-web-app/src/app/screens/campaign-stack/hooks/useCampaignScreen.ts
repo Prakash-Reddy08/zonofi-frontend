@@ -248,6 +248,11 @@ export const useCampaingScreen = () => {
           },
           icon: SHARED_SVGS.ShareIcon,
         },
+        {
+          text: 'Delete',
+          onClick: () => {},
+          icon: SHARED_SVGS.DeleteIcon,
+        },
       ],
       optionsForNotPublished: [
         ...(isUserPermittedToPublishCampaign && customersCount > 0
