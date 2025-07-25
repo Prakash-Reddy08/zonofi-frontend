@@ -29,8 +29,7 @@
   overflow: hidden;
 }
 
-// Header styles
-.modal-header {
+.pricing-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -160,6 +159,7 @@
       mask-composite: exclude;
       -webkit-mask-composite: xor;
       pointer-events: none;
+      z-index: 1;
     }
   }
 
@@ -173,6 +173,7 @@
     padding: 4px 8px;
     border-radius: 4px;
     font-size: 12px;
+    z-index: 2;
   }
 
   .discount-badge {

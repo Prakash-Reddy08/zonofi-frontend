@@ -1,9 +1,9 @@
-import { AvailableCurrency, Plan } from './payment-modal';
 import { PlanCard } from './plan-card';
 import React from 'react';
 import './payment-failed.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { Plan, AvailableCurrency } from './hooks/use-payment-modal';
 interface PaymentFailedProps {
   plan: Plan;
   currency: AvailableCurrency;
@@ -31,7 +31,8 @@ export const PaymentFailed: React.FC<PaymentFailedProps> = ({
               We couldn't process your payment.
             </div>
             <div className="payment-failed-error-container primary-font-regular">
-              We couldn't process your payment.
+              Check your connection, payment details, or try another method.
+              Contact support if it persists.
             </div>
           </div>
           <ZoButton
