@@ -108,7 +108,7 @@
   &::-webkit-scrollbar {
     display: none;
   }
-  scrollbar-width: none;
+  scrollbar-width: thin;
   -ms-overflow-style: none;
 
   &-card {
