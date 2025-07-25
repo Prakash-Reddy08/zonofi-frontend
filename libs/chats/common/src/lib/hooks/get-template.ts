@@ -67,6 +67,10 @@ import {
   replacePlaceholders,
 } from '../functions';
 
+interface MenuItem {
+  title: string;
+  description: string;
+}
 interface TemplateButtons {
   type: TemplateButtonTypeEnum;
   text: string;
@@ -77,6 +81,7 @@ interface TemplateButtons {
   disabled?: boolean;
   permissions: string[];
   navigateTo?: string;
+  menuItems?: MenuItem[];
 }
 
 interface ButtonPayload {
@@ -254,6 +259,13 @@ const getButtonsFromInteractiveTemplate = (
       permissions: [],
       onPress: () => {},
       disabled: true,
+      menuItems: listAction.sections[0].rows.map(
+        ({ title, description }) =>
+          ({
+            title,
+            description,
+          } as MenuItem)
+      ),
     };
     return [button];
   } else if (

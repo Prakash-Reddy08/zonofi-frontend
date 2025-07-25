@@ -45,7 +45,7 @@ export const useSignUpNow = ({
   const [isLoginScreen, setIsLoginScreen] = useState<boolean>(
     location.pathname === '/login'
   );
-
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loginVal, setLoginVal] = useState<string>();
   const [otpToLogin, setOtpToLogin] = useState<string>('');
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
@@ -60,7 +60,6 @@ export const useSignUpNow = ({
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
-  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const [timer, setTimer] = useState<number>(120);
   const [resendEnabled, setResendEnabled] = useState<boolean>(false);
@@ -187,6 +186,7 @@ export const useSignUpNow = ({
   const onVerifyOtp = useCallback(() => {
     // Only allow email on login screen
     if (sellerDetails.isEmail && isLoginScreen) {
+      setIsLoading(true);
       verifyOtpAPI({
         authChannel: 'email' as AuthChannel,
         email: loginVal,
@@ -194,6 +194,7 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     } else {
+      setIsLoading(true);
       // For non-login screens, always use mobile
       verifyOtpAPI({
         authChannel: 'mobile' as AuthChannel,
@@ -267,9 +268,10 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      setIsLoading(false);
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
-      } else if (isLoginScreen) {
+      } else {
         // Encrypt sensitive data before redirect
         if (sellerDetails.isEmail) {
           onUpdateValue('emailId', loginVal || '');
@@ -280,22 +282,6 @@ export const useSignUpNow = ({
           dispatch(
             updateUserRoles(verifyOtpAPIResponse?.data?.workspaceRoles ?? [])
           );
-
-        if (verifyOtpAPIResponse?.data?.role === 'admin') {
-          dispatch(authenticate());
-          navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
-        } else {
-          if (
-            !['support', 'admin'].includes(verifyOtpAPIResponse?.data?.role)
-          ) {
-            getUserPermissions()?.then((res) => {
-              console.log('permissions res from use-signup-now: ', res);
-            });
-          } else {
-            console.log('getUserPermissions called from use-signup-now');
-            getUserPermissions();
-          }
-        }
 
         const dataToTransfer = verifyOtpAPIResponse?.data;
         dispatch(onAuthSuccess(dataToTransfer));
@@ -312,7 +298,6 @@ export const useSignUpNow = ({
         console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
         dispatch(authenticate());
-        navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
       }
     }
   }, [verifyOtpAPIResponse]);
@@ -467,5 +452,6 @@ export const useSignUpNow = ({
     setIsLoginScreen,
     handleInputChange,
     handleKeyDown,
+    isLoading,
   };
 };

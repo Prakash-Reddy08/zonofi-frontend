@@ -120,7 +120,7 @@ export const useSettings = () => {
   const getDataFromPrefAndUpdateStore = async () => {
     //@ts-ignore
     const pref = await window.electron.getPreferences();
-    const workspaceIdPref = workspaceId || pref?.userData?.workspaceId;
+    const workspaceIdPref = pref?.userData?.workspaceId;
     // @ts-ignore
     window.electron?.getPreferences()?.then((pref) => {
       console.log('Preferences Response:', pref);
@@ -241,7 +241,7 @@ export const useSettings = () => {
     let isSalesDateUpdated = false;
     //@ts-ignore
     const pref = await window.electron.getPreferences();
-    const workspaceIdPref = workspaceId || pref?.userData?.workspaceId;
+    const workspaceIdPref = pref?.userData?.workspaceId;
 
     try {
       //@ts-ignore

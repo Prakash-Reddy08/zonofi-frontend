@@ -9,6 +9,7 @@ import { TypedUseSelectorHook, useSelector } from 'react-redux';
 import { orderDataSlice } from '../order';
 import { dateStateSlice } from '../date/date-slice';
 import { productSlice } from '../product';
+import { paymentSlice } from '../payment/payment-slice';
 
 const persistConfig = {
   key: 'root',
@@ -20,6 +21,7 @@ const persistConfig = {
     orderDataSlice.name,
     dateStateSlice.name,
     productSlice.name,
+    paymentSlice.name,
   ],
 };
 

@@ -1,0 +1,52 @@
+import { AvailableCurrency, Plan } from './payment-modal';
+import { PlanCard } from './plan-card';
+import React from 'react';
+import './payment-failed.scss';
+import { ZoButton } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
+interface PaymentFailedProps {
+  plan: Plan;
+  currency: AvailableCurrency;
+}
+
+export const PaymentFailed: React.FC<PaymentFailedProps> = ({
+  plan,
+  currency,
+}) => {
+  const formattedPrice =
+    currency === 'INR'
+      ? `₹${plan.priceINR.toLocaleString()}`
+      : `$${(plan.priceINR / 80).toLocaleString()}`;
+
+  return (
+    <div className="payment-failed-modal">
+      <div className="header primary-font-bold">Payment Failed</div>
+      <div className="content">
+        <PlanCard plan={plan} isSuccess={false} price={formattedPrice} />
+        <div className="failed-info">
+          <img width={200} src={SHARED_SVGS.ConnectError} alt="" />
+          <div className="failed-text">
+            <div className="primary-font-semibold">Payment Failed!</div>
+            <div className="primary-font-regular">
+              We couldn't process your payment.
+            </div>
+            <div className="payment-failed-error-container primary-font-regular">
+              We couldn't process your payment.
+            </div>
+          </div>
+          <ZoButton
+            label={'Retry Payment'}
+            onClick={() => {}}
+            className="payment-failed-setup-btn"
+          />
+          <ZoButton
+            label={'Continue Without Payment'}
+            onClick={() => {}}
+            variant={'secondary'}
+            className="payment-failed-explore-btn"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

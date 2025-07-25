@@ -3,6 +3,10 @@ import { SimulatorLayout } from '../simulator-layout/simulator-layout';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import './campaign-jtbd-whatsapp-simulator-screen.scss';
 import { useNavigate } from 'react-router-dom';
+import {
+  MobileWhatsappSimulator,
+  SimulatorMobileLayout,
+} from '@zonofi/seller-tour-stack';
 
 export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -24,9 +28,9 @@ export const CampaignJTBDWhatsappSimulatorScreen: React.FC = () => {
       }
       rightHeading={'Buyer Journey on WhatsApp'}
       rightBody={
-        <div className="campaign-jtbd-whatsapp-simulator-screen-body-content">
-          <img src={SHARED_PNGS.WhatsappPhone} alt="" />
-        </div>
+        <SimulatorMobileLayout>
+          <MobileWhatsappSimulator />
+        </SimulatorMobileLayout>
       }
     />
   );

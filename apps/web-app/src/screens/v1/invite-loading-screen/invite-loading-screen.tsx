@@ -59,11 +59,20 @@ export const InviteLoadingScreen: React.FC = () => {
     }
   }, [token]);
 
+  React.useEffect(() => {
+    console.log('targettttttttttttt', target, esLinkId, searchParams);
+    if (target === 'es') {
+      navigate(
+        `${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}&sellerWorkspaceId=${sellerWorkspaceId}&firmName=${firmName}&userId=${userId}`
+      );
+    }
+  }, [target]);
+
   useEffect(() => {
     console.log('2nd consle log');
     if (redirectUrl) {
       getRedirectUrl();
-    } else if (inviteId) {
+    } else if (inviteId || target === 'es') {
       console.log('before fetching inviteId', inviteId);
       const baseUrl = getConfigValue('API_ENDPOINT');
       console.log('baseUrl: ', baseUrl);

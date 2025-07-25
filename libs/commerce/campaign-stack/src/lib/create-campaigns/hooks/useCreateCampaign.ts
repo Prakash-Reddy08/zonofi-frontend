@@ -18,6 +18,7 @@ import {
   getActionToastData,
   updateSearchActive,
   updateSearchKey,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -41,6 +42,7 @@ interface CreateCampaignProps {
   setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
   successModal?: boolean;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  productsData?: Product[];
 }
 
 export interface fileData {
@@ -120,6 +122,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSuccessModal,
     successModal,
     setCampaignId,
+    productsData,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -171,7 +174,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setSelectedLanguage,
     handleKeyEnter,
     isNoRecords,
-  } = useTemplates();
+  } = useTemplates(actionType);
 
   const cancelUpload = () => {
     setUploadedFileDetails(undefined);
@@ -417,6 +420,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
 
       setCampaignData({
+        ...campaignData,
         campaignName: data_?.campaignName ?? '',
         campaignDescription: campaignDescription ?? '',
         messages,
@@ -436,7 +440,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         isfooterIncludes,
         AddId: data_?.adId,
         postId: data_?.postId,
-        whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        whatsAddEnabled: data_.isCTWAEnabled,
         campaignFrequencyEnable: !_.isNull(data_.schedule?.repeatFrequency)
           ? true
           : false,
@@ -475,6 +479,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : { endTime: '' }),
         template: campaign,
         dateError,
+        ...(productsData && { productsData }),
       });
     }
   }, [getCampaignDetailsResponse]);
@@ -637,8 +642,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : campaignData?.productView
       );
       if (campaignData?.whatsAddEnabled) {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', true);
         formData.append('adId', campaignData?.AddId || '');
         formData.append('postId', campaignData?.postId || '');
+      } else {
+        //@ts-ignore
+        formData.append('isCTWAEnabled', false);
       }
       if (fileData?.uri && !_.isEmpty(fileData?.uri) && _.isUndefined(s3Url)) {
         //@ts-ignore
@@ -698,6 +708,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
             }` || ''
           );
         }
+      } else {
+        //@ts-ignore
+        formData.append('isRecurring', false);
       }
     }
 

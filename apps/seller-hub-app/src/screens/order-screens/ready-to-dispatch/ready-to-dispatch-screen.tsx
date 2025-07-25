@@ -118,15 +118,13 @@ export const ReadyToDispatchScreen: React.FC = () => {
           />
         </View>
       </BaseLayout>
-      {showUploadInvoiceDrawer && (
-        <CommonModal
-          title={'Upload Invoice'}
-          leftText={'Close'}
-          isVisible={showUploadInvoiceDrawer}
-          onLeftAction={() => setShowUploadInvoiceDrawer(false)}
-          children={<UploadInvoiceActions onUpload={onUpload} />}
-        />
-      )}
+      <CommonModal
+        isVisible={showUploadInvoiceDrawer}
+        title={'Upload Invoice'}
+        leftText={'Close'}
+        onLeftAction={() => setShowUploadInvoiceDrawer(false)}
+        children={<UploadInvoiceActions onUpload={onUpload} />}
+      />
     </>
   );
 };

@@ -268,6 +268,7 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({
     let errorOccured = false;
     let presignedUrls: string[] = [];
     const uploadPromises = uploadedFiles.map(async (item, index) => {
+      console.log('uploaded file : ', item);
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'invoice',

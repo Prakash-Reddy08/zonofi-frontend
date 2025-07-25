@@ -168,7 +168,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
-    (x) => !isUndefined(rFor) && x.message._id === rFor
+    (x) => !isUndefined(rFor) && !isEmpty(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =

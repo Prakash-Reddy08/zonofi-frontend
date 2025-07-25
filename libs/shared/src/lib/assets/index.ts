@@ -613,6 +613,7 @@ import GreenSquareOutlined from './svgs/green-square-outlined.svg';
 import GreenDiamondFill from './svgs/green-diamond-fill.svg';
 import YellowCircleFill from './svgs/yellow-circle-fill.svg';
 import BlueTriangleFill from './svgs/blue-triangle-fill.svg';
+import DeleteFilesImage from './pngs/delete-files-image.png';
 import ChatIcon from './svgs/chat-icon.svg';
 import BotIcon from './svgs/bot-icon.svg';
 import PieIcon from './svgs/pie-icon.svg';
@@ -630,6 +631,29 @@ import WhatsappBlackIcon from './svgs/whatsapp-black.svg';
 import LeftArrowBlack from './svgs/left-arrow-black.svg';
 import WhatsappPhone from './pngs/whatsapp-phone.png';
 import FacebookPhone from './pngs/facebook-phone.png';
+import StatusBarIcons from './pngs/status-bar-icons.png';
+import BackBlueIcon from './svgs/back-blue-icon.svg';
+import VideoCallIcon from './svgs/video-call-icon.svg';
+import AudioCallIcon from './svgs/audio-call-icon.svg';
+import ProfileIcon from './pngs/profile-icon.png';
+import MobileWhatsappBackground from './pngs/mobile-whatsapp-background.png';
+import StickersBlueIcon from './svgs/stickers-blue-icon.svg';
+import AddMediaIcon from './svgs/add-blue-icon.svg';
+import EmptyProfile from './pngs/empty-profile.png';
+import FacebookLikes from './pngs/facebook-likes.png';
+import FacebookIcons from './pngs/facebook-icons.png';
+import WareHouse from './pngs/warehouse 1.png';
+import Shop from './pngs/shop 1.png';
+import StreetCoffeeStall from './pngs/street-coffee-stall 1.png';
+import BusinessmanSolvingCustomrDoubts from './pngs/businessman-is-solving-customer-doubts 1.png';
+import CampaignImg from './pngs/campaign.png';
+import BotImg from './pngs/bot.png';
+import InvoiceImg from './pngs/invoice.png';
+import PaymentImg from './pngs/payment.png';
+import RupeeImg from './pngs/rupee-coin.png';
+import CalendarImg from './pngs/calendar.png';
+import FreeImg from './pngs/free.png';
+import SendBlueIcon from './svgs/send-blue-icon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -747,6 +771,7 @@ export const SHARED_PNGS = {
   CaptureOrdersImage,
   ProductsTooltipImage,
   WelcomeScreenMask,
+  DeleteFilesImage,
   PreviewFlowImage,
   ExcelView,
   ThumbnailView,
@@ -756,6 +781,23 @@ export const SHARED_PNGS = {
   PublishOnCtwa,
   WhatsappPhone,
   FacebookPhone,
+  StatusBarIcons,
+  ProfileIcon,
+  MobileWhatsappBackground,
+  EmptyProfile,
+  FacebookLikes,
+  FacebookIcons,
+  WareHouse,
+  Shop,
+  StreetCoffeeStall,
+  BusinessmanSolvingCustomrDoubts,
+  CampaignImg,
+  BotImg,
+  InvoiceImg,
+  PaymentImg,
+  RupeeImg,
+  CalendarImg,
+  FreeImg,
 };
 
 export const SHARED_SVGS = {
@@ -1267,6 +1309,12 @@ export const SHARED_SVGS = {
   FacebookWhiteIcon,
   WhatsappBlackIcon,
   LeftArrowBlack,
+  VideoCallIcon,
+  AudioCallIcon,
+  BackBlueIcon,
+  StickersBlueIcon,
+  AddMediaIcon,
+  SendBlueIcon,
 };
 
 export * from './svgs/sidebar-icons';
