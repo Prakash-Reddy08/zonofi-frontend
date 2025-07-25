@@ -17,6 +17,8 @@ import {
   PaymentsResponse,
   PaymentDoctypeEnum,
   PaymentModeEnum,
+  CreatePaymentTransactionRequest,
+  CreatePaymentTransactionResponse,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -114,6 +116,18 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    createPaymentTransaction: builder.mutation<
+      CreatePaymentTransactionResponse,
+      CreatePaymentTransactionRequest
+    >({
+      query(arg) {
+        return {
+          url: `invoiceservice/payment-transactions`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -122,4 +136,5 @@ export const {
   useGetPaymentFilterMutation,
   useLazyGetPaymentDetailsByIdQuery,
   useConfirmPaymentTransactionMutation,
+  useCreatePaymentTransactionMutation,
 } = paymentApi;

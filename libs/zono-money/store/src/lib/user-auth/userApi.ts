@@ -147,6 +147,26 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    deleteDocument: build.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/delete/${workspaceId}`,
+          method: 'POST',
+          params: params,
+        };
+      },
+    }),
+    uploadDocuments: build.mutation<{ presignedUrl: string }, DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...body } = arg;
+        return {
+          url: `workspaces/documents/${workspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
   }),
   overrideExisting: false,
 });
@@ -163,4 +183,6 @@ export const {
   useSendOTPMutation,
   useResendOTPMutation,
   useVerifyOTPMutation,
+  useLazyDeleteDocumentQuery,
+  useUploadDocumentsMutation,
 } = userApi;

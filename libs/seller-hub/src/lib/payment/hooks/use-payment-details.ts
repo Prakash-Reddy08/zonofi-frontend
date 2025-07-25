@@ -54,7 +54,11 @@ export function usePaymentDetails() {
 
   useEffect(() => {
     if (paymentCustomerInfo) {
-      setPaymentCustInfo(paymentCustomerInfo);
+      setPaymentCustInfo({
+        paymentRefCode: String(paymentCustomerInfo?.paymentRefCode),
+        customerName: String(paymentCustomerInfo?.customerName),
+        status: String(paymentCustomerInfo?.status),
+      });
     }
   }, [paymentCustomerInfo]);
 
@@ -128,7 +132,7 @@ export function usePaymentDetails() {
     };
   };
 
-  const onAcceptPress = () => {
+  const onAcceptPress = async () => {
     const paymentDetailsArray = mappedPaymentDetails.paymentDetails;
     if (!paymentDetailsArray || paymentDetailsArray.length === 0) return;
     const paymentDetailsMap = paymentDetailsArray.reduce(
@@ -140,7 +144,9 @@ export function usePaymentDetails() {
     );
 
     const payload = createPaymentPayload(paymentDetailsMap);
-    confirmPaymentTransactionAPI(payload as ConfirmPaymentTransactionRequest);
+    await confirmPaymentTransactionAPI(
+      payload as ConfirmPaymentTransactionRequest
+    );
   };
 
   useEffect(() => {
@@ -190,5 +196,7 @@ export function usePaymentDetails() {
     modalState,
     setModalState,
     isLoading: isLoading || paymentDetailsByIdResponse.isLoading,
+    paymentId,
+    response: paymentDetailsByIdResponse?.data,
   };
 }

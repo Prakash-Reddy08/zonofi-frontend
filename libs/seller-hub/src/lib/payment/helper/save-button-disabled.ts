@@ -1,51 +1,24 @@
 import { PaymentDetailsMap } from '@zonofi/zono-money-store';
 import { PaymentModeType } from '../../constants';
+import { defaultPaymentDetails, paymentTypeFields } from '../constant';
 
 export const isSaveButtonDisabled = (
   paymentDetails: PaymentDetailsMap,
-  paymentMode?: PaymentModeType
+  selectedMode: PaymentModeType
 ): boolean => {
-  const commonRequiredFields = [
-    !paymentDetails?.amountPaid,
-    !paymentDetails?.paymentDate,
-    !paymentDetails?.paymentMode,
-    !paymentDetails?.paymentRefCode,
-  ];
+  const modeSpecificFields = paymentTypeFields[selectedMode] || [];
 
-  let modeSpecificRequiredFields: boolean[] = [];
+  const allRequiredFields = [
+    ...defaultPaymentDetails,
+    ...modeSpecificFields,
+  ].filter((field) => field.required);
 
-  switch (paymentMode) {
-    case PaymentModeType.CASH:
-      break;
-    case PaymentModeType.UPI:
-      modeSpecificRequiredFields = [
-        !paymentDetails?.bankReference, // UTR number is required
-        !paymentDetails?.upiId, // UPI is required
-      ];
-      break;
-    case PaymentModeType.CREDIT_CARD:
-      modeSpecificRequiredFields = [
-        !paymentDetails?.cardNumber, // Card number is required
-      ];
-      break;
-    case PaymentModeType.BNTR:
-      modeSpecificRequiredFields = [
-        !paymentDetails?.bankAccountNumber, // Account number is required for BNTR
-      ];
-      break;
-    case PaymentModeType.CHQ:
-      modeSpecificRequiredFields = [
-        !paymentDetails?.instrumentNumber, // Cheque number is required
-        !paymentDetails?.bankName, // Bank name is required for cheques
-      ];
-      break;
-    case PaymentModeType.DD:
-      modeSpecificRequiredFields = [
-        !paymentDetails?.instrumentNumber, // DD number is required
-        !paymentDetails?.bankAccountNumber, // Account number is required for DD
-      ];
-      break;
+  for (const field of allRequiredFields) {
+    const value = paymentDetails[field.key];
+    if (!value || String(value).trim() === '') {
+      return true;
+    }
   }
 
-  return [...commonRequiredFields, ...modeSpecificRequiredFields].some(Boolean);
+  return false;
 };

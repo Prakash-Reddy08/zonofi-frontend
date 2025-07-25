@@ -21,6 +21,7 @@ import {
   dispatch,
   MediaItem,
   updateEditPaymentDetails,
+  updatePaymentCustomerInfo,
 } from '@zonofi/zono-money-store';
 
 export const PaymentDetailsScreen: React.FC = () => {
@@ -43,6 +44,8 @@ export const PaymentDetailsScreen: React.FC = () => {
     modalState,
     setModalState,
     isLoading,
+    paymentId,
+    response,
   } = usePaymentDetails();
 
   return (
@@ -57,7 +60,13 @@ export const PaymentDetailsScreen: React.FC = () => {
               icon: <ThreeDot color="#ffffff" />,
               onPress: () => {
                 dispatch(updateEditPaymentDetails(mappedPaymentDetails));
-                navigate(SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS);
+                dispatch(
+                  updatePaymentCustomerInfo({
+                    createdBy: response?.createdBy,
+                    inviteId: response?.inviteId,
+                  })
+                );
+                navigate(`${SELLER_WEBAPP_ROUTES.EDIT_PAYMENTS}/${paymentId}`);
               },
             },
           ],
