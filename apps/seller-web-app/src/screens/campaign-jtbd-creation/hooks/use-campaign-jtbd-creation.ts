@@ -3,19 +3,19 @@ import {
   useAppSelector,
   useCreateCampaignMutation,
   useUploadOrgsWorkspaceDocumentsMutation,
-  dispatch,
   updateActionToastData,
   MultiToastType,
   CampaignTemplate,
   WhatsappTemplateData,
   CampaignMessage,
   CampaignDataProps,
-  RepeatTypeEnum,
-  useGetCampaignCustomTemplatesMutation,
   SelectedTemplate,
   useGetAllCampaignsMutation,
   useLazyGetBillingAndPlanDetailsQuery,
   PlanAndSubscriptionDetails,
+  campaignInitialState,
+  dispatch,
+  updateCampaignData,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -39,62 +39,6 @@ export interface fileData {
   data: any;
   fileName?: string;
 }
-
-const campaignInitialState: CampaignDataProps = {
-  customersIds: [],
-  selectedCampaignId: '',
-  draftCustomerIds: [],
-  draftProductIds: [],
-  productsIds: [],
-  assignedCustomerIds: [],
-  assignedProductIds: [],
-  assignedParsedCustomerIds: [],
-  assignedParsedProductIds: [],
-  campaignName: '',
-  campaignDescription: '',
-  templateDescription: '',
-  scheduleId: '',
-  campaignType: 'ORDER',
-  productView: 'LIST',
-  uri: '',
-  imageUri: '',
-  uploadFile: undefined,
-  fileError: false,
-  publishNow: false,
-  whatsAddEnabled: false,
-  scheduleEnable: false,
-  messages: [],
-  AddId: '',
-  postId: '',
-  startDate: '',
-  endDate: '',
-  startTime: '',
-  endTime: '',
-  totalCustomers: 0,
-  totalProducts: 0,
-  productList: [],
-  productsData: [],
-  dateError: '',
-  buttons: [],
-  headerDetails: {
-    campaignHeaderFormat: '',
-    headerText: '',
-    dataUrl: '',
-  },
-  footerText: '',
-  campaignFrequencyEnable: false,
-  campaignFrequency: {
-    startDate: '',
-    startTime: '',
-    repeatFrequency: '1',
-    repeatType: RepeatTypeEnum.DAY,
-    endDate: '',
-    weekDays: '',
-    triggerOnDay: '',
-    triggerOnWeekDay: '',
-    isTriggerOnDay: true,
-  },
-};
 
 const trialImages = [
   {
@@ -392,15 +336,16 @@ export const useCampaignJtbdCreation = () => {
 
   useEffect(() => {
     if (campaignListResponse?.data && campaignListResponse?.isSuccess) {
-      const template = campaignListResponse?.data?.data?.find((x) =>
+      const data_ = campaignListResponse?.data?.data?.find((x) =>
         x?.name?.includes('Trial')
-      )?.template;
+      );
       const data = getCampaignTemplateResponse(
-        [template],
+        [data_.template],
         SelectedTemplate.ALL,
         'en',
         ''
       );
+      onChange('selectedCampaignId', data_.id);
       setSelectedTemplate(data[0]);
     }
   }, [campaignListResponse]);
@@ -660,6 +605,7 @@ export const useCampaignJtbdCreation = () => {
     createDraftCampaignResponse?.isLoading || createCampaignResponse?.isLoading;
 
   const trialCampaignAction = () => {
+    dispatch(updateCampaignData(campaignData));
     if (
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
