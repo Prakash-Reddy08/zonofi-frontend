@@ -1,0 +1,144 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import './select-invoice-screen.scss';
+import {
+  CommonButton,
+  EmptyStateView,
+  InvoiceCard,
+  ListSkeleton,
+  SortDirection,
+  SpinnerLoader,
+  SVGS,
+  usePaginatedList,
+  View,
+} from '@zonofi/seller-hub';
+import { ScreenWrapper } from '../../../layout';
+import { useNavigate } from 'react-router-dom';
+import { ReactComponent as SearchIcon } from '@zonofi/svg-icons/search-icon.svg';
+import {
+  dispatch,
+  getSearchKey,
+  getSelectedItems,
+  getSellerWorkspaceId,
+  Invoice,
+  updateSelectedItemsMap,
+  useAppSelector,
+  useLazyGetInvoiceListQuery,
+} from '@zonofi/zono-money-store';
+import { debounce, isEmpty } from 'lodash';
+
+export const SelectInvoicesScreen: React.FC = () => {
+  const navigate = useNavigate();
+
+  const selctedInvoiceItems = useAppSelector(getSelectedItems);
+  const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const searchKey = useAppSelector(getSearchKey);
+
+  const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
+  const [showSearch, setShowSearch] = useState(false);
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState<string>();
+
+  const debouncedFunction = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearchValue(value);
+      }, 500),
+    []
+  );
+
+  useEffect(() => {
+    debouncedFunction(searchKey);
+  }, [searchKey, debouncedFunction]);
+
+  const fetchInvoices = useCallback(
+    (params: { pageNo: number; pageSize: number }) => {
+      fetchInvoicesApi({
+        workspaceId: sellerWorkspaceId,
+        sortBy: 'invoiceDate',
+        sortDirection: SortDirection.DESCENDING,
+        dispatchFilter: false,
+        ...params,
+        ...(debouncedSearchValue ? { searchKey: debouncedSearchValue } : {}),
+      });
+    },
+    [debouncedSearchValue]
+  );
+
+  const memoizedInvoiceData = useMemo(() => {
+    return invoicesApiResponse?.data?.invoices ?? [];
+  }, [invoicesApiResponse?.data?.invoices]);
+
+  const {
+    data: invoiceData,
+    pageNo,
+    lastItemRef,
+    isPageLoading,
+    onScroll,
+  } = usePaginatedList<Invoice>({
+    fetchDataApiCall: fetchInvoices,
+    apiResponseData: memoizedInvoiceData,
+    isLoading: invoicesApiResponse.isLoading,
+    uniqueKey: 'id',
+    dependencies: [debouncedSearchValue],
+    isError: invoicesApiResponse.isError,
+  });
+
+  const onInvoiceItemPress = (item: Invoice) => {
+    dispatch(updateSelectedItemsMap(item));
+  };
+
+  return (
+    <ScreenWrapper
+      headerProps={{
+        title: 'Select Invoices',
+        onLeftPress: () => navigate(-1),
+        leftIcon: SVGS.BackArrow,
+        rightIcons: [
+          {
+            icon: <SearchIcon color="#ffffff" />,
+            onPress: () => setShowSearch(true),
+          },
+        ],
+        showSearch,
+        placeholderText: 'Search for Invoices',
+        onSearchLeft: () => {
+          setShowSearch(false);
+        },
+      }}
+      onScroll={onScroll}
+    >
+      {pageNo === 1 &&
+      (invoicesApiResponse.isUninitialized ||
+        invoicesApiResponse.isFetching ||
+        invoicesApiResponse.isLoading) ? (
+        <ListSkeleton />
+      ) : (
+        <View className="invoice-list-container">
+          {isEmpty(invoiceData) && (
+            <EmptyStateView imageSrc={''} message={'No Invoice Found'} />
+          )}
+          {invoiceData?.map((invoiceItem: Invoice) => (
+            <InvoiceCard
+              key={invoiceItem.id}
+              invoiceItem={invoiceItem}
+              onInvoiceItemPress={(item) => onInvoiceItemPress(item)}
+              showSelection
+            />
+          ))}
+          <View ref={lastItemRef} />
+          {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+        </View>
+      )}
+      {selctedInvoiceItems.length > 0 && (
+        <View className="invoice-list-button-view">
+          <CommonButton
+            text="Continue"
+            onPress={() => navigate(-1)}
+            spinnerStyle="invoice-list-button-view-spinner"
+            loading={false}
+            spinnerColor={'white'}
+          />
+        </View>
+      )}
+    </ScreenWrapper>
+  );
+};

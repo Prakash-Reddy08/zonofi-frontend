@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Feature, Plan } from './hooks/use-payment-modal';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
+import { useNavigate } from 'react-router-dom';
 
 type PricingScreenProps = {
   setIsOpen: (open: boolean) => void;
@@ -36,6 +37,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   };
   const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(0);
 
+  const navigate = useNavigate();
   return (
     <div className="pricing-modal-content">
       <div className="pricing-modal-header">
@@ -240,7 +242,10 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             </p>
             <ZoButton
               className="try-now-btn"
-              onClick={() => {}}
+              onClick={() => {
+                setIsOpen(false);
+                navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
+              }}
               label={'Try Now'}
             />
           </div>

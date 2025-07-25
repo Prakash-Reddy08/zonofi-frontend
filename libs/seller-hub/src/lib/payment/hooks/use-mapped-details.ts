@@ -1,9 +1,12 @@
-import { Invoice, PaymentDetailsByiIdResponse } from '@zonofi/zono-money-store';
+import {
+  Invoice,
+  PaymentDetailsByiIdResponse,
+  PaymentDetailsState,
+} from '@zonofi/zono-money-store';
 import { PaymentFieldKeys, PaymentModeType } from '../../constants';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { formatDate, formatTimeIST } from '../helper';
 import { defaultPaymentDetails, paymentTypeFields } from '../constant';
-import { PaymentDetailsState } from '../../types';
 
 interface useMappedDetailsProps {
   paymentData?: PaymentDetailsByiIdResponse;

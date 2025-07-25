@@ -1,0 +1,28 @@
+.modal-image-container {
+  flex: 1;
+  padding: 30px;
+  width: 95vw;
+
+  &.image-centre {
+    align-items: center;
+  }
+}
+
+.modal-view-image {
+  flex-direction: row;
+  padding: 12px;
+  border-radius: 8px;
+  background-color: var(--white);
+  gap: 10px;
+  align-items: center;
+
+  &--text {
+    font-size: 16px;
+    color: #000000;
+  }
+}
+
+.modal-image {
+  width: 70vw;
+  height: 70vh;
+}
