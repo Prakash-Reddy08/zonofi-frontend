@@ -1,10 +1,4 @@
-import React, {
-  useMemo,
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-} from 'react';
+import React, { useMemo, useCallback } from 'react';
 import './payment-edit-screen.scss';
 import {
   SVGS,
@@ -25,6 +19,8 @@ import {
   CommonButton,
   isSaveButtonDisabled,
   PickerInputCard,
+  usePaymentEditDetails,
+  useMediaUpload,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate } from 'react-router-dom';
@@ -36,203 +32,43 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import dayjs from 'dayjs';
 import {
-  clearSelectedItemsMap,
   dispatch,
   FieldState,
-  getEditPaymentDetails,
-  getSelectedItems,
   Invoice,
-  MediaItem,
-  PaymentDetailsMap,
-  PaymentDetailsState,
   updateSelectedItemsMap,
-  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
-import { isEmpty } from 'lodash';
 
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
-  const paymentData: PaymentDetailsState = useAppSelector(
-    getEditPaymentDetails
-  );
-  const selctedInvoiceItems = useAppSelector(getSelectedItems);
 
-  const galleryRef = useRef<HTMLInputElement | null>(null);
-  const cameraRef = useRef<HTMLInputElement | null>(null);
+  const {
+    paymentDetails,
+    uploadedMedia,
+    paymentState,
+    selctedInvoiceItems,
+    handleFieldChange,
+    setUploadedMedia,
+    handleBackState,
+  } = usePaymentEditDetails();
 
-  const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsMap>({});
-  const [uploadedMedia, setUploadedMedia] = useState<MediaItem[]>([]);
-  const [paymentState, setPaymentState] = useState<{
-    paymentMode: PaymentModeType | null;
-    paymentType: string;
-  }>({
-    paymentMode: null,
-    paymentType: '',
-  });
-
-  const [showMediaActionModal, setShowMediaActionModal] = useState(false);
-  const [selectedMedia, setSelectedMedia] = useState<MediaItem>();
-  const [modalActionState, setModalActionState] = useState({
-    showActionOption: false,
-    showImage: false,
-  });
-  const [showUploadActionModal, setShowUploadActionModal] = useState(false);
-
-  const handleBackState = () => {
-    dispatch(clearSelectedItemsMap());
-    navigate(-1);
-  };
-
-  useEffect(() => {
-    const handleWindowBack = () => {
-      handleBackState();
-    };
-
-    window.addEventListener('popstate', handleWindowBack);
-    return () => {
-      window.removeEventListener('popstate', handleWindowBack);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (paymentData?.paymentDetails?.length > 0) {
-      const initialData: PaymentDetailsMap = {};
-
-      paymentData.paymentDetails.forEach((field) => {
-        let value = field.value ?? '';
-
-        switch (field.key) {
-          case PaymentFieldKeys.PAYMENT_DATE:
-            if (typeof value === 'string') {
-              const [day, month, year] = value.split('/');
-              value = `${year}-${month}-${day}`;
-            }
-            break;
-          case PaymentFieldKeys.PAYMENT_TIME:
-            if (typeof value === 'string') {
-              const parsed = dayjs(value, ['h:mm A', 'H:mm']);
-              value = parsed.isValid() ? parsed.format('HH:mm') : value;
-            }
-            break;
-          case PaymentFieldKeys.AMOUNT_PAID:
-            if (typeof value === 'string') {
-              value = value.replace(/^₹\s?/, '');
-            }
-            break;
-          default:
-            break;
-        }
-        initialData[field.key] = value;
-      });
-
-      setPaymentDetails(initialData);
-
-      const modeField = paymentData.paymentDetails.find(
-        (field) => field.key === PaymentFieldKeys.PAYMENT_MODE
-      );
-      if (modeField?.value) {
-        setPaymentState((prev) => ({
-          ...prev,
-          paymentMode: modeField.value as PaymentModeType,
-        }));
-      }
-    }
-
-    if (
-      isEmpty(selctedInvoiceItems) &&
-      paymentData?.paymentInvoice?.length > 0
-    ) {
-      paymentData.paymentInvoice.forEach((invoice, index) => {
-        dispatch(updateSelectedItemsMap(invoice));
-      });
-    }
-
-    if (paymentData?.paymentMedia?.length > 0) {
-      setUploadedMedia(paymentData.paymentMedia);
-    }
-  }, [paymentData]);
-
-  const handleFieldChange = useCallback((key: string, value: any) => {
-    setPaymentDetails((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
-
-    if (key === PaymentFieldKeys.PAYMENT_MODE) {
-      setPaymentState((prev) => ({
-        ...prev,
-        paymentMode: value as PaymentModeType,
-      }));
-    }
-  }, []);
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files) {
-      const newMedia: MediaItem[] = Array.from(files).map((file, index) => ({
-        id: Date.now() + index,
-        name: file.name,
-        path: URL.createObjectURL(file),
-        mime: file.type,
-      }));
-
-      setUploadedMedia((prev) => [...prev, ...newMedia]);
-    }
-
-    setShowUploadActionModal(false);
-    event.target.value = '';
-  };
-
-  const onMediaPress = (media: MediaItem) => {};
-
-  const onSavePrices = () => {};
-
-  const onParsePress = (media: MediaItem) => {};
-
-  const onDeletePress = (media: MediaItem) => {};
-
-  const mediaAction = [
-    {
-      icon: SVGS.ViewImage,
-      text: 'View Image',
-      textClass: 'text-black',
-      onPress: () => {
-        setModalActionState({ showActionOption: false, showImage: true });
-      },
-    },
-    {
-      icon: SVGS.ParseIcon,
-      text: 'Parse',
-      textClass: 'text-black',
-      onPress: () => onParsePress?.(selectedMedia as MediaItem),
-    },
-    {
-      icon: SVGS.DeleteIcon,
-      text: 'Delete',
-      textClass: 'text-red',
-      onPress: () => onDeletePress?.(selectedMedia as MediaItem),
-    },
-  ];
-
-  const uploadMediaAction = [
-    {
-      icon: SVGS.ImageFrame,
-      text: 'Choose from Photos',
-      textClass: 'text-black',
-      onPress: () => {
-        galleryRef.current?.click();
-      },
-    },
-    {
-      icon: SVGS.CameraIcon,
-      text: 'Take Photo',
-      textClass: 'text-black',
-      onPress: () => {
-        cameraRef.current?.click();
-      },
-    },
-  ];
+  const {
+    galleryRef,
+    cameraRef,
+    showMediaActionModal,
+    setShowMediaActionModal,
+    selectedMedia,
+    setSelectedMedia,
+    modalActionState,
+    setModalActionState,
+    showUploadActionModal,
+    setShowUploadActionModal,
+    handleFileSelect,
+    mediaAction,
+    uploadMediaAction,
+    onMediaPress,
+    onSavePrices,
+  } = useMediaUpload(setUploadedMedia);
 
   const renderInputField = useCallback(
     (item: FieldState, index: number) => {
