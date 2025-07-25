@@ -87,8 +87,6 @@ const MessageTemplateView = forwardRef(
       generateFileUrlPayload
     );
 
-    console.log(timetoken, template);
-
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
     const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
