@@ -93,12 +93,6 @@ export const AppNavigator: React.FC = () => {
   const [originalPathBeforeLogout, setOriginalPathBeforeLogout] =
     useState<string>('');
 
-  console.log('Navigator State:', {
-    isAuthenticated,
-    isLoading: fetchWorkspacesRes.isLoading,
-    workspace,
-  });
-
   const targetPath = useMemo(() => {
     const newParams = new URLSearchParams(searchParams);
     // Remove the ones you don’t want
@@ -139,16 +133,10 @@ export const AppNavigator: React.FC = () => {
     if (token && isAuthenticated) {
       (async () => {
         if (!workspace || isEmpty(workspace)) {
-          console.log('calling workspace API with token : ', token);
           const workspaces = await fetchWorkspaces().unwrap();
           if (workspaces && !isEmpty(workspaces)) {
-            console.log('workspaces response : ', workspaces);
             dispatch(updateWorkspace(workspaces?.[0]));
             dispatch(authenticate());
-            console.log('authenticating user : ', workspaces);
-          } else {
-            console.log('going to unauthorized screen');
-            // navigate(SELLER_WEBAPP_ROUTES.ERROR_SCREEN);
           }
           getConfigAPI({
             workspaceId: String(sellerWorkspaceId || workspaces?.[0]?.id),
@@ -170,7 +158,6 @@ export const AppNavigator: React.FC = () => {
           ?.unwrap()
           ?.then((response) => {
             if (!isEmpty(response)) {
-              console.log('permissions response', response);
               dispatch(updateUserPermissions(response || []));
             }
           });
@@ -224,41 +211,43 @@ export const AppNavigator: React.FC = () => {
     return <LoadingScreen />;
   }
 
+  const loginRedirect = (
+    <Navigate
+      to={SELLER_WEBAPP_ROUTES.LOGIN}
+      replace
+      state={{
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      }}
+    />
+  );
+
   return (
     <Routes>
       {!isEmpty(workspace) && isAuthenticated && (
         <>
-          <Route
-            path={'/'}
-            element={
-              <Navigate
-                to={
-                  originalUrlPath?.current ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST
-                }
-                replace
-                state={{
-                  replace: true,
-                  state: { refUrl: location.pathname + location.search },
-                }}
-              />
-            }
-          />
-          <Route
-            path={SELLER_WEBAPP_ROUTES.LOGIN}
-            element={
-              <Navigate
-                to={
-                  originalUrlPath?.current ?? SELLER_WEBAPP_ROUTES.ORDERS_LIST
-                }
-                replace
-                state={{
-                  replace: true,
-                  state: { refUrl: location.pathname + location.search },
-                }}
-              />
-            }
-          />
+          {/* Redirect root and login to customers list or original path */}
+          {['/', SELLER_WEBAPP_ROUTES.LOGIN].map((path) => (
+            <Route
+              key={path}
+              path={path}
+              element={
+                <Navigate
+                  to={
+                    originalUrlPath?.current ??
+                    SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST
+                  }
+                  replace
+                  state={{
+                    replace: true,
+                    state: { refUrl: location.pathname + location.search },
+                  }}
+                />
+              }
+            />
+          ))}
           <Route path={'*'} element={<UnauthorizedScreen />} />
+
           {/* Customers route */}
           <Route
             path={SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST}
@@ -367,7 +356,6 @@ export const AppNavigator: React.FC = () => {
           />
         </>
       )}
-
       {/* Extra/No route */}
       <Route
         path={SELLER_WEBAPP_ROUTES.SURVEY_FORM}
@@ -375,10 +363,6 @@ export const AppNavigator: React.FC = () => {
       >
         <Route path=":formId" element={<SurveyFormScreen />} />
       </Route>
-      {/* {fetchWorkspacesRes?.isLoading && (
-          <Route path={'*'} element={<LoadingScreen />} />
-        )} */}
-
       {isAuthenticated &&
         isEmpty(workspace) &&
         fetchWorkspacesRes?.isLoading && (
@@ -397,29 +381,8 @@ export const AppNavigator: React.FC = () => {
             path={SELLER_WEBAPP_ROUTES.ERROR_SCREEN}
             element={<UnauthorizedScreen />}
           />
-          <Route
-            path={'/'}
-            element={
-              <Navigate
-                to={SELLER_WEBAPP_ROUTES.LOGIN}
-                replace
-                state={{ replace: true }}
-              />
-            }
-          />
-          <Route
-            path={'*'}
-            element={
-              <Navigate
-                to={SELLER_WEBAPP_ROUTES.LOGIN}
-                replace
-                state={{
-                  replace: true,
-                  state: { refUrl: location.pathname + location.search },
-                }}
-              />
-            }
-          />
+          <Route path="/" element={loginRedirect} />
+          <Route path="*" element={loginRedirect} />
         </>
       )}
     </Routes>

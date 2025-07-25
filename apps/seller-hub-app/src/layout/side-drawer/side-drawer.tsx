@@ -24,6 +24,7 @@ import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
 import PaymentIcon from '../../assets/svgs/payment.svg';
+import CustomersIcon from '../../assets/svgs/customers.svg';
 import Logout from '../../assets/svgs/logout.svg';
 import moment from 'moment';
 
@@ -202,6 +203,11 @@ const today = moment().format('DD-MM-YYYY');
 const week = moment().subtract(7, 'days').format('DD-MM-YYYY');
 
 const DRAWER_ITEMS: DrawerItems[] = [
+  {
+    label: 'Active Customers',
+    icon: CustomersIcon,
+    route: SELLER_WEBAPP_ROUTES.CUSTOMERS_LIST,
+  },
   {
     label: 'Orders to Accept',
     icon: OrdersIcon,
