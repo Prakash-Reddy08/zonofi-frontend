@@ -1,7 +1,7 @@
 import React from 'react';
-import { LoadingSpinner } from '@zonofi/shared';
 import { SVGS } from '@zonofi/zono-money-design-system';
 import { CatalogListData, LineInOrder, Seller } from '@zonofi/zono-money-store';
+import { TailSpin } from 'react-loader-spinner';
 
 interface RenderAddButtonProps {
   item: CatalogListData; // Replace with the actual type for `item`
@@ -32,6 +32,12 @@ interface RenderAddButtonProps {
   ) => any;
   onAddToCart: (item: CatalogListData) => any;
   listView: boolean;
+  parentInfo: {
+    isParent: boolean;
+    isAddedToCart: boolean;
+    accQty: number;
+    onClick: () => void;
+  };
 }
 
 export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
@@ -46,7 +52,50 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
   onIncrement,
   onAddToCart,
   listView,
+  parentInfo,
 }) => {
+  const onClickAddBtn = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>
+  ) => {
+    if (item?.isLoading) {
+      return;
+    }
+
+    e.stopPropagation();
+
+    if (parentInfo?.isParent) {
+      parentInfo?.onClick();
+    } else {
+      onAddToCart(item);
+    }
+  };
+
+  if (parentInfo?.isParent) {
+    return parentInfo?.isAddedToCart ? (
+      <button
+        className={`catalog-list-item${
+          listView ? '-grid-' : '-'
+        }add-to-cart catalog-list-item${
+          listView ? '-grid-' : '-'
+        }add-to-cart-active font-primary-semibold`}
+        onClick={(e) => onClickAddBtn(e)}
+      >
+        <img src={SVGS.CartSmall} />
+        <span>{parentInfo?.accQty}</span>
+        <img src={SVGS.RightArrowBlue} />
+      </button>
+    ) : (
+      <button
+        className={`catalog-list-item${
+          listView ? '-grid-' : '-'
+        }add-to-cart font-primary-semibold`}
+        onClick={(e) => onClickAddBtn(e)}
+      >
+        <span>Add</span>
+      </button>
+    );
+  }
+
   return item?.isAddedToCart ? (
     <div
       className={`catalog-list-item${
@@ -82,7 +131,7 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
         />
         {item?.isLoading ? (
           <div className="catalog-list-item-qty-selector-loader">
-            <LoadingSpinner size={15} />
+            <TailSpin width={15} />
           </div>
         ) : (
           <input
@@ -141,16 +190,9 @@ export const RenderAddButton: React.FC<RenderAddButtonProps> = ({
       className={`catalog-list-item${
         listView ? '-grid-' : '-'
       }add-to-cart font-primary-semibold`}
-      onClick={
-        item?.isLoading
-          ? () => {}
-          : (e) => {
-              e.stopPropagation();
-              onAddToCart(item);
-            }
-      }
+      onClick={(e) => onClickAddBtn(e)}
     >
-      {item?.isLoading ? <LoadingSpinner size={15} /> : <span>Add</span>}
+      {item?.isLoading ? <TailSpin width={15} /> : <span>Add</span>}
     </button>
   );
 };

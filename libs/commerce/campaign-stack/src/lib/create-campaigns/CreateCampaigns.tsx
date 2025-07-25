@@ -1,35 +1,25 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
-import { CampaignFooter } from './sections/footer';
 import './create-campaign.scss';
-import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
-import {
-  CFA_COMMERCE_APP_ROUTES,
-  globalStyles,
-  Modal,
-  SuccessModal,
-  ToastNew,
-  WarningModal,
-} from '@zonofi/shared';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { Modal, ToastNew, WarningModal, globalStyles } from '@zonofi/shared';
 import {
   CampaignActionType,
-  PublishStatus,
   dispatch,
   updateSearchKey,
   updateSearchActive,
-  WhatsappTemplateData,
   actionToastContent,
   updateActionToastData,
   MultiToastType,
   updateActionToastDataVisibility,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
+import { GetString } from '@zonofi/zo-components';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -45,6 +35,9 @@ interface CreateCampaignProps {
   successModal?: boolean;
   setPublishNow?: React.Dispatch<React.SetStateAction<boolean>>;
   setCampaignId?: React.Dispatch<React.SetStateAction<string>>;
+  productsData?: Product[];
+  isTrialCampaign?: boolean;
+  onPublishTrialCampaign?: () => void;
 }
 
 export enum RepeatTypeEnum {
@@ -68,6 +61,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   successModal,
   setPublishNow,
   setCampaignId,
+  productsData,
+  isTrialCampaign = false,
+  onPublishTrialCampaign,
 }) => {
   const {
     currentStep,
@@ -88,10 +84,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     uploadedFileDetails,
     setUploadedFileDetails,
     openFileSelector,
-    setCampaignData,
-    campaignInitialState,
-    updatedCampaignId,
-    navigate,
     error,
     fileSize,
     cancelUpload,
@@ -121,6 +113,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     getCampaignFrequencyText,
     actionToastData,
     isSendCampaignLoading,
+    trialImages,
+    selectedTrialImage,
+    setSelectedTrialImage,
+    trialCampaignAction,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -134,43 +130,78 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setSuccessModal,
     successModal,
     setCampaignId,
+    productsData,
+    isTrialCampaign,
+    onPublishTrialCampaign,
   });
 
   return (
     <>
       <div className="create-campaign">
-        <CampaignHeader
-          onClose={() => {
-            setWarningModal(true);
-          }}
-          currentStep={currentStep}
-          steps={steps}
-          actionType={actionType}
-          onClick={() => {
-            dispatch(updateSearchKey(''));
-            dispatch(updateSearchActive(false));
-            setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
-          }}
-          setActionType={setActionType}
-          status={campaignData.status}
-          campaignData={campaignData}
-          error={error}
-          fileData={fileData}
-          setPublishNow={setPublishNow}
-          setCurrentStep={setCurrentStep}
-          onButtonClick={() => {
-            dispatch(updateSearchKey(''));
-            dispatch(updateSearchActive(false));
-            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-          }}
-          onCloseDrawer={onCloseActionDrawer}
-          onClickPublish={async (publishedNow: boolean) => {
-            await onClickPublish(publishedNow);
-          }}
-          setShowTemplateSelectWarning={setShowTemplateSelectWarning}
-          onChange={onChange}
-          isSendCampaignLoading={isSendCampaignLoading}
-        />
+        {!isTrialCampaign ? (
+          <CampaignHeader
+            onClose={() => {
+              setWarningModal(true);
+            }}
+            currentStep={currentStep}
+            steps={steps}
+            actionType={actionType}
+            onClick={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+            }}
+            setActionType={setActionType}
+            status={campaignData.status}
+            campaignData={campaignData}
+            error={error}
+            fileData={fileData}
+            setPublishNow={setPublishNow}
+            setCurrentStep={setCurrentStep}
+            onButtonClick={() => {
+              dispatch(updateSearchKey(''));
+              dispatch(updateSearchActive(false));
+              setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+            }}
+            onCloseDrawer={onCloseActionDrawer}
+            onClickPublish={async (publishedNow: boolean) => {
+              await onClickPublish(publishedNow);
+            }}
+            setShowTemplateSelectWarning={setShowTemplateSelectWarning}
+            onChange={onChange}
+            isSendCampaignLoading={isSendCampaignLoading}
+          />
+        ) : (
+          <div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+                gap: '12px',
+              }}
+            >
+              <GetString
+                text={'Seems no plan is active.'}
+                fontSize="20px"
+                fontStyle="bold"
+              />
+              <GetString
+                text="Select your plan"
+                fontColor="#32A7E8"
+                fontSize="14px"
+                fontStyle="semibold"
+              />
+            </div>
+            <GetString
+              text={
+                'Let us still publish the test campaign and review the customer experience here 🚀'
+              }
+              fontSize="20px"
+              fontStyle="bold"
+            />
+          </div>
+        )}
+
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <Templates
             setSelectedTemplate_={setSelectedTemplate}
@@ -270,33 +301,13 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                     })
                   );
                 }}
+                isTrialCampaign={isTrialCampaign}
+                setSelectedTrialImage={setSelectedTrialImage}
+                selectedTrialImage={selectedTrialImage}
+                trialImages={trialImages}
+                trialCampaignAction={trialCampaignAction}
               />
             </div>
-            {/* <CampaignFooter
-              campaignData={campaignData}
-              actionType={actionType}
-              currentStep={currentStep}
-              error={error}
-              fileData={fileData}
-              onClick={() => {
-                dispatch(updateSearchKey(''));
-                dispatch(updateSearchActive(false));
-                setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-              }}
-              onCloseDrawer={onCloseActionDrawer}
-              onClickPublish={async (publishedNow: boolean) => {
-                await onClickPublish(publishedNow);
-                if (currentStep === 'Preview') {
-                  onCloseActionDrawer();
-                  setActionType &&
-                    setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                  dispatch(updateSearchActive(false));
-                  dispatch(updateSearchKey(''));
-                }
-              }}
-              onChange={onChange}
-              setCampaignData={setCampaignData}
-            /> */}
           </>
         )}
       </div>
@@ -366,72 +377,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           onPress: () => setWarningModal(false),
         }}
       />
-      {/* <SuccessModal
-        open={successModal ?? false}
-        onClose={() => {
-          setSuccessModal(false);
-          setWarningModal(false);
-          setCampaignData(campaignInitialState);
-        }}
-        heading={
-          campaignData.publishNow
-            ? 'Campaign Published'
-            : 'Campaign Saved as Draft'
-        }
-        content={
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
-            <GetString
-              text={
-                campaignData.publishNow
-                  ? 'You have successfully published campaign'
-                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
-              }
-              fontColor="#595959"
-              fontSize="16px"
-              fontStyle="regular"
-            />
-            <GetString
-              text={
-                campaignData.publishNow
-                  ? `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign `
-                  : `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`
-              }
-              fontColor="#595959"
-              fontSize="16px"
-              fontStyle="regular"
-              style={{ backgroundColor: '#EBF6FD', padding: 8, gap: 4 }}
-            />
-          </div>
-        }
-        primaryButton={{
-          text: 'View Campaign',
-          onPress: () => {
-            if (updatedCampaignId) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
-              );
-            }
-          },
-        }}
-        cancelButton={{
-          text: 'Close',
-          onPress: () => {
-            setCampaignData(campaignInitialState);
-            setSuccessModal(false);
-          },
-        }}
-        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
-        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
-        imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
-        }
-      /> */}
 
       {actionToastData.visibility && (
         <ToastNew

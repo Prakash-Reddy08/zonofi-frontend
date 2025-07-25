@@ -36,11 +36,35 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
   const [filteredTeamMember, setFilteredTeamMembers] = useState([]);
+  const [pageNo, setPageNo] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(20);
   const [isSearchEnter, setIsSearchEnter] = useState(false);
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  useEffect(() => {
+    if (teamMembersResponse?.isSuccess) {
+      const {
+        page = 0,
+        pageSize = 0,
+        totalRecords = 0,
+      } = teamMembersResponse.data || {};
+
+      const startRecordCal = page
+        ? page > 1
+          ? (page - 1) * pageSize + 1
+          : 1
+        : 0;
+
+      const endRecordCal = Math.min(page * pageSize, totalRecords);
+      setStartRecord(startRecordCal);
+      setEndRecord(endRecordCal);
+    }
+  }, [teamMembersResponse]);
 
   const [toastMsg, setToastMsg] = React.useState<TostMsg>({
     toast: false,
@@ -59,6 +83,8 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       includePendingInvites: true,
       includeTeamCustomersMapping: true,
       includeCfaAndDivisions: true,
+      page: searchKey ? 1 : pageNo,
+      pageSize: searchKey ? 20 : pageSize,
       userType: ['TeamOwner', 'CFA', 'M'],
     });
   };
@@ -154,6 +180,10 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     };
   }, [searchKey]);
 
+  useEffect(() => {
+    fetchTeams();
+  }, [pageNo, pageSize]);
+
   return (
     <LinearGradientCard
       colors={Object.values(theme.table.linearGradient)}
@@ -179,13 +209,28 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           left={['heading']}
           right={
             isUserAllowedToUpdateTeamMember
-              ? ['search', 'break', 'other']
+              ? ['search', 'break', 'other', 'break', 'pagination']
               : ['search']
           }
           heading={{ text: 'My Team', fontSize: 16 }}
           subHeading={{
             text: `${teamMembers?.length ?? 0} Users`,
             fontSize: 12,
+          }}
+          pagination={{
+            startRecord: startRecord,
+            endRecord: endRecord,
+            totalRecords: teamMembersResponse?.data?.totalRecords ?? 0,
+            setPageNo: setPageNo,
+            pageNo: pageNo,
+            lastPage: Math.ceil(
+              (teamMembersResponse?.data?.totalRecords || 0) / pageSize
+            ),
+            // lastPage: Math.ceil(
+            //   (campaignListResponse?.data?.totalCount || 0) / pageSize
+            // ),
+            setPageSize: setPageSize,
+            pageSize: pageSize,
           }}
           subHeaderRight={true}
           search={{

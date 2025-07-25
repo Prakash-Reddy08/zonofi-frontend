@@ -140,6 +140,16 @@ export interface OrderProduct {
   packSize: number;
   productVariantId: number;
   assetUrl: string;
+  facetValues: {
+    id: number;
+    code: string;
+    name: string;
+    facet: {
+      id: number;
+      code: string;
+      name: string;
+    };
+  }[];
 }
 
 export interface TaxLine {
@@ -196,6 +206,11 @@ export interface POLineData {
   assetUrl: string;
   freeQuantity: number;
   promotionName: string;
+  facets?: {
+    facetName: string;
+    facetValue: string;
+    facetValueCode: string;
+  }[];
 }
 
 export interface PoFile {

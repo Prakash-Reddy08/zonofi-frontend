@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.90",
+  "version": "0.0.92",
   "license": "MIT",
   "author": {
     "name": "ZoTok"
@@ -148,7 +148,7 @@
     "@types/pubnub": "^7.2.0",
     "@types/react-date-range": "^1.4.4",
     "@types/react-native-vector-icons": "^6.4.12",
-    "@uiw/react-md-editor": "^4.0.5",
+    "@uiw/react-md-editor": "^4.0.8",
     "auto-launch": "^5.0.6",
     "axios": "^0.27.2",
     "babel-plugin-import": "^1.13.8",
@@ -191,6 +191,7 @@
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
     "lodash-webpack-plugin": "^0.11.6",
+    "lottie-react": "^2.4.1",
     "lottie-react-native": "^6.2.0",
     "lucide-react": "^0.455.0",
     "mixpanel-browser": "^2.65.0",
@@ -231,6 +232,7 @@
     "react-json-view": "^1.21.3",
     "react-loader-spinner": "^6.1.6",
     "react-localization": "^1.0.19",
+    "react-markdown": "^10.1.0",
     "react-modal": "^3.16.3",
     "react-modern-drawer": "^1.1.2",
     "react-native": "0.72.6",
@@ -287,6 +289,7 @@
     "react-native-tab-view": "^3.3.0",
     "react-native-ultimate-config": "^6.0.1",
     "react-native-vector-icons": "^9.2.0",
+    "react-native-video": "^6.16.1",
     "react-native-web": "^0.18.10",
     "react-native-web-hover": "^0.2.9",
     "react-native-web-linear-gradient": "^1.1.2",
@@ -307,6 +310,7 @@
     "redux-persist": "^6.0.0",
     "redux-thunk": "2.4.2",
     "regenerator-runtime": "0.13.7",
+    "remark-gfm": "^4.0.1",
     "rn-emoji-keyboard": "^1.7.0",
     "shelljs": "^0.8.5",
     "socket.io-client": "^4.8.1",
@@ -473,7 +477,8 @@
     "@types/react": "18.3.0",
     "@types/react-dom": "18.3.0",
     "**/@types/react": "18.3.0",
-    "**/@types/react-dom": "18.3.0"
+    "**/@types/react-dom": "18.3.0",
+    "**/stylus": "github:stylus/stylus#0.59.0"
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e",
   "nx": {

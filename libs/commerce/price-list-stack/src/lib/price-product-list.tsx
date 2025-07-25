@@ -15,6 +15,7 @@ import {
   TableSkeleton,
   ThemeContext,
   ThemeContextInterface,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -36,6 +37,7 @@ import {
   Products,
   InputItem,
   FilterInputs,
+  Facet,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -59,6 +61,7 @@ interface ColumnData {
   price?: string;
   ptr?: string;
   isModified?: boolean;
+  facets?: Facet[];
 }
 interface InputSet {
   id: string;
@@ -796,7 +799,26 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
       const marginInputKey = `margin-input-${index}`;
       return {
         sNo: item?.sNo,
-        productTitle: item?.productTitle,
+        productTitle: (
+          <>
+            <div className="primary-font-semibold">{item?.productTitle}</div>{' '}
+            <Tooltip
+              title={(item?.facets || [])
+                ?.map(
+                  (item) => `${item?.name}: ${item?.values?.[0]?.facetValue}`
+                )
+                .join(' • ')}
+            >
+              <span className="primary-font-regular product-title-with-image-facets">
+                {(item?.facets || [])?.map((item, i, arr) => {
+                  return `${item?.name}: ${item?.values?.[0]?.facetValue}${
+                    i < arr.length - 1 ? ' • ' : ''
+                  }`;
+                })}
+              </span>
+            </Tooltip>
+          </>
+        ),
         newBuyingPrice: getFormattedAmount(
           Number(item?.price || item?.sellingPrice)
         ),

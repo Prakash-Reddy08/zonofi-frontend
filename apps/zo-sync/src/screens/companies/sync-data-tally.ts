@@ -1,14 +1,3 @@
-import { isEmpty, isNull, isUndefined } from 'lodash';
-import {
-  tallyActiveCompanyRequestPayload,
-  TallyAPIProductsCustomers,
-  TallyAPIVouchers,
-  // TallyVouchersCustomersAPI,
-  // TallyAPIVouchersProducts,
-  getTallySalesOrderVoucher,
-  TallyVouchersProductsCustomersAPI,
-} from '@zonofi/sync-components';
-import { getTallySalesOrderInsert } from '@zonofi/sync-components';
 import { toast } from 'react-toastify';
 import {
   getSelectedErpType,
@@ -24,413 +13,270 @@ import {
 import { useState } from 'react';
 import { useUploadFiles } from '../helper/presignedUrl';
 import { useNavigate } from 'react-router-dom';
-import moment from 'moment-timezone';
+import { Company, SyncConfirmation, Preferences, SalesOrder } from './types';
+import {
+  getCurrentTimestamp,
+  buildHostname,
+  getActiveCompanyInfo,
+  updateCompanyPreferences,
+  updatePreviousCompanyPreferences,
+  handleCompanySelection,
+  handleCompanyConfirmation,
+  handleInvoiceDocuments,
+  handleProductsAndCustomers,
+  handleVouchersWithProductsCustomers,
+  handleVouchers,
+  handleManualSyncCompletion,
+  handleNavigationAfterSync,
+  isCompanyDifferent,
+} from './sync-data-helpers';
+import {
+  validateSalesOrderSettings,
+  handleOrderCompanyConfirmation,
+  updateOrderPreferences,
+  fetchSalesOrders,
+  updateLatestAuditLogDate,
+  filterCancelledOrders,
+  processOrders,
+  saveSalesOrders,
+} from './sync-order-helpers';
 
 export const useSyncData = () => {
+  // State management
   const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
     null
   );
   const [checkCompanyName, setActiveCompanyName] = useState<string | null>(
     null
   );
-  const [showSyncConfirmation, setShowSyncConfirmation] = useState({
-    open: false,
-    type: 'order',
-  });
-  const { fetchAndUploadLocalFiles, isSyncing } = useUploadFiles();
-  const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [showSyncConfirmation, setShowSyncConfirmation] =
+    useState<SyncConfirmation>({
+      open: false,
+      type: 'order',
+    });
+  const [showCompanyGuidDialog, setShowCompanyGuidDialog] = useState(false);
+  const [companyNameFromPref, setCompanyNameFromPref] = useState('');
   const [orderLoading, setOrderLoading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  // Hooks and selectors
+  const { fetchAndUploadLocalFiles, isSyncing: isUploadSyncing } =
+    useUploadFiles();
+  const erpSystemCode = useAppSelector(getSelectedErpType);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
   const [resetAlterId] = useResetAlterIdMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
   const sellerWorkspaceId = userData.workspaceId;
-  const [Syncing, setIsSyncing] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const config = useAppSelector(getSettingsPreference);
   const navigate = useNavigate();
 
+  // Main sync data function
   const SyncData = async (
     isManual?: boolean,
     skipCompanyCheck?: boolean,
-    selectedCompany?: any
-  ) => {
-    console.log(
-      `SyncData called at ${moment
-        .tz('Asia/Kolkata')
-        .format('YYYY-MM-DD HH:mm:ss')} IST`
-    );
+    selectedCompany?: Company,
+    fromButton?: boolean
+  ): Promise<void> => {
+    console.log(`SyncData called at ${getCurrentTimestamp()} IST`);
     setIsSyncing(true);
-    console.log('selectedCompanystart', selectedCompany);
 
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      if (!selectedCompany && pref?.settings?.companyNamePrev) {
-        selectedCompany = {
-          name: pref?.settings?.companyNamePrev,
-          guid: pref?.settings?.companyGuidPrev,
-        };
+      if (!selectedCompany && !pref?.settings?.companyName) {
+        try {
+          const { name, guid } = await getActiveCompanyInfo(pref);
+          if (name && guid) {
+            // @ts-ignore
+            await window.electron?.setPreferences({
+              ...pref,
+              settings: {
+                ...pref?.settings,
+                companyName: name,
+                companyGuid: guid,
+              },
+            });
+            // @ts-ignore
+            pref.settings = (await window.electron?.getPreferences()).settings;
+            selectedCompany = { name, guid };
+          } else {
+            setIsSyncing(false);
+            return;
+          }
+        } catch (error) {
+          setIsSyncing(false);
+          return;
+        }
       }
 
-      // @ts-ignore
-      const activeCompaniesResponse = await window.electron.getActiveCompanies({
-        hostname: pref?.settings?.ipAddress
-          ? `http://${pref?.settings?.ipAddress}:${pref?.settings?.port}`
-          : `http://localhost:${pref?.settings?.port}`,
-        xmlReqData: tallyActiveCompanyRequestPayload,
-      });
-
-      const parser = new DOMParser();
-      const activeCompaniesXml = parser.parseFromString(
-        activeCompaniesResponse,
-        'application/xml'
-      );
-
-      const firstGuidElement = activeCompaniesXml.querySelector(
-        'COLLECTION > COMPANY > GUID'
-      );
-
-      const companyName = activeCompaniesXml.querySelector(
-        'COLLECTION > COMPANY > NAME'
-      );
-      const activeCompanyName = companyName?.textContent || '';
-      const activeCompanyGUID = firstGuidElement?.textContent || '';
-
-      console.log('Active Company GUID syncData:', activeCompanyGUID);
-
-      // Set current company info
-      // @ts-ignore
-      const preference = await window.electron?.getPreferences();
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...preference,
-        settings: {
-          ...preference?.settings,
-          companyName: selectedCompany?.name || selectedCompany,
-          companyGuid: selectedCompany?.guid,
-        },
-      });
-      // @ts-ignore
-      const prefs = await window.electron?.getPreferences();
-
-      let isDifferentCompany = false;
-
-      if (
-        !isEmpty(prefs?.settings?.companyNamePrev) &&
-        !isUndefined(prefs?.settings?.companyNamePrev) &&
-        prefs?.settings?.companyName !== prefs?.settings?.companyNamePrev
-      ) {
-        isDifferentCompany = true;
-      }
-      if (
-        !skipCompanyCheck &&
-        (isManual || pref?.settings?.syncType === 'Manual Sync') &&
-        isDifferentCompany
-      ) {
-        console.log('isManual', isManual);
-
-        setActiveCompanyGUID(activeCompanyGUID);
-        setActiveCompanyName(activeCompanyName);
-        setShowSyncConfirmation({ open: true, type: 'importData' });
-
+      if (!pref?.settings?.companyGuidPrev && fromButton) {
+        const companyName = pref?.settings?.companyName;
+        setCompanyNameFromPref(companyName);
+        setShowCompanyGuidDialog(true);
+        setIsSyncing(false);
         return;
       }
-      //@ts-ignore
-      await window.electron?.logCompany(activeCompanyName);
-      // @ts-ignore
-      const preferences = await window.electron?.getPreferences();
 
-      if (preferences?.settings?.companyName) {
-        //@ts-ignore
+      const finalSelectedCompany = await handleCompanySelection(
+        selectedCompany
+      );
 
-        await window.electron?.setPreferences({
-          ...preferences,
-          settings: {
-            ...preferences?.settings,
-            companyNamePrev: preferences?.settings?.companyName,
-            companyGuidPrev: preferences?.settings?.companyGuid,
-          },
-        });
-        console.log('companyNamePrev', preferences?.settings?.companyName);
-        console.log('companyGuidPrev', preferences?.settings?.companyGuid);
-      } else {
-        console.log(
-          'Skipped updating companyNamePrev because companyName is empty'
+      // Check if the selected company is disconnected
+      const disconnectedCompanies = pref?.settings?.disconnectedCompanies || [];
+      const isDisconnectedCompany =
+        finalSelectedCompany &&
+        disconnectedCompanies.some(
+          (company) => company.guid === finalSelectedCompany.guid
         );
+
+      if (isDisconnectedCompany) {
+        console.log('Selected company is disconnected, skipping sync');
+        setIsSyncing(false);
+        return;
       }
 
-      if (pref?.settings?.isInvoicedDocuments) {
-        await fetchAndUploadLocalFiles('INVOICE_INBOUND');
-      } else {
-        console.log('invoice document not selected');
-      }
-      const { combinedXmlDataProductsCustomers, validDataMap } =
-        await TallyAPIProductsCustomers({
-          workspaceId: pref?.userData?.workspaceId,
-          config: {
-            ...config,
-            isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
-            isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
-          },
-          selectedCompany: selectedCompany?.name,
-          selectedCompanyGuid:
-            selectedCompany?.guid || pref?.settings?.companyGuid,
-        });
+      const { name: activeCompanyName, guid: activeCompanyGUID } =
+        await getActiveCompanyInfo(pref);
+      console.log('Active Company GUID syncData:', activeCompanyGUID);
 
-      if (
-        !isNull(combinedXmlDataProductsCustomers) &&
-        ((pref?.settings?.isProductMaster &&
-          !pref?.settings?.isVoucherProductMaster) ||
-          (pref?.settings?.isCustomerMaster &&
-            !pref?.settings?.isVoucherCustomerMaster))
-      ) {
-        console.log('pref settings after the call', pref?.settings);
-        const blob1 = new Blob([combinedXmlDataProductsCustomers], {
-          type: 'application/xml',
-        });
-        const formData1 = new FormData();
-        formData1.append('files', blob1, 'tally.xml');
-        await erpFileUploadAPI({
-          params: {
-            syncType: 'Automatic',
-            erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-            companyCode: companyCode || pref?.userData?.code,
-          },
-          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
-          body: formData1,
-        })
-          ?.unwrap()
-          ?.then(async (res) => {
-            console.log('product-customer upload file response: ', res);
-            if (validDataMap.product && validDataMap.customer) {
-              toast.success('Successfully synced Products & Customers');
-            } else if (validDataMap.product) {
-              toast.success('Successfully synced Products');
-            } else if (validDataMap.customer) {
-              toast.success('Successfully synced Customers');
-            }
-            // @ts-ignore
-            const latestPref = await window.electron?.getPreferences();
+      await updateCompanyPreferences(finalSelectedCompany);
 
-            // @ts-ignore
-            window.electron.setAlterId1({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-            // @ts-ignore
-            window.electron.setAlterId2({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-            // @ts-ignore
-            window.electron.setAlterId3({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-          });
-      }
+      // @ts-ignore
+      const prefs = await window.electron?.getPreferences();
+      const isDifferentCompany = isCompanyDifferent(prefs);
 
-      const uploadVoucherDataCallback = async (data) => {
-        const blob2 = new Blob([data], {
-          type: 'application/xml',
-        });
-        const formData2 = new FormData();
-        formData2.append('files', blob2, 'tally.xml');
-        toast.info('Initiated uploading Vouchers');
-        await erpFileUploadAPI({
-          params: {
-            syncType: 'Automatic',
-            erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-            companyCode: companyCode || pref?.userData?.code,
-          },
-          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
-          body: formData2,
-        })
-          ?.unwrap()
-          ?.then(async (res) => {
-            console.log('voucher upload file response: ', res);
-            toast.success('Successfully synced Invoices');
-            // @ts-ignore
-            const latestPref = await window.electron?.getPreferences();
+      const shouldStop = await handleCompanyConfirmation(
+        skipCompanyCheck,
+        isManual,
+        pref,
+        activeCompanyName,
+        activeCompanyGUID,
+        isDifferentCompany,
+        setActiveCompanyGUID,
+        setActiveCompanyName,
+        setShowSyncConfirmation
+      );
 
-            // @ts-ignore
-            window.electron.setAlterId1({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-            // @ts-ignore
-            window.electron.setAlterId2({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-            // @ts-ignore
-            window.electron.setAlterId3({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-          });
-      };
+      if (shouldStop) return;
 
-      const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
-        await TallyVouchersProductsCustomersAPI({
-          workspaceId: pref?.userData?.workspaceId,
-          config,
-          selectedCompany: selectedCompany?.name,
-          selectedCompanyGuid:
-            selectedCompany?.guid || pref?.settings?.companyGuid,
-        });
-      if (
-        (!isNull(combinedXmlDataVouchersProductsCustomers) &&
-          pref?.settings?.isVoucherCustomerMaster) ||
-        pref?.settings?.isVoucherProductMaster
-      ) {
-        const blob1 = new Blob([combinedXmlDataVouchersProductsCustomers], {
-          type: 'application/xml',
-        });
-        const formData3 = new FormData();
-        formData3.append('files', blob1, 'tally.xml');
-        await erpFileUploadAPI({
-          params: {
-            syncType: 'Automatic',
-            erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-            companyCode: companyCode || pref?.userData?.code,
-          },
-          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
-          body: formData3,
-        })
-          ?.unwrap()
-          ?.then(async (res) => {
-            console.log('product-customer upload file response: ', res);
-            if (
-              validDataMaps?.voucherCustomer &&
-              validDataMaps?.voucherProduct
-            ) {
-              toast.success(
-                'Successfully synced Vouchers Customers and products'
-              );
-            } else if (validDataMaps?.voucherProduct) {
-              toast.success('Successfully synced Vouchers Products');
-            } else if (validDataMaps?.voucherCustomer) {
-              toast.success('Successfully synced Vouchers Customers');
-            }
+      // @ts-ignore
+      await window.electron?.logCompany(activeCompanyName);
+      await updatePreviousCompanyPreferences();
 
-            // @ts-ignore
-            const latestPref = await window.electron?.getPreferences();
-
-            // @ts-ignore
-            window.electron.setAlterId4({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-            // @ts-ignore
-            window.electron.setAlterId5({
-              workspaceId: latestPref?.userData?.workspaceId,
-              companyNamePrev: latestPref?.settings?.companyNamePrev,
-              companyGuidPrev: latestPref?.settings?.companyGuidPrev,
-            });
-            // @ts-ignore
-            window.electron.setDate();
-            // @ts-ignore
-            window.electron.setDateVoucherProduct();
-          });
-      }
-
-      const combinedXmlDataVouchers = await TallyAPIVouchers({
-        workspaceId: pref?.userData?.workspaceId,
+      await handleInvoiceDocuments(pref, fetchAndUploadLocalFiles);
+      await handleProductsAndCustomers(
+        pref,
         config,
-        selectedCompany: selectedCompany?.name,
-        selectedCompanyGuid:
-          selectedCompany?.guid || pref?.settings?.companyGuid,
-        uploadVoucherDataCallback,
-      });
-      if (isManual) {
-        // @ts-ignore
-        const latestPref = await window.electron?.getPreferences();
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...latestPref,
-          settings: {
-            ...latestPref?.settings,
-            companyNamePrev: latestPref?.settings?.companyName || '',
-            companyGuidPrev: latestPref?.settings?.companyGuid || '',
-          },
-        });
-      }
-      if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
-        navigate('/home?screen=syncHistory');
-      }
+        finalSelectedCompany,
+        erpFileUploadAPI,
+        erpSystemCode,
+        companyCode,
+        sellerWorkspaceId
+      );
+      await handleVouchersWithProductsCustomers(
+        pref,
+        config,
+        finalSelectedCompany,
+        erpFileUploadAPI,
+        erpSystemCode,
+        companyCode,
+        sellerWorkspaceId
+      );
+      await handleVouchers(
+        pref,
+        config,
+        finalSelectedCompany,
+        erpFileUploadAPI,
+        erpSystemCode,
+        companyCode,
+        sellerWorkspaceId
+      );
+      await handleManualSyncCompletion(isManual);
+      handleNavigationAfterSync(erpSystemCode, config, navigate, isManual);
     } catch (error) {
-      console.error('Error in API calls or combining XML data: ', error);
+      console.error('Error in API calls or combining XML data:', error);
     } finally {
       setIsSyncing(false);
     }
   };
 
-  //SyncOrder functional logic
-
+  // Main sync order function
   const SyncOrder = async (
     isManual?: boolean,
     skipCompanyCheck?: boolean,
-    selectedCompany?: any
-  ) => {
-    console.log(
-      `SyncOrder called at ${moment
-        .tz('Asia/Kolkata')
-        .format('YYYY-MM-DD HH:mm:ss')} IST sync_Order`
-    );
+    selectedCompany?: Company,
+    fromButton?: boolean
+  ): Promise<void> => {
+    console.log(`SyncOrder called at ${getCurrentTimestamp()} IST sync_Order`);
+
     try {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
 
-      if (!configOrder?.settings?.isSalesOrder) {
-        toast.warning(
-          'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
+      if (!selectedCompany && !configOrder?.settings?.companyName) {
+        try {
+          const { name, guid } = await getActiveCompanyInfo(configOrder);
+          if (name && guid) {
+            // @ts-ignore
+            await window.electron?.setPreferences({
+              ...configOrder,
+              settings: {
+                ...configOrder?.settings,
+                companyName: name,
+                companyGuid: guid,
+              },
+            });
+            configOrder.settings = // @ts-ignore
+              (await window.electron?.getPreferences()).settings;
+            selectedCompany = { name, guid };
+          } else {
+            toast.error(
+              'No active company found in Tally. Please ensure Tally is running and a company is open.'
+            );
+            setIsSyncing(false);
+            return;
+          }
+        } catch (error) {
+          setIsSyncing(false);
+          return;
+        }
+      }
+
+      if (!configOrder?.settings?.companyGuidPrev && fromButton) {
+        const companyName = configOrder?.settings?.companyName;
+        setCompanyNameFromPref(companyName);
+        setShowCompanyGuidDialog(true);
+        setIsSyncing(false);
+        return;
+      }
+
+      validateSalesOrderSettings(configOrder);
+
+      const finalSelectedCompany = await handleCompanySelection(
+        selectedCompany
+      );
+
+      // Check if the selected company is disconnected
+      const disconnectedCompanies =
+        configOrder?.settings?.disconnectedCompanies || [];
+      const isDisconnectedCompany =
+        finalSelectedCompany &&
+        disconnectedCompanies.some(
+          (company) => company.guid === finalSelectedCompany.guid
         );
+
+      if (isDisconnectedCompany) {
+        console.log('Selected company is disconnected, skipping sync');
+        setIsSyncing(false);
+        return;
       }
 
-      if (!selectedCompany && configOrder?.settings?.companyNamePrev) {
-        selectedCompany = {
-          name: configOrder?.settings?.companyNamePrev,
-          guid: configOrder?.settings?.companyGuidPrev,
-        };
-      }
-
-      // Fetch active company GUID
-      // @ts-ignore
-      const activeCompaniesResponse = await window.electron.getActiveCompanies({
-        hostname: configOrder?.settings?.ipAddress
-          ? `http://${configOrder?.settings?.ipAddress}:${configOrder?.settings?.port}`
-          : `http://localhost:${configOrder?.settings?.port}`,
-        xmlReqData: tallyActiveCompanyRequestPayload,
-      });
-
-      const parser = new DOMParser();
-      const activeCompaniesXml = parser.parseFromString(
-        activeCompaniesResponse,
-        'application/xml'
-      );
-
-      const firstGuidElement = activeCompaniesXml.querySelector(
-        'COLLECTION > COMPANY > GUID'
-      );
-
-      const companyName = activeCompaniesXml.querySelector(
-        'COLLECTION > COMPANY > NAME'
-      );
-      const activeCompanyName = companyName?.textContent || '';
-      const activeCompanyGUID = firstGuidElement?.textContent || '';
-
+      const { name: activeCompanyName, guid: activeCompanyGUID } =
+        await getActiveCompanyInfo(configOrder);
       console.log('Active Company GUID syncData:', activeCompanyGUID);
 
       // Set current company info
@@ -439,190 +285,75 @@ export const useSyncData = () => {
         ...configOrder,
         settings: {
           ...configOrder?.settings,
-          companyName: selectedCompany?.name,
+          companyName: finalSelectedCompany?.name,
         },
       });
+
       // @ts-ignore
       const prefs = await window.electron?.getPreferences();
+      const isDifferentCompany = isCompanyDifferent(prefs);
 
-      let isDifferentCompany = false;
+      const shouldStop = await handleOrderCompanyConfirmation(
+        skipCompanyCheck,
+        isManual,
+        prefs,
+        activeCompanyName,
+        activeCompanyGUID,
+        isDifferentCompany,
+        setActiveCompanyGUID,
+        setActiveCompanyName,
+        setShowSyncConfirmation
+      );
 
-      if (
-        !isEmpty(prefs?.settings?.companyNamePrev) &&
-        !isUndefined(prefs?.settings?.companyNamePrev) &&
-        prefs?.settings?.companyName !== prefs?.settings?.companyNamePrev
-      ) {
-        isDifferentCompany = true;
-      }
-      if (
-        !skipCompanyCheck &&
-        (isManual || prefs?.settings?.syncType === 'Manual Sync') &&
-        isDifferentCompany
-      ) {
-        console.log('isManual', isManual);
+      if (shouldStop) return;
 
-        setActiveCompanyGUID(activeCompanyGUID);
-        setActiveCompanyName(activeCompanyName);
-        setShowSyncConfirmation({ open: true, type: 'order' });
-
-        return;
-      }
-      //@ts-ignore
+      // @ts-ignore
       await window.electron?.logCompany(activeCompanyName);
+
       // @ts-ignore
       const preferences = await window.electron?.getPreferences();
-
-      if (preferences?.settings?.companyName && isManual) {
-        //@ts-ignore
-
-        await window.electron?.setPreferences({
-          ...preferences,
-          settings: {
-            ...preferences?.settings,
-            companyNamePrev: preferences?.settings?.companyName,
-          },
-        });
-        console.log('companyNamePrev', preferences?.settings?.companyNameprev);
-      } else {
-        console.log(
-          'Skipped updating companyNamePrev because companyName is empty'
-        );
-      }
+      await updateOrderPreferences(preferences, isManual);
 
       if (!config?.port) return;
       setOrderLoading(true);
-      const hostname = configOrder?.settings?.ipAddress
-        ? `http://${configOrder?.settings?.ipAddress}:${configOrder?.settings?.port}`
-        : `http://localhost:${configOrder?.settings?.port}`;
 
-      // Fetch preferences and derive `epochTime` before API call
-      // @ts-ignore
+      const hostname = buildHostname(
+        configOrder?.settings?.ipAddress,
+        configOrder?.settings?.port
+      );
+
+      // Fetch sales orders
       const latestAuditLogDate = prefs?.settings?.latestAuditLogDate;
       const salesOrderDate = prefs?.settings?.salesOrderDate;
       const epochTime = latestAuditLogDate || salesOrderDate;
 
-      const response: any = await salesOrderApi({
-        params: {
-          sellerWorkspaceId:
-            sellerWorkspaceId || configOrder?.userData?.workspaceId,
-          timestamp: epochTime,
-        },
-      }).unwrap();
+      const ordersArray = await fetchSalesOrders(
+        configOrder,
+        prefs,
+        epochTime,
+        salesOrderApi,
+        sellerWorkspaceId
+      );
       console.log('after sales order call');
 
-      if (response?.length) {
-        const auditTimestamps = response.map(
-          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-        );
-        const latestTimestamp = Math.max(...auditTimestamps);
+      await updateLatestAuditLogDate(ordersArray, prefs);
 
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...prefs,
-          settings: {
-            ...prefs?.settings,
-            latestAuditLogDate: latestTimestamp,
-          },
-        });
-      }
+      const updatedJson = await filterCancelledOrders(
+        ordersArray,
+        finalSelectedCompany,
+        hostname,
+        isManual
+      );
+      await processOrders(
+        updatedJson,
+        finalSelectedCompany,
+        hostname,
+        isManual
+      );
 
-      let updatedJson = [...response];
-
-      for (const order of response) {
-        if (order.state === 'Cancelled') {
-          const xmlRequestData = getTallySalesOrderVoucher(
-            order?.date,
-            selectedCompany?.name
-          );
-
-          // @ts-ignore
-          const tallyResponse = await window.electron.getTallySalesOrderVoucher(
-            {
-              hostname,
-              xmlReqData: xmlRequestData,
-            }
-          );
-
-          const referenceValues: string[] =
-            tallyResponse
-              ?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)
-              ?.map((match) => match.replace(/<\/?REFERENCE>/g, '')) || [];
-
-          if (!referenceValues.includes(order.refOrderNumber)) {
-            updatedJson = updatedJson.filter(
-              (o) => o.refOrderNumber !== order.refOrderNumber
-            );
-          }
-        }
-      }
-      updatedJson = updatedJson.map((order) => ({
-        ...order,
-        syncType: isManual ? 'Manual' : 'Automatic',
-      }));
-
-      for (const order of updatedJson) {
-        const xmlRequest = getTallySalesOrderInsert(
-          [order],
-          selectedCompany?.name
-        );
-        console.log('xmlRequest', xmlRequest);
-        if (!xmlRequest) continue;
-        try {
-          // @ts-ignore
-          const orderResponse = await window.electron.gettallySalesOrderInsert({
-            hostname,
-            xmlReqData: xmlRequest,
-          });
-
-          console.log('orderResponse', orderResponse);
-
-          order.syncType = isManual ? 'Manual' : 'Automatic';
-
-          const lineErrorMatch = orderResponse.match(
-            /<LINEERROR>(.*?)<\/LINEERROR>/
-          );
-
-          if (lineErrorMatch) {
-            const errorMessage = lineErrorMatch[1];
-
-            const ledgerMatch = errorMessage.match(
-              /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i
-            );
-            const stockItemMatch = errorMessage.match(
-              /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
-            );
-
-            if (ledgerMatch) {
-              const ledgerName = ledgerMatch[1];
-              toast.warning(`Customer ${ledgerName} does not exist in Tally.`, {
-                position: 'top-right',
-              });
-            }
-
-            if (stockItemMatch) {
-              const productName = stockItemMatch[1];
-              toast.warning(`Product ${productName} does not exist in Tally.`, {
-                position: 'top-right',
-              });
-            }
-
-            order.status = 'Failed';
-          } else {
-            order.status = 'Successful';
-          }
-        } catch (error) {
-          order.status = 'Failed';
-        }
-      }
       console.log('updated json', updatedJson);
-      // @ts-ignore
-      if (updatedJson.length > 0) {
-        // @ts-ignore
-        await window.electron.saveSalesOrdersJson({
-          syncType: 'Tally',
-          orders: updatedJson,
-        });
-      }
+      await saveSalesOrders(updatedJson);
+
       if (isManual) {
         // @ts-ignore
         const latestPref = await window.electron?.getPreferences();
@@ -642,26 +373,28 @@ export const useSyncData = () => {
     }
   };
 
+  // Confirmation handlers
   const confirmCompany = async (
-    activeCompanyGUID,
-    checkCompanyName,
-    selectedCompany
-  ) => {
+    activeCompanyGUID: string,
+    checkCompanyName: string,
+    selectedCompany: Company
+  ): Promise<void> => {
     if (!activeCompanyGUID) {
       console.error('Active Company GUID is missing!');
       return;
     }
+
     console.log('check company', checkCompanyName);
 
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
-
     // @ts-ignore
     await window.electron?.logCompany(checkCompanyName);
 
     setShowSyncConfirmation({ open: false, type: 'order' });
+
     if (showSyncConfirmation.type === 'order') {
-      SyncOrder(true, true, selectedCompany);
+      await SyncOrder(true, true, selectedCompany);
     } else {
       try {
         const response = await resetAlterId({
@@ -669,43 +402,49 @@ export const useSyncData = () => {
             companyCode: companyCode || pref?.userData?.code,
           },
         });
+
         if (response) {
           await SyncData(true, true, selectedCompany);
         }
       } catch (error) {
         console.error('Error resetting alter ID:', error);
+        // @ts-ignore
         toast.error('Failed to reset alter ID. Please try again.');
       }
     }
   };
 
-  const handleCancelSync = async () => {
-    // @ts-ignore
-    const pref = await window.electron?.getPreferences();
-
-    // @ts-ignore
-    await window.electron?.setPreferences({
-      ...pref,
-      settings: {
-        ...pref?.settings,
-        companyName: pref?.settings?.companyNamePrev,
-      },
-    });
-
+  const handleCancelSync = async (): Promise<void> => {
     setShowSyncConfirmation({ open: false, type: 'order' });
+    setIsSyncing(false);
+    setOrderLoading(false);
+  };
+
+  const handleCompanyGuidDialogConfirm = async (): Promise<void> => {
+    setShowCompanyGuidDialog(false);
+    await SyncData(true, false, null, false);
+  };
+
+  const handleCompanyGuidDialogCancel = (): void => {
+    setShowCompanyGuidDialog(false);
+    setIsSyncing(false);
   };
 
   return {
     SyncData,
     SyncOrder,
-    Syncing,
-    isSyncing,
+    Syncing: isSyncing,
+    isSyncing: isUploadSyncing,
     checkCompanyGUID,
     checkCompanyName,
     orderLoading,
     showSyncConfirmation,
+    showCompanyGuidDialog,
+    companyNameFromPref,
     confirmCompany,
     setShowSyncConfirmation,
     handleCancelSync,
+    handleCompanyGuidDialogConfirm,
+    handleCompanyGuidDialogCancel,
   };
 };

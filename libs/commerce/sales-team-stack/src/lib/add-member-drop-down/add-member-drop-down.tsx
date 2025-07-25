@@ -6,7 +6,7 @@ import React from 'react';
 interface AddMemberDropDownProps {
   openMemberDrawer: {
     open: boolean;
-    drawer: string;
+    drawer: 'New' | 'Edit';
   };
   setOpenMemberDrawer: React.Dispatch<React.SetStateAction<any>>;
 }
@@ -25,7 +25,7 @@ export const AddMemberDropDown: React.FC<AddMemberDropDownProps> = ({
           //   goToCreateSegment();
           setOpenMemberDrawer({
             open: true,
-            drawer: 'new',
+            drawer: 'New',
           });
         }}
       >

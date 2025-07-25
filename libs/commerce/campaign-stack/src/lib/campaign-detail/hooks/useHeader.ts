@@ -36,11 +36,7 @@ export const useHeader = (props: HeaderProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const getBaseUrl = () => {
-    if (getConfigValue('APP_ENV') === 'PROD') {
-      return 'https://mobile.zotok.ai';
-    } else {
-      return 'https://mobile-qa.zotok.ai';
-    }
+    return getConfigValue('BUYER_APP');
   };
 
   const shareUrl = (campaignId: string) => {

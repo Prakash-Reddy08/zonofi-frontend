@@ -7,7 +7,7 @@ import {
 } from '../../../../components';
 import { SVGS } from '../../../../assets';
 import { DispatchNoteState } from '@zonofi/zono-money-store';
-import { pincodeValidate } from '../../../../helper/pincode-validate';
+import { pincodeValidate } from '@zonofi/common/functions/validation-rules';
 import { switcherStyles } from '../../../../constants';
 import { View } from '../../../../common';
 import { getImageIcon } from '../getImageIcon';
@@ -161,7 +161,7 @@ const Destination = (props: DestinationProps) => {
           >
             {getImageIcon(
               dispatchNoteData.customerMaster
-                ? SVGS.CheckBoxZonoBlue
+                ? SVGS.CheckBoxBlue
                 : SVGS.UncheckedBox,
               '0px',
               '14px'

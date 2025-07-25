@@ -1,0 +1,37 @@
+.card-status-chip {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  box-shadow: 0px 1px 3px 1px #00000026;
+  align-items: center;
+  position: absolute;
+  top: 12px;
+  right: 12.5px;
+
+  &.in-progress {
+    background-color: #ffca5e;
+    color: #262626;
+  }
+
+  &.not-started {
+    background-color: #d9d9d9;
+    color: #262626;
+  }
+
+  &.completed {
+    background-color: #2abb7f;
+    color: #ffffff;
+  }
+
+  &-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  &-text {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

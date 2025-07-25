@@ -20,6 +20,8 @@ import {
   ParseImageToProductsRequest,
   ParseImageToProductsResponse,
   GetAllFacetsResponse,
+  GenerateCataloguePdfResponse,
+  GenerateCataloguePdfRequest,
 } from './model';
 import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
 import { handleProductListFilters } from './helpers';
@@ -284,6 +286,20 @@ export const productsApi = Api.injectEndpoints({
         };
       },
     }),
+    generateCatalogPDF: builder.mutation<
+      GenerateCataloguePdfResponse,
+      GenerateCataloguePdfRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/commerce-v2/catalogue/generate/pdf/${arg.params.sellerWorkspaceId}`,
+          method: 'POST',
+          params: arg.params,
+          body: arg.body,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
@@ -303,4 +319,5 @@ export const {
   useLazyDownloadGeneratedProductListQuery,
   useParseImageToProductsMutation,
   useLazyGetAllFacetsQuery,
+  useGenerateCatalogPDFMutation,
 } = productsApi;

@@ -7,6 +7,7 @@ import {
   flexRender,
   ColumnDef,
 } from '@tanstack/react-table';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 export const ProductsTable: React.FC<{
   columns: ColumnDef<ProductVariants, any>[];
@@ -83,11 +84,18 @@ export const ProductsTable: React.FC<{
                           colSpan={columns.length}
                           className="seller-font-size-small primary-font-semibold"
                         >
-                          {subRow?.original?.parentSku
-                            ? `SKU: ${subRow?.original?.parentSku}`
-                            : ''}
-                          {' - '}
-                          <span className="products-table-link">Preview</span>
+                          <div className="products-table-parent">
+                            <span>
+                              {subRow?.original?.parentSku
+                                ? `SKU: ${subRow?.original?.parentSku}`
+                                : ''}
+                            </span>
+                            {' - '}
+                            <div className="products-table-link">
+                              <span>Preview </span>
+                              <img src={SHARED_SVGS.ExternalLinkBlueIcon} />
+                            </div>
+                          </div>
                         </td>
                       </tr>
                     );

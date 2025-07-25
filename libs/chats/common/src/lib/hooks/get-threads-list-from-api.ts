@@ -18,8 +18,10 @@ interface RequestThreadsList {
   nextPageToken: string | undefined;
 }
 
+const PAGE_SIZE = 100;
+
 export const useGetThreadsListFromApi = () => {
-  const [getThreads, response] = useGetThreadsListMutation();
+  const [getThreads, threadsResponse] = useGetThreadsListMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const fetchThreadsData = useCallback(
@@ -31,6 +33,7 @@ export const useGetThreadsListFromApi = () => {
       data: ThreadListChannel[];
       nextPage: string | undefined;
     } | null> => {
+      if (nextPageToken === 'stop') return null;
       const response = await getThreads({
         sellerWorkspaceId: workspaceId,
         workspaceId,
@@ -44,14 +47,18 @@ export const useGetThreadsListFromApi = () => {
           lastChannelId: isNaN(Number(nextPageToken))
             ? nextPageToken
             : undefined,
-          pageSize: 100,
+          pageSize: PAGE_SIZE,
         },
       }).unwrap();
       if (!response || !response.channels?.length) return null;
       const lastChannel = response.channels?.slice(-1)?.[0];
+      const nextPage =
+        response.channels?.length < PAGE_SIZE
+          ? 'stop'
+          : lastChannel?.latestMessageTimeToken || lastChannel?.id;
       return {
         data: response.channels,
-        nextPage: lastChannel?.latestMessageTimeToken || lastChannel?.id,
+        nextPage,
       };
     },
     [workspaceId]
@@ -92,6 +99,7 @@ export const useGetThreadsListFromApi = () => {
   return {
     fetchThreadsData,
     processThreadData,
-    isLoadingThreads: response.isUninitialized || response.isLoading,
+    isLoadingThreads:
+      threadsResponse.isUninitialized || threadsResponse.isLoading,
   };
 };
