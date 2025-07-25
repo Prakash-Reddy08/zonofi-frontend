@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import './custom-swipeable-drawer.scss';
 
 interface CustomSwipeableDrawerProps {
   open: boolean;
@@ -107,66 +108,31 @@ export const CustomSwipeableDrawer: React.FC<CustomSwipeableDrawerProps> = ({
     <>
       {backdrop && (
         <div
+          className="custom-swipeable-drawer-backdrop"
           style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.3)',
             opacity: open ? 1 : 0,
-            transition: 'opacity 0.3s ease-in-out',
-            zIndex: 999,
           }}
           onClick={onClose}
         />
       )}
 
       <div
+        className="custom-swipeable-drawer-body"
         ref={drawerRef}
         style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
           height: maxHeight,
-          backgroundColor: 'white',
-          borderTopLeftRadius: '16px',
-          borderTopRightRadius: '16px',
-          boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.15)',
           transform: `translateY(${translateY}%)`,
           transition: isDragging ? 'none' : 'transform 0.3s ease-in-out',
-          zIndex: 1000,
-          overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
         }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onMouseDown={handleMouseDown}
       >
-        {/* Drag Handle */}
-        <div
-          style={{
-            width: '40px',
-            height: '4px',
-            backgroundColor: '#ccc',
-            borderRadius: '2px',
-            margin: '8px auto',
-            cursor: 'grab',
-          }}
-        />
+        <div className="custom-swipeable-drawer-body-handle" />
 
         {/* Content */}
-        <div
-          style={{
-            height: 'calc(100% - 20px)',
-            overflow: 'auto',
-          }}
-        >
-          {children}
-        </div>
+        <div className="custom-swipeable-drawer-body-content">{children}</div>
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-@import '../../common/campaign-simulator-common.scss';
+@use '../../common/campaign-simulator-common.scss' as *;
 
 .mobile-whatsapp-simulator {
   @include flexGap(column, 0px);
