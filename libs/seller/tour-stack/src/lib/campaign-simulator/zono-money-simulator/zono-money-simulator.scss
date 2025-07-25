@@ -1,4 +1,4 @@
-@import '../common/campaign-simulator-common.scss';
+@use '../common/campaign-simulator-common.scss' as *;
 
 .zono-money-simulator {
   width: 100%;
