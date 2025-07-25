@@ -1,6 +1,6 @@
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
-import React from 'react';
+import React, { useState } from 'react';
 import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
@@ -13,7 +13,7 @@ export const CampaignTypeSelectionScreen: React.FC<
   CampaignTypeSelectionScreenProps
 > = ({ dummy }) => {
   const navigate = useNavigate();
-
+  const [open, setIsOpen] = useState(true);
   return (
     <>
       <div className="campaign-type-selection-screen">
@@ -60,7 +60,7 @@ export const CampaignTypeSelectionScreen: React.FC<
               <ZoButton
                 label={'Publish on WhatsApp'}
                 onClick={() => {
-                  navigate(ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.path);
+                  navigate(ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path);
                 }}
                 className="card-button whatsapp-btn"
                 startIcon={<img src={SHARED_SVGS.WhatsappBlackIcon} alt="" />}
@@ -85,7 +85,7 @@ export const CampaignTypeSelectionScreen: React.FC<
               <ZoButton
                 label={'Post Ad for CTWA'}
                 onClick={() => {
-                  navigate(ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.path);
+                  navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
                 }}
                 className="card-button ctwa-btn"
                 startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
@@ -94,7 +94,7 @@ export const CampaignTypeSelectionScreen: React.FC<
           </div>
         </div>
       </div>
-      <PaymentModal />
+      {open && <PaymentModal setIsOpen={setIsOpen} />}
     </>
   );
 };

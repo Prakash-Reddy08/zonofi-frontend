@@ -78,7 +78,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 No.of active customers per month
               </h4>
               <p className="primary-font-regular">
-                Active Customer = Any inbound or outbound communication on Zofok
+                Active Customer = Any inbound or outbound communication on ZöTok
                 in a month - excluding Marketing Campaigns.
               </p>
             </div>

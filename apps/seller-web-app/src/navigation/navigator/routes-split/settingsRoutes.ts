@@ -157,14 +157,14 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.SIMULATOR_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.path,
+    value: ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path,
     element: CampaignJTBDWhatsappSimulatorScreen,
-    permissions: ALL_ROUTES.WHATSAPP_SIMULATOR_PAGE.permissions,
+    permissions: ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.permissions,
   },
   {
-    value: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.path,
+    value: ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path,
     element: CampaignJTBDFacebookSimulatorScreen,
-    permissions: ALL_ROUTES.FACEBOOK_SIMULATOR_PAGE.permissions,
+    permissions: ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.permissions,
   },
 ];
 

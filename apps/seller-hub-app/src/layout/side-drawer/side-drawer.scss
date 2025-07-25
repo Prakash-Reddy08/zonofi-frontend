@@ -70,6 +70,19 @@
   }
 
   .install-btn {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    justify-content: flex-start;
+    align-items: center;
+    font-size: 14px;
+    padding: 8px 4px;
+    text-align: left;
+    gap: 8px;
+    display: flex;
+  }
+
+  .logout-btn {
     font-size: 14px;
     padding: 8px 4px;
     text-align: left;
