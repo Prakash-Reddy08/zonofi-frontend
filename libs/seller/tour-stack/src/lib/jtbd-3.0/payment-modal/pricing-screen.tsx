@@ -15,6 +15,8 @@ type PricingScreenProps = {
   handlePlanSelect: (plan: Plan) => void;
   features: Feature[];
   handleSuggestPlan: (ordersPerQuarter: number) => void;
+  isLoading: boolean;
+  selectedPlan: Plan | null;
 };
 
 export const PricingScreen: React.FC<PricingScreenProps> = ({
@@ -28,6 +30,8 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   handlePlanSelect,
   features,
   handleSuggestPlan,
+  isLoading,
+  selectedPlan,
 }) => {
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
@@ -160,6 +164,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                     className={`plan-btn ${
                       plan.suggested ? 'btn-suggested' : ''
                     }`}
+                    isLoading={isLoading && selectedPlan?.id === plan.id}
                   />
                 </div>
               </div>
