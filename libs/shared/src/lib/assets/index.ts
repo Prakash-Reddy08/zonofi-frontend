@@ -653,6 +653,8 @@ import PaymentImg from './pngs/payment.png';
 import RupeeImg from './pngs/rupee-coin.png';
 import CalendarImg from './pngs/calendar.png';
 import FreeImg from './pngs/free.png';
+import SendBlueIcon from './svgs/send-blue-icon.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   LoadingAnimationLottie,
@@ -1312,6 +1314,7 @@ export const SHARED_SVGS = {
   BackBlueIcon,
   StickersBlueIcon,
   AddMediaIcon,
+  SendBlueIcon,
 };
 
 export * from './svgs/sidebar-icons';
