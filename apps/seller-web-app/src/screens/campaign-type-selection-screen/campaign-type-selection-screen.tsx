@@ -57,6 +57,7 @@ export const CampaignTypeSelectionScreen: React.FC<
                   delivered straight to their chats.
                 </span>
               </div>
+
               <ZoButton
                 label={'Publish on WhatsApp'}
                 onClick={() => {

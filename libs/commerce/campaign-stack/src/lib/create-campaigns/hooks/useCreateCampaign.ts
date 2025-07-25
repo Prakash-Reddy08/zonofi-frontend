@@ -483,7 +483,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       });
     }
   }, [getCampaignDetailsResponse]);
-  console.log('campaignData47', campaignData);
 
   useEffect(() => {
     let dateError = '';

@@ -82,16 +82,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
 }) => {
   const isButtonDisabled =
     _.isEmpty(error) &&
-    ((_.isEmpty(selectedTrialImage) && _.isEmpty(fileData?.uri)) ||
-      (campaignData.productView === 'CUSTOM' &&
-        campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
-        !_.isEmpty(campaignData.headerDetails?.headerText)) ||
-      _.isEmpty(campaignData.headerDetails?.campaignHeaderFormat)) &&
+    (!_.isEmpty(selectedTrialImage) || !_.isEmpty(fileData?.uri)) &&
     ((campaignData?.whatsAddEnabled && !_.isEmpty(campaignData?.AddId)) ||
       campaignData?.whatsAddEnabled === false) &&
     !_.isEmpty(campaignData?.campaignName) &&
-    (campaignData?.productView === 'CUSTOM' ||
-      campaignData?.messages?.every((x) => !_.isEmpty(x?.value)));
+    campaignData?.messages?.every((x) => !_.isEmpty(x?.value));
   return (
     <div className="campaign-mobile-preview">
       <ChatMobileLayout
@@ -187,8 +182,8 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
             trialCampaignAction && trialCampaignAction();
           },
           showTick: true,
-          disabled: isButtonDisabled,
-          backgroundColor: _.isEmpty(selectedTrialImage) ? '#999' : '#32A7E8',
+          disabled: !isButtonDisabled,
+          backgroundColor: !isButtonDisabled ? '#999' : '#32A7E8',
           borderRadius: '4px',
           font: 'semibold',
           width: '100%',

@@ -237,6 +237,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
             <ZoButton
               className="try-now-btn"
               onClick={() => {
+                setIsOpen(false);
                 navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
               }}
               label={'Try Now'}
