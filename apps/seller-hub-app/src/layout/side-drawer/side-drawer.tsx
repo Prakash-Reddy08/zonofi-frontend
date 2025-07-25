@@ -5,7 +5,12 @@ import CloseIcon from '@mui/icons-material/Close';
 import { ReactComponent as PhoneIcon } from '@zonofi/svg-icons/phone-icon.svg';
 import { ReactComponent as EmailIcon } from '@zonofi/svg-icons/envelope.svg';
 import './side-drawer.scss';
-import { getWorkspace, useAppSelector } from '@zonofi/zono-money-store';
+import {
+  dispatch,
+  getWorkspace,
+  logOut,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import {
   SELLER_WEBAPP_ROUTES,
   SELLER_WEBAPP_SHARE_ROUTES,
@@ -19,6 +24,7 @@ import OrdersIcon from '../../assets/svgs/order.svg';
 import OrdersDashboardIcon from '../../assets/svgs/order-dashboard.svg';
 import ManagePriceIcon from '../../assets/svgs/manage-price.svg';
 import PaymentIcon from '../../assets/svgs/payment.svg';
+import Logout from '../../assets/svgs/logout.svg';
 import moment from 'moment';
 
 export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
@@ -60,7 +66,7 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '16px',
-          height: '100vh',
+          height: '100dvh',
           boxSizing: 'border-box',
         },
       }}
@@ -147,6 +153,15 @@ export const SideDrawer: React.FC<{ open?: boolean; onClose?: () => void }> = ({
               Install as App
             </div>
           )}
+        </div>
+        <div
+          className="logout-btn font-semibold"
+          onClick={() => {
+            dispatch(logOut());
+          }}
+        >
+          <img src={Logout} alt="logout icon" height={20} width={20} />
+          Logout
         </div>
         <div className="side-drawer-divider" />
         <div className="contact-container">

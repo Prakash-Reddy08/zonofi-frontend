@@ -271,7 +271,7 @@ export const useCampaignJtbdCreation = () => {
     fileName: '',
   });
   const [getPresignedUrl] = useUploadOrgsWorkspaceDocumentsMutation();
-
+  const [isOpen, setIsOpen] = useState(false);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
   const navigate = useNavigate();
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
@@ -659,7 +659,9 @@ export const useCampaignJtbdCreation = () => {
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
+      // onClickPublish(true)
     } else {
+      setIsOpen(true);
     }
   };
 
@@ -695,5 +697,7 @@ export const useCampaignJtbdCreation = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
+    isOpen,
+    setIsOpen,
   };
 };

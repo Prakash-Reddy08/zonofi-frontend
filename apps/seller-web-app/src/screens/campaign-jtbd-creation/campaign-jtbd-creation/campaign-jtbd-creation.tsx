@@ -6,7 +6,7 @@ import { Modal, globalStyles } from '@zonofi/shared';
 import { ImageUploadModalContent } from '../image-upload-modal-content/image-upload-modal-content';
 import { CampaignForm } from '../campaign-form/campaign-form';
 import { GetString } from '@zonofi/zo-components';
-// import {PaymentModal}
+import { PaymentModal } from '@zonofi/seller-tour-stack';
 
 export const CampaignJTBDCreation: React.FC = () => {
   const {
@@ -33,6 +33,8 @@ export const CampaignJTBDCreation: React.FC = () => {
     selectedTrialImage,
     setSelectedTrialImage,
     trialCampaignAction,
+    isOpen,
+    setIsOpen,
   } = useCampaignJtbdCreation();
   return (
     <div className="campaign-jtbd-creation">
@@ -120,6 +122,7 @@ export const CampaignJTBDCreation: React.FC = () => {
           color: '#9295A5',
         }}
       />
+      {isOpen && <PaymentModal setIsOpen={setIsOpen} />}
     </div>
   );
 };

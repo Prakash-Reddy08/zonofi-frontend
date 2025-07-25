@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './payment-modal.scss';
-import { PaymentScreen } from './payment-screen';
+import { PurchasePlan } from './purchase-plan';
 import { PricingScreen } from './pricing-screen';
 import { SHARED_PNGS } from '@zonofi/shared';
+import {
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetBusinessPlanDetailsQuery,
+  useUpgradePlanMutation,
+} from '@zonofi/seller-rtk-store';
+import { PaymentSuccess } from './payment-success';
+import { PaymentFailed } from './payment-failed';
 export interface Plan {
   id: string;
   name: string;
@@ -21,15 +29,33 @@ export interface Feature {
   description?: string;
 }
 
-export type SelectedScreen = 'planSelection' | 'payment';
-export const PaymentModal: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(true);
+export type SelectedScreen =
+  | 'planSelection'
+  | 'paymentSuccessful'
+  | 'paymentFailed'
+  | 'purchasePlan';
+export type AvailableCurrency = 'INR' | 'USD';
+interface PaymentModalProps {
+  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}
+export const PaymentModal: React.FC<PaymentModalProps> = ({ setIsOpen }) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [currentScreen, setCurrentScreen] =
     useState<SelectedScreen>('planSelection');
-  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
+  const [currency, setCurrency] = useState<AvailableCurrency>('INR');
   const [activeCustomers, setActiveCustomers] = useState(3000);
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-
+  const [selectedPlan, setSelectedPlan] = useState<Plan | null>({
+    id: 'entrepreneur',
+    name: 'Entrepreneur',
+    description: '0 - 500 Active Customers',
+    customers: '0-500',
+    priceINR: 5000,
+    priceUSD: 60,
+    icon: SHARED_PNGS.BusinessmanSolvingCustomrDoubts,
+  });
+  const [selectedPlanCode, setSelectedPlanCode] = useState<string>('');
+  const [plansAPI, plansAPIResponse] = useLazyGetBusinessPlanDetailsQuery();
+  const [upgradePlanAPI, upgradePlanAPIResponse] = useUpgradePlanMutation();
   const plans: Plan[] = [
     {
       id: 'entrepreneur',
@@ -96,7 +122,7 @@ export const PaymentModal: React.FC = () => {
       // For corporate, just show contact us
       return;
     }
-    setCurrentScreen('payment');
+    setCurrentScreen('purchasePlan');
   };
 
   const formatPrice = (priceINR: number, priceUSD: number) => {
@@ -105,8 +131,27 @@ export const PaymentModal: React.FC = () => {
     return `${symbol}${price.toLocaleString()}`;
   };
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    plansAPI();
+  }, []);
+  useEffect(() => {
+    if (!plansAPIResponse.isFetching && plansAPIResponse.isSuccess) {
+      setSelectedPlanCode(plansAPIResponse?.data?.plans?.[0]?.plan_code);
+    }
+  }, [plansAPIResponse]);
 
+  useEffect(() => {
+    if (!selectedPlanCode) return;
+    upgradePlanAPI({
+      sellerWorkspaceId: workspaceId,
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      body: {
+        plan_code: selectedPlanCode,
+      },
+    });
+  }, [selectedPlanCode]);
   return (
     <div className="pricing-modal-overlay">
       <div className="pricing-modal">
@@ -122,14 +167,20 @@ export const PaymentModal: React.FC = () => {
             handlePlanSelect={handlePlanSelect}
             setActiveCustomers={setActiveCustomers}
           />
-        ) : (
-          <PaymentScreen
+        ) : currentScreen === 'purchasePlan' ? (
+          <PurchasePlan
             formatPrice={formatPrice}
-            selectedPlan={selectedPlan}
+            paymentPageUrl={upgradePlanAPIResponse?.data?.url || ''}
             setCurrentScreen={setCurrentScreen}
             setIsOpen={setIsOpen}
+            isLoading={upgradePlanAPIResponse?.isLoading}
+            hostedPageId={upgradePlanAPIResponse?.data?.hostedpage_id || ''}
           />
-        )}
+        ) : currentScreen === 'paymentSuccessful' ? (
+          <PaymentSuccess currency={currency} plan={selectedPlan!} />
+        ) : currentScreen === 'paymentFailed' ? (
+          <PaymentFailed currency={currency} plan={selectedPlan!} />
+        ) : null}
       </div>
     </div>
   );

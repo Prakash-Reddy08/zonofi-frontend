@@ -269,7 +269,6 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       setIsLoading(false);
-      dispatch(authenticate());
       if (verifyOtpAPIResponse?.data?.alertMessage) {
         setErrorMessage(verifyOtpAPIResponse?.data?.alertMessage || '');
       } else {
@@ -298,7 +297,7 @@ export const useSignUpNow = ({
         }
         console.log('baseUrl: ', baseUrl);
         // window.location.href = `${baseUrl}/authenticate?data=${encodedData}`;
-        navigate(SELLER_WEBAPP_ROUTES.ORDERS_LIST);
+        dispatch(authenticate());
       }
     }
   }, [verifyOtpAPIResponse]);

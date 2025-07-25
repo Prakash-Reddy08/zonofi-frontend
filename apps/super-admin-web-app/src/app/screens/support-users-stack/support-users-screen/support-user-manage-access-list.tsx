@@ -572,7 +572,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
           <div>
             Do you want to remove{' '}
             <b>{`${selectedWorkspace?.spaceName ?? ''}`}</b> access for
-            {` ${location.state.headerText}`}
+            {` ${location?.state?.headerText}`}
           </div>
         }
       />
