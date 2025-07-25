@@ -65,7 +65,10 @@ export default defineConfig({
     react(),
     svgr({
       svgrOptions: { exportType: 'named' },
-      include: ['**/svg-kit/src/icons/**/*.svg'],
+      include: [
+        '**/svg-kit/src/icons/**/*.svg',
+        'libs/seller-hub/src/lib/assets/svgs/download.svg',
+      ],
     }),
     nxViteTsPaths(),
     VitePWA(manifestForPlugIn as Partial<VitePWAOptions>),
