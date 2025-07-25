@@ -8,7 +8,12 @@ import {
 } from '../../components';
 import { isEmpty } from 'lodash';
 import { InvoiceCard } from '../invoice-card';
-import { Invoice, OrderSearchParameter } from '@zonofi/zono-money-store';
+import {
+  getSelectedItemIds,
+  Invoice,
+  OrderSearchParameter,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 interface InvoiceScreenProps {
   isLoading: boolean;
@@ -36,6 +41,8 @@ interface InvoiceScreenProps {
   lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
   pageNo: number;
   isPageLoading: boolean;
+  selectInvoice?: boolean;
+  setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -51,6 +58,8 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   lastItemRef,
   pageNo,
   isPageLoading,
+  selectInvoice,
+  setSelectInvoice,
 }) => {
   return isLoading ? (
     <ListSkeleton />
@@ -64,6 +73,14 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             message={emptyStateMap[lastPath as string]?.message}
           />
         )}
+        <Text
+          className="invoice-list-content-select-invoice font-semibold"
+          onPress={() => {
+            setSelectInvoice?.((prev) => !prev);
+          }}
+        >
+          {!selectInvoice ? 'Select' : 'Unselect'}
+        </Text>
         {['invoiceId', 'customerId'].includes(searchParameter?.parameterId) &&
           searchParameter?.value.length > 0 &&
           searchResult && (
@@ -79,6 +96,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             key={invoiceItem.id}
             invoiceItem={invoiceItem}
             onInvoiceItemPress={onInvoiceItemPress}
+            showSelection={selectInvoice}
           />
         ))}
 

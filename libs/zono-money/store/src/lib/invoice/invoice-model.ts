@@ -53,6 +53,16 @@ export interface InvoiceLine {
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
+  CGSTRate: number;
+  GSTRate: number;
+  SGSTRate: number;
+  TCSAmount: number;
+  TCSRate: number;
+  TDSAmount: number;
+  TDSRate: number;
+  UTGSTAmount: number;
+  UTGSTRate: number;
+  IGSTRate: number;
   lineDiscount: number;
   batchId: string;
   name: string;
@@ -96,7 +106,7 @@ interface InvPayment {
 export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
-  customerId: string;
+  customerId?: string;
 }
 
 export interface InvoiceListRequest {

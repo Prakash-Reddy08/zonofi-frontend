@@ -42,6 +42,8 @@ export const InvoiceListScreen: React.FC = () => {
     isCustomerSearchApiLoading,
     isLoading,
     setFilterIndex,
+    selectInvoice,
+    setSelectInvoice,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -141,6 +143,8 @@ export const InvoiceListScreen: React.FC = () => {
         lastItemRef={lastItemRef}
         pageNo={pageNo}
         isPageLoading={isPageLoading}
+        selectInvoice={selectInvoice}
+        setSelectInvoice={setSelectInvoice}
       />
     </BaseLayout>
   );

@@ -10,6 +10,7 @@ import {
   getSearchKey,
   useLazyGetInvoiceListQuery,
   Invoice,
+  getSelectedItemIds,
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
@@ -35,6 +36,7 @@ export const useInvoiceList = () => {
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
+  const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [showFilter, setShowFilter] = useState(false);
   const [filterIndex, setFilterIndex] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
@@ -56,9 +58,7 @@ export const useInvoiceList = () => {
   });
 
   const onInvoiceItemPress = (invoice: Invoice) => {
-    navigate(
-      `${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice?.id}?invoiceNo=${invoice?.docNumber}`
-    );
+    navigate(SELLER_WEBAPP_ROUTES.INVOICE_DETAILS);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
@@ -226,5 +226,7 @@ export const useInvoiceList = () => {
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isLoading),
     filterIndex,
     setFilterIndex,
+    selectInvoice,
+    setSelectInvoice,
   };
 };
