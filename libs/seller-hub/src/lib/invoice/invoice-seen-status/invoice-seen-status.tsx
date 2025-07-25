@@ -34,7 +34,10 @@ export const InvoiceSeenStatus: React.FC<{
           classSuffix: 'engaged',
         };
       default:
-        return null;
+        return {
+          text: '-',
+          classSuffix: 'default',
+        };
     }
   }, [messageStatus]);
 
@@ -42,7 +45,9 @@ export const InvoiceSeenStatus: React.FC<{
 
   return (
     <View className="invoice-seen-status">
-      <img src={statusDetails.img} alt={statusDetails.text} />
+      {statusDetails?.img && (
+        <img src={statusDetails.img} alt={statusDetails.text} />
+      )}
       <Text
         className={`invoice-seen-status-text-${statusDetails.classSuffix} font-semibold`}
       >

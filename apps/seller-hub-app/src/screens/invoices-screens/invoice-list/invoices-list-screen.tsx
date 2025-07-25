@@ -44,6 +44,7 @@ export const InvoiceListScreen: React.FC = () => {
     setFilterIndex,
     selectInvoice,
     setSelectInvoice,
+    handleSendBulkInvoice,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -145,6 +146,7 @@ export const InvoiceListScreen: React.FC = () => {
         isPageLoading={isPageLoading}
         selectInvoice={selectInvoice}
         setSelectInvoice={setSelectInvoice}
+        handleSendBulkInvoice={handleSendBulkInvoice}
       />
     </BaseLayout>
   );

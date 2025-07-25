@@ -21,6 +21,7 @@ export const SELLER_WEBAPP_ROUTES = {
   CFA_PRICING_PRODUCTS: '/pricing/cfa/products',
   INVOICES_LIST: '/invoices',
   INVOICE_DETAILS: '/invoices/:invoiceId',
+  VIEW_SELECTED_INVOICES: '/invoices/view-selected',
   ACCEPT_PAYMENTS: '/payments/accept',
   PAYMENT_DETAILS: '/payment/details',
   EDIT_PAYMENTS: '/payment/edit',
