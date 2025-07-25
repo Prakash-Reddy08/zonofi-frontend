@@ -120,11 +120,8 @@ export const GeneratePDFContent: React.FC<GeneratePDFContentProps> = ({
               </View>
               <CommonButton
                 onPress={() =>
-                  handleShare(
-                    generatePdfApiResponse?.data,
-                    'Product Catalogue',
-                    [onClose]
-                  )
+                  blobObj &&
+                  handleShare(blobObj, 'Product Catalogue', [onClose])
                 }
                 buttonStyle="generate-pdf-content-success-container-link-btn primary-bg font-semibold"
                 text="Share"
