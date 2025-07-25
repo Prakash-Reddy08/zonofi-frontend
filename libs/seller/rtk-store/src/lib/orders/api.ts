@@ -124,32 +124,32 @@ export const ordersApi = Api.injectEndpoints({
         method: 'POST',
         body: args,
       }),
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      async onQueryStarted(request, { dispatch, queryFulfilled, getState }) {
         dispatch(
           updateMobileFiltersByScreen({
             screen: MobileSiftScreen.ORDERS,
             filter: {},
             loading: true,
-          })
+          }),
         );
         queryFulfilled
           .then((response) => {
             const { data } = response;
             if (isWeb()) {
-              const appliedFilters =
-                store.getState()?.filtersData?.appliedFilters;
+              const appliedFilters = (getState() as any)?.filtersData
+                ?.appliedFilters;
 
               const cfaInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.fulfillments,
                 'cfaIds',
                 'cfaName',
-                ListInputItemOptions.cfa
+                ListInputItemOptions.cfa,
               )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: cfaInputItems,
                   key: ListInputItemOptions.cfa,
-                })
+                }),
               );
 
               const tagInputItems = mapDataToInputItems(
@@ -158,13 +158,13 @@ export const ordersApi = Api.injectEndpoints({
                 }),
                 'tagId',
                 'tagName',
-                ListInputItemOptions.Ztag
+                ListInputItemOptions.Ztag,
               )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: tagInputItems,
                   key: ListInputItemOptions.Ztag,
-                })
+                }),
               );
 
               const mapObjectToInputItems = (obj: Record<string, string>) => {
@@ -191,13 +191,13 @@ export const ordersApi = Api.injectEndpoints({
                 }));
               };
               const sourceFilterArray = mapObjectToInputItems(
-                response?.data?.sourceFilter
+                response?.data?.sourceFilter,
               );
               dispatch(
                 addListInputItems({
                   key: ListInputItemOptions.sourceFilter,
                   inputItems: sourceFilterArray,
-                })
+                }),
               );
 
               // dispatch(
@@ -219,13 +219,13 @@ export const ordersApi = Api.injectEndpoints({
                 response?.data?.divisions,
                 'divisionId',
                 'divisionName',
-                ListInputItemOptions.divisions
+                ListInputItemOptions.divisions,
               )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
-                })
+                }),
               );
 
               const headDivisionInputItems =
@@ -233,26 +233,26 @@ export const ordersApi = Api.injectEndpoints({
                   response?.data?.headDivisions,
                   'headDivisionId',
                   'headDivisionName',
-                  ListInputItemOptions.headDivision
+                  ListInputItemOptions.headDivision,
                 )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: headDivisionInputItems,
                   key: ListInputItemOptions.headDivision,
-                })
+                }),
               );
 
               const customerInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.customers,
                 'customerId',
                 'customerName',
-                ListInputItemOptions.customers
+                ListInputItemOptions.customers,
               )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: customerInputItems,
                   key: ListInputItemOptions.customers,
-                })
+                }),
               );
 
               const statuses = response.data.status;
@@ -289,14 +289,15 @@ export const ordersApi = Api.injectEndpoints({
                     };
                   })
                   .filter(
-                    (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
+                    (x) =>
+                      !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED'),
                   );
               };
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems(),
                   key: ListInputItemOptions.orderStatus,
-                })
+                }),
               );
             } else {
               const mapping: Mappings<OrderFilterResponse>[] = [
@@ -321,26 +322,26 @@ export const ordersApi = Api.injectEndpoints({
               ];
               const listFilter = createListFiltersData(data, mapping) || {};
               const appliedList = getMobileAppliedFilterByScreen(
-                MobileSiftScreen.ORDERS
-              )(store.getState())?.listFilter;
+                MobileSiftScreen.ORDERS,
+              )(getState() as any)?.listFilter;
 
               const orderStatuses = data.status
                 .filter(
                   ({ status }) =>
-                    status && request?.filterModel?.status?.includes(status)
+                    status && request?.filterModel?.status?.includes(status),
                 )
                 .map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
               const orderSource: InputItem[] = Object.entries(
-                data.sourceFilter
+                data.sourceFilter,
               ).map(([key, value]) => ({
                 id: value,
                 value: startCase(camelCase(key)),
                 selected: false,
               }));
 
-              const notifyOrderStatus =
-                store.getState()?.Orders?.notifyOrderStatus;
+              const notifyOrderStatus = (getState() as any)?.Orders
+                ?.notifyOrderStatus;
               const updatedStatus = orderStatus.map((x) => ({
                 ...x,
                 selected: x.id === notifyOrderStatus,
@@ -378,7 +379,7 @@ export const ordersApi = Api.injectEndpoints({
                   screen: MobileSiftScreen.ORDERS,
                   loading: false,
                   filter: { listFilter },
-                })
+                }),
               );
             }
           })
@@ -389,8 +390,8 @@ export const ordersApi = Api.injectEndpoints({
                 screen: MobileSiftScreen.ORDERS,
                 filter: {},
                 loading: false,
-              })
-            )
+              }),
+            ),
           );
       },
     }),
@@ -414,25 +415,25 @@ export const ordersApi = Api.injectEndpoints({
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.summary?.divisions,
                 'id',
-                'name'
+                'name',
               )?.filter((i: any) => i?.id && i?.value);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
-                })
+                }),
               );
 
               const cfaInputItems = mapDataToInputItems(
                 response?.data?.summary?.cfas,
                 'fullFillmentLocationId',
-                'cfaName'
+                'cfaName',
               );
               dispatch(
                 addListInputItems({
                   inputItems: cfaInputItems,
                   key: ListInputItemOptions.cfa,
-                })
+                }),
               );
 
               const statusInputItems =
@@ -447,7 +448,7 @@ export const ordersApi = Api.injectEndpoints({
                 addListInputItems({
                   inputItems: statusInputItems,
                   key: ListInputItemOptions.orderStatus,
-                })
+                }),
               );
             }
           })
@@ -472,7 +473,7 @@ export const ordersApi = Api.injectEndpoints({
               ordersApi.endpoints.cartSummary.initiate({
                 sellerWorkspaceId: request.workspaceId,
                 customerId: request.body.customerId || '',
-              })
+              }),
             );
           })
           .catch((x) => {
@@ -511,13 +512,13 @@ export const ordersApi = Api.injectEndpoints({
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
-                'divisionName'
+                'divisionName',
               )?.filter((x: any) => x.value);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
-                })
+                }),
               );
             }
           })
@@ -583,7 +584,7 @@ export const ordersApi = Api.injectEndpoints({
                     includeInCartItemsOnly: true,
                     includePromotion: true,
                   },
-                })
+                }),
               )
                 .unwrap()
                 .then((response) => {
@@ -595,7 +596,7 @@ export const ordersApi = Api.injectEndpoints({
                 ordersApi.endpoints.cartSummary.initiate({
                   sellerWorkspaceId: request.body.workpsaceId,
                   customerId: request.body.customerId,
-                })
+                }),
               );
             }
           })
@@ -625,7 +626,7 @@ export const ordersApi = Api.injectEndpoints({
                   includeSummary: true,
                 },
                 workspaceId: request?.workspaceId,
-              })
+              }),
             )
               .unwrap()
               .then(() => {
@@ -642,7 +643,7 @@ export const ordersApi = Api.injectEndpoints({
                         includeInCartItemsOnly: true,
                         includePromotion: true,
                       },
-                    })
+                    }),
                   )
                     .unwrap()
                     .then((response) => {
@@ -714,7 +715,7 @@ export const ordersApi = Api.injectEndpoints({
                     includeInCartItemsOnly: true,
                     includePromotion: true,
                   },
-                })
+                }),
               )
                 .unwrap()
                 .then((response) => {
@@ -727,7 +728,7 @@ export const ordersApi = Api.injectEndpoints({
                 ordersApi.endpoints.cartSummary.initiate({
                   sellerWorkspaceId: request.sellerWorkspaceId,
                   customerId: request.body.customerId,
-                })
+                }),
               );
             } else if (request?.isDispatchPOFile) {
               if (Platform.OS !== 'web') {
@@ -742,8 +743,8 @@ export const ordersApi = Api.injectEndpoints({
                         includeSummary: true,
                       },
                     },
-                    { forceRefetch: true }
-                  )
+                    { forceRefetch: true },
+                  ),
                 );
               } else
                 dispatch(
@@ -756,8 +757,8 @@ export const ordersApi = Api.injectEndpoints({
                         includeSummary: true,
                       },
                     },
-                    { forceRefetch: true }
-                  )
+                    { forceRefetch: true },
+                  ),
                 );
             } else if (Platform.OS === 'web') {
               dispatch(
@@ -765,13 +766,13 @@ export const ordersApi = Api.injectEndpoints({
                   response: response.data,
                   request: request.body,
                   variantId: request.body.lines.map((x) => x.productVariantId),
-                })
+                }),
               );
               dispatch(
                 ordersApi.endpoints.cartSummary.initiate({
                   sellerWorkspaceId: request.sellerWorkspaceId,
                   customerId: request.body.customerId,
-                })
+                }),
               );
             }
           }
@@ -804,7 +805,7 @@ export const ordersApi = Api.injectEndpoints({
                     includeSummary: true,
                   },
                   workspaceId: request?.sellerWorkspaceId,
-                })
+                }),
               );
               if (request.importSource && request.importSource !== 'manual') {
                 dispatch(
@@ -815,7 +816,7 @@ export const ordersApi = Api.injectEndpoints({
                       includeInCartItemsOnly: true,
                       includePromotion: true,
                     },
-                  })
+                  }),
                 )
                   .unwrap()
                   .then((response) => {
@@ -823,7 +824,7 @@ export const ordersApi = Api.injectEndpoints({
                       dispatch(
                         updatePOFile({
                           response: response,
-                        })
+                        }),
                       );
                     }
                   });
@@ -840,8 +841,8 @@ export const ordersApi = Api.injectEndpoints({
                     },
                     workspaceId: request?.sellerWorkspaceId,
                   },
-                  { forceRefetch: true }
-                )
+                  { forceRefetch: true },
+                ),
               );
             }
           }
@@ -887,7 +888,7 @@ export const ordersApi = Api.injectEndpoints({
                   includeSummary: true,
                 },
                 workspaceId: request?.sellerWorkspaceId,
-              })
+              }),
             );
             //dispatch(closeCartModal());
           })
@@ -920,7 +921,7 @@ export const ordersApi = Api.injectEndpoints({
                   includeSummary: true,
                 },
                 workspaceId: request?.sellerWorkspaceId,
-              })
+              }),
             );
             // dispatch(toggleCartModal());
             // dispatch(closeExtendedCartModal());
@@ -993,17 +994,17 @@ export const ordersApi = Api.injectEndpoints({
               const divisionInputItems = mapDataToInputItems(
                 response?.data?.divisions,
                 'divisionId',
-                'divisionName'
+                'divisionName',
               );
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
                   key: ListInputItemOptions.divisions,
-                })
+                }),
               );
 
               const statusInputItems = Object.entries(
-                response?.data?.allStatus ?? {}
+                response?.data?.allStatus ?? {},
               ).map(([value, id]) => ({
                 id,
                 value,
@@ -1014,7 +1015,7 @@ export const ordersApi = Api.injectEndpoints({
                 addListInputItems({
                   inputItems: statusInputItems,
                   key: ListInputItemOptions.orderStatus,
-                })
+                }),
               );
               const inputItems = response?.data?.lines
                 ?.filter((x) => x?.refOrderNumberL)
@@ -1031,14 +1032,14 @@ export const ordersApi = Api.injectEndpoints({
                   addListInputItems({
                     inputItems: orderNumberInputItems,
                     key: ListInputItemOptions.orderNumber,
-                  })
+                  }),
                 );
               } else {
                 dispatch(
                   addListInputItems({
                     inputItems: [],
                     key: ListInputItemOptions.orderNumber,
-                  })
+                  }),
                 );
               }
             }
@@ -1167,8 +1168,8 @@ export const ordersApi = Api.injectEndpoints({
                     },
                     workspaceId: request?.workspaceId,
                   },
-                  { forceRefetch: true }
-                )
+                  { forceRefetch: true },
+                ),
               );
             }
           })
@@ -1201,8 +1202,8 @@ export const ordersApi = Api.injectEndpoints({
                     },
                     workspaceId: request?.workspaceId,
                   },
-                  { forceRefetch: true }
-                )
+                  { forceRefetch: true },
+                ),
               );
             }
           })
@@ -1284,7 +1285,7 @@ export const ordersApi = Api.injectEndpoints({
             (a, b) =>
               new Date(b.timestamp).getTime() -
                 new Date(a.timestamp).getTime() ||
-              parseInt(b.timestamp.slice(-3)) - parseInt(a.timestamp.slice(-3))
+              parseInt(b.timestamp.slice(-3)) - parseInt(a.timestamp.slice(-3)),
           )
           .map((c) => ({
             ...c,
@@ -1383,7 +1384,7 @@ export const ordersApi = Api.injectEndpoints({
                 ordersApi.endpoints.cartSummary.initiate({
                   sellerWorkspaceId: request.workspaceId,
                   customerId: request.params.customerId || '',
-                })
+                }),
               );
             }
           })

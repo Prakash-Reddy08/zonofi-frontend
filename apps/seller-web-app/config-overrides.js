@@ -1,8 +1,7 @@
 module.exports = function override(config, env) {
   config.module.rules.push({
     test: /\.js$/,
-    exclude:
-      /node_modules[/\\](?!react-native-lightbox|react-native-parsed-text|expo-av)/,
+    exclude: /node_modules[/\\](?!react-native-lightbox|expo-av)/,
     use: {
       loader: 'babel-loader',
       options: {

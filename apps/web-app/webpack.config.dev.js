@@ -18,14 +18,14 @@ module.exports = composePlugins(withNx(), async (config) => {
         analyzerMode: 'server',
         analyzerPort: 8888,
         openAnalyzer: false,
-      })
+      }),
     );
   }
 
   config.plugins.push(
     new webpack.DefinePlugin({
       __DEV__: process.env.NODE_ENV !== 'production',
-    })
+    }),
   );
 
   config.output.filename = '[name].[contenthash].js';
@@ -39,10 +39,9 @@ module.exports = composePlugins(withNx(), async (config) => {
   config.module.rules.push(
     {
       test: /\.(ttf|otf)$/i,
-      loader: require.resolve('file-loader'),
-      options: {
-        esModule: false,
-        name: 'static/media/[path][name].[ext]',
+      type: 'asset/resource',
+      generator: {
+        filename: 'static/media/[path][name][ext]',
       },
     },
     {
@@ -55,12 +54,9 @@ module.exports = composePlugins(withNx(), async (config) => {
           !/\/react-native-countdown-component\//.test(content) &&
           !/\/react-native-confirmation-code-field\//.test(content) &&
           !/\/react-native-shimmer-placeholder\//.test(content) &&
-          !/\/react-native-pg-react-native-sdk\//.test(content) &&
           !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
           !/\/react-native-animatable\//.test(content) &&
           !/\/react-native-vector-icons\//.test(content) &&
-          !/\/react-native-floating-action\//.test(content) &&
-          !/\/react-native-parsed-text\//.test(content) &&
           !/\/react-native-blob-util\//.test(content) &&
           !/\/react-native-lightbox-v2\//.test(content) &&
           !/\/react-native-easy-icon\//.test(content)
@@ -137,7 +133,7 @@ module.exports = composePlugins(withNx(), async (config) => {
           },
         },
       ],
-    }
+    },
   );
 
   return config;
