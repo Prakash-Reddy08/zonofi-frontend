@@ -1,17 +1,16 @@
 import React from 'react';
 import './invoice-details-product-card.scss';
 import { Text, View } from '../../common';
-import { Invoice, InvoiceLine } from '@zonofi/zono-money-store';
+import { InvoiceLine } from '@zonofi/zono-money-store';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
 import { Divider } from '../../components';
 
 interface InvoiceDetailsProductCardProps {
   invoiceDetailsItem: InvoiceLine;
-  invoiceDetailsLoading: boolean;
 }
 export const InvoiceDetailsProductCard: React.FC<
   InvoiceDetailsProductCardProps
-> = ({ invoiceDetailsItem, invoiceDetailsLoading }) => {
+> = ({ invoiceDetailsItem }) => {
   return (
     <View className="invoice-details-product-card">
       <Text className="invoice-details-product-card-sku">

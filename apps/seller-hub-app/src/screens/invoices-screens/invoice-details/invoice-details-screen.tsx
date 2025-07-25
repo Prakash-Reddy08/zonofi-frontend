@@ -6,7 +6,7 @@ import { ReactComponent as DownloadIcon } from '@zonofi/seller-hub-svgs/download
 import { useNavigate } from 'react-router-dom';
 import {
   InvoiceCard,
-  InvoiceDetailsProductCard,
+  InvoiceDetails,
   ListSkeleton,
   useInvoiceDetails,
   View,
@@ -15,8 +15,7 @@ import {
 export const InvoiceDetailsScreen = () => {
   const navigate = useNavigate();
 
-  const { invoiceDetails, invoiceDetailsLoading, invoiceDetailsRes } =
-    useInvoiceDetails();
+  const { invoiceDetails, invoiceDetailsRes } = useInvoiceDetails();
   return (
     <BaseLayout
       headerProps={{
@@ -39,10 +38,7 @@ export const InvoiceDetailsScreen = () => {
           {invoiceDetailsRes?.isSuccess && (
             <InvoiceCard invoiceItem={invoiceDetailsRes?.data} />
           )}
-          <InvoiceDetailsProductCard
-            invoiceDetails={invoiceDetails}
-            invoiceDetailsLoading={invoiceDetailsLoading}
-          />
+          {invoiceDetails && <InvoiceDetails invoiceDetails={invoiceDetails} />}
         </View>
       )}
     </BaseLayout>
