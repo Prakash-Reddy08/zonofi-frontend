@@ -20,7 +20,12 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
-import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Strings,
+  getDocumentAsync,
+  getFileSize,
+} from '@zonofi/shared';
 import {
   checkIsValidFile,
   convertKebabToRegular,
@@ -659,7 +664,7 @@ export const useCampaignJtbdCreation = () => {
       planDetails?.subscription?.subscriptionId &&
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
-      // onClickPublish(true)
+      navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
     } else {
       setIsOpen(true);
     }
