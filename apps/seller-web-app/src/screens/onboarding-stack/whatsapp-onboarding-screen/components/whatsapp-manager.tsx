@@ -859,6 +859,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               wabaSetupFailed={wabaSetupFailed}
               setWabaSetupFailed={setWabaSetupFailed}
               setWabaSetupDone={setWabaSetupDone}
+              setBookSlotDrawerOpen={setBookSlotDrawerOpen}
             />
           )}
           {bookSlotDrawerOpen && (
