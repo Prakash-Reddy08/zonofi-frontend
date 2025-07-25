@@ -398,6 +398,16 @@ export const AppNavigator: React.FC = () => {
             element={<UnauthorizedScreen />}
           />
           <Route
+            path={'/'}
+            element={
+              <Navigate
+                to={SELLER_WEBAPP_ROUTES.LOGIN}
+                replace
+                state={{ replace: true }}
+              />
+            }
+          />
+          <Route
             path={'*'}
             element={
               <Navigate
