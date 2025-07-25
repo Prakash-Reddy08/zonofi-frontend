@@ -54,9 +54,9 @@ export const PaymentInputField: React.FC<PaymentInputFieldProps> = ({
         >
           <DatePicker
             label={label}
-            value={value ? dayjs(value) : null}
+            value={value ? dayjs(value, 'DD/MM/YYYY') : null}
             onChange={(newValue) =>
-              onChange(field.key, newValue?.format('YYYY-MM-DD') ?? '')
+              onChange(field.key, newValue?.format('DD/MM/YYYY') ?? '')
             }
             slotProps={{
               textField: {

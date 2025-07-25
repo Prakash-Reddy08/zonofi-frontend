@@ -25,14 +25,17 @@ import {
   isSaveButtonDisabled,
   PickerInputCard,
   PaymentInputField,
+  convertToISTDateTime,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   clearSelectedItemsMap,
+  CreatePaymentTransactionRequest,
   dispatch,
   ErrorVariants,
   getEditPaymentDetails,
+  getPaymentCustomerInfo,
   getSelectedItems,
   getSellerWorkspaceId,
   Invoice,
@@ -42,7 +45,10 @@ import {
   showToast,
   updateSelectedItemsMap,
   useAppSelector,
+  useCreatePaymentTransactionMutation,
+  useLazyDeleteDocumentQuery,
   usePublishToBotMutation,
+  useUploadDocumentsMutation,
 } from '@zonofi/zono-money-store';
 import { ReactComponent as RightArrow } from '@zonofi/svg-icons/arrow_right.svg';
 import { v4 as uuidv4 } from 'uuid';
@@ -50,6 +56,7 @@ import axios from 'axios';
 import { isEmpty } from 'lodash';
 import dayjs from 'dayjs';
 import moment from 'moment';
+import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
 
 async function urlToFile(url: string) {
   const response = await axios.get(url, {
@@ -59,9 +66,25 @@ async function urlToFile(url: string) {
   return response.data;
 }
 
+const getPaymentModeKey = (value: string) => {
+  const entry = Object.entries(PaymentModeType).find(
+    ([key, val]) => val === value
+  );
+  return entry ? entry[0] : value;
+};
+
+export const sanitizeValue = (value: string | number | undefined) => {
+  if (value === undefined || value === 'undefined') return '';
+  if (typeof value === 'number') return String(value);
+  return value;
+};
+
 export const PaymentEditScreen: React.FC = () => {
   const navigate = useNavigate();
+  const { paymentId } = useParams();
+
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
+  const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
 
   const paymentData: PaymentDetailsState = useAppSelector(
     getEditPaymentDetails
@@ -89,8 +112,13 @@ export const PaymentEditScreen: React.FC = () => {
   });
   const [showUploadActionModal, setShowUploadActionModal] = useState(false);
   const [parseImage, setParseImage] = useState(false);
+  const [parseId, setParseId] = useState<number>();
 
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
+  const [deleteFile] = useLazyDeleteDocumentQuery();
+  const [uploadDocument] = useUploadDocumentsMutation();
+  const [createPaymentTransaction, createPaymentTransactionResponse] =
+    useCreatePaymentTransactionMutation();
 
   useEffect(() => {
     if (paymentData?.paymentDetails?.length > 0) {
@@ -101,9 +129,8 @@ export const PaymentEditScreen: React.FC = () => {
 
         switch (field.key) {
           case PaymentFieldKeys.PAYMENT_DATE:
-            if (typeof value === 'string') {
-              const [day, month, year] = value.split('/');
-              value = `${year}-${month}-${day}`;
+            if (typeof value === 'string' && value !== 'Invalid Date') {
+              initialData[field.key] = value;
             }
             break;
           case PaymentFieldKeys.PAYMENT_TIME:
@@ -150,10 +177,23 @@ export const PaymentEditScreen: React.FC = () => {
   }, [paymentData]);
 
   const handleFieldChange = useCallback((key: string, value: any) => {
-    setPaymentDetails((prev) => ({
-      ...prev,
-      [key]: value,
-    }));
+    setPaymentDetails((prev) => {
+      const updated = { ...prev, [key]: value };
+      if (key === PaymentFieldKeys.PAYMENT_MODE) {
+        const mode = value as PaymentModeType;
+
+        const newModeFields = paymentTypeFields[mode] || [];
+        const updatedDetails: PaymentDetailsMap = {};
+
+        [...defaultPaymentDetails, ...newModeFields].forEach((field) => {
+          updatedDetails[field.key] = updated[field.key] ?? '';
+        });
+
+        return updatedDetails;
+      }
+
+      return updated;
+    });
 
     if (key === PaymentFieldKeys.PAYMENT_MODE) {
       setPaymentState((prev) => ({
@@ -201,7 +241,117 @@ export const PaymentEditScreen: React.FC = () => {
     setParseImage(true);
   };
 
-  const onSavePrices = () => {};
+  const createPaymentPayload = () => {
+    const paymentDate = convertToISTDateTime(
+      String(paymentDetails.paymentDate ?? ''),
+      String(paymentDetails.paymentTime ?? '')
+    );
+
+    const paymentMode = getPaymentModeKey(String(paymentDetails?.paymentMode));
+
+    const payload: CreatePaymentTransactionRequest = {
+      sellerWorkspaceId: sellerWorkspaceId,
+      inviteId: sanitizeValue(paymentCustomerInfo?.inviteId),
+      createdBy: paymentCustomerInfo?.createdBy,
+      paymentDate: paymentDate,
+      paymentMode: paymentMode,
+      amountPaid: Number(paymentDetails.amountPaid),
+      doctype: 'PYMNT',
+      currencyCode: 'INR',
+      paymentTransactionId: paymentId,
+      bankReference: sanitizeValue(paymentDetails?.bankReference),
+      bankName: sanitizeValue(paymentDetails?.bankName),
+      bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
+      upiId: sanitizeValue(paymentDetails?.upiId),
+      paymentType: paymentState.paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
+      instrumentNumber: sanitizeValue(paymentDetails?.instrumentNumber),
+      cardNumber: sanitizeValue(paymentDetails?.cardNumber),
+      cardType: sanitizeValue(paymentDetails?.cardType),
+      paymentProvider: sanitizeValue(paymentDetails?.paymentProvider),
+      narration: sanitizeValue(paymentDetails?.narration),
+    };
+
+    if (selectedInvoiceItems && selectedInvoiceItems.length > 0) {
+      payload.invoices = selectedInvoiceItems.map((invoice) => ({
+        docNumber: invoice?.docNumber,
+      }));
+    }
+
+    return payload;
+  };
+
+  const onSavePrices = async () => {
+    const payload = createPaymentPayload();
+    await createPaymentTransaction(payload);
+  };
+
+  useEffect(() => {
+    if (
+      createPaymentTransactionResponse.isSuccess &&
+      createPaymentTransactionResponse.data
+    ) {
+      if (uploadedMedia.length > 0) {
+        uploadPaymentDocuments(createPaymentTransactionResponse.data?.id);
+      }
+    }
+  }, [createPaymentTransactionResponse]);
+
+  const uploadPaymentDocuments = async (id: string) => {
+    try {
+      const filesToUpload = uploadedMedia.filter(
+        (file) => !file.path.startsWith('https://')
+      );
+      if (filesToUpload.length === 0) return;
+
+      const maxSequenceNo = uploadedMedia
+        .filter((file) => file.path.startsWith('https://'))
+        .reduce((max, file) => {
+          const sequenceMatch = file.name.match(/^(\d+)\//);
+          if (sequenceMatch) {
+            const currentSeq = parseInt(sequenceMatch[1], 10);
+            return Math.max(max, isNaN(currentSeq) ? 0 : currentSeq);
+          }
+          return max;
+        }, 0);
+
+      const uploadPromises = filesToUpload.map(async (item, index) => {
+        const sequenceNo = (maxSequenceNo + index + 1).toString();
+        const response = await uploadDocument({
+          workspaceId: sellerWorkspaceId,
+          documentType: 'payment',
+          entityId: id,
+          mimeType: item?.mime || 'image/jpeg',
+          subType: 'transactions',
+          sequenceNo: sequenceNo,
+        }).unwrap();
+
+        const fileData = await urlToFile(item?.path);
+
+        if (response?.presignedUrl && fileData) {
+          await UploadToS3(response.presignedUrl, {
+            uri: fileData,
+            type: item?.mime || 'image/jpeg',
+          });
+        }
+      });
+
+      await Promise.all(uploadPromises);
+    } catch (error) {
+      if (!isEmpty(error)) {
+        setTimeout(() => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: 'Failed to upload file(s)',
+              responseStatus: 'Error',
+              type: ErrorVariants.DANGER,
+            })
+          );
+        }, 100);
+      }
+    }
+  };
 
   const onParsePress = (media: MediaItem) => {
     setSelectedMedia(media);
@@ -209,7 +359,37 @@ export const PaymentEditScreen: React.FC = () => {
     setShowMediaActionModal(false);
   };
 
-  const onDeletePress = (media: MediaItem) => {};
+  const onDeletePress = async (media: MediaItem) => {
+    const updatedMediaList = uploadedMedia.filter(
+      (item) => item.id !== media.id
+    );
+    setUploadedMedia(updatedMediaList);
+    if (media.path.startsWith('https://')) {
+      const fileNameParts = media.name.split('/');
+      const sequenceNo = fileNameParts[0];
+      await deleteFile({
+        workspaceId: sellerWorkspaceId,
+        documentType: 'payment',
+        subType: 'transactions',
+        entityId: paymentId as string,
+        sequenceNo: sequenceNo,
+      });
+    }
+
+    if (media.id === parseId) {
+      setPaymentState((prev) => ({
+        ...prev,
+        selectedPaymentMode: null,
+      }));
+      setPaymentDetails(
+        defaultPaymentDetails.reduce((acc, field) => {
+          acc[field.key] = '';
+          return acc;
+        }, {} as PaymentDetailsMap)
+      );
+    }
+    setShowUploadActionModal(false);
+  };
 
   const mediaAction = [
     {
@@ -322,7 +502,7 @@ export const PaymentEditScreen: React.FC = () => {
               if (value && value !== 'Invalid Date') {
                 const parsed = moment(value, ['DD/MM/YYYY', 'YYYY-MM-DD']);
                 extractedData[field.key] = parsed.isValid()
-                  ? parsed.format('YYYY-MM-DD')
+                  ? parsed.format('DD/MM/YYYY')
                   : '';
               } else {
                 extractedData[field.key] = '';
@@ -350,6 +530,7 @@ export const PaymentEditScreen: React.FC = () => {
         });
 
         setPaymentDetails(extractedData);
+        setParseId(selectedMedia?.id as number);
         setParseImage(false);
       } else {
         dispatch(
@@ -458,9 +639,7 @@ export const PaymentEditScreen: React.FC = () => {
                     : ''
                 }`}
                 leftIcon={
-                  parseImage && selectedMedia?.id === media.id
-                    ? SVGS.CheckGreen
-                    : SVGS.ImageFrame
+                  parseId === media.id ? SVGS.CheckGreen : SVGS.ImageFrame
                 }
                 onMediaPress={onMediaPress}
               />
@@ -525,6 +704,14 @@ export const PaymentEditScreen: React.FC = () => {
             paymentDetails,
             paymentDetails?.paymentMode as PaymentModeType
           )}
+          buttonStyle={
+            isSaveButtonDisabled(
+              paymentDetails,
+              paymentDetails?.paymentMode as PaymentModeType
+            )
+              ? 'disabled-button-style'
+              : ''
+          }
         />
       </View>
 
