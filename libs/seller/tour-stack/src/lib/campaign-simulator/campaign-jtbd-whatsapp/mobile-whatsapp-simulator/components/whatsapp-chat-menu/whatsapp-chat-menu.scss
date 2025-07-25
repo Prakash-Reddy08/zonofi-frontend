@@ -1,0 +1,78 @@
+@import '../../../../common/campaign-simulator-common.scss';
+
+.whatsapp-chat-menu {
+  @include flexGap(column, 8px);
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+
+  &-header {
+    @include flexGap(row, 0px);
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    padding: 6px 12px;
+    background-color: #ffffff;
+
+    &-text {
+      font-size: 20px;
+      color: #262626;
+    }
+  }
+
+  &-body {
+    @include flexGap(column, 12px);
+    flex: 1;
+    padding-right: 4px;
+    padding: 0px 12px;
+
+    &::-webkit-scrollbar {
+      width: 2px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 2px;
+    }
+
+    .menu-item-body {
+      @include flexGap(row, 0px);
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+
+      &-text {
+        @include flexGap(column, 0px);
+
+        &-title {
+          font-size: 14px;
+          color: #262626;
+        }
+
+        &-description {
+          font-size: 12px;
+          color: #595959;
+        }
+      }
+    }
+  }
+
+  &-footer {
+    position: sticky;
+    bottom: 0;
+    background-color: #ffffff;
+    padding: 12px;
+    padding-bottom: 24px;
+
+    &-menu {
+      width: 100%;
+      border-radius: 50px;
+      height: 32px;
+    }
+  }
+}
