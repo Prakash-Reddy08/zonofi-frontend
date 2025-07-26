@@ -36,11 +36,11 @@ export const MobileWhatsappSimulator: React.FC<
   } = useMobileWhatsappSimulator();
 
   return (
-    <div className="mobile-whatsapp-simulator primary-font-regular">
+    <div className="mobile-whatsapp-simulator tertiary-font-regular">
       <div className="mobile-whatsapp-simulator-header">
         <div className="status-bar">
           <div className="status-bar-left">
-            <span className="status-bar-left-time primary-font-semibold">
+            <span className="status-bar-left-time tertiary-font-semibold">
               9:41
             </span>
           </div>
@@ -66,7 +66,7 @@ export const MobileWhatsappSimulator: React.FC<
                 className="profile-bar-left-data-icon"
               />
               <div className="profile-bar-left-data-details">
-                <span className="details-heading primary-font-semibold">
+                <span className="details-heading tertiary-font-semibold">
                   {firmName}
                 </span>
                 <span className="details-description">

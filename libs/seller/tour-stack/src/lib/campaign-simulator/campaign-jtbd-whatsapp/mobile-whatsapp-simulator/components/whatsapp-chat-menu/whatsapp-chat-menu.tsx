@@ -20,7 +20,7 @@ export const WhatsappChatMenu: React.FC<WhatsappChatMenuProps> = ({
   return (
     <div className="whatsapp-chat-menu">
       <div className="whatsapp-chat-menu-header">
-        <span className="whatsapp-chat-menu-header-text primary-font-semibold">
+        <span className="whatsapp-chat-menu-header-text tertiary-font-semibold">
           Menu
         </span>
       </div>
@@ -34,10 +34,10 @@ export const WhatsappChatMenu: React.FC<WhatsappChatMenuProps> = ({
               }}
             >
               <div className="menu-item-body-text">
-                <span className="menu-item-body-text-heading primary-font-semibold">
+                <span className="menu-item-body-text-title tertiary-font-semibold">
                   {item?.title}
                 </span>
-                <span className="menu-item-body-text-description primary-font-regular">
+                <span className="menu-item-body-text-description tertiary-font-regular">
                   {item?.description}
                 </span>
               </div>

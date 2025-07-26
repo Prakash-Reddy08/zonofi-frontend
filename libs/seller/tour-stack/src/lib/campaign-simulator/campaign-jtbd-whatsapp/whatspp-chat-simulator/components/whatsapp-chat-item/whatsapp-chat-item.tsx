@@ -71,9 +71,9 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       }`}
     >
-      <div className="message-template">
+      <div className="message-template tertiary-font-regular">
         {renderedComponents}
-        <span className="whatsapp-chat-item-time primary-font-regular">
+        <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
         <div className="button-container">
@@ -116,7 +116,7 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                       onMenuClick(menuItems, msgId);
                     }
                   }}
-                  className={`template-button comms-font-size-regular primary-font-semibold ${
+                  className={`template-button comms-font-size-regular tertiary-font-semibold ${
                     isDisabled ? 'disabled' : ''
                   }`}
                   disabled={isDisabled}
