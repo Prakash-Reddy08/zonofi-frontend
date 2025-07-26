@@ -1584,6 +1584,16 @@ export interface MonthlySalesReportRequest {
     routeId: string;
   };
 }
+
+export interface salesManReportRequest {
+  params?: {
+    sellerWorkspaceId: string;
+  };
+  payload: {
+    teamMemberId: string[];
+    period?: string;
+  };
+}
 export interface MonthlySalesReportResponse {
   route: MonthlySalesReportRoute;
 }

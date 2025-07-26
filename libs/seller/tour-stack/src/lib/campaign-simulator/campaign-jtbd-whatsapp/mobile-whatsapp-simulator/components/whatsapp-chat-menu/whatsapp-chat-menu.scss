@@ -6,13 +6,15 @@
   overflow: auto;
   display: flex;
   flex-direction: column;
+  user-select: none;
 
   &-header {
     @include flexGap(row, 0px);
     justify-content: center;
     position: sticky;
     top: 0;
-    padding: 6px 12px;
+    padding: 6px;
+    padding-left: 12px;
     background-color: #ffffff;
 
     &-text {
@@ -52,11 +54,13 @@
         &-title {
           font-size: 14px;
           color: #262626;
+          line-height: 22px;
         }
 
         &-description {
           font-size: 12px;
           color: #595959;
+          line-height: 20px;
         }
       }
     }
@@ -66,8 +70,7 @@
     position: sticky;
     bottom: 0;
     background-color: #ffffff;
-    padding: 12px;
-    padding-bottom: 24px;
+    padding: 12px 6px 24px 12px;
 
     &-menu {
       width: 100%;

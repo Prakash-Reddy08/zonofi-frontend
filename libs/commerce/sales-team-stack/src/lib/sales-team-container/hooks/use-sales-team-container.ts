@@ -8,6 +8,7 @@ import {
   useAppSelector,
   useDeleteTeamMemberMutation,
   useLazyGetChannelMembersSentInviteQuery,
+  useSalesManReportMutation,
   useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
@@ -16,6 +17,21 @@ import { SalesTeamDetailsList } from '../../add-sales-team-drawer/interface';
 interface OpenMemberDrawerProps {
   open: boolean;
   drawer: 'New' | 'Edit';
+}
+
+interface TemMemberListState {
+  id: string;
+  name: string;
+  email: string;
+  roletitle: string;
+  mobile: string;
+  employeeCode: string;
+  plannedMeeting: string;
+  acheivedMeeting: string;
+  TotalSales: string;
+  beatPlanning: number;
+  isActive: boolean;
+  beatPlansCount: number;
 }
 
 export const useSalesTeamContainer = () => {
@@ -31,6 +47,9 @@ export const useSalesTeamContainer = () => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
 
+  const [teamMemberList, setTeamMemberList] = useState<TemMemberListState[]>(
+    []
+  );
   const [addSalesTeamDetails, setAddSalesTeamDetails] =
     useState<SalesTeamDetailsList>({
       name: '',
@@ -57,6 +76,9 @@ export const useSalesTeamContainer = () => {
 
   const [updateTeamMemberAccess, updateTeamMemberAccessResponse] =
     useUpdateTeamMemberInviteMutation();
+
+  const [fetchSalesManReport, salesManReportResponse] =
+    useSalesManReportMutation();
 
   const [deleteTeamMember, deleteTeamMemberResponse] =
     useDeleteTeamMemberMutation();
@@ -133,6 +155,39 @@ export const useSalesTeamContainer = () => {
 
   useEffect(() => {
     if (fetchTeamMembersResponse?.isSuccess) {
+      const updateTeamMemberList = fetchTeamMembersResponse?.data?.data?.map(
+        (each) => {
+          return {
+            id: each?.id ?? '-',
+            name: each?.name ?? '-',
+            email: each?.email ?? '-',
+            roletitle: each?.teamMemberRole?.[0]?.title ?? '-',
+            mobile: each?.mobile,
+            employeeCode: each?.employeeCode,
+            plannedMeeting: '-',
+            acheivedMeeting: '-',
+            TotalSales: each?.TotalSales ?? '-',
+            beatPlanning: Number(each?.beatPlanning) ?? 0,
+            isActive: each?.isActive ?? false,
+            beatPlansCount: Number(each?.beatPlansCount) ?? 0,
+          };
+        }
+      );
+      setTeamMemberList(updateTeamMemberList);
+      const teamMemberIds = fetchTeamMembersResponse?.data?.data?.map(
+        (eachTeamMeber) => eachTeamMeber?.id
+      );
+      if (teamMemberIds) {
+        fetchSalesManReport({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          payload: {
+            teamMemberId: teamMemberIds,
+          },
+        });
+      }
+
       const {
         page = 0,
         pageSize = 0,
@@ -150,6 +205,25 @@ export const useSalesTeamContainer = () => {
       setEndRecord(endRecordCal);
     }
   }, [fetchTeamMembersResponse]);
+
+  useEffect(() => {
+    if (salesManReportResponse?.isSuccess) {
+      setTeamMemberList((prevList) =>
+        prevList.map((member) => {
+          const matchedReport = salesManReportResponse?.data?.find(
+            (report) => report.salesteammemberid === member.id
+          );
+
+          return {
+            ...member,
+            plannedMeeting: matchedReport?.meetings_planned ?? '-',
+            acheivedMeeting: matchedReport?.meetings_achieved ?? '-',
+            TotalSales: matchedReport?.totalsales ?? member.TotalSales ?? '-',
+          };
+        })
+      );
+    }
+  }, [salesManReportResponse]);
 
   return {
     columns,
@@ -173,5 +247,6 @@ export const useSalesTeamContainer = () => {
     setSelectedId,
     startRecord,
     endRecord,
+    teamMemberList,
   };
 };
