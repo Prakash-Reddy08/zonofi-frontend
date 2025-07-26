@@ -26,7 +26,7 @@ export const WhatsappChatSimulator: React.FC<WhatsappChatSimulatorProps> = ({
         if (typeof item === 'string') {
           return (
             <div
-              className="dateSeparator comms-font-size-regular"
+              className="dateSeparator comms-font-size-regular tertiary-font-semibold"
               style={{
                 ...chatStyles.fontSemiBold12Secondary,
                 borderColor: colors.gainsboro,

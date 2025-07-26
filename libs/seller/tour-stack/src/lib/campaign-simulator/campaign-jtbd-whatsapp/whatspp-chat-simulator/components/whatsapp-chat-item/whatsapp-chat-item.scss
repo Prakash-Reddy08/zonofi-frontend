@@ -28,6 +28,16 @@
     align-self: flex-start;
   }
 
+  .message-template {
+    .message-body {
+      font-family: 'SF-Pro-Display-Regular' !important;
+
+      span {
+        font-family: 'SF-Pro-Display-Regular' !important;
+      }
+    }
+  }
+
   .message-item .image-wrapper {
     margin-top: 0px !important;
   }
