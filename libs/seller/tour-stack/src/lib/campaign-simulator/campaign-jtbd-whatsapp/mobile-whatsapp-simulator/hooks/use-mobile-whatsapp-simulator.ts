@@ -80,12 +80,7 @@ export const useMobileWhatsappSimulator = () => {
       } else {
         e.preventDefault();
         if (!isEmpty(msgText.trim())) {
-          publishWhatsappMessage({
-            name: customer?.name || '',
-            customerPhone: customer?.mobile?.slice(1) || '',
-            text: msgText.trim(),
-          });
-          setMsgText('');
+          sendWhatsappMessage();
         }
       }
     }
@@ -109,7 +104,7 @@ export const useMobileWhatsappSimulator = () => {
     setQuickReply(quickReply);
   };
 
-  const onSendClick = () => {
+  const onSendMenuClick = () => {
     publishWhatsappMessage({
       name: customer?.name || '',
       customerPhone: customer?.mobile?.slice(1) || '',
@@ -128,6 +123,17 @@ export const useMobileWhatsappSimulator = () => {
       text: text,
       contextId: contextId,
     });
+  };
+
+  const sendWhatsappMessage = () => {
+    if (!isEmpty(msgText.trim())) {
+      publishWhatsappMessage({
+        name: customer?.name || '',
+        customerPhone: customer?.mobile?.slice(1) || '',
+        text: msgText.trim(),
+      });
+      setMsgText('');
+    }
   };
 
   const scrollToBottom = () => {
@@ -193,11 +199,12 @@ export const useMobileWhatsappSimulator = () => {
     onMenuClick,
     onMenuItemClick,
     onOpenMenu,
-    onSendClick,
+    onSendMenuClick,
     openMenu,
     publishQuickReply,
     publishWhatsappMessage,
     scrollToBottom,
+    sendWhatsappMessage,
     setMenuItems,
     setMsgText,
     quickReply,

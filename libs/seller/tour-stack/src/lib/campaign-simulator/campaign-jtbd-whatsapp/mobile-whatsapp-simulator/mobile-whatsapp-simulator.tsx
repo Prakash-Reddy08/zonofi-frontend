@@ -17,7 +17,6 @@ export const MobileWhatsappSimulator: React.FC<
     chatContainerRef,
     chatInputBorderRadius,
     containerRef,
-    customer,
     firmName,
     groupedMessages,
     handleKeyDown,
@@ -26,11 +25,10 @@ export const MobileWhatsappSimulator: React.FC<
     onCloseMenu,
     onMenuClick,
     onMenuItemClick,
-    onOpenMenu,
-    onSendClick,
+    onSendMenuClick,
     openMenu,
     publishQuickReply,
-    publishWhatsappMessage,
+    sendWhatsappMessage,
     setMsgText,
     quickReply,
   } = useMobileWhatsappSimulator();
@@ -106,12 +104,7 @@ export const MobileWhatsappSimulator: React.FC<
       </div>
       <div className="mobile-whatsapp-simulator-footer">
         <div className="chat-bar">
-          <img
-            src={SHARED_SVGS.AddMediaIcon}
-            alt=""
-            className="chat-bar-add"
-            onClick={onOpenMenu}
-          />
+          <img src={SHARED_SVGS.AddMediaIcon} alt="" className="chat-bar-add" />
           <div className="chat-bar-input">
             <ZoInputTextArea
               value={msgText}
@@ -134,14 +127,7 @@ export const MobileWhatsappSimulator: React.FC<
             src={SHARED_SVGS.SendBlueIcon}
             alt=""
             className="chat-bar-send"
-            onClick={() => {
-              publishWhatsappMessage({
-                name: customer?.name || '',
-                customerPhone: customer?.mobile?.slice(1) || '',
-                text: msgText.trim(),
-              });
-              setMsgText('');
-            }}
+            onClick={sendWhatsappMessage}
           />
         </div>
         <div className="footer-navigation">
@@ -156,7 +142,7 @@ export const MobileWhatsappSimulator: React.FC<
         <WhatsappChatMenu
           items={menuItems}
           onMenuItemClick={onMenuItemClick}
-          onSendClick={onSendClick}
+          onSendClick={onSendMenuClick}
           quickReply={quickReply}
         />
       </CustomSwipeableDrawer>
