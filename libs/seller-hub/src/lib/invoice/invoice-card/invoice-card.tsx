@@ -5,8 +5,11 @@ import { SVGS } from '../../assets';
 import { Divider, StatusBadge } from '../../components';
 import { DividerColorVariant, MessageStatus } from '../../constants';
 import {
+  dispatch,
   getSelectedItems,
   Invoice,
+  updateSelectedItemIds,
+  updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
@@ -79,11 +82,21 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                   <Checked
                     className="invoice-card-content-header-top-left-checkbox"
                     color={'#000000'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(invoiceItem));
+                    }}
                   />
                 ) : (
                   <Checkbox
                     className="invoice-card-content-header-top-left-checkbox"
                     color={'#ffffff'}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      dispatch(updateSelectedItemsMap(invoiceItem));
+                    }}
                   />
                 ))}
               <img

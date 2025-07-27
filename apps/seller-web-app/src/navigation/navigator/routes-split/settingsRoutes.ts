@@ -5,6 +5,7 @@ import {
   CampaignJTBDFacebookSimulatorScreen,
   CampaignTypeSelectionScreen,
   CampaignJTBDWhatsappSimulatorScreen,
+  CampaignJTBDCreation,
 } from '../../../screens';
 
 const SentTeamInviteListLayout = lazy(() =>
@@ -150,6 +151,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.PREVIEW_FLOW.path,
     element: PreviewFlowScreen,
     permissions: ALL_ROUTES.PREVIEW_FLOW.permissions,
+  },
+  {
+    value: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.path,
+    element: CampaignJTBDCreation,
+    permissions: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.permissions,
   },
   {
     value: ALL_ROUTES.SIMULATOR_PAGE.path,

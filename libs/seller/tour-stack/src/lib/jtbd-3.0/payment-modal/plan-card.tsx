@@ -1,4 +1,4 @@
-import { Plan } from './payment-modal';
+import { Plan } from './hooks/use-payment-modal';
 import './plan-card.scss';
 import React from 'react';
 interface PlanCardProps {

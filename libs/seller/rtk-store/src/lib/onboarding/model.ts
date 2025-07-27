@@ -384,3 +384,8 @@ export interface TopUpResponse {
   zohoPlanCode: null;
   zohoWebhookPayload: null;
 }
+
+export interface SubscribePlanRequest {
+  body: { plan: { plan_code: string }; workspaceId: string };
+  params: { sellerWorkspaceId: string };
+}

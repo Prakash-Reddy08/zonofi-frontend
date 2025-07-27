@@ -10,6 +10,10 @@ import {
   getSearchKey,
   useLazyGetInvoiceListQuery,
   Invoice,
+  getSelectedItemIds,
+  useSendInvoiceMutation,
+  getSelectedItems,
+  MessageType,
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES, SortDirection } from '../../constants';
 import { usePaginatedList, useUrlDateRange } from '../../hooks';
@@ -17,6 +21,8 @@ import { SVGS } from '../../assets';
 import { searchCriterias } from '../constants';
 import { useSearchListApi } from '../../hooks';
 import { isEmpty } from 'lodash';
+import { SendInvoiceRequest } from '@zonofi/zono-money-store';
+import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 
 export const useInvoiceList = () => {
@@ -25,16 +31,19 @@ export const useInvoiceList = () => {
 
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const searchKey = useAppSelector(getSearchKey);
+  const selectedInvoicesMap = useAppSelector(getSelectedItems);
 
   const [getCustomerSearchApi, customerSearchApiResponse] =
     useLazyGetCustomerListSearchQuery();
   const [fetchInvoicesApi, invoicesApiResponse] = useLazyGetInvoiceListQuery();
   const [fetchInvoicesSearchApi, invoicesSearchApiResponse] =
     useLazyGetInvoiceListQuery();
+  const [sendInvoiceApi, sendInvoiceApiResponse] = useSendInvoiceMutation();
 
   const { dateRangeFromUrl: appliedDateRange } = useUrlDateRange();
 
   const [searchFilterKey, setSearchFilterKey] = useState('');
+  const [selectInvoice, setSelectInvoice] = useState<boolean>(false);
   const [showFilter, setShowFilter] = useState(false);
   const [filterIndex, setFilterIndex] = useState(0);
   const [showSearch, setShowSearch] = useState(false);
@@ -47,6 +56,8 @@ export const useInvoiceList = () => {
     value: '',
     updateSearchValue: '',
   });
+  const [showSendInvoiceSuccessModal, setShowSendInvoiceSuccessModal] =
+    useState<boolean>(false);
 
   const lastPath = useMemo(() => pathname.split('/').pop(), [pathname]);
 
@@ -56,9 +67,7 @@ export const useInvoiceList = () => {
   });
 
   const onInvoiceItemPress = (invoice: Invoice) => {
-    navigate(
-      `${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice?.id}?invoiceNo=${invoice?.docNumber}`
-    );
+    navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
   };
 
   const emptyStateMap: Record<string, { image: string; message: string }> = {
@@ -78,6 +87,52 @@ export const useInvoiceList = () => {
       image: SVGS.NoFulfillOrder,
       message: 'No orders found',
     },
+  };
+
+  const handleSendBulkInvoice = async () => {
+    if (selectedInvoicesMap?.length > 0) {
+      try {
+        const payload: SendInvoiceRequest[] = selectedInvoicesMap?.map(
+          (invoice: Invoice) => {
+            const messageId = uuidv4() as string;
+            const inviteIds = [invoice?.inviteId];
+            const newData = [
+              {
+                id: invoice.id,
+                docNumber: invoice?.docNumber,
+                dueDate: invoice?.dueDate,
+                invoiceAmount: Number(invoice?.invoiceAmount),
+                docs: [invoice.docs || ''],
+                invoiceDate: invoice.invoiceDate,
+              },
+            ];
+
+            const body = {
+              inviteIds,
+              sellerWorkspaceId,
+              message: {
+                type: MessageType.INVOICE_LIST,
+                _id: messageId,
+                cAt: moment().valueOf().toString(),
+                chnType: 'C',
+                _v: 2,
+                source: 'system',
+                data: newData,
+              },
+            };
+            const params = { sellerWorkspaceId };
+            return { body, params };
+          }
+        );
+        const results = await Promise.all(
+          payload.map((request) => sendInvoiceApi(request))
+        );
+        setShowSendInvoiceSuccessModal(true);
+        console.log('All invoices sent successfully:', results);
+      } catch (error) {
+        console.error('Failed to send some invoices:', error);
+      }
+    }
   };
   const onSearchCancel = () => {
     setSearchParameter({ parameterId: '', value: '' });
@@ -226,5 +281,10 @@ export const useInvoiceList = () => {
       (invoicesApiResponse?.isUninitialized || invoicesApiResponse?.isLoading),
     filterIndex,
     setFilterIndex,
+    selectInvoice,
+    setSelectInvoice,
+    handleSendBulkInvoice,
+    showSendInvoiceSuccessModal,
+    setShowSendInvoiceSuccessModal,
   };
 };

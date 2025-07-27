@@ -1,54 +1,44 @@
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import React, { useEffect } from 'react';
+import React from 'react';
 import './mobile-whatsapp-simulator.scss';
 import { ZoInputTextArea } from '@zonofi/zo-components';
 import { WhatsappChatSimulator } from '../whatspp-chat-simulator/whatsapp-chat-simulator';
 import { useMobileWhatsappSimulator } from './hooks/use-mobile-whatsapp-simulator';
-import { isEmpty } from 'lodash';
-import { usePublishMessage } from '@zonofi/chats-common';
+import { CustomSwipeableDrawer, WhatsappChatMenu } from './components';
 
-export const MobileWhatsappSimulator: React.FC = () => {
+interface MobileWhatsappSimulatorProps {
+  changeToZonoMoneySimulator: (url: string) => void;
+}
+
+export const MobileWhatsappSimulator: React.FC<
+  MobileWhatsappSimulatorProps
+> = ({ changeToZonoMoneySimulator }) => {
   const {
     chatContainerRef,
     chatInputBorderRadius,
-    customer,
+    containerRef,
     firmName,
     groupedMessages,
+    handleKeyDown,
+    menuItems,
     msgText,
-    scrollToBottom,
+    onCloseMenu,
+    onMenuClick,
+    onMenuItemClick,
+    onSendMenuClick,
+    openMenu,
+    publishQuickReply,
+    sendWhatsappMessage,
     setMsgText,
+    quickReply,
   } = useMobileWhatsappSimulator();
 
-  const { publishWhatsappMessage } = usePublishMessage();
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter') {
-      if (e.shiftKey) {
-        return;
-      } else {
-        e.preventDefault();
-        if (!isEmpty(msgText.trim())) {
-          publishWhatsappMessage({
-            name: customer?.name || '',
-            customerPhone: customer?.mobile?.slice(1) || '',
-            text: msgText.trim(),
-          });
-          setMsgText('');
-        }
-      }
-    }
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [groupedMessages]);
-
   return (
-    <div className="mobile-whatsapp-simulator primary-font-regular">
+    <div className="mobile-whatsapp-simulator tertiary-font-regular">
       <div className="mobile-whatsapp-simulator-header">
         <div className="status-bar">
           <div className="status-bar-left">
-            <span className="status-bar-left-time primary-font-semibold">
+            <span className="status-bar-left-time tertiary-font-semibold">
               9:41
             </span>
           </div>
@@ -74,7 +64,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
                 className="profile-bar-left-data-icon"
               />
               <div className="profile-bar-left-data-details">
-                <span className="details-heading primary-font-semibold">
+                <span className="details-heading tertiary-font-semibold">
                   {firmName}
                 </span>
                 <span className="details-description">
@@ -102,10 +92,14 @@ export const MobileWhatsappSimulator: React.FC = () => {
         style={{
           background: `url(${SHARED_PNGS.MobileWhatsappBackground})`,
         }}
+        ref={containerRef}
       >
         <WhatsappChatSimulator
+          changeToZonoMoneySimulator={changeToZonoMoneySimulator}
           chatContainerRef={chatContainerRef}
           groupedMessages={groupedMessages}
+          publishQuickReply={publishQuickReply}
+          onMenuClick={onMenuClick}
         />
       </div>
       <div className="mobile-whatsapp-simulator-footer">
@@ -120,6 +114,7 @@ export const MobileWhatsappSimulator: React.FC = () => {
               minRows={1}
               maxRows={4}
               inputTextAreaStyle={{
+                fontSize: '14px',
                 borderRadius: chatInputBorderRadius,
               }}
               inputFieldProps={{
@@ -132,20 +127,25 @@ export const MobileWhatsappSimulator: React.FC = () => {
             src={SHARED_SVGS.SendBlueIcon}
             alt=""
             className="chat-bar-send"
-            onClick={() => {
-              publishWhatsappMessage({
-                name: customer?.name || '',
-                customerPhone: customer?.mobile?.slice(1) || '',
-                text: msgText.trim(),
-              });
-              setMsgText('');
-            }}
+            onClick={sendWhatsappMessage}
           />
         </div>
         <div className="footer-navigation">
           <div className="footer-navigation-bar" />
         </div>
       </div>
+      <CustomSwipeableDrawer
+        open={openMenu}
+        onClose={onCloseMenu}
+        maxHeight="80%"
+      >
+        <WhatsappChatMenu
+          items={menuItems}
+          onMenuItemClick={onMenuItemClick}
+          onSendClick={onSendMenuClick}
+          quickReply={quickReply}
+        />
+      </CustomSwipeableDrawer>
     </div>
   );
 };

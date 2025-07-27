@@ -53,6 +53,16 @@ export interface InvoiceLine {
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
+  CGSTRate: number;
+  GSTRate: number;
+  SGSTRate: number;
+  TCSAmount: number;
+  TCSRate: number;
+  TDSAmount: number;
+  TDSRate: number;
+  UTGSTAmount: number;
+  UTGSTRate: number;
+  IGSTRate: number;
   lineDiscount: number;
   batchId: string;
   name: string;
@@ -96,7 +106,7 @@ interface InvPayment {
 export interface InvoiceDetailsRequest {
   workspaceId: string;
   invoiceId: string;
-  customerId: string;
+  customerId?: string;
 }
 
 export interface InvoiceListRequest {
@@ -426,4 +436,59 @@ export interface InvoiceSearchParameter {
   parameterId: string;
   value: string;
   updateSearchValue?: string | string[];
+}
+
+export interface SendInvoiceRequest {
+  body: {
+    inviteIds: string[];
+    sellerWorkspaceId: string;
+    message: {
+      type: string;
+      _id: string;
+      cAt: string;
+      chnType: string;
+      _v: number;
+      source: string;
+      data: {
+        id: string;
+        docNumber: string;
+        dueDate: string;
+        invoiceAmount: number;
+        docs: string[];
+        invoiceDate: string;
+      }[];
+    };
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SendInvoiceResponse {}
+
+export enum MessageType {
+  TEXT = 'text',
+  MEDIA = 'media',
+  FORWARD = 'forward',
+  ISSUE = 'issue',
+  ORDER = 'order',
+  PRICE_LIST = 'priceList',
+  INVOICE_LIST = 'invoiceList',
+  SCHEME_LIST = 'schemeList',
+  PAYMENT = 'payment',
+  INVOICE = 'invoice',
+  REQUIREMENT = 'requirement',
+  CUSTOMER_NOT_FOUND = 'customerNotFound',
+  WHATSAPP_TEMPLATE = 'waCustomTemplate',
+  ZOEY_ORDER_REPORT = 'orderReport',
+  ZOEY_INVOICE_REPORT = 'invoiceReport',
+  LEDGER = 'ledger',
+  CAMPAIGN = 'campaign',
+  CHANNEL_UPDATE = 'CU',
+  INTERACTIVE = 'interactive',
+  DISPATCH = 'dispatch',
+  TYPEBOT = 'typeBot',
+  DISPACH_NOTE = 'dispatchList',
+  ORDER_RECEIPT = 'orderReceipt',
+  PAYMENT_RECEIPT = 'paymentReceipt',
 }

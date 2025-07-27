@@ -68,7 +68,6 @@ import ThumbnailViewTemplate from './thumbnail-view-template.svg';
 import ExcelViewTemplate from './excel-view-template.svg';
 import Checked from './white-check.svg';
 import CopyIcon from './copy-icon.svg';
-import Download from './download.svg';
 import Retry from './retry.svg';
 import InvoicePending from './pending-invoice.svg';
 import Seen from './seen.svg';
@@ -168,7 +167,6 @@ export const SVGS = {
   ExcelViewTemplate,
   Checked,
   CopyIcon,
-  Download,
   Retry,
   InvoicePending,
   Seen,

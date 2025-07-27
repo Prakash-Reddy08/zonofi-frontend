@@ -50,6 +50,7 @@ import {
 import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 import { updateTourItemsThroughNormalFlow } from '@zonofi/seller-tour-stack';
+import Popup from 'reactjs-popup';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const activeTourTooltipIndex = useAppSelector(getActiveTourTooltipIndex);
@@ -133,15 +134,56 @@ export const CampaignScreen: React.FC<{}> = () => {
             )}
 
             <div className="campaign-screen-container-product-desc">
-              <TexWithTruncate
-                title={item.name}
-                truncateValue={28}
-                // color={'#32A7E8'}
-                color={'#000'}
-                textWithHover={true}
-                fontSize={14}
-                fontStyle="semibold"
-              />
+              <div className="campaign-ctwa-container">
+                <TexWithTruncate
+                  title={item.name}
+                  truncateValue={28}
+                  // color={'#32A7E8'}
+                  color={'#000'}
+                  textWithHover={true}
+                  fontSize={14}
+                  fontStyle="semibold"
+                />
+                {/* <Popup
+                  trigger={
+                    <div style={{}}>
+                      {' '}
+                      <img
+                        src={SHARED_SVGS?.CampaignFacebook}
+                        alt="campaignFacebook"
+                      />
+                    </div>
+                  }
+                  on={['hover']}
+                  closeOnEscape
+                  arrow={false}
+                  arrowStyle={{ display: 'none' }}
+                  position={['bottom left', 'top left']}
+                >
+                  <div className="campaign-ctwa-container-details">
+                    <span className="campaign-ctwa-container-details-header primary-font-regular">
+                      CTWA Enabled
+                    </span>
+                    <div className="campaign-ctwa-container-details-ad">
+                      <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                        Ad Id
+                      </span>
+                      <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                        3243
+                      </span>
+                    </div>
+                    <div className="campaign-ctwa-container-details-ad">
+                      <span className="campaign-ctwa-container-details-ad-title primary-font-regular">
+                        Post Id
+                      </span>
+                      <span className="campaign-ctwa-container-details-add-value primary-font-regular">
+                        343433
+                      </span>
+                    </div>
+                  </div>
+                </Popup> */}
+              </div>
+
               <CampaignDescription templateDetails={item?.template} />
 
               <div className="campaign-screen-container-date-desc">
@@ -215,13 +257,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               ?.toLowerCase()
               .replace(/(^\w|\s\w)/g, (match) => match?.toUpperCase())
           : '-',
-        view: item?.imagePreview
-          ? item?.imagePreview === 'LIST'
-            ? 'One Frame'
-            : item?.imagePreview === 'CUSTOM'
-            ? 'Custom'
-            : 'Carousel'
-          : '-',
+
         target: item?.customersCount || '-',
         sent: item?.metric.sent || '-',
         impressions: item?.metric?.impressions || '-',
@@ -486,7 +522,6 @@ export const CampaignScreen: React.FC<{}> = () => {
             setSuccessModal={setSuccessModal}
             successModal={successModal}
             setPublishNow={setPublishNow}
-            // isTrialCampaign={true}
           />
         )}
       </div>

@@ -1,4 +1,4 @@
-import { AvailableCurrency, Plan } from './payment-modal';
+import { AvailableCurrency, Plan } from './hooks/use-payment-modal';
 import { PlanCard } from './plan-card';
 import React from 'react';
 import './payment-success.scss';

@@ -20,6 +20,7 @@ import {
   TopUpResponse,
   UpgradePlanRequest,
   UpgradePlanResponse,
+  SubscribePlanRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -186,6 +187,16 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    subscribe: builder.mutation<UpgradePlanResponse, SubscribePlanRequest>({
+      query(args) {
+        return {
+          url: `/hub/rewards-vault/api/billing/subscription`,
+          method: 'POST',
+          body: args.body,
+          params: args.params,
+        };
+      },
+    }),
     topUp: builder.mutation<TopUpResponse, TopUpRequest>({
       query(args) {
         return {
@@ -212,4 +223,5 @@ export const {
   useLazyGetOnboardingStatusQuery,
   useUpgradePlanMutation,
   useTopUpMutation,
+  useSubscribeMutation,
 } = onboardingApi;

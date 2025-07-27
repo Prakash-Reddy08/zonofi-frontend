@@ -1,23 +1,35 @@
 import { Button } from '@mui/material';
 import {
+  chatStyles,
   TemplateButtonTypeEnum,
   useGetMessageData,
   useRenderComponent,
 } from '@zonofi/chats-common';
-import { TemplateComponents } from '@zonofi/chats-web';
+import { MessageLabel, ReplyView, TemplateComponents } from '@zonofi/chats-web';
 import { MessageEnvelope, MessageType, theme } from '@zonofi/common';
 import React from 'react';
 import LaunchIcon from '@mui/icons-material/Launch';
 import ReplyIcon from '@mui/icons-material/Reply';
 import ListIcon from '@mui/icons-material/List';
 import './whatsapp-chat-item.scss';
+import { MenuItem } from '../../../../common/interface';
 
 interface WhatsappChatItemProps {
+  changeToZonoMoneySimulator: (url: string) => void;
   envelope: MessageEnvelope;
+  key: number;
+  onMenuClick: (val: MenuItem[], msgId: string) => void;
+  publishQuickReply: (contextId: string, text: string) => void;
+  scrollToItem: (key: string) => void;
 }
 
 export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
+  changeToZonoMoneySimulator,
   envelope,
+  key,
+  onMenuClick,
+  publishQuickReply,
+  scrollToItem,
 }) => {
   const {
     variant,
@@ -64,9 +76,32 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
         variant === 'sender' ? 'flexColumnAlStart sender' : 'flexColumnAlEnd'
       }`}
     >
-      <div className="message-template">
+      <div className="message-template tertiary-font-regular">
+        {isForwarded && (
+          <div
+            className="forwarded-msg comms-font-size-small"
+            style={chatStyles.fontRegular10SecondaryItalic}
+          >
+            {/* <ChatSVGS.Forward
+              height={16}
+              width={16}
+              color={theme.text.secondary}
+            /> */}
+            Forwarded
+          </div>
+        )}
+        {(repliedForMessage || repliedForMessageData) && (
+          <ReplyView
+            envelope={repliedForMessage}
+            replyData={repliedForMessageData}
+            key={key}
+            scrollToItem={scrollToItem}
+            msgId={msgId}
+          />
+        )}
+        <MessageLabel text={label} />
         {renderedComponents}
-        <span className="whatsapp-chat-item-time primary-font-regular">
+        <span className="whatsapp-chat-item-time tertiary-font-regular">
           {msgTime}
         </span>
         <div className="button-container">
@@ -79,23 +114,40 @@ export const WhatsappChatItem: React.FC<WhatsappChatItemProps> = ({
                 disabled = false,
                 navigateTo,
                 type,
+                menuItems,
               },
               index
             ) => {
+              let isDisabled = !(
+                type === TemplateButtonTypeEnum.QUICK_REPLY ||
+                type === TemplateButtonTypeEnum.URL ||
+                type === TemplateButtonTypeEnum.INTERACTIVE
+              );
               return (
                 <Button
                   variant="text"
                   key={index}
                   style={{
-                    color: disabled ? theme.text.secondary : color,
+                    color: isDisabled ? theme.text.secondary : color,
                   }}
                   onClick={() => {
-                    if (navigateTo) window.open(navigateTo, '_target');
+                    if (navigateTo) {
+                      changeToZonoMoneySimulator(navigateTo);
+                    }
+                    if (type === TemplateButtonTypeEnum.QUICK_REPLY) {
+                      publishQuickReply(msgId, text);
+                      isDisabled = true;
+                    } else if (
+                      type === TemplateButtonTypeEnum.INTERACTIVE &&
+                      menuItems
+                    ) {
+                      onMenuClick(menuItems, msgId);
+                    }
                   }}
-                  className={`template-button comms-font-size-regular primary-font-semibold ${
-                    disabled ? 'disabled' : ''
+                  className={`template-button comms-font-size-regular tertiary-font-semibold ${
+                    isDisabled ? 'disabled' : ''
                   }`}
-                  disabled={disabled}
+                  disabled={isDisabled}
                   startIcon={
                     type === TemplateButtonTypeEnum.QUICK_REPLY ? (
                       <ReplyIcon fontSize="small" />

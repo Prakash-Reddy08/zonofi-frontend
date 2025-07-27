@@ -2,6 +2,7 @@
   display: flex;
   width: 100%;
   flex-direction: column;
+  overflow: visible !important;
   border-radius: 6px;
   background-color: #ffffff;
 
@@ -61,9 +62,8 @@
           &-checkbox {
             width: 20px;
             height: 20px;
-            margin-right: 6px;
           }
-          
+
           &-info {
             flex-direction: column;
             display: flex;
