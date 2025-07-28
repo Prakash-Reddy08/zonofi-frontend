@@ -216,8 +216,8 @@ export interface FileUploadOutput {
   name: string;
   file: File;
   lastModified: number;
-  size: number;
-  data: any;
+  size?: number;
+  data?: any;
   type?: string;
 }
 

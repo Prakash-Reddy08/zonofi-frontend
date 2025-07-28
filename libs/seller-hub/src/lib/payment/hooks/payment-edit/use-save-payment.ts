@@ -13,7 +13,7 @@ import {
 } from '@zonofi/zono-money-store';
 import { PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
-import { sanitizeValue, urlToFile } from '../../../helper';
+import { sanitizeValue } from '../../../helper';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
@@ -162,11 +162,9 @@ export const useSavePayment = ({
           sequenceNo: sequenceNo,
         }).unwrap();
 
-        const fileData = await urlToFile(item?.uri as string);
-
-        if (response?.presignedUrl && fileData) {
+        if (response?.presignedUrl && item.uri) {
           await UploadToS3(response.presignedUrl, {
-            uri: fileData,
+            uri: item?.uri as string,
             type: item?.type || 'image/jpeg',
           });
         }

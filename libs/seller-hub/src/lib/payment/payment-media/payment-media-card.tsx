@@ -26,9 +26,9 @@ export const PaymentMediaCard: React.FC<PaymentMediaCardProps> = ({
         }
       />
       <View className="payment-details-media-container">
-        {mediaFile?.map((media) => (
+        {mediaFile?.map((media, index) => (
           <MediaItemView
-            key={media.lastModified}
+            key={`${media.lastModified}-${index}`}
             media={media}
             onThreeDotPress={(item) => onThreeDotPress?.(item)}
             isDisable
