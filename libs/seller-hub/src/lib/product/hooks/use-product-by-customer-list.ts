@@ -383,9 +383,7 @@ export const useProductByCustomerList = () => {
         });
 
       dispatch(updateSelectedProducts(matchedProducts));
-
       setSuccessState(true);
-      setUpdatedProducts({});
     } else if (createUpdatePriceListres.isError) {
       dispatch(
         showToast({
