@@ -996,6 +996,7 @@ export interface CampaignDataProps {
   }[];
   dateError: string;
   campaignFrequencyEnable?: boolean;
+  isSubscribed?: boolean;
   campaignFrequency?: {
     startDate: any;
     startTime: any;
