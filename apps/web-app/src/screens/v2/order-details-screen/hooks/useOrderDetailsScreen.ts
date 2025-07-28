@@ -14,6 +14,7 @@ import {
   useGetTrackPODetailsMutation,
   useGetConfigDetailsMutation,
   useLazyPoFileDetailsByIdQuery,
+  getIsSimulation,
 } from '@zonofi/zono-money-store';
 import {
   OrderData,
@@ -43,6 +44,7 @@ export const useOrderDetailsScreen = () => {
   const { orderId } = params;
 
   const inviteDetails = useAppSelector(getCustomerInvite);
+  const isSimulation = useAppSelector(getIsSimulation);
   const { seller, inviteId, waConfig } = inviteDetails;
 
   const [fetchOrder, fetchOrderResponse] = useGetOrderDetailsMutation();
@@ -80,6 +82,19 @@ export const useOrderDetailsScreen = () => {
     editOrderResponse,
     deleteLinesAPIResponse,
   } = useCart();
+
+  const sendEvent = () => {
+    window.parent.postMessage(
+      {
+        source: 'iframe',
+        type: 'BACK_TO_WHATSAPP_CLICKED',
+        payload: {
+          goBackToWhatsapp: true,
+        },
+      },
+      '*'
+    );
+  };
 
   const isPoFile = useMemo(() => {
     return isNaN(Number(orderId));
@@ -264,6 +279,8 @@ export const useOrderDetailsScreen = () => {
       onClickBackToWhatsapp({
         whatsappPhoneNo: waConfig?.whatsappPhoneNo,
         workspaceId: seller?.workspaceId,
+        isSimulation: isSimulation,
+        sendEventToParent: sendEvent,
       });
       return;
     }
@@ -561,5 +578,6 @@ export const useOrderDetailsScreen = () => {
     moqError,
     hideGoBack,
     primaryActionBtnText,
+    sendEvent,
   };
 };
