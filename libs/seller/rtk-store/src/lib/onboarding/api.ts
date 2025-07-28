@@ -89,10 +89,17 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
-    getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
-      query() {
+    getBusinessPlanDetails: builder.query<
+      BusinessPlanDetailsResponse,
+      { sellerWorkspaceId: string }
+    >({
+      query(args) {
         return {
           url: '/hub/rewards-vault/api/billing/plans',
+          params: {
+            sellerWorkspaceId: args.sellerWorkspaceId,
+          },
+
           method: 'GET',
         };
       },
