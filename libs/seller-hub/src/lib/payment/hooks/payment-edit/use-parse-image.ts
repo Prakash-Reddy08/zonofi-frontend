@@ -2,23 +2,22 @@ import {
   dispatch,
   ErrorVariants,
   getSellerWorkspaceId,
-  MediaItem,
   PaymentDetailsMap,
   showToast,
   useAppSelector,
   usePublishToBotMutation,
 } from '@zonofi/zono-money-store';
-import { urlToFile } from '../../../helper';
 import { v4 as uuidv4 } from 'uuid';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import moment from 'moment';
 import dayjs from 'dayjs';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface UseParseImageFileProps {
   setParseImage: Dispatch<SetStateAction<boolean>>;
-  selectedMedia?: MediaItem;
+  selectedMedia?: FileUploadOutput;
   setPaymentState: Dispatch<
     SetStateAction<{
       paymentMode: PaymentModeType | null;
@@ -39,9 +38,8 @@ export const useParseImageFile = ({
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [publishToBot, publishToBotRes] = usePublishToBotMutation();
 
-  const parseImageFile = async (media: MediaItem) => {
+  const parseImageFile = async (media: FileUploadOutput) => {
     const formData = new FormData();
-    const file = await urlToFile(media.path);
 
     const activity = {
       type: 'upload',
@@ -52,7 +50,7 @@ export const useParseImageFile = ({
       isParse: true,
     };
     formData.append('activity', JSON.stringify(activity));
-    formData.append('file', file);
+    formData.append('file', media?.file);
     publishToBot({
       sellerWorkspaceId,
       body: formData,
@@ -69,7 +67,7 @@ export const useParseImageFile = ({
         const mode = PaymentModeType[modeKey];
         setPaymentState((prev) => ({
           ...prev,
-          selectedPaymentMode: mode as PaymentModeType,
+          paymentMode: mode as PaymentModeType,
           paymentType: data.paymentType,
         }));
 
@@ -130,7 +128,7 @@ export const useParseImageFile = ({
         });
 
         setPaymentDetails(extractedData);
-        setParseId(selectedMedia?.id as number);
+        setParseId(selectedMedia?.lastModified as number);
         setParseImage(false);
       } else {
         dispatch(

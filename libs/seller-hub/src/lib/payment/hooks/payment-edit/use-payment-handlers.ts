@@ -2,13 +2,14 @@ import { Dispatch, SetStateAction, useCallback, useRef } from 'react';
 import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import {
   getSellerWorkspaceId,
-  MediaItem,
   PaymentDetailsMap,
   useAppSelector,
   useLazyDeleteDocumentQuery,
 } from '@zonofi/zono-money-store';
 import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import { SVGS } from '../../../assets';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { getDocumentAsync } from '../../../helper';
 
 export interface UsePaymentEditHandlersProps {
   setPaymentState: Dispatch<
@@ -18,9 +19,9 @@ export interface UsePaymentEditHandlersProps {
     }>
   >;
   setPaymentDetails: Dispatch<SetStateAction<PaymentDetailsMap>>;
-  setUploadedMedia: Dispatch<SetStateAction<MediaItem[]>>;
+  setUploadedMedia: Dispatch<SetStateAction<FileUploadOutput[]>>;
   setShowUploadActionModal: Dispatch<SetStateAction<boolean>>;
-  setSelectedMedia: Dispatch<SetStateAction<MediaItem | undefined>>;
+  setSelectedMedia: Dispatch<SetStateAction<FileUploadOutput | undefined>>;
   setParseImage: Dispatch<SetStateAction<boolean>>;
   setShowMediaActionModal: Dispatch<SetStateAction<boolean>>;
   setModalActionState: Dispatch<
@@ -29,10 +30,10 @@ export interface UsePaymentEditHandlersProps {
       showImage: boolean;
     }>
   >;
-  selectedMedia?: MediaItem;
-  uploadedMedia: MediaItem[];
+  selectedMedia?: FileUploadOutput;
+  uploadedMedia: FileUploadOutput[];
   paymentId: string | undefined;
-  parseId?: number;
+  parseId: number | undefined;
 }
 
 export const usePaymentEditHandlers = ({
@@ -49,9 +50,6 @@ export const usePaymentEditHandlers = ({
   paymentId,
   parseId,
 }: UsePaymentEditHandlersProps) => {
-  const galleryRef = useRef<HTMLInputElement | null>(null);
-  const cameraRef = useRef<HTMLInputElement | null>(null);
-
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
@@ -82,29 +80,42 @@ export const usePaymentEditHandlers = ({
     }
   }, []);
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files) {
-      const newMedia: MediaItem[] = Array.from(files).map((file, index) => ({
-        id: Date.now() + index,
-        name: file.name,
-        path: URL.createObjectURL(file),
-        mime: file.type,
-      }));
+  const handleFileSelect = async (type: 'gallery' | 'camera') => {
+    const result = await getDocumentAsync({
+      type: 'image/*',
+      multiple: false,
+      source: type,
+    });
 
-      setUploadedMedia((prev) => [...prev, ...newMedia]);
+    if (result?.type === 'success' && result.output?.length) {
+      processFiles(result.output);
+    }
+    setShowUploadActionModal(false);
+  };
+
+  const processFiles = (files: FileUploadOutput[]) => {
+    if (files?.[0]) {
+      const file = files[0];
+      const newMedia: FileUploadOutput = {
+        uri: file.uri,
+        name: file.name,
+        file: file.file as unknown as File,
+        lastModified: file.lastModified,
+        size: file.size,
+        data: file.data,
+      };
+      setUploadedMedia((prev) => [...prev, newMedia]);
     }
 
     setShowUploadActionModal(false);
-    event.target.value = '';
   };
 
-  const onMediaPress = (media: MediaItem) => {
+  const onMediaPress = (media: FileUploadOutput) => {
     setSelectedMedia(media);
     setParseImage(true);
   };
 
-  const onParsePress = (media: MediaItem) => {
+  const onParsePress = (media: FileUploadOutput) => {
     setSelectedMedia(media);
     setParseImage(true);
     setShowMediaActionModal(false);
@@ -123,13 +134,13 @@ export const usePaymentEditHandlers = ({
       icon: SVGS.ParseIcon,
       text: 'Parse',
       textClass: 'text-black',
-      onPress: () => onParsePress?.(selectedMedia as MediaItem),
+      onPress: () => onParsePress?.(selectedMedia as FileUploadOutput),
     },
     {
       icon: SVGS.DeleteIcon,
       text: 'Delete',
       textClass: 'text-red',
-      onPress: () => onDeletePress?.(selectedMedia as MediaItem),
+      onPress: () => onDeletePress?.(selectedMedia as FileUploadOutput),
     },
   ];
 
@@ -139,7 +150,7 @@ export const usePaymentEditHandlers = ({
       text: 'Choose from Photos',
       textClass: 'text-black',
       onPress: () => {
-        galleryRef.current?.click();
+        handleFileSelect('gallery');
       },
     },
     {
@@ -147,17 +158,17 @@ export const usePaymentEditHandlers = ({
       text: 'Take Photo',
       textClass: 'text-black',
       onPress: () => {
-        cameraRef.current?.click();
+        handleFileSelect('camera');
       },
     },
   ];
 
-  const onDeletePress = async (media: MediaItem) => {
+  const onDeletePress = async (media: FileUploadOutput) => {
     const updatedMediaList = uploadedMedia.filter(
-      (item) => item.id !== media.id
+      (item) => item.lastModified !== media.lastModified
     );
     setUploadedMedia(updatedMediaList);
-    if (media.path.startsWith('https://')) {
+    if ((media?.uri as string)?.startsWith('https://')) {
       const fileNameParts = media.name.split('/');
       const sequenceNo = fileNameParts[0];
       await deleteFile({
@@ -169,7 +180,7 @@ export const usePaymentEditHandlers = ({
       });
     }
 
-    if (media.id === parseId) {
+    if (media.lastModified === parseId) {
       setPaymentState((prev) => ({
         ...prev,
         selectedPaymentMode: null,
@@ -181,7 +192,7 @@ export const usePaymentEditHandlers = ({
         }, {} as PaymentDetailsMap)
       );
     }
-    setShowUploadActionModal(false);
+    setShowMediaActionModal(false);
   };
 
   return {
@@ -190,7 +201,5 @@ export const usePaymentEditHandlers = ({
     onMediaPress,
     uploadMediaAction,
     mediaAction,
-    galleryRef,
-    cameraRef,
   };
 };

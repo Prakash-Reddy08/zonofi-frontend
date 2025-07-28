@@ -1,13 +1,13 @@
 import React from 'react';
 import { BottomModal, SuccessModal } from '../../components';
 import { SVGS } from '../../assets';
-import { MediaItem } from '@zonofi/zono-money-store';
 import { ActionListView } from '../action-view';
+import { FileUploadOutput } from '@zonofi/common/types/interface';
 
 interface PaymentModalGroupProps {
   successState: boolean;
   threeDotState: boolean;
-  selectedMedia: MediaItem;
+  selectedMedia: FileUploadOutput;
   modalState: {
     showImage: boolean;
     showOption: boolean;
@@ -62,7 +62,7 @@ export const PaymentModalGroup: React.FC<PaymentModalGroupProps> = ({
         <ActionListView
           actions={mediaAction}
           shouldShowImage={modalState.showImage}
-          imageSrc={selectedMedia?.path}
+          imageSrc={selectedMedia?.uri as string}
         />
       </BottomModal>
     </>

@@ -29,10 +29,11 @@ export const useMappedDetails = () => {
     // Process media files
     if (paymentData.files?.length) {
       updates.paymentMedia = paymentData.files.map((file) => ({
-        id: Math.ceil(Math.random() * 1000),
-        path: file.url,
+        lastModified: Date.now(),
+        uri: file.url,
         name: file.fileName,
-        mime: 'image/jpeg',
+        file: new File([], file.fileName),
+        type: 'image/jpeg',
       }));
     }
 
