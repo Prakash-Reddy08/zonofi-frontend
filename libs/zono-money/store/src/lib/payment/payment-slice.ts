@@ -6,19 +6,17 @@ export const PAYMENT_FEATURE_SLICE = 'paymentData';
 
 interface PaymentDataState {
   paymentCustomerInfo: {
-    paymentRefCode: string;
-    customerName: string;
-    status: string;
+    paymentRefCode?: string;
+    customerName?: string;
+    status?: string;
+    createdBy?: string;
+    inviteId?: string;
   };
   paymentEditData: PaymentDetailsState;
 }
 
 const initialPaymentDataState: PaymentDataState = {
-  paymentCustomerInfo: {
-    paymentRefCode: '',
-    customerName: '',
-    status: '',
-  },
+  paymentCustomerInfo: {},
   paymentEditData: {
     paymentDetails: [],
     paymentMedia: [],
@@ -30,14 +28,7 @@ export const paymentSlice = createSlice({
   name: PAYMENT_FEATURE_SLICE,
   initialState: initialPaymentDataState,
   reducers: {
-    updatePaymentCustomerInfo: (
-      state,
-      action: PayloadAction<{
-        paymentRefCode: string;
-        customerName: string;
-        status: string;
-      }>
-    ) => {
+    updatePaymentCustomerInfo: (state, action: PayloadAction<any>) => {
       state.paymentCustomerInfo = action.payload;
     },
     updateEditPaymentDetails: (

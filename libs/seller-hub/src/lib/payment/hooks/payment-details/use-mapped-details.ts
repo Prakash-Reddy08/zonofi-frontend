@@ -3,10 +3,10 @@ import {
   PaymentDetailsByiIdResponse,
   PaymentDetailsState,
 } from '@zonofi/zono-money-store';
-import { PaymentFieldKeys, PaymentModeType } from '../../constants';
+import { PaymentFieldKeys, PaymentModeType } from '../../../constants';
 import { getFormattedAmount } from '@zonofi/common/functions/format-amount';
-import { formatDate, formatTimeIST } from '../helper';
-import { defaultPaymentDetails, paymentTypeFields } from '../constant';
+import { formatDate, formatTimeIST } from '../../helper';
+import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 
 interface useMappedDetailsProps {
   paymentData?: PaymentDetailsByiIdResponse;

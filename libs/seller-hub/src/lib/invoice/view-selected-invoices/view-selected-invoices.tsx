@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { InvoiceCard } from '../invoice-card';
-import { CommonButton, CommonModal } from '../../components';
+import { CommonButton, BottomModal } from '../../components';
 import { SendInvoiceSuccessDrawer } from '../send-invoice-success-drawer';
 
 interface ViewSelectedInvoicesProps {
@@ -61,7 +61,7 @@ export const ViewSelectedInvoices: React.FC<ViewSelectedInvoicesProps> = ({
         )}
       </View>
       {showSendInvoiceSuccessModal && (
-        <CommonModal
+        <BottomModal
           children={<SendInvoiceSuccessDrawer />}
           isVisible={showSendInvoiceSuccessModal}
           onLeftAction={() => setShowSendInvoiceSuccessModal(false)}

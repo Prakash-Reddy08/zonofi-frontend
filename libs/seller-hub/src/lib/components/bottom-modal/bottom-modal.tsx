@@ -1,11 +1,11 @@
 import React, { CSSProperties } from 'react';
-import './common-modal.scss';
+import './bottom-modal.scss';
 import { TouchableOpacity, View, Text } from '../../common';
 import { Divider } from '../divider';
 import { CommonButton } from '../button';
 import { DividerColorVariant } from '../../constants';
 
-interface CommonModalProps {
+interface BottomModalProps {
   isVisible?: boolean;
   title?: string;
   leftText?: string;
@@ -22,7 +22,7 @@ interface CommonModalProps {
   modalChildrenStyles?: CSSProperties;
 }
 
-export const CommonModal: React.FC<CommonModalProps> = ({
+export const BottomModal: React.FC<BottomModalProps> = ({
   isVisible = false,
   showHeader = true,
   title = '',

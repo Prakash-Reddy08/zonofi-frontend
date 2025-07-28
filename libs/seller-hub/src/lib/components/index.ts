@@ -1,4 +1,4 @@
-export * from './modal';
+export * from './bottom-modal';
 export * from './date-range';
 export * from './avatar';
 export * from './divider';
