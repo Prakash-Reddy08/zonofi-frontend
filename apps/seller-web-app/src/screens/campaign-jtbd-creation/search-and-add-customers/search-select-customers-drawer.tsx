@@ -26,15 +26,24 @@ import {
 import { CustomerSearchFooter } from './customer-search-footer';
 import './search-select-customers-drawer.scss';
 import { useSearchSelectCustomers } from './hooks/useSearchSelectCustomers';
+import { customerTrialData } from './customers-trial-data';
 interface SearchSelectCustomersDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   assignedCustomerIds?: string[];
+  showTrialCustomers?: boolean;
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const SearchSelectCustomersDrawer: React.FC<
   SearchSelectCustomersDrawerProps
-> = ({ drawerOpen, onClose, assignedCustomerIds }) => {
+> = ({
+  drawerOpen,
+  onClose,
+  assignedCustomerIds,
+  showTrialCustomers,
+  setSuccessModal,
+}) => {
   const campaignData = useAppSelector(getCampaignData);
 
   const onChange = (key: string, val: any) => {
@@ -64,6 +73,7 @@ export const SearchSelectCustomersDrawer: React.FC<
     onChange,
     drawerOpen,
     onClose,
+    setSuccessModal,
   });
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
@@ -149,6 +159,10 @@ export const SearchSelectCustomersDrawer: React.FC<
     </div>
   );
 
+  const listData = showTrialCustomers
+    ? (customerTrialData as CustomerData[])
+    : customersListResponse?.data?.customers;
+
   return (
     <DrawerWrapperNew
       width="auto"
@@ -169,7 +183,11 @@ export const SearchSelectCustomersDrawer: React.FC<
         >
           <CustomHeader
             left={['action', 'heading']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={
+              showTrialCustomers
+                ? []
+                : ['search', 'filter', 'break', 'pagination']
+            }
             heading={{
               text: 'Select Customers to Publish on WhatsApp',
               fontSize: 16,
@@ -234,9 +252,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           ) : (
             <AllInclusiveTable
               columns={columns}
-              data={getCustomerData(
-                customersListResponse?.data?.customers ?? []
-              )}
+              data={getCustomerData(listData ?? [])}
               wrapperClassName={'fixActionColumn custom-table'}
               overrideCellWidth={true}
               customStyles={{

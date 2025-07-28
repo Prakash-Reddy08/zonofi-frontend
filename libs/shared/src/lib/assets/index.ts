@@ -428,6 +428,7 @@ import ReminderIcon from './svgs/reminder-icon.svg';
 import { ReactComponent as ReminderIconNew } from './svgs/reminder-iconNew.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+import LoadingLottie from './lotties/loader.json';
 import ProductsEmpty from './pngs/products-empty.png';
 import BuildCustomerList from './pngs/build-customer-list.png';
 import ManageCatalogue from './pngs/manage-catalogue.png';
@@ -663,6 +664,7 @@ export const SHARED_LOTTIES = {
   OfferDiscountLottie,
   TopUpFailureLottie,
   TopUpSuccessLottie,
+  LoadingLottie,
 };
 
 export const SHARED_GIFS = {

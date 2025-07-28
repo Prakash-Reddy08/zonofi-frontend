@@ -31,10 +31,12 @@ interface CustomersListHookProps {
   onChange: (key: string, val: any) => void;
   drawerOpen: boolean;
   onClose: () => void;
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
-  const { campaignData, onChange, drawerOpen, onClose } = props;
+  const { campaignData, onChange, drawerOpen, onClose, setSuccessModal } =
+    props;
   const { customersIds, assignedCustomerIds } = campaignData;
   const [FetchCustomerList, customersListResponse] =
     useLazyGetCustomerListQuery();
@@ -411,6 +413,7 @@ export const useSearchSelectCustomers = (props: CustomersListHookProps) => {
   useEffect(() => {
     if (createCampaignResponse?.isSuccess) {
       onClose();
+      setSuccessModal(true);
     } else if (createCampaignResponse?.isError) {
       onClose();
     }
