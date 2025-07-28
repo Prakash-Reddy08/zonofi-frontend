@@ -92,11 +92,11 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   WHATSAPP_CAMPAIGN_SIMULATOR_PAGE: {
-    path: '/campaign-jtbd/whatsapp-campaign-simulator',
+    path: '/admin/campaign-jtbd/whatsapp-campaign-simulator',
     permissions: [],
   },
   FACEBOOK_CAMPAIGN_SIMULATOR_PAGE: {
-    path: '/campaign-jtbd/facebook-campaign-simulator',
+    path: '/admin/campaign-jtbd/facebook-campaign-simulator',
     permissions: [],
   },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
