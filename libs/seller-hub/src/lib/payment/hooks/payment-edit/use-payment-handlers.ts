@@ -9,6 +9,7 @@ import {
 import { defaultPaymentDetails, paymentTypeFields } from '../../constant';
 import { SVGS } from '../../../assets';
 import { FileUploadOutput } from '@zonofi/common/types/interface';
+import { getDocumentAsync } from '../../../helper';
 
 export interface UsePaymentEditHandlersProps {
   setPaymentState: Dispatch<
@@ -79,34 +80,26 @@ export const usePaymentEditHandlers = ({
     }
   }, []);
 
-  const handleFileSelect = (type: string) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = type === 'camera' ? 'image/*' : 'image/*';
-    if (type === 'camera') {
-      input.capture = 'environment';
-    }
-
-    return new Promise((resolve: any) => {
-      input.onchange = (e: any) => {
-        const files = e?.target?.files;
-        if (files && files.length > 0) {
-          processFiles(Array.from(files));
-        }
-        resolve();
-      };
-      input.click();
+  const handleFileSelect = async (type: 'gallery' | 'camera') => {
+    const result = await getDocumentAsync({
+      type: 'image/*',
+      multiple: false,
+      source: type,
     });
+
+    if (result?.type === 'success' && result.output?.length) {
+      processFiles(result.output);
+    }
+    setShowUploadActionModal(false);
   };
 
   const processFiles = (files: FileUploadOutput[]) => {
     if (files?.[0]) {
       const file = files[0];
-
       const newMedia: FileUploadOutput = {
-        uri: URL.createObjectURL(file as unknown as Blob),
+        uri: file.uri,
         name: file.name,
-        file: file as unknown as File,
+        file: file.file as unknown as File,
         lastModified: file.lastModified,
         size: file.size,
         data: file.data,
