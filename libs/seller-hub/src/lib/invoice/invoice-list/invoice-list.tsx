@@ -1,0 +1,158 @@
+import React from 'react';
+import { Text, View } from '../../common';
+import {
+  ChipFilters,
+  CommonButton,
+  EmptyStateView,
+  ListSkeleton,
+  SpinnerLoader,
+} from '../../components';
+import { isEmpty } from 'lodash';
+import { InvoiceCard } from '../invoice-card';
+import {
+  clearSelectedItemIds,
+  clearSelectedItemsMap,
+  dispatch,
+  getSelectedItemIds,
+  Invoice,
+  OrderSearchParameter,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
+import { SELLER_WEBAPP_ROUTES } from '../../constants';
+import { useNavigate } from 'react-router-dom';
+
+interface InvoiceScreenProps {
+  isLoading: boolean;
+  invoiceData: Invoice[];
+  chips: {
+    items: {
+      id: string;
+      value: string;
+      selected: boolean;
+    }[];
+    onItemPress: () => void;
+  }[];
+  emptyStateMap: Record<
+    string,
+    {
+      image: string;
+      message: string;
+    }
+  >;
+  lastPath: string | undefined;
+  searchParameter: OrderSearchParameter;
+  searchResult: Invoice[];
+  dataToRender: Invoice[];
+  onInvoiceItemPress: (invoice: Invoice) => void;
+  lastItemRef: React.MutableRefObject<HTMLDivElement | null>;
+  pageNo: number;
+  isPageLoading: boolean;
+  selectInvoice?: boolean;
+  setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
+  handleSendBulkInvoice: () => void;
+}
+
+export const InvoiceList: React.FC<InvoiceScreenProps> = ({
+  isLoading,
+  invoiceData,
+  chips,
+  emptyStateMap,
+  lastPath,
+  searchParameter,
+  searchResult,
+  dataToRender,
+  onInvoiceItemPress,
+  lastItemRef,
+  pageNo,
+  isPageLoading,
+  selectInvoice,
+  setSelectInvoice,
+}) => {
+  const navigate = useNavigate();
+  const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  return isLoading ? (
+    <ListSkeleton />
+  ) : (
+    <>
+      <ChipFilters sections={chips} />
+      <View
+        className={`invoice-list-content ${
+          selectInvoice && selectedInvoiceIds?.length
+            ? 'invoice-list-content-selected'
+            : ''
+        }`}
+      >
+        {isEmpty(invoiceData) ? (
+          <>
+            <EmptyStateView
+              imageSrc={emptyStateMap[lastPath as string]?.image}
+              message={emptyStateMap[lastPath as string]?.message}
+            />
+          </>
+        ) : (
+          <>
+            <Text
+              className="invoice-list-content-select-invoice font-semibold"
+              onPress={() => {
+                setSelectInvoice?.((prev) => !prev);
+              }}
+            >
+              {!selectInvoice ? 'Select' : 'Unselect'}
+            </Text>
+            {['invoiceId', 'customerId'].includes(
+              searchParameter?.parameterId
+            ) &&
+              searchParameter?.value.length > 0 &&
+              searchResult && (
+                <Text className="invoice-list-content-search-result font-regular">
+                  {searchResult?.length} result
+                  {searchResult?.length > 1 ? 's' : ''} found for "
+                  <Text className="font-semibold">
+                    {searchParameter?.value}
+                  </Text>
+                  "
+                </Text>
+              )}
+
+            {(dataToRender as Invoice[])?.map((invoiceItem: Invoice) => (
+              <InvoiceCard
+                key={invoiceItem.id}
+                invoiceItem={invoiceItem}
+                onInvoiceItemPress={onInvoiceItemPress}
+                showSelection={selectInvoice}
+                setSelectInvoice={setSelectInvoice}
+              />
+            ))}
+
+            {selectInvoice && selectedInvoiceIds?.length > 0 && (
+              <View className="invoice-list-content-footer">
+                <CommonButton
+                  text="Cancel"
+                  buttonStyle="invoice-list-content-footer-cancel-btn"
+                  textStyle="invoice-list-content-footer-cancel-btn-text font-semibold"
+                  onPress={() => {
+                    setSelectInvoice?.(false);
+                    dispatch(clearSelectedItemIds());
+                    dispatch(clearSelectedItemsMap());
+                  }}
+                />
+                <CommonButton
+                  text="Continue"
+                  buttonStyle="invoice-list-content-footer-send-btn"
+                  textStyle="invoice-list-content-footer-send-btn-text font-semibold"
+                  onPress={() =>
+                    navigate(SELLER_WEBAPP_ROUTES.VIEW_SELECTED_INVOICES)
+                  }
+                />
+              </View>
+            )}
+          </>
+        )}
+
+        <View ref={lastItemRef} />
+        {pageNo > 1 && isPageLoading && <SpinnerLoader />}
+      </View>
+    </>
+  );
+};

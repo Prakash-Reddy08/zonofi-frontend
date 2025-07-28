@@ -1,0 +1,105 @@
+.invoice-details-product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background-color: #ffffff;
+
+  &-sku {
+    font-size: 12px;
+    line-height: 16px;
+    color: #758195;
+  }
+
+  &-title {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+
+    &-text {
+      font-size: 16px;
+      line-height: 22px;
+      color: #091e42;
+    }
+  }
+
+  &-data {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    align-items: center;
+
+    &-bp {
+      font-size: 12px;
+      line-height: 16px;
+      color: #758195;
+    }
+
+    &-qty {
+      font-size: 12px;
+      line-height: 16px;
+      color: #758195;
+
+      &-num {
+        font-size: 12px;
+        line-height: 16px;
+        color: #ffab00;
+      }
+    }
+
+    &-gst {
+      font-size: 12px;
+      line-height: 16px;
+      color: #758195;
+
+      &-amt {
+        font-size: 12px;
+        line-height: 16px;
+        color: #dd360c;
+      }
+    }
+  }
+
+  &-invoice-data {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 4px;
+    align-items: center;
+
+    &-total {
+      font-size: 12px;
+      line-height: 20px;
+      color: #758195;
+
+      &-amt {
+        font-size: 16px;
+        line-height: 22px;
+        color: #262626;
+      }
+    }
+
+    &-invoice {
+      font-size: 12px;
+      line-height: 16px;
+      color: #758195;
+    }
+
+    &-items {
+      font-size: 12px;
+      line-height: 16px;
+      color: #758195;
+    }
+  }
+
+  &-bullet {
+    font-size: 12px;
+    line-height: 20px;
+    color: #758195;
+  }
+}

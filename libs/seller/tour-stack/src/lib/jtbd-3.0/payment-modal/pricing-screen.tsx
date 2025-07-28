@@ -1,5 +1,5 @@
-import React from 'react';
-import { Feature, Plan } from './payment-modal';
+import React, { useState } from 'react';
+import { Feature, Plan } from './hooks/use-payment-modal';
 import { ALL_ROUTES, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton, ZoSelect, Slider } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +14,9 @@ type PricingScreenProps = {
   formatPrice: (inr: number, usd: number) => string;
   handlePlanSelect: (plan: Plan) => void;
   features: Feature[];
+  handleSuggestPlan: (ordersPerQuarter: number) => void;
+  isLoading: boolean;
+  selectedPlan: Plan | null;
 };
 
 export const PricingScreen: React.FC<PricingScreenProps> = ({
@@ -26,6 +29,9 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
   formatPrice,
   handlePlanSelect,
   features,
+  handleSuggestPlan,
+  isLoading,
+  selectedPlan,
 }) => {
   const formatLabel = (value: number): string => {
     if (value > 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}B`;
@@ -33,10 +39,12 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
     if (value > 1_000) return `${(value / 1_000).toFixed(1)}k`;
     return `${Math.round(value).toFixed(0)}`;
   };
+  const [ordersPerQuarter, setOrdersPerQuarter] = useState<number>(0);
+
   const navigate = useNavigate();
   return (
     <div className="pricing-modal-content">
-      <div className="modal-header">
+      <div className="pricing-modal-header">
         <h2 className="primary-font-bold">
           Simple pricing. Single product. Unlimited users
         </h2>
@@ -94,9 +102,11 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                 sliderMarkingsTextClassName="slider-markings-text-pricing-screen primary-font-regular"
                 sliderValueDisplayClassName="slider-value-display-pricing-screen primary-font-semibold"
                 formatLabel={formatLabel}
-                setOrdersPerQuarter={() => {}}
+                setOrdersPerQuarter={setOrdersPerQuarter}
                 defaultValue={0}
-                onUpdatePlan={() => {}}
+                onUpdatePlan={() => {
+                  handleSuggestPlan(ordersPerQuarter);
+                }}
                 sliderMarkingFill="slider-markings-fill-pricing-screen"
                 sliderPinClassName="slider-pin-pricing-screen"
               />
@@ -154,6 +164,7 @@ export const PricingScreen: React.FC<PricingScreenProps> = ({
                     className={`plan-btn ${
                       plan.suggested ? 'btn-suggested' : ''
                     }`}
+                    isLoading={isLoading && selectedPlan?.id === plan.id}
                   />
                 </div>
               </div>

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Plan, SelectedScreen } from './payment-modal';
+import React, { useEffect, useRef } from 'react';
+import { Plan, SelectedScreen } from './hooks/use-payment-modal';
 import './purchase-plan.scss';
 import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import {
