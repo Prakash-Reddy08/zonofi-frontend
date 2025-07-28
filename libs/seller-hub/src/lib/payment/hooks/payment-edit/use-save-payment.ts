@@ -10,7 +10,7 @@ import {
   showToast,
   useAppSelector,
   useCreatePaymentTransactionMutation,
-  useUploadDocumentsMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/zono-money-store';
 import { PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
@@ -45,7 +45,7 @@ export const useSavePayment = ({
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
-  const [uploadDocument] = useUploadDocumentsMutation();
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   const createPaymentPayload = () => {
     const paymentDate = convertToISTDateTime(

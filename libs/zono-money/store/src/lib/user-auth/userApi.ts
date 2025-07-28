@@ -157,16 +157,6 @@ export const userApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    uploadDocuments: build.mutation<{ presignedUrl: string }, DocumentRequest>({
-      query(arg) {
-        const { workspaceId, ...body } = arg;
-        return {
-          url: `workspaces/documents/${workspaceId}`,
-          method: 'POST',
-          body: body,
-        };
-      },
-    }),
   }),
   overrideExisting: false,
 });
@@ -184,5 +174,4 @@ export const {
   useResendOTPMutation,
   useVerifyOTPMutation,
   useLazyDeleteDocumentQuery,
-  useUploadDocumentsMutation,
 } = userApi;
