@@ -59,6 +59,9 @@ export const PaymentDetailsScreen: React.FC = () => {
         dispatch(updateEditPaymentDetails(mappedPaymentDetails));
         dispatch(
           updatePaymentCustomerInfo({
+            paymentRefCode: paymentCustInfo?.paymentRefCode,
+            customerName: paymentCustInfo?.customerName,
+            status: paymentCustInfo?.status,
             createdBy: response?.createdBy,
             inviteId: response?.inviteId,
           })

@@ -455,7 +455,7 @@ export const PaymentEditScreen: React.FC = () => {
 
   useEffect(() => {
     if (parseImage && selectedMedia) {
-      // parseImageFile(selectedMedia);
+      parseImageFile(selectedMedia);
     }
   }, [parseImage, selectedMedia]);
 
