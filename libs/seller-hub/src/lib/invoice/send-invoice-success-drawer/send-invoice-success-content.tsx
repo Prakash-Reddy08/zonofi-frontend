@@ -1,7 +1,7 @@
 import React from 'react';
 import './send-invoice-success-content.scss';
 import { Text, View } from '../../common';
-import { SVGS } from '@zonofi/seller-hub-svgs/index';
+import { SVGS } from '../../assets/svgs';
 import {
   getCustomerInvite,
   getSelectedItemIds,

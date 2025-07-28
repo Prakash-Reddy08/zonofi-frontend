@@ -124,7 +124,10 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
                   className="invoice-card-content-header-top-right-img"
                   onPress={() => onDeletePress?.(invoiceItem)}
                 >
-                  <img src={SVGS.DeleteIcon} />
+                  <img
+                    src={SVGS.DeleteIcon}
+                    alt="remove invoice from selection"
+                  />
                 </TouchableOpacity>
               )}
             </View>
