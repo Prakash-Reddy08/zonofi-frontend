@@ -158,9 +158,9 @@ const settingsRoutes = [
     permissions: ALL_ROUTES.JTBD_CREATE_CAMPAIGN.permissions,
   },
   {
-    value: ALL_ROUTES.SIMULATOR_PAGE.path,
+    value: ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path,
     element: CampaignTypeSelectionScreen,
-    permissions: ALL_ROUTES.SIMULATOR_PAGE.permissions,
+    permissions: ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.permissions,
   },
   {
     value: ALL_ROUTES.WHATSAPP_CAMPAIGN_SIMULATOR_PAGE.path,

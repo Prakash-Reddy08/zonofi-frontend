@@ -53,6 +53,12 @@
         color: #595959;
         line-height: 20px;
         font-style: italic;
+
+        ul {
+          margin-block-start: 0px;
+          margin-block-end: 0px;
+          padding-inline-start: 20px;
+        }
       }
     }
   }

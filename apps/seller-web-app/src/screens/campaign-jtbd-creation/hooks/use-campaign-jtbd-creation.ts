@@ -605,7 +605,7 @@ export const useCampaignJtbdCreation = () => {
       !_.isEmpty(planDetails?.subscription?.subscriptionId)
     ) {
       onClickPublish(false);
-      navigate(ALL_ROUTES.SIMULATOR_PAGE.path);
+      navigate(ALL_ROUTES.CAMPAIGN_JTBD_TYPE_SELECTION_PAGE.path);
     } else {
       onClickPublish(false);
       setIsOpen(true);
