@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './invoice-card.scss';
 import { Text, TouchableOpacity, View } from '../../common';
 import { SVGS } from '../../assets';
@@ -17,6 +17,7 @@ import { InvoiceSeenStatus } from '../invoice-seen-status';
 import { getInvoiceStatus, getInvoiceStatusStyle } from '../../helper';
 import { ReactComponent as Checkbox } from '@zonofi/svg-icons/checkbox.svg';
 import { ReactComponent as Checked } from '@zonofi/svg-icons/checked.svg';
+import { useInvoiceCard } from './use-invoice-card';
 
 interface InvoiceCardProps {
   invoiceItem: Invoice;
@@ -25,6 +26,7 @@ interface InvoiceCardProps {
   isDisable?: boolean;
   onInvoiceItemPress?: (invoiceItem: Invoice) => void;
   onDeletePress?: (invoiceItem: Invoice) => void;
+  setSelectInvoice?: (val: boolean) => void;
 }
 
 export const InvoiceCard: React.FC<InvoiceCardProps> = ({
@@ -34,7 +36,13 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
   isDisable = false,
   onInvoiceItemPress = () => {},
   onDeletePress = () => {},
+  setSelectInvoice = () => {},
 }) => {
+  const { handleStart, handleEnd } = useInvoiceCard(
+    invoiceItem,
+    setSelectInvoice
+  );
+
   const selctedInvoiceItems = useAppSelector(getSelectedItems);
   const isSelected = selctedInvoiceItems.some(
     (selected) => selected.id === invoiceItem.id
@@ -60,6 +68,9 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
       className="invoice-card"
       onPress={() => onInvoiceItemPress?.(invoiceItem)}
       disabled={isDisable}
+      onTouchStart={handleStart}
+      onTouchEnd={handleEnd}
+      onTouchCancel={handleEnd}
     >
       {/* {false && (
         <View className="invoice-card-issue">
