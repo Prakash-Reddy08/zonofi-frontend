@@ -152,7 +152,7 @@ export const useReadyToDispatch = (
 
     let areFilesValid = true;
     files.forEach((file) => {
-      const fileSize = getFileSize(file.size);
+      const fileSize = getFileSize(Number(file?.size));
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setUploadError('Max File Size Exceeded');
         areFilesValid = false;
