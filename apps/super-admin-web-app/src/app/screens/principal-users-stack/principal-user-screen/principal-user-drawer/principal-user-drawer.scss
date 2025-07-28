@@ -1,0 +1,51 @@
+.principal-user-drawer-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  flex: 1;
+}
+.add-principal-modal-header {
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  align-items: center;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.add-principal-modal-super-body {
+  margin: 16px;
+  &-item {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    margin-top: 6px;
+    &-title {
+      color: rgb(0, 0, 0);
+        }
+    &-content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      &-row {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-bottom: 6px;
+        &-head {
+          color: rgb(140, 140, 140);
+          font-size: 12px;
+          padding-bottom: 4px;
+        }
+        &-value {
+          font-size: 14px;
+          color: rgb(36, 43, 53);
+        }
+      }
+    }
+  }
+}

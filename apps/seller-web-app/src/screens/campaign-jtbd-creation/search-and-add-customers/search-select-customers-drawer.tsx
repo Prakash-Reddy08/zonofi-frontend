@@ -63,6 +63,7 @@ export const SearchSelectCustomersDrawer: React.FC<
     campaignData,
     onChange,
     drawerOpen,
+    onClose,
   });
   const getCustomerData = (customerList: CustomerData[]) => {
     return customerList?.map((item) => ({
@@ -248,7 +249,7 @@ export const SearchSelectCustomersDrawer: React.FC<
         <CustomerSearchFooter
           selectedIds={campaignData?.customersIds ?? []}
           setSelectedIds={(ids) => {
-            onChange('CustomersIds', ids);
+            onChange('customersIds', ids);
           }}
           searchAddCustomers={searchAddCustomers}
           isMappingLoading={isMappingLoading}

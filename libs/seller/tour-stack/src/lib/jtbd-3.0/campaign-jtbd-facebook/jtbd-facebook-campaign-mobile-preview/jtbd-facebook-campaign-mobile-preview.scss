@@ -2,17 +2,17 @@
   display: flex;
   flex-direction: column;
   background-color: #efeff4;
-  max-width: 400px;
-  font-family: Arial, sans-serif;
+  width: 100%;
   border: 1px solid #ccc;
   border-radius: 8px;
   overflow: hidden;
+  max-height: 725px;
 
   &-middle {
     flex: 1;
     background-color: #ffffff;
     padding-top: 12px;
-
+    overflow-y: scroll;
     .facebook-campaign-mobile-preview-header {
       display: flex;
       justify-content: space-between;

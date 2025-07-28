@@ -15,6 +15,20 @@ const currentDate = new Date();
 const currentYear = currentDate.getFullYear();
 const currentMonth = currentDate.getMonth();
 
+const formatDateRange = (startDate: string, endDate: string) => {
+  if (!startDate || !endDate) return '';
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
+  return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+};
+
 export const useWeeklySalesTrends = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getWeeklySalesReportAPI, getWeeklySalesReportAPIResponse] =
@@ -38,6 +52,7 @@ export const useWeeklySalesTrends = () => {
     year: currentYear,
     month: currentMonth,
   });
+
   const data = useMemo(
     () =>
       getWeeklySalesReportAPIResponse.data?.week?.length
@@ -45,13 +60,17 @@ export const useWeeklySalesTrends = () => {
         : weeklySalesDummyData,
     [getWeeklySalesReportAPIResponse]
   );
-  const weeks = useMemo(
-    () =>
-      getWeeklySalesReportAPIResponse.data?.week?.length
-        ? getWeeklySalesReportAPIResponse?.data?.week?.map((w) => w.name) || []
-        : weeklySalesDummyData.week.map((w) => w.name),
-    [getWeeklySalesReportAPIResponse]
-  );
+
+  const weeks = useMemo(() => {
+    const weekData = getWeeklySalesReportAPIResponse.data?.week?.length
+      ? getWeeklySalesReportAPIResponse?.data?.week
+      : weeklySalesDummyData.week;
+
+    return weekData.map((w) => {
+      const dateRange = formatDateRange(w.startDate, w.endDate);
+      return dateRange ? `${w.name}\n${dateRange}` : w.name;
+    });
+  }, [getWeeklySalesReportAPIResponse]);
 
   const { convertedSalesData, salesUnit } = useMemo(() => {
     const allRawValues = [
@@ -226,11 +245,30 @@ export const useWeeklySalesTrends = () => {
           color: '#D9D9D9',
         },
       },
+      axisLabel: {
+        fontSize: 12,
+        color: '#666',
+        interval: 0,
+        rotate: 0,
+        margin: 8,
+        lineHeight: 16,
+        rich: {
+          weekName: {
+            fontSize: 12,
+            fontWeight: 'bold',
+            color: '#333',
+          },
+          dateRange: {
+            fontSize: 10,
+            color: '#666',
+          },
+        },
+      },
     },
     grid: {
       left: '2%',
       right: '2%',
-      bottom: '10%',
+      bottom: '15%',
       containLabel: true,
     },
     yAxis: [
@@ -384,12 +422,14 @@ export const useWeeklySalesTrends = () => {
       customerGroupType: 'ROUTE',
     });
   }, []);
+
   useEffect(() => {
     if (allRoutesResponse.isSuccess) {
       setSelectedFolderId(allRoutesResponse?.data?.folders?.[0]?.id);
       setSelectedFolderName('All Routes');
     }
   }, [allRoutesResponse]);
+
   return {
     option,
     getWeeklySalesReportAPIResponse,
