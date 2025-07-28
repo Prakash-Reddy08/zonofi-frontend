@@ -8,7 +8,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { GetString, ZoButton } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './campaign-type-selection-screen.scss';
 import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
@@ -19,7 +19,7 @@ import { SHARED_LOTTIES } from '@zonofi/shared';
 
 export const CampaignTypeSelectionScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [open, setIsOpen] = useState(true);
+  const [open, setIsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isPopupOpen, setIsPopupOpen] = useState<boolean>(false);
   const [isTrialCustomer, setIsTrialCustomer] = useState<boolean>(false);
@@ -42,6 +42,12 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
     'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
     'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
   ];
+
+  useEffect(() => {
+    if (!campaignData?.isSubscribed) {
+      setDrawerOpen(true);
+    }
+  }, []);
 
   return (
     <>
