@@ -139,7 +139,9 @@ export const usePaymentModal = () => {
     });
   };
   useEffect(() => {
-    plansAPI();
+    plansAPI({
+      sellerWorkspaceId: workspaceId,
+    });
   }, []);
   useEffect(() => {
     if (!plansAPIResponse.isFetching && plansAPIResponse.isSuccess) {
