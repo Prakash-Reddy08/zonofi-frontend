@@ -87,28 +87,21 @@ export const PaymentEditScreen: React.FC = () => {
     setSaveLoader,
   });
 
-  const {
-    handleFieldChange,
-    handleFileSelect,
-    onMediaPress,
-    uploadMediaAction,
-    mediaAction,
-    galleryRef,
-    cameraRef,
-  } = usePaymentEditHandlers({
-    setPaymentState,
-    setPaymentDetails,
-    setUploadedMedia,
-    setShowUploadActionModal,
-    setSelectedMedia,
-    setParseImage,
-    setShowMediaActionModal,
-    setModalActionState,
-    selectedMedia,
-    uploadedMedia,
-    paymentId,
-    parseId,
-  });
+  const { handleFieldChange, onMediaPress, uploadMediaAction, mediaAction } =
+    usePaymentEditHandlers({
+      setPaymentState,
+      setPaymentDetails,
+      setUploadedMedia,
+      setShowUploadActionModal,
+      setSelectedMedia,
+      setParseImage,
+      setShowMediaActionModal,
+      setModalActionState,
+      selectedMedia,
+      uploadedMedia,
+      paymentId,
+      parseId,
+    });
 
   useEffect(() => {
     if (parseImage && selectedMedia) {
@@ -310,13 +303,6 @@ export const PaymentEditScreen: React.FC = () => {
       >
         <ActionListView actions={uploadMediaAction} />
       </BottomModal>
-
-      <PickerInputCard
-        galleryInputRef={galleryRef}
-        cameraInputRef={cameraRef}
-        onChange={handleFileSelect}
-        multiple
-      />
     </ScreenWrapper>
   );
 };

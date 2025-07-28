@@ -49,9 +49,6 @@ export const usePaymentEditHandlers = ({
   paymentId,
   parseId,
 }: UsePaymentEditHandlersProps) => {
-  const galleryRef = useRef<HTMLInputElement | null>(null);
-  const cameraRef = useRef<HTMLInputElement | null>(null);
-
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
@@ -139,7 +136,7 @@ export const usePaymentEditHandlers = ({
       text: 'Choose from Photos',
       textClass: 'text-black',
       onPress: () => {
-        galleryRef.current?.click();
+        handleFileSelect('gallery');
       },
     },
     {
@@ -147,7 +144,7 @@ export const usePaymentEditHandlers = ({
       text: 'Take Photo',
       textClass: 'text-black',
       onPress: () => {
-        cameraRef.current?.click();
+        handleFileSelect('camera');
       },
     },
   ];
@@ -190,7 +187,5 @@ export const usePaymentEditHandlers = ({
     onMediaPress,
     uploadMediaAction,
     mediaAction,
-    galleryRef,
-    cameraRef,
   };
 };

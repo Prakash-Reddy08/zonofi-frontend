@@ -216,6 +216,9 @@ export interface MediaItem {
   path: string;
   name: string;
   mime: string;
+  type?: string;
+  size?: number;
+  file?: File;
 }
 
 export interface PaymentDetailsState {
