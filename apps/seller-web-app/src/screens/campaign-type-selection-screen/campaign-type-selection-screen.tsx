@@ -14,6 +14,8 @@ import { useNavigate } from 'react-router-dom';
 import { PaymentModal } from '@zonofi/seller-tour-stack';
 import { SearchSelectCustomersDrawer } from '../campaign-jtbd-creation/search-and-add-customers/search-select-customers-drawer';
 import { useAppSelector, getCampaignData } from '@zonofi/seller-rtk-store';
+import { Player } from '@lottiefiles/react-lottie-player';
+import { SHARED_LOTTIES } from '@zonofi/shared';
 
 interface CampaignTypeSelectionScreenProps {
   dummy?: never;
@@ -29,6 +31,23 @@ export const CampaignTypeSelectionScreen: React.FC<
   const [isTrialCustomer, setIsTrialCustomer] = useState<boolean>(false);
   const [successModal, setSuccessModal] = useState(false);
   const campaignData = useAppSelector(getCampaignData);
+  const [lottieIndex, setLottieIndex] = useState(0);
+
+  const handleLottieComplete = () => {
+    if (lottieIndex < lotties.length - 1) {
+      setLottieIndex((prev) => prev + 1);
+    } else {
+      setSuccessModal(false);
+      setLottieIndex(0);
+    }
+  };
+  const lotties = [
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/business-woman-working-on-laptop.json',
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Publishing.json',
+    SHARED_LOTTIES.LoadingLottie,
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/Sending.json',
+    'https://zono-digital-qa-media-public.s3.ap-south-1.amazonaws.com/lotties/success.json',
+  ];
 
   return (
     <>
@@ -215,58 +234,19 @@ export const CampaignTypeSelectionScreen: React.FC<
           assignedCustomerIds={[]}
         />
       )}
-      <SuccessModal
-        open={successModal}
-        onClose={() => {
-          setSuccessModal(false);
-        }}
-        heading={
-          campaignData?.isSubscribed
-            ? 'Campaign Published'
-            : 'Campaign Saved as Draft'
-        }
-        content={
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-            }}
-          >
-            <GetString
-              text={
-                campaignData?.isSubscribed
-                  ? 'You have successfully published campaign'
-                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
-              }
-              fontColor="#595959"
-              fontSize="16px"
-              fontStyle="regular"
-            />
-          </div>
-        }
-        primaryButton={{
-          text: 'View Campaign',
-          onPress: () => {
-            if (campaignData?.isSubscribed) {
-              navigate(
-                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignData?.selectedCampaignId}`
-              );
+
+      {successModal && (
+        <Player
+          src={lotties[lottieIndex]}
+          autoplay
+          keepLastFrame
+          onEvent={(event) => {
+            if (event === 'complete') {
+              handleLottieComplete();
             }
-          },
-        }}
-        cancelButton={{
-          text: 'Close',
-          onPress: () => {
-            setSuccessModal(false);
-          },
-        }}
-        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
-        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
-        imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
-        }
-      />
+          }}
+        />
+      )}
     </>
   );
 };
