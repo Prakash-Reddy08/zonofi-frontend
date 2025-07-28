@@ -199,7 +199,7 @@ export const usePaymentEditHandlers = ({
         }, {} as PaymentDetailsMap)
       );
     }
-    setShowUploadActionModal(false);
+    setShowMediaActionModal(false);
   };
 
   return {
