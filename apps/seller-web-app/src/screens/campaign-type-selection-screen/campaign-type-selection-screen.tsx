@@ -190,14 +190,6 @@ export const CampaignTypeSelectionScreen: React.FC = () => {
               startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
             />
           </div>
-          <ZoButton
-            label={'Post Ad for CTWA'}
-            onClick={() => {
-              navigate(ALL_ROUTES.FACEBOOK_CAMPAIGN_SIMULATOR_PAGE.path);
-            }}
-            className="card-button ctwa-btn"
-            startIcon={<img src={SHARED_SVGS.FacebookWhiteIcon} alt="" />}
-          />
         </div>
       </div>
     </div>
