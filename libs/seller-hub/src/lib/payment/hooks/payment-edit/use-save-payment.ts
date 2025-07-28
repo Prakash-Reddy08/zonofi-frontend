@@ -15,9 +15,10 @@ import {
 import { PaymentModeType } from '../../../constants';
 import { convertToISTDateTime } from '../../helper';
 import { sanitizeValue, urlToFile } from '../../../helper';
-import { useEffect } from 'react';
+import { Dispatch, SetStateAction, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import { UploadToS3 } from '@zonofi/common/functions/s3-upload';
+import { useNavigate } from 'react-router-dom';
 
 const getPaymentModeKey = (value: string) => {
   const entry = Object.entries(PaymentModeType).find(
@@ -31,6 +32,7 @@ interface UseSavePaymentProps {
   paymentId: string | undefined;
   paymentType: string;
   uploadedMedia: MediaItem[];
+  setSaveLoader: Dispatch<SetStateAction<boolean>>;
 }
 
 export const useSavePayment = ({
@@ -38,7 +40,9 @@ export const useSavePayment = ({
   paymentId,
   paymentType,
   uploadedMedia,
+  setSaveLoader,
 }: UseSavePaymentProps) => {
+  const navigate = useNavigate();
   const sellerWorkspaceId = useAppSelector(getSellerWorkspaceId);
   const paymentCustomerInfo = useAppSelector(getPaymentCustomerInfo);
   const selectedInvoiceItems = useAppSelector(getSelectedItems);
@@ -88,8 +92,22 @@ export const useSavePayment = ({
   };
 
   const onSavePrices = async () => {
+    setSaveLoader(true);
     const payload = createPaymentPayload();
     await createPaymentTransaction(payload);
+  };
+
+  const naviagteSuccess = () => {
+    setSaveLoader(false);
+    navigate(-1);
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: 'Changes saved Successfully',
+        responseStatus: 'Success',
+        type: ErrorVariants.SUCCESS,
+      })
+    );
   };
 
   useEffect(() => {
@@ -99,7 +117,19 @@ export const useSavePayment = ({
     ) {
       if (uploadedMedia.length > 0) {
         uploadPaymentDocuments(createPaymentTransactionResponse.data?.id);
+      } else {
+        naviagteSuccess();
       }
+    } else if (createPaymentTransactionResponse.isError) {
+      setSaveLoader(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'Failed to update payment',
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
     }
   }, [createPaymentTransactionResponse]);
 
@@ -156,6 +186,8 @@ export const useSavePayment = ({
           );
         }, 100);
       }
+    } finally {
+      naviagteSuccess();
     }
   };
 

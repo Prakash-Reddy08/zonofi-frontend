@@ -23,6 +23,7 @@ import {
   useParseImageFile,
   useSavePayment,
   usePaymentEditHandlers,
+  ListSkeleton,
 } from '@zonofi/seller-hub';
 import { ScreenWrapper } from '../../../layout';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -62,6 +63,7 @@ export const PaymentEditScreen: React.FC = () => {
   const [showUploadActionModal, setShowUploadActionModal] = useState(false);
   const [parseImage, setParseImage] = useState(false);
   const [parseId, setParseId] = useState<number>();
+  const [saveLoader, setSaveLoader] = useState(false);
 
   const { handleBackState } = useInitializePaymentData({
     setPaymentDetails,
@@ -82,6 +84,7 @@ export const PaymentEditScreen: React.FC = () => {
     paymentId,
     paymentType: paymentState.paymentType,
     uploadedMedia,
+    setSaveLoader,
   });
 
   const {
@@ -212,7 +215,13 @@ export const PaymentEditScreen: React.FC = () => {
               'The information below is pre-populated from the uploaded image'
             }
           />
-          <View className="payment-details-content">{renderPaymentFields}</View>
+          {parseImage ? (
+            <ListSkeleton />
+          ) : (
+            <View className="payment-details-content">
+              {renderPaymentFields}
+            </View>
+          )}
         </View>
 
         {/* select invoice */}
@@ -255,7 +264,7 @@ export const PaymentEditScreen: React.FC = () => {
         <CommonButton
           text="Save"
           onPress={onSavePrices}
-          loading={false}
+          loading={saveLoader}
           spinnerColor={'white'}
           disabled={isSaveButtonDisabled(
             paymentDetails,
