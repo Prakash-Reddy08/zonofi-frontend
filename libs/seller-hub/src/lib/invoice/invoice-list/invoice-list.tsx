@@ -16,6 +16,7 @@ import {
   getSelectedItemIds,
   Invoice,
   OrderSearchParameter,
+  updateSelectedItemsMap,
   useAppSelector,
 } from '@zonofi/zono-money-store';
 import { SELLER_WEBAPP_ROUTES } from '../../constants';
@@ -51,6 +52,7 @@ interface InvoiceScreenProps {
   selectInvoice?: boolean;
   setSelectInvoice?: React.Dispatch<React.SetStateAction<boolean>>;
   handleSendBulkInvoice: () => void;
+  onSelectAllPress: (invoiceData: Invoice[]) => void;
 }
 
 export const InvoiceList: React.FC<InvoiceScreenProps> = ({
@@ -61,6 +63,7 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   searchResult,
   dataToRender,
   onInvoiceItemPress,
+  onSelectAllPress,
   lastItemRef,
   pageNo,
   isPageLoading,
@@ -96,10 +99,12 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
             <Text
               className="invoice-list-content-select-invoice font-semibold"
               onPress={() => {
-                setSelectInvoice?.((prev) => !prev);
+                !selectInvoice
+                  ? setSelectInvoice?.((prev) => !prev)
+                  : onSelectAllPress(dataToRender as Invoice[]);
               }}
             >
-              {!selectInvoice ? 'Select' : 'Unselect'}
+              {!selectInvoice ? 'Select' : 'Select All'}
             </Text>
             {['invoiceId', 'customerId'].includes(
               searchParameter?.parameterId

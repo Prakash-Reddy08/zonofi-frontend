@@ -94,6 +94,11 @@ export const useInvoiceList = () => {
       : navigate(`${SELLER_WEBAPP_ROUTES.INVOICES_LIST}/${invoice.id}`);
   };
 
+  const handleSelectAll = (invoiceData: Invoice[]) => {
+    if (invoiceData && invoiceData?.length > 0)
+      dispatch(updateSelectedItemsMap(invoiceData));
+  };
+
   const handleSendBulkInvoice = async () => {
     if (selectedInvoicesMap?.length > 0) {
       try {
@@ -307,5 +312,6 @@ export const useInvoiceList = () => {
     showSendInvoiceSuccessModal,
     setShowSendInvoiceSuccessModal,
     setAppliedStatus,
+    handleSelectAll,
   };
 };

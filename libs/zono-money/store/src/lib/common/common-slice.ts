@@ -36,6 +36,18 @@ export const commonDataSlice = createSlice({
       }
     },
     updateSelectedItemsMap: (state, action: PayloadAction<any>) => {
+      if (Array.isArray(action.payload)) {
+        state.selectedItemIds = action.payload.map((item: any) => item.id);
+        state.selectedItemsMap = action.payload.reduce(
+          (acc: any, item: any) => {
+            acc[item.id] = item;
+            return acc;
+          },
+          {}
+        );
+        return;
+      }
+
       const item = action.payload;
       const itemId = item.id;
 

@@ -47,6 +47,7 @@ export const InvoiceListScreen: React.FC = () => {
     setSelectInvoice,
     handleSendBulkInvoice,
     setAppliedStatus,
+    handleSelectAll,
   } = useInvoiceList();
 
   const location = useLocation();
@@ -146,6 +147,7 @@ export const InvoiceListScreen: React.FC = () => {
           searchParameter={searchParameter}
           searchResult={searchResult}
           dataToRender={dataToRender}
+          onSelectAllPress={handleSelectAll}
           onInvoiceItemPress={onInvoiceItemPress}
           lastItemRef={lastItemRef}
           pageNo={pageNo}
