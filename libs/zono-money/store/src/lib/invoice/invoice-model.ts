@@ -118,7 +118,7 @@ export interface InvoiceListRequest {
   sortDirection?: string;
   workspaceId: string;
   inviteId?: string;
-  invoiceStatus?: string;
+  invoiceStatus?: string[];
   searchKey?: string;
   dispatchFilter?: boolean;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
@@ -149,7 +149,7 @@ export interface InvoiceRequest {
   sortDirection?: string;
   workspaceId: string;
   inviteId?: string;
-  invoiceStatus?: string;
+  invoiceStatus?: string[];
   searchKey?: string;
   body?: { invoiceIds?: string[]; docNumbers?: string[] };
 }

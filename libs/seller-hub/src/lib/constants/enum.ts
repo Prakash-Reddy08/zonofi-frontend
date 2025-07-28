@@ -48,6 +48,7 @@ export enum InvoiceStatusEnum {
   PARTIAL = 'PP',
   PAID = 'PD',
   CANCELLED = 'C',
+  DEFAULT = '',
 }
 
 export enum IssueStatusEnum {

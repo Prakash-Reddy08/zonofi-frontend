@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, View } from '../../common';
 import {
   ChipFilters,
@@ -31,9 +31,9 @@ interface InvoiceScreenProps {
       value: string;
       selected: boolean;
     }[];
-    onItemPress: () => void;
+    onItemPress: ({ id }: { id: string }) => void;
   }[];
-  emptyStateMap: Record<
+  emptyStateMap?: Record<
     string,
     {
       image: string;
@@ -57,8 +57,6 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
   isLoading,
   invoiceData,
   chips,
-  emptyStateMap,
-  lastPath,
   searchParameter,
   searchResult,
   dataToRender,
@@ -71,6 +69,10 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
 }) => {
   const navigate = useNavigate();
   const selectedInvoiceIds = useAppSelector(getSelectedItemIds);
+
+  useEffect(() => {
+    console.log('invoiceData : ', invoiceData);
+  }, [invoiceData]);
 
   return isLoading ? (
     <ListSkeleton />
@@ -85,12 +87,10 @@ export const InvoiceList: React.FC<InvoiceScreenProps> = ({
         }`}
       >
         {isEmpty(invoiceData) ? (
-          <>
-            <EmptyStateView
-              imageSrc={PNGS.EmptyStateView}
-              message={'No Invoices Found'}
-            />
-          </>
+          <EmptyStateView
+            imageSrc={PNGS.EmptyStateView}
+            message={'No Invoices Found'}
+          />
         ) : (
           <>
             <Text
